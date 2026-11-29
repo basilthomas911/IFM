@@ -12,4 +12,7 @@ public sealed record EmulatorLedgerCheckpoint(decimal Cash, long Sequence, long 
     [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] EmulatorQuoteReceipt[]? QuoteReceipts = null,
     [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] EmulatorMatchReceipt[]? MatchReceipts = null,
     [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] int PublishedOrderObservationCount = 0,
-    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] EmulatorOwnerCheckpointReceipt[]? OwnerCheckpoints = null);
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] EmulatorOwnerCheckpointReceipt[]? OwnerCheckpoints = null,
+    string? IsolationScope = null, string? AccountAlias = null, EmulatorScenarioQuarantineReceipt[]? Quarantines = null,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] EmulatorHistoricalCashReceipt[]? HistoricalCashReconciliations = null,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] EmulatorPositionRecoveryReceipt[]? PositionRecoveries = null);

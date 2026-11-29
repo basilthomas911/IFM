@@ -9,6 +9,8 @@
     <GenerateProgramFile>false</GenerateProgramFile>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator/TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.csproj" />
+    <None Include="../test-support/financial-reconciliation/scenario.json" Link="Reconciliation/scenario.json" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="FluentAssertions" Version="8.10.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.8.1" />
     <PackageReference Include="NSubstitute" Version="6.0.0" />

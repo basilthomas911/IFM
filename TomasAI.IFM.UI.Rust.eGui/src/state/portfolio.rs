@@ -21,6 +21,8 @@ mod ledger_ui;
 mod policy;
 mod posting_ui;
 mod risk_history;
+#[cfg(test)]
+mod reconciliation_tests;
 
 /// Portfolio Controller used by the portfolio component.
 #[derive(Default)]

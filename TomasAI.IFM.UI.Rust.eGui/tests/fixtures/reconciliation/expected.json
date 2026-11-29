@@ -1,0 +1,778 @@
+{
+  "description": "Self-contained synthetic replay of the account reconciliation regression amounts; no provider connection or development account identifiers.",
+  "funds": [
+    {
+      "id": 701,
+      "name": "Daily",
+      "capital": "333333.33",
+      "cash": "338193.23",
+      "realized": "-275.00",
+      "commission": "35.10"
+    },
+    {
+      "id": 702,
+      "name": "Weekly",
+      "capital": "333333.33",
+      "cash": "333333.33",
+      "realized": "0.00",
+      "commission": "0.00"
+    },
+    {
+      "id": 703,
+      "name": "Monthly",
+      "capital": "333333.34",
+      "cash": "333150.64",
+      "realized": "-177.50",
+      "commission": "5.20"
+    }
+  ],
+  "cash": "1004677.20",
+  "grossRealized": "-452.50",
+  "commissions": "40.30",
+  "unrealized": "-3580.00",
+  "marketValue": "-8750.00",
+  "netPnl": "-4072.80",
+  "netValue": "995927.20",
+  "openTrades": 6,
+  "closedTrades": 5,
+  "netContracts": 15,
+  "trades": [
+    {
+      "tradeId": 1001,
+      "fundId": 701,
+      "open": true,
+      "strategy": 4,
+      "expectedNetPnl": "-2117.6",
+      "legs": [
+        {
+          "contract": "SIM-ES20261120C8500",
+          "quantity": 1,
+          "multiplier": "50",
+          "mark": "0"
+        },
+        {
+          "contract": "SIM-ES20261120C8450",
+          "quantity": -1,
+          "multiplier": "50",
+          "mark": "0"
+        },
+        {
+          "contract": "SIM-ES20261120P7525",
+          "quantity": -1,
+          "multiplier": "50",
+          "mark": "589.93"
+        },
+        {
+          "contract": "SIM-ES20261120P7475",
+          "quantity": 1,
+          "multiplier": "50",
+          "mark": "539.93"
+        }
+      ],
+      "opening": [
+        {
+          "leg": 0,
+          "quantity": 1,
+          "price": "1.0",
+          "commission": "0.65"
+        },
+        {
+          "leg": 1,
+          "quantity": -1,
+          "price": "8.7",
+          "commission": "0.65"
+        },
+        {
+          "leg": 2,
+          "quantity": -1,
+          "price": "1.0",
+          "commission": "0.65"
+        },
+        {
+          "leg": 3,
+          "quantity": 1,
+          "price": "1.0",
+          "commission": "0.65"
+        }
+      ],
+      "closing": []
+    },
+    {
+      "tradeId": 1101,
+      "fundId": 701,
+      "open": true,
+      "strategy": 4,
+      "expectedNetPnl": "-1850.1",
+      "legs": [
+        {
+          "contract": "SIM-ES20261120C8450",
+          "quantity": 1,
+          "multiplier": "50",
+          "mark": "0"
+        },
+        {
+          "contract": "SIM-ES20261120C8400",
+          "quantity": -1,
+          "multiplier": "50",
+          "mark": "0"
+        },
+        {
+          "contract": "SIM-ES20261120P7700",
+          "quantity": -1,
+          "multiplier": "50",
+          "mark": "764.93"
+        },
+        {
+          "contract": "SIM-ES20261120P7650",
+          "quantity": 1,
+          "multiplier": "50",
+          "mark": "714.93"
+        }
+      ],
+      "opening": [
+        {
+          "leg": 0,
+          "quantity": 1,
+          "price": "1.0",
+          "commission": "0.65"
+        },
+        {
+          "leg": 1,
+          "quantity": -1,
+          "price": "14.05",
+          "commission": "0.65"
+        },
+        {
+          "leg": 2,
+          "quantity": -1,
+          "price": "1.0",
+          "commission": "0.65"
+        },
+        {
+          "leg": 3,
+          "quantity": 1,
+          "price": "1.0",
+          "commission": "0.65"
+        }
+      ],
+      "closing": []
+    },
+    {
+      "tradeId": 1501,
+      "fundId": 701,
+      "open": false,
+      "strategy": 4,
+      "expectedNetPnl": "-352.7",
+      "legs": [
+        {
+          "contract": "SIM-ES20261120C8050",
+          "quantity": -1,
+          "multiplier": "50",
+          "mark": "0.4"
+        },
+        {
+          "contract": "SIM-ES20261120C8100",
+          "quantity": 1,
+          "multiplier": "50",
+          "mark": "0.275"
+        },
+        {
+          "contract": "SIM-ES20261120P7375",
+          "quantity": -1,
+          "multiplier": "50",
+          "mark": "112.75"
+        },
+        {
+          "contract": "SIM-ES20261120P7325",
+          "quantity": 1,
+          "multiplier": "50",
+          "mark": "96.375"
+        }
+      ],
+      "opening": [
+        {
+          "leg": 0,
+          "quantity": -1,
+          "price": "12.45",
+          "commission": "0.65"
+        },
+        {
+          "leg": 1,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 2,
+          "quantity": -1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 3,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        }
+      ],
+      "closing": [
+        {
+          "leg": 3,
+          "quantity": -1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 1,
+          "quantity": -1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 0,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 2,
+          "quantity": 1,
+          "price": "19.4",
+          "commission": "0.65"
+        }
+      ]
+    },
+    {
+      "tradeId": 2103,
+      "fundId": 701,
+      "open": false,
+      "strategy": 4,
+      "expectedNetPnl": "-22.7",
+      "legs": [
+        {
+          "contract": "SIM-ES20261120C7725",
+          "quantity": -1,
+          "multiplier": "50",
+          "mark": "15.3"
+        },
+        {
+          "contract": "SIM-ES20261120C7775",
+          "quantity": 1,
+          "multiplier": "50",
+          "mark": "9.1"
+        },
+        {
+          "contract": "SIM-ES20261120P6875",
+          "quantity": -1,
+          "multiplier": "50",
+          "mark": "21.5"
+        },
+        {
+          "contract": "SIM-ES20261120P6825",
+          "quantity": 1,
+          "multiplier": "50",
+          "mark": "19.25"
+        }
+      ],
+      "opening": [
+        {
+          "leg": 0,
+          "quantity": -1,
+          "price": "9.4",
+          "commission": "0.65"
+        },
+        {
+          "leg": 1,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 2,
+          "quantity": -1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 3,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        }
+      ],
+      "closing": [
+        {
+          "leg": 1,
+          "quantity": -1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 3,
+          "quantity": -1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 0,
+          "quantity": 1,
+          "price": "9.75",
+          "commission": "0.65"
+        },
+        {
+          "leg": 2,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        }
+      ]
+    },
+    {
+      "tradeId": 2204,
+      "fundId": 701,
+      "open": true,
+      "strategy": 4,
+      "expectedNetPnl": "209.9",
+      "legs": [
+        {
+          "contract": "SIM-ES20261120C7375",
+          "quantity": -1,
+          "multiplier": "50",
+          "mark": "0"
+        },
+        {
+          "contract": "SIM-ES20261120C7400",
+          "quantity": 1,
+          "multiplier": "50",
+          "mark": "0"
+        },
+        {
+          "contract": "SIM-ES20261120P7525",
+          "quantity": -1,
+          "multiplier": "50",
+          "mark": "589.93"
+        },
+        {
+          "contract": "SIM-ES20261120P7500",
+          "quantity": 1,
+          "multiplier": "50",
+          "mark": "564.93"
+        }
+      ],
+      "opening": [
+        {
+          "leg": 0,
+          "quantity": -1,
+          "price": "30.25",
+          "commission": "0.65"
+        },
+        {
+          "leg": 1,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 2,
+          "quantity": -1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 3,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        }
+      ],
+      "closing": []
+    },
+    {
+      "tradeId": 2302,
+      "fundId": 701,
+      "open": true,
+      "strategy": 4,
+      "expectedNetPnl": "-302.6",
+      "legs": [
+        {
+          "contract": "SIM-ES20261120C7525",
+          "quantity": -1,
+          "multiplier": "50",
+          "mark": "0"
+        },
+        {
+          "contract": "SIM-ES20261120C7550",
+          "quantity": 1,
+          "multiplier": "50",
+          "mark": "0"
+        },
+        {
+          "contract": "SIM-ES20261120P7375",
+          "quantity": -1,
+          "multiplier": "50",
+          "mark": "439.93"
+        },
+        {
+          "contract": "SIM-ES20261120P7350",
+          "quantity": 1,
+          "multiplier": "50",
+          "mark": "414.93"
+        }
+      ],
+      "opening": [
+        {
+          "leg": 0,
+          "quantity": -1,
+          "price": "20.0",
+          "commission": "0.65"
+        },
+        {
+          "leg": 1,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 2,
+          "quantity": -1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 3,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        }
+      ],
+      "closing": []
+    },
+    {
+      "tradeId": 2406,
+      "fundId": 701,
+      "open": true,
+      "strategy": 4,
+      "expectedNetPnl": "-282.6",
+      "legs": [
+        {
+          "contract": "SIM-ES20261120C7500",
+          "quantity": -1,
+          "multiplier": "50",
+          "mark": "0"
+        },
+        {
+          "contract": "SIM-ES20261120C7525",
+          "quantity": 1,
+          "multiplier": "50",
+          "mark": "0"
+        },
+        {
+          "contract": "SIM-ES20261120P7350",
+          "quantity": -1,
+          "multiplier": "50",
+          "mark": "414.93"
+        },
+        {
+          "contract": "SIM-ES20261120P7325",
+          "quantity": 1,
+          "multiplier": "50",
+          "mark": "389.93"
+        }
+      ],
+      "opening": [
+        {
+          "leg": 0,
+          "quantity": -1,
+          "price": "20.4",
+          "commission": "0.65"
+        },
+        {
+          "leg": 1,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 2,
+          "quantity": -1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 3,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        }
+      ],
+      "closing": []
+    },
+    {
+      "tradeId": 2502,
+      "fundId": 701,
+      "open": true,
+      "strategy": 3,
+      "expectedNetPnl": "748.7",
+      "legs": [
+        {
+          "contract": "SIM-ES20261120C7450",
+          "quantity": -1,
+          "multiplier": "50",
+          "mark": "0"
+        },
+        {
+          "contract": "SIM-ES20261120C7475",
+          "quantity": 1,
+          "multiplier": "50",
+          "mark": "0"
+        }
+      ],
+      "opening": [
+        {
+          "leg": 0,
+          "quantity": -1,
+          "price": "16.0",
+          "commission": "0.65"
+        },
+        {
+          "leg": 1,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        }
+      ],
+      "closing": []
+    },
+    {
+      "tradeId": 2602,
+      "fundId": 701,
+      "open": false,
+      "strategy": 3,
+      "expectedNetPnl": "72.3",
+      "legs": [
+        {
+          "contract": "SIM-ES20261120C7500",
+          "quantity": -2,
+          "multiplier": "50",
+          "mark": "82.25"
+        },
+        {
+          "contract": "SIM-ES20261120C7525",
+          "quantity": 2,
+          "multiplier": "50",
+          "mark": "69.875"
+        }
+      ],
+      "opening": [
+        {
+          "leg": 0,
+          "quantity": -1,
+          "price": "14.0",
+          "commission": "0.65"
+        },
+        {
+          "leg": 1,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 0,
+          "quantity": -1,
+          "price": "14.05",
+          "commission": "0.65"
+        },
+        {
+          "leg": 1,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        }
+      ],
+      "closing": [
+        {
+          "leg": 1,
+          "quantity": -1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 0,
+          "quantity": 1,
+          "price": "13.25",
+          "commission": "0.65"
+        },
+        {
+          "leg": 1,
+          "quantity": -1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 0,
+          "quantity": 1,
+          "price": "13.25",
+          "commission": "0.65"
+        }
+      ]
+    },
+    {
+      "tradeId": 2802,
+      "fundId": 701,
+      "open": false,
+      "strategy": 3,
+      "expectedNetPnl": "7.3",
+      "legs": [
+        {
+          "contract": "SIM-ES20261120C7500",
+          "quantity": -2,
+          "multiplier": "50",
+          "mark": "77"
+        },
+        {
+          "contract": "SIM-ES20261120C7525",
+          "quantity": 2,
+          "multiplier": "50",
+          "mark": "65.375"
+        }
+      ],
+      "opening": [
+        {
+          "leg": 0,
+          "quantity": -1,
+          "price": "13.25",
+          "commission": "0.65"
+        },
+        {
+          "leg": 1,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 0,
+          "quantity": -1,
+          "price": "13.25",
+          "commission": "0.65"
+        },
+        {
+          "leg": 1,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        }
+      ],
+      "closing": [
+        {
+          "leg": 1,
+          "quantity": -1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 0,
+          "quantity": 1,
+          "price": "13.5",
+          "commission": "0.65"
+        },
+        {
+          "leg": 0,
+          "quantity": 1,
+          "price": "12.75",
+          "commission": "0.65"
+        },
+        {
+          "leg": 1,
+          "quantity": -1,
+          "price": "1",
+          "commission": "0.65"
+        }
+      ]
+    },
+    {
+      "tradeId": 4601,
+      "fundId": 703,
+      "open": false,
+      "strategy": 4,
+      "expectedNetPnl": "-182.7",
+      "legs": [
+        {
+          "contract": "SIM-ES20261211C7900",
+          "quantity": -1,
+          "multiplier": "50",
+          "mark": "3.175"
+        },
+        {
+          "contract": "SIM-ES20261211C7950",
+          "quantity": 1,
+          "multiplier": "50",
+          "mark": "2.125"
+        },
+        {
+          "contract": "SIM-ES20261211P7175",
+          "quantity": -1,
+          "multiplier": "50",
+          "mark": "92.625"
+        },
+        {
+          "contract": "SIM-ES20261211P7125",
+          "quantity": 1,
+          "multiplier": "50",
+          "mark": "81.25"
+        }
+      ],
+      "opening": [
+        {
+          "leg": 0,
+          "quantity": -1,
+          "price": "11.05",
+          "commission": "0.65"
+        },
+        {
+          "leg": 1,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 2,
+          "quantity": -1,
+          "price": "1",
+          "commission": "0.65"
+        },
+        {
+          "leg": 3,
+          "quantity": 1,
+          "price": "1",
+          "commission": "0.65"
+        }
+      ],
+      "closing": [
+        {
+          "leg": 1,
+          "quantity": -1,
+          "price": "2",
+          "commission": "0.65"
+        },
+        {
+          "leg": 3,
+          "quantity": -1,
+          "price": "80.5",
+          "commission": "0.65"
+        },
+        {
+          "leg": 0,
+          "quantity": 1,
+          "price": "3.35",
+          "commission": "0.65"
+        },
+        {
+          "leg": 2,
+          "quantity": 1,
+          "price": "92.75",
+          "commission": "0.65"
+        }
+      ]
+    }
+  ]
+}
