@@ -2802,7 +2802,7 @@ async fn native_futures_delivery_integration(failure_mode: u8) {
         let (socket, _) = listener.accept().await.unwrap();
         let (read, mut write) = socket.into_split();
         let mut read = BufReader::new(read);
-        write.write_all(b"INFO {\"server_id\":\"native-delivery\",\"version\":\"2.10.0\",\"proto\":1,\"max_payload\":1048576}\r\n").await.unwrap();
+        write.write_all(b"INFO {\"server_id\":\"native-delivery\",\"version\":\"2.10.0\",\"proto\":1,\"headers\":true,\"max_payload\":1048576}\r\n").await.unwrap();
         let mut line = String::new();
         loop {
             line.clear();
@@ -2813,7 +2813,11 @@ async fn native_futures_delivery_integration(failure_mode: u8) {
                 if write.write_all(b"PONG\r\n").await.is_err() {
                     break;
                 }
-            } else if line.starts_with("PUB ") {
+            } else if line.starts_with("PUB ") || line.starts_with("HPUB ") {
+                let fields: Vec<_> = line.split_whitespace().collect();
+                let header_bytes = if fields[0] == "HPUB" {
+                    fields[fields.len() - 2].parse::<usize>().unwrap()
+                } else { 0 };
                 let count = line
                     .split_whitespace()
                     .last()
@@ -2822,7 +2826,12 @@ async fn native_futures_delivery_integration(failure_mode: u8) {
                     .unwrap();
                 let mut bytes = vec![0; count + 2];
                 read.read_exact(&mut bytes).await.unwrap();
+                assert!(header_bytes <= count);
+                if header_bytes > 0 {
+                    assert!(bytes[..header_bytes].starts_with(b"NATS/1.0\r\n"));
+                }
                 bytes.truncate(count);
+                drop(bytes.drain(..header_bytes));
                 if sent.send(bytes).await.is_err() {
                     break;
                 }
@@ -5317,17 +5326,22 @@ async fn native_futures_configured_case(
                     let notification = notification.clone(); let notice_count=notice_count.clone();
                     jobs.spawn(async move{
                         let (read,mut write)=socket.into_split();let mut read=BufReader::new(read);
-                        if write.write_all(b"INFO {\"server_id\":\"native-factory\",\"version\":\"2.10.0\",\"proto\":1,\"max_payload\":1048576}\r\n").await.is_err(){return;}
+                        if write.write_all(b"INFO {\"server_id\":\"native-factory\",\"version\":\"2.10.0\",\"proto\":1,\"headers\":true,\"max_payload\":1048576}\r\n").await.is_err(){return;}
                         let mut line=String::new();
                         loop{
                             line.clear();if read.read_line(&mut line).await.unwrap_or(0)==0{break;}
                             if line.starts_with("PING"){
                                 if write.write_all(b"PONG\r\n").await.is_err(){break;}
-                            }else if line.starts_with("PUB "){
+                            }else if line.starts_with("PUB ") || line.starts_with("HPUB "){
+                                let fields: Vec<_> = line.split_whitespace().collect();
+                                let header_bytes=if fields[0]=="HPUB"{fields[fields.len()-2].parse::<usize>().unwrap()}else{0};
                                 let count=line.split_whitespace().last().unwrap().parse::<usize>().unwrap();assert!(count<=1024*1024);
                                 let mut bytes=vec![0;count+2];if read.read_exact(&mut bytes).await.is_err(){break;}
+                                assert!(header_bytes<=count);
+                                if header_bytes>0{assert!(bytes[..header_bytes].starts_with(b"NATS/1.0\r\n"));}
+                                let bytes=&bytes[header_bytes..count];
                                 if line.split_whitespace().nth(1).is_some_and(|subject| subject.starts_with("Event.MarketDataFeedEvent.DatasetRecoveryFailed.")) {
-                                    let value=rmpv::decode::read_value(&mut std::io::Cursor::new(&bytes[..count])).unwrap();
+                                    let value=rmpv::decode::read_value(&mut std::io::Cursor::new(bytes)).unwrap();
                                     let outer=value.as_array().unwrap();
                                     assert_eq!(outer.len(),2);
                                     let rmpv::Value::Ext(98,size)=&outer[0] else {panic!("Expected existing LZ4BlockArray envelope");};

@@ -94,24 +94,25 @@ jobs:
           Get-Content ../ci-results/rust-ui/all-regressions.log | Select-String 'test result:'
       - name: Build desktop fixture tools and native UI
         run: |
-          dotnet build TomasAI.IFM.UI.Rust.eGui/tools/ContractFixtures -m:1 -nodeReuse:false -p:UseSharedCompilation=false --artifacts-path .artifacts/standalone-contract-tool
+          dotnet build TomasAI.IFM.UI.Rust.eGui/tools/ContractFixtures -m:1 -nodeReuse:false -p:UseSharedCompilation=false
           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
           dotnet build TomasAI.IFM.UI.Rust.eGui/tools/DesktopAcceptance -m:1 -nodeReuse:false -p:UseSharedCompilation=false --artifacts-path .artifacts/standalone-desktop-tool
           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
           Push-Location TomasAI.IFM.UI.Rust.eGui
           try{cargo build --locked --bin ifm-ui-egui;if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}}finally{Pop-Location}
-      - name: Start isolated desktop fixture broker
-        run: ./scripts/Verification/Start-CiNats.ps1 -ResultsDirectory ./ci-results/rust-ui/nats
       - name: Run both AssignedFundId desktop regressions
         run: |
+          # Keep the native broker in the same Windows process step as its clients.
+          ./scripts/Verification/Start-CiNats.ps1 -ResultsDirectory ./ci-results/rust-ui/nats
           foreach($scenario in 'assigned-fund-mismatch','assigned-fund-order-confirmation'){
-            ./scripts/UI/Rust/Test-StandaloneDesktopParity.ps1 -Scenario "TomasAI.IFM.UI.Rust.eGui/tests/desktop/$scenario.json" -Variant Standalone -StandaloneExe TomasAI.IFM.UI.Rust.eGui/target/debug/ifm-ui-egui.exe -NatsUrl $env:IFM_CI_NATS_URL
+            ./scripts/UI/Rust/Test-StandaloneDesktopParity.ps1 -Scenario "TomasAI.IFM.UI.Rust.eGui/tests/desktop/$scenario.json" -Variant Standalone -StandaloneExe TomasAI.IFM.UI.Rust.eGui/target/debug/ifm-ui-egui.exe -ContractTool TomasAI.IFM.UI.Rust.eGui/tools/ContractFixtures/bin/Debug/net10.0/ContractFixtures.dll -NatsUrl $env:IFM_CI_NATS_URL
           }
       - name: Publish Rust UI diagnostics
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: reconciliation-rust-ui-results
+          include-hidden-files: true
           path: |
             ci-results/rust-ui/
             .artifacts/standalone-desktop-parity/

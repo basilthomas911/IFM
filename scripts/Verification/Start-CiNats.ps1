@@ -26,5 +26,6 @@ while($true){
  try{$client.Connect('127.0.0.1',$port);break}catch{if([DateTime]::UtcNow -ge $deadline){throw};Start-Sleep -Milliseconds 100}finally{$client.Dispose()}
 }
 $url="nats://127.0.0.1:$port"
+$env:IFM_CI_NATS_URL=$url
 "IFM_CI_NATS_URL=$url" >> $env:GITHUB_ENV
 Write-Output "Isolated fixture broker started at $url (PID $($process.Id))"
