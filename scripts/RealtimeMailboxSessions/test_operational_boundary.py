@@ -168,9 +168,9 @@ class OperationalBoundaryTests(unittest.TestCase):
             for prefix,name in [('Checkpoint','native.checkpoint'),('BackendSnapshot','backend.bin'),('SourcePrefix','prefix.json')]:
                 path=folder/name;path.write_bytes(prefix.encode());value.update({prefix+'File':name,prefix+'Bytes':path.stat().st_size,prefix+'Sha256':session_tool.digest(path)})
             session_tool.write(folder/'checkpoint.json',value)
-            self.assertEqual(folder/'checkpoint.json',boundary.certificate(root,value,'012345abcdef'))
+            self.assertEqual((folder/'checkpoint.json').resolve(),boundary.certificate(root,value,'012345abcdef'))
             wire={key[0].lower()+key[1:]:item for key,item in value.items()}
-            self.assertEqual(folder/'checkpoint.json',boundary.certificate(root,wire,'012345abcdef'))
+            self.assertEqual((folder/'checkpoint.json').resolve(),boundary.certificate(root,wire,'012345abcdef'))
             with self.assertRaisesRegex(ValueError,'readback differs'):
                 boundary.certificate(root,{**wire,'version':2},'012345abcdef')
             with self.assertRaisesRegex(ValueError,'ambiguous'):

@@ -98,6 +98,7 @@ pub(crate) struct Document {
     /// Selected Funds subtab content, rendered inside administration rather than as a modal.
     pub(crate) fund_view: Option<Dialog>,
     /// Fund-specific current/forward contracts, grouped in the Base Contracts tree.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(crate) base_contracts: Vec<BaseContractNode>,
 }
 

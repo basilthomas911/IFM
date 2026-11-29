@@ -15,7 +15,12 @@ $Root=[IO.Path]::GetFullPath($Root)
 [IO.Directory]::CreateDirectory($Root) | Out-Null
 $token=$env:GH_TOKEN
 if(-not $token){
- $credential="protocol=https`nhost=github.com`n`n" | git credential fill 2>$null
+ $owner=$Repository.Split('/')[0]
+ $previousInteractive=$env:GCM_INTERACTIVE
+ try{
+  $env:GCM_INTERACTIVE='never'
+  $credential="protocol=https`nhost=github.com`nusername=$owner`n`n" | git credential fill 2>$null
+ }finally{$env:GCM_INTERACTIVE=$previousInteractive}
  if($LASTEXITCODE -ne 0){throw 'GitHub administrator authentication is required'}
  $token=($credential | Where-Object {$_ -like 'password=*'}).Substring(9)
 }

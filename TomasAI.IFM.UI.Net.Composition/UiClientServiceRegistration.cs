@@ -58,7 +58,7 @@ public sealed class UiClientServiceRegistration(Container container,IConfigurati
             _container!.RegisterInstance<INatsProducerOptions>(new NatsProducerOptions { Url = natsServerUri });
             _container!.RegisterInstance<INatsConsumerOptions>(new NatsConsumerOptions { Url = natsServerUri });
             _container!.RegisterInstance<INatsEventListenerOptions>(new NatsEventListenerOptions { Url = natsServerUri });
-            _container!.RegisterSingleton<NatsConnectionManager>();
+            _container!.RegisterSingleton(() => new NatsConnectionManager());
             _container!.RegisterSingleton<IActorProducer>(() => new NatsActorProducer(
                 _container.GetInstance<INatsProducerOptions>(),
                 _container.GetInstance<Microsoft.Extensions.Logging.ILogger>(),

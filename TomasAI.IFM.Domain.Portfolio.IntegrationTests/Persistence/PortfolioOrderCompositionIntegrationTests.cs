@@ -217,7 +217,7 @@ public sealed partial class PortfolioOrderCompositionIntegrationTests(PortfolioE
         {
             Body = openingRequest.Body with
             {
-                Components = [component with { Legs = [component.Legs.Single() with { SignedQuantity = 2 }] }]
+                Components = [component with { TickIncrement = .25m, Legs = [component.Legs.Single() with { SignedQuantity = 2 }] }]
             }
         };
         openingRequest = openingRequest with { InputSha256 = FinancialCanonicalHash.Request(openingRequest) };
@@ -273,6 +273,7 @@ public sealed partial class PortfolioOrderCompositionIntegrationTests(PortfolioE
                 },
                 Component = openingComponent with
                 {
+                    SignedNetDebitLimit = -5000m,
                     Legs = openingComponent.Legs.Select(leg => leg with
                     {
                         SignedQuantity = -leg.SignedQuantity
@@ -295,6 +296,8 @@ public sealed partial class PortfolioOrderCompositionIntegrationTests(PortfolioE
         first.Receipt.TradeOrder.Id.OrderId.Should().NotBe(openingOrder.Id.OrderId);
         first.Receipt.TradeOrder.Components.Single().ReservedTradeId
             .Should().Be(openingComponent.ReservedTradeId);
+        first.Receipt.TradeOrder.Components.Single().TickIncrement.Should().Be(.25m);
+        first.Receipt.TradeOrder.Components.Single().SignedNetDebitLimit.Should().Be(-5000m);
         var counts = await Transactions().ExecuteAsync(async (db, token) => (
             CloseRows: await db.ScalarAsync(
                 "SELECT count(*) FROM portfolio.accepted_position_close WHERE operation_id=$1;",

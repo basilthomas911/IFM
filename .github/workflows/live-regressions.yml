@@ -18,13 +18,21 @@ jobs:
     name: Live options recovery and running backend/UI
     runs-on: [self-hosted, Windows, X64, ifm-live-development]
     timeout-minutes: 25
+    env:
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.longpaths
+      GIT_CONFIG_VALUE_0: 'true'
     steps:
       - uses: actions/checkout@v7
         with:
           lfs: true
           persist-credentials: false
-      - name: Verify live prerequisites and execute every live regression
+      - name: Verify active provider session and controlled options recovery
         shell: pwsh
-        run: ./scripts/Verification/Test-LiveRegressions.ps1
+        run: ./scripts/Verification/Test-LiveRegressions.ps1 -Stage Options
+      - name: Verify running backend and desktop independently of recovery
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: ./scripts/Verification/Test-LiveRegressions.ps1 -Stage BackendUi
       # Real account values, saved charts and desktop images remain on the
       # dedicated machine. Do not upload private development evidence publicly.

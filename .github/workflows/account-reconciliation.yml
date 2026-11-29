@@ -68,6 +68,13 @@ jobs:
       - name: Install repository-pinned Rust toolchain
         working-directory: TomasAI.IFM.UI.Rust.eGui
         run: rustup show active-toolchain
+      - name: Verify managed UI transport composition without a live backend
+        run: |
+          New-Item -ItemType Directory ./ci-results/rust-ui -Force | Out-Null
+          dotnet test TomasAI.IFM.UI.Rust.SystemTests -m:1 -nodeReuse:false -p:UseSharedCompilation=false --filter FullyQualifiedName~UiClientTransportRegistrationTests --logger 'trx;LogFileName=ui-transport.trx' --results-directory ./ci-results/rust-ui *> ./ci-results/rust-ui/ui-transport.log
+          if($LASTEXITCODE -ne 0){Get-Content ./ci-results/rust-ui/ui-transport.log -Tail 80;exit $LASTEXITCODE}
+          [xml]$trx=Get-Content ./ci-results/rust-ui/ui-transport.trx -Raw
+          if([int]$trx.TestRun.ResultSummary.Counters.passed -ne 1 -or [int]$trx.TestRun.ResultSummary.Counters.total -ne 1){throw 'UI transport regression must execute and pass'}
       - uses: actions/download-artifact@v8
         with:
           name: reconciliation-contracts

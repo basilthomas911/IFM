@@ -305,5 +305,16 @@
   "desktopScenarios": [
     "assigned-fund-mismatch",
     "assigned-fund-order-confirmation"
+  ],
+  "windowsDotnet": [
+    {
+      "project": "TomasAI.IFM.UI.Rust.SystemTests",
+      "classes": [
+        "UiClientTransportRegistrationTests"
+      ],
+      "files": [
+        "TomasAI.IFM.UI.Rust.SystemTests/UiClientTransportRegistrationTests.cs"
+      ]
+    }
   ]
 }

@@ -87,6 +87,8 @@ jobs:
           rustup toolchain install $toolchain --profile minimal
           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
           New-Item -ItemType Directory ../ci-results/native -Force | Out-Null
+          $env:IFM_MARKETDATA_RECOVERY_OUTBOX=[IO.Path]::GetFullPath('../ci-results/native/recovery-outbox')
+          New-Item -ItemType Directory $env:IFM_MARKETDATA_RECOVERY_OUTBOX -Force | Out-Null
           cargo "+$toolchain" test --locked --lib --test committed_book --test committed_ownership --test lane_transport -- --test-threads=1 *> ../ci-results/native/tests.log
           if($LASTEXITCODE -ne 0){Get-Content ../ci-results/native/tests.log -Tail 100;exit $LASTEXITCODE}
           Get-Content ../ci-results/native/tests.log | Select-String 'test result:'

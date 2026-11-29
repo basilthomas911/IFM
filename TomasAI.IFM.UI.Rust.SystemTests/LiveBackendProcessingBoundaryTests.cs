@@ -5,12 +5,13 @@ using TomasAI.IFM.Domain.Trade.Shared.Order;
 using TomasAI.IFM.Domain.Trade.Shared.Portfolio;
 using TomasAI.IFM.UI.Net.ViewModels.Portfolio;
 using TomasAI.IFM.UI.Rust.Bridge.Net;
+using TomasAI.IFM.Domain.MarketData.Shared;
 
 /// <summary>Opt-in read-only qualification against the user's running development backend. Never submits commands or starts feeds.</summary>
 public sealed class LiveBackendProcessingBoundaryTests
 {
     [LiveBackendBoundaryFact]
-    public async Task Server_session_and_six_hour_saved_chart_are_available_without_enabling_live_feed()
+    public async Task Server_session_and_saved_lifetime_chart_are_available_without_enabling_live_feed()
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
         await using var scope = new RustClientServiceScope(Environment.GetEnvironmentVariable("IFM_UI_NATS_URL") ?? "nats://localhost:4222");
@@ -21,7 +22,13 @@ public sealed class LiveBackendProcessingBoundaryTests
         Assert.True(session.IsValid); Assert.Equal(day, session.OperationalValueDate);
         var position = StrategyPositionId.Create(id, TradeStrategyKind.IronCondor);
         var chart = await scope.Services.StrategyTradePlanQueries.GetIronCondorChartAsync(position, day, deadline.Token);
-        Assert.Equal(TimeSpan.FromHours(6), chart.EndUtc - chart.StartUtc);
+        var tradeRead = await scope.Services.EstablishedTrades.GetAsync(id, TradeStrategyKind.IronCondor, deadline.Token);
+        Assert.True(tradeRead.Success, tradeRead.ErrorMessage);
+        Assert.NotNull(tradeRead.Value);
+        var tradeDate = Assert.IsType<DateOnly>(tradeRead.Value.TradeDate);
+        var maturity = Assert.IsType<DateOnly>(tradeRead.Value.MaturityDate);
+        Assert.Equal(FuturesTradingValueDate.GetSessionStartUtc(tradeDate).UtcDateTime, chart.StartUtc);
+        Assert.Equal(FuturesTradingValueDate.GetSessionEndUtc(maturity).UtcDateTime, chart.EndUtc);
         Assert.NotEmpty(chart.Points);
         Assert.All(chart.Points, point => Assert.InRange(point.AtUtc, chart.StartUtc, chart.EndUtc));
         Assert.Equal(chart.Points.OrderBy(point => point.AtUtc), chart.Points);
