@@ -4,7 +4,8 @@ param(
  [string]$StandaloneExe='.artifacts/standalone-rust-ui/app/TomasAI.IFM.UI.Rust.eGui.exe',
  [string]$FixtureDirectory='TomasAI.IFM.UI.Rust.eGui/tests/fixtures/backend',
  [string]$ContractTool='.artifacts/standalone-contract-tool/bin/ContractFixtures/debug/ContractFixtures.dll',
- [switch]$PrepareHybrid
+ [switch]$PrepareHybrid,
+ [string]$NatsUrl
 )
 $ErrorActionPreference='Stop'
 $repoRoot=(Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
@@ -38,9 +39,15 @@ try{
  if($Variant -ne 'Standalone' -and ($PrepareHybrid -or -not(Test-Path -LiteralPath (Join-Path $hybridManaged 'TomasAI.IFM.UI.Rust.Bridge.Net.dll')))){
   Invoke-Checked dotnet @('build','TomasAI.IFM.UI.Rust.Bridge.Net/TomasAI.IFM.UI.Rust.Bridge.Net.csproj','-c','Release','-m:1','-o',$hybridManaged)
  }
- Invoke-Checked docker @('run','-d','--name',$container,'-p','127.0.0.1::4222','nats:2.12.0-alpine');$containerStarted=$true
- $port=(& docker port $container 4222/tcp).Trim().Split(':')[-1];if($LASTEXITCODE -ne 0 -or $port -eq '4222'){throw 'Isolated broker allocation failed'}
- $env:IFM_UI_NATS_URL="nats://127.0.0.1:$port";$env:IFM_UI_MARKETDATA_NATS_URL=$env:IFM_UI_NATS_URL;$env:IFM_UI_MARKETDATA_SCOPE='nativecompat'
+ if($NatsUrl){
+  $endpoint=[Uri]$NatsUrl
+  if(-not $endpoint.IsLoopback -or $endpoint.Scheme -ne 'nats' -or $endpoint.Port -eq 4222 -or $endpoint.UserInfo){throw 'Desktop fixtures require an isolated loopback broker on a non-development port'}
+ }else{
+  Invoke-Checked docker @('run','-d','--name',$container,'-p','127.0.0.1::4222','nats:2.12.0-alpine');$containerStarted=$true
+  $port=(& docker port $container 4222/tcp).Trim().Split(':')[-1];if($LASTEXITCODE -ne 0 -or $port -eq '4222'){throw 'Isolated broker allocation failed'}
+  $NatsUrl="nats://127.0.0.1:$port"
+ }
+ $env:IFM_UI_NATS_URL=$NatsUrl;$env:IFM_UI_MARKETDATA_NATS_URL=$env:IFM_UI_NATS_URL;$env:IFM_UI_MARKETDATA_SCOPE='nativecompat'
  Remove-Item Env:IFM_UI_NATS_CREDENTIALS -ErrorAction SilentlyContinue;Remove-Item Env:IFM_UI_NATS_TOKEN -ErrorAction SilentlyContinue
  $env:IFM_UI_BROKER_ACCOUNT_ALIAS='IFM-EMULATOR-PAPER';$env:IFM_UI_BROKER_ENVIRONMENT='Emulator';$env:IFM_UI_OPERATOR=[Environment]::UserName
  $env:IFM_UI_REQUEST_TIMEOUT_SECONDS='10';$env:IFM_RUST_UI_MODE='live';$env:DOTNET_ENVIRONMENT='Development'

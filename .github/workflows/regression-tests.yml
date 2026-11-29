@@ -1,0 +1,114 @@
+name: Regression tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regressions-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  inventory:
+    name: Discover required regression suites
+    runs-on: ubuntu-24.04
+    outputs:
+      projects: ${{ steps.projects.outputs.projects }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - id: projects
+        shell: pwsh
+        run: |
+          $manifest=Get-Content test-support/regression-ci/manifest.json -Raw | ConvertFrom-Json
+          $projects=ConvertTo-Json -InputObject @($manifest.dotnet.project) -Compress
+          "projects=$projects" >> $env:GITHUB_OUTPUT
+
+  backend:
+    name: ${{ matrix.project }}
+    needs: inventory
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.inventory.outputs.projects) }}
+    env:
+      IFM_NATS_URL: nats://127.0.0.1:14222
+      IFM_TEST_REALTIME_NATS: nats://127.0.0.1:14222
+      IFM_TRADE_ACTION_TEST_NATS_URL: nats://127.0.0.1:14222
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Enable isolated JetStream broker
+        shell: bash
+        run: |
+          docker run -d --name regression-nats -p 127.0.0.1:14222:4222 nats:2.12.0-alpine --jetstream
+      - name: Run every inventoried class, rejecting skips and missing classes
+        shell: pwsh
+        env:
+          REGRESSION_PROJECT: ${{ matrix.project }}
+        run: ./scripts/Verification/Test-RegressionSuite.ps1 -Project $env:REGRESSION_PROJECT -ResultsDirectory ./ci-results/backend
+      - name: Publish test results and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: regression-${{ matrix.project }}
+          path: ci-results/backend/
+          if-no-files-found: warn
+          retention-days: 14
+
+  native-market-data:
+    name: Native Rust market-data regressions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+          persist-credentials: false
+      - name: Run library and committed-book, ownership and SDK transport regressions
+        shell: pwsh
+        working-directory: TomasAI.IFM.Application.MarketData.Rust
+        run: |
+          $toolchain=[regex]::Match((Get-Content ../TomasAI.IFM.UI.Rust.eGui/rust-toolchain.toml -Raw),'channel\s*=\s*"([^"]+)"').Groups[1].Value
+          rustup toolchain install $toolchain --profile minimal
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          New-Item -ItemType Directory ../ci-results/native -Force | Out-Null
+          cargo "+$toolchain" test --locked --lib --test committed_book --test committed_ownership --test lane_transport -- --test-threads=1 *> ../ci-results/native/tests.log
+          if($LASTEXITCODE -ne 0){Get-Content ../ci-results/native/tests.log -Tail 100;exit $LASTEXITCODE}
+          Get-Content ../ci-results/native/tests.log | Select-String 'test result:'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: regression-native-market-data
+          path: ci-results/native/
+          if-no-files-found: warn
+          retention-days: 14
+
+  python:
+    name: Operational Python regressions (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Run capture and replay boundary regressions
+        working-directory: scripts/RealtimeMailboxSessions
+        run: python -m unittest -v test_operational_boundary test_replay_after_capture

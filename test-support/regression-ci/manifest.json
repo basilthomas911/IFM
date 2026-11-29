@@ -1,0 +1,309 @@
+{
+  "sourceCommit": "8450fc9010eb43590bf44b209b9b133a855d87df",
+  "dotnet": [
+    {
+      "project": "TomasAI.IFM.Application.MarketData.Rust.Host.Tests",
+      "classes": [
+        "FuturesCompositionQuoteClockTests",
+        "NativeIndicatorSeedTests",
+        "NativeJournalCompactionTests"
+      ],
+      "files": [
+        "TomasAI.IFM.Application.MarketData.Rust.Host.Tests/FuturesCompositionQuoteClockTests.cs",
+        "TomasAI.IFM.Application.MarketData.Rust.Host.Tests/NativeIndicatorSeedTests.cs",
+        "TomasAI.IFM.Application.MarketData.Rust.Host.Tests/NativeJournalCompactionTests.cs"
+      ]
+    },
+    {
+      "project": "TomasAI.IFM.Application.MarketData.UnitTests",
+      "classes": [
+        "DatabentoContractMetadataPublicationTests",
+        "DatabentoResiliencyTests",
+        "HistoricalAnalyticsWarmupServiceTests",
+        "IndicatorInitializationWindowTests",
+        "OrderCompositionSnapshotTests"
+      ],
+      "files": [
+        "TomasAI.IFM.Application.MarketData.UnitTests/DatabentoContractMetadataPublicationTests.cs",
+        "TomasAI.IFM.Application.MarketData.UnitTests/DatabentoResiliencyTests.cs",
+        "TomasAI.IFM.Application.MarketData.UnitTests/HistoricalAnalyticsWarmupServiceTests.cs",
+        "TomasAI.IFM.Application.MarketData.UnitTests/IndicatorInitializationWindowTests.cs",
+        "TomasAI.IFM.Application.MarketData.UnitTests/OrderCompositionSnapshotTests.cs"
+      ]
+    },
+    {
+      "project": "TomasAI.IFM.Application.ServerManager.SchedulerHost.PortableTests",
+      "classes": [
+        "SchedulerPipeFrameTests"
+      ],
+      "files": [
+        "TomasAI.IFM.Application.ServerManager.SchedulerHost.PortableTests/SchedulerPipeFrameTests.cs"
+      ]
+    },
+    {
+      "project": "TomasAI.IFM.Application.Storage.IntegrationTests",
+      "classes": [
+        "Stage4DurableIntentPostgresTests",
+        "Stage4DurableIntentSafetyTests",
+        "TradeFixtureIsolationTests",
+        "TradeFlowStorageTests"
+      ],
+      "files": [
+        "TomasAI.IFM.Application.Storage.IntegrationTests/MarketDataServiceDb/Stage4DurableIntentPostgresTests.cs",
+        "TomasAI.IFM.Application.Storage.IntegrationTests/TradeDb/TradeFixtureIsolationTests.cs",
+        "TomasAI.IFM.Application.Storage.IntegrationTests/TradeDb/TradeFlowStorageTests.cs"
+      ]
+    },
+    {
+      "project": "TomasAI.IFM.Application.TradeBroker.UnitTests",
+      "classes": [
+        "DevelopmentEmulatorQuoteSafetyTests",
+        "EmulatorCheckpointRecoveryTests",
+        "EmulatorHistoricalCashReconciliationTests",
+        "EmulatorOpeningPositionRecoveryTests",
+        "EmulatorOwnerCheckpointTests",
+        "EmulatorScenarioQuarantineTests"
+      ],
+      "files": [
+        "TomasAI.IFM.Application.TradeBroker.UnitTests/DevelopmentEmulatorQuoteSafetyTests.cs",
+        "TomasAI.IFM.Application.TradeBroker.UnitTests/EmulatorCheckpointRecoveryTests.cs",
+        "TomasAI.IFM.Application.TradeBroker.UnitTests/EmulatorHistoricalCashReconciliationTests.cs",
+        "TomasAI.IFM.Application.TradeBroker.UnitTests/EmulatorOpeningPositionRecoveryTests.cs",
+        "TomasAI.IFM.Application.TradeBroker.UnitTests/EmulatorOwnerCheckpointTests.cs",
+        "TomasAI.IFM.Application.TradeBroker.UnitTests/EmulatorScenarioQuarantineTests.cs"
+      ]
+    },
+    {
+      "project": "TomasAI.IFM.Domain.Application.UnitTests",
+      "classes": [
+        "ApplicationStartupWorkflowTests"
+      ],
+      "files": [
+        "TomasAI.IFM.Domain.Application.UnitTests/ApplicationStartupWorkflowTests.cs"
+      ]
+    },
+    {
+      "project": "TomasAI.IFM.Domain.MarketData.Analytics.UnitTests",
+      "classes": [
+        "BarCheckpointRecoveryTests",
+        "DailyAtrItiTests",
+        "EmaSeedBatchTests",
+        "FuturesItiSignalCommandActorTests",
+        "FuturesItiSignalGeneratedCompleteTests",
+        "FuturesItiSignalRealtimeActorTests",
+        "FuturesItiSourceCaptureProtocolTests",
+        "FuturesVxStartupRoutingTests",
+        "MarketTradingTimeTests",
+        "RegimeDiscoverySessionFreshnessTests"
+      ],
+      "files": [
+        "TomasAI.IFM.Domain.MarketData.Analytics.UnitTests/FuturesItiSignal/DailyAtrItiTests.cs",
+        "TomasAI.IFM.Domain.MarketData.Analytics.UnitTests/FuturesItiSignal/FuturesItiSignalCommandActorTests.cs",
+        "TomasAI.IFM.Domain.MarketData.Analytics.UnitTests/FuturesItiSignal/FuturesItiSignalGeneratedCompleteTests.cs",
+        "TomasAI.IFM.Domain.MarketData.Analytics.UnitTests/FuturesItiSignal/FuturesItiSignalRealtimeActorTests.cs",
+        "TomasAI.IFM.Domain.MarketData.Analytics.UnitTests/FuturesItiSignal/FuturesItiSourceCaptureProtocolTests.cs",
+        "TomasAI.IFM.Domain.MarketData.Analytics.UnitTests/FuturesTradeSessionBarSignal/BarCheckpointRecoveryTests.cs",
+        "TomasAI.IFM.Domain.MarketData.Analytics.UnitTests/FuturesVxTermStructureSignal/FuturesVxStartupRoutingTests.cs",
+        "TomasAI.IFM.Domain.MarketData.Analytics.UnitTests/RegimeDiscovery/MarketTradingTimeTests.cs",
+        "TomasAI.IFM.Domain.MarketData.Analytics.UnitTests/RegimeDiscovery/RegimeDiscoverySessionFreshnessTests.cs",
+        "TomasAI.IFM.Domain.MarketData.Analytics.UnitTests/SignalOwnership/EmaSeedBatchTests.cs"
+      ]
+    },
+    {
+      "project": "TomasAI.IFM.Domain.MarketData.Feed.UnitTests",
+      "classes": [
+        "VxCaptureBackpressureTests"
+      ],
+      "files": [
+        "TomasAI.IFM.Domain.MarketData.Feed.UnitTests/RealtimeDelivery/VxCaptureBackpressureTests.cs"
+      ]
+    },
+    {
+      "project": "TomasAI.IFM.Domain.Portfolio.IntegrationTests",
+      "classes": [
+        "AccountReconciliationIntegrationTests",
+        "EmulatorScenarioQuarantineIntegrationTests",
+        "FinancialBookPreparationIntegrationTests",
+        "FinancialQueryIntegrationTests",
+        "FundOrderTradeActionQueryIntegrationTests",
+        "LegacyRealizationCashReclassificationIntegrationTests",
+        "PortfolioOrderCompositionIntegrationTests",
+        "TradeExecutionActionQueryIntegrationTests"
+      ],
+      "files": [
+        "TomasAI.IFM.Domain.Portfolio.IntegrationTests/Messaging/FundOrderTradeActionQueryIntegrationTests.cs",
+        "TomasAI.IFM.Domain.Portfolio.IntegrationTests/Messaging/TradeExecutionActionQueryIntegrationTests.cs",
+        "TomasAI.IFM.Domain.Portfolio.IntegrationTests/Persistence/AccountReconciliationIntegrationTests.cs",
+        "TomasAI.IFM.Domain.Portfolio.IntegrationTests/Persistence/AssignedFundEntryTests.cs",
+        "TomasAI.IFM.Domain.Portfolio.IntegrationTests/Persistence/EmulatorScenarioQuarantineIntegrationTests.cs",
+        "TomasAI.IFM.Domain.Portfolio.IntegrationTests/Persistence/FinancialBookPreparationIntegrationTests.cs",
+        "TomasAI.IFM.Domain.Portfolio.IntegrationTests/Persistence/FinancialQueryIntegrationTests.cs",
+        "TomasAI.IFM.Domain.Portfolio.IntegrationTests/Persistence/LegacyRealizationCashReclassificationIntegrationTests.cs"
+      ]
+    },
+    {
+      "project": "TomasAI.IFM.Domain.Portfolio.UnitTests",
+      "classes": [
+        "BrokerExecutionAccountingModelTests",
+        "CanonicalPortfolioQueryWireTests",
+        "EmulatorScenarioReversalTests",
+        "FundOrderTradeActionTests",
+        "FundPerformanceMetricsTests",
+        "FundTradeExecutionLifecycleTests",
+        "LegacyRealizationCashReclassificationTests",
+        "PortfolioEntryApprovalFingerprintTests",
+        "PortfolioOrderCompositionModelTests"
+      ],
+      "files": [
+        "TomasAI.IFM.Domain.Portfolio.UnitTests/Architecture/CanonicalPortfolioQueryWireTests.cs",
+        "TomasAI.IFM.Domain.Portfolio.UnitTests/Financial/BrokerExecutionAccountingModelTests.cs",
+        "TomasAI.IFM.Domain.Portfolio.UnitTests/Financial/EmulatorScenarioReversalTests.cs",
+        "TomasAI.IFM.Domain.Portfolio.UnitTests/Financial/LegacyRealizationCashReclassificationTests.cs",
+        "TomasAI.IFM.Domain.Portfolio.UnitTests/FundPerformanceMetricsTests.cs",
+        "TomasAI.IFM.Domain.Portfolio.UnitTests/OrderComposition/PortfolioEntryApprovalFingerprintTests.cs",
+        "TomasAI.IFM.Domain.Portfolio.UnitTests/OrderComposition/PortfolioOrderCompositionModelTests.cs",
+        "TomasAI.IFM.Domain.Portfolio.UnitTests/Query/FundOrderTradeActionTests.cs",
+        "TomasAI.IFM.Domain.Portfolio.UnitTests/Workflow/FundTradeExecutionLifecycleTests.cs"
+      ]
+    },
+    {
+      "project": "TomasAI.IFM.Domain.Portfolio.VerificationTests",
+      "classes": [
+        "OrderCompositionEventWireContractTests"
+      ],
+      "files": [
+        "TomasAI.IFM.Domain.Portfolio.VerificationTests/Contracts/OrderCompositionEventWireContractTests.cs"
+      ]
+    },
+    {
+      "project": "TomasAI.IFM.Domain.Trade.UnitTests",
+      "classes": [
+        "CommittedCancellationSourceTests",
+        "CommittedCompositionSubscriptionProjectorTests",
+        "DailyAtrFuturesTests",
+        "DailyFuturesEntryLifecycleTests",
+        "DailyFuturesGateTests",
+        "EmulatorFuturesQuoteForwardingTests",
+        "EmulatorOptionQuoteForwardingTests",
+        "FuturesClockCompositionTests",
+        "HistoricalOptionAccountRecoveryTests",
+        "OrderPreparationComputeTests",
+        "PortfolioOrderCompositionMapperTests",
+        "PositionPlanRoutingTests",
+        "StrategyExecutionHandoffTests",
+        "TradeActionEligibilityTests",
+        "VerticalSpreadPositionSettlementTests",
+        "WorkflowCompositionInputCacheTests",
+        "WorkflowInputPreparationServiceTests"
+      ],
+      "files": [
+        "TomasAI.IFM.Domain.Trade.UnitTests/OrderPreparationComputeTests.cs",
+        "TomasAI.IFM.Domain.Trade.UnitTests/RealtimeDelivery/VerticalSpreadPositionSettlementTests.cs",
+        "TomasAI.IFM.Domain.Trade.UnitTests/Strategy/Workflow/IntrinsicTime/MarketCondition/DailyFuturesGateTests.cs",
+        "TomasAI.IFM.Domain.Trade.UnitTests/Strategy/Workflow/IntrinsicTime/OrderComposer/CommittedCancellationSourceTests.cs",
+        "TomasAI.IFM.Domain.Trade.UnitTests/Strategy/Workflow/IntrinsicTime/OrderComposer/CommittedCompositionSubscriptionProjectorTests.cs",
+        "TomasAI.IFM.Domain.Trade.UnitTests/Strategy/Workflow/IntrinsicTime/OrderComposer/FuturesClockCompositionTests.cs",
+        "TomasAI.IFM.Domain.Trade.UnitTests/Strategy/Workflow/IntrinsicTime/RiskManager/PortfolioOrderCompositionMapperTests.cs",
+        "TomasAI.IFM.Domain.Trade.UnitTests/Strategy/Workflow/IntrinsicTime/RiskManager/StrategyExecutionHandoffTests.cs",
+        "TomasAI.IFM.Domain.Trade.UnitTests/Strategy/Workflow/IntrinsicTime/Runtime/WorkflowCompositionInputCacheTests.cs",
+        "TomasAI.IFM.Domain.Trade.UnitTests/Strategy/Workflow/IntrinsicTime/Runtime/WorkflowInputPreparationServiceTests.cs",
+        "TomasAI.IFM.Domain.Trade.UnitTests/Strategy/Workflow/IntrinsicTime/TradeSelection/DailyFuturesEntryLifecycleTests.cs",
+        "TomasAI.IFM.Domain.Trade.UnitTests/TradeFlow/DailyAtrFuturesTests.cs",
+        "TomasAI.IFM.Domain.Trade.UnitTests/TradeFlow/EmulatorFuturesQuoteForwardingTests.cs",
+        "TomasAI.IFM.Domain.Trade.UnitTests/TradeFlow/EmulatorOptionQuoteForwardingTests.cs",
+        "TomasAI.IFM.Domain.Trade.UnitTests/TradeFlow/HistoricalOptionAccountRecoveryTests.cs",
+        "TomasAI.IFM.Domain.Trade.UnitTests/TradeFlow/PositionPlanRoutingTests.cs",
+        "TomasAI.IFM.Domain.Trade.UnitTests/TradeFlow/TradeActionEligibilityTests.cs"
+      ]
+    },
+    {
+      "project": "TomasAI.IFM.Framework.Messaging.Nats.IntegratedTests",
+      "classes": [
+        "DurableQueueStartupBacklogIntegrationTests"
+      ],
+      "files": [
+        "TomasAI.IFM.Framework.Messaging.Nats.IntegratedTests/DurableQueueStartupBacklogIntegrationTests.cs"
+      ]
+    },
+    {
+      "project": "TomasAI.IFM.Framework.Messaging.Nats.UnitTests",
+      "classes": [
+        "RealtimeActorStreamPreparationTests",
+        "RealtimeDurableBrokerTests",
+        "RealtimeFilePartitionTests",
+        "RealtimeInterestRecoveryTests",
+        "RealtimePhysicalBatchTests",
+        "RealtimeSettlementIncarnationTests"
+      ],
+      "files": [
+        "TomasAI.IFM.Framework.Messaging.Nats.UnitTests/RealtimeActorStreamPreparationTests.cs",
+        "TomasAI.IFM.Framework.Messaging.Nats.UnitTests/RealtimeDurableBrokerTests.cs",
+        "TomasAI.IFM.Framework.Messaging.Nats.UnitTests/RealtimeFilePartitionTests.cs",
+        "TomasAI.IFM.Framework.Messaging.Nats.UnitTests/RealtimeInterestRecoveryTests.cs",
+        "TomasAI.IFM.Framework.Messaging.Nats.UnitTests/RealtimePhysicalBatchTests.cs",
+        "TomasAI.IFM.Framework.Messaging.Nats.UnitTests/RealtimeSettlementIncarnationTests.cs"
+      ]
+    },
+    {
+      "project": "TomasAI.IFM.LivePipeline.IntegrationTests",
+      "classes": [
+        "ClosedDailyInitializationTests",
+        "EmaRegimeWarmupTests",
+        "IndicatorHealthMonitorTests",
+        "OperationalQualificationTests",
+        "PlannedClosurePipelineHealthTests",
+        "PortfolioDecisionStatePreparationTests",
+        "StoredSessionIndicatorSeedTests"
+      ],
+      "files": [
+        "TomasAI.IFM.LivePipeline.IntegrationTests/ClosedDailyInitializationTests.cs",
+        "TomasAI.IFM.LivePipeline.IntegrationTests/EmaRegimeWarmupTests.cs",
+        "TomasAI.IFM.LivePipeline.IntegrationTests/IndicatorHealthMonitorTests.cs",
+        "TomasAI.IFM.LivePipeline.IntegrationTests/OperationalQualificationTests.cs",
+        "TomasAI.IFM.LivePipeline.IntegrationTests/PlannedClosurePipelineHealthTests.cs",
+        "TomasAI.IFM.LivePipeline.IntegrationTests/PortfolioDecisionStatePreparationTests.cs",
+        "TomasAI.IFM.LivePipeline.IntegrationTests/StoredSessionIndicatorSeedTests.cs"
+      ]
+    }
+  ],
+  "liveDevelopment": [
+    {
+      "path": "TomasAI.IFM.LivePipeline.IntegrationTests/NativeOptionsRecoveryLiveIntegrationTests.cs",
+      "classes": [
+        "NativeOptionsRecoveryLiveIntegrationTests"
+      ]
+    },
+    {
+      "path": "TomasAI.IFM.UI.Rust.SystemTests/LiveBackendProcessingBoundaryTests.cs",
+      "classes": [
+        "LiveBackendProcessingBoundaryTests"
+      ]
+    }
+  ],
+  "rustUi": {
+    "library": "all non-ignored library tests",
+    "integrationTargets": [
+      "assigned_fund_id",
+      "broker_order_ui",
+      "trade_blotter",
+      "trade_workspace",
+      "typed_broker_views"
+    ]
+  },
+  "rustMarketData": {
+    "library": "all non-ignored library tests",
+    "integrationTargets": [
+      "committed_book",
+      "committed_ownership",
+      "lane_transport"
+    ]
+  },
+  "python": [
+    "scripts/RealtimeMailboxSessions/test_operational_boundary.py",
+    "scripts/RealtimeMailboxSessions/test_replay_after_capture.py"
+  ],
+  "desktopScenarios": [
+    "assigned-fund-mismatch",
+    "assigned-fund-order-confirmation"
+  ]
+}

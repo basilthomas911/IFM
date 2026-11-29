@@ -48,7 +48,7 @@ jobs:
           retention-days: 14
 
   rust-ui:
-    name: Rust fund and position UI reconciliation
+    name: Rust UI reconciliation and regression suite
     needs: integration
     runs-on: windows-2025
     timeout-minutes: 45
@@ -58,7 +58,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          lfs: true
           persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
       - name: Install repository-pinned Rust toolchain
         working-directory: TomasAI.IFM.UI.Rust.eGui
         run: rustup show active-toolchain
@@ -73,11 +79,34 @@ jobs:
         run: |
           cargo test --locked --lib account_reconciliation *> ../ci-results/rust-ui/rust-baseline.log
           if ($LASTEXITCODE -ne 0) { Get-Content ../ci-results/rust-ui/rust-baseline.log -Tail 60; exit $LASTEXITCODE }
+      - name: Run all Rust library tests and the added UI integration suites
+        working-directory: TomasAI.IFM.UI.Rust.eGui
+        run: |
+          cargo test --locked --lib --test assigned_fund_id --test broker_order_ui --test trade_blotter --test trade_workspace --test typed_broker_views -- --test-threads=1 *> ../ci-results/rust-ui/all-regressions.log
+          if($LASTEXITCODE -ne 0){Get-Content ../ci-results/rust-ui/all-regressions.log -Tail 100;exit $LASTEXITCODE}
+          Get-Content ../ci-results/rust-ui/all-regressions.log | Select-String 'test result:'
+      - name: Build desktop fixture tools and native UI
+        run: |
+          dotnet build TomasAI.IFM.UI.Rust.eGui/tools/ContractFixtures -m:1 -nodeReuse:false -p:UseSharedCompilation=false --artifacts-path .artifacts/standalone-contract-tool
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          dotnet build TomasAI.IFM.UI.Rust.eGui/tools/DesktopAcceptance -m:1 -nodeReuse:false -p:UseSharedCompilation=false --artifacts-path .artifacts/standalone-desktop-tool
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          Push-Location TomasAI.IFM.UI.Rust.eGui
+          try{cargo build --locked --bin ifm-ui-egui;if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}}finally{Pop-Location}
+      - name: Start isolated desktop fixture broker
+        run: ./scripts/Verification/Start-CiNats.ps1 -ResultsDirectory ./ci-results/rust-ui/nats
+      - name: Run both AssignedFundId desktop regressions
+        run: |
+          foreach($scenario in 'assigned-fund-mismatch','assigned-fund-order-confirmation'){
+            ./scripts/UI/Rust/Test-StandaloneDesktopParity.ps1 -Scenario "TomasAI.IFM.UI.Rust.eGui/tests/desktop/$scenario.json" -Variant Standalone -StandaloneExe TomasAI.IFM.UI.Rust.eGui/target/debug/ifm-ui-egui.exe -NatsUrl $env:IFM_CI_NATS_URL
+          }
       - name: Publish Rust UI diagnostics
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: reconciliation-rust-ui-results
-          path: ci-results/rust-ui/
+          path: |
+            ci-results/rust-ui/
+            .artifacts/standalone-desktop-parity/
           if-no-files-found: warn
           retention-days: 14

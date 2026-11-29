@@ -1,0 +1,30 @@
+name: Live development regressions
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ifm-live-development
+  cancel-in-progress: false
+
+jobs:
+  live:
+    if: github.ref == 'refs/heads/main' && github.repository == 'basilthomas911/IFM'
+    name: Live options recovery and running backend/UI
+    runs-on: [self-hosted, Windows, X64, ifm-live-development]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+          persist-credentials: false
+      - name: Verify live prerequisites and execute every live regression
+        shell: pwsh
+        run: ./scripts/Verification/Test-LiveRegressions.ps1
+      # Real account values, saved charts and desktop images remain on the
+      # dedicated machine. Do not upload private development evidence publicly.
