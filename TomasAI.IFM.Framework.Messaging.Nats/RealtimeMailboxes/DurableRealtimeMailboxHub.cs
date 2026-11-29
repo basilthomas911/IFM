@@ -22,12 +22,14 @@ public sealed class DurableRealtimeMailboxHub(RealtimeMailboxOptions options, IN
     readonly ConcurrentDictionary<string, Mailbox> mailboxes = new(StringComparer.Ordinal);
     readonly ConcurrentDictionary<ActorThreadId, Mailbox> mailboxesByIdentity = new();
     readonly ConcurrentDictionary<string, string> actorKeys = new(StringComparer.Ordinal);
+    readonly ConcurrentDictionary<string, byte> legacyActors = new(StringComparer.Ordinal);
     readonly ConcurrentDictionary<string, byte> registeredStreams = new(StringComparer.Ordinal);
     readonly ConcurrentDictionary<string, string> publicationFailures = new(StringComparer.Ordinal);
     readonly ConcurrentDictionary<string, Publication> publications = new(StringComparer.Ordinal);
     readonly ConcurrentDictionary<string, byte> confirming = new(StringComparer.Ordinal);
     readonly ConcurrentDictionary<string, Lazy<Task<INatsJSStream>>> streams = new(StringComparer.Ordinal);
     readonly ConcurrentDictionary<string, StreamTransport> transports = new(StringComparer.Ordinal);
+    readonly string publicationEpoch = Guid.NewGuid().ToString("N");
     readonly TaskCompletionSource ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     readonly CancellationTokenSource stopping = new();
     readonly SemaphoreSlim startGate = new(1, 1);
@@ -90,6 +92,7 @@ public sealed class DurableRealtimeMailboxHub(RealtimeMailboxOptions options, IN
         public long Fetched;
         public bool PendingKnown;
         public bool SinglePhysicalSlotKnown;
+        public bool UsesInterestRetention;
         public ulong BrokerPending; public int BrokerUnacknowledged;
     }
     sealed class StreamTransport
@@ -119,17 +122,29 @@ public sealed class DurableRealtimeMailboxHub(RealtimeMailboxOptions options, IN
                 || schedulerNamespace.StartsWith("TomasAI.IFM.Application.EventModelActor.", StringComparison.Ordinal))) schedulerType = null;
             await RealtimeMailboxRuntimePreparation.PrepareAsync(schedulerType, token).ConfigureAwait(false);
             js = await connectionManager.GetJetStreamContextAsync(connectionOptions.Url, token).ConfigureAwait(false);
-            outbox = new(options); VerifyOwnershipProtocol(); LoadRegistry();
+            outbox = new(options); VerifyOwnershipProtocol();
+            var recovered = RealtimeMailboxRegistry.Recover(Path.Combine(options.Directory,options.Epoch,"mailboxes"),outbox.Pending(),options.MaximumMailboxes);
             var actors = owner.Children.Keys.Where(identity => identity.ActorType == ActorType.Realtime)
-                .Select(identity => identity.Name).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
+                .Select(identity => identity.Name).Concat(recovered.Select(identity=>identity.Name)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
             if (actors.Length > options.MaximumMailboxes) throw new IOException("Realtime actor stream registry exceeds its configured capacity.");
             await Parallel.ForEachAsync(actors, new ParallelOptions { MaxDegreeOfParallelism = options.DeliveryConcurrency, CancellationToken = token },
                 async (actor, ct) =>
                 {
                     if (string.IsNullOrWhiteSpace(actor) || actor.Length > 256) throw new InvalidDataException("Invalid realtime actor stream name.");
-                    var name = ActorStreamName(actor);
-                    await streams.GetOrAdd(name, _ => new Lazy<Task<INatsJSStream>>(() => PrepareStreamAsync(actor, name, ct))).Value.WaitAsync(ct).ConfigureAwait(false);
+                    // Preserve a compatible existing unpartitioned actor stream.
+                    // Never relocate pending broker work during an upgrade.
+                    if (RealtimeMailboxStreamLayout.Count(options)>1 && await FindStreamAsync(RealtimeMailboxStreamLayout.ActorStream(options,actor),ct).ConfigureAwait(false) is not null)
+                    {
+                        legacyActors.TryAdd(actor,0);
+                        registeredStreams.TryAdd(RealtimeMailboxStreamLayout.ActorStream(options,actor),0);
+                    }
+                    foreach (var name in ActorStreamNames(actor))
+                        await streams.GetOrAdd(name, _ => new Lazy<Task<INatsJSStream>>(() => PrepareStreamAsync(actor, name, ct))).Value.WaitAsync(ct).ConfigureAwait(false);
                 }).ConfigureAwait(false);
+            foreach(var identity in recovered)
+            {
+                var mailbox=GetMailbox(identity);registeredStreams.TryAdd(StreamName(mailbox),0);
+            }
             confirmer = ConfirmSourcesAsync(stopping.Token);
             publisher = PublishPendingAsync(stopping.Token);
             workers = Enumerable.Range(0, options.DeliveryConcurrency).Select(_ => DeliverReadyAsync(stopping.Token)).ToArray();
@@ -213,13 +228,19 @@ public sealed class DurableRealtimeMailboxHub(RealtimeMailboxOptions options, IN
             if (mailboxes.TryGetValue(key, out found)) { mailboxesByIdentity.TryAdd(identity, found); return found; }
             if (mailboxes.Count >= options.MaximumMailboxes) throw new IOException("Realtime mailbox registry capacity exhausted.");
             var actorKey = actorKeys.GetOrAdd(identity.Name, RealtimeMailboxCodec.ActorKey);
-            var created = new Mailbox(identity, key, options.StreamPrefix + "_" + options.Epoch + "_" + actorKey,
-                options.StreamPrefix + "." + options.Epoch + "." + actorKey + "." + key);
+            var shard = RealtimeMailboxStreamLayout.Partition(options,key,legacyActors.ContainsKey(identity.Name));
+            var created = new Mailbox(identity, key, options.StreamPrefix + "_" + options.Epoch + "_" + actorKey + (shard < 0 ? "" : "_s" + shard),
+                options.StreamPrefix + "." + options.Epoch + "." + actorKey + (shard < 0 ? "" : ".s" + shard) + "." + key);
             mailboxes.TryAdd(key, created); mailboxesByIdentity.TryAdd(identity, created); return created;
         }
     }
     static string StreamName(Mailbox mailbox) => mailbox.Stream;
-    string ActorStreamName(string actor) => options.StreamPrefix + "_" + options.Epoch + "_" + actorKeys.GetOrAdd(actor, RealtimeMailboxCodec.ActorKey);
+    IEnumerable<string> ActorStreamNames(string actor)
+    {
+        var name = options.StreamPrefix + "_" + options.Epoch + "_" + actorKeys.GetOrAdd(actor, RealtimeMailboxCodec.ActorKey);
+        var count=RealtimeMailboxStreamLayout.Count(options,legacyActors.ContainsKey(actor));
+        return count>1 ? Enumerable.Range(0,count).Select(i=>name+"_s"+i) : [name];
+    }
     static string Subject(Mailbox mailbox) => mailbox.Subject;
     bool IsBatched(Mailbox mailbox) => supervisor.Children.GetValueOrDefault(mailbox.Identity.MailboxId) is IBatchedRealtimeActor;
     async Task EnsureMailboxAsync(Mailbox mailbox, CancellationToken token)
@@ -244,7 +265,7 @@ public sealed class DurableRealtimeMailboxHub(RealtimeMailboxOptions options, IN
             // Independent mailbox setup must not serialize broker RPCs behind
             // the actor-wide incarnation fence. Install only into the exact
             // version captured above; a reset discards this stale result.
-            await initialization.Value.WaitAsync(token).ConfigureAwait(false);
+            var stream = await initialization.Value.WaitAsync(token).ConfigureAwait(false);
             var consumer = await js.CreateOrUpdateConsumerAsync(StreamName(mailbox), new ConsumerConfig("m_" + mailbox.Key)
             {
                 FilterSubject = Subject(mailbox), AckPolicy = ConsumerConfigAckPolicy.Explicit, DeliverPolicy = ConsumerConfigDeliverPolicy.All,
@@ -255,19 +276,30 @@ public sealed class DurableRealtimeMailboxHub(RealtimeMailboxOptions options, IN
                 if (version != transport.Version) throw new IOException("Broker incarnation changed during mailbox preparation.");
                 mailbox.BrokerPending = consumer.Info.NumPending; mailbox.BrokerUnacknowledged = consumer.Info.NumAckPending;
                 mailbox.SinglePhysicalSlotKnown = consumer.Info.Config.MaxAckPending == 1 && consumer.Info.NumAckPending <= 1;
-                SaveRegistry(mailbox); mailbox.TransportVersion = version; mailbox.Consumer = consumer;
+                SaveRegistry(mailbox); mailbox.UsesInterestRetention = stream.Info.Config.Retention == StreamConfigRetention.Interest;
+                mailbox.TransportVersion = version; mailbox.Consumer = consumer;
             }
         }
         finally { mailbox.Initialization.Release(); Metrics.Prepared(preparationStarted); }
     }
+    async Task<INatsJSStream?> FindStreamAsync(string name,CancellationToken token)
+    {
+        try{return await js.GetStreamAsync(name,cancellationToken:token).ConfigureAwait(false);}
+        catch(NatsJSApiException error)when(error.Error.Code==404){return null;}
+    }
     Task<INatsJSStream> PrepareStreamAsync(Mailbox mailbox, CancellationToken token) => PrepareStreamAsync(mailbox.Identity.Name, mailbox.Stream, token);
     async Task<INatsJSStream> PrepareStreamAsync(string actor, string name, CancellationToken token)
     {
-        var config = new StreamConfig(name, [options.StreamPrefix + "." + options.Epoch + "." + RealtimeMailboxCodec.ActorKey(actor) + ".>"])
+        var partitions=RealtimeMailboxStreamLayout.Count(options,legacyActors.ContainsKey(actor));
+        var config = new StreamConfig(name, [options.StreamPrefix + "." + options.Epoch + "." + RealtimeMailboxCodec.ActorKey(actor) + (partitions>1 ? ".s" + name[^1] : "") + ".>"])
         {
             Storage = options.Storage == RealtimeMailboxStorage.Memory ? StreamConfigStorage.Memory : StreamConfigStorage.File,
-            Retention = StreamConfigRetention.Workqueue, Discard = StreamConfigDiscard.New, DiscardNewPerSubject = true,
-            MaxMsgsPerSubject = options.MaximumMessagesPerMailbox, MaxBytes = options.MaximumActorBytes,
+            // Every publication prepares its exact durable consumer first.
+            // Source ownership remains on disk until handler proof, including
+            // across loss of consumer interest. Interest retention avoids the
+            // broker's quadratic WorkQueue filter-overlap scan at cold setup.
+            Retention = StreamConfigRetention.Interest, Discard = StreamConfigDiscard.New, DiscardNewPerSubject = true,
+            MaxMsgsPerSubject = options.MaximumMessagesPerMailbox, MaxBytes = options.MaximumActorBytes / partitions,
             MaxMsgSize = options.MaximumPayloadBytes + 65536, NumReplicas = 1,
             Description = "IFM realtime source owner " + OwnerIdentity()
         };
@@ -285,11 +317,19 @@ public sealed class DurableRealtimeMailboxHub(RealtimeMailboxOptions options, IN
             // Missing broker memory can therefore be rebuilt; other errors must never authorize replacement.
             stream = await js.CreateStreamAsync(config, token).ConfigureAwait(false);
         }
+        catch (NatsJSApiException error) when (error.Error.ErrCode == 10058)
+        {
+            // Existing WorkQueue streams remain usable under the same source
+            // ownership protocol. Inspect and validate; never mutate retention.
+            stream = await js.GetStreamAsync(name, cancellationToken: token).ConfigureAwait(false);
+        }
         var actual = stream.Info.Config;
         if (actual.Description != config.Description
             || actual.Storage != config.Storage || actual.MaxMsgsPerSubject != config.MaxMsgsPerSubject
             || actual.MaxBytes != config.MaxBytes || actual.MaxMsgSize != config.MaxMsgSize
-            || actual.Retention != config.Retention || actual.Discard != config.Discard)
+            || (actual.Retention != config.Retention && actual.Retention != StreamConfigRetention.Workqueue) || actual.Discard != config.Discard
+            || actual.DiscardNewPerSubject != config.DiscardNewPerSubject || actual.NumReplicas != config.NumReplicas
+            || actual.Subjects is null || !actual.Subjects.SequenceEqual(config.Subjects!, StringComparer.Ordinal))
             throw new InvalidOperationException("Realtime stream belongs to another source-journal owner or has incompatible retention/bounds.");
         return stream;
     }
@@ -371,9 +411,13 @@ public sealed class DurableRealtimeMailboxHub(RealtimeMailboxOptions options, IN
                         {
                             // One ordered publish/PubAck for this bounded physical group.
                             // Every original source still owns its own handler receipt.
+                            // A lost Interest consumer may discard a broker copy.
+                            // Scope broker deduplication to this hub/incarnation so
+                            // retained original bodies can republish after recovery.
                             (await js.PublishAsync(Subject(mailbox), group.Wire, serializer: Serializer,
                                 opts: new NatsJSPubOpts { MsgId = (group.Members.Length == 1 ? group.Members[0].Source.Value.Key
-                                    : Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(group.Wire))) + "." + mailbox.Key }, cancellationToken: timeout.Token).ConfigureAwait(false)).EnsureSuccess();
+                                    : Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(group.Wire))) + "." + mailbox.Key
+                                    + (mailbox.UsesInterestRetention ? "." + publicationEpoch + "." + transportVersion : string.Empty) }, cancellationToken: timeout.Token).ConfigureAwait(false)).EnsureSuccess();
                             var streamTransport = Transport(mailbox);
                             await using (var fence = await streamTransport.Gate.EnterReadAsync(timeout.Token).ConfigureAwait(false))
                             {
@@ -710,7 +754,10 @@ public sealed class DurableRealtimeMailboxHub(RealtimeMailboxOptions options, IN
                     sourceReady.Writer.TryWrite(true);
                     return false;
                 }
-                if (acknowledge) await delivery.AckAsync(new AckOpts { DoubleAck = true }, timeout.Token).ConfigureAwait(false);
+                // The handler proof is already fsynced. A late/redelivered
+                // broker copy is suppressed by that proof or the completed
+                // source receipt, so settlement needs no second ACK round trip.
+                if (acknowledge) await delivery.AckAsync(cancellationToken: timeout.Token).ConfigureAwait(false);
                 else await delivery.NakAsync(new AckOpts { NakDelay = options.FailureRedeliveryDelay }, timeout.Token).ConfigureAwait(false);
                 mailbox.BrokerUnacknowledged = acknowledge ? 0 : 1;
                 return true;
@@ -760,14 +807,6 @@ public sealed class DurableRealtimeMailboxHub(RealtimeMailboxOptions options, IN
         // destination. Per-mailbox fsync under the stream gate adds no recovery
         // authority. Keep only the transport's local discovery hint here.
         registeredStreams.TryAdd(StreamName(mailbox),0);
-    }
-    void LoadRegistry()
-    {
-        var root=Path.Combine(options.Directory,options.Epoch,"mailboxes");
-        foreach(var identity in RealtimeMailboxRegistry.Recover(root,outbox!.Pending(),options.MaximumMailboxes))
-        {
-            var mailbox=GetMailbox(identity);registeredStreams.TryAdd(StreamName(mailbox),0);
-        }
     }
     public async ValueTask DisposeAsync()
     {

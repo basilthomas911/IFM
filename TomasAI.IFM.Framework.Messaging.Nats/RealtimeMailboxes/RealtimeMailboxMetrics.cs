@@ -16,6 +16,7 @@ public sealed class RealtimeMailboxMetrics
     string? lastFailure;
     public long CapturedSources => Interlocked.Read(ref captured);
     public long PublishedDestinations => Interlocked.Read(ref published);
+    /// <summary>Durably proved handler deliveries with a submitted broker ACK; not a double-ACK confirmation count.</summary>
     public long AcknowledgedDeliveries => Interlocked.Read(ref acknowledged);
     public long FailedDeliveries => Interlocked.Read(ref failed);
     public long FencedDeliveries => Interlocked.Read(ref fenced);

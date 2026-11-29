@@ -44,6 +44,11 @@ public static class IntrinsicTimeWorkflowCommandValidation
         {
             ArgumentNullException.ThrowIfNull(command);
             ArgumentNullException.ThrowIfNull(errors);
+            if(command is SettleDailyFuturesEntryCommand settlement && (settlement.OpeningWorkflowId.Value==Guid.Empty
+                || settlement.DcTriggerId==Guid.Empty || settlement.SourceEventId==Guid.Empty
+                || settlement.HasFills&&settlement.ConfirmedZeroFillCancellation
+                || settlement.VerifyHistoricalPreOrderFailure&&(settlement.HasFills||settlement.ConfirmedZeroFillCancellation)))
+                errors.Add(new("Daily entry settlement requires exact opening, DC and source identities and unambiguous evidence."));
             if (string.IsNullOrWhiteSpace(command.Subject.EntityId))
                 errors.Add(new("Workflow commands require an entity routing identity."));
             if (command is ICommand<IntrinsicTimeStrategyWorkflowEntityId> entityCommand && !string.Equals(command.Subject.EntityId, entityCommand.EntityId.Format(), StringComparison.Ordinal))

@@ -22,6 +22,44 @@ namespace TomasAI.IFM.LivePipeline.IntegrationTests;
 public sealed class IndicatorHealthMonitorTests
 {
     [Fact]
+    public async Task Indicator_audit_waits_for_the_applied_parameter_generation_before_resolving_inputs()
+    {
+        var parameters = Substitute.For<TomasAI.IFM.Domain.Reference.Shared.ParameterSets.IParameterRuntimeSnapshot>();
+        parameters.Enabled.Returns(true);
+        var market = Substitute.For<IMarketDataApi>();
+        var reader = new IndicatorHealthReader(Substitute.For<IDbContextFactory>(), market,
+            new CmeFuturesMarketSessionCalendar(), new ManualClock(),
+            Substitute.For<IRegimeDiscoveryMarketSignalSnapshotProvider>(), parameters);
+        var row = Assert.Single(await reader.ReadAsync(new(2026,11,27), default));
+        Assert.False(row.Ready);
+        Assert.Equal("Parameter startup", row.Indicator);
+        Assert.Empty(market.ReceivedCalls());
+        Assert.DoesNotContain(parameters.ReceivedCalls(), call => call.GetMethodInfo().Name == "Resolve");
+    }
+    [Fact]
+    public async Task Closed_session_still_audits_completed_observations_instead_of_exposing_old_failures_as_healthy()
+    {
+        var clock=new ManualClock();
+        var reader=Substitute.For<IIndicatorHealthReader>();
+        var rows=new[]{new IndicatorHealthEntry("ES",TimeFrameType.Daily,"RSI14",true,true,clock.GetUtcNow(),null,"")};
+        reader.ReadAsync(new(2026,11,9),Arg.Any<CancellationToken>()).Returns(_=>rows);
+        var console=Substitute.For<IStatusConsoleEventProducer>(); console.IsRunning.Returns(true);
+        using var monitor=Create(reader,console,clock,closed:true);
+        await monitor.StartAsync(default);
+        await Until(()=>Task.FromResult(reader.ReceivedCalls().Any()));
+        clock.Advance(TimeSpan.FromSeconds(5));
+        await Until(async()=>(await Health(monitor)).Status==HealthStatus.Healthy);
+        var health=await Health(monitor);
+        Assert.Equal("ScheduledStopped",health.Data["state"]);
+        Assert.Single((IndicatorHealthEntry[])health.Data["entries"]);
+        rows=[rows[0] with{Valid=false,Reason="Missing completed projection"}];
+        clock.Advance(TimeSpan.FromMinutes(5));
+        await Until(()=>Task.FromResult(reader.ReceivedCalls().Count(c=>c.GetMethodInfo().Name=="ReadAsync")==2));
+        clock.Advance(TimeSpan.FromSeconds(5));
+        await Until(async()=>(await Health(monitor)).Status==HealthStatus.Unhealthy);
+        await monitor.StopAsync(default);
+    }
+    [Fact]
     public async Task Weekly_strategy_not_ready_is_visible_without_a_global_veto_on_other_horizons()
     {
         var clock = new ManualClock();
@@ -63,9 +101,11 @@ public sealed class IndicatorHealthMonitorTests
     }
 
     [Theory]
-    [InlineData(TimeFrameType.FourHours)]
-    [InlineData(TimeFrameType.Daily)]
-    public async Task Persisted_same_observation_Bollinger_centerline_qualifies_without_a_volatile_EMA_cache(TimeFrameType frame)
+    [InlineData(TimeFrameType.FourHours, false)]
+    [InlineData(TimeFrameType.Daily, false)]
+    [InlineData(TimeFrameType.FourHours, true)]
+    [InlineData(TimeFrameType.Daily, true)]
+    public async Task Persisted_same_observation_Bollinger_centerline_qualifies_without_a_volatile_EMA_cache(TimeFrameType frame, bool catalogOnly)
     {
         var clock = new ManualClock();
         var date = new DateOnly(2026, 11, 9);
@@ -73,7 +113,9 @@ public sealed class IndicatorHealthMonitorTests
         var series = StoredSessionIndicatorWarmup.LiveIndicatorSeries(contract);
         var market = Substitute.For<IMarketDataApi>();
         market.TryGetOnTheRunFuturesContract("ES", out Arg.Any<FuturesContractV3ReadModel>()).Returns(call =>
-        { call[1] = new FuturesContractV3ReadModel { ContractId = contract }; return true; });
+        { call[1] = new FuturesContractV3ReadModel { ContractId = contract }; return !catalogOnly; });
+        market.PrepareSessionAsync(date, Arg.Any<CancellationToken>()).Returns([
+            new FuturesContractV3ReadModel { ContractId = contract, Symbol = "ES", LastTradeDate = new(2099,12,18) }]);
         var databases = Substitute.For<IDbContextFactory>();
         databases.MarketDataDb.GetLatestFuturesBollingerBandSignalForTimeFrameAsync(series, date, frame, Arg.Any<CancellationToken>())
             .Returns(new FuturesBbSignalReadModel
@@ -165,10 +207,10 @@ public sealed class IndicatorHealthMonitorTests
         Assert.True(restored.Notified);
     }
 
-    static IndicatorHealthMonitor Create(IIndicatorHealthReader reader, IStatusConsoleEventProducer console, ManualClock clock, string? root = null)
+    static IndicatorHealthMonitor Create(IIndicatorHealthReader reader, IStatusConsoleEventProducer console, ManualClock clock, string? root = null,bool closed=false)
     {
         var sessions = Substitute.For<IFuturesMarketSessionAuthority>();
-        sessions.Current.Returns(new MarketSessionReadModel { ActiveValueDate = new(2026, 11, 9) });
+        sessions.Current.Returns(new MarketSessionReadModel { OperationalValueDate=new(2026,11,9),ActiveValueDate = closed?null:new DateOnly(2026,11,9) });
         var environment = Substitute.For<IHostEnvironment>();
         environment.EnvironmentName.Returns("Test");
         environment.ContentRootPath.Returns(root ?? Path.Combine(Path.GetTempPath(), "ifm-indicator-health-" + Guid.NewGuid().ToString("N")));

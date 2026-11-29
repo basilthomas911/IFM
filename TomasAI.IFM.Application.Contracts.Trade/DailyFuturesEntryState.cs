@@ -17,4 +17,8 @@ public sealed record DailyFuturesEntryState
     [Key(6)] public decimal Threshold { get; init; }
     [Key(7)] public DailyItiAtrThreshold? Atr { get; init; }
     [Key(8)] public bool Consumed { get; init; }
+    /// <summary>One distinguishes fill consumption from the historical selection latch.</summary>
+    [Key(9), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] public int LifecycleVersion { get; init; }
+    [Key(10), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public Guid? OpeningWorkflowId { get; init; }
+    [Key(11), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public Guid? OpeningDcTriggerId { get; init; }
 }

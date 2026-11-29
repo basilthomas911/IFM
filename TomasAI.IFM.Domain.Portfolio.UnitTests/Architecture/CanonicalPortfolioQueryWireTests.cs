@@ -27,6 +27,7 @@ public sealed class CanonicalPortfolioQueryWireTests
         { typeof(GetFundCompositionByWorkflowQuery), 6, PortfolioQueryRoutes.Fund },
         { typeof(GetFundOrdersPageQuery), 10, PortfolioQueryRoutes.Fund },
         { typeof(GetFundOrderTradesPageQuery), 8, PortfolioQueryRoutes.Fund },
+        { typeof(GetFundOrderTradeActionsQuery), 9, PortfolioQueryRoutes.Fund },
         { typeof(GetPortfolioFundStrategyReferenceCombinationsQuery), 7, PortfolioQueryRoutes.Fund },
         { typeof(GetPortfolioFinancialPolicyQuery), 7, PortfolioQueryRoutes.FinancialPolicy },
         { typeof(GetPortfolioFinancialPoliciesQuery), 7, PortfolioQueryRoutes.FinancialPolicy },

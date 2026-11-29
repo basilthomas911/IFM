@@ -1,0 +1,21 @@
+name: ifm-realtime-mailbox-qualification
+
+services:
+  nats:
+    image: nats:2.12.0-alpine
+    container_name: ifm-raw-retention-qualification
+    command: ["--jetstream", "--store_dir", "/data", "--http_port", "8222"]
+    ports:
+      - "127.0.0.1:45222:4222"
+    volumes:
+      - qualification-data:/data
+    labels:
+      ifm.purpose: realtime-mailbox-qualification
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:8222/healthz"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+volumes:
+  qualification-data:

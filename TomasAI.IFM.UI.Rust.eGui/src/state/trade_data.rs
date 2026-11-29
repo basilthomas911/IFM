@@ -38,6 +38,8 @@ pub struct TradeData {
     pub order: Option<i64>,
     /// Optional trade; `None` represents an absent value.
     pub trade: Option<i64>,
+    /// Backend-owned action decisions fenced to the selected scope and revisions.
+    pub actions: Option<serde_json::Value>,
 }
 
 
@@ -49,6 +51,33 @@ fn id(registry: &Registry, item: &str, wire: &Value, name: &str) -> Result<i64, 
         .ok_or(format!("Missing {name}"))
 }
 impl TradeData {
+    /// Read action eligibility after selection, execution refresh, or mutation.
+    /// Failure leaves actions absent; the renderer must never infer a fallback.
+    pub async fn refresh_actions(&mut self, backend: &Backend, registry: &Registry, deadline: tokio::time::Instant) -> Result<(), String> {
+        self.actions = None;
+        let (Some(portfolio), Some(fund), Some(context)) = (self.portfolio, self.fund, self.context.as_ref()) else { return Ok(()) };
+        let order = self.order.unwrap_or_default();
+        let trade = self.trade.unwrap_or_default();
+        let wire = portfolio_api::query(backend, registry, context, "GetFundOrderTradeActionsQuery", &fund.to_string(),
+            BTreeMap::from([("PortfolioId".into(), portfolio.into()), ("FundId".into(), fund.into()),
+                ("OrderId".into(), order.into()), ("TradeId".into(), trade.into())]), deadline).await?;
+        let result = registry.project(&api::kind("FundOrderTradeActionsReadModel"), &wire)?;
+        for (key, expected) in [("PortfolioId",portfolio),("FundId",fund),("OrderId",order),("TradeId",trade)] {
+            if result[key].as_i64() != Some(expected) { return Err("Trade action response crossed the selected scope".into()) }
+        }
+        for (kind, rows, identity, selected, version) in [
+            ("FundOrderProjectionReadModel", &self.orders, "OrderId", order, "OrderVersion"),
+            ("FundOrderTradeProjectionReadModel", &self.trades, "TradeId", trade, "TradeVersion")
+        ] {
+            if selected != 0 {
+                let row = rows.iter().map(|row|registry.project(&api::kind(kind),row)).collect::<Result<Vec<_>,_>>()?
+                    .into_iter().find(|row| row[identity].as_i64() == Some(selected)).ok_or("Action selection disappeared; refresh the order")?;
+                if row["AggregateVersion"] != result[version] { return Err("Trade action revision changed; reload the order".into()) }
+            }
+        }
+        self.actions = Some(result);
+        Ok(())
+    }
     /// Refreshes only the selected Fund's Databento-qualified contract list.
     pub async fn refresh_contracts(&mut self, backend: &Backend, registry: &Registry) -> Result<(), String> {
         let (Some(portfolio), Some(fund), Some(context)) = (self.portfolio, self.fund, self.context.as_ref()) else {

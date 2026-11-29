@@ -396,6 +396,7 @@ namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.OrderComposer
 
     static void ValidateSnapshot(MarketCompositionSnapshot s, ExecuteOrderCompositionPipelineCommand c, CompositionParameters p)
     {
+        Require(s.MaximumSourceClockLeadMilliseconds is >= 0 and <= 2000, "OC.MARKET.INVALID_QUOTE");
         Require(s.SchemaVersion == 1 && s.SnapshotId != Guid.Empty && s.GenerationId != Guid.Empty && !string.IsNullOrEmpty(s.ScopeToken) && !s.Instruments.IsDefault && s.Instruments.Length <= 512 && s.EvaluatedAtUtc.UtcDateTime == c.EvaluatedAtUtc && string.Equals(s.Horizon, c.CompositionBinding.Rules.SupportedHorizon.ToString(), StringComparison.Ordinal) && s.ValidUntilUtc >= s.EvaluatedAtUtc, "OC.MARKET.INCOMPLETE");
         Require(s.Instruments.Select(x => x.Instrument.ContractId).Distinct(StringComparer.Ordinal).Count() == s.Instruments.Length, "OC.CONTRACT.IDENTITY");
         Require(s.Instruments.Select(x => x.Instrument.Pricing?.Contract.ExpirationUtc).Where(x => x is not null).Distinct().Count() <= 8 && s.Instruments.Count(x => x.Instrument.FutureDefinition is not null) <= 16, "OC.SNAPSHOT.LIMIT");
@@ -423,8 +424,8 @@ namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.OrderComposer
             )
             {
                 Require(q.GenerationId == s.GenerationId && q.Sequence >= 0, "OC.MARKET.RECOVERING");
-                Require(q.Bid > 0 && q.Ask >= q.Bid && q.BidSize >= 0 && q.AskSize >= 0 && q.EventAtUtc.Offset == TimeSpan.Zero && q.ReceivedAtUtc.Offset == TimeSpan.Zero && q.EventAtUtc <= s.EvaluatedAtUtc && q.ReceivedAtUtc <= s.EvaluatedAtUtc, "OC.MARKET.INVALID_QUOTE");
-                Require((s.EvaluatedAtUtc - q.EventAtUtc).TotalMilliseconds <= p.MaximumQuoteAgeMilliseconds, "OC.MARKET.STALE");
+                Require(q.Bid > 0 && q.Ask >= q.Bid && q.BidSize >= 0 && q.AskSize >= 0 && q.EventAtUtc.Offset == TimeSpan.Zero && q.ReceivedAtUtc.Offset == TimeSpan.Zero && q.EventAtUtc <= s.EvaluatedAtUtc.AddMilliseconds(i.Pricing is null ? s.MaximumSourceClockLeadMilliseconds : 0) && q.ReceivedAtUtc <= s.EvaluatedAtUtc, "OC.MARKET.INVALID_QUOTE");
+                Require((s.EvaluatedAtUtc - q.EventAtUtc).TotalMilliseconds <= p.MaximumQuoteAgeMilliseconds && (s.EvaluatedAtUtc - q.ReceivedAtUtc).TotalMilliseconds <= p.MaximumQuoteAgeMilliseconds, "OC.MARKET.STALE");
                 times.Add(q.EventAtUtc);
             }
         }

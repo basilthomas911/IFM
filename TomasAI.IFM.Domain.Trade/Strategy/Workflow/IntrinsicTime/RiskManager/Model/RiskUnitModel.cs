@@ -18,6 +18,7 @@ public static class RiskUnitModel
     {
         ArgumentNullException.ThrowIfNull(candidate);
         ArgumentNullException.ThrowIfNull(snapshot);
+        Require(snapshot.MaximumSourceClockLeadMilliseconds is >= 0 and <= 2000, "RM.INPUT.QUOTE");
         Require(string.Equals(candidate.CandidateHash, CompositionHash.Candidate(candidate), StringComparison.Ordinal) && string.Equals(candidate.SnapshotHash, snapshot.Digest, StringComparison.Ordinal) && string.Equals(snapshot.Digest, CompositionSemanticHash.Compute(snapshot with { Digest = "" }), StringComparison.Ordinal), "RM.INPUT.HASH");
         Require(candidate.UnitQuantity == 1 && string.Equals(candidate.ApprovalState, "Unapproved", StringComparison.Ordinal) && candidate.Legs.Length is 1 or 2 or 4 && snapshot.Instruments.Length <= 10000, "RM.INPUT.CANDIDATE");
         Require(evaluatedAtUtc.Kind == DateTimeKind.Utc && candidate.EvaluatedAtUtc <= evaluatedAtUtc && candidate.ValidUntilUtc > evaluatedAtUtc && snapshot.ValidUntilUtc.UtcDateTime > evaluatedAtUtc && RiskLatency.WithinAgeLimit(environment, evaluatedAtUtc, candidate.EvaluatedAtUtc), "RM.INPUT.STALE");
@@ -32,7 +33,8 @@ public static class RiskUnitModel
             var instrument = frozen!.Instrument;
             Require(leg.Quote == instrument.Quote && leg.Side is "Buy" or "Sell" && leg.Ratio is> 0 and <= 100, "RM.INPUT.LEG");
             Require(instrument.Quote.GenerationId == snapshot.GenerationId, "RM.INPUT.GENERATION");
-            ValidateQuote(instrument.Quote, evaluatedAtUtc, environment);
+            ValidateQuote(instrument.Quote, evaluatedAtUtc, environment,
+                instrument.FutureDefinition is not null ? snapshot.MaximumSourceClockLeadMilliseconds : 0);
             int signedRatio = string.Equals(leg.Side, "Buy", StringComparison.Ordinal) ? leg.Ratio : -leg.Ratio;
             if (string.Equals(leg.InstrumentClass, "Futures", StringComparison.Ordinal))
             {
@@ -111,7 +113,13 @@ public static class RiskUnitModel
         return new(maxLoss is null ? null : CeilingMoney(maxLoss.Value), CeilingMoney(scenarioLoss), CeilingMoney(loss), future ? 0 : CeilingMoney(Math.Max(0, worstDebit * multiplier)), CeilingMoney(legs.Sum(x => Math.Abs(x.SignedRatio) * x.Forward * x.Multiplier)), legs.Sum(x => Math.Abs(x.SignedRatio)), legs.Sum(x => x.SignedRatio * x.Delta * x.Multiplier), legs.Sum(x => x.SignedRatio * x.Gamma * x.Multiplier), legs.Sum(x => x.SignedRatio * x.Vega * x.Multiplier) * .01m, legs.Sum(x => x.SignedRatio * x.Theta * x.Multiplier) / 365m, count);
     }
 
-    static void ValidateQuote(OptionPricingQuote quote, DateTime at, string environment) => Require(quote.Bid >= 0 && quote.Ask >= quote.Bid && quote.BidSize > 0 && quote.AskSize > 0 && quote.EventAtUtc.UtcDateTime <= at && quote.ReceivedAtUtc >= quote.EventAtUtc && quote.ReceivedAtUtc.UtcDateTime <= at && RiskLatency.WithinAgeLimit(environment, at, quote.EventAtUtc.UtcDateTime), "RM.INPUT.QUOTE");
+    static void ValidateQuote(OptionPricingQuote quote, DateTime at, string environment, int maximumSourceClockLeadMilliseconds = 0)
+        => Require(quote.Bid >= 0 && quote.Ask >= quote.Bid && quote.BidSize > 0 && quote.AskSize > 0
+            && quote.EventAtUtc.UtcDateTime <= at.AddMilliseconds(maximumSourceClockLeadMilliseconds)
+            && quote.ReceivedAtUtc >= quote.EventAtUtc.AddMilliseconds(-maximumSourceClockLeadMilliseconds)
+            && quote.ReceivedAtUtc.UtcDateTime <= at
+            && RiskLatency.WithinAgeLimit(environment, at, quote.EventAtUtc.UtcDateTime > at ? quote.ReceivedAtUtc.UtcDateTime : quote.EventAtUtc.UtcDateTime)
+            && RiskLatency.WithinAgeLimit(environment, at, quote.ReceivedAtUtc.UtcDateTime), "RM.INPUT.QUOTE");
     static decimal Mid(OptionPricingQuote quote) => (quote.Bid + quote.Ask) / 2m;
     static decimal Intrinsic(decimal price, decimal strike, bool call) => Math.Max(0, call ? price - strike : strike - price);
     static decimal Normalize(double value)

@@ -54,6 +54,9 @@ public sealed record PortfolioOrderCandidate
     [Key(34)] [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public TomasAI.IFM.Domain.Portfolio.Shared.Contracts.FundTradeSetupReference? SetupTrade { get; init; }
 
+    /// <summary>Limits portfolio assessment to this fund when a workflow owns an explicit
+    /// fund assignment. Null permits normal eligible-fund selection; SetupTrade still
+    /// independently restricts manual orders to their owning fund. Included in the request hash.</summary>
     [Key(35)] [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? AssignedFundId { get; init; }
 }

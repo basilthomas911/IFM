@@ -109,6 +109,14 @@ async fn composer_futures_publication_matches_unchanged_hybrid_then_edits_and_cl
     current=act(&mut state,&b,&r,current.generation,"preview-draft",json!({"tradeId":"456","composerSessionId":session,"action":"Open","quantity":"1","price":"6,070.50","orderType":"Limit","algorithm":"None","timeInForce":"Day","pace":"Normal"}),Some("123")).await;
     assert_eq!(current.outcomes[0].state, "Completed");
     assert_eq!(current.result.context["price"], "6070.50");
+    for enabled in [false, true] {
+        service_result(&b.request(&ActorSubject::query("NativeCompatibility", "OptionChainSubmitAllowed", "none"),
+            &enabled.into(), None, None).await.unwrap()).unwrap();
+        current=act(&mut state,&b,&r,current.generation,"preview-draft",json!({"tradeId":"456","composerSessionId":session,"action":"Open","quantity":"1","price":"6,070.50","orderType":"Limit","algorithm":"None","timeInForce":"Day","pace":"Normal"}),Some("123")).await;
+        assert_eq!(current.result.context["canPlaceOrder"], if enabled { "True" } else { "False" });
+        if !enabled { assert_eq!(current.result.context["canPlaceOrderReason"], "Backend submission disabled"); }
+    }
+
     current = act(
         &mut state,
         &b,

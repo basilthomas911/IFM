@@ -5,6 +5,8 @@ using TomasAI.IFM.Application.MarketData.Databento.Resiliency;
 using TomasAI.IFM.Application.MarketData.Historical;
 using TomasAI.IFM.Application.MarketData.MarketOutlook;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.Common;
+using TomasAI.IFM.Domain.MarketData.Analytics.Shared;
+using TomasAI.IFM.Application.MarketData.Databento.Historical;
 using TomasAI.IFM.Domain.MarketData.Shared;
 using TomasAI.IFM.Shared.MarketData.Contracts.Historical;
 using TomasAI.IFM.Domain.MarketData.Feed.Shared;
@@ -29,7 +31,8 @@ public sealed class HistoricalDailyAnalyticsInitializationService(
     IMarketOutlookOperations marketOutlookOperations,
     TimeProvider timeProvider,
     ILogger<HistoricalDailyAnalyticsInitializationService> logger,
-    IJSActorProducer? producer = null) : BackgroundService
+    IJSActorProducer? producer = null, IMarketSessionCalendar? calendar = null,
+    TomasAI.IFM.Application.Api.Server.Core.Startup.Application.StoredSessionIndicatorWarmup? indicators = null) : BackgroundService
 {
     string? lastStatusKey;
     DailyAnalyticsInitializationStatusEvent? status;
@@ -47,7 +50,8 @@ public sealed class HistoricalDailyAnalyticsInitializationService(
                     lifetime.ApplicationStarted, stoppingToken).ConfigureAwait(false))
                 return;
 
-            DateOnly? initializedValueDate = null;
+            (DateOnly Operational, DateOnly Completed)? initialized = null;
+            var sessions = calendar ?? new CmeFuturesMarketSessionCalendar();
             while (!stoppingToken.IsCancellationRequested)
             {
                 try
@@ -60,7 +64,8 @@ public sealed class HistoricalDailyAnalyticsInitializationService(
                     }
 
                     var valueDate = marketSessionAuthority.Current.OperationalValueDate;
-                    if (initializedValueDate == valueDate)
+                    var refresh = RefreshKey(valueDate, timeProvider.GetUtcNow(), sessions);
+                    if (initialized == refresh)
                     {
                         await DeliverStatusAsync(stoppingToken).ConfigureAwait(false);
                         await Task.Delay(TimeSpan.FromMinutes(1), timeProvider, stoppingToken)
@@ -96,8 +101,17 @@ public sealed class HistoricalDailyAnalyticsInitializationService(
 
                     logger.LogInformation(
                         "{Component}.{Method} "+"Daily EMA and Bollinger initialization completed from historical EOD data. Outcome={Outcome}; ValueDate={ValueDate}; ContractId={ContractId}; ValidSessions={ValidSessions}.",nameof(HistoricalDailyAnalyticsInitializationService),nameof(ExecuteAsync),                        result.Outcome,                        valueDate,                        contractId,                        result.ValidSessionCount);
-                    initializedValueDate = valueDate;
+                    // Provider availability may lag the completed indicator session.
+                    // Keep retrying the same operational date until its tail is present.
+                    var ready = warmup.BaselineValueDate >= refresh.Completed;
+                    if (ready && indicators is not null)
+                    {
+                        ready = await indicators.WarmCompletedDailyAsync(contractId, refresh.Completed, stoppingToken).ConfigureAwait(false);
+                        if (!ready) logger.LogWarning("Completed Daily oscillator initialization remains pending for {ContractId} {ValueDate}; retrying in one minute.", contractId, refresh.Completed);
+                    }
+                    initialized = ready ? refresh : null;
                     await PublishStatusAsync(valueDate, null, stoppingToken).ConfigureAwait(false);
+                    await Task.Delay(TimeSpan.FromMinutes(1), timeProvider, stoppingToken).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                 {
@@ -117,6 +131,9 @@ public sealed class HistoricalDailyAnalyticsInitializationService(
         {
         }
     }
+
+    internal static (DateOnly Operational, DateOnly Completed) RefreshKey(DateOnly operational, DateTimeOffset now, IMarketSessionCalendar calendar)
+        => (operational, RsiHistoricalSeedWindowModel.Create(TimeFrameType.Daily, 1, now, calendar)[0].ValueDate);
 
     async Task PublishStatusAsync(DateOnly valueDate, Exception? error, CancellationToken token)
     {

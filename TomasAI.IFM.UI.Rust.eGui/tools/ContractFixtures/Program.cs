@@ -29,6 +29,7 @@ using TomasAI.IFM.Shared.StatusConsole.ViewModels;
 using TomasAI.IFM.Domain.MarketData.Shared.Commands;
 using TomasAI.IFM.Domain.MarketData.Shared.Events;
 
+if (args.Length == 2 && args[0] == "--assigned-fund-fixtures") { AssignedFundFixtures.Export(Path.GetFullPath(args[1])); return; }
 if(args.Length==4&&args[0]=="--control"){
  var uri=new Uri(args[1]);if(!uri.IsLoopback||uri.Port==4222||args[2].Length==0||!args[2].All(char.IsAsciiLetterOrDigit))throw new InvalidOperationException("Control requires isolated loopback fixtures");
  await using var connection=new NatsConnection(new NatsOpts{Url=args[1],Name="IFM isolated desktop control"});await connection.ConnectAsync();using var deadline=new CancellationTokenSource(TimeSpan.FromSeconds(10));
@@ -66,6 +67,7 @@ InspectionFixtures.Export(output);
 PortfolioFixtures.Export(output);
 FinancialFixtures.Export(output);
 FinancialJournalFixtures.Export(output);
+AssignedFundFixtures.Export(output);
 if(args.Length==2)await FinancialJournalFixtures.Verify(args[1]);
 await PortfolioSessionFixtures.Export(output);
 await TradeWorkspaceFixtures.Export(output);

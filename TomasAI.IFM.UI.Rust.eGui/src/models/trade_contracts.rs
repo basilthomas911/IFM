@@ -987,6 +987,9 @@ pub struct BrokerAccountSnapshotEvidence {
     /// C# Positions, wire slot 8.
     #[serde(default, rename = "positions", alias = "Positions")]
     pub positions: Option<Vec<BrokerAccountPositionEvidence>>,
+    /// C# SourceSequence, wire slot 9.
+    #[serde(default, rename = "sourceSequence", alias = "SourceSequence")]
+    pub source_sequence: Option<i64>,
 }
 impl FromBackend for BrokerAccountSnapshotEvidence {
     const KIND: &'static str =
@@ -1021,6 +1024,10 @@ impl FromBackend for BrokerAccountSnapshotEvidence {
                 .map_err(|error| format!("BrokerAccountSnapshotEvidence.AsOfUtc: {error}"))?,
             positions: FromBackend::from_backend(fields.get(8).unwrap_or(&Value::Nil))
                 .map_err(|error| format!("BrokerAccountSnapshotEvidence.Positions: {error}"))?,
+            source_sequence: FromBackend::from_backend(fields.get(9).unwrap_or(&Value::Nil))
+                .map_err(|error| {
+                    format!("BrokerAccountSnapshotEvidence.SourceSequence: {error}")
+                })?,
         })
     }
 }
@@ -1100,6 +1107,13 @@ impl PresentationRecord for BrokerAccountSnapshotEvidence {
                 mode: child_mode,
             },
         )?;
+        map.serialize_entry(
+            "sourceSequence",
+            &FieldValue {
+                value: &self.source_sequence,
+                mode: child_mode,
+            },
+        )?;
         self.serialize_extras(&mut map)?;
         map.end()
     }
@@ -1140,6 +1154,7 @@ impl BackendRecord for BrokerAccountSnapshotEvidence {
         map.serialize_entry("Generation", &BackendDocument(&self.generation))?;
         map.serialize_entry("AsOfUtc", &BackendDocument(&self.as_of_utc))?;
         map.serialize_entry("Positions", &BackendDocument(&self.positions))?;
+        map.serialize_entry("SourceSequence", &BackendDocument(&self.source_sequence))?;
         map.end()
     }
 }
@@ -1155,6 +1170,7 @@ impl Cells for BrokerAccountSnapshotEvidence {
             "newRiskAllowed" | "NewRiskAllowed" => self.new_risk_allowed.scalar_cell(),
             "generation" | "Generation" => self.generation.scalar_cell(),
             "asOfUtc" | "AsOfUtc" => self.as_of_utc.scalar_cell(),
+            "sourceSequence" | "SourceSequence" => self.source_sequence.scalar_cell(),
             _ => Cell::Missing,
         }
     }
@@ -2470,6 +2486,152 @@ impl PublishedEnum for MarketSignalValidationIssue {
         match self {
             Self::Unrecognized(value) => Label::Number(*value),
             _ => Label::Text(self.label().into_owned()),
+        }
+    }
+}
+
+/// Typed backend contract for
+/// `TomasAI.IFM.Domain.MarketData.Analytics.Shared.DailyItiAtrThreshold`; preserves its pinned wire
+/// layout.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct DailyItiAtrThreshold {
+    /// C# ContractId, wire slot 0.
+    #[serde(default, rename = "contractId", alias = "ContractId")]
+    pub contract_id: Option<String>,
+    /// C# Value, wire slot 1.
+    #[serde(default, rename = "value", alias = "Value")]
+    pub value: Option<f64>,
+    /// C# ObservedAtUtc, wire slot 2.
+    #[serde(default, rename = "observedAtUtc", alias = "ObservedAtUtc")]
+    pub observed_at_utc: Option<UtcText>,
+    /// C# CalculatedAtUtc, wire slot 3.
+    #[serde(default, rename = "calculatedAtUtc", alias = "CalculatedAtUtc")]
+    pub calculated_at_utc: Option<UtcText>,
+    /// C# SourceSequence, wire slot 4.
+    #[serde(default, rename = "sourceSequence", alias = "SourceSequence")]
+    pub source_sequence: Option<i64>,
+}
+impl FromBackend for DailyItiAtrThreshold {
+    const KIND: &'static str =
+        "TomasAI.IFM.Domain.MarketData.Analytics.Shared.DailyItiAtrThreshold";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        let fields = value
+            .as_array()
+            .ok_or("Expected positional contract record")?;
+        Ok(Self {
+            contract_id: FromBackend::from_backend(fields.get(0).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyItiAtrThreshold.ContractId: {error}"))?,
+            value: FromBackend::from_backend(fields.get(1).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyItiAtrThreshold.Value: {error}"))?,
+            observed_at_utc: FromBackend::from_backend(fields.get(2).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyItiAtrThreshold.ObservedAtUtc: {error}"))?,
+            calculated_at_utc: FromBackend::from_backend(fields.get(3).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyItiAtrThreshold.CalculatedAtUtc: {error}"))?,
+            source_sequence: FromBackend::from_backend(fields.get(4).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyItiAtrThreshold.SourceSequence: {error}"))?,
+        })
+    }
+}
+impl PresentationRecord for DailyItiAtrThreshold {
+    /// Writes the presentation fields, applying the requested history omission policy.
+    fn serialize_presentation<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        let child_mode = if mode == PresentationMode::History {
+            PresentationMode::Monitor
+        } else {
+            mode
+        };
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry(
+            "contractId",
+            &FieldValue {
+                value: &self.contract_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "value",
+            &FieldValue {
+                value: &self.value,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "observedAtUtc",
+            &FieldValue {
+                value: &self.observed_at_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "calculatedAtUtc",
+            &FieldValue {
+                value: &self.calculated_at_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "sourceSequence",
+            &FieldValue {
+                value: &self.source_sequence,
+                mode: child_mode,
+            },
+        )?;
+        self.serialize_extras(&mut map)?;
+        map.end()
+    }
+}
+impl Serialize for DailyItiAtrThreshold {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, PresentationMode::Native)
+    }
+}
+impl PresentationValue for DailyItiAtrThreshold {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, mode)
+    }
+}
+impl PresentationExtras for DailyItiAtrThreshold {
+    /// Appends the computed presentation fields without changing backend values.
+    fn serialize_extras<M: SerializeMap>(&self, map: &mut M) -> Result<(), M::Error> {
+        let _ = map;
+        Ok(())
+    }
+}
+impl BackendRecord for DailyItiAtrThreshold {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry("ContractId", &BackendDocument(&self.contract_id))?;
+        map.serialize_entry("Value", &BackendDocument(&self.value))?;
+        map.serialize_entry("ObservedAtUtc", &BackendDocument(&self.observed_at_utc))?;
+        map.serialize_entry("CalculatedAtUtc", &BackendDocument(&self.calculated_at_utc))?;
+        map.serialize_entry("SourceSequence", &BackendDocument(&self.source_sequence))?;
+        map.end()
+    }
+}
+impl Cells for DailyItiAtrThreshold {
+    /// Resolves a named display cell; unsupported columns remain missing.
+    fn cell(&self, column: &str) -> Cell<'_> {
+        match column {
+            "contractId" | "ContractId" => self.contract_id.scalar_cell(),
+            "value" | "Value" => self.value.scalar_cell(),
+            "observedAtUtc" | "ObservedAtUtc" => self.observed_at_utc.scalar_cell(),
+            "calculatedAtUtc" | "CalculatedAtUtc" => self.calculated_at_utc.scalar_cell(),
+            "sourceSequence" | "SourceSequence" => self.source_sequence.scalar_cell(),
+            _ => Cell::Missing,
         }
     }
 }
@@ -9217,6 +9379,9 @@ pub struct FuturesItiSignalV2ReadModel {
     /// C# TrendVelocity, wire slot 27.
     #[serde(default, rename = "trendVelocity", alias = "TrendVelocity")]
     pub trend_velocity: Option<f64>,
+    /// C# DailyAtr, wire slot 28.
+    #[serde(default, rename = "dailyAtr", alias = "DailyAtr")]
+    pub daily_atr: Option<DailyItiAtrThreshold>,
 }
 impl FromBackend for FuturesItiSignalV2ReadModel {
     const KIND: &'static str =
@@ -9301,6 +9466,8 @@ impl FromBackend for FuturesItiSignalV2ReadModel {
                 .map_err(|error| format!("FuturesItiSignalV2ReadModel.ReversalLevel: {error}"))?,
             trend_velocity: FromBackend::from_backend(fields.get(27).unwrap_or(&Value::Nil))
                 .map_err(|error| format!("FuturesItiSignalV2ReadModel.TrendVelocity: {error}"))?,
+            daily_atr: FromBackend::from_backend(fields.get(28).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("FuturesItiSignalV2ReadModel.DailyAtr: {error}"))?,
         })
     }
 }
@@ -9513,6 +9680,13 @@ impl PresentationRecord for FuturesItiSignalV2ReadModel {
                 mode: child_mode,
             },
         )?;
+        map.serialize_entry(
+            "dailyAtr",
+            &FieldValue {
+                value: &self.daily_atr,
+                mode: child_mode,
+            },
+        )?;
         self.serialize_extras(&mut map)?;
         map.end()
     }
@@ -9590,6 +9764,7 @@ impl BackendRecord for FuturesItiSignalV2ReadModel {
         map.serialize_entry("BandLevel", &BackendDocument(&self.band_level))?;
         map.serialize_entry("ReversalLevel", &BackendDocument(&self.reversal_level))?;
         map.serialize_entry("TrendVelocity", &BackendDocument(&self.trend_velocity))?;
+        map.serialize_entry("DailyAtr", &BackendDocument(&self.daily_atr))?;
         map.end()
     }
 }
@@ -32281,6 +32456,258 @@ impl PublishedEnum for BrokerOrderType {
     }
 }
 
+/// Typed backend contract for `TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState`; preserves
+/// its pinned wire layout.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct DailyFuturesEntryState {
+    /// C# Policy, wire slot 0.
+    #[serde(default, rename = "policy", alias = "Policy")]
+    pub policy: Option<String>,
+    /// C# DcTriggerId, wire slot 1.
+    #[serde(default, rename = "dcTriggerId", alias = "DcTriggerId")]
+    pub dc_trigger_id: Option<String>,
+    /// C# ContractId, wire slot 2.
+    #[serde(default, rename = "contractId", alias = "ContractId")]
+    pub contract_id: Option<String>,
+    /// C# ValueDate, wire slot 3.
+    #[serde(default, rename = "valueDate", alias = "ValueDate")]
+    pub value_date: Option<DateText>,
+    /// C# DcAtUtc, wire slot 4.
+    #[serde(default, rename = "dcAtUtc", alias = "DcAtUtc")]
+    pub dc_at_utc: Option<UtcText>,
+    /// C# DcPrice, wire slot 5.
+    #[serde(default, rename = "dcPrice", alias = "DcPrice")]
+    pub dc_price: Option<DecimalText>,
+    /// C# Threshold, wire slot 6.
+    #[serde(default, rename = "threshold", alias = "Threshold")]
+    pub threshold: Option<DecimalText>,
+    /// C# Atr, wire slot 7.
+    #[serde(default, rename = "atr", alias = "Atr")]
+    pub atr: Option<DailyItiAtrThreshold>,
+    /// C# Consumed, wire slot 8.
+    #[serde(default, rename = "consumed", alias = "Consumed")]
+    pub consumed: Option<bool>,
+    /// C# LifecycleVersion, wire slot 9.
+    #[serde(default, rename = "lifecycleVersion", alias = "LifecycleVersion")]
+    pub lifecycle_version: Option<i32>,
+    /// C# OpeningWorkflowId, wire slot 10.
+    #[serde(default, rename = "openingWorkflowId", alias = "OpeningWorkflowId")]
+    pub opening_workflow_id: Option<String>,
+    /// C# OpeningDcTriggerId, wire slot 11.
+    #[serde(default, rename = "openingDcTriggerId", alias = "OpeningDcTriggerId")]
+    pub opening_dc_trigger_id: Option<String>,
+}
+impl FromBackend for DailyFuturesEntryState {
+    const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        let fields = value
+            .as_array()
+            .ok_or("Expected positional contract record")?;
+        Ok(Self {
+            policy: FromBackend::from_backend(fields.get(0).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyFuturesEntryState.Policy: {error}"))?,
+            dc_trigger_id: FromBackend::from_backend(fields.get(1).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyFuturesEntryState.DcTriggerId: {error}"))?,
+            contract_id: FromBackend::from_backend(fields.get(2).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyFuturesEntryState.ContractId: {error}"))?,
+            value_date: FromBackend::from_backend(fields.get(3).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyFuturesEntryState.ValueDate: {error}"))?,
+            dc_at_utc: FromBackend::from_backend(fields.get(4).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyFuturesEntryState.DcAtUtc: {error}"))?,
+            dc_price: FromBackend::from_backend(fields.get(5).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyFuturesEntryState.DcPrice: {error}"))?,
+            threshold: FromBackend::from_backend(fields.get(6).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyFuturesEntryState.Threshold: {error}"))?,
+            atr: FromBackend::from_backend(fields.get(7).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyFuturesEntryState.Atr: {error}"))?,
+            consumed: FromBackend::from_backend(fields.get(8).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyFuturesEntryState.Consumed: {error}"))?,
+            lifecycle_version: FromBackend::from_backend(fields.get(9).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyFuturesEntryState.LifecycleVersion: {error}"))?,
+            opening_workflow_id: FromBackend::from_backend(fields.get(10).unwrap_or(&Value::Nil))
+                .map_err(|error| {
+                format!("DailyFuturesEntryState.OpeningWorkflowId: {error}")
+            })?,
+            opening_dc_trigger_id: FromBackend::from_backend(fields.get(11).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyFuturesEntryState.OpeningDcTriggerId: {error}"))?,
+        })
+    }
+}
+impl PresentationRecord for DailyFuturesEntryState {
+    /// Writes the presentation fields, applying the requested history omission policy.
+    fn serialize_presentation<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        let child_mode = if mode == PresentationMode::History {
+            PresentationMode::Monitor
+        } else {
+            mode
+        };
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry(
+            "policy",
+            &FieldValue {
+                value: &self.policy,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "dcTriggerId",
+            &FieldValue {
+                value: &self.dc_trigger_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "contractId",
+            &FieldValue {
+                value: &self.contract_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "valueDate",
+            &FieldValue {
+                value: &self.value_date,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "dcAtUtc",
+            &FieldValue {
+                value: &self.dc_at_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "dcPrice",
+            &FieldValue {
+                value: &self.dc_price,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "threshold",
+            &FieldValue {
+                value: &self.threshold,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "atr",
+            &FieldValue {
+                value: &self.atr,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "consumed",
+            &FieldValue {
+                value: &self.consumed,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "lifecycleVersion",
+            &FieldValue {
+                value: &self.lifecycle_version,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "openingWorkflowId",
+            &FieldValue {
+                value: &self.opening_workflow_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "openingDcTriggerId",
+            &FieldValue {
+                value: &self.opening_dc_trigger_id,
+                mode: child_mode,
+            },
+        )?;
+        self.serialize_extras(&mut map)?;
+        map.end()
+    }
+}
+impl Serialize for DailyFuturesEntryState {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, PresentationMode::Native)
+    }
+}
+impl PresentationValue for DailyFuturesEntryState {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, mode)
+    }
+}
+impl PresentationExtras for DailyFuturesEntryState {
+    /// Appends the computed presentation fields without changing backend values.
+    fn serialize_extras<M: SerializeMap>(&self, map: &mut M) -> Result<(), M::Error> {
+        let _ = map;
+        Ok(())
+    }
+}
+impl BackendRecord for DailyFuturesEntryState {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry("Policy", &BackendDocument(&self.policy))?;
+        map.serialize_entry("DcTriggerId", &BackendDocument(&self.dc_trigger_id))?;
+        map.serialize_entry("ContractId", &BackendDocument(&self.contract_id))?;
+        map.serialize_entry("ValueDate", &BackendDocument(&self.value_date))?;
+        map.serialize_entry("DcAtUtc", &BackendDocument(&self.dc_at_utc))?;
+        map.serialize_entry("DcPrice", &BackendDocument(&self.dc_price))?;
+        map.serialize_entry("Threshold", &BackendDocument(&self.threshold))?;
+        map.serialize_entry("Atr", &BackendDocument(&self.atr))?;
+        map.serialize_entry("Consumed", &BackendDocument(&self.consumed))?;
+        map.serialize_entry(
+            "LifecycleVersion",
+            &BackendDocument(&self.lifecycle_version),
+        )?;
+        map.serialize_entry(
+            "OpeningWorkflowId",
+            &BackendDocument(&self.opening_workflow_id),
+        )?;
+        map.serialize_entry(
+            "OpeningDcTriggerId",
+            &BackendDocument(&self.opening_dc_trigger_id),
+        )?;
+        map.end()
+    }
+}
+impl Cells for DailyFuturesEntryState {
+    /// Resolves a named display cell; unsupported columns remain missing.
+    fn cell(&self, column: &str) -> Cell<'_> {
+        match column {
+            "policy" | "Policy" => self.policy.scalar_cell(),
+            "dcTriggerId" | "DcTriggerId" => self.dc_trigger_id.scalar_cell(),
+            "contractId" | "ContractId" => self.contract_id.scalar_cell(),
+            "valueDate" | "ValueDate" => self.value_date.scalar_cell(),
+            "dcAtUtc" | "DcAtUtc" => self.dc_at_utc.scalar_cell(),
+            "dcPrice" | "DcPrice" => self.dc_price.scalar_cell(),
+            "threshold" | "Threshold" => self.threshold.scalar_cell(),
+            "consumed" | "Consumed" => self.consumed.scalar_cell(),
+            "lifecycleVersion" | "LifecycleVersion" => self.lifecycle_version.scalar_cell(),
+            "openingWorkflowId" | "OpeningWorkflowId" => self.opening_workflow_id.scalar_cell(),
+            "openingDcTriggerId" | "OpeningDcTriggerId" => self.opening_dc_trigger_id.scalar_cell(),
+            _ => Cell::Missing,
+        }
+    }
+}
+
 /// Typed backend contract for `TomasAI.IFM.Domain.Trade.Shared.EstablishedTradeDefinition`;
 /// preserves its pinned wire layout.
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
@@ -32347,6 +32774,9 @@ pub struct EstablishedTradeDefinition {
         alias = "OpeningHistoryValuation"
     )]
     pub opening_history_valuation: Option<StrategyPositionHistoryValuation>,
+    /// C# DailyFuturesEntry, wire slot 18.
+    #[serde(default, rename = "dailyFuturesEntry", alias = "DailyFuturesEntry")]
+    pub daily_futures_entry: Option<DailyFuturesEntryState>,
 }
 impl FromBackend for EstablishedTradeDefinition {
     const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.EstablishedTradeDefinition";
@@ -32407,6 +32837,10 @@ impl FromBackend for EstablishedTradeDefinition {
             )
             .map_err(|error| {
                 format!("EstablishedTradeDefinition.OpeningHistoryValuation: {error}")
+            })?,
+            daily_futures_entry: FromBackend::from_backend(fields.get(18).unwrap_or(&Value::Nil))
+                .map_err(|error| {
+                format!("EstablishedTradeDefinition.DailyFuturesEntry: {error}")
             })?,
         })
     }
@@ -32550,6 +32984,13 @@ impl PresentationRecord for EstablishedTradeDefinition {
                 mode: child_mode,
             },
         )?;
+        map.serialize_entry(
+            "dailyFuturesEntry",
+            &FieldValue {
+                value: &self.daily_futures_entry,
+                mode: child_mode,
+            },
+        )?;
         self.serialize_extras(&mut map)?;
         map.end()
     }
@@ -32615,6 +33056,10 @@ impl BackendRecord for EstablishedTradeDefinition {
         map.serialize_entry(
             "OpeningHistoryValuation",
             &BackendDocument(&self.opening_history_valuation),
+        )?;
+        map.serialize_entry(
+            "DailyFuturesEntry",
+            &BackendDocument(&self.daily_futures_entry),
         )?;
         map.end()
     }
@@ -34843,6 +35288,26 @@ pub struct BrokerOrderDefinition {
         alias = "RequestedSignedNetDebitLimit"
     )]
     pub requested_signed_net_debit_limit: Option<DecimalText>,
+    /// C# CanUpdate, wire slot 16.
+    #[serde(default, rename = "canUpdate", alias = "CanUpdate")]
+    pub can_update: Option<bool>,
+    /// C# CanCancel, wire slot 17.
+    #[serde(default, rename = "canCancel", alias = "CanCancel")]
+    pub can_cancel: Option<bool>,
+    /// C# UpdateDisabledReason, wire slot 18.
+    #[serde(
+        default,
+        rename = "updateDisabledReason",
+        alias = "UpdateDisabledReason"
+    )]
+    pub update_disabled_reason: Option<String>,
+    /// C# CancelDisabledReason, wire slot 19.
+    #[serde(
+        default,
+        rename = "cancelDisabledReason",
+        alias = "CancelDisabledReason"
+    )]
+    pub cancel_disabled_reason: Option<String>,
 }
 impl FromBackend for BrokerOrderDefinition {
     const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.Order.Broker.BrokerOrderDefinition";
@@ -34896,6 +35361,18 @@ impl FromBackend for BrokerOrderDefinition {
             .map_err(|error| {
                 format!("BrokerOrderDefinition.RequestedSignedNetDebitLimit: {error}")
             })?,
+            can_update: FromBackend::from_backend(fields.get(16).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("BrokerOrderDefinition.CanUpdate: {error}"))?,
+            can_cancel: FromBackend::from_backend(fields.get(17).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("BrokerOrderDefinition.CanCancel: {error}"))?,
+            update_disabled_reason: FromBackend::from_backend(
+                fields.get(18).unwrap_or(&Value::Nil),
+            )
+            .map_err(|error| format!("BrokerOrderDefinition.UpdateDisabledReason: {error}"))?,
+            cancel_disabled_reason: FromBackend::from_backend(
+                fields.get(19).unwrap_or(&Value::Nil),
+            )
+            .map_err(|error| format!("BrokerOrderDefinition.CancelDisabledReason: {error}"))?,
         })
     }
 }
@@ -35024,6 +35501,34 @@ impl PresentationRecord for BrokerOrderDefinition {
                 mode: child_mode,
             },
         )?;
+        map.serialize_entry(
+            "canUpdate",
+            &FieldValue {
+                value: &self.can_update,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "canCancel",
+            &FieldValue {
+                value: &self.can_cancel,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "updateDisabledReason",
+            &FieldValue {
+                value: &self.update_disabled_reason,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "cancelDisabledReason",
+            &FieldValue {
+                value: &self.cancel_disabled_reason,
+                mode: child_mode,
+            },
+        )?;
         self.serialize_extras(&mut map)?;
         map.end()
     }
@@ -35086,6 +35591,16 @@ impl BackendRecord for BrokerOrderDefinition {
             "RequestedSignedNetDebitLimit",
             &BackendDocument(&self.requested_signed_net_debit_limit),
         )?;
+        map.serialize_entry("CanUpdate", &BackendDocument(&self.can_update))?;
+        map.serialize_entry("CanCancel", &BackendDocument(&self.can_cancel))?;
+        map.serialize_entry(
+            "UpdateDisabledReason",
+            &BackendDocument(&self.update_disabled_reason),
+        )?;
+        map.serialize_entry(
+            "CancelDisabledReason",
+            &BackendDocument(&self.cancel_disabled_reason),
+        )?;
         map.end()
     }
 }
@@ -35111,6 +35626,14 @@ impl Cells for BrokerOrderDefinition {
             "priorOperationId" | "PriorOperationId" => self.prior_operation_id.scalar_cell(),
             "requestedSignedNetDebitLimit" | "RequestedSignedNetDebitLimit" => {
                 self.requested_signed_net_debit_limit.scalar_cell()
+            }
+            "canUpdate" | "CanUpdate" => self.can_update.scalar_cell(),
+            "canCancel" | "CanCancel" => self.can_cancel.scalar_cell(),
+            "updateDisabledReason" | "UpdateDisabledReason" => {
+                self.update_disabled_reason.scalar_cell()
+            }
+            "cancelDisabledReason" | "CancelDisabledReason" => {
+                self.cancel_disabled_reason.scalar_cell()
             }
             _ => Cell::Missing,
         }
@@ -36101,6 +36624,19 @@ pub struct TradeOrderPreview {
         alias = "ResolvedTickIncrement"
     )]
     pub resolved_tick_increment: Option<DecimalText>,
+    /// C# CanSubmit, wire slot 21.
+    #[serde(default, rename = "canSubmit", alias = "CanSubmit")]
+    pub can_submit: Option<bool>,
+    /// C# SubmitDisabledReason, wire slot 22.
+    #[serde(
+        default,
+        rename = "submitDisabledReason",
+        alias = "SubmitDisabledReason"
+    )]
+    pub submit_disabled_reason: Option<String>,
+    /// C# CanEdit, wire slot 23.
+    #[serde(default, rename = "canEdit", alias = "CanEdit")]
+    pub can_edit: Option<bool>,
 }
 impl FromBackend for TradeOrderPreview {
     const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.Order.TradeOrderPreview";
@@ -36160,6 +36696,14 @@ impl FromBackend for TradeOrderPreview {
                 fields.get(20).unwrap_or(&Value::Nil),
             )
             .map_err(|error| format!("TradeOrderPreview.ResolvedTickIncrement: {error}"))?,
+            can_submit: FromBackend::from_backend(fields.get(21).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("TradeOrderPreview.CanSubmit: {error}"))?,
+            submit_disabled_reason: FromBackend::from_backend(
+                fields.get(22).unwrap_or(&Value::Nil),
+            )
+            .map_err(|error| format!("TradeOrderPreview.SubmitDisabledReason: {error}"))?,
+            can_edit: FromBackend::from_backend(fields.get(23).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("TradeOrderPreview.CanEdit: {error}"))?,
         })
     }
 }
@@ -36323,6 +36867,27 @@ impl PresentationRecord for TradeOrderPreview {
                 mode: child_mode,
             },
         )?;
+        map.serialize_entry(
+            "canSubmit",
+            &FieldValue {
+                value: &self.can_submit,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "submitDisabledReason",
+            &FieldValue {
+                value: &self.submit_disabled_reason,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "canEdit",
+            &FieldValue {
+                value: &self.can_edit,
+                mode: child_mode,
+            },
+        )?;
         self.serialize_extras(&mut map)?;
         map.end()
     }
@@ -36393,6 +36958,12 @@ impl BackendRecord for TradeOrderPreview {
             "ResolvedTickIncrement",
             &BackendDocument(&self.resolved_tick_increment),
         )?;
+        map.serialize_entry("CanSubmit", &BackendDocument(&self.can_submit))?;
+        map.serialize_entry(
+            "SubmitDisabledReason",
+            &BackendDocument(&self.submit_disabled_reason),
+        )?;
+        map.serialize_entry("CanEdit", &BackendDocument(&self.can_edit))?;
         map.end()
     }
 }
@@ -36425,6 +36996,11 @@ impl Cells for TradeOrderPreview {
             "resolvedTickIncrement" | "ResolvedTickIncrement" => {
                 self.resolved_tick_increment.scalar_cell()
             }
+            "canSubmit" | "CanSubmit" => self.can_submit.scalar_cell(),
+            "submitDisabledReason" | "SubmitDisabledReason" => {
+                self.submit_disabled_reason.scalar_cell()
+            }
+            "canEdit" | "CanEdit" => self.can_edit.scalar_cell(),
             _ => Cell::Missing,
         }
     }
@@ -37164,6 +37740,321 @@ impl Cells for PendingExecutionCostEvidence {
                 self.external_execution_id.scalar_cell()
             }
             "commission" | "Commission" => self.commission.scalar_cell(),
+            _ => Cell::Missing,
+        }
+    }
+}
+
+/// Typed backend contract for `TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote`;
+/// preserves its pinned wire layout.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct StoredPositionClosingQuote {
+    /// C# EvidenceId, wire slot 0.
+    #[serde(default, rename = "evidenceId", alias = "EvidenceId")]
+    pub evidence_id: Option<String>,
+    /// C# ContractId, wire slot 1.
+    #[serde(default, rename = "contractId", alias = "ContractId")]
+    pub contract_id: Option<String>,
+    /// C# ValueDate, wire slot 2.
+    #[serde(default, rename = "valueDate", alias = "ValueDate")]
+    pub value_date: Option<DateText>,
+    /// C# InstrumentId, wire slot 3.
+    #[serde(default, rename = "instrumentId", alias = "InstrumentId")]
+    pub instrument_id: Option<u32>,
+    /// C# EventTimestampNanoseconds, wire slot 4.
+    #[serde(
+        default,
+        rename = "eventTimestampNanoseconds",
+        alias = "EventTimestampNanoseconds"
+    )]
+    pub event_timestamp_nanoseconds: Option<i64>,
+    /// C# ReceiveTimestampNanoseconds, wire slot 5.
+    #[serde(
+        default,
+        rename = "receiveTimestampNanoseconds",
+        alias = "ReceiveTimestampNanoseconds"
+    )]
+    pub receive_timestamp_nanoseconds: Option<i64>,
+    /// C# SourceSequence, wire slot 6.
+    #[serde(default, rename = "sourceSequence", alias = "SourceSequence")]
+    pub source_sequence: Option<u32>,
+    /// C# Bid, wire slot 7.
+    #[serde(default, rename = "bid", alias = "Bid")]
+    pub bid: Option<DecimalText>,
+    /// C# Ask, wire slot 8.
+    #[serde(default, rename = "ask", alias = "Ask")]
+    pub ask: Option<DecimalText>,
+    /// C# BidSize, wire slot 9.
+    #[serde(default, rename = "bidSize", alias = "BidSize")]
+    pub bid_size: Option<u32>,
+    /// C# AskSize, wire slot 10.
+    #[serde(default, rename = "askSize", alias = "AskSize")]
+    pub ask_size: Option<u32>,
+    /// C# SourceArchiveSha256, wire slot 11.
+    #[serde(default, rename = "sourceArchiveSha256", alias = "SourceArchiveSha256")]
+    pub source_archive_sha256: Option<String>,
+    /// C# HasBid, wire slot 12.
+    #[serde(default, rename = "hasBid", alias = "HasBid")]
+    pub has_bid: Option<bool>,
+    /// C# Book, wire slot 13.
+    #[serde(default, rename = "book", alias = "Book")]
+    pub book: Option<VerifiedClosingBook>,
+    /// C# ExpiryFixing, wire slot 14.
+    #[serde(default, rename = "expiryFixing", alias = "ExpiryFixing")]
+    pub expiry_fixing: Option<VerifiedExpiryFixing>,
+}
+impl FromBackend for StoredPositionClosingQuote {
+    const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        let fields = value
+            .as_array()
+            .ok_or("Expected positional contract record")?;
+        Ok(Self {
+            evidence_id: FromBackend::from_backend(fields.get(0).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("StoredPositionClosingQuote.EvidenceId: {error}"))?,
+            contract_id: FromBackend::from_backend(fields.get(1).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("StoredPositionClosingQuote.ContractId: {error}"))?,
+            value_date: FromBackend::from_backend(fields.get(2).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("StoredPositionClosingQuote.ValueDate: {error}"))?,
+            instrument_id: FromBackend::from_backend(fields.get(3).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("StoredPositionClosingQuote.InstrumentId: {error}"))?,
+            event_timestamp_nanoseconds: FromBackend::from_backend(
+                fields.get(4).unwrap_or(&Value::Nil),
+            )
+            .map_err(|error| {
+                format!("StoredPositionClosingQuote.EventTimestampNanoseconds: {error}")
+            })?,
+            receive_timestamp_nanoseconds: FromBackend::from_backend(
+                fields.get(5).unwrap_or(&Value::Nil),
+            )
+            .map_err(|error| {
+                format!("StoredPositionClosingQuote.ReceiveTimestampNanoseconds: {error}")
+            })?,
+            source_sequence: FromBackend::from_backend(fields.get(6).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("StoredPositionClosingQuote.SourceSequence: {error}"))?,
+            bid: FromBackend::from_backend(fields.get(7).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("StoredPositionClosingQuote.Bid: {error}"))?,
+            ask: FromBackend::from_backend(fields.get(8).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("StoredPositionClosingQuote.Ask: {error}"))?,
+            bid_size: FromBackend::from_backend(fields.get(9).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("StoredPositionClosingQuote.BidSize: {error}"))?,
+            ask_size: FromBackend::from_backend(fields.get(10).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("StoredPositionClosingQuote.AskSize: {error}"))?,
+            source_archive_sha256: FromBackend::from_backend(fields.get(11).unwrap_or(&Value::Nil))
+                .map_err(|error| {
+                    format!("StoredPositionClosingQuote.SourceArchiveSha256: {error}")
+                })?,
+            has_bid: FromBackend::from_backend(fields.get(12).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("StoredPositionClosingQuote.HasBid: {error}"))?,
+            book: FromBackend::from_backend(fields.get(13).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("StoredPositionClosingQuote.Book: {error}"))?,
+            expiry_fixing: FromBackend::from_backend(fields.get(14).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("StoredPositionClosingQuote.ExpiryFixing: {error}"))?,
+        })
+    }
+}
+impl PresentationRecord for StoredPositionClosingQuote {
+    /// Writes the presentation fields, applying the requested history omission policy.
+    fn serialize_presentation<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        let child_mode = if mode == PresentationMode::History {
+            PresentationMode::Monitor
+        } else {
+            mode
+        };
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry(
+            "evidenceId",
+            &FieldValue {
+                value: &self.evidence_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "contractId",
+            &FieldValue {
+                value: &self.contract_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "valueDate",
+            &FieldValue {
+                value: &self.value_date,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "instrumentId",
+            &FieldValue {
+                value: &self.instrument_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "eventTimestampNanoseconds",
+            &FieldValue {
+                value: &self.event_timestamp_nanoseconds,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "receiveTimestampNanoseconds",
+            &FieldValue {
+                value: &self.receive_timestamp_nanoseconds,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "sourceSequence",
+            &FieldValue {
+                value: &self.source_sequence,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "bid",
+            &FieldValue {
+                value: &self.bid,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "ask",
+            &FieldValue {
+                value: &self.ask,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "bidSize",
+            &FieldValue {
+                value: &self.bid_size,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "askSize",
+            &FieldValue {
+                value: &self.ask_size,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "sourceArchiveSha256",
+            &FieldValue {
+                value: &self.source_archive_sha256,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "hasBid",
+            &FieldValue {
+                value: &self.has_bid,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "book",
+            &FieldValue {
+                value: &self.book,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "expiryFixing",
+            &FieldValue {
+                value: &self.expiry_fixing,
+                mode: child_mode,
+            },
+        )?;
+        self.serialize_extras(&mut map)?;
+        map.end()
+    }
+}
+impl Serialize for StoredPositionClosingQuote {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, PresentationMode::Native)
+    }
+}
+impl PresentationValue for StoredPositionClosingQuote {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, mode)
+    }
+}
+impl PresentationExtras for StoredPositionClosingQuote {
+    /// Appends the computed presentation fields without changing backend values.
+    fn serialize_extras<M: SerializeMap>(&self, map: &mut M) -> Result<(), M::Error> {
+        let _ = map;
+        Ok(())
+    }
+}
+impl BackendRecord for StoredPositionClosingQuote {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry("EvidenceId", &BackendDocument(&self.evidence_id))?;
+        map.serialize_entry("ContractId", &BackendDocument(&self.contract_id))?;
+        map.serialize_entry("ValueDate", &BackendDocument(&self.value_date))?;
+        map.serialize_entry("InstrumentId", &BackendDocument(&self.instrument_id))?;
+        map.serialize_entry(
+            "EventTimestampNanoseconds",
+            &BackendDocument(&self.event_timestamp_nanoseconds),
+        )?;
+        map.serialize_entry(
+            "ReceiveTimestampNanoseconds",
+            &BackendDocument(&self.receive_timestamp_nanoseconds),
+        )?;
+        map.serialize_entry("SourceSequence", &BackendDocument(&self.source_sequence))?;
+        map.serialize_entry("Bid", &BackendDocument(&self.bid))?;
+        map.serialize_entry("Ask", &BackendDocument(&self.ask))?;
+        map.serialize_entry("BidSize", &BackendDocument(&self.bid_size))?;
+        map.serialize_entry("AskSize", &BackendDocument(&self.ask_size))?;
+        map.serialize_entry(
+            "SourceArchiveSha256",
+            &BackendDocument(&self.source_archive_sha256),
+        )?;
+        map.serialize_entry("HasBid", &BackendDocument(&self.has_bid))?;
+        map.serialize_entry("Book", &BackendDocument(&self.book))?;
+        map.serialize_entry("ExpiryFixing", &BackendDocument(&self.expiry_fixing))?;
+        map.end()
+    }
+}
+impl Cells for StoredPositionClosingQuote {
+    /// Resolves a named display cell; unsupported columns remain missing.
+    fn cell(&self, column: &str) -> Cell<'_> {
+        match column {
+            "evidenceId" | "EvidenceId" => self.evidence_id.scalar_cell(),
+            "contractId" | "ContractId" => self.contract_id.scalar_cell(),
+            "valueDate" | "ValueDate" => self.value_date.scalar_cell(),
+            "instrumentId" | "InstrumentId" => self.instrument_id.scalar_cell(),
+            "eventTimestampNanoseconds" | "EventTimestampNanoseconds" => {
+                self.event_timestamp_nanoseconds.scalar_cell()
+            }
+            "receiveTimestampNanoseconds" | "ReceiveTimestampNanoseconds" => {
+                self.receive_timestamp_nanoseconds.scalar_cell()
+            }
+            "sourceSequence" | "SourceSequence" => self.source_sequence.scalar_cell(),
+            "bid" | "Bid" => self.bid.scalar_cell(),
+            "ask" | "Ask" => self.ask.scalar_cell(),
+            "bidSize" | "BidSize" => self.bid_size.scalar_cell(),
+            "askSize" | "AskSize" => self.ask_size.scalar_cell(),
+            "sourceArchiveSha256" | "SourceArchiveSha256" => {
+                self.source_archive_sha256.scalar_cell()
+            }
+            "hasBid" | "HasBid" => self.has_bid.scalar_cell(),
             _ => Cell::Missing,
         }
     }
@@ -38638,6 +39529,16 @@ pub struct StrategyPositionSnapshot {
     /// C# OpeningValueDate, wire slot 25.
     #[serde(default, rename = "openingValueDate", alias = "OpeningValueDate")]
     pub opening_value_date: Option<DateText>,
+    /// C# DailyFuturesEntry, wire slot 26.
+    #[serde(default, rename = "dailyFuturesEntry", alias = "DailyFuturesEntry")]
+    pub daily_futures_entry: Option<DailyFuturesEntryState>,
+    /// C# EndOfDayClosingQuotes, wire slot 27.
+    #[serde(
+        default,
+        rename = "endOfDayClosingQuotes",
+        alias = "EndOfDayClosingQuotes"
+    )]
+    pub end_of_day_closing_quotes: Option<Vec<StoredPositionClosingQuote>>,
 }
 impl FromBackend for StrategyPositionSnapshot {
     const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.StrategyPositionSnapshot";
@@ -38713,6 +39614,14 @@ impl FromBackend for StrategyPositionSnapshot {
                 .map_err(|error| format!("StrategyPositionSnapshot.OpeningCommission: {error}"))?,
             opening_value_date: FromBackend::from_backend(fields.get(25).unwrap_or(&Value::Nil))
                 .map_err(|error| format!("StrategyPositionSnapshot.OpeningValueDate: {error}"))?,
+            daily_futures_entry: FromBackend::from_backend(fields.get(26).unwrap_or(&Value::Nil))
+                .map_err(|error| {
+                format!("StrategyPositionSnapshot.DailyFuturesEntry: {error}")
+            })?,
+            end_of_day_closing_quotes: FromBackend::from_backend(
+                fields.get(27).unwrap_or(&Value::Nil),
+            )
+            .map_err(|error| format!("StrategyPositionSnapshot.EndOfDayClosingQuotes: {error}"))?,
         })
     }
 }
@@ -38911,6 +39820,20 @@ impl PresentationRecord for StrategyPositionSnapshot {
                 mode: child_mode,
             },
         )?;
+        map.serialize_entry(
+            "dailyFuturesEntry",
+            &FieldValue {
+                value: &self.daily_futures_entry,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "endOfDayClosingQuotes",
+            &FieldValue {
+                value: &self.end_of_day_closing_quotes,
+                mode: child_mode,
+            },
+        )?;
         self.serialize_extras(&mut map)?;
         map.end()
     }
@@ -38994,6 +39917,14 @@ impl BackendRecord for StrategyPositionSnapshot {
         map.serialize_entry(
             "OpeningValueDate",
             &BackendDocument(&self.opening_value_date),
+        )?;
+        map.serialize_entry(
+            "DailyFuturesEntry",
+            &BackendDocument(&self.daily_futures_entry),
+        )?;
+        map.serialize_entry(
+            "EndOfDayClosingQuotes",
+            &BackendDocument(&self.end_of_day_closing_quotes),
         )?;
         map.end()
     }
@@ -41620,6 +42551,16 @@ pub struct StrategyTradePlanSnapshot {
         alias = "FuturesTrailingExtremePrice"
     )]
     pub futures_trailing_extreme_price: Option<DecimalText>,
+    /// C# FuturesStopPrice, wire slot 21.
+    #[serde(default, rename = "futuresStopPrice", alias = "FuturesStopPrice")]
+    pub futures_stop_price: Option<DecimalText>,
+    /// C# FuturesTrailTightened, wire slot 22.
+    #[serde(
+        default,
+        rename = "futuresTrailTightened",
+        alias = "FuturesTrailTightened"
+    )]
+    pub futures_trail_tightened: Option<bool>,
 }
 impl FromBackend for StrategyTradePlanSnapshot {
     const KIND: &'static str =
@@ -41682,6 +42623,12 @@ impl FromBackend for StrategyTradePlanSnapshot {
             .map_err(|error| {
                 format!("StrategyTradePlanSnapshot.FuturesTrailingExtremePrice: {error}")
             })?,
+            futures_stop_price: FromBackend::from_backend(fields.get(21).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("StrategyTradePlanSnapshot.FuturesStopPrice: {error}"))?,
+            futures_trail_tightened: FromBackend::from_backend(
+                fields.get(22).unwrap_or(&Value::Nil),
+            )
+            .map_err(|error| format!("StrategyTradePlanSnapshot.FuturesTrailTightened: {error}"))?,
         })
     }
 }
@@ -41850,6 +42797,20 @@ impl PresentationRecord for StrategyTradePlanSnapshot {
                 mode: child_mode,
             },
         )?;
+        map.serialize_entry(
+            "futuresStopPrice",
+            &FieldValue {
+                value: &self.futures_stop_price,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "futuresTrailTightened",
+            &FieldValue {
+                value: &self.futures_trail_tightened,
+                mode: child_mode,
+            },
+        )?;
         self.serialize_extras(&mut map)?;
         map.end()
     }
@@ -41911,6 +42872,14 @@ impl BackendRecord for StrategyTradePlanSnapshot {
             "FuturesTrailingExtremePrice",
             &BackendDocument(&self.futures_trailing_extreme_price),
         )?;
+        map.serialize_entry(
+            "FuturesStopPrice",
+            &BackendDocument(&self.futures_stop_price),
+        )?;
+        map.serialize_entry(
+            "FuturesTrailTightened",
+            &BackendDocument(&self.futures_trail_tightened),
+        )?;
         map.end()
     }
 }
@@ -41937,6 +42906,10 @@ impl Cells for StrategyTradePlanSnapshot {
             "calculatedAtUtc" | "CalculatedAtUtc" => self.calculated_at_utc.scalar_cell(),
             "futuresTrailingExtremePrice" | "FuturesTrailingExtremePrice" => {
                 self.futures_trailing_extreme_price.scalar_cell()
+            }
+            "futuresStopPrice" | "FuturesStopPrice" => self.futures_stop_price.scalar_cell(),
+            "futuresTrailTightened" | "FuturesTrailTightened" => {
+                self.futures_trail_tightened.scalar_cell()
             }
             _ => Cell::Missing,
         }
@@ -46008,6 +46981,473 @@ impl PublishedEnum for TradeType {
     }
 }
 
+/// Typed backend contract for `TomasAI.IFM.Domain.Trade.Shared.VerifiedClosingBook`; preserves its
+/// pinned wire layout.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct VerifiedClosingBook {
+    /// C# Version, wire slot 0.
+    #[serde(default, rename = "version", alias = "Version")]
+    pub version: Option<i32>,
+    /// C# Dataset, wire slot 1.
+    #[serde(default, rename = "dataset", alias = "Dataset")]
+    pub dataset: Option<String>,
+    /// C# RangeStartUtc, wire slot 2.
+    #[serde(default, rename = "rangeStartUtc", alias = "RangeStartUtc")]
+    pub range_start_utc: Option<UtcText>,
+    /// C# RangeEndUtc, wire slot 3.
+    #[serde(default, rename = "rangeEndUtc", alias = "RangeEndUtc")]
+    pub range_end_utc: Option<UtcText>,
+    /// C# VerifiedThroughUtc, wire slot 4.
+    #[serde(default, rename = "verifiedThroughUtc", alias = "VerifiedThroughUtc")]
+    pub verified_through_utc: Option<UtcText>,
+    /// C# CapturedAtUtc, wire slot 5.
+    #[serde(default, rename = "capturedAtUtc", alias = "CapturedAtUtc")]
+    pub captured_at_utc: Option<UtcText>,
+    /// C# ExpectedRecords, wire slot 6.
+    #[serde(default, rename = "expectedRecords", alias = "ExpectedRecords")]
+    pub expected_records: Option<i64>,
+    /// C# Records, wire slot 7.
+    #[serde(default, rename = "records", alias = "Records")]
+    pub records: Option<i64>,
+    /// C# PublisherId, wire slot 8.
+    #[serde(default, rename = "publisherId", alias = "PublisherId")]
+    pub publisher_id: Option<u32>,
+}
+impl FromBackend for VerifiedClosingBook {
+    const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.VerifiedClosingBook";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        let fields = value
+            .as_array()
+            .ok_or("Expected positional contract record")?;
+        Ok(Self {
+            version: FromBackend::from_backend(fields.get(0).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("VerifiedClosingBook.Version: {error}"))?,
+            dataset: FromBackend::from_backend(fields.get(1).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("VerifiedClosingBook.Dataset: {error}"))?,
+            range_start_utc: FromBackend::from_backend(fields.get(2).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("VerifiedClosingBook.RangeStartUtc: {error}"))?,
+            range_end_utc: FromBackend::from_backend(fields.get(3).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("VerifiedClosingBook.RangeEndUtc: {error}"))?,
+            verified_through_utc: FromBackend::from_backend(fields.get(4).unwrap_or(&Value::Nil))
+                .map_err(|error| {
+                format!("VerifiedClosingBook.VerifiedThroughUtc: {error}")
+            })?,
+            captured_at_utc: FromBackend::from_backend(fields.get(5).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("VerifiedClosingBook.CapturedAtUtc: {error}"))?,
+            expected_records: FromBackend::from_backend(fields.get(6).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("VerifiedClosingBook.ExpectedRecords: {error}"))?,
+            records: FromBackend::from_backend(fields.get(7).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("VerifiedClosingBook.Records: {error}"))?,
+            publisher_id: FromBackend::from_backend(fields.get(8).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("VerifiedClosingBook.PublisherId: {error}"))?,
+        })
+    }
+}
+impl PresentationRecord for VerifiedClosingBook {
+    /// Writes the presentation fields, applying the requested history omission policy.
+    fn serialize_presentation<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        let child_mode = if mode == PresentationMode::History {
+            PresentationMode::Monitor
+        } else {
+            mode
+        };
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry(
+            "version",
+            &FieldValue {
+                value: &self.version,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "dataset",
+            &FieldValue {
+                value: &self.dataset,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "rangeStartUtc",
+            &FieldValue {
+                value: &self.range_start_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "rangeEndUtc",
+            &FieldValue {
+                value: &self.range_end_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "verifiedThroughUtc",
+            &FieldValue {
+                value: &self.verified_through_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "capturedAtUtc",
+            &FieldValue {
+                value: &self.captured_at_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "expectedRecords",
+            &FieldValue {
+                value: &self.expected_records,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "records",
+            &FieldValue {
+                value: &self.records,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "publisherId",
+            &FieldValue {
+                value: &self.publisher_id,
+                mode: child_mode,
+            },
+        )?;
+        self.serialize_extras(&mut map)?;
+        map.end()
+    }
+}
+impl Serialize for VerifiedClosingBook {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, PresentationMode::Native)
+    }
+}
+impl PresentationValue for VerifiedClosingBook {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, mode)
+    }
+}
+impl PresentationExtras for VerifiedClosingBook {
+    /// Appends the computed presentation fields without changing backend values.
+    fn serialize_extras<M: SerializeMap>(&self, map: &mut M) -> Result<(), M::Error> {
+        let _ = map;
+        Ok(())
+    }
+}
+impl BackendRecord for VerifiedClosingBook {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry("Version", &BackendDocument(&self.version))?;
+        map.serialize_entry("Dataset", &BackendDocument(&self.dataset))?;
+        map.serialize_entry("RangeStartUtc", &BackendDocument(&self.range_start_utc))?;
+        map.serialize_entry("RangeEndUtc", &BackendDocument(&self.range_end_utc))?;
+        map.serialize_entry(
+            "VerifiedThroughUtc",
+            &BackendDocument(&self.verified_through_utc),
+        )?;
+        map.serialize_entry("CapturedAtUtc", &BackendDocument(&self.captured_at_utc))?;
+        map.serialize_entry("ExpectedRecords", &BackendDocument(&self.expected_records))?;
+        map.serialize_entry("Records", &BackendDocument(&self.records))?;
+        map.serialize_entry("PublisherId", &BackendDocument(&self.publisher_id))?;
+        map.end()
+    }
+}
+impl Cells for VerifiedClosingBook {
+    /// Resolves a named display cell; unsupported columns remain missing.
+    fn cell(&self, column: &str) -> Cell<'_> {
+        match column {
+            "version" | "Version" => self.version.scalar_cell(),
+            "dataset" | "Dataset" => self.dataset.scalar_cell(),
+            "rangeStartUtc" | "RangeStartUtc" => self.range_start_utc.scalar_cell(),
+            "rangeEndUtc" | "RangeEndUtc" => self.range_end_utc.scalar_cell(),
+            "verifiedThroughUtc" | "VerifiedThroughUtc" => self.verified_through_utc.scalar_cell(),
+            "capturedAtUtc" | "CapturedAtUtc" => self.captured_at_utc.scalar_cell(),
+            "expectedRecords" | "ExpectedRecords" => self.expected_records.scalar_cell(),
+            "records" | "Records" => self.records.scalar_cell(),
+            "publisherId" | "PublisherId" => self.publisher_id.scalar_cell(),
+            _ => Cell::Missing,
+        }
+    }
+}
+
+/// Typed backend contract for `TomasAI.IFM.Domain.Trade.Shared.VerifiedExpiryFixing`; preserves its
+/// pinned wire layout.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct VerifiedExpiryFixing {
+    /// C# Convention, wire slot 0.
+    #[serde(default, rename = "convention", alias = "Convention")]
+    pub convention: Option<OptionPricingConvention>,
+    /// C# ReferencePayloadSha256, wire slot 1.
+    #[serde(
+        default,
+        rename = "referencePayloadSha256",
+        alias = "ReferencePayloadSha256"
+    )]
+    pub reference_payload_sha256: Option<String>,
+    /// C# UnderlyingInstrumentId, wire slot 2.
+    #[serde(
+        default,
+        rename = "underlyingInstrumentId",
+        alias = "UnderlyingInstrumentId"
+    )]
+    pub underlying_instrument_id: Option<u32>,
+    /// C# UnderlyingPublisherId, wire slot 3.
+    #[serde(
+        default,
+        rename = "underlyingPublisherId",
+        alias = "UnderlyingPublisherId"
+    )]
+    pub underlying_publisher_id: Option<u32>,
+    /// C# FixingPrice, wire slot 4.
+    #[serde(default, rename = "fixingPrice", alias = "FixingPrice")]
+    pub fixing_price: Option<DecimalText>,
+    /// C# ReferenceDate, wire slot 5.
+    #[serde(default, rename = "referenceDate", alias = "ReferenceDate")]
+    pub reference_date: Option<DateText>,
+    /// C# PublishedNanoseconds, wire slot 6.
+    #[serde(
+        default,
+        rename = "publishedNanoseconds",
+        alias = "PublishedNanoseconds"
+    )]
+    pub published_nanoseconds: Option<i64>,
+    /// C# ReceivedNanoseconds, wire slot 7.
+    #[serde(default, rename = "receivedNanoseconds", alias = "ReceivedNanoseconds")]
+    pub received_nanoseconds: Option<i64>,
+    /// C# Sequence, wire slot 8.
+    #[serde(default, rename = "sequence", alias = "Sequence")]
+    pub sequence: Option<u32>,
+    /// C# CapturedAtUtc, wire slot 9.
+    #[serde(default, rename = "capturedAtUtc", alias = "CapturedAtUtc")]
+    pub captured_at_utc: Option<UtcText>,
+}
+impl FromBackend for VerifiedExpiryFixing {
+    const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.VerifiedExpiryFixing";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        let fields = value
+            .as_array()
+            .ok_or("Expected positional contract record")?;
+        Ok(Self {
+            convention: FromBackend::from_backend(fields.get(0).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("VerifiedExpiryFixing.Convention: {error}"))?,
+            reference_payload_sha256: FromBackend::from_backend(
+                fields.get(1).unwrap_or(&Value::Nil),
+            )
+            .map_err(|error| format!("VerifiedExpiryFixing.ReferencePayloadSha256: {error}"))?,
+            underlying_instrument_id: FromBackend::from_backend(
+                fields.get(2).unwrap_or(&Value::Nil),
+            )
+            .map_err(|error| format!("VerifiedExpiryFixing.UnderlyingInstrumentId: {error}"))?,
+            underlying_publisher_id: FromBackend::from_backend(
+                fields.get(3).unwrap_or(&Value::Nil),
+            )
+            .map_err(|error| format!("VerifiedExpiryFixing.UnderlyingPublisherId: {error}"))?,
+            fixing_price: FromBackend::from_backend(fields.get(4).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("VerifiedExpiryFixing.FixingPrice: {error}"))?,
+            reference_date: FromBackend::from_backend(fields.get(5).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("VerifiedExpiryFixing.ReferenceDate: {error}"))?,
+            published_nanoseconds: FromBackend::from_backend(fields.get(6).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("VerifiedExpiryFixing.PublishedNanoseconds: {error}"))?,
+            received_nanoseconds: FromBackend::from_backend(fields.get(7).unwrap_or(&Value::Nil))
+                .map_err(|error| {
+                format!("VerifiedExpiryFixing.ReceivedNanoseconds: {error}")
+            })?,
+            sequence: FromBackend::from_backend(fields.get(8).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("VerifiedExpiryFixing.Sequence: {error}"))?,
+            captured_at_utc: FromBackend::from_backend(fields.get(9).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("VerifiedExpiryFixing.CapturedAtUtc: {error}"))?,
+        })
+    }
+}
+impl PresentationRecord for VerifiedExpiryFixing {
+    /// Writes the presentation fields, applying the requested history omission policy.
+    fn serialize_presentation<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        let child_mode = if mode == PresentationMode::History {
+            PresentationMode::Monitor
+        } else {
+            mode
+        };
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry(
+            "convention",
+            &FieldValue {
+                value: &self.convention,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "referencePayloadSha256",
+            &FieldValue {
+                value: &self.reference_payload_sha256,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "underlyingInstrumentId",
+            &FieldValue {
+                value: &self.underlying_instrument_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "underlyingPublisherId",
+            &FieldValue {
+                value: &self.underlying_publisher_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "fixingPrice",
+            &FieldValue {
+                value: &self.fixing_price,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "referenceDate",
+            &FieldValue {
+                value: &self.reference_date,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "publishedNanoseconds",
+            &FieldValue {
+                value: &self.published_nanoseconds,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "receivedNanoseconds",
+            &FieldValue {
+                value: &self.received_nanoseconds,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "sequence",
+            &FieldValue {
+                value: &self.sequence,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "capturedAtUtc",
+            &FieldValue {
+                value: &self.captured_at_utc,
+                mode: child_mode,
+            },
+        )?;
+        self.serialize_extras(&mut map)?;
+        map.end()
+    }
+}
+impl Serialize for VerifiedExpiryFixing {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, PresentationMode::Native)
+    }
+}
+impl PresentationValue for VerifiedExpiryFixing {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, mode)
+    }
+}
+impl PresentationExtras for VerifiedExpiryFixing {
+    /// Appends the computed presentation fields without changing backend values.
+    fn serialize_extras<M: SerializeMap>(&self, map: &mut M) -> Result<(), M::Error> {
+        let _ = map;
+        Ok(())
+    }
+}
+impl BackendRecord for VerifiedExpiryFixing {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry("Convention", &BackendDocument(&self.convention))?;
+        map.serialize_entry(
+            "ReferencePayloadSha256",
+            &BackendDocument(&self.reference_payload_sha256),
+        )?;
+        map.serialize_entry(
+            "UnderlyingInstrumentId",
+            &BackendDocument(&self.underlying_instrument_id),
+        )?;
+        map.serialize_entry(
+            "UnderlyingPublisherId",
+            &BackendDocument(&self.underlying_publisher_id),
+        )?;
+        map.serialize_entry("FixingPrice", &BackendDocument(&self.fixing_price))?;
+        map.serialize_entry("ReferenceDate", &BackendDocument(&self.reference_date))?;
+        map.serialize_entry(
+            "PublishedNanoseconds",
+            &BackendDocument(&self.published_nanoseconds),
+        )?;
+        map.serialize_entry(
+            "ReceivedNanoseconds",
+            &BackendDocument(&self.received_nanoseconds),
+        )?;
+        map.serialize_entry("Sequence", &BackendDocument(&self.sequence))?;
+        map.serialize_entry("CapturedAtUtc", &BackendDocument(&self.captured_at_utc))?;
+        map.end()
+    }
+}
+impl Cells for VerifiedExpiryFixing {
+    /// Resolves a named display cell; unsupported columns remain missing.
+    fn cell(&self, column: &str) -> Cell<'_> {
+        match column {
+            "referencePayloadSha256" | "ReferencePayloadSha256" => {
+                self.reference_payload_sha256.scalar_cell()
+            }
+            "underlyingInstrumentId" | "UnderlyingInstrumentId" => {
+                self.underlying_instrument_id.scalar_cell()
+            }
+            "underlyingPublisherId" | "UnderlyingPublisherId" => {
+                self.underlying_publisher_id.scalar_cell()
+            }
+            "fixingPrice" | "FixingPrice" => self.fixing_price.scalar_cell(),
+            "referenceDate" | "ReferenceDate" => self.reference_date.scalar_cell(),
+            "publishedNanoseconds" | "PublishedNanoseconds" => {
+                self.published_nanoseconds.scalar_cell()
+            }
+            "receivedNanoseconds" | "ReceivedNanoseconds" => {
+                self.received_nanoseconds.scalar_cell()
+            }
+            "sequence" | "Sequence" => self.sequence.scalar_cell(),
+            "capturedAtUtc" | "CapturedAtUtc" => self.captured_at_utc.scalar_cell(),
+            _ => Cell::Missing,
+        }
+    }
+}
+
 /// Typed backend contract for
 /// `TomasAI.IFM.Domain.Trade.Shared.ViewModels.OptionTradeLegDataReadModel`; preserves its pinned
 /// wire layout.
@@ -48455,6 +49895,1421 @@ impl PublishedEnum for ActorType {
     }
 }
 
+/// Option Exercise Style used by the trade contracts component.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OptionExerciseStyle {
+    Unknown,
+    European,
+    American,
+    Unrecognized(i64),
+}
+impl OptionExerciseStyle {
+    /// Returns the user-facing label for this value.
+    pub fn label(&self) -> std::borrow::Cow<'static, str> {
+        match self {
+            Self::Unknown => "Unknown".into(),
+            Self::European => "European".into(),
+            Self::American => "American".into(),
+            Self::Unrecognized(value) => value.to_string().into(),
+        }
+    }
+}
+impl FromBackend for OptionExerciseStyle {
+    const KIND: &'static str =
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionExerciseStyle";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        Ok(
+            match value.as_i64().ok_or("Expected contract enum integer")? {
+                0 => Self::Unknown,
+                1 => Self::European,
+                2 => Self::American,
+                value => Self::Unrecognized(value),
+            },
+        )
+    }
+}
+impl Serialize for OptionExerciseStyle {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Unrecognized(value) => serializer.serialize_i64(*value),
+            _ => serializer.serialize_str(&self.label()),
+        }
+    }
+}
+impl<'de> Deserialize<'de> for OptionExerciseStyle {
+    /// Deserializes this value while preserving the declared field and scalar rules.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        /// Visitor used by the trade contracts component.
+        struct Visitor;
+        impl<'de> serde::de::Visitor<'de> for Visitor {
+            type Value = OptionExerciseStyle;
+
+
+            /// Describes the accepted input shape in deserialization errors.
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("a declared enum name or integer")
+            }
+
+
+            /// Accepts a signed integer through this value's deserialization rules.
+            fn visit_i64<E: serde::de::Error>(self, value: i64) -> Result<OptionExerciseStyle, E> {
+                OptionExerciseStyle::from_backend(&Value::from(value)).map_err(E::custom)
+            }
+
+
+            /// Accepts an unsigned integer through this value's deserialization rules.
+            fn visit_u64<E: serde::de::Error>(self, value: u64) -> Result<OptionExerciseStyle, E> {
+                self.visit_i64(i64::try_from(value).map_err(E::custom)?)
+            }
+
+
+            /// Accepts text through this value's deserialization rules.
+            fn visit_str<E: serde::de::Error>(self, value: &str) -> Result<OptionExerciseStyle, E> {
+                Ok(match value {
+                    "Unknown" => OptionExerciseStyle::Unknown,
+                    "European" => OptionExerciseStyle::European,
+                    "American" => OptionExerciseStyle::American,
+                    value => OptionExerciseStyle::Unrecognized(value.parse().map_err(E::custom)?),
+                })
+            }
+        }
+        deserializer.deserialize_any(Visitor)
+    }
+}
+impl ScalarCell for OptionExerciseStyle {
+    /// Exposes this scalar as a typed display cell without a generic value tree.
+    fn scalar_cell(&self) -> Cell<'_> {
+        match self {
+            Self::Unrecognized(value) => Cell::Signed(*value),
+            _ => Cell::Text(self.label()),
+        }
+    }
+}
+impl PresentationValue for OptionExerciseStyle {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        if mode == PresentationMode::Native {
+            self.serialize(serializer)
+        } else {
+            serializer.serialize_str(&self.label())
+        }
+    }
+}
+impl BackendRecord for OptionExerciseStyle {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Unrecognized(value) => serializer.serialize_i64(*value),
+            _ => serializer.serialize_str(&self.label()),
+        }
+    }
+}
+impl PublishedEnum for OptionExerciseStyle {
+    /// Returns the published label while preserving unrecognized backend values.
+    fn published_label(&self) -> Label {
+        match self {
+            Self::Unrecognized(value) => Label::Number(*value),
+            _ => Label::Text(self.label().into_owned()),
+        }
+    }
+}
+
+/// Option Premium Style used by the trade contracts component.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OptionPremiumStyle {
+    Unknown,
+    PaidUpfront,
+    FuturesStyle,
+    Unrecognized(i64),
+}
+impl OptionPremiumStyle {
+    /// Returns the user-facing label for this value.
+    pub fn label(&self) -> std::borrow::Cow<'static, str> {
+        match self {
+            Self::Unknown => "Unknown".into(),
+            Self::PaidUpfront => "PaidUpfront".into(),
+            Self::FuturesStyle => "FuturesStyle".into(),
+            Self::Unrecognized(value) => value.to_string().into(),
+        }
+    }
+}
+impl FromBackend for OptionPremiumStyle {
+    const KIND: &'static str = "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPremiumStyle";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        Ok(
+            match value.as_i64().ok_or("Expected contract enum integer")? {
+                0 => Self::Unknown,
+                1 => Self::PaidUpfront,
+                2 => Self::FuturesStyle,
+                value => Self::Unrecognized(value),
+            },
+        )
+    }
+}
+impl Serialize for OptionPremiumStyle {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Unrecognized(value) => serializer.serialize_i64(*value),
+            _ => serializer.serialize_str(&self.label()),
+        }
+    }
+}
+impl<'de> Deserialize<'de> for OptionPremiumStyle {
+    /// Deserializes this value while preserving the declared field and scalar rules.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        /// Visitor used by the trade contracts component.
+        struct Visitor;
+        impl<'de> serde::de::Visitor<'de> for Visitor {
+            type Value = OptionPremiumStyle;
+
+
+            /// Describes the accepted input shape in deserialization errors.
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("a declared enum name or integer")
+            }
+
+
+            /// Accepts a signed integer through this value's deserialization rules.
+            fn visit_i64<E: serde::de::Error>(self, value: i64) -> Result<OptionPremiumStyle, E> {
+                OptionPremiumStyle::from_backend(&Value::from(value)).map_err(E::custom)
+            }
+
+
+            /// Accepts an unsigned integer through this value's deserialization rules.
+            fn visit_u64<E: serde::de::Error>(self, value: u64) -> Result<OptionPremiumStyle, E> {
+                self.visit_i64(i64::try_from(value).map_err(E::custom)?)
+            }
+
+
+            /// Accepts text through this value's deserialization rules.
+            fn visit_str<E: serde::de::Error>(self, value: &str) -> Result<OptionPremiumStyle, E> {
+                Ok(match value {
+                    "Unknown" => OptionPremiumStyle::Unknown,
+                    "PaidUpfront" => OptionPremiumStyle::PaidUpfront,
+                    "FuturesStyle" => OptionPremiumStyle::FuturesStyle,
+                    value => OptionPremiumStyle::Unrecognized(value.parse().map_err(E::custom)?),
+                })
+            }
+        }
+        deserializer.deserialize_any(Visitor)
+    }
+}
+impl ScalarCell for OptionPremiumStyle {
+    /// Exposes this scalar as a typed display cell without a generic value tree.
+    fn scalar_cell(&self) -> Cell<'_> {
+        match self {
+            Self::Unrecognized(value) => Cell::Signed(*value),
+            _ => Cell::Text(self.label()),
+        }
+    }
+}
+impl PresentationValue for OptionPremiumStyle {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        if mode == PresentationMode::Native {
+            self.serialize(serializer)
+        } else {
+            serializer.serialize_str(&self.label())
+        }
+    }
+}
+impl BackendRecord for OptionPremiumStyle {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Unrecognized(value) => serializer.serialize_i64(*value),
+            _ => serializer.serialize_str(&self.label()),
+        }
+    }
+}
+impl PublishedEnum for OptionPremiumStyle {
+    /// Returns the published label while preserving unrecognized backend values.
+    fn published_label(&self) -> Label {
+        match self {
+            Self::Unrecognized(value) => Label::Number(*value),
+            _ => Label::Text(self.label().into_owned()),
+        }
+    }
+}
+
+/// Option Premium Tick Rule used by the trade contracts component.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OptionPremiumTickRule {
+    Unspecified,
+    Fixed,
+    CmeEsGlobex358A,
+    Unrecognized(i64),
+}
+impl OptionPremiumTickRule {
+    /// Returns the user-facing label for this value.
+    pub fn label(&self) -> std::borrow::Cow<'static, str> {
+        match self {
+            Self::Unspecified => "Unspecified".into(),
+            Self::Fixed => "Fixed".into(),
+            Self::CmeEsGlobex358A => "CmeEsGlobex358A".into(),
+            Self::Unrecognized(value) => value.to_string().into(),
+        }
+    }
+}
+impl FromBackend for OptionPremiumTickRule {
+    const KIND: &'static str =
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPremiumTickRule";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        Ok(
+            match value.as_i64().ok_or("Expected contract enum integer")? {
+                0 => Self::Unspecified,
+                1 => Self::Fixed,
+                2 => Self::CmeEsGlobex358A,
+                value => Self::Unrecognized(value),
+            },
+        )
+    }
+}
+impl Serialize for OptionPremiumTickRule {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Unrecognized(value) => serializer.serialize_i64(*value),
+            _ => serializer.serialize_str(&self.label()),
+        }
+    }
+}
+impl<'de> Deserialize<'de> for OptionPremiumTickRule {
+    /// Deserializes this value while preserving the declared field and scalar rules.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        /// Visitor used by the trade contracts component.
+        struct Visitor;
+        impl<'de> serde::de::Visitor<'de> for Visitor {
+            type Value = OptionPremiumTickRule;
+
+
+            /// Describes the accepted input shape in deserialization errors.
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("a declared enum name or integer")
+            }
+
+
+            /// Accepts a signed integer through this value's deserialization rules.
+            fn visit_i64<E: serde::de::Error>(
+                self,
+                value: i64,
+            ) -> Result<OptionPremiumTickRule, E> {
+                OptionPremiumTickRule::from_backend(&Value::from(value)).map_err(E::custom)
+            }
+
+
+            /// Accepts an unsigned integer through this value's deserialization rules.
+            fn visit_u64<E: serde::de::Error>(
+                self,
+                value: u64,
+            ) -> Result<OptionPremiumTickRule, E> {
+                self.visit_i64(i64::try_from(value).map_err(E::custom)?)
+            }
+
+
+            /// Accepts text through this value's deserialization rules.
+            fn visit_str<E: serde::de::Error>(
+                self,
+                value: &str,
+            ) -> Result<OptionPremiumTickRule, E> {
+                Ok(match value {
+                    "Unspecified" => OptionPremiumTickRule::Unspecified,
+                    "Fixed" => OptionPremiumTickRule::Fixed,
+                    "CmeEsGlobex358A" => OptionPremiumTickRule::CmeEsGlobex358A,
+                    value => OptionPremiumTickRule::Unrecognized(value.parse().map_err(E::custom)?),
+                })
+            }
+        }
+        deserializer.deserialize_any(Visitor)
+    }
+}
+impl ScalarCell for OptionPremiumTickRule {
+    /// Exposes this scalar as a typed display cell without a generic value tree.
+    fn scalar_cell(&self) -> Cell<'_> {
+        match self {
+            Self::Unrecognized(value) => Cell::Signed(*value),
+            _ => Cell::Text(self.label()),
+        }
+    }
+}
+impl PresentationValue for OptionPremiumTickRule {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        if mode == PresentationMode::Native {
+            self.serialize(serializer)
+        } else {
+            serializer.serialize_str(&self.label())
+        }
+    }
+}
+impl BackendRecord for OptionPremiumTickRule {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Unrecognized(value) => serializer.serialize_i64(*value),
+            _ => serializer.serialize_str(&self.label()),
+        }
+    }
+}
+impl PublishedEnum for OptionPremiumTickRule {
+    /// Returns the published label while preserving unrecognized backend values.
+    fn published_label(&self) -> Label {
+        match self {
+            Self::Unrecognized(value) => Label::Number(*value),
+            _ => Label::Text(self.label().into_owned()),
+        }
+    }
+}
+
+/// Option Pricing Convention used by the trade contracts component.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct OptionPricingConvention {
+    /// C# SchemaVersion, wire slot 0.
+    #[serde(default, rename = "schemaVersion", alias = "SchemaVersion")]
+    pub schema_version: Option<i32>,
+    /// C# ContractId, wire slot 1.
+    #[serde(default, rename = "contractId", alias = "ContractId")]
+    pub contract_id: Option<String>,
+    /// C# Dataset, wire slot 2.
+    #[serde(default, rename = "dataset", alias = "Dataset")]
+    pub dataset: Option<String>,
+    /// C# PublisherId, wire slot 3.
+    #[serde(default, rename = "publisherId", alias = "PublisherId")]
+    pub publisher_id: Option<u16>,
+    /// C# InstrumentId, wire slot 4.
+    #[serde(default, rename = "instrumentId", alias = "InstrumentId")]
+    pub instrument_id: Option<u32>,
+    /// C# RawSymbol, wire slot 5.
+    #[serde(default, rename = "rawSymbol", alias = "RawSymbol")]
+    pub raw_symbol: Option<String>,
+    /// C# Root, wire slot 6.
+    #[serde(default, rename = "root", alias = "Root")]
+    pub root: Option<String>,
+    /// C# Exchange, wire slot 7.
+    #[serde(default, rename = "exchange", alias = "Exchange")]
+    pub exchange: Option<String>,
+    /// C# Currency, wire slot 8.
+    #[serde(default, rename = "currency", alias = "Currency")]
+    pub currency: Option<String>,
+    /// C# UnderlyingContractId, wire slot 9.
+    #[serde(
+        default,
+        rename = "underlyingContractId",
+        alias = "UnderlyingContractId"
+    )]
+    pub underlying_contract_id: Option<String>,
+    /// C# ExerciseStyle, wire slot 10.
+    #[serde(default, rename = "exerciseStyle", alias = "ExerciseStyle")]
+    pub exercise_style: Option<OptionExerciseStyle>,
+    /// C# SettlementStyle, wire slot 11.
+    #[serde(default, rename = "settlementStyle", alias = "SettlementStyle")]
+    pub settlement_style: Option<OptionSettlementStyle>,
+    /// C# ExpirationUtc, wire slot 12.
+    #[serde(default, rename = "expirationUtc", alias = "ExpirationUtc")]
+    pub expiration_utc: Option<OffsetText>,
+    /// C# LastTradingUtc, wire slot 13.
+    #[serde(default, rename = "lastTradingUtc", alias = "LastTradingUtc")]
+    pub last_trading_utc: Option<OffsetText>,
+    /// C# DayCount, wire slot 14.
+    #[serde(default, rename = "dayCount", alias = "DayCount")]
+    pub day_count: Option<PricingDayCount>,
+    /// C# CalendarVersion, wire slot 15.
+    #[serde(default, rename = "calendarVersion", alias = "CalendarVersion")]
+    pub calendar_version: Option<String>,
+    /// C# Multiplier, wire slot 16.
+    #[serde(default, rename = "multiplier", alias = "Multiplier")]
+    pub multiplier: Option<DecimalText>,
+    /// C# TickSize, wire slot 17.
+    #[serde(default, rename = "tickSize", alias = "TickSize")]
+    pub tick_size: Option<DecimalText>,
+    /// C# TickRuleVersion, wire slot 18.
+    #[serde(default, rename = "tickRuleVersion", alias = "TickRuleVersion")]
+    pub tick_rule_version: Option<String>,
+    /// C# DefinitionDigest, wire slot 19.
+    #[serde(default, rename = "definitionDigest", alias = "DefinitionDigest")]
+    pub definition_digest: Option<String>,
+    /// C# MappingVersion, wire slot 20.
+    #[serde(default, rename = "mappingVersion", alias = "MappingVersion")]
+    pub mapping_version: Option<String>,
+    /// C# EvidenceId, wire slot 21.
+    #[serde(default, rename = "evidenceId", alias = "EvidenceId")]
+    pub evidence_id: Option<String>,
+    /// C# EffectiveFromUtc, wire slot 22.
+    #[serde(default, rename = "effectiveFromUtc", alias = "EffectiveFromUtc")]
+    pub effective_from_utc: Option<OffsetText>,
+    /// C# EffectiveUntilUtc, wire slot 23.
+    #[serde(default, rename = "effectiveUntilUtc", alias = "EffectiveUntilUtc")]
+    pub effective_until_utc: Option<OffsetText>,
+    /// C# PremiumTickRule, wire slot 24.
+    #[serde(default, rename = "premiumTickRule", alias = "PremiumTickRule")]
+    pub premium_tick_rule: Option<OptionPremiumTickRule>,
+    /// C# PremiumStyle, wire slot 25.
+    #[serde(default, rename = "premiumStyle", alias = "PremiumStyle")]
+    pub premium_style: Option<OptionPremiumStyle>,
+    /// C# UnderlyingKind, wire slot 26.
+    #[serde(default, rename = "underlyingKind", alias = "UnderlyingKind")]
+    pub underlying_kind: Option<PricingUnderlyingKind>,
+    /// C# Strike, wire slot 27.
+    #[serde(default, rename = "strike", alias = "Strike")]
+    pub strike: Option<DecimalText>,
+    /// C# Right, wire slot 28.
+    #[serde(default, rename = "right", alias = "Right")]
+    pub right: Option<PricingOptionRight>,
+}
+impl FromBackend for OptionPricingConvention {
+    const KIND: &'static str =
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        let fields = value
+            .as_array()
+            .ok_or("Expected positional contract record")?;
+        Ok(Self {
+            schema_version: FromBackend::from_backend(fields.get(0).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.SchemaVersion: {error}"))?,
+            contract_id: FromBackend::from_backend(fields.get(1).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.ContractId: {error}"))?,
+            dataset: FromBackend::from_backend(fields.get(2).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.Dataset: {error}"))?,
+            publisher_id: FromBackend::from_backend(fields.get(3).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.PublisherId: {error}"))?,
+            instrument_id: FromBackend::from_backend(fields.get(4).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.InstrumentId: {error}"))?,
+            raw_symbol: FromBackend::from_backend(fields.get(5).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.RawSymbol: {error}"))?,
+            root: FromBackend::from_backend(fields.get(6).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.Root: {error}"))?,
+            exchange: FromBackend::from_backend(fields.get(7).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.Exchange: {error}"))?,
+            currency: FromBackend::from_backend(fields.get(8).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.Currency: {error}"))?,
+            underlying_contract_id: FromBackend::from_backend(fields.get(9).unwrap_or(&Value::Nil))
+                .map_err(|error| {
+                    format!("OptionPricingConvention.UnderlyingContractId: {error}")
+                })?,
+            exercise_style: FromBackend::from_backend(fields.get(10).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.ExerciseStyle: {error}"))?,
+            settlement_style: FromBackend::from_backend(fields.get(11).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.SettlementStyle: {error}"))?,
+            expiration_utc: FromBackend::from_backend(fields.get(12).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.ExpirationUtc: {error}"))?,
+            last_trading_utc: FromBackend::from_backend(fields.get(13).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.LastTradingUtc: {error}"))?,
+            day_count: FromBackend::from_backend(fields.get(14).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.DayCount: {error}"))?,
+            calendar_version: FromBackend::from_backend(fields.get(15).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.CalendarVersion: {error}"))?,
+            multiplier: FromBackend::from_backend(fields.get(16).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.Multiplier: {error}"))?,
+            tick_size: FromBackend::from_backend(fields.get(17).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.TickSize: {error}"))?,
+            tick_rule_version: FromBackend::from_backend(fields.get(18).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.TickRuleVersion: {error}"))?,
+            definition_digest: FromBackend::from_backend(fields.get(19).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.DefinitionDigest: {error}"))?,
+            mapping_version: FromBackend::from_backend(fields.get(20).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.MappingVersion: {error}"))?,
+            evidence_id: FromBackend::from_backend(fields.get(21).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.EvidenceId: {error}"))?,
+            effective_from_utc: FromBackend::from_backend(fields.get(22).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.EffectiveFromUtc: {error}"))?,
+            effective_until_utc: FromBackend::from_backend(fields.get(23).unwrap_or(&Value::Nil))
+                .map_err(|error| {
+                format!("OptionPricingConvention.EffectiveUntilUtc: {error}")
+            })?,
+            premium_tick_rule: FromBackend::from_backend(fields.get(24).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.PremiumTickRule: {error}"))?,
+            premium_style: FromBackend::from_backend(fields.get(25).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.PremiumStyle: {error}"))?,
+            underlying_kind: FromBackend::from_backend(fields.get(26).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.UnderlyingKind: {error}"))?,
+            strike: FromBackend::from_backend(fields.get(27).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.Strike: {error}"))?,
+            right: FromBackend::from_backend(fields.get(28).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("OptionPricingConvention.Right: {error}"))?,
+        })
+    }
+}
+impl PresentationRecord for OptionPricingConvention {
+    /// Writes the presentation fields, applying the requested history omission policy.
+    fn serialize_presentation<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        let child_mode = if mode == PresentationMode::History {
+            PresentationMode::Monitor
+        } else {
+            mode
+        };
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry(
+            "schemaVersion",
+            &FieldValue {
+                value: &self.schema_version,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "contractId",
+            &FieldValue {
+                value: &self.contract_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "dataset",
+            &FieldValue {
+                value: &self.dataset,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "publisherId",
+            &FieldValue {
+                value: &self.publisher_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "instrumentId",
+            &FieldValue {
+                value: &self.instrument_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "rawSymbol",
+            &FieldValue {
+                value: &self.raw_symbol,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "root",
+            &FieldValue {
+                value: &self.root,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "exchange",
+            &FieldValue {
+                value: &self.exchange,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "currency",
+            &FieldValue {
+                value: &self.currency,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "underlyingContractId",
+            &FieldValue {
+                value: &self.underlying_contract_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "exerciseStyle",
+            &FieldValue {
+                value: &self.exercise_style,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "settlementStyle",
+            &FieldValue {
+                value: &self.settlement_style,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "expirationUtc",
+            &FieldValue {
+                value: &self.expiration_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "lastTradingUtc",
+            &FieldValue {
+                value: &self.last_trading_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "dayCount",
+            &FieldValue {
+                value: &self.day_count,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "calendarVersion",
+            &FieldValue {
+                value: &self.calendar_version,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "multiplier",
+            &FieldValue {
+                value: &self.multiplier,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "tickSize",
+            &FieldValue {
+                value: &self.tick_size,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "tickRuleVersion",
+            &FieldValue {
+                value: &self.tick_rule_version,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "definitionDigest",
+            &FieldValue {
+                value: &self.definition_digest,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "mappingVersion",
+            &FieldValue {
+                value: &self.mapping_version,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "evidenceId",
+            &FieldValue {
+                value: &self.evidence_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "effectiveFromUtc",
+            &FieldValue {
+                value: &self.effective_from_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "effectiveUntilUtc",
+            &FieldValue {
+                value: &self.effective_until_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "premiumTickRule",
+            &FieldValue {
+                value: &self.premium_tick_rule,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "premiumStyle",
+            &FieldValue {
+                value: &self.premium_style,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "underlyingKind",
+            &FieldValue {
+                value: &self.underlying_kind,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "strike",
+            &FieldValue {
+                value: &self.strike,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "right",
+            &FieldValue {
+                value: &self.right,
+                mode: child_mode,
+            },
+        )?;
+        self.serialize_extras(&mut map)?;
+        map.end()
+    }
+}
+impl Serialize for OptionPricingConvention {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, PresentationMode::Native)
+    }
+}
+impl PresentationValue for OptionPricingConvention {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, mode)
+    }
+}
+impl PresentationExtras for OptionPricingConvention {
+    /// Appends the computed presentation fields without changing backend values.
+    fn serialize_extras<M: SerializeMap>(&self, map: &mut M) -> Result<(), M::Error> {
+        let _ = map;
+        Ok(())
+    }
+}
+impl BackendRecord for OptionPricingConvention {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry("SchemaVersion", &BackendDocument(&self.schema_version))?;
+        map.serialize_entry("ContractId", &BackendDocument(&self.contract_id))?;
+        map.serialize_entry("Dataset", &BackendDocument(&self.dataset))?;
+        map.serialize_entry("PublisherId", &BackendDocument(&self.publisher_id))?;
+        map.serialize_entry("InstrumentId", &BackendDocument(&self.instrument_id))?;
+        map.serialize_entry("RawSymbol", &BackendDocument(&self.raw_symbol))?;
+        map.serialize_entry("Root", &BackendDocument(&self.root))?;
+        map.serialize_entry("Exchange", &BackendDocument(&self.exchange))?;
+        map.serialize_entry("Currency", &BackendDocument(&self.currency))?;
+        map.serialize_entry(
+            "UnderlyingContractId",
+            &BackendDocument(&self.underlying_contract_id),
+        )?;
+        map.serialize_entry("ExerciseStyle", &BackendDocument(&self.exercise_style))?;
+        map.serialize_entry("SettlementStyle", &BackendDocument(&self.settlement_style))?;
+        map.serialize_entry("ExpirationUtc", &BackendDocument(&self.expiration_utc))?;
+        map.serialize_entry("LastTradingUtc", &BackendDocument(&self.last_trading_utc))?;
+        map.serialize_entry("DayCount", &BackendDocument(&self.day_count))?;
+        map.serialize_entry("CalendarVersion", &BackendDocument(&self.calendar_version))?;
+        map.serialize_entry("Multiplier", &BackendDocument(&self.multiplier))?;
+        map.serialize_entry("TickSize", &BackendDocument(&self.tick_size))?;
+        map.serialize_entry("TickRuleVersion", &BackendDocument(&self.tick_rule_version))?;
+        map.serialize_entry(
+            "DefinitionDigest",
+            &BackendDocument(&self.definition_digest),
+        )?;
+        map.serialize_entry("MappingVersion", &BackendDocument(&self.mapping_version))?;
+        map.serialize_entry("EvidenceId", &BackendDocument(&self.evidence_id))?;
+        map.serialize_entry(
+            "EffectiveFromUtc",
+            &BackendDocument(&self.effective_from_utc),
+        )?;
+        map.serialize_entry(
+            "EffectiveUntilUtc",
+            &BackendDocument(&self.effective_until_utc),
+        )?;
+        map.serialize_entry("PremiumTickRule", &BackendDocument(&self.premium_tick_rule))?;
+        map.serialize_entry("PremiumStyle", &BackendDocument(&self.premium_style))?;
+        map.serialize_entry("UnderlyingKind", &BackendDocument(&self.underlying_kind))?;
+        map.serialize_entry("Strike", &BackendDocument(&self.strike))?;
+        map.serialize_entry("Right", &BackendDocument(&self.right))?;
+        map.end()
+    }
+}
+impl Cells for OptionPricingConvention {
+    /// Resolves a named display cell; unsupported columns remain missing.
+    fn cell(&self, column: &str) -> Cell<'_> {
+        match column {
+            "schemaVersion" | "SchemaVersion" => self.schema_version.scalar_cell(),
+            "contractId" | "ContractId" => self.contract_id.scalar_cell(),
+            "dataset" | "Dataset" => self.dataset.scalar_cell(),
+            "publisherId" | "PublisherId" => self.publisher_id.scalar_cell(),
+            "instrumentId" | "InstrumentId" => self.instrument_id.scalar_cell(),
+            "rawSymbol" | "RawSymbol" => self.raw_symbol.scalar_cell(),
+            "root" | "Root" => self.root.scalar_cell(),
+            "exchange" | "Exchange" => self.exchange.scalar_cell(),
+            "currency" | "Currency" => self.currency.scalar_cell(),
+            "underlyingContractId" | "UnderlyingContractId" => {
+                self.underlying_contract_id.scalar_cell()
+            }
+            "exerciseStyle" | "ExerciseStyle" => self.exercise_style.scalar_cell(),
+            "settlementStyle" | "SettlementStyle" => self.settlement_style.scalar_cell(),
+            "expirationUtc" | "ExpirationUtc" => self.expiration_utc.scalar_cell(),
+            "lastTradingUtc" | "LastTradingUtc" => self.last_trading_utc.scalar_cell(),
+            "dayCount" | "DayCount" => self.day_count.scalar_cell(),
+            "calendarVersion" | "CalendarVersion" => self.calendar_version.scalar_cell(),
+            "multiplier" | "Multiplier" => self.multiplier.scalar_cell(),
+            "tickSize" | "TickSize" => self.tick_size.scalar_cell(),
+            "tickRuleVersion" | "TickRuleVersion" => self.tick_rule_version.scalar_cell(),
+            "definitionDigest" | "DefinitionDigest" => self.definition_digest.scalar_cell(),
+            "mappingVersion" | "MappingVersion" => self.mapping_version.scalar_cell(),
+            "evidenceId" | "EvidenceId" => self.evidence_id.scalar_cell(),
+            "effectiveFromUtc" | "EffectiveFromUtc" => self.effective_from_utc.scalar_cell(),
+            "effectiveUntilUtc" | "EffectiveUntilUtc" => self.effective_until_utc.scalar_cell(),
+            "premiumTickRule" | "PremiumTickRule" => self.premium_tick_rule.scalar_cell(),
+            "premiumStyle" | "PremiumStyle" => self.premium_style.scalar_cell(),
+            "underlyingKind" | "UnderlyingKind" => self.underlying_kind.scalar_cell(),
+            "strike" | "Strike" => self.strike.scalar_cell(),
+            "right" | "Right" => self.right.scalar_cell(),
+            _ => Cell::Missing,
+        }
+    }
+}
+
+/// Option Settlement Style used by the trade contracts component.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OptionSettlementStyle {
+    Unknown,
+    DeliveryOfFuture,
+    Cash,
+    Unrecognized(i64),
+}
+impl OptionSettlementStyle {
+    /// Returns the user-facing label for this value.
+    pub fn label(&self) -> std::borrow::Cow<'static, str> {
+        match self {
+            Self::Unknown => "Unknown".into(),
+            Self::DeliveryOfFuture => "DeliveryOfFuture".into(),
+            Self::Cash => "Cash".into(),
+            Self::Unrecognized(value) => value.to_string().into(),
+        }
+    }
+}
+impl FromBackend for OptionSettlementStyle {
+    const KIND: &'static str =
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionSettlementStyle";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        Ok(
+            match value.as_i64().ok_or("Expected contract enum integer")? {
+                0 => Self::Unknown,
+                1 => Self::DeliveryOfFuture,
+                2 => Self::Cash,
+                value => Self::Unrecognized(value),
+            },
+        )
+    }
+}
+impl Serialize for OptionSettlementStyle {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Unrecognized(value) => serializer.serialize_i64(*value),
+            _ => serializer.serialize_str(&self.label()),
+        }
+    }
+}
+impl<'de> Deserialize<'de> for OptionSettlementStyle {
+    /// Deserializes this value while preserving the declared field and scalar rules.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        /// Visitor used by the trade contracts component.
+        struct Visitor;
+        impl<'de> serde::de::Visitor<'de> for Visitor {
+            type Value = OptionSettlementStyle;
+
+
+            /// Describes the accepted input shape in deserialization errors.
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("a declared enum name or integer")
+            }
+
+
+            /// Accepts a signed integer through this value's deserialization rules.
+            fn visit_i64<E: serde::de::Error>(
+                self,
+                value: i64,
+            ) -> Result<OptionSettlementStyle, E> {
+                OptionSettlementStyle::from_backend(&Value::from(value)).map_err(E::custom)
+            }
+
+
+            /// Accepts an unsigned integer through this value's deserialization rules.
+            fn visit_u64<E: serde::de::Error>(
+                self,
+                value: u64,
+            ) -> Result<OptionSettlementStyle, E> {
+                self.visit_i64(i64::try_from(value).map_err(E::custom)?)
+            }
+
+
+            /// Accepts text through this value's deserialization rules.
+            fn visit_str<E: serde::de::Error>(
+                self,
+                value: &str,
+            ) -> Result<OptionSettlementStyle, E> {
+                Ok(match value {
+                    "Unknown" => OptionSettlementStyle::Unknown,
+                    "DeliveryOfFuture" => OptionSettlementStyle::DeliveryOfFuture,
+                    "Cash" => OptionSettlementStyle::Cash,
+                    value => OptionSettlementStyle::Unrecognized(value.parse().map_err(E::custom)?),
+                })
+            }
+        }
+        deserializer.deserialize_any(Visitor)
+    }
+}
+impl ScalarCell for OptionSettlementStyle {
+    /// Exposes this scalar as a typed display cell without a generic value tree.
+    fn scalar_cell(&self) -> Cell<'_> {
+        match self {
+            Self::Unrecognized(value) => Cell::Signed(*value),
+            _ => Cell::Text(self.label()),
+        }
+    }
+}
+impl PresentationValue for OptionSettlementStyle {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        if mode == PresentationMode::Native {
+            self.serialize(serializer)
+        } else {
+            serializer.serialize_str(&self.label())
+        }
+    }
+}
+impl BackendRecord for OptionSettlementStyle {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Unrecognized(value) => serializer.serialize_i64(*value),
+            _ => serializer.serialize_str(&self.label()),
+        }
+    }
+}
+impl PublishedEnum for OptionSettlementStyle {
+    /// Returns the published label while preserving unrecognized backend values.
+    fn published_label(&self) -> Label {
+        match self {
+            Self::Unrecognized(value) => Label::Number(*value),
+            _ => Label::Text(self.label().into_owned()),
+        }
+    }
+}
+
+/// Pricing Day Count used by the trade contracts component.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PricingDayCount {
+    Unknown,
+    Actual365Fixed,
+    Actual360,
+    Unrecognized(i64),
+}
+impl PricingDayCount {
+    /// Returns the user-facing label for this value.
+    pub fn label(&self) -> std::borrow::Cow<'static, str> {
+        match self {
+            Self::Unknown => "Unknown".into(),
+            Self::Actual365Fixed => "Actual365Fixed".into(),
+            Self::Actual360 => "Actual360".into(),
+            Self::Unrecognized(value) => value.to_string().into(),
+        }
+    }
+}
+impl FromBackend for PricingDayCount {
+    const KIND: &'static str = "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.PricingDayCount";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        Ok(
+            match value.as_i64().ok_or("Expected contract enum integer")? {
+                0 => Self::Unknown,
+                1 => Self::Actual365Fixed,
+                2 => Self::Actual360,
+                value => Self::Unrecognized(value),
+            },
+        )
+    }
+}
+impl Serialize for PricingDayCount {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Unrecognized(value) => serializer.serialize_i64(*value),
+            _ => serializer.serialize_str(&self.label()),
+        }
+    }
+}
+impl<'de> Deserialize<'de> for PricingDayCount {
+    /// Deserializes this value while preserving the declared field and scalar rules.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        /// Visitor used by the trade contracts component.
+        struct Visitor;
+        impl<'de> serde::de::Visitor<'de> for Visitor {
+            type Value = PricingDayCount;
+
+
+            /// Describes the accepted input shape in deserialization errors.
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("a declared enum name or integer")
+            }
+
+
+            /// Accepts a signed integer through this value's deserialization rules.
+            fn visit_i64<E: serde::de::Error>(self, value: i64) -> Result<PricingDayCount, E> {
+                PricingDayCount::from_backend(&Value::from(value)).map_err(E::custom)
+            }
+
+
+            /// Accepts an unsigned integer through this value's deserialization rules.
+            fn visit_u64<E: serde::de::Error>(self, value: u64) -> Result<PricingDayCount, E> {
+                self.visit_i64(i64::try_from(value).map_err(E::custom)?)
+            }
+
+
+            /// Accepts text through this value's deserialization rules.
+            fn visit_str<E: serde::de::Error>(self, value: &str) -> Result<PricingDayCount, E> {
+                Ok(match value {
+                    "Unknown" => PricingDayCount::Unknown,
+                    "Actual365Fixed" => PricingDayCount::Actual365Fixed,
+                    "Actual360" => PricingDayCount::Actual360,
+                    value => PricingDayCount::Unrecognized(value.parse().map_err(E::custom)?),
+                })
+            }
+        }
+        deserializer.deserialize_any(Visitor)
+    }
+}
+impl ScalarCell for PricingDayCount {
+    /// Exposes this scalar as a typed display cell without a generic value tree.
+    fn scalar_cell(&self) -> Cell<'_> {
+        match self {
+            Self::Unrecognized(value) => Cell::Signed(*value),
+            _ => Cell::Text(self.label()),
+        }
+    }
+}
+impl PresentationValue for PricingDayCount {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        if mode == PresentationMode::Native {
+            self.serialize(serializer)
+        } else {
+            serializer.serialize_str(&self.label())
+        }
+    }
+}
+impl BackendRecord for PricingDayCount {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Unrecognized(value) => serializer.serialize_i64(*value),
+            _ => serializer.serialize_str(&self.label()),
+        }
+    }
+}
+impl PublishedEnum for PricingDayCount {
+    /// Returns the published label while preserving unrecognized backend values.
+    fn published_label(&self) -> Label {
+        match self {
+            Self::Unrecognized(value) => Label::Number(*value),
+            _ => Label::Text(self.label().into_owned()),
+        }
+    }
+}
+
+/// Pricing Option Right used by the trade contracts component.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PricingOptionRight {
+    Unknown,
+    Call,
+    Put,
+    Unrecognized(i64),
+}
+impl PricingOptionRight {
+    /// Returns the user-facing label for this value.
+    pub fn label(&self) -> std::borrow::Cow<'static, str> {
+        match self {
+            Self::Unknown => "Unknown".into(),
+            Self::Call => "Call".into(),
+            Self::Put => "Put".into(),
+            Self::Unrecognized(value) => value.to_string().into(),
+        }
+    }
+}
+impl FromBackend for PricingOptionRight {
+    const KIND: &'static str = "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.PricingOptionRight";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        Ok(
+            match value.as_i64().ok_or("Expected contract enum integer")? {
+                0 => Self::Unknown,
+                1 => Self::Call,
+                2 => Self::Put,
+                value => Self::Unrecognized(value),
+            },
+        )
+    }
+}
+impl Serialize for PricingOptionRight {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Unrecognized(value) => serializer.serialize_i64(*value),
+            _ => serializer.serialize_str(&self.label()),
+        }
+    }
+}
+impl<'de> Deserialize<'de> for PricingOptionRight {
+    /// Deserializes this value while preserving the declared field and scalar rules.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        /// Visitor used by the trade contracts component.
+        struct Visitor;
+        impl<'de> serde::de::Visitor<'de> for Visitor {
+            type Value = PricingOptionRight;
+
+
+            /// Describes the accepted input shape in deserialization errors.
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("a declared enum name or integer")
+            }
+
+
+            /// Accepts a signed integer through this value's deserialization rules.
+            fn visit_i64<E: serde::de::Error>(self, value: i64) -> Result<PricingOptionRight, E> {
+                PricingOptionRight::from_backend(&Value::from(value)).map_err(E::custom)
+            }
+
+
+            /// Accepts an unsigned integer through this value's deserialization rules.
+            fn visit_u64<E: serde::de::Error>(self, value: u64) -> Result<PricingOptionRight, E> {
+                self.visit_i64(i64::try_from(value).map_err(E::custom)?)
+            }
+
+
+            /// Accepts text through this value's deserialization rules.
+            fn visit_str<E: serde::de::Error>(self, value: &str) -> Result<PricingOptionRight, E> {
+                Ok(match value {
+                    "Unknown" => PricingOptionRight::Unknown,
+                    "Call" => PricingOptionRight::Call,
+                    "Put" => PricingOptionRight::Put,
+                    value => PricingOptionRight::Unrecognized(value.parse().map_err(E::custom)?),
+                })
+            }
+        }
+        deserializer.deserialize_any(Visitor)
+    }
+}
+impl ScalarCell for PricingOptionRight {
+    /// Exposes this scalar as a typed display cell without a generic value tree.
+    fn scalar_cell(&self) -> Cell<'_> {
+        match self {
+            Self::Unrecognized(value) => Cell::Signed(*value),
+            _ => Cell::Text(self.label()),
+        }
+    }
+}
+impl PresentationValue for PricingOptionRight {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        if mode == PresentationMode::Native {
+            self.serialize(serializer)
+        } else {
+            serializer.serialize_str(&self.label())
+        }
+    }
+}
+impl BackendRecord for PricingOptionRight {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Unrecognized(value) => serializer.serialize_i64(*value),
+            _ => serializer.serialize_str(&self.label()),
+        }
+    }
+}
+impl PublishedEnum for PricingOptionRight {
+    /// Returns the published label while preserving unrecognized backend values.
+    fn published_label(&self) -> Label {
+        match self {
+            Self::Unrecognized(value) => Label::Number(*value),
+            _ => Label::Text(self.label().into_owned()),
+        }
+    }
+}
+
+/// Pricing Underlying Kind used by the trade contracts component.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PricingUnderlyingKind {
+    Unknown,
+    Futures,
+    Equity,
+    Unrecognized(i64),
+}
+impl PricingUnderlyingKind {
+    /// Returns the user-facing label for this value.
+    pub fn label(&self) -> std::borrow::Cow<'static, str> {
+        match self {
+            Self::Unknown => "Unknown".into(),
+            Self::Futures => "Futures".into(),
+            Self::Equity => "Equity".into(),
+            Self::Unrecognized(value) => value.to_string().into(),
+        }
+    }
+}
+impl FromBackend for PricingUnderlyingKind {
+    const KIND: &'static str =
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.PricingUnderlyingKind";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        Ok(
+            match value.as_i64().ok_or("Expected contract enum integer")? {
+                0 => Self::Unknown,
+                1 => Self::Futures,
+                2 => Self::Equity,
+                value => Self::Unrecognized(value),
+            },
+        )
+    }
+}
+impl Serialize for PricingUnderlyingKind {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Unrecognized(value) => serializer.serialize_i64(*value),
+            _ => serializer.serialize_str(&self.label()),
+        }
+    }
+}
+impl<'de> Deserialize<'de> for PricingUnderlyingKind {
+    /// Deserializes this value while preserving the declared field and scalar rules.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        /// Visitor used by the trade contracts component.
+        struct Visitor;
+        impl<'de> serde::de::Visitor<'de> for Visitor {
+            type Value = PricingUnderlyingKind;
+
+
+            /// Describes the accepted input shape in deserialization errors.
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("a declared enum name or integer")
+            }
+
+
+            /// Accepts a signed integer through this value's deserialization rules.
+            fn visit_i64<E: serde::de::Error>(
+                self,
+                value: i64,
+            ) -> Result<PricingUnderlyingKind, E> {
+                PricingUnderlyingKind::from_backend(&Value::from(value)).map_err(E::custom)
+            }
+
+
+            /// Accepts an unsigned integer through this value's deserialization rules.
+            fn visit_u64<E: serde::de::Error>(
+                self,
+                value: u64,
+            ) -> Result<PricingUnderlyingKind, E> {
+                self.visit_i64(i64::try_from(value).map_err(E::custom)?)
+            }
+
+
+            /// Accepts text through this value's deserialization rules.
+            fn visit_str<E: serde::de::Error>(
+                self,
+                value: &str,
+            ) -> Result<PricingUnderlyingKind, E> {
+                Ok(match value {
+                    "Unknown" => PricingUnderlyingKind::Unknown,
+                    "Futures" => PricingUnderlyingKind::Futures,
+                    "Equity" => PricingUnderlyingKind::Equity,
+                    value => PricingUnderlyingKind::Unrecognized(value.parse().map_err(E::custom)?),
+                })
+            }
+        }
+        deserializer.deserialize_any(Visitor)
+    }
+}
+impl ScalarCell for PricingUnderlyingKind {
+    /// Exposes this scalar as a typed display cell without a generic value tree.
+    fn scalar_cell(&self) -> Cell<'_> {
+        match self {
+            Self::Unrecognized(value) => Cell::Signed(*value),
+            _ => Cell::Text(self.label()),
+        }
+    }
+}
+impl PresentationValue for PricingUnderlyingKind {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        if mode == PresentationMode::Native {
+            self.serialize(serializer)
+        } else {
+            serializer.serialize_str(&self.label())
+        }
+    }
+}
+impl BackendRecord for PricingUnderlyingKind {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Unrecognized(value) => serializer.serialize_i64(*value),
+            _ => serializer.serialize_str(&self.label()),
+        }
+    }
+}
+impl PublishedEnum for PricingUnderlyingKind {
+    /// Returns the published label while preserving unrecognized backend values.
+    fn published_label(&self) -> Label {
+        match self {
+            Self::Unrecognized(value) => Label::Number(*value),
+            _ => Label::Text(self.label().into_owned()),
+        }
+    }
+}
+
 impl IronCondorTradePlanSnapshot {
     /// Builds the compact history view, omitting fields excluded by the wire policy.
     pub fn history_view(&self) -> Self {
@@ -48662,6 +51517,8 @@ impl StrategyTradePlanSnapshot {
                 .as_ref()
                 .map(|v| Box::new(v.history_view())),
             futures_trailing_extreme_price: self.futures_trailing_extreme_price.clone(),
+            futures_stop_price: self.futures_stop_price.clone(),
+            futures_trail_tightened: self.futures_trail_tightened.clone(),
         }
     }
 
@@ -48694,6 +51551,8 @@ impl StrategyTradePlanSnapshot {
                 _ => false,
             })
             && self.futures_trailing_extreme_price == other.futures_trailing_extreme_price
+            && self.futures_stop_price == other.futures_stop_price
+            && self.futures_trail_tightened == other.futures_trail_tightened
     }
 
 
@@ -48877,6 +51736,12 @@ pub const CONTRACT_FIELDS: &[(&str, &str, usize, &str)] = &[
         "TomasAI.IFM.Domain.BrokerAccount.Contracts.BrokerAccountPositionEvidence[]",
     ),
     (
+        "TomasAI.IFM.Domain.BrokerAccount.Contracts.BrokerAccountSnapshotEvidence",
+        "SourceSequence",
+        9,
+        "System.Int64",
+    ),
+    (
         "TomasAI.IFM.Domain.MarketData.Analytics.Shared.Common.FuturesSeriesId",
         "RootSymbol",
         0,
@@ -49019,6 +51884,36 @@ pub const CONTRACT_FIELDS: &[(&str, &str, usize, &str)] = &[
         "FuturesSeriesId",
         2,
         "System.Nullable`1[TomasAI.IFM.Domain.MarketData.Analytics.Shared.Common.FuturesSeriesId]",
+    ),
+    (
+        "TomasAI.IFM.Domain.MarketData.Analytics.Shared.DailyItiAtrThreshold",
+        "ContractId",
+        0,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.MarketData.Analytics.Shared.DailyItiAtrThreshold",
+        "Value",
+        1,
+        "System.Double",
+    ),
+    (
+        "TomasAI.IFM.Domain.MarketData.Analytics.Shared.DailyItiAtrThreshold",
+        "ObservedAtUtc",
+        2,
+        "System.DateTime",
+    ),
+    (
+        "TomasAI.IFM.Domain.MarketData.Analytics.Shared.DailyItiAtrThreshold",
+        "CalculatedAtUtc",
+        3,
+        "System.DateTime",
+    ),
+    (
+        "TomasAI.IFM.Domain.MarketData.Analytics.Shared.DailyItiAtrThreshold",
+        "SourceSequence",
+        4,
+        "System.Int64",
     ),
     (
         "TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesBbSignal.FuturesBbSignalReadModel",
@@ -50111,6 +53006,12 @@ pub const CONTRACT_FIELDS: &[(&str, &str, usize, &str)] = &[
         "TrendVelocity",
         27,
         "System.Nullable`1[System.Double]",
+    ),
+    (
+        "TomasAI.IFM.Domain.MarketData.Analytics.Shared.ViewModels.FuturesItiSignalV2ReadModel",
+        "DailyAtr",
+        28,
+        "TomasAI.IFM.Domain.MarketData.Analytics.Shared.DailyItiAtrThreshold",
     ),
     (
         "TomasAI.IFM.Domain.MarketData.Analytics.Shared.ViewModels.FuturesMacdSignalReadModel",
@@ -54943,6 +57844,78 @@ pub const CONTRACT_FIELDS: &[(&str, &str, usize, &str)] = &[
         "System.Guid",
     ),
     (
+        "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState",
+        "Policy",
+        0,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState",
+        "DcTriggerId",
+        1,
+        "System.Guid",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState",
+        "ContractId",
+        2,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState",
+        "ValueDate",
+        3,
+        "System.DateOnly",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState",
+        "DcAtUtc",
+        4,
+        "System.DateTime",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState",
+        "DcPrice",
+        5,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState",
+        "Threshold",
+        6,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState",
+        "Atr",
+        7,
+        "TomasAI.IFM.Domain.MarketData.Analytics.Shared.DailyItiAtrThreshold",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState",
+        "Consumed",
+        8,
+        "System.Boolean",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState",
+        "LifecycleVersion",
+        9,
+        "System.Int32",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState",
+        "OpeningWorkflowId",
+        10,
+        "System.Nullable`1[System.Guid]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState",
+        "OpeningDcTriggerId",
+        11,
+        "System.Nullable`1[System.Guid]",
+    ),
+    (
         "TomasAI.IFM.Domain.Trade.Shared.EstablishedTradeDefinition",
         "SchemaVersion",
         0,
@@ -55049,6 +58022,12 @@ pub const CONTRACT_FIELDS: &[(&str, &str, usize, &str)] = &[
         "OpeningHistoryValuation",
         17,
         "TomasAI.IFM.Domain.Trade.Shared.StrategyPositionHistoryValuation",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EstablishedTradeDefinition",
+        "DailyFuturesEntry",
+        18,
+        "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState",
     ),
     (
         "TomasAI.IFM.Domain.Trade.Shared.EstablishedTradeMonitoringLimits",
@@ -55543,6 +58522,30 @@ pub const CONTRACT_FIELDS: &[(&str, &str, usize, &str)] = &[
         "System.Nullable`1[System.Decimal]",
     ),
     (
+        "TomasAI.IFM.Domain.Trade.Shared.Order.Broker.BrokerOrderDefinition",
+        "CanUpdate",
+        16,
+        "System.Boolean",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Order.Broker.BrokerOrderDefinition",
+        "CanCancel",
+        17,
+        "System.Boolean",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Order.Broker.BrokerOrderDefinition",
+        "UpdateDisabledReason",
+        18,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Order.Broker.BrokerOrderDefinition",
+        "CancelDisabledReason",
+        19,
+        "System.String",
+    ),
+    (
         "TomasAI.IFM.Domain.Trade.Shared.Order.Broker.BrokerOrderObservationEvidence",
         "ObservationId",
         0,
@@ -55819,6 +58822,24 @@ pub const CONTRACT_FIELDS: &[(&str, &str, usize, &str)] = &[
         "System.Nullable`1[System.Decimal]",
     ),
     (
+        "TomasAI.IFM.Domain.Trade.Shared.Order.TradeOrderPreview",
+        "CanSubmit",
+        21,
+        "System.Boolean",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Order.TradeOrderPreview",
+        "SubmitDisabledReason",
+        22,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Order.TradeOrderPreview",
+        "CanEdit",
+        23,
+        "System.Boolean",
+    ),
+    (
         "TomasAI.IFM.Domain.Trade.Shared.OrderExecutionDefinition",
         "SchemaVersion",
         0,
@@ -55949,6 +58970,96 @@ pub const CONTRACT_FIELDS: &[(&str, &str, usize, &str)] = &[
         "Commission",
         1,
         "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote",
+        "EvidenceId",
+        0,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote",
+        "ContractId",
+        1,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote",
+        "ValueDate",
+        2,
+        "System.DateOnly",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote",
+        "InstrumentId",
+        3,
+        "System.UInt32",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote",
+        "EventTimestampNanoseconds",
+        4,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote",
+        "ReceiveTimestampNanoseconds",
+        5,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote",
+        "SourceSequence",
+        6,
+        "System.UInt32",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote",
+        "Bid",
+        7,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote",
+        "Ask",
+        8,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote",
+        "BidSize",
+        9,
+        "System.UInt32",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote",
+        "AskSize",
+        10,
+        "System.UInt32",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote",
+        "SourceArchiveSha256",
+        11,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote",
+        "HasBid",
+        12,
+        "System.Boolean",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote",
+        "Book",
+        13,
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedClosingBook",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote",
+        "ExpiryFixing",
+        14,
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedExpiryFixing",
     ),
     (
         "TomasAI.IFM.Domain.Trade.Shared.Strategy.Risk.IronCondorRiskParameters",
@@ -56387,6 +59498,18 @@ pub const CONTRACT_FIELDS: &[(&str, &str, usize, &str)] = &[
         "OpeningValueDate",
         25,
         "System.Nullable`1[System.DateOnly]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StrategyPositionSnapshot",
+        "DailyFuturesEntry",
+        26,
+        "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StrategyPositionSnapshot",
+        "EndOfDayClosingQuotes",
+        27,
+        "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote[]",
     ),
     (
         "TomasAI.IFM.Domain.Trade.Shared.Trade.Position.Plan.IronCondorTradePlanId",
@@ -57259,6 +60382,18 @@ pub const CONTRACT_FIELDS: &[(&str, &str, usize, &str)] = &[
         "System.Nullable`1[System.Decimal]",
     ),
     (
+        "TomasAI.IFM.Domain.Trade.Shared.Trade.Position.Plan.StrategyTradePlanSnapshot",
+        "FuturesStopPrice",
+        21,
+        "System.Nullable`1[System.Decimal]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Trade.Position.Plan.StrategyTradePlanSnapshot",
+        "FuturesTrailTightened",
+        22,
+        "System.Boolean",
+    ),
+    (
         "TomasAI.IFM.Domain.Trade.Shared.Trade.Position.Plan.TradePlanParameters",
         "Version",
         0,
@@ -57955,6 +61090,120 @@ pub const CONTRACT_FIELDS: &[(&str, &str, usize, &str)] = &[
         "System.Int32",
     ),
     (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedClosingBook",
+        "Version",
+        0,
+        "System.Int32",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedClosingBook",
+        "Dataset",
+        1,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedClosingBook",
+        "RangeStartUtc",
+        2,
+        "System.DateTime",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedClosingBook",
+        "RangeEndUtc",
+        3,
+        "System.DateTime",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedClosingBook",
+        "VerifiedThroughUtc",
+        4,
+        "System.DateTime",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedClosingBook",
+        "CapturedAtUtc",
+        5,
+        "System.DateTime",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedClosingBook",
+        "ExpectedRecords",
+        6,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedClosingBook",
+        "Records",
+        7,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedClosingBook",
+        "PublisherId",
+        8,
+        "System.UInt32",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedExpiryFixing",
+        "Convention",
+        0,
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedExpiryFixing",
+        "ReferencePayloadSha256",
+        1,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedExpiryFixing",
+        "UnderlyingInstrumentId",
+        2,
+        "System.UInt32",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedExpiryFixing",
+        "UnderlyingPublisherId",
+        3,
+        "System.UInt32",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedExpiryFixing",
+        "FixingPrice",
+        4,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedExpiryFixing",
+        "ReferenceDate",
+        5,
+        "System.DateOnly",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedExpiryFixing",
+        "PublishedNanoseconds",
+        6,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedExpiryFixing",
+        "ReceivedNanoseconds",
+        7,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedExpiryFixing",
+        "Sequence",
+        8,
+        "System.UInt32",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.VerifiedExpiryFixing",
+        "CapturedAtUtc",
+        9,
+        "System.DateTime",
+    ),
+    (
         "TomasAI.IFM.Domain.Trade.Shared.ViewModels.OptionTradeLegDataReadModel",
         "OrderId",
         0,
@@ -58643,5 +61892,179 @@ pub const CONTRACT_FIELDS: &[(&str, &str, usize, &str)] = &[
         "EntityId",
         3,
         "System.String",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "SchemaVersion",
+        0,
+        "System.Int32",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "ContractId",
+        1,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "Dataset",
+        2,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "PublisherId",
+        3,
+        "System.UInt16",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "InstrumentId",
+        4,
+        "System.UInt32",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "RawSymbol",
+        5,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "Root",
+        6,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "Exchange",
+        7,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "Currency",
+        8,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "UnderlyingContractId",
+        9,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "ExerciseStyle",
+        10,
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionExerciseStyle",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "SettlementStyle",
+        11,
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionSettlementStyle",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "ExpirationUtc",
+        12,
+        "System.DateTimeOffset",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "LastTradingUtc",
+        13,
+        "System.DateTimeOffset",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "DayCount",
+        14,
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.PricingDayCount",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "CalendarVersion",
+        15,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "Multiplier",
+        16,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "TickSize",
+        17,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "TickRuleVersion",
+        18,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "DefinitionDigest",
+        19,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "MappingVersion",
+        20,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "EvidenceId",
+        21,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "EffectiveFromUtc",
+        22,
+        "System.DateTimeOffset",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "EffectiveUntilUtc",
+        23,
+        "System.DateTimeOffset",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "PremiumTickRule",
+        24,
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPremiumTickRule",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "PremiumStyle",
+        25,
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPremiumStyle",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "UnderlyingKind",
+        26,
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.PricingUnderlyingKind",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "Strike",
+        27,
+        "System.Nullable`1[System.Decimal]",
+    ),
+    (
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention",
+        "Right",
+        28,
+        "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.PricingOptionRight",
     ),
 ];

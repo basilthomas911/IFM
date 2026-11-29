@@ -15,6 +15,22 @@ namespace TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.SignalOwnership;
 public sealed class EmaSeedBatchTests
 {
     [Fact]
+    public void Recent_suffix_preserves_restored_ema200_and_retries_do_not_reapply_its_overlap()
+    {
+        var bars=Enumerable.Range(1,310).Select(i=>Bar(i,5000+i/4m)).ToArray();
+        var state=new FuturesEmaSignalCommandState();
+        Assert.True((Seed(bars[..300]) with{InitializeEma200=true}).Execute(state).Success);
+        state.AcceptChanges();
+        var suffix=Seed(bars[^48..]);
+        Assert.True(suffix.Execute(state).Success);
+        Assert.Equal(310,state.FuturesEmaCheckpoint!.Count); Assert.Equal(10,state.Events.Count);
+        var expected=new FuturesEmaSignalCommandState();
+        Assert.True((Seed(bars) with{InitializeEma200=true}).Execute(expected).Success);
+        Assert.Equal(expected.FuturesEmaCheckpoint,state.FuturesEmaCheckpoint);
+        Assert.True(state.FuturesEmaSignal!.IsWarm);
+        Assert.True(suffix.Execute(state).Success); Assert.Equal(10,state.Events.Count);
+    }
+    [Fact]
     public void Ema200_bootstrap_rebuilds_incomplete_live_state_and_retries_keep_the_full_checkpoint()
     {
         var bars = Enumerable.Range(1, 300).Select(index => Bar(index, 5000 + index / 4m)).ToArray();

@@ -3,6 +3,45 @@ namespace TomasAI.IFM.Application.Storage.TradeDb.Schema;
 /// <summary>Contains PostgreSQL schema statements for TradeDb.</summary>
 public static class TradeSchemaSql
 {
+    /// <summary>Append-only quarantine evidence; normal projections exclude both pending and completed corrections.</summary>
+    public const string EmulatorScenarioQuarantineRegistryCreate = """
+        CREATE SCHEMA IF NOT EXISTS trade;
+        CREATE TABLE IF NOT EXISTS trade.emulator_scenario_quarantine (
+            portfolioid int NOT NULL, fundid int NOT NULL, tradeid int NOT NULL,
+            opening_order_id int NOT NULL, closing_order_id int NOT NULL,
+            operation_id uuid NOT NULL, evidence_hash text NOT NULL, reason text NOT NULL,
+            state text NOT NULL CHECK (state IN ('Pending','Complete')),
+            created_at_utc timestamptz NOT NULL, receipt jsonb,
+            PRIMARY KEY(portfolioid,fundid,tradeid)
+        );
+        """;
+
+    public const string EmulatorScenarioQuarantineCreate = EmulatorScenarioQuarantineRegistryCreate + """
+        CREATE OR REPLACE VIEW trade.established_trade_active AS SELECT t.* FROM trade.established_trade t
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=t.portfolioid AND q.fundid=t.fundid
+                  AND q.tradeid=t.tradeid);
+        CREATE OR REPLACE VIEW trade.established_trade_history_active AS SELECT t.* FROM trade.established_trade_history t
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=t.portfolioid AND q.fundid=t.fundid
+                  AND q.tradeid=t.tradeid);
+        CREATE OR REPLACE VIEW trade.strategy_position_current_active AS SELECT t.* FROM trade.strategy_position_current t
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=t.portfolioid AND q.fundid=t.fundid
+                  AND q.tradeid=t.tradeid);
+        CREATE OR REPLACE VIEW trade.trade_order_active AS SELECT t.* FROM trade.trade_order t
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=t.portfolioid AND q.fundid=t.fundid
+                  AND (q.opening_order_id=t.orderid OR q.closing_order_id=t.orderid));
+        CREATE OR REPLACE VIEW trade.order_execution_active AS SELECT t.* FROM trade.order_execution t
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=t.portfolioid AND q.fundid=t.fundid
+                  AND (q.opening_order_id=t.orderid OR q.closing_order_id=t.orderid));
+        CREATE OR REPLACE VIEW trade.strategy_position_history_active AS SELECT h.* FROM trade.strategy_position_history h
+            WHERE NOT EXISTS (SELECT 1 FROM trade.strategy_position_current p JOIN trade.emulator_scenario_quarantine q
+                ON q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid WHERE p.positionid=h.positionid);
+        """;
+
     public const string PositionEndOfDayRecoveryCreate = """
         CREATE TABLE IF NOT EXISTS trade.position_eod_recovery (
             position_id uuid NOT NULL, value_date date NOT NULL, position_identity bytea NOT NULL,

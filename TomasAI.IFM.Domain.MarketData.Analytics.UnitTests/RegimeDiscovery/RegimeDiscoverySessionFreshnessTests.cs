@@ -9,6 +9,27 @@ namespace TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.RegimeDiscovery;
 public sealed class RegimeDiscoverySessionFreshnessTests
 {
     [Theory]
+    [InlineData("2026-11-26T17:59:59Z", "2026-11-26T21:00:00Z", true)]
+    [InlineData("2026-11-27T18:14:59Z", "2026-11-28T17:00:00Z", true)]
+    [InlineData("2026-11-27T18:00:00Z", "2026-11-28T17:00:00Z", false)]
+    public async Task Ema_stack_age_uses_the_same_Thanksgiving_close_as_completed_seed_windows(string sourceText, string captureText, bool expected)
+    {
+        var source=DateTimeOffset.Parse(sourceText).UtcDateTime;
+        var provider=new RegimeDiscoveryMarketSignalSnapshotProvider(new FixedClock(DateTimeOffset.Parse(captureText)));
+        var series=MarketSeriesIdentity.ForContract("ES-HOLIDAY-"+Guid.NewGuid().ToString("N"));
+        var metrics=new[]{RegimeDiscoverySignalMetric.Ema20,RegimeDiscoverySignalMetric.Ema50,RegimeDiscoverySignalMetric.Ema200};
+        foreach(var metric in metrics)
+            provider.Upsert(new(){SignalKey=new(series,MarketAnalyticsSignalKind.Ema,TimeFrameType.FiveMinutes,metric+".v1"),
+                Metric=metric,Value=100,IsWarm=true,IsValid=true,Availability=RegimeDiscoverySignalAvailability.Available,
+                MarketDataAsOfUtc=source,CalculatedAtUtc=source,SourceSequence=1,SchemaVersion=1,CalculationVersion="1"});
+        var result=await provider.CaptureAsync(new(){MarketSeriesIdentity=series,TargetHorizon=TimeFrameType.Daily,
+            Requirements=metrics.Select(metric=>new RegimeDiscoverySignalRequirement{Metric=metric,TimeFrame=TimeFrameType.FiveMinutes,
+                CalculationConfigurationId=metric+".v1",MaximumAgeSeconds=630,IsRequired=true,Weight=1}).ToArray(),
+            FutureClockSkewSeconds=2,SupportedSchemaVersions=[1],ApprovedCalculationVersions=["1"],CaptureAttempts=3});
+        Assert.Equal(expected,result.IsSuccess);
+        if(expected) Assert.All(result.Snapshot!.Observations,row=>Assert.Equal(source,row.MarketDataAsOfUtc));
+    }
+    [Theory]
     [InlineData(RegimeDiscoverySignalMetric.Rsi14, MarketAnalyticsSignalKind.Rsi)]
     [InlineData(RegimeDiscoverySignalMetric.Rsi14Slope, MarketAnalyticsSignalKind.Rsi)]
     [InlineData(RegimeDiscoverySignalMetric.Adx14, MarketAnalyticsSignalKind.Adx)]

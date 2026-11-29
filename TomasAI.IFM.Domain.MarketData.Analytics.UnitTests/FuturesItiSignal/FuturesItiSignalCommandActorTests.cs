@@ -912,6 +912,22 @@ public class FuturesItiSignalCommandActorTests : IClassFixture<MarketDataAnalyti
             .WithMessage("*VixFuturesPrice must be greater than zero*");
     }
 
+    [Theory]
+    [InlineData(TimeFrameType.Daily,true,0,true)]
+    [InlineData(TimeFrameType.Daily,false,0,false)]
+    [InlineData(TimeFrameType.Daily,true,-1,false)]
+    [InlineData(TimeFrameType.Daily,true,double.NaN,false)]
+    [InlineData(TimeFrameType.Weekly,true,0,false)]
+    [InlineData(TimeFrameType.Monthly,true,0,false)]
+    public async Task VX_is_optional_only_for_ATR_based_Daily_commands(TimeFrameType period,bool atr,double vx,bool accepted)
+    {
+        var actor=_fixture.CreateCommandActor(Substitute.For<IEventSourceActorDbContext>(),Substitute.For<ILogger<FuturesItiSignalCommandActor>>());
+        var command=CreateGenerateCommand(timePeriod:period) with {RequireDailyAtr=atr,VixFuturesPrice=vx};
+        var context=Substitute.For<ICommandActorContext<FuturesItiSignalCommandActor>>();
+        if(accepted)await actor.InvokeOnValidateAsync(context,command.Subject.ThreadId,command);
+        else await Assert.ThrowsAsync<CommandValidationException>(async()=>await actor.InvokeOnValidateAsync(context,command.Subject.ThreadId,command));
+    }
+
     [Fact]
     public async Task OnValidateAsync_ThrowsCommandValidationException_WhenSetHoldTradeContractIdIsEmpty()
     {

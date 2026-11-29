@@ -1,0 +1,23 @@
+{
+  "controls": [
+    {"verb":"FeedScenario","value":"Stopped"},
+    {"verb":"TradeWorkspaceMode","value":"ComposeFutures"},
+    {"verb":"BrokerInitMode","value":"Normal"},
+    {"verb":"BrokerReadMode","value":"Empty"},
+    {"verb":"OptionChainMode","value":"ComposeFutures"},
+    {"verb":"OrderPreparationMode","value":"WrongAssignedFund"},
+    {"verb":"DesktopOutlookAvailable","value":"true"}
+  ],
+  "steps": [
+    {"action":"invoke","name":"Trade Orders","type":"Button","enabled":true},
+    {"action":"wait","name":"Trade Blotter","type":"Button","enabled":true,"scope":"Trade Order Editor"},
+    {"action":"invoke","name":"Trade Blotter","type":"Button","enabled":true,"scope":"Trade Order Editor"},
+    {"action":"wait","name":"Broker Trade","type":"Button","enabled":true,"scope":"Trade Order Editor"},
+    {"action":"invoke","name":"Broker Trade","type":"Button","enabled":true,"scope":"Trade Order Editor"},
+    {"action":"wait","name":"Place Order","type":"Button","enabled":true},
+    {"action":"invoke","name":"Place Order","type":"Button","enabled":true},
+    {"action":"wait","name":"Backend preparation does not match the selected order","contains":true,"type":"Text"},
+    {"action":"snapshot","name":"assigned-fund-mismatch-rejected"},
+    {"action":"close"}
+  ]
+}

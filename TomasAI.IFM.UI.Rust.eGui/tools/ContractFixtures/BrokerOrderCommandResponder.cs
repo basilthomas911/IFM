@@ -17,7 +17,8 @@ internal static class BrokerOrderCommandResponder {
   count++;Guid commandId;Guid operation;DateTime time;bool post;string routeText;TomasAI.IFM.Domain.Trade.Shared.BrokerOrderId entity;
   if(subject.StartsWith("Command.BrokerOrderCommand.RequestBrokerOrderLimitUpdate.",StringComparison.Ordinal)){
    var c=MessagePackSerializer.Deserialize<RequestBrokerOrderLimitUpdateCommand>(payload,options);commandId=c.CommandId;operation=c.OperationId;time=c.EffectiveAtUtc;post=c.PostEvents;routeText=c.Subject.ToString();entity=c.EntityId;
-   if(c.NewSignedNetDebitLimit!=6050.50m)throw new InvalidDataException("Incorrect broker limit");
+   if(TomasAI.IFM.Domain.Trade.Order.Broker.Command.Model.BrokerOrderActionPolicy.LimitPriceReason(BrokerOrderFixtures.Order,c.NewSignedNetDebitLimit) is {} reason)
+    return MessagePackSerializer.Serialize(new ServiceResult<GuidResult>{Success=false,ErrorCode=25103,ErrorMessage=reason},options);
   }else{
    var c=MessagePackSerializer.Deserialize<RequestBrokerOrderCancelCommand>(payload,options);commandId=c.CommandId;operation=c.OperationId;time=c.EffectiveAtUtc;post=c.PostEvents;routeText=c.Subject.ToString();entity=c.EntityId;
   }

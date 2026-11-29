@@ -24,7 +24,7 @@ public sealed class EmulatorOptionQuoteForwardingTests
         await source.ForwardOptionQuoteAsync(context);
         await broker.Received(1).PublishMarketQuoteAsync(Arg.Is<BrokerMarketQuote>(q => q.ContractId==tick.ContractId
             && q.Bid==92.5m && q.Ask==92.75m && q.BidSize==3 && q.AskSize==26
-            && q.MarketTimeUtc==at.UtcDateTime && q.SourceSequence==123
+            && q.MarketTimeUtc==at.UtcDateTime && q.SourceSequence==123 && q.MarketDataSource=="NativeOptions/"+tick.SourceGeneration.ToString("N")
             && q.SourceEpoch==(BitConverter.ToInt64(tick.SourceGeneration.ToByteArray(),0)&long.MaxValue)));
     }
 

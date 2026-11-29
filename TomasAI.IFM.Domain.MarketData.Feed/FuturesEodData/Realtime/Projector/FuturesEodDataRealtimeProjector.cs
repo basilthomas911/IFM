@@ -33,6 +33,15 @@ public sealed class FuturesEodDataRealtimeProjector(
     int stopping;
     readonly TimeSpan retryDelay = TimeSpan.FromSeconds(2);
     internal int PendingCaptures => journal?.Pending ?? 0;
+    internal int MaximumPendingCaptures { get; set; } = 4096;
+    int capacityWaiters;
+    internal int PendingCaptureWaiters => Volatile.Read(ref capacityWaiters);
+    TaskCompletionSource spaceChanged = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    void NotifySpaceChanged()
+    {
+        spaceChanged.TrySetResult();
+        spaceChanged = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
 
     public ValueTask DisposeAsync()
     {
@@ -50,7 +59,7 @@ public sealed class FuturesEodDataRealtimeProjector(
         try
         {
             var directory = configuration?["MarketData:FuturesEodHistorySpoolPath"] ?? Path.Combine(AppContext.BaseDirectory, "History", "FuturesEod");
-            journal = new(directory);
+            journal = new(directory, MaximumPendingCaptures);
             // Upgrade old history records before admitting fresh results. Each new receipt is durable before retiring its old owner.
             using (var legacy = new EodHistorySpool(directory))
             {
@@ -84,7 +93,7 @@ public sealed class FuturesEodDataRealtimeProjector(
     {
         if (!buffered) { await base.StopAsync(cancellationToken).ConfigureAwait(false); return; }
         await captureGate.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try { Volatile.Write(ref stopping, 1); }
+        try { Volatile.Write(ref stopping, 1); NotifySpaceChanged(); }
         finally { captureGate.Release(); }
         if (writer is not null)
         {
@@ -102,47 +111,71 @@ public sealed class FuturesEodDataRealtimeProjector(
         _ = Context;
         cancellationToken.ThrowIfCancellationRequested();
         if (domainEvent.Id == Guid.Empty || domainEvent.CommandId == Guid.Empty) throw new InvalidDataException("EOD capture requires stable event and command identities.");
-        await captureGate.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
+        while (true)
         {
-            if (Volatile.Read(ref stopping) != 0 || journal is null) throw new InvalidOperationException("EOD capture intake is unavailable.");
-            var existing = await journal.FindAsync(domainEvent.Id).ConfigureAwait(false);
-            if (existing is not null)
+            TomasAI.IFM.Shared.EventModelActor.RealtimeActorGeneration.ThrowIfRetired();
+            Task? capacityWait = null;
+            await captureGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
             {
-                var original = existing.Event;
-                if (original.GetType() != domainEvent.GetType() || original.CommandId != domainEvent.CommandId || original.Subject.EntityId != domainEvent.Subject.EntityId)
-                    throw new InvalidDataException("EOD capture identity conflicts with its frozen result.");
-                if (existing.Stage < 3 && existing.CacheVersion == 0) PublishCache(existing);
-                return true; // The original frozen result already owns any unfinished work.
+                TomasAI.IFM.Shared.EventModelActor.RealtimeActorGeneration.ThrowIfRetired();
+                if (Volatile.Read(ref stopping) != 0 || journal is null) throw new InvalidOperationException("EOD capture intake is unavailable.");
+                var existing = await journal.FindAsync(domainEvent.Id).ConfigureAwait(false);
+                if (existing is not null)
+                {
+                    var original = existing.Event;
+                    if (original.GetType() != domainEvent.GetType() || original.CommandId != domainEvent.CommandId || original.Subject.EntityId != domainEvent.Subject.EntityId)
+                        throw new InvalidDataException("EOD capture identity conflicts with its frozen result.");
+                    if (existing.Stage < 3 && existing.CacheVersion == 0) PublishCache(existing);
+                    return true; // The original frozen result already owns any unfinished work.
+                }
+                BufferedFuturesEodRow? row = domainEvent switch
+                {
+                    FuturesEodDataInsertedEvent e => new(e.FuturesEodData, true),
+                    FuturesEodSessionStatisticsUpdatedEvent e => new(e.FuturesEodData, false),
+                    VixFuturesEodDataInsertedEvent => null,
+                    _ => throw new InvalidOperationException($"Unsupported EOD event: {domainEvent.GetType().Name}")
+                };
+                VixFuturesEodDataReadModel? vx = null;
+                if (domainEvent is VixFuturesEodDataInsertedEvent vix)
+                {
+                    var tick = vix.VixFuturesTickData;
+                    CurrentVixEodCache.Shared.TryGet(tick.ContractId, tick.ValueDate, out var previous);
+                    var statistics = vix.SessionStatistics;
+                    var prices = statistics is { HasPriceStatistics: true };
+                    vx = new(tick.ContractId, tick.ValueDate,
+                        prices ? statistics!.Value.OpenPrice : previous?.OpenPrice ?? tick.Price,
+                        prices ? statistics!.Value.HighPrice : Math.Max(previous?.HighPrice ?? tick.Price, tick.Price),
+                        prices ? statistics!.Value.LowPrice : Math.Min(previous?.LowPrice ?? tick.Price, tick.Price),
+                        tick.Price, statistics is { HasVolume: true } ? statistics.Value.Volume : checked((previous?.Volume ?? 0) + tick.Size));
+                }
+                var entry = EodHistoryEntry.Create(domainEvent, row, vx, 0);
+                FreezeCompletion(entry);
+                if (!journal.CanAccept(entry))
+                {
+                    capacityWait = spaceChanged.Task;
+                    Interlocked.Increment(ref capacityWaiters);
+                    SignalWriter();
+                }
+                else
+                {
+                    await journal.PrepareAsync(entry).ConfigureAwait(false);
+                    PublishCache(entry); // Never advance cache/no-change state before durable ownership.
+                    if (journal.Pending >= 512) SignalWriter();
+                    return true; // Durable handoff, not a claim that database/publication already completed.
+                }
             }
-            BufferedFuturesEodRow? row = domainEvent switch
+            finally { captureGate.Release(); }
+            // Release capture ownership while the writer frees space. Recompute the
+            // rolling result after waking so later accepted facts are never overwritten.
+            try
             {
-                FuturesEodDataInsertedEvent e => new(e.FuturesEodData, true),
-                FuturesEodSessionStatisticsUpdatedEvent e => new(e.FuturesEodData, false),
-                VixFuturesEodDataInsertedEvent => null,
-                _ => throw new InvalidOperationException($"Unsupported EOD event: {domainEvent.GetType().Name}")
-            };
-            VixFuturesEodDataReadModel? vx = null;
-            if (domainEvent is VixFuturesEodDataInsertedEvent vix)
-            {
-                var tick = vix.VixFuturesTickData;
-                CurrentVixEodCache.Shared.TryGet(tick.ContractId, tick.ValueDate, out var previous);
-                var statistics = vix.SessionStatistics;
-                var prices = statistics is { HasPriceStatistics: true };
-                vx = new(tick.ContractId, tick.ValueDate,
-                    prices ? statistics!.Value.OpenPrice : previous?.OpenPrice ?? tick.Price,
-                    prices ? statistics!.Value.HighPrice : Math.Max(previous?.HighPrice ?? tick.Price, tick.Price),
-                    prices ? statistics!.Value.LowPrice : Math.Min(previous?.LowPrice ?? tick.Price, tick.Price),
-                    tick.Price, statistics is { HasVolume: true } ? statistics.Value.Volume : checked((previous?.Volume ?? 0) + tick.Size));
+                using var waiting = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken,
+                    TomasAI.IFM.Shared.EventModelActor.RealtimeActorGeneration.Current?.Token ?? default);
+                await capacityWait!.WaitAsync(waiting.Token).ConfigureAwait(false);
             }
-            var entry = EodHistoryEntry.Create(domainEvent, row, vx, 0);
-            FreezeCompletion(entry);
-            await journal.PrepareAsync(entry).ConfigureAwait(false);
-            PublishCache(entry); // Never advance cache/no-change state before durable ownership.
-            if (journal.Pending >= 512) SignalWriter();
-            return true; // Durable handoff, not a claim that database/publication already completed.
+            finally { Interlocked.Decrement(ref capacityWaiters); }
         }
-        finally { captureGate.Release(); }
     }
     void FreezeCompletion(EodHistoryEntry entry)
     {
@@ -195,7 +228,8 @@ public sealed class FuturesEodDataRealtimeProjector(
                     await PublishRealtimeEventAsync(Context, RestoreOrigin(item.Event, item.SourceOrigin), ActorName, CancellationToken.None).ConfigureAwait(false);
                 }
                 await AdvanceAsync(unpublished, 1).ConfigureAwait(false);
-                if (batch.Length < 512 && Volatile.Read(ref stopping) == 0 && Stopwatch.GetElapsedTime(lastFlush) < TimeSpan.FromMinutes(1)) continue;
+                if (batch.Length < 512 && Volatile.Read(ref stopping) == 0 && Volatile.Read(ref capacityWaiters) == 0
+                    && Stopwatch.GetElapsedTime(lastFlush) < TimeSpan.FromMinutes(1)) continue;
                 var unapplied = batch.Where(item => item.Stage < 2).ToArray();
                 var rows = unapplied.Where(item => item.Row is not null).Select(item => item.Row!).ToArray();
                 foreach (var item in unapplied)
@@ -221,6 +255,7 @@ public sealed class FuturesEodDataRealtimeProjector(
                     try
                     {
                         await journal!.CompleteAsync(item).ConfigureAwait(false);
+                        NotifySpaceChanged();
                         if (item.Row is not null && CurrentFuturesEodCache.Shared.TryGet(item.Row.Snapshot.ContractId, item.Row.Snapshot.ValueDate, out var current) && current == item.Row.Snapshot)
                             CurrentFuturesEodCache.Shared.MarkPersisted(item.Row.Snapshot.ContractId, item.Row.Snapshot.ValueDate, item.CacheVersion);
                     }

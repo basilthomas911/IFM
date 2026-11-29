@@ -19,6 +19,26 @@ async fn mode(backend: &Backend, name: &str) {
     .unwrap();
 }
 
+#[tokio::test]
+#[ignore = "Requires isolated C# compatibility responder"]
+async fn manual_trades_backend_owned_actions_follow_selection_and_fail_closed() {
+    let backend = Backend::connect(Settings { url:std::env::var("IFM_STANDALONE_TEST_NATS_URL").unwrap(),
+        credentials_file:None,token:None,request_timeout:Duration::from_secs(3) }).await.unwrap();
+    let registry=Registry::compiled().unwrap();
+    for (fixture, completed, enabled) in [("CancelledNoFills",true,true),("ActionDenied",true,false),
+        ("ActionReadUnavailable",false,false),("WrongActionScope",false,false),("WrongActionRevision",false,false)] {
+        mode(&backend,fixture).await;
+        let mut controller=ifm_ui_egui::state::trades::TradeController::default();
+        let request=json!({"schema":1,"requestId":uuid::Uuid::new_v4().to_string(),"view":"trade-orders",
+            "intent":"load","expectedGeneration":0,"originalId":null,"fields":{}});
+        let result=controller.execute(&backend,&registry,&request).await.unwrap();
+        assert_eq!(result.outcomes[0].state=="Completed",completed,"{fixture}: {}",result.status);
+        assert_eq!(result.result.context["canRemoveTrade"]=="True",enabled,"{fixture}");
+        if fixture=="CancelledNoFills" { assert_eq!(result.result.context["tradeState"],"OrderCancelled"); }
+        if !enabled { assert!(!result.result.context["canRemoveTradeReason"].is_empty()); }
+    }
+}
+
 
 /// Verifies that trade workspace reads keep atomic scope and current fund mandates.
 #[tokio::test]
@@ -189,6 +209,13 @@ async fn trade_workspace_publication_matches_hybrid_and_fences_stale_choices() {
     // The managed fixture enabled Add Trade even though its sole primary is
     // still NewTrade. The native editor now waits until that opening is placed.
     managed_context.insert("canAddTrade".into(), "False".into());
+    // Selected-order actions now come from the owning backend policy, not the
+    // legacy hybrid controller. Assert them explicitly before comparing display data.
+    for (key, enabled) in [("canCreateOrder",true),("canRemoveOrder",true),("canAddTrade",false),
+        ("canChangeTrade",true),("canRemoveTrade",true),("canLoadTrade",false)] {
+        assert_eq!(context.remove(key),Some(if enabled {"True"}else{"False"}.into()));
+        context.remove(&format!("{key}Reason")); managed_context.remove(key);
+    }
     assert_eq!(context, managed_context);
     assert_eq!(first.result.rows.len(), managed.rows.len());
     for (native, source) in first.result.rows.iter().zip(&managed.rows) {

@@ -20,7 +20,7 @@ public static class VerticalSpreadPositionChanged
         {
             ArgumentNullException.ThrowIfNull(changed);
             ArgumentNullException.ThrowIfNull(context);
-            var valueDate = DateOnly.FromDateTime(changed.State.AsOfUtc);
+            if (!PositionPlanRouting.TryGetValueDate(changed.State, out var valueDate)) return;
             var id = new VerticalSpreadTradePlanId(changed.State.Id, valueDate);
             var commandId = TradePlanContractIdentity.DeterministicId($"{changed.Id:N}|{changed.State.PositionSequence}|{UpdateVerticalSpreadTradePlanCommand.Verb}");
             var command = new UpdateVerticalSpreadTradePlanCommand

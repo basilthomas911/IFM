@@ -142,6 +142,9 @@ impl Draft {
         let setup = json!({"OrderId":self.scope.order,"TradeId":self.trade,"FundId":self.scope.fund,
             "DraftRevision": self.draft_revision});
         let draft = json!({"CompositionId":self.composition.to_string(),"WorkflowId":self.workflow.to_string(),"StrategyKind":self.strategy,"Origin":"DesktopTradeOrder","ValueDate":"0001-01-01","ValidUntilUtc":"0001-01-01T00:00:00Z","DecisionHorizon":"","EvidenceHash":"","ProductSymbol":"","ProductExchange":"","ProductCurrency":"","MicroExecutionProfileId":"","MicroExecutionProfileHash":"","AccountPromotionApprovalReference":"","SetupTrade":setup,"Components":[{"ComponentId":self.component.to_string(),"StrategyKind":self.strategy,"Legs":legs,"SignedNetDebitLimit":dec(&self.price)}],"PositionType":"Opening","BrokerAccountAlias":route.account_alias,"BrokerEnvironment":route.environment,"BrokerOrderType":self.order_type,"BrokerAlgorithm":self.algorithm,"TimeInForce":self.tif,"AlgorithmPace":self.pace});
+        // The selected setup owns the manual order's fund.
+        let mut draft = draft;
+        draft["AssignedFundId"] = json!(self.scope.fund);
         let wire = parameters::from_document(registry, CANDIDATE, &draft)?;
         let request = registry.encode(
             &format!("{ROOT}.TradeOrderPreparationRequest"),
@@ -220,6 +223,7 @@ impl Draft {
             .as_array()
             .ok_or("Missing prepared components")?;
         if candidate["BrokerAccountAlias"] != route.account_alias
+            || candidate["AssignedFundId"].as_i64().is_some_and(|fund| fund != i64::from(self.scope.fund))
             || candidate["BrokerEnvironment"] != route.environment
             || candidate["CompositionId"] != self.composition.to_string()
             || candidate["SetupTrade"] != draft["SetupTrade"]

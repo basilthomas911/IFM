@@ -38,12 +38,15 @@ public sealed partial class WorkflowInputPreparationService(IntrinsicTimeStrateg
         } while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
     }
 
-    async Task PrepareAsync(TimeFrameType horizon, CancellationToken token)
+    internal async Task PrepareAsync(TimeFrameType horizon, CancellationToken token)
     {
+        if (parameterRuntime is { Enabled: true, RunId: null }
+            || options.RequiresAssignment && !options.Assignments.Any(value => value.Timeframe == horizon)) return;
         try
         {
             var now = clock.GetUtcNow().UtcDateTime;
             var selectionRuntime = parameterRuntime.Resolve(IntrinsicTimeStrategyWorkflowDefinition.Id, horizon);
+            if (selectionRuntime.IsDisabled) return;
             // An unassigned generic scope retains the authored legacy profile, prepared here rather than in decisions.
             // Explicitly disabled or missing assigned versions must never fall back.
             if (!selectionRuntime.IsConfigured && !prepared.TryAcquireRegime(horizon, now.AddSeconds(5), out _))

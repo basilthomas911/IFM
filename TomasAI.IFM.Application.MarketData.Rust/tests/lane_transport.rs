@@ -6421,6 +6421,11 @@ async fn native_options_group_case(
                                     else if input[1].as_u64()==Some(9){
                                         use sha2::{Digest,Sha256};
                                         if args["action"].as_str()==Some("pending"){serde_json::to_vec(&serde_json::json!({"accepted":true,"revision":args["revision"],"digest":args["digest"],"rows":[]})).unwrap()}
+                                        else if !args["proof_sources"].is_null(){
+                                            assert_eq!(discovery_mode,7);
+                                            let owner=&args["proof_sources"][0];assert_eq!(owner["id"],"IntrinsicTimeWorkflow:test");
+                                            serde_json::to_vec(&serde_json::json!({"snapshot":args["snapshot"],"revision":5,"proofs":[[owner["id"],4,"00112233445566778899aabbccddee22","a".repeat(64),owner["workflow_type"],owner["workflow_id"],owner["leg_id"]]]})).unwrap()
+                                        }
                                         else if args["snapshot"].is_null(){assert_eq!(args["authority"],"IFM");serde_json::to_vec(&serde_json::json!({"id":"22222222222222222222222222222222","total":journal_body.len(),"digest":format!("{:X}",Sha256::digest(&journal_body)),"page_bytes":32768})).unwrap()}
                                         else {assert_eq!(args["snapshot"],"22222222222222222222222222222222");let at=args["offset"].as_u64().unwrap() as usize;journal_body[at..(at+32768).min(journal_body.len())].to_vec()}
                                     }
@@ -7136,6 +7141,26 @@ async fn native_options_group_case(
                     .unwrap()
             );
             assert!(!sibling.cancellation().is_cancelled());
+            // Cancellation is revision 4; another commit compacts it before the
+            // native consumer captures revision 5. Exercise the real raw-fact
+            // proof exchange and dataset directory, rather than just Book parsing.
+            block_references.store(false, Ordering::SeqCst);
+            {
+                let mut source = journal_source.lock().unwrap();
+                let mut next: serde_json::Value = serde_json::from_slice(&source).unwrap();
+                next["revision"] = 5.into();
+                next["digest"] = "a".repeat(64).into();
+                next["authorities"] = serde_json::json!([]);
+                next["plans"] = serde_json::json!([]);
+                *source = serde_json::to_vec(&next).unwrap();
+            }
+            market.reconcile_business().unwrap();
+            let retired = tokio::time::timeout(Duration::from_secs(6), market.wait_committed_state())
+                .await.unwrap_or_else(|_| panic!("Compacted cancellation did not settle: {:?}; state={:?}; diagnostics={:?}",market.health(Lane::OptionsGlbx).status(),market.committed_state(),diagnostics.lock().unwrap())).unwrap();
+            assert_eq!(retired.as_array().unwrap()[0].as_i64(),Some(5));
+            assert_eq!(retired.as_array().unwrap()[2].as_bool(),Some(true));
+            assert_ne!(market.health(Lane::OptionsGlbx).status().phase,
+                ifm_market_data_native::runtime::recovery::Phase::Failed);
             market.stop_feeds().unwrap();
             market.wait_feeds_stopped().await.unwrap();
             market.shutdown(Deadline::recovery()).await.unwrap();

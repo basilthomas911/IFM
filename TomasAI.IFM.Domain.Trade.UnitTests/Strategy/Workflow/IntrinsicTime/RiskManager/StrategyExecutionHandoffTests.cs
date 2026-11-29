@@ -106,6 +106,7 @@ public sealed class StrategyExecutionHandoffTests
         var source = Source();
         StrategyOpeningIntentFactory.Create(source with { State = source.State with { OpeningExecutionRoute = null } }, Now).Should().BeEmpty();
         StrategyOpeningIntentFactory.Create(source with { State = source.State with { Outcome = StrategyWorkflowOutcome.NoTrade } }, Now).Should().BeEmpty();
+        StrategyOpeningIntentFactory.Create(source with { SkipPipelineDispatch = true }, Now).Should().BeEmpty();
     }
 
     [Fact]

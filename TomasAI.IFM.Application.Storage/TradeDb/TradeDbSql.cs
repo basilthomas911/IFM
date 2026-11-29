@@ -4,11 +4,11 @@ namespace TomasAI.IFM.Application.Storage.TradeDb;
 public static class TradeDbSql
 {
     internal const string ReadOpenPositionsForEndOfDay = """
-        SELECT payload FROM trade.strategy_position_current WHERE isOpen
+        SELECT payload FROM trade.strategy_position_current_active WHERE isOpen
         ORDER BY portfolioId,fundId,orderId,tradeId,positionId LIMIT $1;
         """;
     internal const string ReadOpenPositionsForEndOfDayAfter = """
-        SELECT payload FROM trade.strategy_position_current WHERE isOpen
+        SELECT payload FROM trade.strategy_position_current_active WHERE isOpen
           AND (portfolioId,fundId,orderId,tradeId,positionId)>($1,$2,$3,$4,$5)
         ORDER BY portfolioId,fundId,orderId,tradeId,positionId LIMIT $6;
         """;
@@ -81,7 +81,7 @@ public static class TradeDbSql
     internal const string ContextStatement4 =
         """
         SELECT payload
-        FROM trade.trade_order WHERE portfolioid=$1 AND fundid=$2 AND orderid=$3 ORDER BY revision DESC LIMIT 1;
+        FROM trade.trade_order_active WHERE portfolioid=$1 AND fundid=$2 AND orderid=$3 ORDER BY revision DESC LIMIT 1;
         """;
 
     /// <summary>SQL for delete active intrinsic time strategy workflow.</summary>
@@ -264,7 +264,7 @@ public static class TradeDbSql
     /// <summary>Continues established history using the complete stable ordering key.</summary>
     internal const string EstablishedTradeHistoryNextPage =
         """
-        SELECT payload, establishedatutc, orderid, tradeid, evidencerevision FROM trade.established_trade_history
+        SELECT payload, establishedatutc, orderid, tradeid, evidencerevision FROM trade.established_trade_history_active
         WHERE portfolioid=$1 AND fundid=$2 AND strategykind=$3 AND establishedatutc >= $4 AND establishedatutc <= $5
           AND (establishedatutc < $6 OR (establishedatutc = $6 AND
             (orderid > $7 OR (orderid = $7 AND (tradeid > $8 OR (tradeid = $8 AND evidencerevision < $9))))))
@@ -292,7 +292,7 @@ public static class TradeDbSql
     /// <summary>Reads an ordered, bounded first page of established-trade evidence.</summary>
     internal const string GetEstablishedTradeHistoryFirstPage =
         """
-        SELECT payload, establishedatutc, orderid, tradeid, evidencerevision FROM trade.established_trade_history
+        SELECT payload, establishedatutc, orderid, tradeid, evidencerevision FROM trade.established_trade_history_active
         WHERE portfolioid=$1 AND fundid=$2 AND strategykind=$3 AND establishedatutc >= $4 AND establishedatutc <= $5
         ORDER BY establishedatutc DESC, orderid, tradeid, evidencerevision DESC LIMIT $6;
         """;
@@ -1398,7 +1398,7 @@ public static class TradeDbSql
     internal const string HelperStatement16 =
         """
         SELECT evidencerevision
-        FROM trade.established_trade WHERE portfolioid=$1 AND fundid=$2 AND orderid=$3 AND tradeid=$4;
+        FROM trade.established_trade_active WHERE portfolioid=$1 AND fundid=$2 AND orderid=$3 AND tradeid=$4;
         """;
 
     /// <summary>SQL for helper statement17.</summary>
@@ -1420,7 +1420,7 @@ public static class TradeDbSql
     internal const string HelperStatement18 =
         """
         SELECT positionsequence
-        FROM trade.strategy_position_current
+        FROM trade.strategy_position_current_active
         WHERE portfolioid=$1 AND fundid=$2 AND orderid=$3 AND tradeid=$4 AND positionid=$5;
         """;
 
@@ -1496,7 +1496,7 @@ public static class TradeDbSql
     internal const string HelperStatement27 =
         """
         SELECT payload
-        FROM trade.strategy_position_current
+        FROM trade.strategy_position_current_active
         WHERE portfolioid=$1 AND fundid=$2 AND orderid=$3 AND tradeid=$4 AND positionid=$5;
         """;
 
@@ -1522,14 +1522,14 @@ public static class TradeDbSql
     internal const string HelperStatement31 =
         """
         SELECT payload
-        FROM trade.order_execution WHERE portfolioid=$1 AND fundid=$2 AND orderid=$3 AND executionattemptid=$4;
+        FROM trade.order_execution_active WHERE portfolioid=$1 AND fundid=$2 AND orderid=$3 AND executionattemptid=$4;
         """;
 
     /// <summary>SQL for helper statement32.</summary>
     internal const string HelperStatement32 =
         """
         SELECT payload
-        FROM trade.established_trade WHERE portfolioid=$1 AND fundid=$2 AND orderid=$3 AND tradeid=$4;
+        FROM trade.established_trade_active WHERE portfolioid=$1 AND fundid=$2 AND orderid=$3 AND tradeid=$4;
         """;
 
     /// <summary>SQL for helper statement35.</summary>
@@ -2405,13 +2405,13 @@ public static class TradeDbSql
         """
         SELECT o.payload, e.payload,
             (SELECT CASE WHEN COUNT(*) = 1 THEN MIN(t.tradeid) END
-             FROM trade.established_trade t
+             FROM trade.established_trade_active t
              WHERE t.portfolioid=o.portfolioid AND t.fundid=o.fundid AND t.orderid=o.orderid),
-            (SELECT first.updatedatutc FROM trade.trade_order first
+            (SELECT first.updatedatutc FROM trade.trade_order_active first
              WHERE first.portfolioid=o.portfolioid AND first.fundid=o.fundid AND first.orderid=o.orderid
              ORDER BY first.revision LIMIT 1)
         FROM latest o
-        LEFT JOIN trade.order_execution e USING (portfolioid, fundid, orderid)
+        LEFT JOIN trade.order_execution_active e USING (portfolioid, fundid, orderid)
         """;
 
     /// <summary>Reads the first page at the initial order and attempt cursor.</summary>
@@ -2419,7 +2419,7 @@ public static class TradeDbSql
         """
         WITH latest AS (
             SELECT DISTINCT ON (orderid) portfolioid, fundid, orderid, payload
-            FROM trade.trade_order
+            FROM trade.trade_order_active
             WHERE portfolioid=$1 AND fundid=$2 AND valuedate=$3 AND orderid >= 0
             ORDER BY orderid, revision DESC
         )
@@ -2437,7 +2437,7 @@ public static class TradeDbSql
         """
         WITH order_keys AS MATERIALIZED (
             SELECT DISTINCT orderid
-            FROM trade.trade_order
+            FROM trade.trade_order_active
             WHERE portfolioid=$1 AND fundid=$2 AND valuedate=$3 AND orderid >= $4
             ORDER BY orderid
             LIMIT ($6 + 1)
@@ -2446,7 +2446,7 @@ public static class TradeDbSql
             FROM order_keys k
             CROSS JOIN LATERAL (
                 SELECT portfolioid, fundid, payload
-                FROM trade.trade_order
+                FROM trade.trade_order_active
                 WHERE portfolioid=$1 AND fundid=$2 AND valuedate=$3 AND orderid=k.orderid
                 ORDER BY revision DESC
                 LIMIT 1
@@ -2478,14 +2478,14 @@ public static class TradeDbSql
     /// <summary>SQL for read position history.</summary>
     internal const string ReadPositionHistory =
         """
-        SELECT asofutc,positionsequence,payload FROM trade.strategy_position_history
+        SELECT asofutc,positionsequence,payload FROM trade.strategy_position_history_active
         WHERE positionid=$1 AND asofutc>=$2 AND asofutc<=$3 ORDER BY asofutc,positionsequence LIMIT $4;
         """;
 
     /// <summary>SQL for read position history after.</summary>
     internal const string ReadPositionHistoryAfter =
         """
-        SELECT asofutc,positionsequence,payload FROM trade.strategy_position_history
+        SELECT asofutc,positionsequence,payload FROM trade.strategy_position_history_active
         WHERE positionid=$1 AND asofutc>=$2 AND asofutc<=$3 AND (asofutc,positionsequence)>($4,$5)
         ORDER BY asofutc,positionsequence LIMIT $6;
         """;
@@ -2624,7 +2624,7 @@ public static class TradeDbSql
     internal const string TradeDbContextExtensions_TradeFlowProjectOrderLifecycleAsync_1 =
         """
         SELECT payload
-        FROM trade.trade_order WHERE portfolioid=$1 AND fundid=$2 AND orderid=$3 AND revision=$4 FOR UPDATE;
+        FROM trade.trade_order_active WHERE portfolioid=$1 AND fundid=$2 AND orderid=$3 AND revision=$4 FOR UPDATE;
         """;
 
     /// <summary>Updates trade order rows.</summary>

@@ -201,7 +201,7 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
                     {ValidateOriginalSource(frozen.Command,source);seen.Add(source.Id,frozen.Command);fresh.Add((source.Id,frozen.Command,frozen.Payload));continue;}
                     var command=FreezeTrade(source,true);
                     if(command is null){ignoredSources.Add(source.Id);ignoredOrder.Enqueue(source.Id);if(ignoredOrder.Count>8192)ignoredSources.Remove(ignoredOrder.Dequeue());continue;}
-                    var payload=FuturesItiJournalEnvelope.Encode(command);command=command with{JournalPayload=payload};
+                    var payload=FuturesItiJournalEnvelope.Encode(command);command=MessageOrigins.Copy(command,command with{JournalPayload=payload});
                     seen.Add(source.Id,command);fresh.Add((source.Id,command,payload));
                 }
                 if(preparedSources.Count+unflushedSources.Count+fresh.Count(row=>!unflushedSources.ContainsKey(row.Source))>4096)throw new IOException("Prepared ITI batch capacity exhausted; native sources remain retained.");
@@ -294,7 +294,7 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
         if(command is null)return;
         var payload=FuturesItiJournalEnvelope.Encode(command);
         var position = await wal.AppendAsync(payload, token).ConfigureAwait(false);
-        command=command with{JournalPayload=payload};
+        command=MessageOrigins.Copy(command,command with{JournalPayload=payload});
         recent.Add(command.CommandId);
         recentOrder.Enqueue(command.CommandId);
         if (recentOrder.Count > 8192) recent.Remove(recentOrder.Dequeue());
@@ -317,12 +317,8 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
         if (source.EntityId.ContractId != source.Price.ContractId || source.EntityId.ValueDate != source.Price.ValueDate
             || trade.StreamEpochId == Guid.Empty || trade.TradeOrdinal <= 0 || string.IsNullOrWhiteSpace(source.SourceDataset))
             throw new InvalidOperationException("ITI ordered source identity is absent or inconsistent.");
-        var vxPrice = 0d;
-        if (!context.MarketDataApi.TryGetOnTheRunFuturesContract("VX", out var vxContract)
-            || !context.MarketDataApi.TryGetLastTickPrice(vxContract.ContractId, out var vx)
-            || vx.Trade is not { LastPrice: > 0 } vxTrade)
-            unavailable = "ITI causal VX input is unavailable.";
-        else vxPrice = (double)vxTrade.LastPrice;
+        // VX is optional context for ATR-based Daily input, not an admission prerequisite.
+        _ = FuturesMarketPriceUpdated.TryGetCurrentVxPrice(context, out var vxPrice, out _);
         DailyItiAtrThreshold? threshold = null;
         if (atr.TryGetLatest(source.Price.ContractId, TimeFrameType.FiveMinutes, out var current)
             && current is { IsWarm: true, PeriodLength: 14, AtrValue: > 0, Metadata.IsValid: true }
@@ -343,7 +339,7 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
             Subject = new(ActorType.Command, GenerateFuturesItiSignalCommand.Actor, GenerateFuturesItiSignalCommand.Verb, command.EntityId.Format()),
             DailyAtr = threshold, RequireDailyAtr = true, InputsFrozen = true,
             SourceCaptureRequired=stageOnly,SourceEventId=stageOnly?source.Id:Guid.Empty,
-            InputUnavailableReason = usable && contractReady && vxPrice > 0 && threshold is not null ? null : unavailable,
+            InputUnavailableReason = usable && contractReady && threshold is not null ? null : unavailable,
             VerifiedEpochStart = verifiedEpochs.Contains(trade.StreamEpochId),
             SourceCursor = new(source.SourceDataset, source.Price.PublisherId, source.Price.InstrumentId,
                 trade.StreamEpochId, trade.TradeOrdinal, trade.SourceSequence, trade.EventTimestamp.UtcDateTime, trade.ReceiveTimestamp.UtcDateTime)
@@ -512,7 +508,7 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
             historicalInputGaps.Record(source.Id,MessagePack.MessagePackSerializer.Serialize(source));
             FuturesItiOrderedIngress.SetHealth(false,"Authentic historical ITI sources lack original causal ATR/VX; state reconstruction is required.");
             var payload=FuturesItiJournalEnvelope.Encode(unavailable);var position=await wal.AppendAsync(payload,token).ConfigureAwait(false);
-            unavailable=unavailable with{JournalPayload=payload};var staged=new Queued(unavailable,position);preparedSources[source.Id]=staged;
+            unavailable=MessageOrigins.Copy(unavailable,unavailable with{JournalPayload=payload});var staged=new Queued(unavailable,position);preparedSources[source.Id]=staged;
             if(release)await ReleasePreparedAsync(source.Id,staged,token).ConfigureAwait(false);
         }
         finally{captureGate.Release();}

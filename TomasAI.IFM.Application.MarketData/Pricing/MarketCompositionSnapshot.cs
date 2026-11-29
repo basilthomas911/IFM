@@ -28,4 +28,7 @@ public sealed record MarketCompositionSnapshot(
     [Key(12), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public DateOnly? StrategyOptionChainValueDate { get; init; }
     [Key(13)] public TomasAI.IFM.Domain.MarketData.Shared.OptionChainCache.StrategyOptionChainParameterSet? StrategyOptionChainParameters {get;init;}
+    /// <summary>Exact reviewed futures source-clock allowance used at capture; covered by the snapshot digest.</summary>
+    [Key(14), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int MaximumSourceClockLeadMilliseconds { get; init; }
 }

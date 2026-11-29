@@ -84,3 +84,19 @@ async fn broker_reads_keep_account_order_and_execution_evidence_scoped() {
     assert!(proof.executions.is_empty());
     mode(&b, "Normal").await;
 }
+
+#[tokio::test]
+#[ignore = "Requires isolated C# compatibility responder"]
+async fn composer_broker_action_flags_cross_nats_independently() {
+    let b = Backend::connect(Settings { url: std::env::var("IFM_STANDALONE_TEST_NATS_URL").unwrap(),
+        credentials_file: None, token: None, request_timeout: Duration::from_secs(2) }).await.unwrap();
+    let r=Registry::compiled().unwrap();
+    for (name, update, cancel) in [("UpdateOnly",true,false),("CancelOnly",false,true)] {
+        mode(&b,name).await;
+        let rows=orders(&b,&r,Scope{portfolio:1,fund:2,order:123},tokio::time::Instant::now()+Duration::from_secs(2)).await.unwrap();
+        let publication=ifm_ui_egui::services::broker_order_ui::mutation(&rows[0],None,false).unwrap();
+        assert_eq!(publication.can_update,update);
+        assert_eq!(publication.can_cancel,cancel);
+    }
+    mode(&b,"Normal").await;
+}

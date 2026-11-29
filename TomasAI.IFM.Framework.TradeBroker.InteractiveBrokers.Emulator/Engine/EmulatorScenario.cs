@@ -10,7 +10,9 @@ public sealed record EmulatorScenario(
     decimal PerLegCommission,
     TimeSpan MaximumQuoteAge,
     int MaximumStrategyUnitsPerFill = int.MaxValue,
-    EmulatorFaultProfile? Faults = null)
+    EmulatorFaultProfile? Faults = null,
+    string IsolationScope = "isolated-test",
+    bool RequirePublishedMarketQuotes = false)
 {
     public static EmulatorScenario Development(string accountAlias) => new(accountAlias, "USD", 1_000_000m, 0.65m, TimeSpan.FromSeconds(2));
 }

@@ -1,4 +1,5 @@
 using TomasAI.IFM.Application.MarketData.Contracts.Historical;
+using TomasAI.IFM.Application.MarketData.Historical;
 
 namespace TomasAI.IFM.Application.MarketData.Databento.Historical;
 
@@ -17,7 +18,7 @@ public static class MarketTradingTime
         {
             if (calendar.IsTradingDate(date))
             {
-                var session = calendar.GetSession(date);
+                var session = RsiHistoricalSeedWindowModel.GetSession(calendar, date);
                 var start = session.StartUtc > from ? session.StartUtc : from;
                 var end = session.EndUtc < through ? session.EndUtc : through;
                 if (end > start) age += end - start;
@@ -39,7 +40,7 @@ public static class MarketTradingTime
         {
             if (calendar.IsTradingDate(date))
             {
-                var session = calendar.GetSession(date);
+                var session = RsiHistoricalSeedWindowModel.GetSession(calendar, date);
                 if (forward)
                 {
                     if (cursor < session.StartUtc) cursor = session.StartUtc;

@@ -2,7 +2,7 @@
 //! Committed events resolve lost replies; arbitrary retransmission is forbidden.
 use super::{
     broker_events::Watch,
-    broker_order_ui, broker_reads,
+    broker_reads,
     business_context::BusinessContext,
     parameters,
     portfolio_commands::{self, Prepared},
@@ -84,16 +84,14 @@ pub fn prepare(
     registry: &Registry,
     context: &BusinessContext,
     order: &BrokerOrderDefinition,
-    execution: Option<&OrderExecutionDefinition>,
+    _execution: Option<&OrderExecutionDefinition>,
     pending: bool,
     id: uuid::Uuid,
     price: Option<&ExactDecimal>,
 ) -> Result<Operation, String> {
-    if id.is_nil() || !broker_order_ui::can_mutate(order, execution, pending)? {
-        return Err("The selected broker order cannot be changed until it is working with valid bounds and no pending acknowledgement".into());
-    }
-    if let Some(price) = price {
-        broker_order_ui::validate_limit(order, price)?;
+    let eligible = if price.is_some() { order.can_update } else { order.can_cancel };
+    if id.is_nil() || pending || eligible != Some(true) {
+        return Err("The backend has not enabled this broker order action".into());
     }
     let entity_id = order.id.as_ref().ok_or("Missing broker order identity")?;
     let order_key = broker_reads::typed_identity(entity_id)?;

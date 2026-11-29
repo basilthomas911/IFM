@@ -3654,6 +3654,12 @@
         "index": 13,
         "mapKey": null,
         "type": "System.String[]"
+      },
+      {
+        "name": "MaximumSourceClockLeadMilliseconds",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.Int32"
       }
     ],
     "actor": null,
@@ -3776,6 +3782,12 @@
         "index": 13,
         "mapKey": null,
         "type": "TomasAI.IFM.Domain.MarketData.Shared.OptionChainCache.StrategyOptionChainParameterSet"
+      },
+      {
+        "name": "MaximumSourceClockLeadMilliseconds",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.Int32"
       }
     ],
     "actor": null,
@@ -4520,6 +4532,247 @@
         "index": 1,
         "mapKey": null,
         "type": "System.Byte[][]"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Application.MarketData.Remote.NativeSourceCaptureBatch",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Version",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "Sources",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Application.MarketData.Remote.NativeSourceCaptureFrame[]"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Application.MarketData.Remote.NativeSourceCaptureBatchReceipt",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Version",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "Sources",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Application.MarketData.Remote.NativeSourceCaptureReceipt[]"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Application.MarketData.Remote.NativeSourceCaptureFrame",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Wire",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Byte[]"
+      },
+      {
+        "name": "OriginJson",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.String"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Application.MarketData.Remote.NativeSourceCaptureHello",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Version",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "Scope",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.String"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Application.MarketData.Remote.NativeSourceCaptureHelloReceipt",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Version",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "Scope",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Accepted",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Application.MarketData.Remote.NativeSourceCaptureReceipt",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Version",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "Worker",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Generation",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Sequence",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "WireSha256",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Captured",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "Error",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Application.MarketData.Remote.RecordedMarketDataExchange",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Request",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Application.MarketData.Databento.Workers.MarketDataHostRequest"
+      },
+      {
+        "name": "Reply",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Application.MarketData.Databento.Workers.MarketDataHostReply"
+      },
+      {
+        "name": "StartedAtUtc",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.DateTimeOffset"
+      },
+      {
+        "name": "CompletedAtUtc",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.DateTimeOffset"
+      },
+      {
+        "name": "ReplyOrigin",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "RequestOrigin",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "TransportFailure",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
       }
     ],
     "actor": null,
@@ -7275,6 +7528,12 @@
         "index": 8,
         "mapKey": null,
         "type": "TomasAI.IFM.Domain.BrokerAccount.Contracts.BrokerAccountPositionEvidence[]"
+      },
+      {
+        "name": "SourceSequence",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Int64"
       }
     ],
     "actor": null,
@@ -8696,6 +8955,42 @@
         "index": 14,
         "mapKey": null,
         "type": "System.Boolean"
+      },
+      {
+        "name": "SourceCursor",
+        "index": 15,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesItiSourceCursor"
+      },
+      {
+        "name": "InputsFrozen",
+        "index": 16,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "InputUnavailableReason",
+        "index": 17,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "VerifiedEpochStart",
+        "index": 18,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "SourceCaptureRequired",
+        "index": 19,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "SourceEventId",
+        "index": 20,
+        "mapKey": null,
+        "type": "System.Guid"
       },
       {
         "name": "CommandId",
@@ -13083,6 +13378,18 @@
         "index": 12,
         "mapKey": null,
         "type": "System.Boolean"
+      },
+      {
+        "name": "SourceCursor",
+        "index": 13,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesItiSourceCursor"
+      },
+      {
+        "name": "JournalSequence",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.Int64"
       }
     ],
     "actor": "FuturesItiSignalEvent",
@@ -19472,6 +19779,67 @@
       {
         "name": "IntrinsicTime",
         "index": 3,
+        "mapKey": null,
+        "type": "System.DateTime"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesItiSourceCursor",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Dataset",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "PublisherId",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "InstrumentId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Epoch",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Ordinal",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "SourceSequence",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "EventAtUtc",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "ReceivedAtUtc",
+        "index": 7,
         "mapKey": null,
         "type": "System.DateTime"
       }
@@ -28781,6 +29149,37 @@
     "verb": null
   },
   {
+    "type": "TomasAI.IFM.Domain.MarketData.Feed.Shared.BufferedFuturesEodRow",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Snapshot",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesEodDataV2ReadModel"
+      },
+      {
+        "name": "AppendHistory",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "HistorySequenceId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Int64]"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
     "type": "TomasAI.IFM.Domain.MarketData.Feed.Shared.Commands.AddTradeLiveFeedCommand",
     "isEnum": false,
     "errorId": 4021,
@@ -32903,6 +33302,85 @@
     ],
     "actor": "FuturesEodDataEvent",
     "verb": "SessionStatisticsUpdated"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.MarketData.Feed.Shared.Events.FuturesEodTradeBatchRealtimeEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.MarketData.Feed.Shared.FuturesEodDataId"
+      },
+      {
+        "name": "EventId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "High",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "Low",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "Last",
+        "index": 10,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation.Events.FuturesTickTradeDataChangedEvent"
+      }
+    ],
+    "actor": "FuturesEodDataEvent",
+    "verb": "CumulativeTradeBatch"
   },
   {
     "type": "TomasAI.IFM.Domain.MarketData.Feed.Shared.Events.FuturesOptionTickBidAskEvent",
@@ -44531,6 +45009,74 @@
     "verb": null
   },
   {
+    "type": "TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation.RawFuturesStorageBatch",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "SourceEpoch",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EndOffset",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Records",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation.RawFuturesStorageRecord[]"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation.RawFuturesStorageRecord",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Ordinal",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "PhysicalGeneration",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Kind",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Byte"
+      },
+      {
+        "name": "Payload",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Byte[]"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
     "type": "TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation.TickDataEntityId",
     "isEnum": false,
     "errorId": null,
@@ -44593,6 +45139,158 @@
         "index": 3,
         "mapKey": null,
         "type": "System.DateTime"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation.TradeStorageBatch",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Version",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "BatchId",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "AssetType",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation.AssetTypeId"
+      },
+      {
+        "name": "ContractId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ValueDate",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.DateOnly"
+      },
+      {
+        "name": "Dataset",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "DefinitionDate",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.DateOnly"
+      },
+      {
+        "name": "PublisherId",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.UInt16"
+      },
+      {
+        "name": "InstrumentId",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.UInt32"
+      },
+      {
+        "name": "SourceEpoch",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Records",
+        "index": 10,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation.TradeStorageSegment"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation.TradeStorageRecord",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Trade",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation.FuturesTickTradeData"
+      },
+      {
+        "name": "SequenceId",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "AggregationTicks",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "EventId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "CommandId",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EventLogId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "AggregateId",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedTicks",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "AcceptanceOrdinal",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Int64"
       }
     ],
     "actor": null,
@@ -60667,6 +61365,12 @@
         "index": 11,
         "mapKey": null,
         "type": "TomasAI.IFM.Domain.Portfolio.Shared.Contracts.FundOrderPreparation"
+      },
+      {
+        "name": "ReconcileOnly",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Boolean]"
       }
     ],
     "actor": "PortfolioFundCommand",
@@ -77880,6 +78584,73 @@
     "verb": "GetFundOrdersPage"
   },
   {
+    "type": "TomasAI.IFM.Domain.Portfolio.Shared.Queries.GetFundOrderTradeActionsQuery",
+    "isEnum": false,
+    "errorId": 34100,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EntityId",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorEntityId"
+      },
+      {
+        "name": "PortfolioId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "FundId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "OrderId",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "TradeId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "CorrelationId",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "RequestedOnUtc",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Access",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Portfolio.Shared.Common.PortfolioAccessContext"
+      }
+    ],
+    "actor": "PortfolioFundQuery",
+    "verb": "GetFundOrderTradeActions"
+  },
+  {
     "type": "TomasAI.IFM.Domain.Portfolio.Shared.Queries.GetFundOrderTradeByTradeIdQuery",
     "isEnum": false,
     "errorId": 34100,
@@ -79763,6 +80534,61 @@
     "verb": null
   },
   {
+    "type": "TomasAI.IFM.Domain.Portfolio.Shared.ViewModels.FundOrderTradeActionsReadModel",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "PortfolioId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "FundId",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "OrderId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "TradeId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "OrderVersion",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "TradeVersion",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Actions",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Collections.Generic.Dictionary\u00602[System.String,TomasAI.IFM.Domain.Portfolio.Shared.ViewModels.FundTradeActionEligibility]"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
     "type": "TomasAI.IFM.Domain.Portfolio.Shared.ViewModels.FundOrderTradeProjectionReadModel",
     "isEnum": false,
     "errorId": null,
@@ -80119,6 +80945,31 @@
         "index": 27,
         "mapKey": null,
         "type": "System.Int32"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Portfolio.Shared.ViewModels.FundTradeActionEligibility",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Enabled",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "Reason",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.String"
       }
     ],
     "actor": null,
@@ -133428,6 +134279,24 @@
         "index": 8,
         "mapKey": null,
         "type": "System.Boolean"
+      },
+      {
+        "name": "LifecycleVersion",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "OpeningWorkflowId",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Guid]"
+      },
+      {
+        "name": "OpeningDcTriggerId",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Guid]"
       }
     ],
     "actor": null,
@@ -147873,6 +148742,30 @@
         "index": 15,
         "mapKey": null,
         "type": "System.Nullable\u00601[System.Decimal]"
+      },
+      {
+        "name": "CanUpdate",
+        "index": 16,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "CanCancel",
+        "index": 17,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "UpdateDisabledReason",
+        "index": 18,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "CancelDisabledReason",
+        "index": 19,
+        "mapKey": null,
+        "type": "System.String"
       }
     ],
     "actor": null,
@@ -150109,6 +151002,24 @@
         "index": 20,
         "mapKey": null,
         "type": "System.Nullable\u00601[System.Decimal]"
+      },
+      {
+        "name": "CanSubmit",
+        "index": 21,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "SubmitDisabledReason",
+        "index": 22,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "CanEdit",
+        "index": 23,
+        "mapKey": null,
+        "type": "System.Boolean"
       }
     ],
     "actor": null,
@@ -150237,6 +151148,48 @@
         "index": 5,
         "mapKey": null,
         "type": "System.Nullable\u00601[System.Decimal]"
+      },
+      {
+        "name": "StrategyKind",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "PortfolioId",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "FundId",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "OrderId",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "TradeId",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "SetupTradeVersion",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "BrokerEnvironment",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.String"
       }
     ],
     "actor": null,
@@ -152446,6 +153399,12 @@
         "index": 13,
         "mapKey": null,
         "type": "TomasAI.IFM.Domain.Trade.Shared.VerifiedClosingBook"
+      },
+      {
+        "name": "ExpiryFixing",
+        "index": 14,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.VerifiedExpiryFixing"
       }
     ],
     "actor": null,
@@ -154233,6 +155192,97 @@
     ],
     "actor": "IntrinsicTimeStrategyWorkflowCommand",
     "verb": "RedispatchCurrentPipeline"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Commands.SettleDailyFuturesEntryCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "PostEvents",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "EntityId",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.IntrinsicTimeStrategyWorkflowEntityId"
+      },
+      {
+        "name": "ErrorCode",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "RouteTo",
+        "index": 5,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventSourcing.BoundedContextName"
+      },
+      {
+        "name": "OpeningWorkflowId",
+        "index": 6,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.StrategyWorkflowId"
+      },
+      {
+        "name": "DcTriggerId",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "SourceEventId",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "HasFills",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "Terminal",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "ConfirmedZeroFillCancellation",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "VerifyHistoricalPreOrderFailure",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.Boolean"
+      }
+    ],
+    "actor": "IntrinsicTimeStrategyWorkflowCommand",
+    "verb": "SettleDailyFuturesEntry"
   },
   {
     "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Commands.TimeoutMarketConditionCommand",
@@ -171205,6 +172255,12 @@
         "index": 13,
         "mapKey": null,
         "type": "TomasAI.IFM.Domain.MarketData.Shared.OptionChainCache.StrategyOptionChainParameterSet"
+      },
+      {
+        "name": "MaximumSourceClockLeadMilliseconds",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.Int32"
       }
     ],
     "actor": null,
@@ -189673,6 +190729,79 @@
     "verb": null
   },
   {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.VerifiedExpiryFixing",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Convention",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.MarketData.Contracts.Pricing.OptionPricingConvention"
+      },
+      {
+        "name": "ReferencePayloadSha256",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "UnderlyingInstrumentId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.UInt32"
+      },
+      {
+        "name": "UnderlyingPublisherId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.UInt32"
+      },
+      {
+        "name": "FixingPrice",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "ReferenceDate",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.DateOnly"
+      },
+      {
+        "name": "PublishedNanoseconds",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "ReceivedNanoseconds",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Sequence",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.UInt32"
+      },
+      {
+        "name": "CapturedAtUtc",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.DateTime"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
     "type": "TomasAI.IFM.Domain.Trade.Shared.ViewModels.OptionTradeLegDataReadModel",
     "isEnum": false,
     "errorId": null,
@@ -193522,6 +194651,79 @@
     "verb": null
   },
   {
+    "type": "TomasAI.IFM.Shared.EventModelActor.Contracts.RealtimeSessionArchiveRecord",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": true,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Kind",
+        "index": null,
+        "mapKey": "Kind",
+        "type": "System.String"
+      },
+      {
+        "name": "LogicalSourceKey",
+        "index": null,
+        "mapKey": "LogicalSourceKey",
+        "type": "System.String"
+      },
+      {
+        "name": "Subject",
+        "index": null,
+        "mapKey": "Subject",
+        "type": "System.String"
+      },
+      {
+        "name": "OriginalWire",
+        "index": null,
+        "mapKey": "OriginalWire",
+        "type": "System.ReadOnlyMemory\u00601[System.Byte]"
+      },
+      {
+        "name": "Dataset",
+        "index": null,
+        "mapKey": "Dataset",
+        "type": "System.String"
+      },
+      {
+        "name": "WorkerInstanceId",
+        "index": null,
+        "mapKey": "WorkerInstanceId",
+        "type": "System.Guid"
+      },
+      {
+        "name": "GenerationId",
+        "index": null,
+        "mapKey": "GenerationId",
+        "type": "System.Guid"
+      },
+      {
+        "name": "Sequence",
+        "index": null,
+        "mapKey": "Sequence",
+        "type": "System.Int64"
+      },
+      {
+        "name": "EventId",
+        "index": null,
+        "mapKey": "EventId",
+        "type": "System.Guid"
+      },
+      {
+        "name": "Destinations",
+        "index": null,
+        "mapKey": "Destinations",
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject[]"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
     "type": "TomasAI.IFM.Shared.EventModelActor.EventListenerState",
     "isEnum": true,
     "errorId": null,
@@ -194139,6 +195341,27 @@
       {
         "name": "Replayed",
         "value": 2
+      }
+    ],
+    "members": [],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Shared.EventModelActor.RealtimeMailboxStorage",
+    "isEnum": true,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": [
+      {
+        "name": "Memory",
+        "value": 0
+      },
+      {
+        "name": "File",
+        "value": 1
       }
     ],
     "members": [],
@@ -198380,6 +199603,61 @@
         "index": 1,
         "mapKey": null,
         "type": "TomasAI.IFM.Shared.Telemetry.ViewModels.LogEvent[]"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Shared.Time.RecordedRealtimeGenerationAcceptance",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Version",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EventId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "OriginalGenerationId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "PayloadSha256",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "PositionSequence",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "RouteGeneration",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Int64"
       }
     ],
     "actor": null,

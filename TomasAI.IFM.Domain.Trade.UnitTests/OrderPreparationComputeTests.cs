@@ -12,6 +12,32 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests;
 
 public class OrderPreparationComputeTests
 {
+    [Theory]
+    [InlineData(null)]
+    [InlineData(2)]
+    public void Manual_preparation_pins_the_candidate_to_its_setup_fund(int? assigned)
+    {
+        var request = Request(1, -2m);
+        request = request with { Draft = request.Draft with { AssignedFundId = assigned } };
+        var result = TradeOrderPreparationCompute.Calculate(request, new() { Symbol = "ES", Currency = "USD" },
+            new(2026, 10, 23), new(2026, 10, 23, 12, 0, 0, DateTimeKind.Utc), .05m, .65m, default!, "Manual", "test");
+        result.Candidate.AssignedFundId.Should().Be(2);
+        result.Candidate.SetupTrade.Should().Be(request.Draft.SetupTrade);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(3)]
+    public void Manual_preparation_rejects_a_different_assigned_fund(int assigned)
+    {
+        var request = Request(1, -2m);
+        request = request with { Draft = request.Draft with { AssignedFundId = assigned } };
+        FluentActions.Invoking(() => TradeOrderPreparationCompute.Calculate(request, new(), new(2026, 10, 23),
+            DateTime.UtcNow, .05m, .65m, default!, "Manual", "test")).Should().Throw<ArgumentException>()
+            .WithMessage("Assigned fund differs from the manual setup owner.");
+    }
+
     [Fact]
     public void Tick_policy_uses_resolved_futures_reference_and_explicit_combo_profile()
     {

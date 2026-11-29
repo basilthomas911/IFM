@@ -372,6 +372,11 @@ public sealed class MarketDataServiceDbContext(
     /// <param name="dataset">The provider dataset.</param>
     /// <param name="cancellationToken">The token used to cancel the asynchronous query.</param>
     /// <returns>The current durable subscription snapshot.</returns>
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<DurableCompactionProof>> ReadCompactionProofsAsync(string scope, string dataset, long revision,
+        IReadOnlyList<DurableCompactionRequest> sources, CancellationToken cancellationToken = default)
+        => this.ReadDurableCompactionProofsAsync(scope, dataset, revision, sources, cancellationToken);
+
     public Task<DurableSubscriptionSnapshot> ReadAsync(
         string scope,
         string dataset,

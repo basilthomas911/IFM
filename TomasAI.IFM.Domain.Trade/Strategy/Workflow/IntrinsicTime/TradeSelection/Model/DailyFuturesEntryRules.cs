@@ -11,7 +11,10 @@ public static class DailyFuturesEntryRules
     {
         if (view.EntityId.Assignment is not { Family: "Future", Timeframe: TimeFrameType.Daily }
             || view.TriggerEvent.FuturesItiSignal is not { TimePeriod: TimeFrameType.Daily } signal) return null;
-        var empty = new DailyFuturesEntryState { ContractId = signal.ContractId, ValueDate = signal.ValueDate };
+        var empty = new DailyFuturesEntryState { ContractId = signal.ContractId, ValueDate = signal.ValueDate, LifecycleVersion = 1,
+            OpeningWorkflowId = previous?.OpeningWorkflowId, OpeningDcTriggerId = previous?.OpeningDcTriggerId };
+        // A new DC cannot prove a historical opening attempt absent.
+        if (previous is { LifecycleVersion: 0, Consumed: true }) return previous;
         if (signal.IntrinsicTimeMode == IntrinsicTimeModeType.TrendDirectionChanged)
         {
             if (stale || signal.DailyAtr is not { } atr || !atr.IsUsableAt(signal.ContractId, signal.IntrinsicTime)
@@ -28,6 +31,7 @@ public static class DailyFuturesEntryRules
     public static string? Rejection(IntrinsicTimeStrategyWorkflowView view, RegimeDirection direction, DateTime at)
     {
         if (view.DailyFuturesEntry is not { } entry) return null; // Historical workflows keep their frozen policy.
+        if (entry.OpeningWorkflowId is not null) return "TS.DAILY.OPENING_PENDING";
         if (direction is not (RegimeDirection.Up or RegimeDirection.Down)) return "TS.DAILY.EMA_RANGEBOUND";
         if (!InEntryWindow(at)) return "TS.DAILY.OUTSIDE_ENTRY_WINDOW";
         if (entry.DcTriggerId == Guid.Empty || entry.Atr is null || entry.Threshold <= 0) return "TS.DAILY.NOT_ARMED";
@@ -44,4 +48,20 @@ public static class DailyFuturesEntryRules
 
     public static bool InEntryWindow(DateTime at)
         => DailyFuturesSession.EntryAllowed(at);
+
+    public static IntrinsicTimeStrategyWorkflowView ReleasePreOrderFailure(IntrinsicTimeStrategyWorkflowView view)
+    {
+        if (view.DailyFuturesEntry is not { LifecycleVersion: 1, Consumed: false } entry
+            || entry.OpeningWorkflowId != view.WorkflowId.Value || !IsDefinitivePreOrderFailure(view)) return view;
+        return view with { DailyFuturesEntry = entry with { OpeningWorkflowId = null, OpeningDcTriggerId = null } };
+    }
+
+    public static bool IsDefinitivePreOrderFailure(IntrinsicTimeStrategyWorkflowView view)
+        => view.TerminalAtUtc is not null && view.Status != WorkflowStrategyMachineStatus.Started
+            && view.Outcome != StrategyWorkflowOutcome.Completed
+            && view.FinancialHandoff is null && view.CompositionHandoff is null
+            && (view.PortfolioRiskDecision is { Status: Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RiskManagement.PortfolioRiskDecisionStatus.NoTradeOrders, TradeOrders.Length: 0 }
+                && view.EntryCommit?.Phase == WorkflowEntryCommitPhase.Committed
+                || view.PortfolioRiskDecision is null
+                && view.EntryCommit?.Phase is not (WorkflowEntryCommitPhase.Approved or WorkflowEntryCommitPhase.OutcomeUnknown or WorkflowEntryCommitPhase.Committed));
 }

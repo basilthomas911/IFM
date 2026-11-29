@@ -81,7 +81,7 @@ public sealed class RealtimeSettlementIncarnationTests
             Assert.Equal(1,seen.GetValueOrDefault("1"));
             Assert.Equal(0,seen.GetValueOrDefault("2"));
             var js=await manager.GetJetStreamContextAsync(connection.Url);
-            var name=options.StreamPrefix+"_"+options.Epoch+"_"+RealtimeMailboxCodec.ActorKey(subject.Name);
+            var name=RealtimeMailboxStreamLayout.Stream(options,subject.ThreadId);
             await js.DeleteStreamAsync(name);
             // Rebuilt stream starts with source2 at physical sequence1. The old
             // source1 ACK has the same consumer/sequence spelling but no authority.
@@ -97,7 +97,9 @@ public sealed class RealtimeSettlementIncarnationTests
             }
             // Register a new thread mailbox on the same actor after rebuilding.
             // It must share the incarnation, rather than create a private fence.
-            await hub.CaptureAsync(new(subject with{Verb="3",EntityId="VX"},third,new byte[]{3}));
+            var samePartition=Enumerable.Range(0,100).Select(i=>subject with{Verb="3",EntityId="VX"+i})
+                .First(candidate=>RealtimeMailboxStreamLayout.Stream(options,candidate.ThreadId)==name);
+            await hub.CaptureAsync(new(samePartition,third,new byte[]{3}));
             release.TrySetResult();
             while(hub.PendingSourceCount>0||seen.GetValueOrDefault("2")<1||seen.GetValueOrDefault("3")<1||!physicalVersions.ContainsKey(second)||!physicalVersions.ContainsKey(third))await Task.Delay(10,timeout.Token);
             Assert.Equal(0,oldVersion);

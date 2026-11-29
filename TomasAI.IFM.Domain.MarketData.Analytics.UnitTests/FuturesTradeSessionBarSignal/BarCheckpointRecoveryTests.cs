@@ -18,6 +18,41 @@ public sealed class BarCheckpointRecoveryTests
     static string Root() => Path.Combine(Path.GetTempPath(), "IFM-bar-tests-" + Guid.NewGuid().ToString("N"));
 
     [Fact]
+    public async Task Batch_ignores_published_closed_observations_before_parsing_the_accumulator_route()
+    {
+        var handler=new RealtimeMailboxSafetyFixture.Handler();
+        handler.Context.Logger.Returns(NullLogger<FuturesTradeSessionBarSignalRealtimeActor>.Instance);
+        handler.Context.ActorId.Returns(new ActorMailboxId(ActorType.Realtime,FuturesTradeSessionBarSignalRealtimeActor.ActorName));
+        var actor=new FuturesTradeSessionBarSignalRealtimeActor(handler.Context);
+        var message=Substitute.For<IActorMessage>();
+        message.Subject.Returns(new ActorSubject(ActorType.Realtime,FuturesTradeSessionBarSignalRealtimeActor.ActorName,
+            FuturesTradeSessionBarClosedRealtimeEvent.Verb,"futures%3AES%257Ccalendar-front%257Cunadjusted%257C1|FifteenSeconds"));
+        await actor.HandleBatchAsync([message],message.Subject.ThreadId,CancellationToken.None);
+        message.Received(1).ReleasePayload();
+        message.DidNotReceive().AsEvent<FuturesTradeSessionBarClosedRealtimeEvent>();
+        Assert.Empty(handler.Persisted);
+    }
+
+    [Fact]
+    public async Task Supported_trade_batches_still_validate_the_accumulator_partition_and_publish_in_order()
+    {
+        var handler=new RealtimeMailboxSafetyFixture.Handler();
+        handler.Context.Logger.Returns(NullLogger<FuturesTradeSessionBarSignalRealtimeActor>.Instance);
+        handler.Context.ActorId.Returns(new ActorMailboxId(ActorType.Realtime,FuturesTradeSessionBarSignalRealtimeActor.ActorName));
+        var actor=new FuturesTradeSessionBarSignalRealtimeActor(handler.Context);
+        var id=handler.Context.Accumulators.Resolve("ESU6",RealtimeMailboxSafetyFixture.ValueDate);
+        var subject=new ActorSubject(ActorType.Realtime,FuturesTradeSessionBarSignalRealtimeActor.ActorName,
+            FuturesMarketPriceUpdatedRealtimeEvent.Verb,id.Format());
+        var first=Message(RealtimeMailboxSafetyFixture.Trade(1));var second=Message(RealtimeMailboxSafetyFixture.Trade(2));
+        first.Subject.Returns(subject);second.Subject.Returns(subject);
+        await actor.HandleBatchAsync([first,second],subject.ThreadId,CancellationToken.None);
+        Assert.Single(handler.Persisted);
+        var bad=new ActorSubject(ActorType.Realtime,FuturesTradeSessionBarSignalRealtimeActor.ActorName,
+            FuturesMarketPriceUpdatedRealtimeEvent.Verb,"malformed");
+        await Assert.ThrowsAsync<FormatException>(()=>actor.HandleBatchAsync([Message(RealtimeMailboxSafetyFixture.Trade(3))],bad.ThreadId,CancellationToken.None).AsTask());
+    }
+
+    [Fact]
     public async Task Restored_gap_buffer_preserves_exact_bars_and_source_lineage()
     {
         var uninterrupted = new RealtimeMailboxSafetyFixture.Handler();

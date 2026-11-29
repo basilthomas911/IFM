@@ -152,6 +152,12 @@ pub fn document(
                 (kind == "TomasAI.IFM.Domain.Trade.Shared.EstablishedTradeDefinition"
                     && name == "DailyFuturesEntry" && index == 18 && slots.len() == 18)
                     .then_some(&absent_futures_watermark)
+            }).or_else(|| {
+                // A candidate written before assignment was appended has the
+                // complete 0..34 prefix. Its missing nullable tail is unassigned.
+                (kind == "TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition.PortfolioOrderCandidate"
+                    && name == "AssignedFundId" && index == 35 && slots.len() == 35)
+                    .then_some(&absent_futures_watermark)
             }).ok_or_else(|| format!("Missing parameter document slot {kind}.{name}"))?;
             json.insert(
                 name,

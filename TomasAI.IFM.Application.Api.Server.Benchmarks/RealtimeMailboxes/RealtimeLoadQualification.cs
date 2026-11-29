@@ -55,6 +55,26 @@ public static class RealtimeLoadQualification
             Result = result, runtime.Committed, runtime.Errors, Witness = runtime.Witness()
         }, new JsonSerializerOptions { WriteIndented = true }));
     }
+    public static async Task RunBrokerRestartAsync(string storageName, string outputDirectory)
+    {
+        if(Environment.GetEnvironmentVariable("IFM_TEST_REALTIME_NATS")!="nats://127.0.0.1:45222")throw new InvalidOperationException("Dedicated disposable broker required.");
+        if(!Enum.TryParse<RealtimeMailboxStorage>(storageName,out var storage)||!Enum.IsDefined(storage))throw new ArgumentException("Memory or File required.");
+        var output=Path.GetFullPath(outputDirectory);Directory.CreateDirectory(output);
+        await using var runtime=new Runtime(storage,Path.Combine(output,"owner"),128);
+        await runtime.Start();runtime.Hold=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        var sources=runtime.Tape("broker-restart",32,_=>"HOLD");await runtime.Send(sources);await runtime.WaitHeld();
+        if(runtime.Committed!=0||runtime.Hub.PendingSourceCount!=32)throw new InvalidDataException("Restart must precede handler commit.");
+        await File.WriteAllTextAsync(Path.Combine(output,"restart-request.json"),JsonSerializer.Serialize(new {Endpoint="nats://127.0.0.1:45222",Storage=storageName,Pending=runtime.Hub.PendingSourceCount}));
+        using var timeout=new CancellationTokenSource(TimeSpan.FromMinutes(2));
+        while(!File.Exists(Path.Combine(output,"broker-restarted")))await Task.Delay(25,timeout.Token);
+        runtime.Hold.TrySetResult();await runtime.Drain();
+        if(runtime.Committed!=96||runtime.Errors!=0)throw new InvalidDataException("Broker restart changed ordered effects.");
+        var before=runtime.Committed;await runtime.Restart();
+        var duplicates=await runtime.Hub.CaptureBatchAsync(sources.Select(x=>x.Publication).ToArray());await runtime.Drain();
+        if(duplicates.Any(x=>!x.AlreadyCaptured)||runtime.Committed!=before)throw new InvalidDataException("Completed restart replay duplicated an effect.");
+        await File.WriteAllTextAsync(Path.Combine(output,"result.json"),JsonSerializer.Serialize(new {Storage=storageName,OriginalSources=32,CommittedEffects=runtime.Committed,Errors=runtime.Errors,DuplicateEffects=runtime.Committed-before,Witness=runtime.Witness(),Verified=true},new JsonSerializerOptions{WriteIndented=true}));
+    }
+
     public static async Task RunAsync(string storageName, string outputDirectory)
     {
         if (!Enum.TryParse<RealtimeMailboxStorage>(storageName, out var storage)) throw new ArgumentException("Memory or File required.");
@@ -120,7 +140,7 @@ public static class RealtimeLoadQualification
     }
 
     public sealed record Source(RealtimeSourcePublication Publication, Guid Id);
-    sealed class Runtime : IAsyncDisposable
+    internal sealed class Runtime : IAsyncDisposable
     {
         readonly RealtimeMailboxOptions options;
         readonly NatsConnectionManager manager = new(ReplyModeFromEnvironment());
@@ -198,7 +218,9 @@ public static class RealtimeLoadQualification
         public async Task<object> Phase(string name, Source[] sources, int rate = 0)
         {
             while (receivedLatency.TryDequeue(out _)) { } while (handlerTime.TryDequeue(out _)) { }
-            var capture = new List<double>(); var before = Committed; var clock = Stopwatch.StartNew();
+            var capture = new List<double>(); var before = Committed;
+            if(name == "cold-1000-identities-3-recipients") MailboxQualificationTrace.Log.WorkloadStart("cold-profile");
+            var clock = Stopwatch.StartNew();
             var timing = Hub.Metrics.Timing; var flushCount = Hub.JournalFlushCount; var flushMs = Hub.JournalFlushMilliseconds;
             var allocated = GC.GetTotalAllocatedBytes(true); var gc = GC.CollectionCount(2);
             using var process = Process.GetCurrentProcess(); var cpu = process.TotalProcessorTime;
@@ -226,6 +248,7 @@ public static class RealtimeLoadQualification
                 TimingBefore = timing, TimingAfter = Hub.Metrics.Timing,
                 WriterFlushCount = Hub.JournalFlushCount - flushCount, WriterFlushMilliseconds = Hub.JournalFlushMilliseconds - flushMs,
                 CpuMilliseconds = (process.TotalProcessorTime - cpu).TotalMilliseconds, Verified = true };
+            if(name == "cold-1000-identities-3-recipients") MailboxQualificationTrace.Log.WorkloadStop("cold-profile");
             var json = JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true });
             await File.WriteAllTextAsync(Path.Combine(Path.GetDirectoryName(options.Directory)!, name + ".json"), json);
             Console.WriteLine(JsonSerializer.Serialize(result)); return result;
@@ -280,6 +303,21 @@ public static class RealtimeLoadQualification
         }
         public async ValueTask DisposeAsync()
         { Hold?.TrySetResult(); await sampling.CancelAsync(); await sampler; await Hub.DisposeAsync(); await pool.DisposeAsync(); await manager.DisposeAsync(); sampling.Dispose(); }
+        public async Task DisposeVerifiedColdBenchmarkAsync()
+        {
+            if (Committed != 3000 || Errors != 0 || Hub.PendingSourceCount != 0)
+                throw new InvalidDataException("Cold benchmark did not settle every original effect.");
+            await DisposeAsync();
+            // Only this isolated benchmark's fully drained, nonce-scoped streams are removed.
+            await using var cleanup = new NatsConnectionManager();
+            var js = await cleanup.GetJetStreamContextAsync("nats://127.0.0.1:45222");
+            foreach (var actor in actors.Keys)
+            {
+                var name=options.StreamPrefix+"_"+options.Epoch+"_"+Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(actor.Name)))[..16];
+                foreach(var stream in options.Storage==RealtimeMailboxStorage.File?Enumerable.Range(0,RealtimeMailboxOptions.FileStreamPartitions).Select(i=>name+"_s"+i):new[]{name})
+                    await js.DeleteStreamAsync(stream);
+            }
+        }
         sealed class State { public long Last; public Guid LastId; public int Active; }
         sealed class Owner(Runtime runtime, ActorMailboxId id, IActorMailbox mailbox) : IActor, IBatchedRealtimeActor
         {

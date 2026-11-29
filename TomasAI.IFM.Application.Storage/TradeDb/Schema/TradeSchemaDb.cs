@@ -12,13 +12,15 @@ public sealed class TradeSchemaDb(IDbConnectionSettings connectionSettings, ILog
     public static string CreateStatement { get; } = TradeSchemaSql.LiveFeedRecoveryCreate + "\n"
         + TradeSchemaSql.StrategyExecutionHandoffCreate + "\n" + TradeSchemaSql.CreateTradeTables
         + "\n" + TradeSchemaSql.StrategySignalQueueCreate + "\n" + TradeSchemaSql.StrategyUpdatesQueueCreate
-        + "\n" + TradeSchemaSql.DropDuplicateIndexes + "\n" + TradeSchemaSql.PositionEndOfDayRecoveryCreate;
+        + "\n" + TradeSchemaSql.DropDuplicateIndexes + "\n" + TradeSchemaSql.PositionEndOfDayRecoveryCreate + "\n" + TradeSchemaSql.EmulatorScenarioQuarantineCreate;
 
     /// <summary>Gets the live-feed recovery table schema for isolated qualification.</summary>
     public static string LiveFeedRecoveryCreateStatement => TradeSchemaSql.LiveFeedRecoveryCreate;
 
     static readonly SchemaObjectDefinition[] Objects = [
         new("trade", CreateStatement, TradeSchemaSql.Drop),
+        new("emulator_scenario_quarantine_registry", TradeSchemaSql.EmulatorScenarioQuarantineRegistryCreate, "SELECT 1;"),
+        new("emulator_scenario_quarantine", TradeSchemaSql.EmulatorScenarioQuarantineCreate, "SELECT 1;"),
         new("position_eod_recovery", TradeSchemaSql.PositionEndOfDayRecoveryCreate, "DROP TABLE IF EXISTS trade.position_eod_recovery;"),
         new("live_feed_recovery", TradeSchemaSql.LiveFeedRecoveryCreate, TradeSchemaSql.DropLiveFeedRecovery),
         new("intrinsic_time_strategy_signal_queue", TradeSchemaSql.StrategySignalQueueCreate, TradeSchemaSql.StrategySignalQueueDrop),

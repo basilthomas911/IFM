@@ -136,7 +136,8 @@ public static class DurableSubscriptionContract
         return copy;
     }
 
-    private static void ValidateOwner(DurableSubscriptionOwner value)
+    /// <summary>Validates the bounded immutable business owner used by leases and retirement proofs.</summary>
+    public static void ValidateOwner(DurableSubscriptionOwner value)
     {
         ArgumentNullException.ThrowIfNull(value);
         Identity(value.WorkflowType, 64);

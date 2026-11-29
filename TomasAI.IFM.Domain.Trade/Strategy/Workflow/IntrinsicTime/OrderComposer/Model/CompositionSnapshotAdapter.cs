@@ -80,7 +80,8 @@ public static class CompositionSnapshotAdapter
             StrategyOptionChainParameters = x.StrategyOptionChainParameters,
             StrategyOptionChainParametersJson = x.StrategyOptionChainParametersJson,
             StrategyOptionChainBias = x.StrategyOptionChainBias,
-            StrategyOptionChainValueDate = x.StrategyOptionChainValueDate
+            StrategyOptionChainValueDate = x.StrategyOptionChainValueDate,
+            MaximumSourceClockLeadMilliseconds = x.MaximumSourceClockLeadMilliseconds
         };
         return converted with
         {
@@ -199,7 +200,8 @@ public static class CompositionSnapshotAdapter
             StrategyOptionChainParameters = x.StrategyOptionChainParameters,
             StrategyOptionChainParametersJson = x.StrategyOptionChainParametersJson,
             StrategyOptionChainBias = x.StrategyOptionChainBias,
-            StrategyOptionChainValueDate = x.StrategyOptionChainValueDate
+            StrategyOptionChainValueDate = x.StrategyOptionChainValueDate,
+            MaximumSourceClockLeadMilliseconds = x.MaximumSourceClockLeadMilliseconds
         };
         return converted with
         {

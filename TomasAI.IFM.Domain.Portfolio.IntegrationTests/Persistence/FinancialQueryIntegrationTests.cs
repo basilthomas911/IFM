@@ -1,6 +1,8 @@
 using FluentAssertions;
 using TomasAI.IFM.Domain.Portfolio.Financial.Repository;
 using TomasAI.IFM.Domain.Portfolio.Shared.Financial;
+using TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model;
+using TomasAI.IFM.Domain.Portfolio.GeneralLedger.Command;
 using TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog;
 using static TomasAI.IFM.Domain.Portfolio.IntegrationTests.Persistence.GeneralLedgerPostingIntegrationTests;
 
@@ -40,7 +42,7 @@ public sealed class FinancialQueryIntegrationTests(PortfolioEventStoreFixture fi
         read.FinancialRevision.Should().Be(1);
         read.Value!.HasHistory.Should().BeTrue(); read.Value.Currency.Should().Be("USD");
         read.Value.PnlAmount.Should().Be(0); read.Value.MaximumDrawdownAmount.Should().Be(0);
-        read.Value.CalculationBasis.Should().Contain("LegacyLedgerPostings/v1");
+        read.Value.CalculationBasis.Should().Contain("NetLedgerPostings/v2");
         var outside = await Store().ReadAsync(Scope(book), new GetFundPerformanceMetricsRequest(date.AddDays(1), date.AddDays(2)));
         outside.Value!.HasHistory.Should().BeFalse();
         var invalid = () => Store().ReadAsync(Scope(book), new GetFundPerformanceMetricsRequest(date.AddDays(1), date));
@@ -53,8 +55,7 @@ public sealed class FinancialQueryIntegrationTests(PortfolioEventStoreFixture fi
     [Fact]
     public async Task Current_UI_metrics_model_reads_report_over_real_NATS_from_running_ledger_actor()
     {
-        var book = await CreateBook(); var date = DateOnly.FromDateTime(DateTime.UtcNow);
-        await Post(Request(book, LedgerTransactionKind.DepositConfirmed, 1000, 0));
+        var (book, date, revision) = await SeedQuarantinedMetricsAsync();
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));
         var producer = new TomasAI.IFM.Framework.Messaging.NatsJetStream.NatsActorProducer(
             new TomasAI.IFM.Framework.Messaging.NatsJetStream.NatsProducerOptions { Url = DomainActorIntegrationInfrastructureFixture.NatsUrl }, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
@@ -64,7 +65,12 @@ public sealed class FinancialQueryIntegrationTests(PortfolioEventStoreFixture fi
             var api = new TomasAI.IFM.Application.Api.Nats.Client.PortfolioFinancialApi(producer);
             var report = await api.GetFundPerformanceMetricsAsync(Scope(book), new(date,date), deadline.Token);
             report.Success.Should().BeTrue(report.ErrorMessage);
-            report.Value!.FinancialRevision.Should().Be(1);
+            report.Value!.FinancialRevision.Should().Be(revision);
+            report.Value.Value!.PnlAmount.Should().Be(-275);
+            report.Value.Value.TradeCommission.Should().Be(35.10m);
+            report.Value.Value.WinRate.Should().Be(0);
+            report.Value.Value.LossRate.Should().Be(1);
+            report.Value.Value.MaximumDrawdownAmount.Should().Be(310.10m);
             using var model = new TomasAI.IFM.UI.Net.ViewModels.Portfolio.FundMetricsViewModel(api);
             await model.LoadAsync(book.PortfolioId, book.Funds[0].FundId, date, date).WaitAsync(deadline.Token);
             model.Report.Should().Be(report.Value.Value);
@@ -240,4 +246,77 @@ public sealed class FinancialQueryIntegrationTests(PortfolioEventStoreFixture fi
         failure.Which.MessageText.Should().Be(mutation switch { "entry" => "Posted journal cannot receive new entries", "account" => "Financial configuration versions are immutable", _ => "Ledger accounting periods cannot overlap" });
         (await Store().ReadAsync(Scope(book), new GetTrialBalanceRequest())).Value!.TotalDebits.Should().Be(100);
     }
+
+    static LedgerPostingRule PerformanceRule(LedgerTransactionKind kind)
+    {
+        var rule = Rule(kind) with { ContentHash = "", RequiresConfirmedMovement = kind != LedgerTransactionKind.Reversal };
+        return rule with { ContentHash = FinancialCanonicalHash.Compute(rule) };
+    }
+
+    static async Task<FinancialBookConfiguration> PerformanceBookAsync()
+    {
+        var book = await CreateBook();
+        var command = LedgerConfigurationIntegrationTests.Command(book, 0, new() {
+            Action = LedgerConfigurationAction.AddPostingRuleVersion, BookId = book.BookId,
+            Rules = [PerformanceRule(LedgerTransactionKind.RealizedPnl), PerformanceRule(LedgerTransactionKind.Reversal)],
+            PeriodStart = new(2020,1,1), Reason = "Isolated reversal-aware performance regression" });
+        await new LedgerConfigurationStore(Transactions()).ConfigureAsync(command, info => command.Complete(info), FinancialCanonicalHash.Compute);
+        return book;
+    }
+
+    static Task<LedgerPostingCompletedEvent> PostMetricAsync(FinancialBookConfiguration book, LedgerTransactionKind kind,
+        decimal amount, long revision, DateOnly date, long? original = null)
+    {
+        var command = Request(book, kind, amount, revision);
+        var rule = kind is LedgerTransactionKind.RealizedPnl or LedgerTransactionKind.Reversal ? PerformanceRule(kind) : Rule(kind);
+        command = command with { Body = command.Body with { AccountingDate = date, ValueDate = date, RelatedJournalId = original,
+            Source = command.Body.Source with { SourceSequence = revision + 1 },
+            PostingRule = new() { RuleId = rule.RuleId, Version = rule.Version, ContentHash = rule.ContentHash } } };
+        return Post(command with { InputSha256 = FinancialCanonicalHash.Request(command) });
+    }
+
+    static async Task<(FinancialBookConfiguration Book, DateOnly Date, long Revision)> SeedQuarantinedMetricsAsync()
+    {
+        var book = await PerformanceBookAsync(); var day = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1); long revision = 1;
+        await PostMetricAsync(book, LedgerTransactionKind.DepositConfirmed, 1000, revision++, day);
+        await PostMetricAsync(book, LedgerTransactionKind.RealizedPnl, -275, revision++, day);
+        await PostMetricAsync(book, LedgerTransactionKind.Commission, 35.10m, revision++, day);
+        var originals = new List<(long Journal, decimal Amount)>();
+        foreach (var profit in new[] {896.50m,771m,778.50m,780.50m})
+            foreach (var (kind, amount) in new[] {(LedgerTransactionKind.RealizedPnl,profit),(LedgerTransactionKind.Commission,2.60m)})
+            {
+                var result = await PostMetricAsync(book, kind, amount, revision++, day);
+                originals.Add((result.Receipt.JournalId!.Value, amount));
+            }
+        var before = await Store().ReadAsync(Scope(book), new GetFundPerformanceMetricsRequest(day, day));
+        before.Value!.PnlAmount.Should().Be(2951.50m); before.Value.TradeCommission.Should().Be(45.50m);
+        foreach (var original in originals)
+            await PostMetricAsync(book, LedgerTransactionKind.Reversal, original.Amount, revision++, day.AddDays(1), original.Journal);
+        return (book, day, revision);
+    }
+
+    [Fact]
+    public async Task Metrics_restate_partial_full_and_reversed_reversals_at_each_committed_revision()
+    {
+        var book = await PerformanceBookAsync(); var day = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(-1);
+        await PostMetricAsync(book, LedgerTransactionKind.DepositConfirmed, 1000, 1, day);
+        var original = await PostMetricAsync(book, LedgerTransactionKind.RealizedPnl, 100, 2, day);
+        var fee = await PostMetricAsync(book, LedgerTransactionKind.Commission, 10, 3, day);
+        var partial = await PostMetricAsync(book, LedgerTransactionKind.Reversal, 50, 4, day.AddDays(1), original.Receipt.JournalId);
+        var report = await Store().ReadAsync(Scope(book), new GetFundPerformanceMetricsRequest(day, day));
+        report.FinancialRevision.Should().Be(5); report.Value!.PnlAmount.Should().Be(50); report.Value.TradeCommission.Should().Be(10);
+        await PostMetricAsync(book, LedgerTransactionKind.Reversal, 10, 5, day.AddDays(1), fee.Receipt.JournalId);
+        await PostMetricAsync(book, LedgerTransactionKind.Reversal, 50, 6, day.AddDays(1), original.Receipt.JournalId);
+        report = await Store().ReadAsync(Scope(book), new GetFundPerformanceMetricsRequest(day, day));
+        report.FinancialRevision.Should().Be(7); report.Value!.PnlAmount.Should().Be(0); report.Value.TradeCommission.Should().Be(0);
+        report.Value.WinRate.Should().Be(0); report.Value.LossRate.Should().Be(0); report.Value.MaximumDrawdownAmount.Should().Be(0);
+        (await Store().ReadAsync(Scope(book), new GetFundPerformanceMetricsRequest(day.AddDays(1), day.AddDays(1)))).Value!.HasHistory.Should().BeFalse();
+        await PostMetricAsync(book, LedgerTransactionKind.Reversal, 20, 7, day.AddDays(1), partial.Receipt.JournalId);
+        report = await Store().ReadAsync(Scope(book), new GetFundPerformanceMetricsRequest(day, day));
+        report.FinancialRevision.Should().Be(8); report.Value!.PnlAmount.Should().Be(20); report.Value.WinRate.Should().Be(1);
+        var unchanged = await Transactions().ExecuteOnceAsync((db, token) => db.ScalarAsync(
+            "SELECT journal_hash FROM portfolio_financial.ledger_journal WHERE journal_id=$1;", [original.Receipt.JournalId], token));
+        unchanged.Should().Be(original.Receipt.JournalHash);
+    }
+
 }

@@ -97,11 +97,7 @@ public static class FuturesMarketPriceUpdated
             || !StringComparer.Ordinal.Equals(esContract.ContractId, source.Price.ContractId))
         { _ = Filter(context, "Trade is not for the current on-the-run ES contract."); return null; }
         context.Telemetry.RecordEligibleEsTrade(trade.EventTimestamp.UtcDateTime);
-        if (!TryGetCurrentVxPrice(context, out var vxPrice, out var reason))
-        {
-            _ = context.Telemetry.RecordInputUnavailable(reason);
-            context.HealthEvidence.Record("ITI", Scope, "Degraded", reason, eventTime); return null;
-        }
+        _ = TryGetCurrentVxPrice(context, out var vxPrice, out _);
         DailyItiAtrThreshold? threshold = null;
         if (AtrInputs.TryGetLatest(source.Price.ContractId, TimeFrameType.FiveMinutes, out var atr)
             && atr is { IsWarm: true, PeriodLength: 14, AtrValue: > 0, Metadata.IsValid: true } && double.IsFinite(atr.AtrValue))
@@ -230,7 +226,7 @@ public static class FuturesMarketPriceUpdated
         return true;
     }
 
-    static bool TryGetCurrentVxPrice(
+    internal static bool TryGetCurrentVxPrice(
         IFuturesItiSignalRealtimeContext context,
         out double price,
         out string reason)

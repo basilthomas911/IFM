@@ -23,7 +23,7 @@ public sealed partial class TradeDbContext : IPositionEndOfDayRecoveryStore
 
     public async Task<int> CountOutstandingAsync(DateTimeOffset now, CancellationToken token)
         => Convert.ToInt32(await this.NativeTransaction().ExecuteOnceAsync((db,ct)=>db.ScalarAsync("""
-            SELECT count(*) FROM trade.position_eod_recovery j JOIN trade.strategy_position_current p ON p.positionid=j.position_id
+            SELECT count(*) FROM trade.position_eod_recovery j JOIN trade.strategy_position_current_active p ON p.positionid=j.position_id
             WHERE j.state<>'Complete' AND j.boundary_utc<=$1 AND p.isopen;
             """,[now],ct),token).ConfigureAwait(false),System.Globalization.CultureInfo.InvariantCulture);
 
@@ -67,7 +67,7 @@ public sealed partial class TradeDbContext : IPositionEndOfDayRecoveryStore
     {
         var boundary=FuturesTradingValueDate.GetSessionEndUtc(date).UtcDateTime;
         var snapshots=await this.NativeTransaction().ExecuteOnceAsync((db,ct)=>db.QueryAsync("""
-            SELECT payload FROM trade.strategy_position_history WHERE positionid=$1 AND asofutc BETWEEN $2 AND $3 ORDER BY asofutc DESC LIMIT 256;
+            SELECT payload FROM trade.strategy_position_history_active WHERE positionid=$1 AND asofutc BETWEEN $2 AND $3 ORDER BY asofutc DESC LIMIT 256;
             """,[id.PositionId,boundary.AddDays(-2),boundary],row=>MessagePackBinarySerializer.Shared.Deserialize<StrategyPositionSnapshot>(row.GetFieldValue<byte[]>(0)),ct),token).ConfigureAwait(false);
         var mark=snapshots.FirstOrDefault(s=>s.ValueDate==date && s.Phase is StrategyPositionPhase.EndOfDay or StrategyPositionPhase.MarkToMarket);
         mark ??= await GetStrategyPositionAsync(id,token).ConfigureAwait(false);
@@ -91,7 +91,7 @@ public sealed partial class TradeDbContext : IPositionEndOfDayRecoveryStore
     {
         var boundary=FuturesTradingValueDate.GetSessionEndUtc(date.AddDays(-1)).UtcDateTime;
         var rows=await this.NativeTransaction().ExecuteOnceAsync((db,ct)=>db.QueryAsync("""
-            SELECT payload FROM trade.strategy_position_history WHERE positionid=$1 AND phase='EndOfDay' AND asofutc<=$2
+            SELECT payload FROM trade.strategy_position_history_active WHERE positionid=$1 AND phase='EndOfDay' AND asofutc<=$2
             ORDER BY asofutc DESC,positionsequence DESC LIMIT 1;
             """,[id.PositionId,boundary],row=>MessagePackBinarySerializer.Shared.Deserialize<StrategyPositionSnapshot>(row.GetFieldValue<byte[]>(0)),ct),token).ConfigureAwait(false);
         return rows.SingleOrDefault();

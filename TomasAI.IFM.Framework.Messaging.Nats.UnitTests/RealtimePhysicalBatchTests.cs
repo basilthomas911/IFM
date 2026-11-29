@@ -97,7 +97,7 @@ public sealed class RealtimePhysicalBatchTests
         finally { Directory.Delete(root, true); }
     }
 
-    static string Stream(RealtimeMailboxOptions options, string actor) => options.StreamPrefix + "_" + options.Epoch + "_" + RealtimeMailboxCodec.ActorKey(actor);
+    static string Stream(RealtimeMailboxOptions options, string actor) => RealtimeMailboxStreamLayout.Stream(options,new ActorThreadId(ActorType.Realtime,actor,"ES"));
 
     sealed class RecipientLedger(string path)
     {

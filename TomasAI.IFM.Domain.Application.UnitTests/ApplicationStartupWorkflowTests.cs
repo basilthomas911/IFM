@@ -128,6 +128,32 @@ public sealed class ApplicationStartupWorkflowTests
     }
 
     [Fact]
+    public async Task Late_optional_warmup_failure_remains_degraded_after_feed_qualification_succeeds()
+    {
+        var activities = new RecordingActivities
+        {
+            Block = ApplicationStartupActivity.WarmHistoricalAnalytics,
+            Failure = ApplicationStartupActivity.WarmHistoricalAnalytics
+        };
+        var context = new TestContext(activities);
+        var startup = Event().ExecuteAsync(context, context.Logger, CancellationToken.None).AsTask();
+        await activities.BlockStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+        var progress = context.StartupStatusStore.Current;
+        while (!progress.Activities.Any(x => x.Activity == ApplicationStartupActivity.QualifyOperationalState && x.IsSatisfied))
+            progress = await context.StartupStatusStore.WaitForChangeAsync(progress, deadline.Token);
+
+        Assert.False(startup.IsCompleted);
+        activities.BlockRelease.TrySetResult();
+        await startup;
+
+        Assert.Equal(ApplicationLifecycleState.Degraded, context.StartupStatusStore.Current.State);
+        Assert.Contains(context.StartupStatusStore.Current.Activities,
+            x => x.Activity == ApplicationStartupActivity.WarmHistoricalAnalytics && !x.IsSatisfied);
+        Assert.Single(context.SentEvents, x => x is ApplicationStartupDegradedEvent);
+    }
+
+    [Fact]
     public async Task Realtime_analytics_failure_keeps_ingestion_running_but_prevents_operational_readiness()
     {
         var activities = new RecordingActivities

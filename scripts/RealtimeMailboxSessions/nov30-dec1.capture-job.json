@@ -29,7 +29,7 @@
   "latestReadinessRef": "D:/IFM/SessionQualification/nov30-dec1/control/after-smoke-ready.json",
   "backgroundCaptureArmed": true,
   "memoryFileComparisonStarted": false,
-  "latestRuntimeStatusRef": "D:/IFM/SessionQualification/nov30-dec1/control/scheduled-task-readback.json",
+  "latestRuntimeStatusRef": "C:\\repos\\IFM\\.artifacts\\realtime-mailboxes\\20261126-pin-optimized\\pin-verification.json",
   "controllerConfiguration": "D:/IFM/SessionQualification/nov30-dec1/control/controller.json",
   "captureOnlyProfileConfigured": true,
   "durableMailboxActivationPerformed": false,
@@ -46,6 +46,10 @@
   "boundarySmoke": "D:/IFM/SessionQualification/nov30-dec1/boundary-smoke-20261126-0955/smoke.json",
   "armUtc": "2026-11-29T16:45:00Z",
   "initialBoundaryUtc": "2026-11-29T17:00:00Z",
-  "updatedUtc": "2026-11-26T09:58:45.9592965-05:00",
-  "bootstrapUsesVerifiedBinaries": true
+  "updatedUtc": "2026-11-27T00:44:50.574349+00:00",
+  "bootstrapUsesVerifiedBinaries": true,
+  "optimizedRuntimePackage": "D:\\IFM\\SessionQualification\\nov30-dec1\\runtime\\optimized-20261126-cold-1512\\package.json",
+  "optimizedPinVerification": "C:\\repos\\IFM\\.artifacts\\realtime-mailboxes\\20261126-pin-optimized\\pin-verification.json",
+  "livePreflightPassed": false,
+  "livePreflightBlocker": "Pending VerticalPlan intent for trade 2502, generation 1 sequence 44, requests its Function during actor startup before consumer startup; NATS No responders. Authentic intent retained unchanged."
 }

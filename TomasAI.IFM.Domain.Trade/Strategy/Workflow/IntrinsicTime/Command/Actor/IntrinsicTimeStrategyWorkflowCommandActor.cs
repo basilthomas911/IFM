@@ -41,6 +41,8 @@ public sealed class IntrinsicTimeStrategyWorkflowCommandActor(ICommandActorConte
 
     static readonly FrozenDictionary<Type, Func<ICommand, CancellationToken, ValueTask<bool>>> _duplicateRetryMap = new Dictionary<Type, Func<ICommand, CancellationToken, ValueTask<bool>>>
     {
+        // This idempotent observer can be deferred by a running decision without committing any effect.
+        [typeof(SettleDailyFuturesEntryCommand)] = static (_, _) => ValueTask.FromResult(true),
         [typeof(AdvanceRiskFinancialHandoffCommand)] = static (command, token) => ((AdvanceRiskFinancialHandoffCommand)command).ResumeAfterAuditAsync(token),
         [typeof(PrepareRiskManagementCommand)] = static (command, token) => ((PrepareRiskManagementCommand)command).ResumeAfterAuditAsync(token),
         [typeof(AcceptOrderCompositionPreparationCommand)] = static (command, token) => ((AcceptOrderCompositionPreparationCommand)command).ResumeAfterAuditAsync(token)
@@ -53,6 +55,7 @@ public sealed class IntrinsicTimeStrategyWorkflowCommandActor(ICommandActorConte
 
     static readonly IReadOnlyDictionary<string, Func<IActorMessage, ICommand>> _parseMap = new Dictionary<string, Func<IActorMessage, ICommand>>(StringComparer.Ordinal)
     {
+        [SettleDailyFuturesEntryCommand.Verb] = message => message.AsCommand<SettleDailyFuturesEntryCommand>()!,
         [AdvanceRiskFinancialHandoffCommand.Verb] = message => message.AsCommand<AdvanceRiskFinancialHandoffCommand>()!,
         [PrepareRiskManagementCommand.Verb] = message => message.AsCommand<PrepareRiskManagementCommand>()!,
         [AcceptOrderCompositionPreparationCommand.Verb] = message => message.AsCommand<AcceptOrderCompositionPreparationCommand>()!,
@@ -77,6 +80,10 @@ public sealed class IntrinsicTimeStrategyWorkflowCommandActor(ICommandActorConte
     };
     static readonly IReadOnlyDictionary<Type, Func<ICommand, List<ValidationError>>> _validationMap = new Dictionary<Type, Func<ICommand, List<ValidationError>>>
     {
+        [typeof(SettleDailyFuturesEntryCommand)] = static command => {
+            var typed=(SettleDailyFuturesEntryCommand)command;
+            return new List<ValidationError>().ValidateCommandId(typed.CommandId,typed.CommandName).ValidateWorkflowEntityId(typed.EntityId).ValidateWorkflowCommand(typed);
+        },
         [typeof(AdvanceRiskFinancialHandoffCommand)] = static command =>
         {
             var typed = (AdvanceRiskFinancialHandoffCommand)command;
@@ -249,6 +256,7 @@ public sealed class IntrinsicTimeStrategyWorkflowCommandActor(ICommandActorConte
 
     static readonly IReadOnlyDictionary<Type, Func<ICommand, ICommandActorContext<IntrinsicTimeStrategyWorkflowCommandActor>, IntrinsicTimeStrategyWorkflowCommandState, ValueTask<ServiceResult<GuidResult>>>> _receiveMap = new Dictionary<Type, Func<ICommand, ICommandActorContext<IntrinsicTimeStrategyWorkflowCommandActor>, IntrinsicTimeStrategyWorkflowCommandState, ValueTask<ServiceResult<GuidResult>>>>()
     {
+        [typeof(SettleDailyFuturesEntryCommand)] = static (command,context,state) => ((SettleDailyFuturesEntryCommand)command).ExecuteAsync(context,state),
         [typeof(AdvanceRiskFinancialHandoffCommand)] = static (command, context, state) => ((AdvanceRiskFinancialHandoffCommand)command).ExecuteAsync(context, state),
         [typeof(PrepareRiskManagementCommand)] = static (command, context, state) => ((PrepareRiskManagementCommand)command).ExecuteAsync(context, state),
         [typeof(AcceptOrderCompositionPreparationCommand)] = static (command, context, state) => ((AcceptOrderCompositionPreparationCommand)command).ExecuteAsync(context, state),

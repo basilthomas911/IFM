@@ -11,6 +11,21 @@ namespace TomasAI.IFM.Application.MarketData.UnitTests;
 
 public sealed class HistoricalAnalyticsWarmupServiceTests
 {
+    [Theory]
+    [InlineData(26,18,30)] [InlineData(27,19,0)]
+    public async Task Early_close_daily_baseline_uses_the_completed_indicator_session_instead_of_waiting_for_clearing(int day,int hour,int minute)
+    {
+        var calendar=new CmeFuturesMarketSessionCalendar(); var date=new DateOnly(2026,11,day);
+        var clock=new CompletedSessionClock(new(2026,11,day,hour,minute,0,TimeSpan.Zero));
+        var api=new FillingHistoricalApi(calendar){AvailableEnd=calendar.GetIndicatorSession(date).EndUtc};
+        var store=new MemoryObservationStore(); var replay=new RecordingDailyReplayPublisher();
+        var loader=new HistoricalDataLoader(api,new MemoryDataLoaderStore(),store,new NullHistoricalReplayPublisher(),calendar,clock);
+        using var warmup=new HistoricalAnalyticsWarmupService(new(){Enabled=true},loader,store,replay,calendar,clock);
+        await warmup.EnsureAsync(new(){DataLoadAttemptId=Guid.NewGuid(),Series=[new(){SeriesIdentity=Es,Schema=HistoricalDataSchema.OhlcvDaily}],
+            StartDate=date.AddYears(-1),EndDate=date,MaximumCostUsd=10,MaximumBytes=1_073_741_824,NormalizationVersion="early-close",RequestedBy="test",AnalyticsTargetContractId="ES-ACTIVE"},default);
+        Assert.Equal(date,warmup.BaselineValueDate);
+        Assert.Equal(date,Assert.Single(api.Requests).EndDate); Assert.False(warmup.BaselineIsStale);
+    }
     static readonly MarketSeriesIdentity Es = MarketSeriesIdentity.ForFuturesSeries(
         new FuturesSeriesId("ES", "calendar-front", "unadjusted", 1));
 

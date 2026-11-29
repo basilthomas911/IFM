@@ -67,6 +67,7 @@ impl Leg {
 pub struct Preview {
     /// Revision associated with this preview.
     revision: i64,
+    pub selection: Option<(super::broker_reads::Scope, i32, i64, String)>,
 }
 impl Preview {
     /// Provides revision for the preview implementation.
@@ -81,6 +82,7 @@ impl Preview {
         backend: &Backend,
         registry: &Registry,
         legs: &[Leg],
+        strategy: &str,
         quantity: i32,
         entered_price: Option<&ExactDecimal>,
         underlying_reference: Option<&ExactDecimal>,
@@ -97,10 +99,22 @@ impl Preview {
             .revision
             .checked_add(1)
             .ok_or("Preview revision exhausted")?;
+        let mut selection = BTreeMap::new();
+        if let Some((scope, trade, version, environment)) = &self.selection {
+            selection.extend([
+                ("PortfolioId".into(), scope.portfolio.into()),
+                ("FundId".into(), scope.fund.into()),
+                ("OrderId".into(), scope.order.into()),
+                ("TradeId".into(), (*trade).into()),
+                ("SetupTradeVersion".into(), (*version).into()),
+                ("BrokerEnvironment".into(), environment.clone().into()),
+            ]);
+        }
         let request = registry.encode(
             &format!("{ROOT}.TradeOrderPreviewRequest"),
-            &BTreeMap::from([
+            &selection.into_iter().chain(BTreeMap::from([
                 ("InputRevision".into(), self.revision.into()),
+                ("StrategyKind".into(), strategy.into()),
                 (
                     "SelectedLegs".into(),
                     Value::Array(
@@ -123,7 +137,7 @@ impl Preview {
                         .map(ExactDecimal::wire)
                         .unwrap_or(Value::Nil),
                 ),
-            ]),
+            ])).collect(),
         )?;
         let kind = format!("{ROOT}.GetTradeOrderPreviewQuery");
         let (actor, verb) = registry.route(&kind)?;

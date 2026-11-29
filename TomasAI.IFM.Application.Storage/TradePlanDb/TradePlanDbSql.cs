@@ -147,7 +147,7 @@ public static class TradePlanDbSql
     internal const string ReadExitWorkflowBaseline =
         """
         SELECT payload
-        FROM trade_plan.position_exit_workflow
+        FROM trade_plan.position_exit_workflow_active
         ORDER BY portfolioid,fundid,orderid,tradeid,positionid,valuedate,updatedatutc,exitdecisionid,stagerevision;
         """;
 
@@ -179,7 +179,7 @@ public static class TradePlanDbSql
         CROSS JOIN generate_series(0,$7::date-$6::date) AS dates(day_offset)
         CROSS JOIN LATERAL (
             SELECT p.calculatedatutc,p.planrevision,p.combinedspreadprice,p.combinedforwardprice,p.calculationversion
-            FROM trade_plan.iron_condor_trade_plan p
+            FROM trade_plan.iron_condor_trade_plan_active p
             WHERE p.portfolioid=$1 AND p.fundid=$2 AND p.orderid=$3 AND p.tradeid=$4 AND p.positionid=$5
                 AND p.valuedate=($6::date+dates.day_offset)
                 AND p.calculatedatutc >= GREATEST(bucket,$8)
@@ -198,7 +198,7 @@ public static class TradePlanDbSql
         CROSS JOIN LATERAL (
             SELECT CASE WHEN calculationversion = 'IronCondor/EntryCreditForwardPnl/v2'
                 THEN -combinedforwardprice ELSE combinedforwardprice END AS forwardspread
-            FROM trade_plan.iron_condor_trade_plan
+            FROM trade_plan.iron_condor_trade_plan_active
             WHERE portfolioid=$1 AND fundid=$2 AND orderid=$3 AND tradeid=$4 AND positionid=$5
                 AND valuedate=day.valuedate AND calculatedatutc <= day.endutc
             ORDER BY calculatedatutc DESC, planrevision DESC

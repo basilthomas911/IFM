@@ -58,6 +58,15 @@ public sealed class ResidentPilotDatabase(string? existingTestConnection = null)
     public IActorSupervisor Supervisor { get; private set; } = null!;
     public string NatsUrl => infrastructure.NatsUrl;
 
+    /// <summary>Opt-in workflow persistence fixture; the default resident benchmark setup stays unchanged.</summary>
+    public async Task InitializeTradeAsync()
+    {
+        var settings=new DbConnectionSettings().Add(TomasAI.IFM.Application.Storage.TradeDb.TradeDbContext.TradeDbConnection,connectionString,"System.Data.Postgres");
+        await new TomasAI.IFM.Application.Storage.TradeDb.Schema.TradeSchemaDb(settings,NullLogger<DbProvider>.Instance).CreateAllAsync().ConfigureAwait(false);
+        repositories[typeof(IObjectRepository<TomasAI.IFM.Application.Storage.TradeDb.TradeDbContext>)]=
+            new TomasAI.IFM.Application.Storage.TradeDb.TradeDbContext(settings,Databases,Fake<TomasAI.IFM.Framework.SequenceId.ISequenceIdGenerator>(),NullLogger<DbProvider>.Instance);
+    }
+
     public async Task InitializeAsync()
     {
         try

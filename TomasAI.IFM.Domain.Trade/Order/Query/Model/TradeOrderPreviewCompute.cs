@@ -11,6 +11,37 @@ public static class TradeOrderPreviewCompute
     /// <exception cref="ArgumentException">The draft has invalid identities, quantities, prices, or risk inputs.</exception>
     public static TradeOrderPreview Create(TradeOrderPreviewRequest request)
     {
+        var preview = Calculate(request);
+        var reason = SubmitReason(request, preview);
+        return preview with { CanSubmit = reason is null, SubmitDisabledReason = reason };
+    }
+
+    private static string? SubmitReason(TradeOrderPreviewRequest request, TradeOrderPreview preview)
+    {
+        var legs = request.SelectedLegs;
+        var required = request.StrategyKind switch { "FuturesOutright" => 1, "IronCondor" or "ShortIronCondor" or "LongIronCondor" => 4, "VerticalSpread" or "PutCreditSpread" or "PutDebitSpread" or "CallCreditSpread" or "CallDebitSpread" => 2, _ => 0 };
+        if (required == 0) return "Select a supported strategy.";
+        if (legs.Length != required) return "Select all required strategy legs.";
+        if (legs.Any(l => l.IsFuture != (request.StrategyKind == "FuturesOutright"))) return "Legs do not match the selected strategy.";
+        if (legs.Any(l => l.CashMultiplier is null) || !preview.HasBalancedQuantities
+            || legs.Any(l => l.Quantity != request.StrategyQuantity)) return "Resolve leg multipliers and balanced quantities.";
+        if (request.StrategyKind != "FuturesOutright")
+        {
+            if (!preview.HasCompleteQuotes || legs.Any(l => l.Bid is <= 0)) return "Complete current bid and ask quotes are required.";
+            if (request.StrategyKind.StartsWith("Put", StringComparison.Ordinal) && legs.Any(l => l.IsCall)
+                || request.StrategyKind.StartsWith("Call", StringComparison.Ordinal) && legs.Any(l => !l.IsCall))
+                return "Option rights do not match the selected spread.";
+            if (legs.Any(l => l.Strike is null) || legs.GroupBy(l => l.IsCall).Any(g => g.Count() != 2 || g.Sum(l => l.Side) != 0)
+                || request.StrategyKind.EndsWith("IronCondor", StringComparison.Ordinal) && legs.Select(l => l.IsCall).Distinct().Count() != 2)
+                return "Select balanced option spreads.";
+        }
+        if (preview.OrderPrice is not { } price) return "Resolve an order price.";
+        if (decimal.Remainder(price, request.TickIncrement) != 0) return "Order price must match the instrument tick.";
+        return null;
+    }
+
+    private static TradeOrderPreview Calculate(TradeOrderPreviewRequest request)
+    {
         ArgumentNullException.ThrowIfNull(request);
         var legs = request.SelectedLegs;
         if (request.InputRevision < 0 || request.StrategyQuantity is < 1 or > 100000 || request.TickIncrement <= 0

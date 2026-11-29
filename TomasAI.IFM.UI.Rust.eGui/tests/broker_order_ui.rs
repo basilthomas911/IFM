@@ -1,42 +1,23 @@
-use ifm_ui_egui::{backend::contracts::ExactDecimal, services::broker_order_ui as ui};
+use ifm_ui_egui::{services::broker_order_ui as ui, models::trade_contracts::*};
+use serde_json::json;
 
-
-/// Provides dec for the broker order ui implementation.
-fn dec(s: &str) -> ExactDecimal {
-    ExactDecimal::parse(s).unwrap()
-}
-
-
-/// Verifies that exact tick modulus keeps decimal precision sign and scale.
 #[test]
-fn exact_tick_modulus_keeps_decimal_precision_sign_and_scale() {
-    for (price, tick, valid) in [
-        ("6050.50", "0.25", true),
-        ("-1.25", "0.05", true),
-        ("-1.23", "0.05", false),
-        ("0", "0.0000000000000000000000000001", true),
-        (
-            "79228162514264337593543950335",
-            "0.0000000000000000000000000001",
-            true,
-        ),
-        (
-            "0.0000000000000000000000000001",
-            "79228162514264337593543950335",
-            false,
-        ),
-        ("1.2500", ".25", true),
-    ] {
-        let tick = if tick.starts_with('.') {
-            format!("0{tick}")
-        } else {
-            tick.into()
-        };
-        assert_eq!(
-            ui::is_tick_multiple(&dec(price), &dec(&tick)),
-            valid,
-            "{price}/{tick}"
-        );
+fn mutation_uses_separate_backend_decisions_without_inferencing_status_or_prices() {
+    for (update, cancel) in [(true, false), (false, true), (true, true), (false, false)] {
+        let order: BrokerOrderDefinition = serde_json::from_value(json!({
+            "Id": {"ComponentId": "11111111-1111-1111-1111-111111111111"},
+            "Order": {"Components": [{"ComponentId": "11111111-1111-1111-1111-111111111111"}]},
+            "Status": "Cancelled", "CanUpdate": update, "CanCancel": cancel,
+            "UpdateDisabledReason": "update reason", "CancelDisabledReason": "cancel reason"
+        })).unwrap();
+        let published = ui::mutation(&order, None, false).unwrap();
+        assert_eq!(published.can_update, update);
+        assert_eq!(published.can_cancel, cancel);
+        assert_eq!(published.cancel_disabled_reason.as_deref(), Some("cancel reason"));
+        let busy = ui::mutation(&order, None, true).unwrap();
+        assert!(!busy.can_update && !busy.can_cancel);
+        let missing = BrokerOrderDefinition { can_update: None, can_cancel: None, ..order };
+        let published = ui::mutation(&missing, None, false).unwrap();
+        assert!(!published.can_update && !published.can_cancel);
     }
-    assert!(!ui::is_tick_multiple(&dec("1"), &dec("0")));
 }

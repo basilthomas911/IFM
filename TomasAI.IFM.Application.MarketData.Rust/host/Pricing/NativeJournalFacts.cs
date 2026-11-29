@@ -16,13 +16,14 @@ public sealed class NativeJournalFacts(IDurableSubscriptionIntentStore journal,I
     readonly TimeProvider retention=retentionTime??TimeProvider.System;
     readonly object gate=new();readonly Dictionary<string,Snapshot> snapshots=[];
     int building;
-    sealed record Snapshot(byte[] Bytes,string Digest,long Created);
+    sealed record Snapshot(byte[] Bytes,string Digest,long Created,string Scope,string Dataset,long Revision);
     /// <summary>Captures bounded immutable raw facts or copies one byte page.
     /// This separate source protocol supports the existing 16 MiB journal plus
     /// reconstruction metadata without increasing the 4 MiB raw-response bound.</summary>
     public async Task<byte[]> ReadAsync(JsonElement input,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
+        if(input.TryGetProperty("proof_sources",out var proofSources))return await CompactionProofsAsync(input,proofSources,token).ConfigureAwait(false);
         if(input.TryGetProperty("action",out _))return await DeliveryAsync(input,token).ConfigureAwait(false);
         if(input.TryGetProperty("snapshot",out var requested)) {
             var id=requested.GetString();var offset=input.GetProperty("offset").GetInt32();
@@ -62,11 +63,36 @@ public sealed class NativeJournalFacts(IDurableSubscriptionIntentStore journal,I
                     leases=authority.Leases.Select(lease=>new object?[]{lease.LeaseId.ToString("N"),lease.LeaseVersion,(int)lease.Purpose,
                         lease.Ticker.ProviderScope,lease.Ticker.Dataset,lease.Ticker.ContractId,lease.Ticker.Schema,(int)lease.Ticker.AssetKind,lease.Ticker.UnderlyingContractId,lease.Ticker.PricingPlanId})}),plans=recipes});
             if(bytes.Length>MaximumBytes)throw new InvalidDataException("Raw journal and reconstruction source exceeds capacity.");
-            var entry=new Snapshot(bytes,Convert.ToHexString(SHA256.HashData(bytes)),retention.GetTimestamp());var key=Guid.NewGuid().ToString("N");
+            var entry=new Snapshot(bytes,Convert.ToHexString(SHA256.HashData(bytes)),retention.GetTimestamp(),scope,dataset,snapshot.Revision);var key=Guid.NewGuid().ToString("N");
             lock(gate){while(snapshots.Count>=2)snapshots.Remove(snapshots.MinBy(item=>item.Value.Created).Key);snapshots.Add(key,entry);}
             return JsonSerializer.SerializeToUtf8Bytes(new{id=key,total=bytes.Length,digest=entry.Digest,page_bytes=PageBytes});
         }finally{lock(gate)building--;}
     }
+    // Proofs are bounded reads, tied to the captured revision and exact prior owner.
+    // They never infer that an absent active authority was cancelled.
+    async Task<byte[]> CompactionProofsAsync(JsonElement input,JsonElement requested,CancellationToken token)
+    {
+        var id=input.GetProperty("snapshot").GetString();
+        if(id is null||requested.ValueKind!=JsonValueKind.Array||requested.GetArrayLength() is <1 or >4)
+            throw new InvalidDataException("Invalid compaction proof request.");
+        Snapshot snapshot;
+        lock(gate){if(!snapshots.TryGetValue(id,out snapshot!)||retention.GetElapsedTime(snapshot.Created)>=TimeSpan.FromMinutes(2))throw new InvalidDataException("Journal snapshot expired.");}
+        var sources=requested.EnumerateArray().Select(row=>new DurableCompactionRequest(row.GetProperty("id").GetString()!,
+            new(row.GetProperty("workflow_type").GetString()!,row.GetProperty("workflow_id").GetString()!,row.GetProperty("leg_id").GetString()!))).ToArray();
+        IReadOnlyList<DurableCompactionProof> proofs;
+        try { proofs=await journal.ReadCompactionProofsAsync(snapshot.Scope,snapshot.Dataset,snapshot.Revision,sources,token).ConfigureAwait(false); }
+        catch(InvalidOperationException error) when(error.Message=="Committed source was superseded by a newer handoff") {
+            return JsonSerializer.SerializeToUtf8Bytes(new{snapshot=id,revision=snapshot.Revision,superseded=true});
+        }
+        if(proofs.Count!=sources.Length||proofs.Select(x=>x.SourceId).Distinct(StringComparer.Ordinal).Count()!=sources.Length)
+            throw new InvalidDataException("Incomplete compaction proof response.");
+        var rows=proofs.Select(proof=>{
+            var owner=sources.Single(x=>x.SourceId==proof.SourceId).Owner;
+            return new object[]{proof.SourceId,proof.SourceVersion,proof.SourceEventId.ToString("N"),proof.FactDigest,owner.WorkflowType,owner.WorkflowId,owner.LegId};
+        });
+        return JsonSerializer.SerializeToUtf8Bytes(new{snapshot=id,revision=snapshot.Revision,proofs=rows});
+    }
+
     // This port only copies business rows or applies explicit conditional writes.
     // Rust chooses when actual dataset realization permits acknowledgement.
     async Task<byte[]> DeliveryAsync(JsonElement input,CancellationToken token)

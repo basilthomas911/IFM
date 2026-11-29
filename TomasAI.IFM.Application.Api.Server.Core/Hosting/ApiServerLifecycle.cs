@@ -5,6 +5,7 @@ using TomasAI.IFM.Application.Api.Server.Core.Hosting.Modes;
 using TomasAI.IFM.Application.Api.Server.Core.Http.Endpoints;
 using TomasAI.IFM.Application.Api.Server.Core.Recovery.Shutdown;
 using Serilog;
+using SimpleInjector;
 using TomasAI.IFM.Application.Storage.PortfolioDb.Schema;
 using TomasAI.IFM.Application.Storage.ReferenceDb;
 using TomasAI.IFM.Application.Storage.ReferenceDb.Schema;
@@ -40,6 +41,14 @@ public sealed partial class ApiServerLifecycle : IApiServerLifecycle
             var deploymentIdentity = app.Services.GetRequiredService<DeploymentIdentityMonitor>()
             .EnsureStartupValid();
             Log.Information("Deployment identity verified: {BuildId}", deploymentIdentity.BuildId);
+            if (ApiServerModes.RequiresOfflineFinancialMaintenance(args))
+            {
+                // Financial maintenance runs from audited plans before trading owners and hosted services start.
+                actorContainer.Options.EnableAutoVerification = false;
+                app.Services.UseSimpleInjector(actorContainer);
+                await ApiServerModes.RunBuiltHostModeAsync(app, args, logger);
+                return;
+            }
             CoreServiceRegistration.ConfigureRequestPipeline(app, logger);
             ApiOperationalEndpoints.MapOperationalEndpoints(app);
             HistoricalSessionReplay.Active?.MapControlEndpoints(app);

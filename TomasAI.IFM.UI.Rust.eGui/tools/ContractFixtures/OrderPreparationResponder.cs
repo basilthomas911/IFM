@@ -34,6 +34,7 @@ internal static class OrderPreparationResponder {
   var prepared=TradeOrderPreparationCompute.Calculate(q.Request,underlying,new(2026,10,26),StrategyFixtures.At,q.Request.Draft.StrategyKind==PortfolioExecutionStrategyKind.FuturesOutright?.25m:.05m,2.50m,new(TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.StrategyCatalogKind.Deployment,Guid.Parse("11112233-4455-6677-8899-aabbccddeeff"),1),"Intraday","Synthetic offline fee schedule");
   if(mode=="WrongScope")prepared=prepared with{Candidate=prepared.Candidate with{SetupTrade=prepared.Candidate.SetupTrade! with{FundId=3}}};
   if(mode=="WrongLeg")prepared=prepared with{Candidate=prepared.Candidate with{Components=[prepared.Candidate.Components[0] with{Legs=[prepared.Candidate.Components[0].Legs[0] with{ContractId="OTHER"}]}]}};
+  if(mode=="WrongAssignedFund")prepared=prepared with{Candidate=prepared.Candidate with{AssignedFundId=3}};
   return Result(prepared);
  }
 }

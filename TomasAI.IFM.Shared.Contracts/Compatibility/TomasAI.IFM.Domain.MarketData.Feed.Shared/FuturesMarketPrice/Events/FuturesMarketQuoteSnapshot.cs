@@ -22,4 +22,9 @@ public readonly record struct FuturesMarketQuoteSnapshot(
     [property: Key(5)] uint AskCount,
     [property: Key(6)] long SourceSequence,
     [property: Key(7)] DateTimeOffset EventTimestamp,
-    [property: Key(8)] DateTimeOffset ReceiveTimestamp);
+    [property: Key(8)] DateTimeOffset ReceiveTimestamp)
+{
+    /// <summary>Original local ingestion time for resident reads. Provider timestamps and durable source bytes remain unchanged.</summary>
+    [IgnoreMember, System.Text.Json.Serialization.JsonIgnore, Newtonsoft.Json.JsonIgnore]
+    public DateTimeOffset LocalReceivedAtUtc { get; init; }
+}

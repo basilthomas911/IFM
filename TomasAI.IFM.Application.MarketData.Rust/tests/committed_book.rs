@@ -14,6 +14,77 @@ fn empty() -> Value {
 fn parse(value: &Value) -> Result<Book, String> {
     Book::parse(&serde_json::to_vec(value).unwrap(), "IFM")
 }
+
+fn retirement(version: i64) -> Value {
+    json!([["workflow-0",version,"00000000000000000000000000000002",digest(),"IntrinsicTimeWorkflow","workflow-0","position"]])
+}
+
+#[tokio::test]
+async fn cancellation_compacted_before_rust_observes_terminal_retires_only_the_cancelled_order() {
+    use ifm_market_data_native::{option_chain::committed::Directory, runtime::Deadline};
+    use tokio_util::sync::CancellationToken;
+    let mut value = future();
+    value["revision"] = json!(1);
+    value["authorities"][0]["workflow_type"] = json!("TradeOrder");
+    value["authorities"][0]["workflow_id"] = json!("101.703.4501");
+    value["authorities"][0]["leases"][0][2] = json!(3);
+    let mut position = value["authorities"][0].clone();
+    position["id"] = json!("unrelated-position");
+    position["workflow_type"] = json!("TradePosition");
+    position["workflow_id"] = json!("101.703.9999");
+    position["leases"][0][0] = json!("112233445566778899aabbccddeeff00");
+    position["leases"][0][2] = json!(4);
+    value["authorities"].as_array_mut().unwrap().push(position.clone());
+    let prior = parse(&value).unwrap();
+    let directory = Directory::new("IFM").unwrap();
+    let stop = CancellationToken::new();
+    let deadline = Deadline::recovery();
+    directory.load(|| async { Ok(prior.clone()) }, &stop, deadline).await.unwrap();
+    directory.refresh().unwrap();
+    // Revision 2 is the committed cancellation, revision 3 compacts it on another handoff.
+    value["revision"] = json!(3);
+    value["authorities"] = json!([position]);
+    let mut next = parse(&value).unwrap();
+    assert!(next.validate_successor(&prior).is_err(), "Absence alone is never retirement proof");
+    let rows = json!([["workflow-0",2,"00000000000000000000000000000002",digest(),"TradeOrder","101.703.4501","position"]]);
+    next.accept_retirement_proofs(&prior, &rows).unwrap();
+    next.validate_successor(&prior).unwrap();
+    assert_eq!(prior.physical_signature().unwrap(), next.physical_signature().unwrap(), "The unrelated position still needs the same feed");
+    let accepted = directory.load(|| async { Ok(next) }, &stop, deadline).await.unwrap();
+    assert!(directory.current().unwrap());
+    assert!(!accepted.sources.contains_key("workflow-0"));
+    assert_eq!(accepted.sources["unrelated-position"].leases.len(), 1);
+    // A subsequent book carries no growing retired-source collection.
+    value["revision"] = json!(4);
+    let later = parse(&value).unwrap();
+    later.validate_successor(&accepted).unwrap();
+    assert!(later.compaction.is_empty());
+}
+
+#[test]
+fn retirement_proofs_reject_owner_conflicts_rollbacks_duplicates_and_unexplained_active_loss() {
+    let mut value = future(); value["revision"] = json!(1);
+    let prior = parse(&value).unwrap();
+    let mut value = empty(); value["revision"] = json!(3);
+    for rows in [retirement(1), retirement(0),
+        json!([["workflow-0",2,"00000000000000000000000000000002",digest(),"WrongOwner","workflow-0","position"]]),
+        json!([retirement(2)[0].clone(),retirement(2)[0].clone()])]
+    {
+        let mut next = parse(&value).unwrap();
+        assert!(next.accept_retirement_proofs(&prior, &rows).is_err());
+        assert!(next.compaction.is_empty(), "Rejected batches cannot partially mutate proof state");
+        assert!(next.validate_successor(&prior).is_err());
+    }
+    let mut terminal = empty(); terminal["revision"] = json!(1);
+    terminal["authorities"] = json!([source(0)]);
+    let terminal = parse(&terminal).unwrap();
+    let mut matching = retirement(1); matching[0][2] = json!("00000000000000000000000000000001");
+    let mut next = parse(&value).unwrap();
+    next.accept_retirement_proofs(&terminal, &matching).unwrap();
+    next.validate_successor(&terminal).unwrap();
+    matching[0][3] = json!("b".repeat(64));
+    assert!(parse(&value).unwrap().accept_retirement_proofs(&terminal, &matching).is_err());
+}
 fn future() -> Value {
     let mut book = empty();
     let id = digest();

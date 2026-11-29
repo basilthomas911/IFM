@@ -4,6 +4,7 @@ using TomasAI.IFM.Domain.MarketData.Analytics.FuturesVxTermStructureSignal.Realt
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesVxTermStructureSignal;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.ServiceApi;
 using TomasAI.IFM.Domain.MarketData.Feed.Shared.FuturesMarketPrice.Events;
+using TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation;
 using TomasAI.IFM.Shared.EventSourcing;
 
 namespace TomasAI.IFM.Domain.MarketData.Analytics.FuturesVxTermStructureSignal.Realtime;
@@ -11,6 +12,13 @@ namespace TomasAI.IFM.Domain.MarketData.Analytics.FuturesVxTermStructureSignal.R
 /// <summary>Translates eligible routed VX trades into durable Command actor updates.</summary>
 public static class FuturesMarketPriceUpdated
 {
+    /// <summary>Filters the shared futures route before requiring VX-specific startup metadata.</summary>
+    internal static bool IsCandidate(FuturesMarketPriceUpdatedRealtimeEvent value) =>
+        value.Price.AssetTypeId == AssetTypeId.Futures
+        && value.Price.ContractId?.StartsWith("VX", StringComparison.Ordinal) == true
+        && value.UpdateSource == FuturesMarketPriceUpdateSource.Trade
+        && value.Price.Trade is { LastPrice: > 0 } trade
+        && trade.NormalizedTradeAction is not (NormalizedTradeAction.Cancel or NormalizedTradeAction.Clear or NormalizedTradeAction.None);
 
     extension(FuturesMarketPriceUpdatedRealtimeEvent @event)
     {
@@ -22,13 +30,8 @@ public static class FuturesMarketPriceUpdated
         {
             ArgumentNullException.ThrowIfNull(@event);
             ArgumentNullException.ThrowIfNull(context);
-            if (@event.UpdateSource != FuturesMarketPriceUpdateSource.Trade
-                || @event.Price.Trade is not { } trade
-                || trade.LastPrice <= 0
-                || trade.NormalizedTradeAction is NormalizedTradeAction.Cancel
-                    or NormalizedTradeAction.Clear
-                    or NormalizedTradeAction.None)
-                return true;
+            if (!IsCandidate(@event)) return true;
+            var trade = @event.Price.Trade!.Value;
             var contract = (StringComparer.Ordinal.Equals(@event.Price.ContractId, contracts.Front.ContractId)) switch
             {
                 true => contracts.Front,

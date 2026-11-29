@@ -16,7 +16,14 @@ public static class GetBrokerOrdersForTradeOrder
             ArgumentNullException.ThrowIfNull(query);
             cancellationToken.ThrowIfCancellationRequested();
             var values = context.Store.List(query.TradeOrderId);
-            return new ServiceOk<BrokerOrderDefinition[]>(values);
+            var results = new List<BrokerOrderDefinition>(values.Length);
+            foreach (var attempt in values.GroupBy(v => v.Id.Execution))
+            {
+                var execution = context.DbFactory is { } db
+                    ? await db.TradeDb.GetOrderExecutionAsync(attempt.Key.TradeOrder, attempt.Key.ExecutionAttemptId, cancellationToken).ConfigureAwait(false) : null;
+                results.AddRange(attempt.Select(value => Command.Model.BrokerOrderActionPolicy.ForRead(value, execution)));
+            }
+            return new ServiceOk<BrokerOrderDefinition[]>(results.ToArray());
         }
     }
 }

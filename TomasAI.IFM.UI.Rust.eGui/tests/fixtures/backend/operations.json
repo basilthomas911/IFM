@@ -9629,20 +9629,7 @@
     ],
     "result": "Task\u003CServiceResult\u003CFundCompositionReservationResult\u003E\u003E",
     "calls": [
-      "ArgumentNullException.ThrowIfNull",
-      "FindReservationAsync(request, cancellationToken).ConfigureAwait",
-      "FindReservationAsync",
-      "IdempotentCommandId.Create",
-      "PortfolioAccessScope.Push",
-      "FundOrderPreparation.AllocationOperationId",
-      "_identity.AllocateForOperationAsync(PortfolioBusinessIdentityKind.Order, orderOperation, cancellationToken).ConfigureAwait",
-      "_identity.AllocateForOperationAsync",
-      "_identity.AllocateForOperationAsync(PortfolioBusinessIdentityKind.Trade, tradeOperation, cancellationToken).ConfigureAwait",
-      "global::TomasAI.IFM.Shared.EventModelActor.MessageOrigins.Copy",
-      "Send(fund, ReserveFundOrderCompositionCommand.Verb, command, PortfolioErrorCodes.IdempotencyConflict, cancellationToken, commandId, WorkflowAccess).ConfigureAwait",
-      "Send",
-      "Task.Delay(50, cancellationToken).ConfigureAwait",
-      "Task.Delay"
+      "ReserveOrReconcileAsync"
     ],
     "subjects": [],
     "resolvedUiCallSites": [],
@@ -9651,7 +9638,38 @@
   },
   {
     "source": "TomasAI.IFM.Application.Api.Nats.Client/PortfolioFundCommandApi.cs",
-    "line": 342,
+    "line": 277,
+    "client": "PortfolioFundCommandApi",
+    "method": "ReconcileCompositionAsync",
+    "parameters": [
+      {
+        "name": "request",
+        "type": "ReserveFundOrderCompositionRequest",
+        "optional": null
+      },
+      {
+        "name": "snapshot",
+        "type": "PortfolioFundStrategySnapshot",
+        "optional": null
+      },
+      {
+        "name": "cancellationToken",
+        "type": "CancellationToken",
+        "optional": "default"
+      }
+    ],
+    "result": "Task\u003CServiceResult\u003CFundCompositionReservationResult\u003E\u003E",
+    "calls": [
+      "ReserveOrReconcileAsync"
+    ],
+    "subjects": [],
+    "resolvedUiCallSites": [],
+    "nativeOwner": null,
+    "status": "Pending reachability review or native port"
+  },
+  {
+    "source": "TomasAI.IFM.Application.Api.Nats.Client/PortfolioFundCommandApi.cs",
+    "line": 346,
     "client": "PortfolioFundCommandApi",
     "method": "MarkComposingAsync",
     "parameters": [
@@ -9688,7 +9706,7 @@
   },
   {
     "source": "TomasAI.IFM.Application.Api.Nats.Client/PortfolioFundCommandApi.cs",
-    "line": 347,
+    "line": 351,
     "client": "PortfolioFundCommandApi",
     "method": "RecordComposedAsync",
     "parameters": [
@@ -9725,7 +9743,7 @@
   },
   {
     "source": "TomasAI.IFM.Application.Api.Nats.Client/PortfolioFundCommandApi.cs",
-    "line": 352,
+    "line": 356,
     "client": "PortfolioFundCommandApi",
     "method": "AuthorizeRiskAsync",
     "parameters": [
@@ -9768,7 +9786,7 @@
   },
   {
     "source": "TomasAI.IFM.Application.Api.Nats.Client/PortfolioFundCommandApi.cs",
-    "line": 361,
+    "line": 365,
     "client": "PortfolioFundCommandApi",
     "method": "RecordRiskOutcomeAsync",
     "parameters": [
@@ -9805,7 +9823,7 @@
   },
   {
     "source": "TomasAI.IFM.Application.Api.Nats.Client/PortfolioFundCommandApi.cs",
-    "line": 366,
+    "line": 370,
     "client": "PortfolioFundCommandApi",
     "method": "CancelCompositionAsync",
     "parameters": [
@@ -9842,7 +9860,7 @@
   },
   {
     "source": "TomasAI.IFM.Application.Api.Nats.Client/PortfolioFundCommandApi.cs",
-    "line": 371,
+    "line": 375,
     "client": "PortfolioFundCommandApi",
     "method": "ExpireCompositionAsync",
     "parameters": [
@@ -12585,6 +12603,111 @@
       "System.Security.Cryptography.SHA256.HashData",
       "System.Text.Encoding.UTF8.GetBytes",
       "positionId.Format",
+      "identity.AsSpan",
+      "SendAsync",
+      "Subject"
+    ],
+    "subjects": [],
+    "resolvedUiCallSites": [],
+    "nativeOwner": null,
+    "status": "Pending reachability review or native port"
+  },
+  {
+    "source": "TomasAI.IFM.Application.Api.Nats.Client/StrategyPositionCommandApi.cs",
+    "line": 72,
+    "client": "StrategyPositionCommandApi",
+    "method": "RepairEndOfDayAsync",
+    "parameters": [
+      {
+        "name": "source",
+        "type": "StrategyPositionSnapshot",
+        "optional": null
+      },
+      {
+        "name": "sourceEventId",
+        "type": "long",
+        "optional": null
+      },
+      {
+        "name": "valueDate",
+        "type": "DateOnly",
+        "optional": null
+      },
+      {
+        "name": "closeBoundaryUtc",
+        "type": "DateTime",
+        "optional": null
+      },
+      {
+        "name": "quotes",
+        "type": "StoredPositionClosingQuote[]",
+        "optional": null
+      },
+      {
+        "name": "cancellationToken",
+        "type": "CancellationToken",
+        "optional": "default"
+      }
+    ],
+    "result": "Task\u003CServiceResult\u003CGuid\u003E\u003E",
+    "calls": [
+      "RepairEndOfDayWithBaselineAsync"
+    ],
+    "subjects": [],
+    "resolvedUiCallSites": [],
+    "nativeOwner": null,
+    "status": "Pending reachability review or native port"
+  },
+  {
+    "source": "TomasAI.IFM.Application.Api.Nats.Client/StrategyPositionCommandApi.cs",
+    "line": 76,
+    "client": "StrategyPositionCommandApi",
+    "method": "RepairEndOfDayWithBaselineAsync",
+    "parameters": [
+      {
+        "name": "source",
+        "type": "StrategyPositionSnapshot",
+        "optional": null
+      },
+      {
+        "name": "sourceEventId",
+        "type": "long",
+        "optional": null
+      },
+      {
+        "name": "valueDate",
+        "type": "DateOnly",
+        "optional": null
+      },
+      {
+        "name": "closeBoundaryUtc",
+        "type": "DateTime",
+        "optional": null
+      },
+      {
+        "name": "quotes",
+        "type": "StoredPositionClosingQuote[]",
+        "optional": null
+      },
+      {
+        "name": "previousEndOfDay",
+        "type": "StrategyPositionSnapshot?",
+        "optional": null
+      },
+      {
+        "name": "cancellationToken",
+        "type": "CancellationToken",
+        "optional": "default"
+      }
+    ],
+    "result": "Task\u003CServiceResult\u003CGuid\u003E\u003E",
+    "calls": [
+      "System.Security.Cryptography.SHA256.HashData",
+      "System.Text.Encoding.UTF8.GetBytes",
+      "source.Id.Format",
+      "string.Join",
+      "quotes.OrderBy(q=\u003Eq.ContractId,StringComparer.Ordinal).Select",
+      "quotes.OrderBy",
       "identity.AsSpan",
       "SendAsync",
       "Subject"

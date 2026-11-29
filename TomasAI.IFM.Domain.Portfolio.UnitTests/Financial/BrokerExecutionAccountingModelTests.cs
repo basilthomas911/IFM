@@ -37,13 +37,16 @@ public sealed class BrokerExecutionAccountingModelTests
         batch.Items.Single(item => item.TransactionKind == LedgerTransactionKind.Commission).Amount.Should().Be(2.50m);
     }
 
-    [Fact]
-    public void Historical_multiplier_delta_links_original_journals_without_reposting_fills_or_commissions()
+    [Theory]
+    [InlineData(false, -561.05)]
+    [InlineData(true, -377.30)]
+    public void Historical_multiplier_delta_links_original_journals_without_reposting_fills_or_commissions(bool trade1001, decimal expectedDelta)
     {
         var configuration = Fixture(TradeOrderPositionType.Opening, -1, 12.45m, .65m).Input.Configuration;
         var component = Guid.NewGuid(); var attempt = Guid.NewGuid(); var amendment = Guid.NewGuid();
         var at = new DateTime(2026, 11, 7, 15, 0, 0, DateTimeKind.Utc);
-        var quantities = new[] { -1, 1, -1, 1 }; var prices = new[] { 12.45m, 1m, 1m, 1m };
+        var quantities = trade1001 ? new[] { 1, -1, -1, 1 } : new[] { -1, 1, -1, 1 };
+        var prices = trade1001 ? new[] { 1m, 8.70m, 1m, 1m } : new[] { 12.45m, 1m, 1m, 1m };
         var legs = Enumerable.Range(0, 4).Select(index => new TradeLegDefinition {
             TradeLegId = Guid.NewGuid(), ContractId = $"ES-LEG-{index}", SignedQuantity = quantities[index], CashMultiplier = 1
         }).ToArray();
@@ -60,7 +63,7 @@ public sealed class BrokerExecutionAccountingModelTests
             .ToDictionary(item => item.ExecutionFillId, item => item.Posting);
         var batch = OpeningMultiplierReconciliation.Create(original, corrected, configuration, posted, amendment, at);
         batch.Items.Should().HaveCount(4);
-        batch.Items.Sum(item => item.Amount).Should().Be(-561.05m);
+        batch.Items.Sum(item => item.Amount).Should().Be(expectedDelta);
         batch.Items.Should().OnlyContain(item => item.TransactionKind == LedgerTransactionKind.TradeSettlement);
         batch.Items.Select(item => item.RelatedJournalId).Should().Equal(301L,302L,303L,304L);
         batch.Items.Select(item => item.Source.FillId).Should().OnlyHaveUniqueItems();

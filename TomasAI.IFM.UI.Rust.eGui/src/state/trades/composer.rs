@@ -640,18 +640,15 @@ impl Composer {
             self.market.draft.expire_live_quotes(context.as_of_utc);
         }
         let selected = &self.market.draft.legs;
-        let legs = if selected.len() == self.required_legs()
-            && selected.iter().all(|leg| leg.quote.is_future || leg.quote.multiplier.is_some()) {
-            selected.iter().map(|leg| leg.quote.clone()).collect::<Vec<_>>()
-        } else {
-            Vec::new()
-        };
+        let legs = selected.iter().map(|leg| leg.quote.clone()).collect::<Vec<_>>();
         let reference = self
             .initialization
             .as_ref()
             .and_then(|i| i.price.as_ref())
             .map(|p| exact_cell(p.cell("ClosePrice")))
             .transpose()?;
+        self.preview.selection = Some((self.scope, self.trade.trade_id.unwrap_or_default(),
+            self.trade.aggregate_version.unwrap_or_default(), self.execution.environment.clone()));
         self.totals = Some(TradeOrderPreview::default());
         self.totals = Some(
             self.preview
@@ -659,6 +656,7 @@ impl Composer {
                     backend,
                     registry,
                     &legs,
+                    &self.market.strategy,
                     self.quantity,
                     self.market.draft.entered_price.as_ref(),
                     reference.as_ref(),
@@ -666,6 +664,7 @@ impl Composer {
                 )
                 .await?,
         );
+        self.market.editable = self.totals.as_ref().is_some_and(|totals| totals.can_edit == Some(true));
         Ok(())
     }
 
@@ -1100,23 +1099,13 @@ impl Composer {
         }
         result.choices.insert("expiry".into(), self.market.expiry_choices().into_keys().collect());
         let defaults = self.market.defaults.as_ref();
-        let loaded = defaults.is_some()
-            || self.market.strategy == "FuturesOutright"
-            || self.opening.is_some();
-        let quantity = self.market.draft.legs.len();
-        let required = self.required_legs();
+        let loaded = defaults.is_some() || self.market.strategy == "FuturesOutright" || self.opening.is_some();
+        // Only transient presentation gates remain here. Draft readiness is backend-owned.
         let can_place = self.accepted_orders.is_empty()
             && !self.submission_unknown
             && self.preparation.is_none()
             && self.market.editable
-            && loaded
-            && self.totals.as_ref().is_some_and(|totals| totals.input_revision.is_some())
-            && quantity == required
-            && self.market.draft.legs.iter().all(|l| {
-                l.quote.is_future
-                    || l.quote.side != 0 && l.quote.bid.is_some() && l.quote.ask.is_some()
-                        && l.quote.multiplier.is_some()
-            });
+            && self.totals.as_ref().is_some_and(|totals| totals.can_submit == Some(true));
         for (key, value) in [
             ("composerSessionId", self.session.clone()),
             ("closingTrade", flag(self.opening.is_some())),
@@ -1231,6 +1220,8 @@ impl Composer {
             ("valueDate", context.value_date.to_string()),
             ("executionAction", self.execution_action.clone()),
             ("canPlaceOrder", flag(can_place)),
+            ("canPlaceOrderReason", self.totals.as_ref().and_then(|p| p.submit_disabled_reason.clone())
+                .unwrap_or_else(|| if can_place { String::new() } else { "Refresh submission eligibility.".into() })),
         ] {
             result.context.insert(key.into(), value);
         }
@@ -1323,24 +1314,9 @@ impl Composer {
         preview["intent"] = "preview-draft".into();
         self.execute(backend, registry, context, &preview, deadline)
             .await?;
-        if !self.market.draft.legs.iter().all(|leg| {
-            leg.quote.is_future
-                || leg.quote.bid.as_ref().is_some_and(|v| {
-                    crate::services::option_selection::compare(
-                        v,
-                        &ExactDecimal::parse("0").unwrap(),
-                    )
-                    .is_gt()
-                }) && leg
-                    .quote
-                    .ask
-                    .as_ref()
-                    .zip(leg.quote.bid.as_ref())
-                    .is_some_and(|(ask, bid)| {
-                        crate::services::option_selection::compare(ask, bid).is_ge()
-                    })
-        }) {
-            return Err("Complete quotes are unavailable for the selected legs".into());
+        if !self.totals.as_ref().is_some_and(|p| p.can_submit == Some(true)) {
+            return Err(self.totals.as_ref().and_then(|p| p.submit_disabled_reason.clone())
+                .unwrap_or_else(|| "Submission eligibility is unavailable".into()));
         }
         let legs = self
             .market

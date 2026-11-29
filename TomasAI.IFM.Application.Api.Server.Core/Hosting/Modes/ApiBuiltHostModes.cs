@@ -57,6 +57,22 @@ public static partial class ApiServerModes
             Console.WriteLine($"Recovery validation PortfolioFinancialSchema: {financialTables} tables readable.");
             Console.WriteLine("Restored database application-provider validation completed; no hosted services, actors, feeds, migrations or HTTP listeners started.");
         }
+        else if (args.Any(x => x.StartsWith("--repair-development-trade-account=", StringComparison.OrdinalIgnoreCase)))
+        {
+            await RepairDevelopmentTradeAccountAsync(app,args);
+        }
+        else if (args.Any(x => x.StartsWith("--reconcile-emulator-opening-cash=", StringComparison.OrdinalIgnoreCase)))
+        {
+            await ReconcileEmulatorOpeningCashAsync(app,args);
+        }
+        else if (args.Any(x => x.StartsWith("--quarantine-emulator-test-scenarios=", StringComparison.OrdinalIgnoreCase)))
+        {
+            await QuarantineEmulatorScenariosAsync(app,args);
+        }
+        else if (args.Any(x => x.StartsWith("--reconcile-legacy-realization-cash=", StringComparison.OrdinalIgnoreCase)))
+        {
+            await ReconcileLegacyRealizationCashAsync(app,args);
+        }
         else if (verifyStartupOnly)
         {
             // The API owns the remote client; recovery workers are composed by Market Data Host.
@@ -145,7 +161,18 @@ public static partial class ApiServerModes
             await app.Services.GetRequiredService<TradeStrategyFamilyBootstrapper>().EnsureV1Async();
             Log.Information("TradeStrategyFamily bootstrap-only process completed.");
         }
-        else return false;
+        else
+        {
+            var transactions = app.Services.GetRequiredService<TomasAI.IFM.Application.Storage.EventSourceDb.IPostgresEventTransaction>();
+            await transactions.ExecuteOnceAsync(async (db, token) =>
+            {
+                if (await db.ScalarAsync("SELECT to_regclass('trade.emulator_scenario_quarantine')::text;", [], token) is string &&
+                    Convert.ToInt64(await db.ScalarAsync("SELECT count(*) FROM trade.emulator_scenario_quarantine WHERE state='Pending';", [], token)) != 0)
+                    throw new InvalidOperationException("An emulator scenario quarantine is incomplete. Reapply its saved plan before starting trading services.");
+                return true;
+            });
+            return false;
+        }
         return true;
     }
 }

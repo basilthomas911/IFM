@@ -693,17 +693,9 @@ public sealed class ApiApplicationStartupActivities(
         cancellationToken.ThrowIfCancellationRequested();
         if (!marketOutlookOperations.GetMetrics().IsProcessorReady)
             throw new InvalidOperationException("The local Market Outlook processor is not ready.");
-        if (HistoricalWarmupRequired()
-            && !HasWarmDailyMarketOutlook(
-                RequiredEsContract(context.ValueDate).ContractId,
-                context.ValueDate,
-                out var warmupDetail))
-        {
-            // Historical warmup is an optional activity. Its failure already degrades the workflow;
-            // final feed qualification must not promote that explicit degradation to Failed.
-            logger.LogWarning(
-                "{Component}.{Method} "+"Application operational qualification retained the historical analytics degradation. ValueDate={ValueDate}; Detail={Detail}.",nameof(ApiApplicationStartupActivities),nameof(QualifyOperationalStateAsync),                context.ValueDate,                warmupDetail);
-        }
+        // Historical warmup runs concurrently with the feed branch. It validates its own
+        // drained Market Outlook snapshot before completing, and its result participates
+        // in the final startup aggregate. A snapshot absent here can still be in flight.
         if (marketSessionAuthority.Current.ActiveValueDate is not null
             && !marketDataApi.IsDatabentoFeedUp())
             throw new InvalidOperationException("Databento did not satisfy the bounded up/down qualification probe.");

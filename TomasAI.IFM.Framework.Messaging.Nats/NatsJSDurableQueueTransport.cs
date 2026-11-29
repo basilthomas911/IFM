@@ -32,8 +32,10 @@ internal sealed class NatsJSDurableQueueTransport(
     readonly NatsByteArrayMessageSerializer _serializer = new();
     readonly NatsJSConsumeOpts _consumeOptions = new()
     {
-        MaxMsgs = 4096,
-        ThresholdMsgs = 1024,
+        // Replay backlogs share the actor connection. A 4096-message pull can exceed
+        // the broker's 64 MiB pending limit before startup control replies are read.
+        MaxBytes = 4 * 1024 * 1024,
+        ThresholdBytes = 1024 * 1024,
         DrainOnCancel = true
     };
     readonly SemaphoreSlim _connectionGate = new(1, 1);

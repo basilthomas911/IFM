@@ -576,6 +576,10 @@ fn harness() -> Harness<'static, State> {
 /// Provides harness with market for the trade blotter implementation.
 fn harness_with_market(managed_decimal_text: bool) -> Harness<'static, State> {
     let mut initial = snapshot();
+    // Explicit backend decisions; render fixtures do not derive business eligibility.
+    for key in ["canCreateOrder", "canRemoveOrder", "canAddTrade", "canChangeTrade", "canRemoveTrade", "canLoadTrade"] {
+        initial.result.context.insert(key.into(), "True".into());
+    }
     if !managed_decimal_text {
         // Keep the frozen before executable's inactive market setup identical
         // for the established-plan frame comparison.
@@ -1117,7 +1121,7 @@ fn publish_fill_controls(h: &mut Harness<'static, State>, id: &str, order: i64, 
         }],
         "controls": [{
             "id": id, "caption": "Broker component", "price": "-3.2",
-            "mutation": {"canMutate": can_mutate, "minimum": "-10", "maximum": "0", "tick": "0.05"}
+            "mutation": {"canUpdate": can_mutate, "canCancel": can_mutate, "minimum": "-10", "maximum": "0", "tick": "0.05"}
         }]
     });
     h.state_mut().snapshot.result.documents.insert(
@@ -1299,6 +1303,50 @@ fn rejected_trade_shows_status_and_confirms_removal_with_centered_buttons() {
     assert_eq!(requests.len(), 1);
     assert_eq!(requests[0]["fields"]["removeTradeId"], "1");
     assert!(h.query_by_label("Do you want to remove TradeId: 1 ?").is_none());
+}
+
+#[test]
+fn cancelled_trade_removal_renders_the_backend_decision_without_state_inference() {
+    for enabled in [Some(true), Some(false), None] {
+        let mut h = harness();
+        let row = h.state_mut().snapshot.result.rows.iter_mut().find(|row| row.id == "trade:1").unwrap();
+        row.fields.insert("data".into(), serde_json::json!({"index":0,"tradeId":1,
+            "tradeState":"OrderCancelled","tradeStatus":"Order cancelled with no fills."}).to_string());
+        match enabled {
+            Some(value) => { h.state_mut().snapshot.result.context.insert("canRemoveTrade".into(), if value {"True"} else {"False"}.into()); }
+            None => { h.state_mut().snapshot.result.context.remove("canRemoveTrade"); }
+        }
+        h.get_by_label("Trade Orders").click(); h.run();
+        assert_eq!(h.get_by_label("Remove Trade").accesskit_node().is_disabled(), enabled != Some(true));
+        h.get_by_label("Remove Trade").click(); h.run();
+        assert_eq!(h.query_by_label("Do you want to remove TradeId: 1 ?").is_some(), enabled == Some(true));
+        assert!(!h.state().requests.iter().any(|request|request["intent"]=="remove-trade"));
+    }
+}
+
+#[test]
+fn new_trade_cannot_override_backend_denial_and_busy_cannot_reuse_enabled_decisions() {
+    let mut h = harness();
+    h.state_mut().snapshot.result.context.insert("canRemoveTrade".into(), "False".into());
+    h.get_by_label("Trade Orders").click(); h.run();
+    assert!(h.get_by_label("Remove Trade").accesskit_node().is_disabled());
+    h.state_mut().snapshot.result.context.insert("canRemoveTrade".into(), "True".into());
+    h.state_mut().snapshot.busy = true; h.run();
+    assert!(h.get_by_label("Remove Trade").accesskit_node().is_disabled());
+    h.state_mut().snapshot.busy = false; h.run();
+    assert!(!h.get_by_label("Remove Trade").accesskit_node().is_disabled());
+}
+
+#[test]
+fn removal_confirmation_disables_yes_if_backend_eligibility_changes() {
+    let mut h = harness();
+    h.get_by_label("Trade Orders").click(); h.run();
+    h.get_by_label("Remove Trade").click(); h.run();
+    assert!(!h.get_by_label("Yes").accesskit_node().is_disabled());
+    h.state_mut().snapshot.result.context.insert("canRemoveTrade".into(), "False".into()); h.run();
+    assert!(h.get_by_label("Yes").accesskit_node().is_disabled());
+    h.get_by_label("Yes").click(); h.run();
+    assert!(!h.state().requests.iter().any(|request|request["intent"]=="remove-trade"));
 }
 
 
@@ -2450,4 +2498,44 @@ fn closing_blotter_preserves_close_action_and_locks_the_inherited_expiry() {
     assert_eq!(request["fields"]["action"], "Close");
     assert_eq!(request["fields"]["parentOrderAction"], "Close");
     assert_eq!(request["fields"]["expiry"], "2026-11-20");
+}
+
+#[test]
+fn broker_buttons_follow_independent_backend_flags_and_missing_flags_fail_closed() {
+    for (update, cancel) in [(true, false), (false, true), (false, false), (true, true)] {
+        let mut h = harness();
+        publish_fill_controls(&mut h, "owner", 2202, "6fb55186-c479-73ea-b0af-65a34f98c51c", false);
+        let bytes = &h.state().snapshot.result.documents["blotter-fund-fills"];
+        let mut data: serde_json::Value = ifm_ui_egui::wire::decode(bytes).unwrap();
+        data["controls"][0]["mutation"]["canUpdate"] = update.into();
+        data["controls"][0]["mutation"]["canCancel"] = cancel.into();
+        h.state_mut().snapshot.result.documents.insert("blotter-fund-fills".into(), ifm_ui_egui::wire::encode_value(&data).unwrap().into());
+        h.get_by_label("Order Fills").click(); h.run();
+        assert_eq!(h.get_by_label("Update Order Price").accesskit_node().is_disabled(), !update);
+        assert_eq!(h.get_by_label("Cancel Unfilled").accesskit_node().is_disabled(), !cancel);
+        data["controls"][0]["mutation"].as_object_mut().unwrap().remove("canUpdate");
+        data["controls"][0]["mutation"].as_object_mut().unwrap().remove("canCancel");
+        h.state_mut().snapshot.result.documents.insert("blotter-fund-fills".into(), ifm_ui_egui::wire::encode_value(&data).unwrap().into());
+        h.run();
+        assert!(h.get_by_label("Update Order Price").accesskit_node().is_disabled());
+        assert!(h.get_by_label("Cancel Unfilled").accesskit_node().is_disabled());
+    }
+}
+
+#[test]
+fn submit_button_follows_backend_publication_and_missing_decision_disables_it() {
+    for enabled in [Some(true), Some(false), None] {
+        let mut h = harness();
+        h.state_mut().snapshot.result.context.insert("executionAction".into(), "Open".into());
+        match enabled {
+            Some(value) => { h.state_mut().snapshot.result.context.insert("canPlaceOrder".into(), if value {"True"} else {"False"}.into()); },
+            None => { h.state_mut().snapshot.result.context.remove("canPlaceOrder"); }
+        }
+        h.state_mut().snapshot.result.context.insert("compositionType".into(), "PutCreditSpread".into());
+        h.state_mut().snapshot.invalidate_render_cache();
+        h.run();
+        h.get_by_label("Leg Staging").click(); h.run();
+        assert_eq!(h.get_by_label("Submit Opening Order").accesskit_node().is_disabled(), enabled != Some(true));
+        assert!(h.get_by_label("Submit Closing Order").accesskit_node().is_disabled());
+    }
 }

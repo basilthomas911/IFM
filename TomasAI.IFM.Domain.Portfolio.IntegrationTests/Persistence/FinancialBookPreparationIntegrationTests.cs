@@ -63,6 +63,20 @@ public sealed class FinancialBookPreparationIntegrationTests(PortfolioEventStore
         var saved = (await new PortfolioDbReadTestContext(new PortfolioFinancialStore(Transactions())).ReadBookAsync(book.PortfolioId))!;
         saved.MigrationQualified.Should().BeTrue(); saved.Funds.Should().OnlyContain(x => !x.CanSpend);
         (await new LedgerConfigurationStore(Transactions()).ConfigureAsync(command, command.Complete, FinancialCanonicalHash.Compute)).Id.Should().Be(result.Id);
+        var authority = new FinancialAuthorityPreparation(new(Transactions()), sources,
+            Substitute.For<TomasAI.IFM.Application.Storage.ConfigurationDb.IConfigurationDbContext>());
+        var review = await authority.PrepareAsync(scope, new(PermitNewSpending: false), default);
+        var refresh = LedgerConfigurationIntegrationTests.Command(saved, review.FinancialRevision,
+            review.Value!.Draft with { Reason = "Refresh qualified authority without granting new exposure" });
+        await refresh.ValidateAuthoritySourcesAsync(sources, default);
+        var refreshed = await store.ConfigureAsync(refresh, refresh.Complete, FinancialCanonicalHash.Compute);
+        refreshed.Receipt.OperatingState.Should().Be("Active");
+        (await store.ConfigureAsync(refresh, refresh.Complete, FinancialCanonicalHash.Compute)).Id.Should().Be(refreshed.Id);
+        var balances = await new FinancialQueryStore(Transactions()).ReadAsync(scope, new GetAccountBalancesRequest());
+        balances.Value!.AvailableCash.Should().Be(100);
+        balances.Value.OperatingState.Should().Be("Active");
+        (await new PortfolioDbReadTestContext(new PortfolioFinancialStore(Transactions())).ReadBookAsync(book.PortfolioId))!
+            .Funds.Should().OnlyContain(x => !x.CanSpend && x.Deployments.Length == 0);
         var removedLegacyObjects = await Transactions().ExecuteAsync((db, ct) => db.ScalarAsync("""
             SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
             WHERE n.nspname='portfolio_financial' AND c.relname IN

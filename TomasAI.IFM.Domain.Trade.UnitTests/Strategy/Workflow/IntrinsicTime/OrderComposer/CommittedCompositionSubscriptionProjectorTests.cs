@@ -12,6 +12,35 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime.Ord
 
 public sealed class CommittedCompositionSubscriptionProjectorTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Terminal_fact_preserves_its_replay_fence_even_without_current_ownership(bool existing)
+    {
+        var workflow = new WorkflowStrategyStateUpdatedEvent { Id = Guid.NewGuid() };
+        var fact = new DurableAuthorityMutation("IFM", "GLBX.MDP3", Guid.NewGuid(), Guid.NewGuid(), 0,
+            "workflow/1", 2, workflow.Id, new("IntrinsicTimeWorkflow", "1", "SelectedContracts"),
+            DurableAuthorityStatus.Terminal, "CommittedTerminal", [], [], true);
+        var source = Substitute.For<ICommittedBusinessSubscriptionSource>();
+        source.ReadCommittedAsync(workflow, BusinessSubscriptionSourceKind.IntrinsicTimeWorkflow, 2, 7, 202,
+            Arg.Any<CancellationToken>()).Returns(fact);
+        var store = Substitute.For<IDurableSubscriptionIntentStore>();
+        store.ReadAsync("IFM", "GLBX.MDP3", Arg.Any<CancellationToken>()).Returns(new DurableSubscriptionSnapshot(
+            1, "IFM", "GLBX.MDP3", 0, existing ? [new(fact.SourceId, 1, Guid.NewGuid(), new('a', 64),
+                fact.Owner, DurableAuthorityStatus.Active, "CommittedActive", [])] : []));
+        store.ApplyAsync(fact, Arg.Any<CancellationToken>()).Returns(new DurableIntentResult(
+            fact.OperationId, DurableIntentResultCode.Committed, 1, Guid.NewGuid()));
+        var journal = Substitute.For<ICommittedBusinessEventJournal>();
+        using var projector = new CommittedCompositionSubscriptionProjector(journal, source, store,
+            NullLogger<CommittedCompositionSubscriptionProjector>.Instance);
+        var context = new ProjectionExecutionContext(nameof(CommittedCompositionSubscriptionProjector), 202, 7,
+            new(nameof(CommittedCompositionSubscriptionProjector), 202, EventProjectorEffectKind.TargetProjection),
+            Guid.NewGuid(), EventProjectionIdempotencyStrategy.NaturalKeyMutation, CancellationToken.None, 2);
+        await projector.ProjectCommittedAsync(workflow, context);
+        await store.Received(1).ApplyAsync(fact, Arg.Any<CancellationToken>());
+        await journal.Received(1).AcknowledgeAsync(202, Arg.Any<CancellationToken>());
+    }
+
     [Fact]
     public async Task Delivered_event_uses_its_committed_payload_without_reloading_event_log()
     {

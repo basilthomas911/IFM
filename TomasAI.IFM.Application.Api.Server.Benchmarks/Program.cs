@@ -26,6 +26,22 @@ if (args.Length == 3 && args[0] == "--qualify-realtime-cold")
     return;
 }
 
+if (args.Contains("--file-cold-consumer-benchmarks", StringComparer.Ordinal))
+{
+    var root = Environment.GetEnvironmentVariable("IFM_RT_COLD_BENCH_ROOT") ?? throw new InvalidOperationException("Explicit benchmark directory required.");
+    var config = DefaultConfig.Instance.WithArtifactsPath(Path.Combine(root,"bdn")).AddJob(Job.Default.WithId("FileCold3000")
+        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithWarmupCount(1).WithIterationCount(10).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
+    BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.FileColdConsumerBenchmarks>(config);
+    return;
+}
+
+if (args.Length == 3 && args[0] == "--qualify-realtime-broker-restart")
+{
+    await TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.RealtimeLoadQualification.RunBrokerRestartAsync(args[1],args[2]);
+    return;
+}
+
 if (args.Length == 3 && args[0] == "--qualify-realtime-load")
 {
     await TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.RealtimeLoadQualification.RunAsync(args[1], args[2]);
@@ -772,6 +788,33 @@ if (args.Contains("--performance-wave", StringComparer.Ordinal))
         typeof(TomasAI.IFM.Application.Api.Server.Benchmarks.PerformanceWave.MetricWaveBenchmarks),
         typeof(TomasAI.IFM.Application.Api.Server.Benchmarks.PerformanceWave.EodSpoolWaveBenchmarks)
     ]).Run(args.Where(arg => arg != "--performance-wave").ToArray(), configuration);
+    return;
+}
+
+if (args.Contains("--repair-daily-entry-pre-order", StringComparer.Ordinal) || args.Contains("--inspect-daily-entry-pre-order", StringComparer.Ordinal))
+{
+    await TomasAI.IFM.Application.Api.Server.Benchmarks.DailyEntryRecovery.RunAsync(args[^1],args.Contains("--inspect-daily-entry-pre-order",StringComparer.Ordinal));return;
+}
+
+if (args.Contains("--verify-iti-timestamps", StringComparer.Ordinal))
+{
+    var fixture = new TomasAI.IFM.Application.Api.Server.Benchmarks.FuturesItiStorageBaselineBenchmarks { Mode = "Fast" };
+    try { await fixture.Setup(); await fixture.VerifyTimestampPropagationAsync(); }
+    finally { await fixture.Cleanup(); }
+    return;
+}
+
+if (args.Contains("--verify-daily-atr-no-vx", StringComparer.Ordinal))
+{
+    var fixture = new TomasAI.IFM.Application.Api.Server.Benchmarks.FuturesItiStorageBaselineBenchmarks { Mode = "Fast" };
+    try { await fixture.Setup(); await fixture.VerifyDailyAtrWithoutVxAsync(); }
+    finally { await fixture.Cleanup(); }
+    return;
+}
+
+if (args.Contains("--recover-live-es", StringComparer.Ordinal))
+{
+    await TomasAI.IFM.Application.Api.Server.Benchmarks.LiveEsFeedRecovery.RunAsync();
     return;
 }
 

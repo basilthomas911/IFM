@@ -68,7 +68,7 @@ public sealed class LiveBackendProcessingBoundaryTests
         using var metrics = new FundMetricsViewModel(scope.Services.PortfolioFinancial);
         await metrics.LoadAsync(id.PortfolioId,id.FundId,day.AddDays(-30),day).WaitAsync(deadline.Token);
         Assert.NotNull(metrics.Report);
-        Assert.Contains("LegacyLedgerPostings/v1",metrics.Report.CalculationBasis);
+        Assert.Contains("NetLedgerPostings/v2",metrics.Report.CalculationBasis);
         var tradeRead = await scope.Services.EstablishedTrades.GetAsync(id,TradeStrategyKind.IronCondor,deadline.Token);
         Assert.True(tradeRead.Success,tradeRead.ErrorMessage); Assert.NotNull(tradeRead.Value);
         var trade = tradeRead.Value;

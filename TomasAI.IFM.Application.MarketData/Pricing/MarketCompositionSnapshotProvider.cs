@@ -21,6 +21,7 @@ public sealed class MarketCompositionSnapshotProvider(ICompositionMarketSource s
             || request.GenerationId == Guid.Empty || request.Horizon is not ("Daily" or "Weekly" or "Monthly")
             || request.MaximumContracts is < 1 or > OptionFeedCapacity.MaximumContracts || request.MaximumQuoteAgeMilliseconds is < 1 or > 5000
             || request.MaximumQuoteSkewMilliseconds is < 0 or > 2000
+            || request.MaximumSourceClockLeadMilliseconds is < 0 or > 2000
             || request.EvaluatedAtUtc.Offset != TimeSpan.Zero || request.DeadlineUtc.Offset != TimeSpan.Zero
             || request.EvaluatedAtUtc > clock.GetUtcNow() || request.DeadlineUtc <= clock.GetUtcNow()) return Fail("InvalidSnapshotRequest");
         var wait = request.DeadlineUtc - clock.GetUtcNow();
@@ -160,12 +161,13 @@ public sealed class MarketCompositionSnapshotProvider(ICompositionMarketSource s
                         if (quote.GenerationId != request.GenerationId) return Fail("Recovering");
                         if (quote.Bid <= 0 || quote.Ask < quote.Bid || quote.BidSize < 0 || quote.AskSize < 0
                             || quote.EventAtUtc.Offset != TimeSpan.Zero || quote.ReceivedAtUtc.Offset != TimeSpan.Zero
-                            || quote.EventAtUtc > request.EvaluatedAtUtc.AddMilliseconds(effectiveInstrument.Pricing?.MaximumSourceClockLeadMilliseconds ?? 0)
+                            || quote.EventAtUtc > request.EvaluatedAtUtc.AddMilliseconds(effectiveInstrument.Pricing?.MaximumSourceClockLeadMilliseconds ?? request.MaximumSourceClockLeadMilliseconds)
                             || quote.ReceivedAtUtc > request.EvaluatedAtUtc)
                             return Fail("InvalidQuote", quote.ContractId);
                         var expiry = quote.EventAtUtc.AddMilliseconds(maximumAge);
-                        if (expiry < request.EvaluatedAtUtc) return Fail("StaleData", quote.ContractId);
-                        validUntil = Min(validUntil, expiry);
+                        var receiptExpiry = quote.ReceivedAtUtc.AddMilliseconds(maximumAge);
+                        if (expiry < request.EvaluatedAtUtc || receiptExpiry < request.EvaluatedAtUtc) return Fail("StaleData", quote.ContractId);
+                        validUntil = Min(validUntil, Min(expiry, receiptExpiry));
                         quoteTimes.Add(quote.EventAtUtc);
                     }
                     values.Add(new(effectiveInstrument, value));
@@ -178,7 +180,8 @@ public sealed class MarketCompositionSnapshotProvider(ICompositionMarketSource s
             if (quoteTimes.Count > 0 && (quoteTimes.Max() - quoteTimes.Min()).TotalMilliseconds > maximumSkew)
                 return Fail("IncoherentQuotes");
             var snapshot = new MarketCompositionSnapshot(request.SelectionOnly ? 2 : 1, request.SnapshotId, request.ScopeId, scopeToken!, request.Horizon,
-                request.GenerationId, request.EvaluatedAtUtc, validUntil, values.OrderBy(x => x.Instrument.ContractId, StringComparer.Ordinal).ToImmutableArray(), "");
+                request.GenerationId, request.EvaluatedAtUtc, validUntil, values.OrderBy(x => x.Instrument.ContractId, StringComparer.Ordinal).ToImmutableArray(), "")
+            { MaximumSourceClockLeadMilliseconds = request.IncludeOptions ? 0 : request.MaximumSourceClockLeadMilliseconds };
             // Canonical order is independent of page/enumeration order. Only semantic inputs enter this hash.
             snapshot = snapshot with { Digest = PricingSemanticHash.Compute(snapshot) };
             if (MessagePackBinarySerializer.MeasureContent(snapshot) > 4 * 1024 * 1024) return Fail("SnapshotLimit");

@@ -66,7 +66,7 @@ public sealed partial class EmulatorLedger
     {
         if (_pendingCommit is not null) throw new IOException("Emulator financial checkpoint is unresolved; retry the retained operation before reading execution state.");
     }
-    EmulatorLedgerCheckpoint EmptyCheckpoint() => new(_scenario.StartingCash,0,1,[],[],[],[],[],0,[],[],[]);
+    EmulatorLedgerCheckpoint EmptyCheckpoint() => new(_scenario.StartingCash,0,1,[],[],[],[],[],0,[],[],[], IsolationScope: _scenario.IsolationScope, AccountAlias: AccountAlias);
     static EmulatorLedgerCheckpoint Normalize(EmulatorLedgerCheckpoint value) => value with
     { LatestQuotes=value.LatestQuotes??[], QuoteReceipts=value.QuoteReceipts??[], MatchReceipts=value.MatchReceipts??[] };
     static bool SameCheckpoint(EmulatorLedgerCheckpoint left, EmulatorLedgerCheckpoint right)
@@ -84,9 +84,54 @@ public sealed partial class EmulatorLedger
         }
         return Convert.ToHexString(SHA256.HashData(buffer.GetBuffer().AsSpan(0,(int)buffer.Length)));
     }
+    static bool HasMarketProvenance(EmulatorQuote quote) =>
+        quote.MarketDataSource is { } source &&
+        (source.StartsWith("Databento/", StringComparison.Ordinal) || source.StartsWith("NativeOptions/", StringComparison.Ordinal));
+
+    int ConsumedLiquidity(EmulatorQuote quote, bool ask)
+    {
+        var consumed = 0;
+        foreach (var receipt in _matchReceipts.Values)
+        {
+            var legs = _orders[receipt.BrokerOrderId].Request.Legs;
+            for (var i = 0; i < receipt.Quotes.Length; i++)
+                if (QuoteIdentity(receipt.Quotes[i]) == QuoteIdentity(quote) && (legs[i].SignedQuantity > 0) == ask)
+                    consumed = checked(consumed + receipt.FilledUnits);
+        }
+        return consumed;
+    }
     void RestoreCheckpoint(EmulatorLedgerCheckpoint checkpoint)
     {
         if(checkpoint.CommitRevision<0||checkpoint.Sequence<0||checkpoint.Generation<1)throw new InvalidDataException("Invalid emulator checkpoint revision.");
+        _historicalCash.Clear();
+        _positionRecoveries.Clear();
+        foreach(var receipt in checkpoint.PositionRecoveries??[])
+        {
+            if(receipt.OperationId==Guid.Empty || receipt.Openings.Length==0 ||
+                receipt.InputHash!=Fingerprint(new{originalLedgerHash=receipt.OriginalLedgerHash,financialEvidenceHash=receipt.FinancialEvidenceHash,Openings=receipt.Openings}) ||
+                !checkpoint.Journal.Any(x=>x.OperationId==receipt.OperationId && x.Kind=="HistoricalOpeningPositionRecovery"))
+                throw new InvalidDataException("Invalid historical opening recovery receipt.");
+            _positionRecoveries.Add(receipt.OperationId,CopyPositionRecovery(receipt));
+        }
+        var correctedJournals = new HashSet<long>();
+        foreach (var receipt in checkpoint.HistoricalCashReconciliations ?? [])
+        {
+            if (receipt.OperationId == Guid.Empty || receipt.Evidence.Length == 0 || receipt.AppliedAtUtc.Kind != DateTimeKind.Utc ||
+                receipt.InputHash != Fingerprint(new { expectedLedgerHash = receipt.OriginalLedgerHash, Items = receipt.Evidence.OrderBy(x => x.JournalId).ToArray() }) ||
+                receipt.CashAdjustment != receipt.Evidence.Sum(x => x.CashMovement) || receipt.CashAfter != receipt.CashBefore + receipt.CashAdjustment ||
+                receipt.Evidence.Any(x => !correctedJournals.Add(x.JournalId)) ||
+                !checkpoint.Journal.Any(x => x.OperationId == receipt.OperationId && x.Kind == "HistoricalCashReconciliation" && x.CashAfter == receipt.CashAfter))
+                throw new InvalidDataException("Invalid historical cash reconciliation receipt.");
+            _historicalCash.Add(receipt.OperationId, CopyHistoricalCash(receipt));
+        }
+        _quarantines.Clear();
+        foreach (var receipt in checkpoint.Quarantines ?? [])
+        {
+            if (receipt.OperationId == Guid.Empty || receipt.EvidenceHash.Length != 64 || receipt.BrokerOrderIds.Length == 0 ||
+                receipt.BrokerOrderIds.Distinct(StringComparer.Ordinal).Count() != receipt.BrokerOrderIds.Length || receipt.QuarantinedAtUtc.Kind != DateTimeKind.Utc)
+                throw new InvalidDataException("Invalid emulator quarantine receipt.");
+            _quarantines.Add(receipt.OperationId, CopyQuarantine(receipt));
+        }
         _cash=checkpoint.Cash;_sequence=checkpoint.Sequence;_generation=checkpoint.Generation;_commitRevision=checkpoint.CommitRevision;
         if (checkpoint.PublishedOrderObservationCount < 0 || checkpoint.PublishedOrderObservationCount > checkpoint.Observations.Length)
             throw new InvalidDataException("Invalid emulator observation publication cursor.");

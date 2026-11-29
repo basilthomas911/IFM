@@ -558,6 +558,7 @@ impl TradeWorkspace {
                                 && (!submit || flag(s, "canPlaceOrder")),
                             egui::Button::new(label).min_size(ui.available_size()),
                         )
+                        .on_disabled_hover_text(if submit { context(s, "canPlaceOrderReason") } else { "" })
                         .clicked()
                     {
                         action = Some(intent);

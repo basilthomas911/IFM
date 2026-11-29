@@ -16,10 +16,47 @@ namespace TomasAI.IFM.Domain.Portfolio.Query;
 public sealed class PortfolioQueryService(
     IPortfolioDbReadContext db,
     PortfolioFundStrategyResolver resolver,
-    TomasAI.IFM.Domain.Reference.Shared.ServiceApi.IReferenceQueryApi? catalogQueries = null, TimeProvider? clock = null) : IPortfolioQueryApi
+    TomasAI.IFM.Domain.Reference.Shared.ServiceApi.IReferenceQueryApi? catalogQueries = null, TimeProvider? clock = null,
+    TomasAI.IFM.Domain.Portfolio.Operations.IPortfolioOperationalGuard? operationalGuard = null) : IPortfolioQueryApi
 {
     readonly IPortfolioDbReadContext _db = db ?? throw new ArgumentNullException(nameof(db));
     readonly PortfolioFundStrategyResolver _resolver = resolver ?? throw new ArgumentNullException(nameof(resolver));
+
+    public async Task<ServiceResult<FundOrderTradeActionsReadModel>> GetOrderTradeActionsAsync(
+        int portfolioId, int fundId, int orderId, int tradeId, TomasAI.IFM.Domain.Portfolio.Shared.Common.PortfolioAccessContext access,
+        CancellationToken token = default)
+    {
+        if (portfolioId <= 0 || fundId <= 0 || orderId < 0 || tradeId < 0 || orderId == 0 && tradeId != 0)
+            return Invalid<FundOrderTradeActionsReadModel>("Invalid action selection scope.");
+        var fund = await _db.GetFundAsync(fundId, token).ConfigureAwait(false);
+        if (fund is null || fund.PortfolioId != portfolioId) return NotFound<FundOrderTradeActionsReadModel>("Fund was not found in the Portfolio.");
+        FundOrderProjectionReadModel? order = null;
+        IReadOnlyList<FundOrderTradeProjectionReadModel> trades = [];
+        if (orderId != 0)
+        {
+            order = await _db.GetOrderAsync(orderId, token).ConfigureAwait(false);
+            if (order is null || order.PortfolioId != portfolioId || order.FundId != fundId)
+                return NotFound<FundOrderTradeActionsReadModel>("Order was not found in the selected Fund.");
+            // Manual compositions have at most two trades; read a third to reject
+            // incomplete/corrupt membership rather than infer eligibility from a page.
+            trades = await _db.GetOrderTradesAsync(orderId, 3, token).ConfigureAwait(false);
+            var after = await _db.GetOrderAsync(orderId, token).ConfigureAwait(false);
+            if (after?.AggregateVersion != order.AggregateVersion || trades.Count > 2 || trades.Any(x =>
+                x.OrderId != orderId || x.FundId != fundId || x.PortfolioId != portfolioId || x.AggregateVersion > order.AggregateVersion))
+                return Invalid<FundOrderTradeActionsReadModel>("Order projection is changing; refresh action eligibility.");
+            if (tradeId != 0 && !trades.Any(x => x.TradeId == tradeId))
+                return NotFound<FundOrderTradeActionsReadModel>("Trade was not found in the selected order.");
+        }
+        string? denied = null;
+        try
+        {
+            if (operationalGuard is null) denied = "Portfolio mutation policy is unavailable.";
+            else operationalGuard.Demand(Operations.PortfolioOperation.AdministerFund, access, mutation: true);
+        }
+        catch (Exception error) when (error is Operations.PortfolioAuthorizationException or Operations.PortfolioOperationalException)
+        { denied = error.Message; }
+        return new ServiceOk<FundOrderTradeActionsReadModel>(Fund.FundOrderActionPolicy.Evaluate(portfolioId, fundId, order, trades, tradeId, denied));
+    }
 
     public async Task<ServiceResult<PortfolioReadModel>> GetPortfolioAsync(int portfolioId, long? version = null, CancellationToken cancellationToken = default)
     {

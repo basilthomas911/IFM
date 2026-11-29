@@ -10,6 +10,41 @@ namespace TomasAI.IFM.Domain.Portfolio.VerificationTests.Contracts;
 /// <summary>Freezes the published numeric schemas of Order Composition terminal events.</summary>
 public sealed class OrderCompositionEventWireContractTests
 {
+    [Theory]
+    [InlineData(null)]
+    [InlineData(703)]
+    public void Candidate_assignment_uses_slot_35_and_round_trips_without_reordering_existing_fields(int? fundId)
+    {
+        var source = new PortfolioOrderCandidate { CompositionId = Guid.NewGuid(), AssignedFundId = fundId };
+        var bytes = MessagePackSerializer.Serialize(source, MessagePackBinarySerializer.ContentOptions);
+        var reader = new MessagePackReader(bytes);
+        reader.ReadArrayHeader().Should().Be(36);
+        typeof(PortfolioOrderCandidate).GetProperty(nameof(PortfolioOrderCandidate.AssignedFundId))!
+            .GetCustomAttribute<KeyAttribute>()!.IntKey.Should().Be(35);
+        var restored = MessagePackBinarySerializer.Shared.Deserialize<PortfolioOrderCandidate>(bytes)!;
+        restored.CompositionId.Should().Be(source.CompositionId);
+        restored.AssignedFundId.Should().Be(fundId);
+    }
+
+    [Fact]
+    public void Candidate_without_the_appended_assignment_retains_unassigned_semantics()
+    {
+        var source = new PortfolioOrderCandidate { CompositionId = Guid.NewGuid(), SetupTrade = new() { FundId = 703, OrderId = 4401, TradeId = 4701 } };
+        var bytes = MessagePackSerializer.Serialize(source, MessagePackBinarySerializer.ContentOptions);
+        var reader = new MessagePackReader(bytes);
+        reader.ReadArrayHeader().Should().Be(36);
+        var start = (int)reader.Consumed;
+        for (var i = 0; i < 35; i++) reader.Skip();
+        var end = (int)reader.Consumed;
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var writer = new MessagePackWriter(buffer);
+        writer.WriteArrayHeader(35); writer.WriteRaw(bytes.AsSpan(start, end - start)); writer.Flush();
+        var old = MessagePackBinarySerializer.Shared.Deserialize<PortfolioOrderCandidate>(buffer.WrittenSpan.ToArray())!;
+        old.AssignedFundId.Should().BeNull();
+        old.CompositionId.Should().Be(source.CompositionId);
+        old.SetupTrade.Should().Be(source.SetupTrade);
+    }
+
     /// <summary>Gets each terminal event type and its published number of keys.</summary>
     public static TheoryData<Type, int> Contracts => new()
     {

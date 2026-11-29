@@ -23,7 +23,7 @@ fn fixture(count: usize) -> ContractPublication {
                 serde_json::to_value(ifm_ui_egui::wire::encode_value(&value).unwrap()).unwrap();
         }
     }
-    serde_json::from_value(serde_json::json!({"schema":1,"generation":3,"busy":false,"status":"Completed","outcomes":[],"result":{"view":"trade-orders","rows":rows,"choices":{"portfolio":["1 - Development"],"fund":["2 - Test fund"]},"hasMore":false,"context":{"portfolioIndex":"0","fundIndex":"0","orderId":"27","valueDate":"2026-10-13","canAddTrade":"True","canCreateOrder":"True","canLoadTrade":"False"}}})).unwrap()
+    serde_json::from_value(serde_json::json!({"schema":1,"generation":3,"busy":false,"status":"Completed","outcomes":[],"result":{"view":"trade-orders","rows":rows,"choices":{"portfolio":["1 - Development"],"fund":["2 - Test fund"]},"hasMore":false,"context":{"portfolioIndex":"0","fundIndex":"0","orderId":"27","valueDate":"2026-10-13","canAddTrade":if count>0 {"True"} else {"False"},"canCreateOrder":"True","canLoadTrade":"False"}}})).unwrap()
 }
 
 /// Verifies that editor matches order workspace and new trade cannot load.
@@ -203,7 +203,7 @@ fn empty_editor_has_only_create_order_enabled_and_no_completed_label() {
     s.result.context.insert("orderId".into(), String::new());
     s.result
         .context
-        .insert("canCreateOrder".into(), "False".into());
+        .insert("canCreateOrder".into(), "True".into());
     let mut v = TradeWorkspace::default();
     v.open = true;
     let mut h = Harness::new_state(

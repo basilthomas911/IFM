@@ -26,7 +26,9 @@ public sealed class RemoteLivePipelineProbe(IMarketDataApi market, ActorRuntimeH
         if (itiTelemetry?.GetSnapshot() is { OrderedIntakeEnabled: true } iti)
         {
             var source = TomasAI.IFM.Shared.MarketData.Contracts.TickAggregation.FuturesItiOrderedIngress.AllowsEntries;
-            checks.Add(new("ITI ordered intake", "ES", source ? "Healthy" : "Unhealthy",
+            var status = OrderedSourceStatus(session, source, iti.OrderedCaptured, iti.OrderedPending,
+                TomasAI.IFM.Shared.MarketData.Contracts.TickAggregation.FuturesItiOrderedIngress.StatusReason);
+            checks.Add(new("ITI ordered intake", "ES", status,
                 $"Captured={iti.OrderedCaptured}; processed={iti.OrderedProcessed}; pending={iti.OrderedPending}; batches={iti.OrderedBatches}; epoch={iti.SourceEpoch}; ordinal={iti.SourceOrdinal}; "
                     + TomasAI.IFM.Shared.MarketData.Contracts.TickAggregation.FuturesItiOrderedIngress.StatusReason,
                 now, iti.LastCommandAcceptedUtc));
@@ -36,6 +38,11 @@ public sealed class RemoteLivePipelineProbe(IMarketDataApi market, ActorRuntimeH
         }
         return new(now, session.ActiveValueDate, session.ActiveValueDate is null ? "Inactive" : checks.Where(x => x.Required).All(x => x.Status is "Healthy" or "Inactive") ? "Healthy" : "Degraded", checks);
     }
+    internal static string OrderedSourceStatus(MarketSessionReadModel session, bool allowsEntries, long captured, long pending, string reason)
+        => allowsEntries ? "Healthy"
+            : session.IsValid && session.ActiveValueDate is null && captured == 0 && pending == 0
+                && reason == TomasAI.IFM.Shared.MarketData.Contracts.TickAggregation.FuturesItiOrderedIngress.AwaitingFirstInputReason
+                ? "Inactive" : "Unhealthy";
     public Task HardResetAsync(LivePipelineHealthSnapshot snapshot, CancellationToken token)
         => Task.FromException(new InvalidOperationException("Dataset recovery belongs to MarketData Host."));
     public Task RecoverDownstreamAsync(LivePipelineCheck check, DateOnly date, CancellationToken token)

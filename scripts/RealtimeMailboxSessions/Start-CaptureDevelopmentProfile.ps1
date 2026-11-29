@@ -9,6 +9,10 @@ $ErrorActionPreference='Stop'
 $repository=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 Set-Location -LiteralPath $repository
 $settings=Get-Content -LiteralPath $Config -Raw | ConvertFrom-Json
+if($settings.PSObject.Properties['replayConfiguration']){
+    & python (Join-Path $PSScriptRoot 'replay_after_capture.py') validate-config --config $settings.replayConfiguration
+    if($LASTEXITCODE -ne 0){throw 'Pinned capture/replay build failed validation; current profile was not stopped.'}
+}
 $overlayPath=if($settings.PSObject.Properties['runtimeOverlayPath']){$settings.runtimeOverlayPath}else{Join-Path $PSScriptRoot 'prepared-capture-overlay.json'}
 $overlay=Get-Content -LiteralPath $overlayPath -Raw | ConvertFrom-Json
 $token=$env:IFM_SESSION_CAPTURE_ACCESS_TOKEN
@@ -82,11 +86,27 @@ try{
     & {
         # Existing profile merging permits optional JSON properties absent from an override.
         Set-StrictMode -Off
-        & ./TomasAI.IFM.Application.MarketData.Rust/scripts/Prepare-NativeAcceptance.ps1 -ApiConfiguration Debug `
-            -PackageDirectory (Join-Path $repository '.artifacts/rust-marketdata-package/Debug') `
+        $apiOverride=@{}
+        if($settings.PSObject.Properties['apiDirectory']){$apiOverride.ApiDirectory=[string]$settings.apiDirectory}
+        if($settings.PSObject.Properties['apiContentRoot']){$apiOverride.ApiContentRootDirectory=[string]$settings.apiContentRoot}
+        $nativePackage=if($settings.PSObject.Properties['nativePackageDirectory']){[string]$settings.nativePackageDirectory}else{Join-Path $repository '.artifacts/rust-marketdata-package/Debug'}
+        & ./TomasAI.IFM.Application.MarketData.Rust/scripts/Prepare-NativeAcceptance.ps1 @apiOverride -ApiConfiguration Debug `
+            -PackageDirectory $nativePackage `
             -ManagerDirectory (Join-Path $repository '.artifacts/rust-marketdata-development/Manager') -Start
     } *> (Join-Path $logRoot 'profile-start.log')
     if($LASTEXITCODE -ne 0){throw 'Capture-only profile launch failed.'}
+    # The scheduled controller must not race the asynchronous Manager startup.
+    $startupDeadline=[DateTimeOffset]::UtcNow.AddMinutes(5)
+    $startupReady=$false
+    do {
+        try {
+            $launch=Invoke-RestMethod -Uri ($settings.apiUrl+'/health/launch-ready') -TimeoutSec 5
+            $native=Invoke-RestMethod -Uri ($settings.nativeUrl+'/internal/session-capture/native/status') -Headers @{'X-IFM-Session-Capture'=$token} -TimeoutSec 5
+            $startupReady=$launch.status -eq 'Healthy' -and $native.status.supported -eq $true
+        } catch { $startupReady=$false }
+        if(!$startupReady){Start-Sleep -Seconds 1}
+    } while(!$startupReady -and [DateTimeOffset]::UtcNow -lt $startupDeadline)
+    if(!$startupReady){throw 'Capture profile startup did not become ready within five minutes; no owner baseline was acquired.'}
     [pscustomobject]@{version=1;state='CaptureOnlyProfileLaunchRequested';activationEnabled=$false;qualified=$false;
         nativeSourceBase=(Join-Path $env:LOCALAPPDATA 'IFM/RealtimeSourceCapture');rawStorageRoot=(Join-Path $env:LOCALAPPDATA 'IFM/RawFuturesStorage');
         checkpointDirectory=$checkpointDirectory;readinessVerified=$false} | ConvertTo-Json -Compress

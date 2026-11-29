@@ -73,6 +73,7 @@ fn committed_owner_validation_cannot_install_or_withdraw_other_owners() {
         journal_digest: "b".repeat(64),
         signature: [1; 32],
         sources: [("workflow".into(), source)].into_iter().collect(),
+        compaction: Default::default(),
         plans: [(scope.clone(), plan)].into_iter().collect(),
     };
     let input = json!({"authority":"IFM","revision":1,"digest":cases[0]["digest"],"owners":[{"id":"00000000000000000000000000000001","contracts":[contract]}]});

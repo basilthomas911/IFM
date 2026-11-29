@@ -113,6 +113,8 @@ pub struct Book {
     pub signature: [u8; 32],
     /// Complete source watermarks.
     pub sources: BTreeMap<String, Authority>,
+    /// Bounded retirement proofs for this transition only; SQL retains long-term replay fences.
+    pub compaction: BTreeMap<String, (i64, [u8; 16], String)>,
     /// Complete immutable reconstruction plans, at most eight.
     pub plans: BTreeMap<String, Plan>,
 }
@@ -454,6 +456,7 @@ impl Book {
             journal_digest,
             signature: Sha256::digest(bytes).into(),
             sources,
+            compaction: BTreeMap::new(),
             plans,
         })
     }
@@ -469,16 +472,51 @@ impl Book {
             return Err("Committed ownership revision conflicts with accepted native state".into());
         }
         for (id, old) in &prior.sources {
-            let next = self
-                .sources
-                .get(id)
-                .ok_or("Committed snapshot removed an authority watermark")?;
+            let Some(next) = self.sources.get(id) else {
+                let proof = self.compaction.get(id).ok_or("Committed snapshot removed an authority watermark")?;
+                if self.revision <= prior.revision || proof.0 < old.version
+                    || proof.0 == old.version && (old.status != 1 || proof.1 != old.event || proof.2 != old.digest)
+                {
+                    return Err("Committed retirement proof conflicts with accepted native state".into());
+                }
+                continue;
+            };
             if next.version < old.version || next.version == old.version && next != old {
                 return Err(
                     "Committed authority watermark conflicts with accepted native state".into(),
                 );
             }
         }
+        Ok(())
+    }
+
+    /// Validates copied SQL retirement fences before allowing an omitted authority.
+    /// A cancellation may be compacted before this consumer observes its terminal event.
+    /// # Errors
+    /// Unknown/present/duplicate source, owner mismatch, rollback or conflicting terminal version.
+    pub fn accept_retirement_proofs(&mut self, prior: &Self, rows: &Value) -> Result<(), String> {
+        let rows = rows.as_array().filter(|r| !r.is_empty() && r.len() <= 4).ok_or("Invalid retirement proof count")?;
+        if self.authority != prior.authority || self.revision <= prior.revision {
+            return Err("Retirement proof requires a newer authoritative snapshot".into());
+        }
+        let mut next = BTreeMap::new();
+        for row in rows {
+            let row = row.as_array().filter(|r| r.len() == 7).ok_or("Malformed retirement proof")?;
+            let id = text(&row[0], 256)?;
+            let old = prior.sources.get(&id).ok_or("Retirement proof names an unknown source")?;
+            let version = positive(&row[1])?;
+            let event = guid(&row[2])?;
+            let digest = hex(&row[3])?;
+            if self.sources.contains_key(&id) || self.compaction.contains_key(&id) || next.contains_key(&id)
+                || row[4].as_str() != Some(old.workflow_type.as_str())
+                || row[5].as_str() != Some(old.workflow.as_str()) || row[6].as_str() != Some(old.leg.as_str())
+                || version < old.version || version == old.version && (old.status != 1 || event != old.event || digest != old.digest)
+            {
+                return Err("Retirement proof does not match the prior owner/version".into());
+            }
+            next.insert(id, (version, event, digest));
+        }
+        self.compaction.extend(next);
         Ok(())
     }
 }
@@ -494,6 +532,16 @@ impl Discovery {
         parent: Arc<Child>,
         stop: &CancellationToken,
         deadline: Deadline,
+    ) -> Result<Book, String> {
+        self.read_committed_after(authority, parent, stop, deadline, None).await
+    }
+
+    /// Captures a bounded book and obtains revision-bound SQL proofs only for missing prior sources.
+    /// # Errors
+    /// Incomplete snapshot, retirement proof conflict, superseded revision or original deadline expiry.
+    pub async fn read_committed_after(
+        &self, authority: &str, parent: Arc<Child>, stop: &CancellationToken,
+        deadline: Deadline, prior: Option<Arc<Book>>,
     ) -> Result<Book, String> {
         if authority.trim().is_empty() || authority.len() > 128 {
             return Err("Invalid committed source namespace".into());
@@ -537,7 +585,29 @@ impl Discovery {
             if stop.is_cancelled() || deadline.remaining().is_zero() {
                 return Err("Committed source cancelled/original deadline expired".into());
             }
-            Book::parse(&bytes, authority)
+            let mut book = Book::parse(&bytes, authority)?;
+            if let Some(prior) = prior {
+                let missing: Vec<_> = prior.sources.values().filter(|old| !book.sources.contains_key(&old.id)).collect();
+                for batch in missing.chunks(4) {
+                    let sources: Vec<_> = batch.iter().map(|old| serde_json::json!({"id":old.id,"workflow_type":old.workflow_type,"workflow_id":old.workflow,"leg_id":old.leg})).collect();
+                    let args = serde_json::to_vec(&serde_json::json!({"snapshot":id,"proof_sources":sources})).map_err(|_| "Invalid retirement proof arguments")?;
+                    let response = reader.read(9, &args, stop, deadline).await.map_err(|error| {
+                        if error == "Raw-reference storage failed: Committed source was superseded by a newer handoff" {
+                            "Committed source was superseded by a newer handoff".to_string()
+                        } else { error }
+                    })?;
+                    let response: Value = serde_json::from_slice(&response).map_err(|_| "Malformed retirement proof response")?;
+                    if response["superseded"].as_bool() == Some(true) {
+                        return Err("Committed source was superseded by a newer handoff".into());
+                    }
+                    if response["snapshot"].as_str() != Some(id) || response["revision"].as_i64() != Some(book.revision)
+                        || response["proofs"].as_array().map(Vec::len) != Some(batch.len())
+                    { return Err("Retirement proof snapshot/revision mismatch".into()); }
+                    book.accept_retirement_proofs(&prior, &response["proofs"])?;
+                }
+                book.validate_successor(&prior)?;
+            }
+            Ok(book)
         }).await
     }
 }

@@ -1,6 +1,7 @@
 using TomasAI.IFM.Domain.Trade.Order.Query.Actor;
 using TomasAI.IFM.Domain.Trade.Order.Query.Model;
 using TomasAI.IFM.Domain.Trade.Shared.Order;
+using TomasAI.IFM.Domain.Trade.Shared;
 using TomasAI.IFM.Shared.EventSourcing;
 
 namespace TomasAI.IFM.Domain.Trade.Order.Query;
@@ -43,7 +44,22 @@ public static class GetTradeOrderPreview
                         underlying.TickSize, context.PreparationConfiguration)
                     };
                 }
-                result = new ServiceOk<TradeOrderPreview>(TradeOrderPreviewCompute.Create(request));
+                var preview = TradeOrderPreviewCompute.Create(request);
+                if (request.PortfolioId > 0 && request.FundId > 0 && request.OrderId > 0 && request.TradeId > 0)
+                {
+                    var order = await context.DbFactory.PortfolioDb.GetOrderAsync(request.OrderId, cancellationToken).ConfigureAwait(false);
+                    var trades = await context.DbFactory.PortfolioDb.GetOrderTradesAsync(request.OrderId, 3, cancellationToken).ConfigureAwait(false);
+                    var trade = trades.SingleOrDefault(t => t.TradeId == request.TradeId);
+                    var execution = trade is { ExecutionOrderId: > 0 } && trade.ExecutionAttemptId != Guid.Empty
+                        ? await context.DbFactory.TradeDb.GetOrderExecutionAsync(new(request.PortfolioId, request.FundId, trade.ExecutionOrderId),
+                            trade.ExecutionAttemptId, cancellationToken).ConfigureAwait(false) : null;
+                    var after = await context.DbFactory.PortfolioDb.GetOrderAsync(request.OrderId, cancellationToken).ConfigureAwait(false);
+                    preview = TradeOrderSubmitPolicy.Apply(request, preview, after?.AggregateVersion == order?.AggregateVersion ? order : null,
+                        trade, execution, context.MarketSessionAuthority?.Current,
+                        request.BrokerEnvironment == "Emulator" && string.Equals(Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT"), "Development", StringComparison.Ordinal));
+                }
+                else preview = preview with { CanEdit = false, CanSubmit = false, SubmitDisabledReason = "Select a scoped trade before submitting." };
+                result = new ServiceOk<TradeOrderPreview>(preview);
             }
             catch (ArgumentException exception) { result = new ServiceFailed<TradeOrderPreview>(400, exception.Message); }
             catch (InvalidOperationException exception) { result = new ServiceFailed<TradeOrderPreview>(503, exception.Message); }

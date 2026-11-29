@@ -1,6 +1,5 @@
-//! Working-order display and input eligibility. Backend actors remain the
-//! authority for accepting a cancellation or price change. Decimal price/tick
-//! checks never pass through display floats.
+//! Working-order display and backend-published action capabilities.
+//! Business eligibility and price validation belong to the backend actors.
 use super::{broker_reads, option_selection::compare, outlook::decimal_fixed};
 use crate::backend::contracts::ExactDecimal;
 use crate::models::{
@@ -11,11 +10,9 @@ use crate::models::{
 };
 
 
-/// Provides dec for the broker order ui implementation.
 fn dec(value: Cell<'_>) -> Result<ExactDecimal, String> {
     ExactDecimal::parse(&value.text())
 }
-
 
 /// Provides component for the broker order ui implementation.
 pub fn component(order: &BrokerOrderDefinition) -> Result<&TradeOrderComponentDefinition, String> {
@@ -32,92 +29,6 @@ pub fn component(order: &BrokerOrderDefinition) -> Result<&TradeOrderComponentDe
         return Err("Broker order component is unavailable or ambiguous".into());
     }
     Ok(found[0])
-}
-
-
-/// Provides coefficient for the broker order ui implementation.
-fn coefficient(value: &ExactDecimal) -> (u128, usize) {
-    let text = value.as_str().trim_start_matches('-');
-    let scale = text.split_once('.').map(|(_, f)| f.len()).unwrap_or(0);
-    (
-        text.bytes()
-            .filter(|b| *b != b'.')
-            .fold(0u128, |n, b| n * 10 + u128::from(b - b'0')),
-        scale,
-    )
-}
-
-
-/// Checks is tick multiple against the current broker order ui state.
-pub fn is_tick_multiple(value: &ExactDecimal, tick: &ExactDecimal) -> bool {
-    if compare(tick, &ExactDecimal::parse("0").unwrap()).is_le() {
-        return false;
-    }
-    let (value, vs) = coefficient(value);
-    let (tick, ts) = coefficient(tick);
-    if vs >= ts {
-        tick.checked_mul(10u128.pow((vs - ts) as u32))
-            .map(|divisor| value % divisor == 0)
-            .unwrap_or(value == 0)
-    } else {
-        let mut remainder = value % tick;
-        for _ in 0..ts - vs {
-            remainder = (remainder * 10) % tick;
-        }
-        remainder == 0
-    }
-}
-
-
-/// Checks can mutate against the current broker order ui state.
-pub fn can_mutate(
-    order: &BrokerOrderDefinition,
-    execution: Option<&OrderExecutionDefinition>,
-    pending: bool,
-) -> Result<bool, String> {
-    if pending
-        || !["Working", "PartiallyFilled"].contains(&order.cell("Status").text().as_str())
-        || execution.is_some_and(|e| {
-            ["Filled", "Cancelled", "Rejected"].contains(&e.cell("Status").text().as_str())
-        })
-    {
-        return Ok(false);
-    }
-    let c = component(order)?;
-    if [
-        "TickIncrement",
-        "MinimumSignedNetDebitLimit",
-        "MaximumSignedNetDebitLimit",
-    ]
-    .iter()
-    .any(|k| c.cell(k).is_missing())
-    {
-        return Ok(false);
-    }
-    Ok(
-        compare(&dec(c.cell("TickIncrement"))?, &ExactDecimal::parse("0")?).is_gt()
-            && compare(
-                &dec(c.cell("MinimumSignedNetDebitLimit"))?,
-                &dec(c.cell("MaximumSignedNetDebitLimit"))?,
-            )
-            .is_le(),
-    )
-}
-
-
-/// Validates limit for broker order ui.
-pub fn validate_limit(order: &BrokerOrderDefinition, price: &ExactDecimal) -> Result<(), String> {
-    let c = component(order)?;
-    let tick = dec(c.cell("TickIncrement"))?;
-    if compare(price, &dec(c.cell("MinimumSignedNetDebitLimit"))?).is_lt()
-        || compare(price, &dec(c.cell("MaximumSignedNetDebitLimit"))?).is_gt()
-        || !is_tick_multiple(price, &tick)
-    {
-        return Err(
-            "Limit price must be inside the component bounds and match its tick increment".into(),
-        );
-    }
-    Ok(())
 }
 
 
@@ -283,12 +194,15 @@ pub fn summary(
 /// Provides mutation for the broker order ui implementation.
 pub fn mutation(
     order: &BrokerOrderDefinition,
-    execution: Option<&OrderExecutionDefinition>,
+    _execution: Option<&OrderExecutionDefinition>,
     pending: bool,
 ) -> Result<BrokerMutation, String> {
     let c = component(order)?;
     Ok(BrokerMutation {
-        can_mutate: can_mutate(order, execution, pending)?,
+        can_update: !pending && order.can_update == Some(true),
+        can_cancel: !pending && order.can_cancel == Some(true),
+        update_disabled_reason: order.update_disabled_reason.clone(),
+        cancel_disabled_reason: order.cancel_disabled_reason.clone(),
         minimum: c.minimum_signed_net_debit_limit.clone(),
         maximum: c.maximum_signed_net_debit_limit.clone(),
         tick: c.tick_increment.clone(),

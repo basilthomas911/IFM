@@ -41,6 +41,7 @@ internal static class BrokerReadResponder {
    if(q.Subject.ToString()!=subject||q.TradeOrderId!=scope||!EntityMatches(q.EntityId,scope.Format()))throw new InvalidDataException("Incorrect broker-order read scope");
    if(mode=="Empty")return Result(Array.Empty<BrokerOrderDefinition>());
    if(mode=="Working")return Result(new[]{BrokerOrderFixtures.Order});
+   if(mode is "UpdateOnly" or "CancelOnly")return Result(new[]{BrokerOrderFixtures.Order with { CanUpdate=mode=="UpdateOnly", CanCancel=mode=="CancelOnly" }});
    var order=new BrokerOrderDefinition{Id=new(new(mode=="WrongScope"?new(1,3,123):scope,attempt),component),Status=BrokerOrderStatus.Working,Revision=5,BrokerRevision=2,CurrentSignedNetDebitLimit=-1.25m,ChangedAtUtc=new(2026,10,26,12,30,0,DateTimeKind.Utc)};
    return Result(mode=="Duplicate"?new[]{order,order}:new[]{order,order with{Id=new(new(scope,attempt),Guid.Parse("821dd687-7a5a-4fa6-a404-01545cbab900"))}});
   }

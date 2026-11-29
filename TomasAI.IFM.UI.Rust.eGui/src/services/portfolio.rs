@@ -51,6 +51,7 @@ fn allowed_query(name: &str) -> bool {
             | "GetActivePortfolioFinancialPolicyQuery"
             | "GetFundOrdersPageQuery"
             | "GetFundOrderTradesPageQuery"
+            | "GetFundOrderTradeActionsQuery"
             | "GetFundOrderByOrderIdQuery"
             | "GetFundOrderTradeByTradeIdQuery"
             | "GetFundCompositionByWorkflowQuery"
@@ -223,7 +224,7 @@ async fn query_reply(
         uuid::Uuid::new_v4().to_string().into(),
     );
     fields.insert("RequestedOnUtc".into(), timestamp_wire(context.as_of_utc));
-    fields.insert("Access".into(), access(false));
+    fields.insert("Access".into(), access(name == "GetFundOrderTradeActionsQuery"));
     let body = registry.encode(&kind, &fields)?;
     let response = backend
         .request_until(&subject, &body, deadline, None)

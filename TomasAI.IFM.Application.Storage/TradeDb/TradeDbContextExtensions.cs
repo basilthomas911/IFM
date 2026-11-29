@@ -1617,6 +1617,7 @@ public static class TradeDbContextExtensions
 
         internal async Task WorkflowWriteRiskAsync(WorkflowStrategyStateUpdatedEvent source, CancellationToken token)
         {
+            if (source.SkipPipelineDispatch) return;
             var row = RiskHistoryIdentity.Row(source);
             if (row is null)
                 return;

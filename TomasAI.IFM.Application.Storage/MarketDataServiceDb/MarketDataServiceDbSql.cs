@@ -294,6 +294,14 @@ public static class MarketDataServiceDbSql
         SET revision=$3,snapshot=$4::jsonb WHERE scope=$1 AND dataset=$2 AND revision=$5;
         """;
 
+    /// <summary>Reads a compacted source fence, including conflicting reuse of its owner.</summary>
+    internal const string ReadDurableWatermark = """
+        SELECT source_id,source_version,source_event_id,fact_digest,owner_digest
+        FROM market_data_service.stage4_authority_watermark
+        WHERE scope=$1 AND dataset=$2 AND (source_id=$3 OR owner_digest=$4)
+        ORDER BY (source_id=$3) DESC LIMIT 1;
+        """;
+
     /// <summary>SQL for update durable watermark.</summary>
     internal const string UpdateDurableWatermark =
         """

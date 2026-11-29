@@ -18,10 +18,11 @@ public sealed class PortfolioQueryParameters
 
     /// <summary>Creates handler parameters for an owning child query actor.</summary>
     /// <param name="dbFactory">The Portfolio database-context factory.</param>
-    public PortfolioQueryParameters(TomasAI.IFM.Application.Storage.IDbContextFactory dbFactory, TomasAI.IFM.Domain.MarketData.Shared.IValueDateProvider? valueDateProvider = null)
+    public PortfolioQueryParameters(TomasAI.IFM.Application.Storage.IDbContextFactory dbFactory, TomasAI.IFM.Domain.MarketData.Shared.IValueDateProvider? valueDateProvider = null,
+        TomasAI.IFM.Domain.Portfolio.Operations.IPortfolioOperationalGuard? operationalGuard = null)
     {
         ArgumentNullException.ThrowIfNull(dbFactory);
         BaseContracts = new(dbFactory.PortfolioDb, dbFactory.SecuritiesDb, dbFactory.ReferenceDb, valueDateProvider);
-        Service = new PortfolioQueryService(dbFactory.PortfolioDb, new PortfolioFundStrategyResolver());
+        Service = new PortfolioQueryService(dbFactory.PortfolioDb, new PortfolioFundStrategyResolver(), operationalGuard: operationalGuard);
     }
 }

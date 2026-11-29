@@ -27,6 +27,8 @@ public sealed class StoredSessionIndicatorSeedTests
     [InlineData("partial-live")]
     [InlineData("invalid")]
     [InlineData("incomplete")]
+    [InlineData("qualified-replay")]
+    [InlineData("empty-replay")]
     public void Daily_qualified_seed_requires_exact_complete_provider_windows(string scenario)
     {
         const string contract = "ES20261218";
@@ -50,8 +52,10 @@ public sealed class StoredSessionIndicatorSeedTests
         if (scenario == "partial-live") source[^1] = source[^1] with { CalculationVersion = "trade-session-bar-v1" };
         if (scenario == "invalid") source[^1] = source[^1] with { IsValid = false };
         if (scenario == "incomplete") source[^1] = source[^1] with { IsComplete = false };
+        if (scenario is "qualified-replay" or "empty-replay") source[^1] = source[^1] with
+        { CalculationVersion = "databento-four-hour-trade-replay-v1", TradeCount = scenario == "empty-replay" ? 0 : 10, PriceVolumeSum = 10000 };
         var selected = StoredSessionIndicatorSeedReader.SelectQualifiedDaily(contract, windows, source);
-        if (scenario != "valid") { Assert.Empty(selected); return; }
+        if (scenario is not ("valid" or "qualified-replay")) { Assert.Empty(selected); return; }
         Assert.Equal(48, selected.Length);
         Assert.Equal(source.Select(bar => bar.LastMarketEventUtc), selected.Select(bar => bar.LastMarketEventUtc));
         Assert.Equal(source.Select(bar => bar.Close), selected.Select(bar => bar.Close));

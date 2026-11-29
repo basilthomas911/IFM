@@ -114,6 +114,8 @@ public sealed class CompositionPreparationService(ICompositionMarketDataApi mark
             || !string.Equals(request.ScopeId,snapshot.ScopeId,StringComparison.Ordinal) || request.GenerationId != snapshot.GenerationId
             || !string.Equals(request.Horizon,snapshot.Horizon,StringComparison.Ordinal) || request.EvaluatedAtUtc != snapshot.EvaluatedAtUtc
             || snapshot.ValidUntilUtc > request.DeadlineUtc
+            || request.MaximumSourceClockLeadMilliseconds is < 0 or > 2000
+            || snapshot.MaximumSourceClockLeadMilliseconds != (request.IncludeOptions ? 0 : request.MaximumSourceClockLeadMilliseconds)
             || value.DiscoveryLease is { } lease && (!string.Equals(lease.ScopeId,request.ScopeId,StringComparison.Ordinal) || lease.GenerationId != request.GenerationId
                 || lease.LeaseId == Guid.Empty || lease.Ownership is not null || !request.IncludeOptions)
             || !string.Equals(snapshot.Digest,PricingSemanticHash.Compute(snapshot with { Digest = "" }),StringComparison.Ordinal)

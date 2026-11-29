@@ -28,88 +28,6 @@ pub fn component(order: &Json) -> Result<&Json, String> {
 }
 
 
-/// Provides coefficient for the broker order ui baseline implementation.
-fn coefficient(value: &ExactDecimal) -> (u128, usize) {
-    let text = value.as_str().trim_start_matches('-');
-    let scale = text.split_once('.').map(|(_, f)| f.len()).unwrap_or(0);
-    (
-        text.bytes()
-            .filter(|b| *b != b'.')
-            .fold(0u128, |n, b| n * 10 + u128::from(b - b'0')),
-        scale,
-    )
-}
-
-
-/// Checks is tick multiple against the current broker order ui baseline state.
-pub fn is_tick_multiple(value: &ExactDecimal, tick: &ExactDecimal) -> bool {
-    if compare(tick, &ExactDecimal::parse("0").unwrap()).is_le() {
-        return false;
-    }
-    let (value, vs) = coefficient(value);
-    let (tick, ts) = coefficient(tick);
-    if vs >= ts {
-        tick.checked_mul(10u128.pow((vs - ts) as u32))
-            .map(|divisor| value % divisor == 0)
-            .unwrap_or(value == 0)
-    } else {
-        let mut remainder = value % tick;
-        for _ in 0..ts - vs {
-            remainder = (remainder * 10) % tick;
-        }
-        remainder == 0
-    }
-}
-
-
-/// Checks can mutate against the current broker order ui baseline state.
-pub fn can_mutate(order: &Json, execution: Option<&Json>, pending: bool) -> Result<bool, String> {
-    if pending
-        || !["Working", "PartiallyFilled"].contains(&order["Status"].as_str().unwrap_or_default())
-        || execution.is_some_and(|e| {
-            ["Filled", "Cancelled", "Rejected"].contains(&e["Status"].as_str().unwrap_or_default())
-        })
-    {
-        return Ok(false);
-    }
-    let c = component(order)?;
-    if [
-        "TickIncrement",
-        "MinimumSignedNetDebitLimit",
-        "MaximumSignedNetDebitLimit",
-    ]
-    .iter()
-    .any(|k| c[*k].is_null())
-    {
-        return Ok(false);
-    }
-    Ok(
-        compare(&dec(&c["TickIncrement"])?, &ExactDecimal::parse("0")?).is_gt()
-            && compare(
-                &dec(&c["MinimumSignedNetDebitLimit"])?,
-                &dec(&c["MaximumSignedNetDebitLimit"])?,
-            )
-            .is_le(),
-    )
-}
-
-
-/// Validates limit for broker order ui baseline.
-pub fn validate_limit(order: &Json, price: &ExactDecimal) -> Result<(), String> {
-    let c = component(order)?;
-    let tick = dec(&c["TickIncrement"])?;
-    if compare(price, &dec(&c["MinimumSignedNetDebitLimit"])?).is_lt()
-        || compare(price, &dec(&c["MaximumSignedNetDebitLimit"])?).is_gt()
-        || !is_tick_multiple(price, &tick)
-    {
-        return Err(
-            "Limit price must be inside the component bounds and match its tick increment".into(),
-        );
-    }
-    Ok(())
-}
-
-
 /// Provides compact for the broker order ui baseline implementation.
 fn compact(value: &Json) -> Result<String, String> {
     let mut text = decimal_fixed(
@@ -220,15 +138,6 @@ pub fn summary(order: &Json, execution: Option<&Json>) -> Result<Json, String> {
     });
     Ok(
         json!({"orderId":broker_reads::identity(&order["Id"])?,"status":terminal.map(|e|&e["Status"]).unwrap_or(&order["Status"]),"brokerStatus":order["Status"],"executionStatus":nullable("Status"),"price":order["CurrentSignedNetDebitLimit"],"brokerRevision":order["BrokerRevision"],"timeInForce":order["Order"]["TimeInForce"],"brokerAlgorithm":order["Order"]["BrokerAlgorithm"],"algorithmPace":order["Order"]["AlgorithmPace"],"requested":nullable("OrderQuantity"),"filled":nullable("CumulativeFilledQuantity"),"remaining":remaining,"dispatchCategory":order["DispatchCategory"],"dispatchDetail":order["DispatchDetail"],"changedAtUtc":order["ChangedAtUtc"]}),
-    )
-}
-
-
-/// Provides mutation for the broker order ui baseline implementation.
-pub fn mutation(order: &Json, execution: Option<&Json>, pending: bool) -> Result<Json, String> {
-    let c = component(order)?;
-    Ok(
-        json!({"canMutate":can_mutate(order,execution,pending)?,"minimum":c["MinimumSignedNetDebitLimit"],"maximum":c["MaximumSignedNetDebitLimit"],"tick":c["TickIncrement"],"pending":pending}),
     )
 }
 

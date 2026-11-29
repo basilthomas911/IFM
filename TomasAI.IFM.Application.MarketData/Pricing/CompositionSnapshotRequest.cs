@@ -22,4 +22,7 @@ public sealed record CompositionSnapshotRequest([property: Key(0)] Guid Snapshot
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1819", Justification = "The published serializer contract requires its existing array shape.")]
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     [Key(13)] public string[] RiskContractIds { get; init; } = [];
+    /// <summary>Reviewed producer clock allowance; zero retains historical strictness.</summary>
+    [Key(14), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int MaximumSourceClockLeadMilliseconds { get; init; }
 }

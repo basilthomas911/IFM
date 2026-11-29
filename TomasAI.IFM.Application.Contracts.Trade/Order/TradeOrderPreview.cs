@@ -25,7 +25,14 @@ public sealed record TradeOrderPreviewRequest(
     [property: Key(2)] int StrategyQuantity,
     [property: Key(3)] decimal? EnteredOrderPrice,
     [property: Key(4)] decimal TickIncrement,
-    [property: Key(5)] decimal? UnderlyingReferencePrice);
+    [property: Key(5)] decimal? UnderlyingReferencePrice,
+    [property: Key(6)] string StrategyKind = "",
+    [property: Key(7)] int PortfolioId = 0,
+    [property: Key(8)] int FundId = 0,
+    [property: Key(9)] int OrderId = 0,
+    [property: Key(10)] int TradeId = 0,
+    [property: Key(11)] long SetupTradeVersion = 0,
+    [property: Key(12)] string BrokerEnvironment = "");
 
 /// <summary>Backend-computed draft economics. Null values remain unavailable, never assumed zero.</summary>
 [MessagePackObject]
@@ -52,4 +59,7 @@ public sealed record TradeOrderPreview
     [Key(18)] public bool HasUnlimitedProfit { get; init; }
     [Key(19)] public bool HasUnlimitedLoss { get; init; }
     [Key(20)] public decimal? ResolvedTickIncrement { get; init; }
+    [Key(21)] public bool CanSubmit { get; init; }
+    [Key(22)] public string? SubmitDisabledReason { get; init; }
+    [Key(23)] public bool CanEdit { get; init; }
 }

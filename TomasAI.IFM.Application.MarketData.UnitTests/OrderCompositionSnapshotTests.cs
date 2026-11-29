@@ -122,6 +122,25 @@ public sealed class OrderCompositionSnapshotTests
         Assert.Null(result.Failure); Assert.Empty(result.Snapshot!.Instruments);
     }
 
+    [Theory]
+    [InlineData(0, 1, "InvalidQuote")]
+    [InlineData(2000, 1250, null)]
+    [InlineData(2000, 2001, "InvalidQuote")]
+    [InlineData(2001, 0, "InvalidSnapshotRequest")]
+    public async Task Futures_source_clock_allowance_is_bounded_frozen_and_hash_protected(int allowance,int lead,string? failure)
+    {
+        var future = new CompositionMarketInstrument("ES-future", Quote("ES-future",5000) with { EventAtUtc=At.AddMilliseconds(lead), ReceivedAtUtc=At },null,null,null,null,
+            new("ES-future","ES","GLBX.MDP3","XCME","USD",At.AddDays(30),50,.25m,new string('b',64)));
+        var result=await Provider(new CompositionMarketPage("future/v1",Generation,1,[future],null)).CaptureAsync(Request(false) with { MaximumSourceClockLeadMilliseconds=allowance },default);
+        Assert.Equal(failure,result.Failure?.Code);
+        if(failure is not null){Assert.Null(result.Snapshot);return;}
+        var snapshot=result.Snapshot!;
+        Assert.Equal(allowance,snapshot.MaximumSourceClockLeadMilliseconds);
+        Assert.Equal(At.AddMilliseconds(1000),snapshot.ValidUntilUtc);
+        Assert.Equal(future.Quote,Assert.Single(snapshot.Instruments).Instrument.Quote);
+        Assert.NotEqual(snapshot.Digest,PricingSemanticHash.Compute(snapshot with { MaximumSourceClockLeadMilliseconds=0,Digest="" }));
+    }
+
     [Fact]
     public async Task Snapshot_preserves_effective_limits_and_expires_at_the_stricter_quote_age()
     {

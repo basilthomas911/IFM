@@ -40,11 +40,21 @@ def validate_config(path):
     config=tools.load(path)
     if config.get('version')!=1:raise ValueError('Unknown replay orchestration config')
     for key in ('benchmarkAssembly','apiAssembly','nativeLibrary','calendarEvidence'):pinned(config[key])
+    validate_runtime_dependencies(config)
     if not re.fullmatch('sha256:[a-f0-9]{64}',config.get('natsImageId','')):raise ValueError('Actual pinned NATS image is required')
     run(['docker','image','inspect',config['natsImageId']],timeout=10)
     api=pinned(config['apiAssembly'])
     if not api.with_suffix('.runtimeconfig.json').is_file() or not (api.parent/'ifm-deployment-manifest.json').is_file():raise ValueError('Actual API runtime/deployment files are absent')
     return {'version':1,'state':'PreparedActualReplayActionsNotExecuted','configurationSha256':tools.digest(path),'qualified':False}
+
+def validate_runtime_dependencies(config):
+    for kind,entries in config.get('runtimeDependencies',{}).items():
+        if kind not in ('api','benchmark') or not isinstance(entries,dict) or not entries:
+            raise ValueError('Invalid pinned runtime dependency group')
+        root=pinned(config['apiAssembly' if kind=='api' else 'benchmarkAssembly']).parent
+        for name,value in entries.items():
+            path=pinned(value)
+            if path.parent!=root or path.name!=name:raise ValueError('Pinned dependency is outside its runtime directory')
 def validate(state_path,config_path):
     state=tools.load(state_path);config=tools.load(config_path)
     if config.get('version')!=1 or len(state.get('sessions',[]))!=2:raise ValueError('Exactly two captured sessions are required')
@@ -101,7 +111,8 @@ def fixtures(manifest,root,run_id,nats_image,password):
     return targets
 
 def freeze_runtime(configuration,config_path,output):
-    evidence=tools.load(configuration);config=tools.load(config_path);root=Path(output).resolve();root.mkdir(parents=True,exist_ok=False)
+    evidence=tools.load(configuration);config=tools.load(config_path);validate_runtime_dependencies(config)
+    root=Path(output).resolve();root.mkdir(parents=True,exist_ok=False)
     loaded=field(evidence,'RuntimeAssemblies')
     if not loaded or len(loaded)>1024:raise ValueError('Actual loaded/runtime disk identity evidence is required')
     files=[];total=0

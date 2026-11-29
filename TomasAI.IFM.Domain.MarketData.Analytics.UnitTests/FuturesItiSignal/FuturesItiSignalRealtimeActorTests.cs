@@ -149,21 +149,23 @@ public sealed class FuturesItiSignalRealtimeActorTests
     }
 
     [Fact]
-    public async Task MissingVxPriceIsDegradedAndDoesNotRequestACommand()
+    public async Task MissingVxPriceDoesNotBlockTheDailyAtrCommand()
     {
         var context = Context(out var marketData, out var telemetry, includeVxPrice: false);
+        context.RequestAsync<GenerateFuturesItiSignalCommand,FuturesItiSignalEntityId>(Arg.Any<GenerateFuturesItiSignalCommand>())
+            .Returns(new ServiceOk<GuidResult>(new GuidResult(Guid.NewGuid())));
 
         var handled = await Event().ExecuteAsync(context);
 
         handled.Should().BeTrue();
-        await context.DidNotReceiveWithAnyArgs()
-            .RequestAsync<GenerateFuturesItiSignalCommand, FuturesItiSignalEntityId>(default!);
-        telemetry.GetSnapshot().LastOutcome.Should().Be(FuturesItiRuntimeOutcome.InputUnavailable);
+        await context.Received(1).RequestAsync<GenerateFuturesItiSignalCommand,FuturesItiSignalEntityId>(
+            Arg.Is<GenerateFuturesItiSignalCommand>(c=>c.RequireDailyAtr && c.VixFuturesPrice==0));
+        telemetry.GetSnapshot().LastOutcome.Should().Be(FuturesItiRuntimeOutcome.CommandAccepted);
         _ = marketData.Received(1).TryGetLastTickPrice(VxContractId, out Arg.Any<FuturesMarketPriceSnapshot>());
     }
 
     [Fact]
-    public async Task LaterValidVxPriceClearsInputDegradationOnNextEsTrade()
+    public async Task LaterValidVxPriceIsOptionalContextOnTheNextEsTrade()
     {
         var context = Context(out var marketData, out var telemetry, includeVxPrice: false);
         context.RequestAsync<GenerateFuturesItiSignalCommand, FuturesItiSignalEntityId>(
@@ -177,7 +179,7 @@ public sealed class FuturesItiSignalRealtimeActorTests
 
         handled.Should().BeTrue();
         telemetry.GetSnapshot().LastOutcome.Should().Be(FuturesItiRuntimeOutcome.CommandAccepted);
-        telemetry.GetSnapshot().CommandRequests.Should().Be(1);
+        telemetry.GetSnapshot().CommandRequests.Should().Be(2);
     }
 
     [Theory]

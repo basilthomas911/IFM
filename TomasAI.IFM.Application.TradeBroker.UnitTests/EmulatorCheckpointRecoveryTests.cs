@@ -30,7 +30,7 @@ public sealed class EmulatorCheckpointRecoveryTests
         var clock=new Clock();var store=new InMemoryEmulatorLedgerStore();
         var facts=Enumerable.Range(0,5000).Select(i=>new FrameworkBrokerObservation{Kind=FrameworkObservationKind.AccountSnapshot,
             ObservationId=new Guid(i+1,0,0,new byte[8]),AccountAlias="EMU",BrokerOrderId="account",OccurredAtUtc=clock.UtcNow,SourceSequence=i+1}).ToArray();
-        store.Save(new(12345m,0,1,[],[],[],[],facts){CommitRevision=5001});
+        store.Save(new(12345m,0,1,[],[],[],[],facts){CommitRevision=5001,IsolationScope="isolated-test",AccountAlias="EMU"});
         var ledger=await Task.Run(()=>new EmulatorLedger(Scenario(),clock,store)).WaitAsync(TimeSpan.FromSeconds(5));
         using var stop=new CancellationTokenSource(TimeSpan.FromSeconds(5));
         await using(var reader=ledger.ObserveAccount(stop.Token).GetAsyncEnumerator())
@@ -64,7 +64,7 @@ public sealed class EmulatorCheckpointRecoveryTests
     {
         var facts=Enumerable.Range(0,5000).Select(i=>new FrameworkBrokerObservation{Kind=FrameworkObservationKind.Acknowledged,
             ObservationId=new Guid(i+1,0,0,new byte[8]),AccountAlias="EMU",BrokerOrderId="order",OccurredAtUtc=new Clock().UtcNow}).ToArray();
-        var store=new InMemoryEmulatorLedgerStore();store.Save(new(1_000_000m,0,1,[],[],[],[],facts));
+        var store=new InMemoryEmulatorLedgerStore();store.Save(new(1_000_000m,0,1,[],[],[],[],facts,IsolationScope:"isolated-test",AccountAlias:"EMU"));
         var ledger=new EmulatorLedger(Scenario(),new Clock(),store);
         using var stop=new CancellationTokenSource(TimeSpan.FromSeconds(5));
         await using(var reader=ledger.ObserveOrders(stop.Token).GetAsyncEnumerator())
@@ -163,7 +163,10 @@ public sealed class EmulatorCheckpointRecoveryTests
         var legacy=new EmulatorLedgerCheckpoint(123456m,0,1,[],[],[],[],[]);File.WriteAllBytes(path,JsonSerializer.SerializeToUtf8Bytes(legacy));
         using(var store=new FileEmulatorLedgerStore(path))
         {
-            Assert.Throws<IOException>(()=>new FileEmulatorLedgerStore(path));var clock=new Clock();var ledger=new EmulatorLedger(Scenario(),clock,store);
+            Assert.Throws<IOException>(()=>new FileEmulatorLedgerStore(path));var clock=new Clock();
+            Assert.Throws<InvalidDataException>(()=>new EmulatorLedger(Scenario(),clock,store));
+            store.Save(EmulatorCheckpointScope.BindLegacy(legacy,Scenario(),EmulatorCheckpointScope.Hash(legacy)));
+            var ledger=new EmulatorLedger(Scenario(),clock,store);
             Assert.Equal(123456m,ledger.Snapshot().CashBalance);ledger.Place(Order(clock,1));
             Assert.True(store.Load()!.CommitRevision>0);Assert.Equal(123456m,store.Load()!.Cash);
         }

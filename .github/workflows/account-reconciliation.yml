@@ -1,0 +1,83 @@
+name: Account reconciliation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reconciliation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integration:
+    name: Ledger and emulator reconciliation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Run isolated ledger, emulator and backend projection tests
+        run: ./scripts/Verification/Test-AccountReconciliation.ps1 -Stage Integration -EvidenceDirectory ./ci-results/integration -ContractDirectory ./ci-results/contracts
+      - name: Publish this run's typed C# contracts
+        uses: actions/upload-artifact@v7
+        with:
+          name: reconciliation-contracts
+          path: ci-results/contracts/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Publish integration diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reconciliation-integration-results
+          path: ci-results/integration/
+          if-no-files-found: warn
+          retention-days: 14
+
+  rust-ui:
+    name: Rust fund and position UI reconciliation
+    needs: integration
+    runs-on: windows-2025
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install repository-pinned Rust toolchain
+        working-directory: TomasAI.IFM.UI.Rust.eGui
+        run: rustup show active-toolchain
+      - uses: actions/download-artifact@v8
+        with:
+          name: reconciliation-contracts
+          path: ci-results/contracts
+      - name: Verify Rust UI against this run's backend contracts
+        run: ./scripts/Verification/Test-AccountReconciliation.ps1 -Stage Rust -EvidenceDirectory ./ci-results/rust-ui -ContractDirectory ./ci-results/contracts
+      - name: Verify checked-in standalone fixtures
+        working-directory: TomasAI.IFM.UI.Rust.eGui
+        run: |
+          cargo test --locked --lib account_reconciliation *> ../ci-results/rust-ui/rust-baseline.log
+          if ($LASTEXITCODE -ne 0) { Get-Content ../ci-results/rust-ui/rust-baseline.log -Tail 60; exit $LASTEXITCODE }
+      - name: Publish Rust UI diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reconciliation-rust-ui-results
+          path: ci-results/rust-ui/
+          if-no-files-found: warn
+          retention-days: 14

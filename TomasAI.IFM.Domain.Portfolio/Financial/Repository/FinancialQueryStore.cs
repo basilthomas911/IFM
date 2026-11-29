@@ -240,9 +240,12 @@ public sealed class FinancialQueryStore(IPostgresEventTransaction transactions, 
         return Read(scope, async (db, book, revision, ct) =>
         {
             var rows = await db.QueryAsync(PortfolioDbSql.Financial_FinancialQueryStore_SelectFundPerformance,
-                [scope.PortfolioId, scope.FundId, revision, request.From, request.Through], r => new FinancialTransactionRow(
-                    r.GetInt64(0), r.GetGuid(1), r.GetInt64(2), r.GetInt32(3), Decode<LedgerPostingRequest>(r.GetString(4)), null), ct).ConfigureAwait(false);
-            return GeneralLedger.Query.Model.FundPerformanceMetricsCalculator.Calculate(rows.ToArray(), request) with { Currency = book.Currency };
+                [scope.PortfolioId, scope.FundId, revision, request.From, request.Through], r => (
+                    Row: new FinancialTransactionRow(r.GetInt64(0), r.GetGuid(1), r.GetInt64(2), r.GetInt32(3),
+                        Decode<LedgerPostingRequest>(r.GetString(4)), r.IsDBNull(5) ? null : r.GetInt64(5)),
+                    DebitTotal: r.GetDecimal(6)), ct).ConfigureAwait(false);
+            return GeneralLedger.Query.Model.FundPerformanceMetricsCalculator.Calculate(rows.Select(x => x.Row).ToArray(), request,
+                rows.Where(x => x.Row.JournalId is not null).ToDictionary(x => x.Row.JournalId!.Value, x => x.DebitTotal)) with { Currency = book.Currency };
         }, token);
     }
 

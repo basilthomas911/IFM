@@ -18,6 +18,7 @@ public static class StrategyOpeningIntentFactory
     public static IReadOnlyList<BeginStrategyExecutionHandoffCommand> Create(WorkflowStrategyStateUpdatedEvent source, DateTime now)
     {
         var view = source.State;
+        if (source.SkipPipelineDispatch) return [];
         if (view.OpeningExecutionRoute is not { Environment: BrokerEnvironment.Emulator } route ||
             view.Status != WorkflowStrategyMachineStatus.Completed || view.Outcome != StrategyWorkflowOutcome.Completed ||
             view.CurrentStage != StrategyWorkflowStage.RiskManagement || view.SelectionBinding?.SchemaVersion != 2 ||

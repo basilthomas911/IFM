@@ -90,6 +90,11 @@ public sealed class StoredSessionIndicatorWarmup(StoredSessionIndicatorSeedReade
         => reader.ReadAtAsync(contractId, TimeFrameType.FiveMinutes, 48, clock.GetUtcNow(), token);
 
     /// <summary>Restores session baselines and reconciles each newly closed interval.</summary>
+    public Task<bool> WarmCompletedDailyAsync(string contract, DateOnly date, CancellationToken token)
+        => initializing.RunAsync((date, contract, TimeFrameType.Daily),
+            owner => WarmFrameAsync(contract, date, TimeFrameType.Daily, owner), token);
+
+    /// <summary>Restores session baselines and reconciles each newly closed interval.</summary>
     public async Task<bool> WarmAsync(DateOnly date, CancellationToken token)
     {
         TrimRetainedState(date);
@@ -323,7 +328,9 @@ public sealed class StoredSessionIndicatorWarmup(StoredSessionIndicatorSeedReade
             logger.LogInformation("Historical ATR seed committed for {ContractId} {TimeFrame} on {ValueDate}: {Count} bars through {Through}, ATR {Atr}, baseline {Baseline}.",
                 contractId, frame, date, bars.Length, bars[^1].IntervalEndUtc, atr.AtrValue, atr.AtrBaseline);
         RegimeDiscoverySignalCacheAdapter.RestoreBars(bars);
-        var minimumBandAsOf = frame == TimeFrameType.Daily ? (DateTimeOffset?)null : bars[^1].IntervalStartUtc;
+        // Daily bands have a separate full-history owner, but stale bands must
+        // not mark the new completed session as initialized while it catches up.
+        var minimumBandAsOf = (DateTimeOffset?)bars[^1].IntervalStartUtc;
         if (await RestoreBollingerAsync(databases, contractId, date, frame, token, minimumBandAsOf).ConfigureAwait(false))
             return true;
 

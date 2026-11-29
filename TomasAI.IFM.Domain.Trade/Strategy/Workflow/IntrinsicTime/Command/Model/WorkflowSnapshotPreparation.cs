@@ -17,7 +17,8 @@ internal sealed class WorkflowSnapshotPreparation(IntrinsicTimeStrategyWorkflowV
         {
             WorkflowDefinition = ReferenceEquals(CurrentView, workflowChange.WorkflowDefinition)
                 ? workflowChange.WorkflowDefinition
-                : Runtime.WorkflowCalculationRuntime.StampActiveDeadline(StrategyWorkflowStageReasons.Record(workflowChange.WorkflowDefinition))
+                : Runtime.WorkflowCalculationRuntime.StampActiveDeadline(StrategyWorkflowStageReasons.Record(
+                    TradeSelection.Model.DailyFuturesEntryRules.ReleasePreOrderFailure(workflowChange.WorkflowDefinition)))
         });
         return true;
     }

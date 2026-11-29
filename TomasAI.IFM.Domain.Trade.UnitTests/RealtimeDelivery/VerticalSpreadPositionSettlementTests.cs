@@ -9,6 +9,19 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.RealtimeDelivery;
 
 public sealed class VerticalSpreadPositionSettlementTests
 {
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public async Task End_of_day_delivery_is_acknowledged_without_a_live_plan_or_exit(bool sealedPhase)
+    {
+        await using var fixture=new VerticalSpreadPositionDeliveryFixture(false);
+        await fixture.Start();
+        var source=VerticalSpreadPositionDeliveryFixture.Input(1);
+        source=source with{PositionSnapshot=source.PositionSnapshot with{
+            Phase=sealedPhase?TomasAI.IFM.Domain.Trade.Shared.StrategyPositionPhase.EndOfDay:TomasAI.IFM.Domain.Trade.Shared.StrategyPositionPhase.MarkToMarket,
+            AsOfUtc=new(2026,11,27,22,0,2,DateTimeKind.Utc)}};
+        Assert.True(await fixture.Deliver(source));
+        Assert.Empty(fixture.Requests); Assert.Empty(fixture.ExitAttempts);
+    }
     public static IEnumerable<object[]> Cases => new[] { false, true }.SelectMany(metrics =>
         new[] { "throw", "terminal", "lost-reply", "exit-send", "exit-ambiguous" }.Select(failure => new object[] { metrics, failure }));
     [Theory, MemberData(nameof(Cases))]

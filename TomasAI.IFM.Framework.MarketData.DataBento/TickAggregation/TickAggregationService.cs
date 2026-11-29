@@ -1079,7 +1079,7 @@ public sealed class TickAggregationService : ITickAggregationService, ITickAggre
                 quoteSnapshot.AskCount,
                 quoteSnapshot.SourceSequence,
                 quoteSnapshot.EventTimestamp,
-                quoteSnapshot.ReceiveTimestamp),
+                quoteSnapshot.ReceiveTimestamp) { LocalReceivedAtUtc = quoteSnapshot.LocalReceivedAtUtc },
             out snapshot);
     }
 

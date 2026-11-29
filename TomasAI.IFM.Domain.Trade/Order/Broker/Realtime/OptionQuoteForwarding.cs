@@ -20,6 +20,6 @@ internal static class OptionQuoteForwarding
         var epoch=BitConverter.ToInt64(tick.SourceGeneration.ToByteArray(),0)&long.MaxValue;
         await context.TradeBroker.PublishMarketQuoteAsync(new BrokerMarketQuote(tick.ContractId,(decimal)tick.BidPrice,
             (decimal)tick.AskPrice,tick.BidSize,tick.AskSize,tick.ObservedAtUtc.UtcDateTime,epoch,
-            changed.OptionMarketPriceObservation!.SourceSequence)).ConfigureAwait(false);
+            changed.OptionMarketPriceObservation!.SourceSequence, $"NativeOptions/{tick.SourceGeneration:N}")).ConfigureAwait(false);
     }
 }

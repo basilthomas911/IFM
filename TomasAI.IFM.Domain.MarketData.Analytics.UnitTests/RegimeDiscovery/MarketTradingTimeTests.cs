@@ -8,6 +8,8 @@ public sealed class MarketTradingTimeTests
     [InlineData("2026-11-10T21:59:00Z", "2026-11-10T23:02:00Z")]
     [InlineData("2026-11-06T21:59:00Z", "2026-11-08T23:02:00Z")]
     [InlineData("2026-10-30T20:59:00Z", "2026-11-01T23:02:00Z")]
+    [InlineData("2026-11-26T17:59:00Z", "2026-11-26T23:02:00Z")]
+    [InlineData("2026-11-27T18:14:00Z", "2026-11-29T23:02:00Z")]
     public void Trading_age_and_expiry_skip_closures_in_both_directions(string first, string last)
     {
         var calendar = new CmeFuturesMarketSessionCalendar();

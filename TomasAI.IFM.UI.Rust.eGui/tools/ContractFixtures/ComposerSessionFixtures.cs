@@ -33,7 +33,7 @@ public class ComposerFixtureProxy:DispatchProxy {
   if(method.Name=="GetAsync"&&method.ReturnType==typeof(ValueTask<ServiceResult<BrokerAccountDefinition>>))return ValueTask.FromResult(new ServiceResult<BrokerAccountDefinition>{Success=true,Value=Account,ErrorMessage=""});
   if(method.Name=="GetTradeOrderPreviewAsync"){
    var input=(TradeOrderPreviewRequest)args![0]!;
-   return Task.FromResult(new ServiceResult<TradeOrderPreview>{Success=true,ErrorMessage="",Value=Options?ComposerOptionFixtures.Preview(input.InputRevision,input.EnteredOrderPrice):new(){InputRevision=input.InputRevision,OrderPrice=input.EnteredOrderPrice??6050.25m,NetMid=6050.25m,NetDelta=50,NetVega=0,ResolvedTickIncrement=.25m}});
+   return Task.FromResult(new ServiceResult<TradeOrderPreview>{Success=true,ErrorMessage="",Value=Options?ComposerOptionFixtures.Preview(input.InputRevision,input.EnteredOrderPrice):new(){CanEdit=true,CanSubmit=true,InputRevision=input.InputRevision,OrderPrice=input.EnteredOrderPrice??6050.25m,NetMid=6050.25m,NetDelta=50,NetVega=0,ResolvedTickIncrement=.25m}});
   }
   throw new NotSupportedException("Unexpected source composer dependency "+method.Name);
  }

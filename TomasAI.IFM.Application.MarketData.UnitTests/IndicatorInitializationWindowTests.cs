@@ -6,6 +6,26 @@ namespace TomasAI.IFM.Application.MarketData.UnitTests;
 
 public sealed class IndicatorInitializationWindowTests
 {
+    [Theory]
+    [InlineData(TimeFrameType.OneHour)]
+    [InlineData(TimeFrameType.FourHours)]
+    [InlineData(TimeFrameType.Daily)]
+    public void Thanksgiving_completed_windows_exclude_the_early_close_gap(TimeFrameType frame)
+    {
+        var calendar = new CmeFuturesMarketSessionCalendar();
+        var close = new DateTimeOffset(2026, 11, 26, 18, 0, 0, TimeSpan.Zero);
+        Assert.Equal(close, calendar.GetIndicatorSession(new(2026, 11, 26)).EndUtc);
+        Assert.Equal(close.AddHours(4), calendar.GetSession(new(2026, 11, 26)).EndUtc);
+        Assert.Equal(new DateTimeOffset(2026, 11, 27, 18, 15, 0, TimeSpan.Zero),
+            calendar.GetIndicatorSession(new(2026, 11, 27)).EndUtc);
+        var windows = RsiHistoricalSeedWindowModel.Create(frame, 48,
+            new(2026, 11, 27, 13, 0, 0, TimeSpan.Zero), calendar);
+        Assert.Equal(48, windows.Length);
+        Assert.All(windows.Where(window => window.ValueDate == new DateOnly(2026, 11, 26)),
+            window => Assert.True(window.EndUtc <= close));
+        Assert.Equal(-1, RsiHistoricalSeedWindowModel.FindIntervalIndex(windows, close.AddHours(1)));
+    }
+
     [Fact]
     public void After_daily_maintenance_seed_contains_48_real_bars_and_assigns_post_break_trades_correctly()
     {

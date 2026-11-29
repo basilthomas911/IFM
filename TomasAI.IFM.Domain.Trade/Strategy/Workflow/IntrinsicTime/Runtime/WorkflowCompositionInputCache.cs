@@ -5,6 +5,9 @@ using TomasAI.IFM.Application.MarketData.Contracts;
 using TomasAI.IFM.Application.MarketData.Databento.Resiliency;
 using TomasAI.IFM.Application.MarketData.Databento.Workers;
 using TomasAI.IFM.Application.MarketData.Pricing;
+using TomasAI.IFM.Application.MarketData.Contracts.Historical;
+using TomasAI.IFM.Application.MarketData.Databento.Historical;
+using TomasAI.IFM.Domain.MarketData.Shared.ViewModels;
 using TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog;
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Model;
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.TradeSelection;
@@ -15,9 +18,13 @@ namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Runtime;
 
 /// <summary>Configuration and reconstruction routes are prepared by the producer. Decisions only copy resident quotes.</summary>
 public sealed class WorkflowCompositionInputCache(IMarketDataApi market, ICompositionRoutePlanStore routes,
-    DatasetWorkerAdmissionRegistry admissions, TimeProvider? timeProvider = null)
+    DatasetWorkerAdmissionRegistry admissions, TimeProvider? timeProvider = null, PricingSourceClockPolicy? sourceClockPolicy = null,
+    IMarketSessionCalendar? sessionCalendar = null)
 {
     readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
+    readonly IMarketSessionCalendar calendar = sessionCalendar ?? new CmeFuturesMarketSessionCalendar();
+    sealed record PreparedCatalog(DateOnly ValueDate, DateTime UntilUtc, FuturesContractV3ReadModel[] Contracts);
+    PreparedCatalog? catalog;
     readonly ConcurrentDictionary<string, Template> templates = new(StringComparer.Ordinal);
     readonly ConcurrentDictionary<CompositionPreparationKey, Capture> captures = new();
     readonly ConcurrentDictionary<string, (PreparedCompositionConfiguration Value, DateTime Until)> configurations = new(StringComparer.Ordinal);
@@ -59,9 +66,23 @@ public sealed class WorkflowCompositionInputCache(IMarketDataApi market, ICompos
             {
                 var contracts = market.TryGetFuturesTermStructureContracts("ES", out var pair) ? new[] { pair.Front, pair.Back }
                     : market.TryGetOnTheRunFuturesContract("ES", out var front) ? [front] : [];
-                contracts = contracts.Where(value => value.SchemaVersion >= 1 && value.Symbol == "ES"
-                    && value.Dataset == "GLBX.MDP3" && value.LastTradingUtc is not null && value.MultiplierValue is > 0
-                    && value.TickSize is > 0 && value.DefinitionDigest is { Length: 64 }).ToArray();
+                contracts = contracts.Where(QualifiedFuture).ToArray();
+                if (contracts.Length == 0)
+                {
+                    // Metadata preparation is independent of live dataset attachment.
+                    // Keep original qualified definitions; never invent executable quotes.
+                    var date = calendar.GetValueDate(clock.GetUtcNow());
+                    var preparedCatalog = Volatile.Read(ref catalog);
+                    if (preparedCatalog is null || preparedCatalog.ValueDate != date || preparedCatalog.UntilUtc <= now)
+                    {
+                        preparedCatalog = new(date, now.AddSeconds(30), await market.PrepareSessionAsync(date, token).ConfigureAwait(false));
+                        Volatile.Write(ref catalog, preparedCatalog);
+                    }
+                    contracts = preparedCatalog.Contracts.Where(value => value.Symbol == "ES" && value.IsValid
+                            && value.LastTradeDate >= date && value.LastTradeDate.Month is 3 or 6 or 9 or 12)
+                        .OrderBy(value => value.LastTradeDate).ThenBy(value => value.ContractId, StringComparer.Ordinal).Take(2).ToArray();
+                }
+                contracts = contracts.Where(QualifiedFuture).ToArray();
                 if (contracts.Length == 0)
                     throw new CompositionMarketSourceException("OC.INPUT.FUTURE_METADATA_NOT_READY");
                 var futures = contracts.Select(value => new CompositionFutureDefinition(value.ContractId, value.Symbol,
@@ -99,6 +120,10 @@ public sealed class WorkflowCompositionInputCache(IMarketDataApi market, ICompos
             templates[policy.PayloadSha256] = new(construction, plan, routeId, exactSignalContract);
         }
     }
+
+    static bool QualifiedFuture(FuturesContractV3ReadModel value) => value.SchemaVersion >= 1 && value.Symbol == "ES"
+        && value.Dataset == "GLBX.MDP3" && value.LastTradingUtc is not null && value.MultiplierValue is > 0
+        && value.TickSize is > 0 && value.DefinitionDigest is { Length: 64 };
 
     internal PreparedCompositionConfiguration? TryGetConfiguration(string candidateHash) =>
         configurations.TryGetValue(candidateHash, out var compiled) && compiled.Until > clock.GetUtcNow().UtcDateTime ? compiled.Value : null;
@@ -150,11 +175,13 @@ public sealed class WorkflowCompositionInputCache(IMarketDataApi market, ICompos
             if (!market.TryGetLastTickPrice(definition.ContractId, out var tick) || tick.ValueDate != valueDate
                 || tick.Quote is not { BidPrice: { } bid, AskPrice: { } ask } quote) return Failed("QuoteUnavailable");
             instruments.Add(new(definition.ContractId, new OptionPricingQuote(definition.ContractId, bid, ask,
-                quote.BidSize, quote.AskSize, quote.EventTimestamp, quote.ReceiveTimestamp, quote.SourceSequence, admission.GenerationId),
+                quote.BidSize, quote.AskSize, quote.EventTimestamp,
+                quote.LocalReceivedAtUtc == default ? quote.ReceiveTimestamp : quote.LocalReceivedAtUtc, quote.SourceSequence, admission.GenerationId),
                 null, null, null, null, definition));
         }
         var request = new CompositionSnapshotRequest(Guid.NewGuid(), template.RouteId, view.TriggerEvent.EntityId.TimePeriod.ToString(),
-            admission.GenerationId, clock.GetUtcNow(), deadline, false, Futures: plan.Futures);
+            admission.GenerationId, clock.GetUtcNow(), deadline, false, Futures: plan.Futures)
+        { MaximumSourceClockLeadMilliseconds = sourceClockPolicy?.MaximumLeadMilliseconds ?? 0 };
         var page = new CompositionMarketPage(template.RouteId, admission.GenerationId, instruments.Count, instruments.MoveToImmutable(), null);
         var result = await new MarketCompositionSnapshotProvider(new FrozenSource(page), clock).CaptureAsync(request, default).ConfigureAwait(false);
         if (!admissions.TryGet(plan.Dataset, out var current) || current != admission) return Failed("Recovering");

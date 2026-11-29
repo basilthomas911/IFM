@@ -141,10 +141,8 @@ internal static class BrokerOrderComputation
             return BrokerOrderCompute.Reject("BrokerOrder.NOT_FOUND");
         if (brokerOrderDefinition.OperationId == command.OperationId && brokerOrderDefinition.Status == BrokerOrderStatus.CancelPending)
             return BrokerOrderCompute.Replay(brokerOrderDefinition!);
-        if (brokerOrderDefinition.PendingMutation != BrokerMutationKind.Unknown || brokerOrderDefinition.Status is not (BrokerOrderStatus.Dispatched or BrokerOrderStatus.Working or BrokerOrderStatus.PartiallyFilled))
-            return BrokerOrderCompute.Reject($"BrokerOrder.CANCEL.INVALID_STATE;{brokerOrderDefinition.Status}");
-        if (brokerOrderDefinition.BrokerRevision <= 0)
-            return BrokerOrderCompute.Reject("BrokerOrder.CANCEL.BROKER_REVISION_UNKNOWN");
+        if (BrokerOrderActionPolicy.CancelReason(brokerOrderDefinition) is { } reason)
+            return BrokerOrderCompute.Reject(reason);
         var proposedBrokerOrderDefinition = brokerOrderDefinition with
         {
             PriorOperationId = brokerOrderDefinition.OperationId,
@@ -168,20 +166,12 @@ internal static class BrokerOrderComputation
             return BrokerOrderCompute.Reject("BrokerOrder.NOT_FOUND");
         if (brokerOrderDefinition.OperationId == command.OperationId && (brokerOrderDefinition.RequestedSignedNetDebitLimit ?? brokerOrderDefinition.CurrentSignedNetDebitLimit) == command.NewSignedNetDebitLimit)
             return BrokerOrderCompute.Replay(brokerOrderDefinition!);
-        if (brokerOrderDefinition.PendingMutation != BrokerMutationKind.Unknown || brokerOrderDefinition.Status is not (BrokerOrderStatus.Working or BrokerOrderStatus.Dispatched or BrokerOrderStatus.PartiallyFilled))
-            return BrokerOrderCompute.Reject($"BrokerOrder.UPDATE.INVALID_STATE;{brokerOrderDefinition.Status}");
-        if (brokerOrderDefinition.BrokerRevision <= 0)
-            return BrokerOrderCompute.Reject("BrokerOrder.UPDATE.BROKER_REVISION_UNKNOWN");
+        if (BrokerOrderActionPolicy.UpdateReason(brokerOrderDefinition) is { } reason)
+            return BrokerOrderCompute.Reject(reason);
         if (command.NewSignedNetDebitLimit == brokerOrderDefinition.CurrentSignedNetDebitLimit)
             return BrokerOrderCompute.Replay(brokerOrderDefinition!);
-        var component = brokerOrderDefinition.Order.Components.SingleOrDefault(item => item.ComponentId == command.EntityId.ComponentId);
-        if (component is null)
-            return BrokerOrderCompute.Reject("BrokerOrder.UPDATE.COMPONENT_NOT_FOUND");
-        var minimum = component.MinimumSignedNetDebitLimit;
-        var maximum = component.MaximumSignedNetDebitLimit;
-        var tick = component.TickIncrement;
-        if (minimum is null || maximum is null || tick is null || tick <= 0m || command.NewSignedNetDebitLimit < minimum || command.NewSignedNetDebitLimit > maximum || decimal.Remainder(command.NewSignedNetDebitLimit, tick.Value) != 0m)
-            return BrokerOrderCompute.Reject("BrokerOrder.UPDATE.OUTSIDE_APPROVED_ENVELOPE");
+        if (BrokerOrderActionPolicy.LimitPriceReason(brokerOrderDefinition, command.NewSignedNetDebitLimit) is { } priceReason)
+            return BrokerOrderCompute.Reject(priceReason);
         var proposedBrokerOrderDefinition = brokerOrderDefinition with
         {
             PriorOperationId = brokerOrderDefinition.OperationId,

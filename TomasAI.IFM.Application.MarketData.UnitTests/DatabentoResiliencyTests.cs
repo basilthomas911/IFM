@@ -394,7 +394,7 @@ public sealed class DatabentoResiliencyTests
     }
 
     [Fact]
-    public async Task Contract_authority_reuses_future_dated_three_role_set_without_querying_catalog()
+    public async Task Contract_authority_reuses_future_dated_three_role_set_while_reading_its_source_metadata()
     {
         var store = new InMemoryMarketDataServiceStore();
         await store.UpsertAssignmentAsync(
@@ -404,13 +404,16 @@ public sealed class DatabentoResiliencyTests
         await store.UpsertAssignmentAsync(
             Assignment(DatabentoContractRole.VxSecondMonth, "VX20261118", new(2026, 11, 18)), 0);
         var catalog = Substitute.For<ICurrentFuturesContractCatalog>();
+        catalog.GetFuturesContractsBySymbolAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(Array.Empty<FuturesContractV3ReadModel>());
         var registry = Substitute.For<IDatabentoContractRegistrationRegistry>();
         using var authority = new DatabentoContractAuthority(store, catalog, registry, TimeProvider.System);
 
         var assignments = await authority.ReconcileAsync(ValueDate, "test", CancellationToken.None);
 
         assignments.Should().HaveCount(3);
-        await catalog.DidNotReceiveWithAnyArgs().GetFuturesContractsBySymbolAsync(default!, default);
+        await catalog.Received(1).GetFuturesContractsBySymbolAsync("ES", Arg.Any<CancellationToken>());
+        await catalog.Received(1).GetFuturesContractsBySymbolAsync("VX", Arg.Any<CancellationToken>());
         registry.Received(1).ReplaceFuturesRolloverSet("ES",
             Arg.Is<IReadOnlyCollection<FuturesContractV3ReadModel>>(values => values.Count == 1));
         registry.Received(1).ReplaceFuturesRolloverSet("VX",

@@ -129,8 +129,8 @@ public static class CompleteTradeSelection
                 TerminalAtUtc = noTrade ? now : null,
                 StopReasonCode = noTrade ? result.PrimaryReasonCode : string.Empty,
                 DailyFuturesEntry = current.DailyFuturesEntry is { } entry
-                    ? !noTrade ? entry with { Consumed = true }
-                        : result.PrimaryReasonCode == "TS.DAILY.EMA_RANGEBOUND" ? entry with { DcTriggerId = Guid.Empty } : entry
+                    ? !noTrade ? entry with { LifecycleVersion = 1, Consumed = false, OpeningWorkflowId = current.WorkflowId.Value, OpeningDcTriggerId = entry.DcTriggerId }
+                        : result.PrimaryReasonCode == "TS.DAILY.EMA_RANGEBOUND" && !entry.Consumed && entry.OpeningWorkflowId is null ? entry with { DcTriggerId = Guid.Empty } : entry
                     : null,
                 TradeSelection = current.TradeSelection with
                 {

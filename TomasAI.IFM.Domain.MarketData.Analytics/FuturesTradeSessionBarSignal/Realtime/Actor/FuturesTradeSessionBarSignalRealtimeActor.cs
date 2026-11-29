@@ -33,13 +33,18 @@ public sealed class FuturesTradeSessionBarSignalRealtimeActor(
         if (messages.Count is < 1 or > 64) throw new ArgumentOutOfRangeException(nameof(messages));
         using var generation = RealtimeGeneration.Enter();
         cancellationToken.ThrowIfCancellationRequested();
-        var id = FuturesTradeSessionBarAccumulatorEntityId.Parse(threadId.EntityId);
+        FuturesTradeSessionBarAccumulatorEntityId id = default;
         var inputs = new List<IEvent>(messages.Count);
         foreach (var message in messages)
         {
             try
             {
                 var input = ParseMessage(context, message);
+                // Closed observations also fan out under this actor's name. Like the
+                // single-message path, ignore unsupported verbs before interpreting
+                // their different (series/timeframe) scheduling identity.
+                if (input is null) continue;
+                if (inputs.Count == 0) id = FuturesTradeSessionBarAccumulatorEntityId.Parse(threadId.EntityId);
                 if (input is FuturesMarketPriceUpdatedRealtimeEvent price)
                 {
                     if (price.UpdateSource != FuturesMarketPriceUpdateSource.Trade) continue;
@@ -48,7 +53,7 @@ public sealed class FuturesTradeSessionBarSignalRealtimeActor(
                 }
                 else if (input is FuturesTradeSessionBarSignalBarrierRealtimeEvent barrier && barrier.EntityId != id)
                     throw new InvalidDataException("Bar barrier crosses accumulator partitions.");
-                if (input is not null) inputs.Add(input);
+                inputs.Add(input);
             }
             finally { message.ReleasePayload(); }
         }

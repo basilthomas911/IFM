@@ -16,7 +16,9 @@ public static class GetBrokerOrder
             ArgumentNullException.ThrowIfNull(query);
             cancellationToken.ThrowIfCancellationRequested();
             context.Store.TryGet(query.BrokerOrderId, out var value);
-            return new ServiceResult<BrokerOrderDefinition?>(value);
+            var execution = value is not null && context.DbFactory is { } db
+                ? await db.TradeDb.GetOrderExecutionAsync(value.Id.Execution.TradeOrder, value.Id.Execution.ExecutionAttemptId, cancellationToken).ConfigureAwait(false) : null;
+            return new ServiceResult<BrokerOrderDefinition?>(value is null ? null : Command.Model.BrokerOrderActionPolicy.ForRead(value, execution));
         }
     }
 }

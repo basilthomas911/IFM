@@ -1217,6 +1217,7 @@ mod alias_tests {
             signature: [0; 32],
             journal_digest: "a".repeat(64),
             sources: BTreeMap::new(),
+            compaction: BTreeMap::new(),
             plans: BTreeMap::new(),
         };
         assert_eq!(

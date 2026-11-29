@@ -95,7 +95,7 @@ fn semantic_candidate(
             object.remove(key);
         }
     }
-    for key in ["DecisionEvidence", "SetupTrade"] {
+    for key in ["DecisionEvidence", "SetupTrade", "AssignedFundId"] {
         if object.get(key).is_some_and(Json::is_null) {
             object.remove(key);
         }

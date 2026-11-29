@@ -173,7 +173,7 @@ async fn broker_order_commands_and_ui_keep_current_scope_and_uncertain_receipts(
             .await
             .as_array()
             .unwrap()[0],
-        Value::from(0)
+        Value::from(1)
     );
     control(&b, "BrokerOrderMutationMode", "LostAck".into()).await;
     let original = intent(

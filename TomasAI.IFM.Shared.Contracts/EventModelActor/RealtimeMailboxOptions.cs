@@ -5,6 +5,7 @@ public enum RealtimeMailboxStorage { Memory, File }
 /// <summary>Finite development starting budgets. Qualification is required before activation.</summary>
 public sealed class RealtimeMailboxOptions
 {
+    public const int FileStreamPartitions = 8;
     public bool Enabled { get; set; }
     public bool CapacityQualified { get; set; }
     public RealtimeMailboxStorage Storage { get; set; } = RealtimeMailboxStorage.Memory;
@@ -22,7 +23,8 @@ public sealed class RealtimeMailboxOptions
     // still owns at most one bounded physical message for one mailbox.
     public int DeliveryConcurrency { get; set; } = 64;
     public int CaptureBatchSize { get; set; } = 64;
-    public TimeSpan CaptureMaximumDelay { get; set; } = TimeSpan.Zero;
+    // Bound small group commits so delivery proofs share a durable flush.
+    public TimeSpan CaptureMaximumDelay { get; set; } = TimeSpan.FromMilliseconds(2);
     public TimeSpan FailureRedeliveryDelay { get; set; } = TimeSpan.FromMilliseconds(250);
     public TimeSpan PublishTimeout { get; set; } = TimeSpan.FromSeconds(2);
 

@@ -85,6 +85,14 @@ public sealed partial class ApiServerLifecycle
                     await app.Services.GetRequiredService<TomasAI.IFM.Application.Storage.TradeDb.Schema.TradeSchemaDb>()
                         .CreateAsync(["live_feed_recovery", "intrinsic_time_strategy_signal_queue", "intrinsic_time_strategy_updates_queue", "position_eod_recovery"], recoverySchemaDeadline.Token);
             }),
+            RunPreflightAsync("Emulator quarantine projection schema", async () =>
+            {
+                using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+                await app.Services.GetRequiredService<TomasAI.IFM.Application.Storage.TradeDb.Schema.TradeSchemaDb>()
+                    .CreateAsync(["emulator_scenario_quarantine"], deadline.Token);
+                await app.Services.GetRequiredService<TradePlanSchemaDb>()
+                    .CreateAsync(["emulator_scenario_quarantine"], deadline.Token);
+            }),
             RunPreflightAsync("Automatic iron-condor exit intent schema", async () =>
             {
                 using var deadline=new CancellationTokenSource(TimeSpan.FromSeconds(30));

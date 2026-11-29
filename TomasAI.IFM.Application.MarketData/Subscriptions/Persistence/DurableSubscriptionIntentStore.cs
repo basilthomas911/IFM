@@ -4,6 +4,16 @@ namespace TomasAI.IFM.Application.MarketData.Subscriptions.Persistence;
 public sealed class DurableSubscriptionIntentStore(IDurableSubscriptionPersistence persistence) : IDurableSubscriptionIntentStore
 {
     /// <inheritdoc/>
+    public Task<IReadOnlyList<DurableCompactionProof>> ReadCompactionProofsAsync(string scope, string dataset, long revision,
+        IReadOnlyList<DurableCompactionRequest> sources, CancellationToken cancellationToken = default)
+    {
+        DurableSubscriptionContract.ValidateScope(scope, dataset);
+        if (revision < 0 || sources.Count is < 1 or > 4 || sources.Select(x => x.SourceId).Distinct(StringComparer.Ordinal).Count() != sources.Count)
+            throw new ArgumentException("Invalid compaction proof request.");
+        foreach (var source in sources) DurableSubscriptionContract.ValidateOwner(source.Owner);
+        return persistence.ReadCompactionProofsAsync(scope, dataset, revision, sources, cancellationToken);
+    }
+    /// <inheritdoc/>
     public async Task<DurableSubscriptionSnapshot> ReadAsync(string scope, string dataset, CancellationToken cancellationToken = default)
     {
         DurableSubscriptionContract.ValidateScope(scope, dataset);

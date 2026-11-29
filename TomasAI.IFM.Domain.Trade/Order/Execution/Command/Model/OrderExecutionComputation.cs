@@ -139,7 +139,8 @@ internal static class OrderExecutionComputation
                 && evidence.Source == typeof(TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Commands.ExecuteOrderCompositionPipelineCommand).FullName)
             {
                 var accepted = evidence.Read<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Commands.ExecuteOrderCompositionPipelineCommand>();
-                established = established with { DailyFuturesEntry = accepted.WorkflowView.DailyFuturesEntry };
+                established = established with { DailyFuturesEntry = accepted.WorkflowView.DailyFuturesEntry is { } entry
+                    ? entry with { LifecycleVersion=1,Consumed=true,OpeningWorkflowId=null,OpeningDcTriggerId=null } : null };
             }
             trades.Add(established);
         }

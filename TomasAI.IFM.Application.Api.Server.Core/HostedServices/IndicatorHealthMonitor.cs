@@ -56,7 +56,9 @@ public sealed class IndicatorHealthMonitor(IIndicatorHealthReader reader, IFutur
             do
             {
                 var now = clock.GetUtcNow();
-                var date = sessions.Current.ActiveValueDate;
+                var session = sessions.Current;
+                var scheduledStopped = session.ActiveValueDate is null;
+                var date = session.ActiveValueDate ?? (session.OperationalValueDate == default ? (DateOnly?)null : session.OperationalValueDate);
                 if (date is null)
                 {
                     lock (gate) status = "ScheduledStopped";
@@ -78,7 +80,7 @@ public sealed class IndicatorHealthMonitor(IIndicatorHealthReader reader, IFutur
                         if (auditDate != date) continue;
                         var ready = read.Length > 0 && read.Where(row => row.AffectsGlobalReadiness).All(row => row.Ready);
                         lock (gate) { entries = read; auditedAt = now; auditMilliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(auditStarted, Interlocked.Read(ref auditFinished)).TotalMilliseconds;
-                            failure = string.Empty; status = ready ? "Warm" : IsOverdue(incident, now) ? "Failed" : "Initializing"; }
+                            failure = string.Empty; status = ready ? scheduledStopped ? "ScheduledStopped" : "Warm" : IsOverdue(incident, now) ? "Failed" : "Initializing"; }
                         logger.LogInformation("Indicator health audit completed: ValueDate={ValueDate}; Ready={Ready}; Total={Total}; ElapsedMilliseconds={ElapsedMilliseconds}; Failures={Failures}.",
                             date, read.Count(row => row.Ready), read.Length, auditMilliseconds, read.Where(row => !row.Ready).Select(row => $"{row.ContractId}/{row.TimeFrame}/{row.Indicator}: {row.Reason}").ToArray());
                         if (ready)
@@ -107,7 +109,7 @@ public sealed class IndicatorHealthMonitor(IIndicatorHealthReader reader, IFutur
                 string currentStatus;
                 lock (gate)
                 {
-                    if (status != "Warm" && IsOverdue(incident, now)) status = "Failed";
+                    if (status is not ("Warm" or "ScheduledStopped") && IsOverdue(incident, now)) status = "Failed";
                     if (persistenceFailure.Length > 0) status = "Failed";
                     currentStatus = status;
                 }

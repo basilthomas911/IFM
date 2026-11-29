@@ -49,6 +49,9 @@ public sealed class FuturesItiSignalCompute
 
     internal bool TryCompute(out FuturesItiSignalV2ReadModel signal)
     {
+        if (!double.IsFinite(_command.VixFuturesPrice) || _command.VixFuturesPrice < 0
+            || _command.VixFuturesPrice == 0 && !(_command.TimePeriod == TimeFrameType.Daily && _command.RequireDailyAtr))
+        { signal = default!; return false; }
         if (_command.TimePeriod == TimeFrameType.Daily && _command.RequireDailyAtr && _command.DailyAtr?.IsUsableAt(_command.ContractId, _command.Timestamp) != true
             && (!IsCurrentFrame() || _current!.IntrinsicTimeTrend == IntrinsicTimeTrendType.UpTrend
                 && _command.FuturesPrice <= _current.DownTrendTrigger || IsCurrentFrame()
@@ -240,7 +243,7 @@ public sealed class FuturesItiSignalCompute
 
     FuturesItiSignalV2ReadModel Enrich(FuturesItiSignalV2ReadModel signal)
     {
-        var lambda = CalculateLambda(_command.VixFuturesPrice);
+        var lambda = _command.VixFuturesPrice > 0 ? CalculateLambda(_command.VixFuturesPrice) : 0;
         var threshold = signal.IntrinsicTimeMode == IntrinsicTimeModeType.TrendDirectionChanged
             ? signal.TimePeriod == TimeFrameType.Daily && _command.DailyAtr is { } atr && atr.IsUsableAt(_command.ContractId, _command.Timestamp) ? atr.Value : CalculateDirectionThreshold(signal, lambda)
             : _current!.Threshold;

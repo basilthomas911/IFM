@@ -22,6 +22,32 @@ namespace TomasAI.IFM.Application.MarketData.Rust.Host.Tests;
 public sealed class NativeIndicatorSeedTests(ITestOutputHelper output)
 {
     [Fact]
+    public async Task Cold_ema_bootstrap_cannot_block_cached_ordinary_daily_recovery()
+    {
+        var (database, _) = Cache();
+        var provider = Provider(0m);
+        provider.OpenRangeAsync(Arg.Any<HistoricalProviderRequest>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+            .Returns(call => new Reader(Minutes(call.Arg<HistoricalProviderRequest>())));
+        var retained = await Create(provider, database).ReadAsync(Contract, TimeFrameType.Daily, default);
+        Assert.Equal(48, retained.Length);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        provider.OpenRangeAsync(Arg.Any<HistoricalProviderRequest>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+            .Returns(call => new GatedReplayReader(Minutes(call.Arg<HistoricalProviderRequest>()), entered, release));
+        var owner = Create(provider, database);
+        using var stop = new CancellationTokenSource();
+        var bootstrap = owner.ReadEmaAsync(Contract, TimeFrameType.Daily, 300, stop.Token);
+        try
+        {
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
+            var ordinary = await owner.ReadAsync(Contract, TimeFrameType.Daily, default).WaitAsync(TimeSpan.FromSeconds(3));
+            Assert.Equal(retained, ordinary);
+            Assert.False(bootstrap.IsCompleted);
+        }
+        finally { await stop.CancelAsync(); release.TrySetResult(); }
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => bootstrap);
+    }
+    [Fact]
     public async Task Daily_completed_history_restores_from_cache_across_six_pm_value_date_rollover()
     {
         var (database, saved) = Cache();
@@ -254,6 +280,35 @@ public sealed class NativeIndicatorSeedTests(ITestOutputHelper output)
 
     static readonly DateTimeOffset Now = new(2026, 11, 1, 22, 0, 0, TimeSpan.Zero);
     const string Contract = "ES20261218";
+
+    [Theory]
+    [InlineData(TimeFrameType.OneHour)]
+    [InlineData(TimeFrameType.FourHours)]
+    public async Task Thanksgiving_seed_qualifies_without_requesting_nontrading_afternoon_bars(TimeFrameType frame)
+    {
+        var (database, _) = Cache();
+        var provider = Provider(0m);
+        var close = new DateTimeOffset(2026, 11, 26, 18, 0, 0, TimeSpan.Zero);
+        var reopen = new DateTimeOffset(2026, 11, 26, 23, 0, 0, TimeSpan.Zero);
+        var now = new DateTimeOffset(2026, 11, 27, 13, 0, 0, TimeSpan.Zero);
+        var windows = RsiHistoricalSeedWindowModel.Create(frame, 48, now, new CmeFuturesMarketSessionCalendar());
+        var replay = Substitute.For<INativeSeedReplaySource>();
+        replay.Open(Arg.Any<DatabentoContractRegistration>(), Arg.Any<DateTimeOffset>(), Arg.Any<TimeSpan>(), Arg.Any<CancellationToken>())
+            .Returns(new Reader(windows.Where(window => window.StartUtc >= reopen).Select((window, index) => new HistoricalProviderRecord
+            {
+                Kind = HistoricalProviderRecordKind.Trade, Symbol = "ESZ6", InstrumentId = "42", PublisherId = "1",
+                EventTimestampUtc = window.StartUtc.AddSeconds(1), CloseOrPrice = 100, VolumeOrSize = 1, SourceSequence = index + 1
+            }).ToArray()));
+        provider.OpenRangeAsync(Arg.Any<HistoricalProviderRequest>(), Arg.Any<int>(), Arg.Any<CancellationToken>())
+            .Returns(call => new Reader(Minutes(call.Arg<HistoricalProviderRequest>())
+                .Where(row => row.EventTimestampUtc < close || row.EventTimestampUtc >= reopen).ToArray()));
+        var bars = await Create(provider, database, replay, now).ReadAsync(Contract, frame, default);
+        Assert.Equal(48, bars.Length);
+        Assert.Equal(windows.Select(window => window.EndUtc), bars.Select(bar => bar.IntervalEndUtc));
+        Assert.All(bars.Where(bar => bar.ValueDate == new DateOnly(2026, 11, 26)),
+            bar => Assert.True(bar.LastMarketEventUtc < close));
+        Assert.Equal(bars, await Create(Provider(0m), database, now: now).ReadAsync(Contract, frame, default));
+    }
 
     [Fact]
     public async Task Concurrent_cold_four_hour_requests_seed_once_and_a_new_host_reuses_the_bars()

@@ -3,6 +3,22 @@ from pathlib import Path
 import replay_after_capture as replay
 import session_tool as tools
 class ReplayOrchestrationTests(unittest.TestCase):
+    def test_pinned_dependency_change_is_rejected_even_when_entrypoint_matches(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);api=root/'api';api.mkdir()
+            entry=api/'actual.dll';entry.write_bytes(b'entry');dependency=api/'dependency.dll';dependency.write_bytes(b'qualified')
+            pin=lambda p:{'path':str(p),'sha256':tools.digest(p)}
+            cfg={'apiAssembly':pin(entry),'runtimeDependencies':{'api':{'dependency.dll':pin(dependency)}}}
+            replay.validate_runtime_dependencies(cfg)
+            dependency.write_bytes(b'older')
+            with self.assertRaises(ValueError):replay.validate_runtime_dependencies(cfg)
+            self.assertEqual(cfg['apiAssembly']['sha256'],tools.digest(entry))
+    def test_pinned_dependency_cannot_point_to_another_runtime_tree(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);api=root/'api';api.mkdir()
+            entry=api/'actual.dll';entry.write_bytes(b'entry');other=root/'dependency.dll';other.write_bytes(b'qualified')
+            pin=lambda p:{'path':str(p),'sha256':tools.digest(p)}
+            with self.assertRaises(ValueError):replay.validate_runtime_dependencies({'apiAssembly':pin(entry),'runtimeDependencies':{'api':{'dependency.dll':pin(other)}}})
     def test_relocation_uses_unique_root_identity_and_longest_authoritative_root(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);original=root/'original';sub=original/'nested';out=root/'restored'

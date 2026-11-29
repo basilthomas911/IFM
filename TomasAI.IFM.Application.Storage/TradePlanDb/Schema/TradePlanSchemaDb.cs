@@ -13,10 +13,11 @@ public sealed class TradePlanSchemaDb(IDbConnectionSettings settings, ILogger<Db
     : SchemaDbContext<TradePlanSchemaDb>(settings[TradePlanDbContext.TradePlanDbConnection], logger)
 {
     /// <summary>Gets the trade plan schema for isolated setup and verification.</summary>
-    public static string CreateStatement => TradePlanSchemaSql.Create + "\n" + TradePlanSchemaSql.IronCondorExitIntentCreate;
+    public static string CreateStatement => TradePlanSchemaSql.Create + "\n" + TradePlanSchemaSql.IronCondorExitIntentCreate + "\n" + TradePlanSchemaSql.QuarantineViews;
 
     static readonly SchemaObjectDefinition[] Objects =
         [new("trade_plan", CreateStatement, TradePlanSchemaSql.Drop),
+            new("emulator_scenario_quarantine", TradePlanSchemaSql.QuarantineViews, "SELECT 1;"),
             new("iron_condor_exit_intent", TradePlanSchemaSql.IronCondorExitIntentCreate, "DROP TABLE IF EXISTS trade_plan.iron_condor_exit_intent;")];
 
     /// <inheritdoc />

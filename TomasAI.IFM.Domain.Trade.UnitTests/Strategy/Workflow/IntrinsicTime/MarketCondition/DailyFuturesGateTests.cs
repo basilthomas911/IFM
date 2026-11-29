@@ -21,6 +21,22 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime.Mar
 public sealed class DailyFuturesGateTests
 {
     [Theory]
+    [InlineData(29, true)]
+    [InlineData(30, false)]
+    [InlineData(31, false)]
+    public void Original_creation_time_keeps_the_thirty_second_limit_even_with_a_fresh_delivery(int ageSeconds, bool available)
+    {
+        var (command,snapshot) = DailyFuturesGateTestScenario.Create();
+        var trigger = command.TriggerEvent with { CreatedOn = snapshot.EvaluatedAtUtc.AddSeconds(-ageSeconds),
+            ReceivedOn = snapshot.EvaluatedAtUtc,
+            FuturesItiSignal = command.TriggerEvent.FuturesItiSignal! with { IntrinsicTime = snapshot.EvaluatedAtUtc.AddSeconds(-1) } };
+        command = command with { TriggerEvent = trigger, WorkflowView = command.WorkflowView with { TriggerEvent = trigger } };
+        var result = new MarketConditionAssessmentCalculator().Calculate(command,snapshot,command.CommandId);
+        Assert.Equal(available ? AssessmentAvailability.Available : AssessmentAvailability.Unavailable,result.Assessment.Availability);
+        if (!available) Assert.Contains(DailyFuturesGatePolicy.Prefix+"SIGNAL_STALE",result.Assessment.LimitationReasons);
+    }
+
+    [Theory]
     [InlineData("long", "LongFuture")]
     [InlineData("short", "ShortFuture")]
     public async Task Eligible_gate_reaches_a_validated_selection_with_complete_policy_evidence(string scenario,string variant)

@@ -11,6 +11,54 @@ namespace TomasAI.IFM.Domain.Portfolio.UnitTests.OrderComposition;
 
 public sealed class PortfolioOrderCompositionModelTests
 {
+    [Theory]
+    [InlineData(null, 3)]
+    [InlineData(11, 1)]
+    [InlineData(999, 0)]
+    public async Task Assigned_fund_limits_eligibility_without_falling_back_to_other_funds(int? fundId, int expectedOrders)
+    {
+        var original = Request();
+        var request = original with { Body = original.Body with { AssignedFundId = fundId } };
+        var book = Book(true, true, true);
+        var identities = new TestIdentityAllocator();
+        var result = await PortfolioOrderCompositionModel.EvaluateAsync(request, book, 2, Financial(book), identities);
+        result.TradeOrders.Should().HaveCount(expectedOrders);
+        identities.Allocations.Should().Be(expectedOrders * 2);
+        if (fundId is { })
+        {
+            result.FundDecisions.Should().OnlyContain(value => value.FundId == fundId);
+            result.TradeOrders.Should().OnlyContain(value => value.Id.FundId == fundId);
+            result.CapacityEffects.Should().OnlyContain(value => value.FundId == fundId);
+        }
+    }
+
+    [Fact]
+    public async Task Disabled_assigned_fund_is_rejected_without_fanout_or_allocations()
+    {
+        var original = Request();
+        var request = original with { Body = original.Body with { AssignedFundId = 11 } };
+        var book = Book(true, false, true);
+        var identities = new TestIdentityAllocator();
+        var result = await PortfolioOrderCompositionModel.EvaluateAsync(request, book, 2, Financial(book), identities);
+        result.TradeOrders.Should().BeEmpty();
+        result.FundDecisions.Should().ContainSingle().Which.ReasonCode.Should().Be("FundSpendingDisabled");
+        identities.Allocations.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Assigned_fund_cannot_override_a_different_manual_setup_owner()
+    {
+        var original = Request();
+        var request = original with { Body = original.Body with { AssignedFundId = 10,
+            SetupTrade = new() { FundId = 11, OrderId = 100, TradeId = 200 } } };
+        var book = Book(true, true);
+        var identities = new TestIdentityAllocator();
+        var result = await PortfolioOrderCompositionModel.EvaluateAsync(request, book, 2, Financial(book), identities);
+        result.TradeOrders.Should().BeEmpty();
+        result.CapacityEffects.Should().BeEmpty();
+        identities.Allocations.Should().Be(0);
+    }
+
     [Fact]
     public void Pure_assessment_keeps_shared_capacity_accounting_without_owning_orders_or_mutating_financial_inputs()
     {

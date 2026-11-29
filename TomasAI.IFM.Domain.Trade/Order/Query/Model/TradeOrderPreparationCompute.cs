@@ -20,6 +20,8 @@ public static class TradeOrderPreparationCompute
             || draft is null || draft.CompositionId == Guid.Empty || draft.SetupTrade is not { FundId: > 0, OrderId: > 0, TradeId: > 0 }
             || draft.Components.Length != 1 || tick <= 0 || perLegCommission < 0)
             throw new ArgumentException("Order preparation requires a scoped, valid draft, server context and fee/tick policy.");
+        if (draft.AssignedFundId is { } assigned && assigned != draft.SetupTrade.FundId)
+            throw new ArgumentException("Assigned fund differs from the manual setup owner.");
         var component = draft.Components[0].ToTradeComponent();
         var legs = component.Legs;
         var expected = component.StrategyKind == TradeStrategyKind.FuturesOutright ? 1 : component.StrategyKind == TradeStrategyKind.IronCondor ? 4 : 2;
@@ -51,7 +53,7 @@ public static class TradeOrderPreparationCompute
         }
         var fees = legs.Select(l => perLegCommission * Math.Abs(l.SignedQuantity)).ToArray();
         var totalFees = fees.Sum();
-        var candidate = draft with { StrategyKind = (PortfolioExecutionStrategyKind)component.StrategyKind, ValueDate = valueDate, ValidUntilUtc = nowUtc.AddMinutes(5), DecisionHorizon = horizon,
+        var candidate = draft with { AssignedFundId = draft.SetupTrade.FundId, StrategyKind = (PortfolioExecutionStrategyKind)component.StrategyKind, ValueDate = valueDate, ValidUntilUtc = nowUtc.AddMinutes(5), DecisionHorizon = horizon,
             DeploymentKey = deployment, RequiredCapital = maximumLoss, MaximumLoss = maximumLoss, StressLoss = maximumLoss,
             Notional = notional, ProductSymbol = underlying.Symbol, ProductExchange = underlying.Exchange, ProductCurrency = underlying.Currency,
             Components = [(component with { MinimumSignedNetDebitLimit = limit - 10m * tick, MaximumSignedNetDebitLimit = limit,

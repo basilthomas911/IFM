@@ -24,6 +24,73 @@ fn dataset_health(phase: Phase, desired: bool, connected: bool, resources_ready:
 mod health_tests {
     use super::*;
 
+    fn dataset_row(market: &MarketData, lane: Lane) -> rmpv::Value {
+        market.backend_status(true).unwrap()[2].as_array().unwrap().iter()
+            .find(|row| row[0].as_str() == Some(lane.role())
+                && row[1].as_str() == Some(lane.dataset()))
+            .unwrap().clone()
+    }
+
+    #[tokio::test]
+    async fn healthy_quiet_datasets_omit_prior_recovery_errors_without_erasing_history() {
+        let root = Arc::new(Owner::default());
+        let market = MarketData::new(root.clone(), Arc::new(Clock::new(0, false).unwrap()), None).unwrap();
+        for lane in [Lane::FuturesGlbx, Lane::FuturesXcbf, Lane::OptionsGlbx] {
+            let recovery = market.health(lane);
+            recovery.monitor_provider();
+            let ticket = recovery.replace(Requirements::new(&[Proof::Transport, Proof::Pricing]), Deadline::recovery()).unwrap();
+            let ticket = recovery.fault(ticket, "effective option coverage changed", Deadline::recovery()).unwrap();
+            assert!(recovery.prove(ticket, Proof::Retired));
+            assert!(recovery.prove(ticket, Proof::Transport));
+            assert!(recovery.complete_setup(ticket));
+            assert_eq!(recovery.status().phase, Phase::Starting);
+            assert!(recovery.status().missing.contains(&Proof::Pricing));
+
+            let before = recovery.status();
+            let row = dataset_row(&market, lane);
+            assert_eq!(row[6].as_bool(), Some(true));
+            assert_eq!(row[7].as_str(), Some("Healthy"));
+            assert!(row[8].is_nil(), "Healthy dataset must not expose a historical error: {row:?}");
+            assert!(row[13].is_nil());
+            let copied = recovery.status();
+            assert_eq!(copied.root_error, before.root_error);
+            assert_eq!(copied.latest_error, before.latest_error);
+            assert!(copied.root_error.is_some());
+            assert_eq!(dataset_row(&market, lane), row);
+
+            recovery.fault(ticket, "new provider failure", Deadline::recovery()).unwrap();
+            let row = dataset_row(&market, lane);
+            assert_eq!(row[6].as_bool(), Some(false));
+            assert_eq!(row[7].as_str(), Some("Recovering"));
+            assert_eq!(row[8].as_str(), Some("new provider failure"));
+        }
+        market.shutdown(Deadline::recovery()).await.unwrap();
+        root.stop().unwrap();
+        root.wait_idle(&tokio_util::sync::CancellationToken::new(), Deadline::recovery()).await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn recovering_and_failed_datasets_keep_current_errors_in_the_payload() {
+        let root = Arc::new(Owner::default());
+        let market = MarketData::new(root.clone(), Arc::new(Clock::new(0, false).unwrap()), None).unwrap();
+        for lane in [Lane::FuturesGlbx, Lane::FuturesXcbf, Lane::OptionsGlbx] {
+            let recovery = market.health(lane);
+            recovery.fault(recovery.status().ticket, "provider disconnected", Deadline::recovery()).unwrap();
+            let row = dataset_row(&market, lane);
+            assert_eq!(row[6].as_bool(), Some(false));
+            assert_eq!(row[7].as_str(), Some("Recovering"));
+            assert_eq!(row[8].as_str(), Some("provider disconnected"));
+            recovery.fail("recovery exhausted");
+            let row = dataset_row(&market, lane);
+            assert_eq!(row[6].as_bool(), Some(false));
+            assert_eq!(row[7].as_str(), Some("StoppedError"));
+            assert_eq!(row[8].as_str(), Some("recovery exhausted"));
+        }
+        market.shutdown(Deadline::recovery()).await.unwrap();
+        root.stop().unwrap();
+        root.wait_idle(&tokio_util::sync::CancellationToken::new(), Deadline::recovery()).await.unwrap();
+    }
+
     /// Quiet final subscriptions are healthy; absent quotes remain absent proofs.
     #[tokio::test]
     async fn installed_quiet_dataset_is_ready_without_financial_proofs() {
@@ -121,7 +188,9 @@ impl MarketData {
                 });
             let connected = self.health(lane).connection_alive();
             let (running, healthy, lifecycle) = dataset_health(health.phase, desired.is_some(), connected, self.health(lane).resources_ready());
-            let error = health.latest_error.clone().or(health.root_error.clone());
+            // Installed quiet feeds may retain an incident while financial proofs
+            // are pending. History belongs to recovery audit, not a Healthy error.
+            let error = if healthy { None } else { health.latest_error.clone().or(health.root_error.clone()) };
             let deadline = if matches!(health.phase, Phase::Starting | Phase::Recovering) {
                 health
                     .deadline

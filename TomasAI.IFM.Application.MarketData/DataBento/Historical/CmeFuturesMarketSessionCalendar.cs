@@ -25,6 +25,27 @@ public sealed class CmeFuturesMarketSessionCalendar :
         _earlyCloses = earlyCloses ?? new Dictionary<DateOnly, TimeOnly>();
     }
 
+    // CME Globex equity-index Thanksgiving schedule, in America/New_York.
+    // https://www.cmegroup.com/trading-hours.html
+    // Explicit injected schedules remain authoritative for other products/calendars.
+    static readonly IReadOnlyDictionary<DateOnly, TimeOnly> PublishedEarlyCloses =
+        new Dictionary<DateOnly, TimeOnly>
+        {
+            [new(2026, 11, 26)] = new(13, 0),
+            [new(2026, 11, 27)] = new(13, 15)
+        };
+
+    /// <summary>Uses published equity-index trading halts for indicator coverage,
+    /// independently of the position ledger's regular-session sealing boundary.</summary>
+    public MarketSessionBounds GetIndicatorSession(DateOnly valueDate)
+    {
+        var session = GetSession(valueDate);
+        if (_earlyCloses.ContainsKey(valueDate) || !PublishedEarlyCloses.TryGetValue(valueDate, out var close))
+            return session;
+        return new(valueDate, session.StartUtc, new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(
+            valueDate.ToDateTime(close, DateTimeKind.Unspecified), _marketTimeZone)));
+    }
+
     /// <inheritdoc/>
     public DateOnly GetValueDate(DateTimeOffset exchangeTimestampUtc)
     {

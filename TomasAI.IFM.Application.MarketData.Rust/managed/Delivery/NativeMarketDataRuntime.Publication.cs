@@ -88,7 +88,8 @@ public unsafe struct LivePublication
             FuturesMarketQuoteSnapshot? quote = (Flags & 2) == 0 ? null : new(
                 f[5] != 0 ? f[6] / 1_000_000_000m : null, checked((uint)f[7]),
                 f[9] != 0 ? f[10] / 1_000_000_000m : null, checked((uint)f[11]),
-                checked((uint)f[8]), checked((uint)f[12]), f[1], Timestamp(f[2]), Timestamp(f[3]));
+                checked((uint)f[8]), checked((uint)f[12]), f[1], Timestamp(f[2]), Timestamp(f[3]))
+                { LocalReceivedAtUtc=Timestamp(f[4]) };
             FuturesMarketTradeSnapshot? trade = (Flags & 4) == 0 ? null : new(
                 f[17] / 1_000_000_000m, checked((uint)f[18]), f[14], Timestamp(f[15]), Timestamp(f[16]),
                 (NormalizedTradeAction)f[19], (NormalizedTradeSide)f[20], (NormalizedTradeConditionFlags)f[21], Epoch(f[22], f[23]), f[24]);

@@ -45,11 +45,12 @@ public sealed class PortfolioFundQueryActor(
     : BaseQueryActor<PortfolioFundQueryActor>(actorContext, logger)
 {
     public const string ActorName = PortfolioQueryRoutes.Fund;
-    readonly PortfolioQueryParameters _parameters = new(dbFactory, valueDateProvider);
+    readonly PortfolioQueryParameters _parameters = new(dbFactory, valueDateProvider, operationalGuard);
 
     static readonly IReadOnlyDictionary<string, Func<IActorMessage, IQuery>> _parseMap =
         new Dictionary<string, Func<IActorMessage, IQuery>>(StringComparer.Ordinal)
         {
+            [GetFundOrderTradeActionsQuery.Verb] = static message => message.AsQuery<GetFundOrderTradeActionsQuery, FundOrderTradeActionsReadModel>()!,
             [GetFundBaseContractsQuery.Verb] = static message => message.AsQuery<GetFundBaseContractsQuery, FundBaseContractsReadModel>()!,
             [GetFundQuery.Verb] = static message => message.AsQuery<GetFundQuery, FundMandateReadModel>()!,
             [GetFundRevisionQuery.Verb] = static message => message.AsQuery<GetFundRevisionQuery, PortfolioAggregateRevision>()!,
@@ -70,6 +71,8 @@ public sealed class PortfolioFundQueryActor(
     static readonly IReadOnlyDictionary<Type, Func<PortfolioQueryParameters, IQueryActorContext<PortfolioFundQueryActor>, IQuery, CancellationToken, ValueTask>> _receiveMap =
         new Dictionary<Type, Func<PortfolioQueryParameters, IQueryActorContext<PortfolioFundQueryActor>, IQuery, CancellationToken, ValueTask>>
         {
+            [typeof(GetFundOrderTradeActionsQuery)] = static (parameters, context, query, token) =>
+                PortfolioQueryHandlerModel.ReplyAsync(context, query, ((GetFundOrderTradeActionsQuery)query).ExecuteAsync(parameters, token), token),
             [typeof(GetFundBaseContractsQuery)] = static (parameters, context, query, token) =>
                 PortfolioQueryHandlerModel.ReplyAsync(context, query, ((GetFundBaseContractsQuery)query).ExecuteAsync(parameters, token), token),
             [typeof(GetFundQuery)] = static (parameters, context, query, token) =>

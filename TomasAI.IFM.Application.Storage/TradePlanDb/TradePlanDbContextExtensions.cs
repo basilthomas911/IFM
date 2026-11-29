@@ -134,19 +134,19 @@ internal static class TradePlanDbContextExtensions
         DateOnly date, int offset, int size, long? maximumRevision, CancellationToken token,
         bool returnContinuation = false, byte[]? pagingState = null)
     {
-        var table = "trade_plan." + strategy.ToTradePlanTable();
+        var table = "trade_plan." + strategy.ToTradePlanTable() + "_active";
         return PostgresTradePlanOffsetReadSession.OpenAsync(context.ConnectionString, table, position, date, offset, size,
             maximumRevision, token, returnContinuation, pagingState);
     }
 
     internal Task<QueryPage<StrategyTradePlanSnapshot>> GetHistoryAsyncCore(StrategyPositionId position, TradeStrategyKind strategy, DateOnly date, int size, byte[]? cursor = null, CancellationToken token = default)
     {
-        return context.ReadPageAsync<StrategyTradePlanSnapshot>("trade_plan." + strategy.ToTradePlanTable(), PositionFilter, (object?[])new GetTradePlan(position.Trade.PortfolioId, position.Trade.FundId, position.Trade.OrderId, position.Trade.TradeId, position.PositionId, date).Bind(), PlanOrder, size, cursor, token);
+        return context.ReadPageAsync<StrategyTradePlanSnapshot>("trade_plan." + strategy.ToTradePlanTable() + "_active", PositionFilter, (object?[])new GetTradePlan(position.Trade.PortfolioId, position.Trade.FundId, position.Trade.OrderId, position.Trade.TradeId, position.PositionId, date).Bind(), PlanOrder, size, cursor, token);
     }
 
     internal Task<QueryPage<StrategyTradePlanSnapshot>> GetActivityAsyncCore(DateOnly date, int size, byte[]? cursor = null, CancellationToken token = default)
     {
-        return context.ReadPageAsync<StrategyTradePlanSnapshot>("trade_plan.position_trade_plan_activity_by_date", "valuedate=$1", [date], ActivityOrder, size, cursor, token);
+        return context.ReadPageAsync<StrategyTradePlanSnapshot>("trade_plan.position_trade_plan_activity_by_date_active", "valuedate=$1", [date], ActivityOrder, size, cursor, token);
     }
 
     internal async Task<ExitPositionWorkflowProjection?> GetCurrentExitWorkflowAsyncCore(StrategyPositionId position, DateOnly date, CancellationToken token = default)
@@ -158,7 +158,7 @@ internal static class TradePlanDbContextExtensions
 
     internal Task<QueryPage<ExitPositionWorkflowProjection>> GetExitWorkflowTimelineAsyncCore(StrategyPositionId position, DateOnly date, int size, byte[]? cursor = null, CancellationToken token = default)
     {
-        return context.ReadPageAsync<ExitPositionWorkflowProjection>("trade_plan.position_exit_workflow", PositionFilter, (object?[])new GetTradePlan(position.Trade.PortfolioId, position.Trade.FundId, position.Trade.OrderId, position.Trade.TradeId, position.PositionId, date).Bind(), WorkflowOrder, size, cursor, token);
+        return context.ReadPageAsync<ExitPositionWorkflowProjection>("trade_plan.position_exit_workflow_active", PositionFilter, (object?[])new GetTradePlan(position.Trade.PortfolioId, position.Trade.FundId, position.Trade.OrderId, position.Trade.TradeId, position.PositionId, date).Bind(), WorkflowOrder, size, cursor, token);
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA2100", Justification = "This storage executor accepts application SQL from reviewed schema/query contracts; runtime values are sent as bound parameters rather than interpolated into SQL.")]
@@ -300,7 +300,7 @@ internal sealed class PostgresTradePlanOffsetReadSession(
             transaction = await connection.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, token)
             .ConfigureAwait(false);
             // The split uses the Iron Condor observation-time index.
-            var metadataTemplate = table == "trade_plan.iron_condor_trade_plan"
+            var metadataTemplate = table is "trade_plan.iron_condor_trade_plan" or "trade_plan.iron_condor_trade_plan_active"
                 ? maximumRevision.HasValue ? TradePlanDbSql.AnchoredHistoryMetadataTemplate : TradePlanDbSql.LatestHistoryMetadataTemplate
                 : TradePlanDbSql.OffsetHistoryMetadataTemplate;
             await using var count = new NpgsqlCommand(table.BuildTradePlanStatement(metadataTemplate), connection, transaction);

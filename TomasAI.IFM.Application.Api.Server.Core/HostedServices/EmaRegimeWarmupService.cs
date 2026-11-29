@@ -34,13 +34,34 @@ public sealed class EmaRegimeWarmupService(IDbContextFactory databases, IMarketD
         {
             do
             {
-                if (!market.TryGetOnTheRunFuturesContract("ES", out var contract)) continue;
                 // Each horizon owns its retry loop as well as its acquisition budget.
                 // A long Weekly download cannot hold Daily or Monthly refreshes.
-                await RestoreOrSeedAsync(contract.ContractId, horizon, stoppingToken).ConfigureAwait(false);
+                await WarmHorizonAsync(horizon, stoppingToken).ConfigureAwait(false);
             } while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
+    }
+
+    internal async Task<bool> WarmHorizonAsync(TimeFrameType horizon, CancellationToken token)
+    {
+        try
+        {
+            if (!market.TryGetOnTheRunFuturesContract("ES", out var contract))
+            {
+                var date = calendar.GetValueDate(clock.GetUtcNow());
+                var contracts = await market.PrepareSessionAsync(date, token).ConfigureAwait(false);
+                contract = contracts.Where(item => item.Symbol == "ES" && item.IsValid && item.LastTradeDate >= date
+                        && item.LastTradeDate.Month is 3 or 6 or 9 or 12)
+                    .OrderBy(item => item.LastTradeDate).ThenBy(item => item.ContractId, StringComparer.Ordinal).FirstOrDefault();
+                if (contract is null) return false;
+            }
+            return await RestoreOrSeedAsync(contract.ContractId, horizon, token).ConfigureAwait(false);
+        }
+        catch (Exception error) when (!token.IsCancellationRequested)
+        {
+            logger.LogWarning(error, "EMA contract preparation remains pending for {Horizon}; retrying.", horizon);
+            return false;
+        }
     }
 
     public async Task<bool> RestoreOrSeedAsync(string contract, TimeFrameType horizon, CancellationToken token)
@@ -60,8 +81,19 @@ public sealed class EmaRegimeWarmupService(IDbContextFactory databases, IMarketD
                 var minimum = RsiHistoricalSeedWindowModel.Create(frame, 1, clock.GetUtcNow().AddSeconds(-30), calendar)[0].StartUtc;
                 if (signal.Metadata.MarketDataAsOfUtc >= minimum) return true;
             }
-            var original = await market.ReadEmaSeedBarsAsync(contract, frame, 300, ct).ConfigureAwait(false);
-            if (original.Length < 200 || original.Any(b => !b.IsComplete || !b.IsValid || b.ContractId != contract || b.TimeFrame != frame)) return false;
+            var resume = signal is { IsWarm: true, Ema20: > 0, Ema50: > 0, Ema200: > 0, Metadata.IsValid: true };
+            // A durable warm checkpoint needs only its missing suffix, not another
+            // contract-lifetime download of 300 sessions on every stale observation.
+            var original = resume
+                ? await market.ReadIndicatorSeedBarsAsync(contract, frame, ct).ConfigureAwait(false)
+                : await market.ReadEmaSeedBarsAsync(contract, frame, 300, ct).ConfigureAwait(false);
+            if (resume && original.Length > 0 && signal!.Metadata.MarketDataAsOfUtc <
+                RsiHistoricalSeedWindowModel.Create(frame, 1, original[0].IntervalStartUtc, calendar)[0].StartUtc)
+            {
+                resume = false;
+                original = await market.ReadEmaSeedBarsAsync(contract, frame, 300, ct).ConfigureAwait(false);
+            }
+            if (original.Length < (resume ? 1 : 200) || original.Any(b => !b.IsComplete || !b.IsValid || b.ContractId != contract || b.TimeFrame != frame)) return false;
             var bars = original.Select(bar => bar with { MarketSeriesIdentity = series,
                 ObservationId = FuturesTradeSessionBarId.Create(series, frame, bar.IntervalEndUtc, bar.LastSourceSequence) }).ToArray();
             // Preserve source bars durably as well as the actor's full EMA checkpoint.
@@ -70,7 +102,7 @@ public sealed class EmaRegimeWarmupService(IDbContextFactory databases, IMarketD
             var entity = new FuturesTradeSessionBarEntityId(series, frame);
             var result = await actors.RequestAsync<SeedFuturesEmaSignalsCommand, FuturesTradeSessionBarEntityId>(new()
             {
-                EntityId = entity, CommandId = Guid.CreateVersion7(), PostEvents = true, Observations = bars, InitializeEma200 = true,
+                EntityId = entity, CommandId = Guid.CreateVersion7(), PostEvents = true, Observations = bars, InitializeEma200 = !resume,
                 Subject = new(ActorType.Command, SeedFuturesEmaSignalsCommand.Actor, SeedFuturesEmaSignalsCommand.Verb, entity.Format())
             }, ct).ConfigureAwait(false);
             if (!result.Success) throw new InvalidOperationException(result.ErrorMessage);

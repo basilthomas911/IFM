@@ -5,6 +5,7 @@ namespace TomasAI.IFM.Shared.MarketData.Contracts.TickAggregation;
 /// <summary>One local ordered ITI consumer, before optional actor fan-out. Registered only by the fenced runtime.</summary>
 public static class FuturesItiOrderedIngress
 {
+    public const string AwaitingFirstInputReason = "Ordered ITI source is awaiting its first current committed input.";
     static Func<FuturesMarketPriceUpdatedRealtimeEvent, CancellationToken, ValueTask>? consumer;
     static Func<FuturesTradeReplayBatchRealtimeEvent, CancellationToken, ValueTask>? replayConsumer;
     static Func<FuturesMarketPriceUpdatedRealtimeEvent,CancellationToken,ValueTask>? recoveryConsumer;
@@ -36,7 +37,7 @@ public static class FuturesItiOrderedIngress
         if (Interlocked.CompareExchange(ref consumer, value, null) is not null)
             throw new InvalidOperationException("ITI ordered consumer already registered.");
         Interlocked.Exchange(ref enabled, 1);
-        SetHealth(false, "Ordered ITI source is awaiting its first current committed input.");
+        SetHealth(false, AwaitingFirstInputReason);
     }
     public static void Unregister(Func<FuturesMarketPriceUpdatedRealtimeEvent, CancellationToken, ValueTask> value)
         => Interlocked.CompareExchange(ref consumer, null, value);

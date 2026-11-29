@@ -12,6 +12,20 @@ namespace TomasAI.IFM.Domain.Portfolio.UnitTests.Workflow;
 
 public sealed class FundTradeExecutionLifecycleTests
 {
+    [Fact]
+    public void Cancelled_unfilled_trade_is_removable_only_after_authoritative_submission_release()
+    {
+        var (aggregate, evidence) = Fixture(includeClosing: false);
+        var submitted = aggregate.RecordFundTradeSubmission(evidence);
+        var request = new ManualFundOrderTradeMutationRequest { PortfolioId = 1, FundId = 2, OrderId = 10, TradeId = 20,
+            ExpectedOrderVersion = submitted.AggregateVersion, RequestedAtUtc = Now };
+        Assert.Throws<InvalidOperationException>(() => aggregate.RemoveManualTrade(request));
+        var cancelled = aggregate.ReleaseFundTradeSubmission(evidence);
+        Assert.Equal(nameof(TradeState.OrderCancelled), cancelled.Trades.Single().TradeState);
+        Assert.Empty(aggregate.RemoveManualTrade(request with { ExpectedOrderVersion = cancelled.AggregateVersion }).Trades);
+        // A repeated click still goes through version/membership validation.
+        Assert.ThrowsAny<Exception>(() => aggregate.RemoveManualTrade(request));
+    }
     [Theory]
     [InlineData("TradeToOpen")]
     [InlineData("OrderSubmitted")]

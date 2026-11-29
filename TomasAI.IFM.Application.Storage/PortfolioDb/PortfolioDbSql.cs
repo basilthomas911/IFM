@@ -516,12 +516,29 @@ public static class PortfolioDbSql
     /// <summary>SQL for select fund performance.</summary>
     internal const string Financial_FinancialQueryStore_SelectFundPerformance =
         """
-        SELECT t.transaction_id,t.operation_id,o.financial_revision,t.item_ordinal,t.payload::text
-        FROM portfolio_financial.ledger_transaction t JOIN portfolio_financial.financial_operation_receipt o
-          ON o.portfolio_id=t.portfolio_id AND o.operation_id=t.operation_id
-        WHERE t.portfolio_id=$1 AND t.fund_id=$2 AND o.financial_revision<=$3
-          AND t.accounting_date >= $4 AND t.accounting_date <= $5
-        ORDER BY o.financial_revision,t.item_ordinal;
+        WITH RECURSIVE relevant AS (
+            SELECT t.transaction_id,t.operation_id,o.financial_revision,t.item_ordinal,t.payload,
+                j.journal_id
+            FROM portfolio_financial.ledger_transaction t
+            JOIN portfolio_financial.financial_operation_receipt o
+              ON o.portfolio_id=t.portfolio_id AND o.operation_id=t.operation_id
+            LEFT JOIN portfolio_financial.ledger_journal j ON j.transaction_id=t.transaction_id
+            WHERE t.portfolio_id=$1 AND t.fund_id=$2 AND o.financial_revision<=$3
+              AND t.accounting_date >= $4 AND t.accounting_date <= $5 AND t.kind<>10
+            UNION ALL
+            SELECT t.transaction_id,t.operation_id,o.financial_revision,t.item_ordinal,t.payload,
+                j.journal_id
+            FROM relevant parent
+            JOIN portfolio_financial.ledger_journal j ON j.reversal_journal_id=parent.journal_id
+            JOIN portfolio_financial.ledger_transaction t ON t.transaction_id=j.transaction_id
+            JOIN portfolio_financial.financial_operation_receipt o
+              ON o.portfolio_id=t.portfolio_id AND o.operation_id=t.operation_id
+            WHERE t.portfolio_id=$1 AND t.fund_id=$2 AND o.financial_revision<=$3 AND t.kind=10
+        )
+        SELECT r.transaction_id,r.operation_id,r.financial_revision,r.item_ordinal,r.payload::text,
+            r.journal_id,COALESCE((SELECT sum(e.debit) FROM portfolio_financial.ledger_entry e
+                WHERE e.journal_id=r.journal_id),0)
+        FROM relevant r ORDER BY r.financial_revision,r.item_ordinal;
         """;
 
     /// <summary>Reads event stream id rows.</summary>

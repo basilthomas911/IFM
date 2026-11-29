@@ -64,10 +64,12 @@ public sealed class EmulatorOwnerCheckpointTests
             File.WriteAllText(path,JsonSerializer.Serialize(legacy));var id=Guid.NewGuid();EmulatorOwnerCheckpointReceipt receipt;
             using(var store=new FileEmulatorLedgerStore(path))
             {
+                Assert.Throws<InvalidDataException>(()=>new EmulatorLedger(Scenario(),new Clock(),store));
+                store.Save(EmulatorCheckpointScope.BindLegacy(legacy,Scenario(),EmulatorCheckpointScope.Hash(legacy)));
                 var ledger=new EmulatorLedger(Scenario(),new Clock(),store);receipt=ledger.CheckpointOwner(id);var actual=store.Load()!;
                 Assert.Equal(legacy.Cash,actual.Cash);Assert.Equal(224,actual.Sequence);Assert.Equal(33,actual.Generation);Assert.Equal(1,actual.CommitRevision);
                 var normalizedLegacy=legacy with{QuoteReceipts=[],MatchReceipts=[]};
-                Assert.Equal(JsonSerializer.Serialize(normalizedLegacy),JsonSerializer.Serialize(actual with{CommitRevision=0,OwnerCheckpoints=null}));
+                Assert.Equal(JsonSerializer.Serialize(normalizedLegacy),JsonSerializer.Serialize(actual with{CommitRevision=0,OwnerCheckpoints=null,IsolationScope=null,AccountAlias=null}));
                 receipt.Snapshot.Positions[0]=new("CORRUPTED-CALLER",99,1m);
                 Assert.Equal("ES-ORIGINAL",ledger.CheckpointOwner(id).Snapshot.Positions[0].ContractId);
                 receipt=ledger.CheckpointOwner(id);

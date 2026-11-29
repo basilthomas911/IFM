@@ -80,7 +80,7 @@ public sealed class RealtimeDurableBrokerTests
                 Assert.Equal(0, restarted.PendingSourceCount);
             }
             var js = await manager.GetJetStreamContextAsync(connection.Url);
-            var streamName = options.StreamPrefix + "_" + options.Epoch + "_" + RealtimeMailboxCodec.ActorKey(subject.Name);
+            var streamName = RealtimeMailboxStreamLayout.Stream(options,subject.ThreadId);
             await js.DeleteStreamAsync(streamName);
             await using (var missingBrokerState = new DurableRealtimeMailboxHub(options, connection, manager, NullLogger<DurableRealtimeMailboxHub>.Instance))
             {
@@ -145,7 +145,7 @@ public sealed class RealtimeDurableBrokerTests
             }
             (await held.Task).Dispose(); Volatile.Write(ref holding, false);
             var js = await manager.GetJetStreamContextAsync(connection.Url);
-            await js.DeleteStreamAsync(options.StreamPrefix + "_" + options.Epoch + "_" + RealtimeMailboxCodec.ActorKey(subject.Name));
+            await js.DeleteStreamAsync(RealtimeMailboxStreamLayout.Stream(options,subject.ThreadId));
             await using (var hub = new DurableRealtimeMailboxHub(options, connection, manager, NullLogger<DurableRealtimeMailboxHub>.Instance))
             {
                 await hub.StartAsync(supervisor);

@@ -2,6 +2,7 @@ using MessagePack;
 using System.Security.Cryptography;
 using NSubstitute;
 using System.Reflection;
+using TomasAI.IFM.Shared.EventModelActor;
 using TomasAI.IFM.Application.MarketData.Contracts;
 using TomasAI.IFM.Application.MarketData.OperationsHealth;
 using TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Realtime.Actor;
@@ -73,6 +74,87 @@ public sealed class FuturesItiSourceCaptureProtocolTests:IDisposable
         var date=new DateOnly(2026,11,20);var time=new DateTimeOffset(2026,11,20,15,0,0,TimeSpan.Zero);var epoch=Guid.NewGuid();var generation=Guid.NewGuid();
         return Enumerable.Range(1,count).Select(index=>new FuturesMarketPriceUpdatedRealtimeEvent{Id=Guid.NewGuid(),EntityId=new("ES20261218",date,AssetTypeId.Futures),SourceDataset="GLBX.MDP3",SourceGenerationId=generation,UpdateSource=FuturesMarketPriceUpdateSource.Trade,
             Price=new("ES20261218",42,1,AssetTypeId.Futures,date,null,new FuturesMarketTradeSnapshot(6510+index*.25m,2,912+index,time.AddMilliseconds(index),time.AddMilliseconds(index+1),NormalizedTradeAction.New,NormalizedTradeSide.Buy,NormalizedTradeConditionFlags.None,epoch,index))}).ToArray();
+    }
+    [Fact]
+    public async Task Ordered_Daily_capture_requires_ATR_but_not_VX_and_freezes_absence_without_a_substitute()
+    {
+        var root=Root();var source=BatchSources(1)[0];var context=Context(out var market);
+        var contract=new TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel("ES20261218","ES","ESZ6","ES","FUT","USD","CME","50",new(2026,12,18),true);
+        market.TryGetOnTheRunFuturesContract("ES",out Arg.Any<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel>())
+            .Returns(call=>{call[1]=contract;return true;});
+        var at=source.Price.Trade!.Value.EventTimestamp;
+        TomasAI.IFM.Domain.MarketData.Analytics.RegimeDiscovery.RegimeDiscoverySignalCacheAdapter.Publish(new TomasAI.IFM.Domain.MarketData.Analytics.Shared.ViewModels.FuturesAtrSignalReadModel
+        {
+            ContractId=contract.ContractId,ValueDate=source.EntityId.ValueDate,TimePeriod=TimeFrameType.FiveMinutes,PeriodLength=14,AtrValue=8,IsWarm=true,
+            Metadata=new(){ContractId=contract.ContractId,ValueDate=source.EntityId.ValueDate,IsValid=true,MarketDataAsOfUtc=at.AddMinutes(-5),CalculatedAtUtc=at.AddMinutes(-5),SourceSequence=123,
+                SignalKey=new(TomasAI.IFM.Domain.MarketData.Analytics.Shared.Common.MarketSeriesIdentity.ForContract(contract.ContractId),TomasAI.IFM.Domain.MarketData.Analytics.Shared.Common.MarketAnalyticsSignalKind.Atr,TimeFrameType.FiveMinutes,"no-vx-test")}
+        });
+        try
+        {
+            await using var wal=new FuturesItiInputWal(root);await using var runtime=Runtime(context,wal,root);
+            var freeze=typeof(FuturesItiOrderedRuntime).GetMethod("FreezeTrade",BindingFlags.NonPublic|BindingFlags.Instance)!;
+            var input=(GenerateFuturesItiSignalCommand)freeze.Invoke(runtime,[source,true])!;
+            Assert.Null(input.InputUnavailableReason);Assert.Equal(0,input.VixFuturesPrice);Assert.Equal(8,input.DailyAtr!.Value);
+            var restored=FuturesItiJournalEnvelope.Decode(FuturesItiJournalEnvelope.Encode(input),0);
+            Assert.Null(restored.InputUnavailableReason);Assert.Equal(0,restored.VixFuturesPrice);Assert.Equal(input.DailyAtr,restored.DailyAtr);
+            var later=source with {Price=source.Price with {Trade=source.Price.Trade.Value with {EventTimestamp=at.AddMinutes(12)}}};
+            var stale=(GenerateFuturesItiSignalCommand)freeze.Invoke(runtime,[later,true])!;
+            Assert.Contains("ATR",stale.InputUnavailableReason);
+        }
+        finally{Directory.Delete(root,true);}
+    }
+    [Fact]
+    public async Task Unavailable_historical_recovery_preserves_the_original_age_and_causation()
+    {
+        var root=Root();var source=BatchSources(1)[0];
+        var origin=new MessageOrigin(new DateTimeOffset(2026,11,20,15,0,0,TimeSpan.Zero),"historical",Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid());
+        MessageOrigins.Restore(source,origin);
+        try
+        {
+            await using var wal=new FuturesItiInputWal(root);await using var runtime=Runtime(Context(out _),wal,root);
+            await Invoke(runtime,"ValidateOriginalTradeAsync",source);
+            var pending=(System.Collections.IDictionary)typeof(FuturesItiOrderedRuntime).GetField("preparedSources",BindingFlags.NonPublic|BindingFlags.Instance)!.GetValue(runtime)!;
+            var queued=pending[source.Id]!;
+            var input=(GenerateFuturesItiSignalCommand)queued.GetType().GetProperty("Command")!.GetValue(queued)!;
+            Assert.NotNull(input.InputUnavailableReason);Assert.Equal(origin,MessageOrigins.Get(input));
+            Assert.Equal(origin,MessageOrigins.Get(FuturesItiJournalEnvelope.Decode(input.JournalPayload!,1)));
+            await Invoke(runtime,"ValidateOriginalTradeAsync",source);
+            Assert.Equal(origin,MessageOrigins.Get(input));
+        }
+        finally{Directory.Delete(root,true);}
+    }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Prepared_commands_keep_the_exact_journal_origin_in_memory_on_retry_and_cold_replay(bool batch)
+    {
+        var root=Root();var sources=BatchSources(batch?2:1);
+        try
+        {
+            await using var wal=new FuturesItiInputWal(root);await using var runtime=Runtime(Context(out _),wal,root);
+            if(batch)await runtime.PrepareBatchAsync(sources,default);
+            else await (ValueTask)typeof(FuturesItiOrderedRuntime).GetMethod("CaptureAsync",BindingFlags.NonPublic|BindingFlags.Instance)!.Invoke(runtime,new object[]{sources[0],CancellationToken.None,true})!;
+            var pending=(System.Collections.IDictionary)typeof(FuturesItiOrderedRuntime).GetField("preparedSources",BindingFlags.NonPublic|BindingFlags.Instance)!.GetValue(runtime)!;
+            var origins=new Dictionary<Guid,MessageOrigin>();
+            foreach(var source in sources)
+            {
+                var queued=pending[source.Id]!;
+                var command=(GenerateFuturesItiSignalCommand)queued.GetType().GetProperty("Command")!.GetValue(queued)!;
+                var origin=MessageOrigins.Get(command);Assert.NotNull(origin);Assert.Equal(source.Id,origin.CausationId);
+                Assert.Equal(origin.OriginatedAtUtc.UtcDateTime,command.OriginatedOn);
+                var restored=FuturesItiJournalEnvelope.Decode(command.JournalPayload!,1);
+                Assert.Equal(origin,MessageOrigins.Get(restored));Assert.Equal(command.OriginatedOn,restored.OriginatedOn);
+                origins.Add(source.Id,origin);
+            }
+            if(batch)await runtime.PrepareBatchAsync(sources,default);
+            else await (ValueTask)typeof(FuturesItiOrderedRuntime).GetMethod("CaptureAsync",BindingFlags.NonPublic|BindingFlags.Instance)!.Invoke(runtime,new object[]{sources[0],CancellationToken.None,true})!;
+            await foreach(var row in wal.ReplayAsync())
+            {
+                var restored=FuturesItiJournalEnvelope.Decode(row.Payload,1);
+                Assert.Equal(origins[restored.SourceEventId],MessageOrigins.Get(restored));
+            }
+        }
+        finally{Directory.Delete(root,true);}
     }
     [Fact]
     public async Task Batch_preparation_freezes_all_original_inputs_and_retry_never_resamples_them()

@@ -29,6 +29,7 @@ public sealed class ApplicationSchemaInitializer(
         cancellationToken.ThrowIfCancellationRequested();
         // Native domain outboxes and receipts reference the authoritative event log.
         await services.GetRequiredService<EventSourceSchemaDb>().CreateAllAsync().ConfigureAwait(false);
+        await services.GetRequiredService<TradeSchemaDb>().CreateAsync(["emulator_scenario_quarantine_registry"], cancellationToken).ConfigureAwait(false);
         var initializers = new Func<Task>[]
         {
             services.GetRequiredService<TradeSchemaDb>().CreateAllAsync,

@@ -11,6 +11,26 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime.Ris
 public sealed class PortfolioOrderCompositionMapperTests
 {
     [Theory]
+    [InlineData("LongFuture")]
+    [InlineData("BullCallDebit")]
+    [InlineData("ShortBalancedIronCondor")]
+    public async Task Workflow_assignment_pins_the_portfolio_and_fund_in_the_hashed_request(string variant)
+    {
+        var view = await NeutralView(variant);
+        var unassigned = PortfolioOrderCompositionMapper.CreateRequest(view, 101, view.UpdatedAtUtc);
+        unassigned.Body.AssignedFundId.Should().BeNull();
+        var candidate = view.OrderComposition.Result!.ReadCompositionResult().Candidate!;
+        view = view with { EntityId = view.EntityId with { Assignment = new(101, 703, "Monthly development",
+            "Future", "ES", TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType.Monthly,
+            candidate.DeploymentKey, 1, view.StartedAtUtc, null) } };
+        var assigned = PortfolioOrderCompositionMapper.CreateRequest(view, 999, view.UpdatedAtUtc);
+        assigned.PortfolioId.Should().Be(101);
+        assigned.Body.AssignedFundId.Should().Be(703);
+        assigned.InputSha256.Should().NotBe(unassigned.InputSha256);
+        assigned.InputSha256.Should().Be(TomasAI.IFM.Domain.Portfolio.Shared.Financial.FinancialCanonicalHash.Request(assigned));
+    }
+
+    [Theory]
     [InlineData("LongFuture", 1)]
     [InlineData("BullCallDebit", 2)]
     [InlineData("ShortBalancedIronCondor", 4)]

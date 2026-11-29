@@ -205,7 +205,11 @@ public class FuturesItiSignalCommandActor(ICommandActorContext<FuturesItiSignalC
         [typeof(GenerateFuturesItiSignalCommand)] = cmd =>
         {
             var e = (GenerateFuturesItiSignalCommand)cmd;
-            return new List<ValidationError>().ValidateCommandId(e.CommandId, e.CommandName).ValidateEntityId(e.EntityId, e.CommandName).ValidateContractId(e.ContractId, e.CommandName).ValidateDateOnly(e.ValueDate, e.CommandName, "ValueDate").ValidateDateOnly(e.TimeFrameStartValueDate, e.CommandName, "ValueDate").ValidateTimePeriod(e.TimePeriod, e.CommandName).ValidateTimestamp(e.Timestamp, e.CommandName).ValidateFuturesPrice(e.FuturesPrice, e.CommandName).ValidateVixFuturesPrice(e.VixFuturesPrice, e.CommandName);
+            var errors = new List<ValidationError>().ValidateCommandId(e.CommandId, e.CommandName).ValidateEntityId(e.EntityId, e.CommandName).ValidateContractId(e.ContractId, e.CommandName).ValidateDateOnly(e.ValueDate, e.CommandName, "ValueDate").ValidateDateOnly(e.TimeFrameStartValueDate, e.CommandName, "ValueDate").ValidateTimePeriod(e.TimePeriod, e.CommandName).ValidateTimestamp(e.Timestamp, e.CommandName).ValidateFuturesPrice(e.FuturesPrice, e.CommandName);
+            // Zero explicitly means absent optional VX; malformed context is never accepted.
+            if (!(e.TimePeriod == TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType.Daily && e.RequireDailyAtr && e.VixFuturesPrice == 0))
+                errors.ValidateVixFuturesPrice(e.VixFuturesPrice, e.CommandName);
+            return errors;
         },
         [typeof(ClearFuturesItiSignalHoldTradeCommand)] = cmd =>
         {

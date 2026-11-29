@@ -31,8 +31,20 @@ public sealed class IndicatorHealthReader(IDbContextFactory databases, IMarketDa
     /// <summary>Reads every automatically attached ES interval plus session VWAP and VX dependencies with bounded concurrency.</summary>
     public async Task<IndicatorHealthEntry[]> ReadAsync(DateOnly date, CancellationToken token)
     {
+        if (parameters is { Enabled: true, RunId: null })
+            return [new("ES", TimeFrameType.None, "Parameter startup", false, false, null, null,
+                "Awaiting applied startup parameter generation")];
         if (!market.TryGetOnTheRunFuturesContract("ES", out var contract))
-            return [new("ES", TimeFrameType.None, "Contract", false, false, null, null, "Current ES contract unavailable")];
+        {
+            // Closed-session startup prepares the catalog without attaching live streams.
+            // Audit that catalog rather than requiring the live on-the-run cache.
+            var contracts = await market.PrepareSessionAsync(date, token).ConfigureAwait(false);
+            contract = contracts.Where(item => item.Symbol == "ES" && item.IsValid && item.LastTradeDate >= date
+                    && item.LastTradeDate.Month is 3 or 6 or 9 or 12)
+                .OrderBy(item => item.LastTradeDate).ThenBy(item => item.ContractId, StringComparer.Ordinal).FirstOrDefault();
+            if (contract is null)
+                return [new("ES", TimeFrameType.None, "Contract", false, false, null, null, "Current ES contract unavailable")];
+        }
         var now = clock.GetUtcNow();
         var rows = new ConcurrentBag<IndicatorHealthEntry>();
         await Parallel.ForEachAsync(IndicatorHealthRegistry.IntradayFrames.Append(TimeFrameType.Daily),

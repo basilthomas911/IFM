@@ -3,6 +3,24 @@ namespace TomasAI.IFM.Application.Storage.TradePlanDb.Schema;
 /// <summary>Contains PostgreSQL schema statements for TradePlanDb.</summary>
 public static class TradePlanSchemaSql
 {
+    internal const string QuarantineViews = TomasAI.IFM.Application.Storage.TradeDb.Schema.TradeSchemaSql.EmulatorScenarioQuarantineRegistryCreate + """
+        CREATE OR REPLACE VIEW trade_plan.futures_trade_plan_active AS SELECT p.* FROM trade_plan.futures_trade_plan p
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid);
+        CREATE OR REPLACE VIEW trade_plan.iron_condor_trade_plan_active AS SELECT p.* FROM trade_plan.iron_condor_trade_plan p
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid);
+        CREATE OR REPLACE VIEW trade_plan.vertical_spread_trade_plan_active AS SELECT p.* FROM trade_plan.vertical_spread_trade_plan p
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid);
+        CREATE OR REPLACE VIEW trade_plan.position_trade_plan_activity_by_date_active AS SELECT p.* FROM trade_plan.position_trade_plan_activity_by_date p
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid);
+        CREATE OR REPLACE VIEW trade_plan.position_exit_workflow_active AS SELECT p.* FROM trade_plan.position_exit_workflow p
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid);
+        """;
+
     public const string IronCondorExitIntentCreate = """
         CREATE TABLE IF NOT EXISTS trade_plan.iron_condor_exit_intent (
             positionid uuid PRIMARY KEY, payload bytea NOT NULL,

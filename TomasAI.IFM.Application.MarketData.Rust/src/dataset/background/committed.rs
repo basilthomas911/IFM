@@ -19,9 +19,9 @@ impl Configuration {
             }
             let loaded = directory
                 .load(
-                    || {
+                    || async {
                         self.discovery
-                            .read_committed("IFM", parent.clone(), stop, deadline)
+                            .read_committed_after("IFM", parent.clone(), stop, deadline, directory.accepted()?).await
                     },
                     stop,
                     deadline,

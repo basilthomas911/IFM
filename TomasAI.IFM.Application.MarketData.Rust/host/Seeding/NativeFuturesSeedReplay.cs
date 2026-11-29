@@ -25,7 +25,7 @@ public sealed class NativeFuturesSeedReplay(
     IDbContextFactory? databases = null)
 {
     const int BarCount = 48;
-    readonly ConcurrentDictionary<(string ContractId, TimeFrameType Frame), SemaphoreSlim> acquisitions = new();
+    readonly ConcurrentDictionary<(string ContractId, TimeFrameType Frame, int Count), SemaphoreSlim> acquisitions = new();
     readonly SharedShortSeedReplay shortReplay = new();
 
     public Task<FuturesTradeSessionBarReadModel[]> ReadAsync(string contractId, CancellationToken cancellationToken)
@@ -62,7 +62,9 @@ public sealed class NativeFuturesSeedReplay(
 
         // Waiters recheck the durable coverage after the owner finishes. A timed-out
         // caller cannot start a competing replay or erase previously qualified bars.
-        var acquisition = acquisitions.GetOrAdd((contractId, timeFrame), static _ => new SemaphoreSlim(1));
+        // A cold EMA200 download must not hold ordinary 48-bar recovery behind it.
+        // Equal-size readers still share ownership and recheck durable coverage.
+        var acquisition = acquisitions.GetOrAdd((contractId, timeFrame, count), static _ => new SemaphoreSlim(1));
         await acquisition.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {

@@ -63,7 +63,7 @@ public sealed class DailyAtrFuturesTests
     public void New_DC_rearms_and_serialized_arm_keeps_exact_ATR_and_consumption()
     {
         var v=S.View(110,IntrinsicTimeModeType.TrendDirectionChanged);
-        var arm=DailyFuturesEntryRules.Advance(S.Arm with {Consumed=true},v,false)!;
+        var arm=DailyFuturesEntryRules.Advance(S.Arm with {Consumed=true,LifecycleVersion=1},v,false)!;
         Assert.False(arm.Consumed); Assert.Equal(110,arm.DcPrice); Assert.Equal(v.TriggerEventId,arm.DcTriggerId);
         var restored=MessagePackSerializer.Deserialize<DailyFuturesEntryState>(MessagePackSerializer.Serialize(arm with{Consumed=true}));
         Assert.Equal(arm with{Consumed=true},restored);
@@ -135,7 +135,8 @@ public sealed class DailyAtrFuturesTests
     [Fact]
     public void Filled_futures_carry_the_frozen_DC_and_ATR_through_order_evidence()
     {
-        var view=S.View() with{DailyFuturesEntry=S.Arm with{Consumed=true}};
+        var view=S.View();
+        view=view with {DailyFuturesEntry=S.Arm with {LifecycleVersion=1,OpeningWorkflowId=view.WorkflowId.Value,OpeningDcTriggerId=S.Arm.DcTriggerId}};
         var request=new Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Commands.ExecuteOrderCompositionPipelineCommand{WorkflowView=view};
         var evidence=TomasAI.IFM.Domain.MarketData.Analytics.Shared.MarketDecisionEvidence.Capture(request,S.At);
         Assert.True(evidence.IsValid);
@@ -148,9 +149,11 @@ public sealed class DailyAtrFuturesTests
         var result=TomasAI.IFM.Domain.Trade.Order.Execution.Command.Model.OrderExecutionComputation.Accept(execution,S.At.AddSeconds(1));
         Assert.True(result.Accepted,result.RejectionReason);
         var trade=Assert.Single(result.CreatedTrades);
-        Assert.Equal(view.DailyFuturesEntry,trade.DailyFuturesEntry);
+        var filled=S.Arm with {LifecycleVersion=1,Consumed=true};
+        Assert.False(view.DailyFuturesEntry!.Consumed);
+        Assert.Equal(filled,trade.DailyFuturesEntry);
         var restored=MessagePackSerializer.Deserialize<EstablishedTradeDefinition>(MessagePackSerializer.Serialize(trade));
-        Assert.Equal(view.DailyFuturesEntry,restored.DailyFuturesEntry);
+        Assert.Equal(filled,restored.DailyFuturesEntry);
     }
 
     [Fact]

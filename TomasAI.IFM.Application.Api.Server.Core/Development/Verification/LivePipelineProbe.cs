@@ -469,14 +469,25 @@ public sealed class LivePipelineProbe(MarketDataRuntimeHealthCheck feedCheck,
     }
 }
 
-public sealed class LivePipelineHealthCheck(LivePipelineMonitor monitor) : IHealthCheck
+public sealed class LivePipelineHealthCheck(LivePipelineMonitor monitor, TomasAI.IFM.Domain.MarketData.Shared.IFuturesMarketSessionAuthority? sessions = null) : IHealthCheck
 {
     public Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {
-        if (!TomasAI.IFM.Shared.MarketData.Contracts.TickAggregation.FuturesItiOrderedIngress.AllowsEntries)
-            return Task.FromResult(HealthCheckResult.Unhealthy("ITI ordered source is unavailable: "
-                + TomasAI.IFM.Shared.MarketData.Contracts.TickAggregation.FuturesItiOrderedIngress.StatusReason));
-        return Task.FromResult(Evaluate(monitor.Current));
+        return Task.FromResult(EvaluateAvailability(monitor.Current,
+            TomasAI.IFM.Shared.MarketData.Contracts.TickAggregation.FuturesItiOrderedIngress.AllowsEntries,
+            TomasAI.IFM.Shared.MarketData.Contracts.TickAggregation.FuturesItiOrderedIngress.StatusReason, sessions?.Current));
+    }
+
+    internal static HealthCheckResult EvaluateAvailability(LivePipelineHealthSnapshot snapshot, bool allowsEntries, string reason,
+        TomasAI.IFM.Domain.MarketData.Shared.ViewModels.MarketSessionReadModel? session)
+    {
+        var result = Evaluate(snapshot);
+        var verifiedIdleClosure = session is { IsValid: true, ActiveValueDate: null } && result.Status == HealthStatus.Healthy
+            && snapshot.Status == "Inactive" && snapshot.ValueDate is null
+            && snapshot.Checks.Any(check => check.Component == "ITI ordered intake" && check.Status == "Inactive")
+            && reason == TomasAI.IFM.Shared.MarketData.Contracts.TickAggregation.FuturesItiOrderedIngress.AwaitingFirstInputReason;
+        return !allowsEntries && !verifiedIdleClosure
+            ? HealthCheckResult.Unhealthy("ITI ordered source is unavailable: " + reason, data: new Dictionary<string, object> { ["pipeline"] = snapshot }) : result;
     }
 
     public static HealthCheckResult Evaluate(LivePipelineHealthSnapshot snapshot)

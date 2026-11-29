@@ -22,7 +22,8 @@ public sealed class WorkerFuturesCompositionSource(IDatabentoLastPriceReaderProv
             if (!prices.GetFuturesReader(definition.ContractId, valueDate).TryGetLastQuote(out var quote)
                 || quote.BidPrice is null || quote.AskPrice is null) throw new CompositionMarketSourceException("QuoteUnavailable");
             values.Add(new(definition.ContractId, new OptionPricingQuote(definition.ContractId, quote.BidPrice.Value,
-                quote.AskPrice.Value, quote.BidSize, quote.AskSize, quote.EventTimestamp, quote.ReceiveTimestamp,
+                quote.AskPrice.Value, quote.BidSize, quote.AskSize, quote.EventTimestamp,
+                quote.LocalReceivedAtUtc == default ? quote.ReceiveTimestamp : quote.LocalReceivedAtUtc,
                 quote.SourceSequence, generation), null, null, null, null, definition));
         }
         return Task.FromResult(new CompositionMarketPage(PricingSemanticHash.Compute(request.Futures.OrderBy(x => x.ContractId, StringComparer.Ordinal)),

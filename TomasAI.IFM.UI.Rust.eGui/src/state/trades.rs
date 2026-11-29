@@ -181,7 +181,11 @@ impl TradeController {
         intent: &Json,
         deadline: tokio::time::Instant,
     ) -> Result<String, String> {
-        if intent["intent"] == "load-trade" {
+        let refresh_actions = matches!(intent["intent"].as_str(), Some("load" | "portfolio" | "fund" | "order" | "trade" | "range"
+            | "load-trade" | "refresh-execution" | "refresh-loaded-fills" | "create-order" | "create-trade" | "change-trade"
+            | "remove-order" | "remove-trade" | "submit-order" | "recover-submission" | "cancel-unfilled"));
+        if refresh_actions { self.data.actions = None; }
+        let result = if intent["intent"] == "load-trade" {
             let selection = json!({"portfolio":self.data.portfolio,"fund":self.data.fund,"order":self.data.order,"trade":self.data.trade});
             crate::diagnostics::trade_load::run(
                 selection,
@@ -190,7 +194,11 @@ impl TradeController {
             .await
         } else {
             self.apply_inner(backend, registry, intent, deadline).await
+        };
+        if result.is_ok() && refresh_actions {
+            self.data.refresh_actions(backend, registry, deadline).await?;
         }
+        result
     }
 
     /// Applies inner for trade controller.
@@ -605,11 +613,6 @@ impl TradeController {
             };
         let mutable = matches!(order.as_ref().and_then(|o| o.status.as_deref()),
             Some("Draft" | "Opened" | "Rejected" | "Cancelled"));
-        let development =
-            std::env::var("DOTNET_ENVIRONMENT").unwrap_or("Development".into()) == "Development";
-        let can_enter = data.context.as_ref().is_some_and(|context| {
-            context.market_state == 2 || (context.allow_development_emulator && development)
-        });
         for (key, value) in [
             (
                 "portfolioIndex",
@@ -689,40 +692,19 @@ impl TradeController {
             ("changeEffectiveDate", trade.cell("RequestedTradeDate").text()),
             ("changeTradeReference", trade.cell("TradeReference").text()),
             ("changeTradeClosing", (trade.as_ref().is_some_and(|row| row.primary_trade == Some(false))).to_string()),
-            ("canChangeTrade", (mutable && self.pending_manual.is_none() &&
-                order.cell("Origin").text() == "ManualUi" && trade.as_ref().is_some_and(|row|
-                    row.trade_state.as_deref() == Some("NewTrade") &&
-                    row.execution_order_id.unwrap_or_default() == 0 &&
-                    row.execution_trade_id.unwrap_or_default() == 0)).to_string()),
             ("status", self.message.clone()),
-            ("canCreateOrder", "True".into()),
-            ("canRemoveOrder", (!data.orders.is_empty()).to_string()),
-            ("canAddTrade", (mutable && order.is_some() && (data.trades.is_empty()
-                || (data.trades.len() == 1 && primary.as_ref().is_some_and(|trade|
-                    matches!(trade.trade_state.as_deref(), Some("TradeToOpen" | "Open")))))).to_string()),
-            ("canRemoveTrade", (mutable && trade.as_ref().is_some_and(|trade|
-                matches!(trade.trade_state.as_deref(), Some("NewTrade" | "Rejected" | "OrderCancelled"))
-                    && trade.execution_order_id.unwrap_or_default() == 0
-                    && trade.execution_trade_id.unwrap_or_default() == 0)).to_string()),
-            (
-                "canLoadTrade",
-                (trade.is_some() && trade.cell("TradeState").text() != "NewTrade").to_string(),
-            ),
-            (
-                "canSubmit",
-                (mutable && trade.cell("TradeState").text() == "NewTrade" && can_enter).to_string(),
-            ),
             ("canEndOfDay", (mutable && trade.is_some()).to_string()),
         ] {
             result.context.insert(key.into(), value);
         }
+        for key in ["canCreateOrder", "canRemoveOrder", "canAddTrade", "canChangeTrade", "canRemoveTrade", "canLoadTrade"] {
+            let decision = data.actions.as_ref().map(|value| &value["Actions"][key]);
+            let enabled = self.pending_manual.is_none() && decision.is_some_and(|value| value["Enabled"] == true);
+            result.context.insert(key.into(), if enabled { "True" } else { "False" }.into());
+            result.context.insert(format!("{key}Reason"), decision.and_then(|value| value["Reason"].as_str())
+                .unwrap_or(if enabled { "" } else { "Refresh trade action eligibility." }).into());
+        }
         for key in [
-            "canRemoveOrder",
-            "canAddTrade",
-            "canChangeTrade",
-            "canRemoveTrade",
-            "canLoadTrade",
-            "canSubmit",
             "canEndOfDay",
         ] {
             if let Some(value) = result.context.get_mut(key) {
@@ -973,7 +955,7 @@ impl TradeController {
             if matching.len() != 1 {
                 return Err("Selected underlying contract is unavailable or ambiguous".into());
             }
-            let order = selected_typed::<FundOrderProjectionReadModel>(
+            let _order = selected_typed::<FundOrderProjectionReadModel>(
                 &self.data.orders,
                 "OrderId",
                 self.data.order,
@@ -991,8 +973,6 @@ impl TradeController {
             };
             let development = std::env::var("DOTNET_ENVIRONMENT").unwrap_or("Development".into())
                 == "Development";
-            let allowed =
-                context.market_state == 2 || development && context.allow_development_emulator;
             let cancelled_close = if opening.is_some()
                 && trade.trade_state.as_deref() == Some("OrderPartiallyFilled")
             {
@@ -1008,9 +988,6 @@ impl TradeController {
                         || !matches!(operation.accepted.as_slice(), [order] if cancelled.matches(&order["Id"]))
                 });
             }
-            let editable = matches!(order.status.as_deref(), Some("Draft" | "Opened" | "Rejected" | "Cancelled"))
-                && (trade.trade_state.as_deref() == Some("NewTrade") || cancelled_close.is_some())
-                && allowed;
             let completed_close = if opening.is_some() && trade.trade_state.as_deref() == Some("Closed") {
                 trade.execution_order_id.map(|order| crate::services::broker_reads::Scope { order, ..scope })
             } else {
@@ -1024,7 +1001,7 @@ impl TradeController {
                 opening,
                 matching.into_iter().next().unwrap(),
                 &context,
-                editable,
+                true, // Backend preview supplies setup editability and submission eligibility.
                 development,
             )?;
             composer.replacing_cancelled_close = cancelled_close.is_some();

@@ -6,6 +6,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../../TomasAI.IFM.Domain.Portfolio/Fund/FundOrderActionPolicy.cs" Link="Oracle/FundOrderActionPolicy.cs" />
+    <Compile Include="../../../TomasAI.IFM.Domain.Trade/Order/Query/Model/TradeOrderPreviewCompute.cs" Link="Oracle/TradeOrderPreviewCompute.cs" />
+    <Compile Include="../../../TomasAI.IFM.Domain.Trade/Order/Broker/Command/Model/BrokerOrderActionPolicy.cs" Link="Oracle/BrokerOrderActionPolicy.cs" />
     <!-- Read-only oracle: execute unchanged pure backend preparation over synthetic inputs. -->
     <Compile Include="../../../TomasAI.IFM.Domain.Trade/Order/Query/Model/TradeEndOfDayDisplayCompute.cs" Link="Oracle/TradeEndOfDayDisplayCompute.cs" />
     <Compile Include="../../../TomasAI.IFM.Domain.Trade/Order/Query/Model/TradeOrderPreparationCompute.cs" Link="Oracle/TradeOrderPreparationCompute.cs" />

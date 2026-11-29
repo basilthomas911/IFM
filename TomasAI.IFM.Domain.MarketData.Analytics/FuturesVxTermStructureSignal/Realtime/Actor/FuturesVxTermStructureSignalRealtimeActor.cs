@@ -65,6 +65,8 @@ public sealed class FuturesVxTermStructureSignalRealtimeActor(
     {
         ArgumentNullException.ThrowIfNull(context);
         var handler = ResolveMappedEventHandler(@event, _receiveMap);
+        if (@event is FuturesMarketPriceUpdatedRealtimeEvent price && !FuturesMarketPriceUpdated.IsCandidate(price))
+            return;
         if (!TypedContext.MarketDataApi.TryGetFuturesTermStructureContracts("VX", out var contracts)
             || !contracts.IsValid)
             throw new FuturesContractRolloverConfigurationException(

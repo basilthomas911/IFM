@@ -53,7 +53,7 @@ public sealed class FundMetricsViewModel : ObservableObject, IDisposable
             if (generation != _generation) return;
             Report = report;
             Message = Report.HasHistory ? $"Fund {fundId} Portfolio-ledger metrics: {from:yyyy-MM-dd} through {through:yyyy-MM-dd}. {Report.CalculationBasis}"
-                : "Metrics: no committed Portfolio ledger history for this period.";
+                : "Metrics: no performance history for this period.";
         }
         catch (OperationCanceledException) when (load.IsCancellationRequested) { }
         catch (Exception error) { if (generation == _generation) Message = $"Fund metrics unavailable: {error.Message}"; }

@@ -63,6 +63,29 @@ internal static class MarketDataServiceDbContextExtensions
         /// Performs the <c>ReadDurableSubscriptionAsync</c> operation for Market Data Service persistence.
         /// </summary>
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "S2325", Justification = "Retain the established context/extension instance API used by storage callers; changing it to static would change the public access contract.")]
+        internal async Task<IReadOnlyList<DurableCompactionProof>> ReadDurableCompactionProofsAsync(string scope, string dataset, long revision,
+            IReadOnlyList<DurableCompactionRequest> sources, CancellationToken cancellationToken)
+        {
+            if (revision < 0 || sources.Count is < 1 or > 4) throw new ArgumentException("Invalid compaction proof bounds.");
+            var requested = JsonSerializer.Serialize(sources.Select(x => new { id = x.SourceId, owner = DurableSubscriptionContract.Digest(x.Owner) }));
+            var rows = (await context.CreateDurableRepository().Use("Stage4Intent.CompactionProofs", """
+                SELECT r.id,coalesce(w.source_version,0),coalesce(w.source_event_id,'00000000-0000-0000-0000-000000000000'::uuid),coalesce(w.fact_digest,'')
+                FROM market_data_service.stage4_intent_current c
+                CROSS JOIN jsonb_to_recordset($4::jsonb) AS r(id text,owner text)
+                LEFT JOIN market_data_service.stage4_authority_watermark w
+                  ON w.scope=c.scope AND w.dataset=c.dataset AND w.source_id=r.id AND w.owner_digest=r.owner
+                  AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(c.snapshot->'Authorities') a WHERE a->>'SourceId'=r.id)
+                WHERE c.scope=$1 AND c.dataset=$2 AND c.revision=$3;
+                """)
+                .SetParameters(new DurableSubscriptionParameters(Values(Text(scope), Text(dataset), Bigint(revision), Text(requested))))
+                .ExecuteQueryAsync(row => new DurableCompactionProof(row.GetString(0),row.GetLong(1),row.GetGuid(2),row.GetString(3)), cancellationToken)
+                .ConfigureAwait(false)).ToArray();
+            if (rows.Length != sources.Count) throw new InvalidOperationException("Committed source was superseded by a newer handoff");
+            if (rows.Any(x => x.SourceVersion <= 0 || x.SourceEventId == Guid.Empty || x.FactDigest.Length != 64))
+                throw new InvalidDataException("Missing or conflicting durable retirement fence.");
+            return rows;
+        }
+
         internal async Task<DurableSubscriptionSnapshot> ReadDurableSubscriptionAsync(string scope, string dataset,
             CancellationToken cancellationToken = default)
         {
@@ -121,7 +144,33 @@ internal static class MarketDataServiceDbContextExtensions
                         : new(input.OperationId, DurableIntentResultCode.OperationConflict, prior.Result.Revision, null);
                 }
 
-                var plan = prepared.Plan(current);
+                // Terminal authorities own no routes. Their durable watermark keeps
+                // replay/version and owner fencing after removal from this bounded snapshot.
+                var fenceConflict = false;
+                if (!current.Authorities.Any(value => value.SourceId == input.SourceId))
+                {
+                    var ownerDigest = DurableSubscriptionContract.Digest(input.Owner);
+                    var fence = await context.ReadDurableSingleAsync(repository, "Stage4Intent.ReadWatermark",
+                        MarketDataServiceDbSql.ReadDurableWatermark,
+                        Values(Text(input.Scope), Text(input.Dataset), Text(input.SourceId), Text(ownerDigest)),
+                        row => new DurableAuthorityFence(row.GetString(0), row.GetLong(1), row.GetGuid(2), row.GetString(3), row.GetString(4)),
+                        cancellationToken).ConfigureAwait(false);
+                    if (fence is not null)
+                    {
+                        if (fence.SourceId != input.SourceId || fence.OwnerDigest != ownerDigest)
+                        {
+                            fenceConflict = true;
+                        }
+                        else current = current with { Authorities = current.Authorities.Append(new DurableAuthorityState(
+                            fence.SourceId, fence.SourceVersion, fence.SourceEventId, fence.FactDigest,
+                            input.Owner, DurableAuthorityStatus.Terminal, "CommittedTerminal", [])).ToArray() };
+                    }
+                }
+                current = current with { Authorities = current.Authorities.Where(value =>
+                    value.Status != DurableAuthorityStatus.Terminal || value.SourceId == input.SourceId).ToArray() };
+                var plan = fenceConflict
+                    ? new DurableSubscriptionCommitPlan(DurableIntentResultCode.AuthorityConflict, current.Revision, null, [], [])
+                    : prepared.Plan(current);
                 var code = plan.Code;
                 var nextRevision = plan.Revision;
                 var additions = plan.Additions;
@@ -383,6 +432,9 @@ internal static class MarketDataServiceDbContextExtensions
 
 /// <summary>Persisted snapshot and optimistic revision.</summary>
 internal sealed record DurableCurrentRow(string Json, long Revision);
+
+/// <summary>Durable replay fence for an authority compacted out of the current route snapshot.</summary>
+internal sealed record DurableAuthorityFence(string SourceId, long SourceVersion, Guid SourceEventId, string FactDigest, string OwnerDigest);
 
 /// <summary>Persisted identity existence query result.</summary>
 internal sealed record DurableExistsRow(bool Exists);

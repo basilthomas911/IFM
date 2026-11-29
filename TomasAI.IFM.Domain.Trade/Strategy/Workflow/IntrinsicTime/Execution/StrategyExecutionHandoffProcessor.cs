@@ -32,6 +32,10 @@ public sealed class StrategyExecutionHandoffProcessor(IActorService actors, IDbC
         try
         {
             next = await PrepareAsync(current, token).ConfigureAwait(false);
+            if(next.Phase==StrategyExecutionHandoffPhase.Expired)
+                await DailyFuturesEntrySettlement.NotifyExpiredAsync(actors,next,token).ConfigureAwait(false);
+            if(next.Execution is { } observed && next.Phase is StrategyExecutionHandoffPhase.Opened or StrategyExecutionHandoffPhase.Rejected or StrategyExecutionHandoffPhase.Cancelled)
+                await DailyFuturesEntrySettlement.NotifyAsync(actors,observed,token).ConfigureAwait(false);
         }
         catch (Exception error) when (error is not OperationCanceledException || !token.IsCancellationRequested)
         {

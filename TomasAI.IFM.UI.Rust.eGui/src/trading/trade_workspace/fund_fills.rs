@@ -250,11 +250,13 @@ impl TradeWorkspace {
             {
                 action = Some("recover-submission");
             }
-            let enabled = ready && control.is_some_and(|item| item.mutation.can_mutate);
+            let can_update = ready && control.is_some_and(|item| item.mutation.can_update);
+            let can_cancel = ready && control.is_some_and(|item| item.mutation.can_cancel);
             let price = format!("{view}FillPrice");
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if ui
-                    .add_enabled(enabled, egui::Button::new("Cancel Unfilled"))
+                    .add_enabled(can_cancel, egui::Button::new("Cancel Unfilled"))
+                    .on_disabled_hover_text(control.and_then(|c| c.mutation.cancel_disabled_reason.as_deref()).unwrap_or("Action eligibility is unavailable"))
                     .clicked()
                 {
                     action = Some("cancel-unfilled");
@@ -263,7 +265,7 @@ impl TradeWorkspace {
                     egui::vec2(85., ui.spacing().interact_size.y),
                     egui::Layout::top_down(egui::Align::Center),
                     |ui| {
-                        ui.add_enabled_ui(enabled, |ui| {
+                        ui.add_enabled_ui(can_update, |ui| {
                             let mutation = control.map(|item| &item.mutation);
                             let number = |key, default| {
                                 mutation
@@ -290,7 +292,8 @@ impl TradeWorkspace {
                     },
                 );
                 if ui
-                    .add_enabled(enabled, egui::Button::new("Update Order Price"))
+                    .add_enabled(can_update, egui::Button::new("Update Order Price"))
+                    .on_disabled_hover_text(control.and_then(|c| c.mutation.update_disabled_reason.as_deref()).unwrap_or("Action eligibility is unavailable"))
                     .clicked()
                 {
                     action = Some("update-limit");

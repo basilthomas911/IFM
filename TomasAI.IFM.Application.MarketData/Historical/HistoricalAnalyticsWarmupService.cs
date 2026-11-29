@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using TomasAI.IFM.Application.MarketData.Contracts.Historical;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.Common;
+using TomasAI.IFM.Domain.MarketData.Analytics.Shared;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSignal;
 using System.Security.Cryptography;
 using System.Text;
@@ -112,7 +113,7 @@ public sealed class HistoricalAnalyticsWarmupService : IDisposable
                 if (availableEnd is { } publishedEnd)
                 {
                     var requestedEnd = endDate;
-                    while (!calendar.IsTradingDate(endDate) || calendar.GetSession(endDate).EndUtc > publishedEnd)
+                    while (!calendar.IsTradingDate(endDate) || RsiHistoricalSeedWindowModel.GetSession(calendar, endDate).EndUtc > publishedEnd)
                     {
                         if (endDate <= DateOnly.MinValue.AddDays(1))
                             throw new InvalidDataException("No completed trading session exists within provider availability.");
@@ -210,7 +211,7 @@ public sealed class HistoricalAnalyticsWarmupService : IDisposable
     {
         var current = candidate;
         var now = timeProvider.GetUtcNow();
-        while (!calendar.IsTradingDate(current) || calendar.GetSession(current).EndUtc > now)
+        while (!calendar.IsTradingDate(current) || RsiHistoricalSeedWindowModel.GetSession(calendar, current).EndUtc > now)
             current = current.AddDays(-1);
         return current;
     }

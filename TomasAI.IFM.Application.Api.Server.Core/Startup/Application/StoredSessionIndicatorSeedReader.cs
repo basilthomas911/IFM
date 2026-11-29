@@ -29,7 +29,7 @@ public sealed class StoredSessionIndicatorSeedReader(IDbContextFactory databases
     {
         if (series.FuturesSeriesId is not { RootSymbol: "ES" } || string.IsNullOrWhiteSpace(contractId)) return;
         var store = (IHistoricalObservationStore)databases.MarketDataDb;
-        var session = calendar.GetSession(valueDate);
+        var session = RsiHistoricalSeedWindowModel.GetSession(calendar, valueDate);
         if (session.EndUtc > clock.GetUtcNow() || await store.GetRawEodAsync(series, valueDate, token).ConfigureAwait(false)
             is { IsComplete: true, IsValid: true }) return;
         var version = await ResolveSourceVersionAsync(contractId, token).ConfigureAwait(false);
@@ -277,7 +277,9 @@ public sealed class StoredSessionIndicatorSeedReader(IDbContextFactory databases
                 && bar.ValueDate == window.ValueDate && bar.IntervalStartUtc == window.StartUtc && bar.IntervalEndUtc == window.EndUtc
                 && bar.IsComplete && bar.IsValid && validation.Execute(bar).Length == 0
                 && bar.CalculationMethod == MarketSignalCalculationMethod.NormalizedHistoricalAggregate
-                && bar.CalculationVersion == "databento-historical-minute-seed-v1"
+                && (bar.CalculationVersion == "databento-historical-minute-seed-v1"
+                    || bar.CalculationVersion is "databento-four-hour-trade-replay-v1" or "databento-historical-trade-seed-v1"
+                        && bar.TradeCount > 0 && bar.PriceVolumeSum > 0)
                 && bar.FirstMarketEventUtc >= window.StartUtc && bar.LastMarketEventUtc < window.EndUtc).ToArray();
             if (matches.Length != 1) return [];
             var bar = matches[0];

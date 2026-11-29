@@ -42,6 +42,10 @@ public sealed class TradeFlowStorageFixture : IDisposable
     }
 
     public TradeDbContext TradeDb { get; }
+    public string ConnectionString => new Npgsql.NpgsqlConnectionStringBuilder(infrastructure.PostgresConnectionString)
+    {
+        Username = infrastructure.PostgresUser, Password = infrastructure.PostgresPassword
+    }.ConnectionString;
     public void Dispose() => infrastructure.DisposeAsync().AsTask().GetAwaiter().GetResult();
 }
 
@@ -130,7 +134,8 @@ public sealed class TradeFlowStorageTests(TradeFlowStorageFixture fixture)
         var legId = Guid.NewGuid();
         var executionAttemptId = Guid.NewGuid();
         var positionId = new StrategyPositionId(tradeId, Guid.NewGuid());
-        var now = DateTime.UtcNow;
+        // Use a real open session so closing commission attribution is independent of the test runner's weekend clock.
+        var now = new DateTime(2026, 11, 12, 15, 0, 0, DateTimeKind.Utc);
         var leg = new TradeLegDefinition
         {
             TradeLegId = legId,
@@ -255,8 +260,8 @@ public sealed class TradeFlowStorageTests(TradeFlowStorageFixture fixture)
 
         var replacementLeg = openPosition.Legs[0] with
         {
-            TradeLegId = Guid.NewGuid(),
-            ContractId = $"NQ-{suffix}"
+            ContractId = $"ES-REPLACEMENT-{suffix}",
+            ContractKey = $"ES-REPLACEMENT-{suffix}"
         };
         var amendedPosition = openPosition with
         {
@@ -272,18 +277,35 @@ public sealed class TradeFlowStorageTests(TradeFlowStorageFixture fixture)
             .Should().ContainSingle(entry => entry.Route.StrategyPositionId == positionId.PositionId
                 && entry.Route.TradeLegId == replacementLeg.TradeLegId);
 
-        var closedPosition = amendedPosition with
+        // Route replacement is a transient storage exercise, not a changed trade contract.
+        // Persist the original ES definition with a genuine matching exit execution.
+        var exitFill = fill with { ExecutionFillId = Guid.NewGuid(), SignedQuantity = -fill.SignedQuantity,
+            ExternalExecutionId = $"manual-exit-{suffix}", FilledAtUtc = now.AddSeconds(1) };
+        var closedTrade = trade with { Status = EstablishedTradeStatus.Closed, ClosingFills = [exitFill], EvidenceRevision = 2 };
+        await fixture.TradeDb.UpsertEstablishedTradeAsync(closedTrade);
+        var closedPosition = openPosition with
         {
             Phase = StrategyPositionPhase.Close,
             PositionSequence = 3,
             RouteGeneration = 3,
             AsOfUtc = now.AddSeconds(1),
-            IsOpen = false
+            IsOpen = false,
+            Legs = [openPosition.Legs[0] with { SignedQuantity = 0 }],
+            ClosingFills = [exitFill],
+            MarketValue = 0,
+            DailyPnl = -fill.Commission - exitFill.Commission
         };
         await fixture.TradeDb.UpsertStrategyPositionAsync(closedPosition);
         await fixture.TradeDb.ReplaceOpenPositionRoutesAsync(closedPosition);
 
         (await fixture.TradeDb.GetStrategyPositionAsync(positionId)).Should().BeEquivalentTo(closedPosition);
+        var storedTrade = (await fixture.TradeDb.GetEstablishedTradeAsync(tradeId))!;
+        storedTrade.Legs.Single().CashMultiplier.Should().Be(50);
+        storedTrade.Legs.Single().ContractId.Should().Be(closedPosition.Legs.Single().ContractId);
+        storedTrade.Status.Should().Be(EstablishedTradeStatus.Closed);
+        closedPosition.ContractCashMultiplier.Should().Be(50);
+        closedPosition.Legs.Single().SignedQuantity.Should().Be(0);
+        closedPosition.DailyPnl.Should().Be(-2.50m);
         var history = await fixture.TradeDb.GetStrategyPositionHistoryAsync(positionId.PositionId,
             now.AddMinutes(-1), now.AddMinutes(1), 10);
         history.Items.Select(row => row.PositionSequence).Should().Equal(1L, 2L, 3L);

@@ -8,7 +8,7 @@ public static class TradeBrokerMapper
 {
     public static FrameworkMarketQuote ToFramework(BrokerMarketQuote value) => new(value.ContractId,
         value.Bid, value.Ask, value.BidSize, value.AskSize, value.MarketTimeUtc,
-        value.SourceEpoch, value.SourceSequence);
+        value.SourceEpoch, value.SourceSequence, value.MarketDataSource);
     public static FrameworkOrderRequest ToFramework(BrokerOrderRequest x) 
     {
         ArgumentNullException.ThrowIfNull(x);

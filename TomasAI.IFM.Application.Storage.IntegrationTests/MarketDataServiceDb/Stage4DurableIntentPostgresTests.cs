@@ -369,6 +369,36 @@ public sealed class Stage4DurableIntentPostgresTests(Stage4DurableIntentPostgres
         "authority/" + owner, sourceVersion, Guid.NewGuid(), new("SyntheticAuthority", owner, "all"),
         DurableAuthorityStatus.Active, "EXPLICIT_INTENT", adds, []);
 
+    [Fact]
+    public async Task Terminal_compaction_retains_version_and_owner_fences_outside_the_route_snapshot()
+    {
+        var first = Mutation(fixture.NewScope(), "compacted-owner", 0, 1, Options(1));
+        (await fixture.Store.ApplyAsync(first)).Code.Should().Be(DurableIntentResultCode.Committed);
+        var terminal = Next(first, 1, 2) with { Status = DurableAuthorityStatus.Terminal, Adds = [] };
+        (await fixture.Store.ApplyAsync(terminal)).Code.Should().Be(DurableIntentResultCode.Committed);
+        var second = Mutation(first.Scope, "live-owner", 2, 1, Options(1));
+        (await fixture.Store.ApplyAsync(second)).Code.Should().Be(DurableIntentResultCode.Committed);
+        var snapshot = await fixture.NewStore().ReadAsync(first.Scope, Dataset);
+        snapshot.Authorities.Should().ContainSingle().Which.SourceId.Should().Be(second.SourceId);
+        var request = new DurableCompactionRequest(first.SourceId, first.Owner);
+        var proofs = await fixture.Store.ReadCompactionProofsAsync(first.Scope, Dataset, snapshot.Revision, [request]);
+        proofs.Should().ContainSingle().Which.Should().Be(new DurableCompactionProof(first.SourceId, terminal.SourceVersion,
+            terminal.SourceEventId, DurableSubscriptionCommand.Prepare(terminal).FactDigest));
+        await FluentActions.Awaiting(() => fixture.Store.ReadCompactionProofsAsync(first.Scope, Dataset, 2, [request]))
+            .Should().ThrowAsync<InvalidOperationException>().WithMessage("*superseded*");
+        await FluentActions.Awaiting(() => fixture.Store.ReadCompactionProofsAsync(first.Scope, Dataset, 3,
+            [request with { Owner = new("Wrong", "Owner", "leg") }])).Should().ThrowAsync<InvalidDataException>();
+        await FluentActions.Awaiting(() => fixture.Store.ReadCompactionProofsAsync(first.Scope, Dataset, 3,
+            [new(second.SourceId, second.Owner)])).Should().ThrowAsync<InvalidDataException>();
+        (await fixture.Store.ApplyAsync(Next(first, 3, 1))).Code.Should().Be(DurableIntentResultCode.StaleAuthority);
+        (await fixture.Store.ApplyAsync(terminal with { OperationId = Guid.NewGuid(), ExpectedRevision = 3 }))
+            .Code.Should().Be(DurableIntentResultCode.AlreadyApplied);
+        var takeover = Mutation(first.Scope, "compacted-owner", 3, 3, Options(1)) with { SourceId = "another-source" };
+        (await fixture.Store.ApplyAsync(takeover)).Code.Should().Be(DurableIntentResultCode.AuthorityConflict);
+        (await fixture.Store.ReadAsync(first.Scope, Dataset)).Revision.Should().Be(3);
+        (await fixture.ReadWatermarkVersionAsync(first.Scope, first.SourceId)).Should().Be(2);
+    }
+
     private static DurableAuthorityMutation Next(DurableAuthorityMutation first, long revision, long sourceVersion) => first with
     {
         OperationId = Guid.NewGuid(),

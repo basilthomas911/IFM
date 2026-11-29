@@ -1,12 +1,26 @@
 using System.Security.Cryptography;
 using MessagePack;
 using TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition;
+using TomasAI.IFM.Domain.Portfolio.Shared.Financial;
 using Xunit;
 
 namespace TomasAI.IFM.Domain.Portfolio.UnitTests.OrderComposition;
 
 public sealed class PortfolioEntryApprovalFingerprintTests
 {
+    [Fact]
+    public void Changing_assigned_fund_invalidates_the_request_hash_and_prepared_approval()
+    {
+        var request = new EvaluatePortfolioOrderCompositionCommand { Body = new() { AssignedFundId = 703 } };
+        request = request with { InputSha256 = FinancialCanonicalHash.Request(request) };
+        var approval = new PortfolioEntryApproval { Request = request }.Seal();
+        var changed = request with { Body = request.Body with { AssignedFundId = 704 } };
+        Assert.NotEqual(request.InputSha256, FinancialCanonicalHash.Request(changed));
+        Assert.False((approval with { Request = changed }).HasValidFingerprint());
+        var unassigned = request with { Body = request.Body with { AssignedFundId = null } };
+        Assert.NotEqual(request.InputSha256, FinancialCanonicalHash.Request(unassigned));
+    }
+
     [Theory]
     [InlineData(10)]
     [InlineData(70000)]

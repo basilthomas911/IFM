@@ -426,7 +426,7 @@ impl TradeWorkspace {
                 .show(ctx, |ui| {
                     let layout = crate::status_dialog::confirmation(
                         ui, "Remove Trade", &format!("Do you want to remove TradeId: {id} ?"),
-                        !s.busy && !pending && selected, !s.busy && !pending,
+                        !s.busy && !pending && selected && flag(s, "canRemoveTrade"), !s.busy && !pending,
                     );
                     self.controls.insert("remove-trade-yes".into(), layout.ok);
                     self.controls.insert("remove-trade-no".into(), layout.no.unwrap());

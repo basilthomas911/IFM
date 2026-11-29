@@ -396,9 +396,13 @@ internal sealed class RealtimeSourceOutbox : IAsyncDisposable
             while (await writes.Reader.WaitToReadAsync().ConfigureAwait(false))
             {
                 batch.Clear(); while (batch.Count < options.CaptureBatchSize && writes.Reader.TryRead(out var item)) batch.Add(item);
-                if (batch.Count < options.CaptureBatchSize && options.CaptureMaximumDelay > TimeSpan.Zero)
+                // Wait only when independent mailbox heads can fill a group.
+                // A small hot set may already be waiting for this very flush;
+                // sleeping there delays progress without gathering more work.
+                if (batch.Count < options.CaptureBatchSize && options.CaptureMaximumDelay > TimeSpan.Zero
+                    && PendingMailboxOrderCount >= options.CaptureBatchSize)
                 {
-                    await Task.WhenAny(writes.Reader.WaitToReadAsync().AsTask(), Task.Delay(options.CaptureMaximumDelay)).ConfigureAwait(false);
+                    await Task.Delay(options.CaptureMaximumDelay).ConfigureAwait(false);
                     while (batch.Count < options.CaptureBatchSize && writes.Reader.TryRead(out var item)) batch.Add(item);
                 }
                 lock (gate)

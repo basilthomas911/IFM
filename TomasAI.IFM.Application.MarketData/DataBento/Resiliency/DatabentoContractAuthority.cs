@@ -31,8 +31,12 @@ public sealed class DatabentoContractAuthority(
         var persisted = await store.ListAssignmentsAsync(cancellationToken).ConfigureAwait(false);
         if (CanReuse(persisted, valueDate))
         {
-            PublishRegistrations(persisted);
-            return persisted;
+            var storedEs = await sourceCatalog.GetFuturesContractsBySymbolAsync("ES", cancellationToken).ConfigureAwait(false);
+            var storedVx = await sourceCatalog.GetFuturesContractsBySymbolAsync("VX", cancellationToken).ConfigureAwait(false);
+            var sources = storedEs.Concat(storedVx).ToArray();
+            var refreshed = await RefreshSourceMetadataAsync(persisted, sources, changedBy, cancellationToken).ConfigureAwait(false);
+            PublishRegistrations(refreshed, sources);
+            return refreshed;
         }
 
         var esSources = Eligible(await sourceCatalog.GetFuturesContractsBySymbolAsync("ES", cancellationToken).ConfigureAwait(false), valueDate)
@@ -74,7 +78,7 @@ public sealed class DatabentoContractAuthority(
         }
 
         FuturesRolloverContractAssignment[] reconciled = [es, front, second];
-        PublishRegistrations(reconciled);
+        PublishRegistrations(reconciled, esSources.Concat(vxSources));
         return reconciled;
     }
 
@@ -97,13 +101,58 @@ public sealed class DatabentoContractAuthority(
                     or DatabentoContractRole.VxSecondMonth)
                 .All(value => string.Equals(value.RootSymbol,"VX",StringComparison.Ordinal));
 
-    void PublishRegistrations(IReadOnlyCollection<FuturesRolloverContractAssignment> assignments)
+    async Task<IReadOnlyList<FuturesRolloverContractAssignment>> RefreshSourceMetadataAsync(
+        IReadOnlyList<FuturesRolloverContractAssignment> assignments, FuturesContractV3ReadModel[] sources,
+        string changedBy, CancellationToken token)
+    {
+        var existing = assignments.ToDictionary(value => value.ContractRole);
+        var refreshed = new Dictionary<DatabentoContractRole, FuturesRolloverContractAssignment>(existing);
+        var now = timeProvider.GetUtcNow().UtcDateTime;
+        foreach (var assignment in assignments)
+        {
+            var matches = sources.Where(source => source.ContractId == assignment.ContractId
+                && source.Symbol == assignment.RootSymbol && source.LastTradeDate == assignment.LastTradeDate
+                && source.LocalSymbol == assignment.LocalSymbol && source.IsValid && HasConsistentProviderIdentity(source)).ToArray();
+            if (matches.Length == 1 && Hash(matches[0]) != assignment.SourceContractHash)
+                refreshed[assignment.ContractRole] = Copy(assignment.ContractRole, matches[0], existing, now, changedBy)
+                    with { NextRolloverDate = assignment.NextRolloverDate };
+        }
+        var es = refreshed[DatabentoContractRole.EsQuarterly];
+        var front = refreshed[DatabentoContractRole.VxFrontMonth];
+        var second = refreshed[DatabentoContractRole.VxSecondMonth];
+        if (!Equivalent(existing[es.ContractRole], es))
+            es = await store.UpsertAssignmentAsync(es, existing[es.ContractRole].RowVersion, token).ConfigureAwait(false);
+        if (!Equivalent(existing[front.ContractRole], front) || !Equivalent(existing[second.ContractRole], second))
+        {
+            var pair = await store.ReplaceVxAssignmentsAsync(front, second, existing[front.ContractRole].RowVersion,
+                existing[second.ContractRole].RowVersion, token).ConfigureAwait(false);
+            front = pair.Single(value => value.ContractRole == DatabentoContractRole.VxFrontMonth);
+            second = pair.Single(value => value.ContractRole == DatabentoContractRole.VxSecondMonth);
+        }
+        return [es, front, second];
+    }
+
+    void PublishRegistrations(IReadOnlyCollection<FuturesRolloverContractAssignment> assignments,
+        IEnumerable<FuturesContractV3ReadModel> sourceContracts)
     {
         var es = assignments.Single(value => value.ContractRole == DatabentoContractRole.EsQuarterly);
         var front = assignments.Single(value => value.ContractRole == DatabentoContractRole.VxFrontMonth);
         var second = assignments.Single(value => value.ContractRole == DatabentoContractRole.VxSecondMonth);
-        registrations.ReplaceFuturesRolloverSet("ES", [ToContract(es, true)]);
-        registrations.ReplaceFuturesRolloverSet("VX", [ToContract(front, true), ToContract(second, false)]);
+        var sources = sourceContracts.ToArray();
+        registrations.ReplaceFuturesRolloverSet("ES", [Restore(es, true)]);
+        registrations.ReplaceFuturesRolloverSet("VX", [Restore(front, true), Restore(second, false)]);
+
+        FuturesContractV3ReadModel Restore(FuturesRolloverContractAssignment assignment, bool onTheRun)
+        {
+            // The compact role row does not contain provider provenance, tick size
+            // or last-trading time. Restore the exact committed source payload on
+            // both cold startup and rollover, without manufacturing those facts.
+            var matches = sources.Where(source => source.ContractId == assignment.ContractId
+                && source.Symbol == assignment.RootSymbol && source.LastTradeDate == assignment.LastTradeDate
+                && Hash(source) == assignment.SourceContractHash).ToArray();
+            return matches.Length == 1 ? matches[0] with { OnTheRun = onTheRun, Rollover = true }
+                : ToContract(assignment, onTheRun);
+        }
     }
 
     static FuturesContractV3ReadModel ToContract(FuturesRolloverContractAssignment value, bool onTheRun)

@@ -131,60 +131,9 @@ impl TradeWorkspace {
     }
 
 
-    /// Derive editor-button availability from the published selected order/trade rows and current source filter. Submission/pending gates are applied by the caller.
+    /// Render the backend decision; busy/pending are presentation gates only.
     pub(super) fn order_button_enabled(&mut self, s: &ContractPublication, flag_key: &str) -> bool {
-        let display = self.prepare_trade_display(s);
-        match flag_key {
-            "canCreateOrder" => true,
-            "canRemoveOrder" => s.result.rows.iter().any(|r| {
-                r.fields.get("kind").is_some_and(|k| k == "order")
-                    && (self.source_filter.is_empty()
-                        || self.source_filter == "All"
-                        || text(&display.row(&r.id), "source") == self.source_filter)
-            }),
-            "canLoadTrade" => s
-                .result
-                .context
-                .get("tradeId")
-                .filter(|id| !id.is_empty())
-                .is_some_and(|id| {
-                    s.result.rows.iter().any(|r| {
-                        r.id == format!("trade:{id}")
-                            && !matches!(text(&display.row(&r.id), "tradeState").as_str(), "NewTrade" | "Rejected")
-                    })
-                }),
-            "canAddTrade" => s
-                .result
-                .context
-                .get("orderId")
-                .filter(|id| !id.is_empty())
-                .is_some_and(|id| {
-                    s.result.rows.iter().any(|r| {
-                        r.id == format!("order:{id}")
-                            && (self.source_filter.is_empty()
-                                || self.source_filter == "All"
-                                || text(&display.row(&r.id), "source") == self.source_filter)
-                    })
-                }),
-            "canChangeTrade" => s.result.context.get(flag_key).is_some_and(|value| value == "True"),
-            "canRemoveTrade" => {
-                let mut trades = s.result.rows.iter().filter(|r| {
-                    r.fields.get("kind").is_some_and(|kind| kind == "trade")
-                });
-                let Some(id) = s.result.context.get("tradeId") else { return false };
-                let selected = format!("trade:{id}");
-                let Some(trade) = trades.clone().find(|row| row.id == selected) else { return false };
-                let mut siblings = trades.by_ref().filter(|row| row.id != selected);
-                match text(&display.row(&trade.id), "tradeState").as_str() {
-                    "NewTrade" => siblings.next().is_none(),
-                    "Rejected" => siblings.next().is_none_or(|row| {
-                        text(&display.row(&row.id), "tradeState") == "Open" && siblings.next().is_none()
-                    }),
-                    _ => false,
-                }
-            }
-            _ => false,
-        }
+        !s.busy && self.pending.is_none() && s.result.context.get(flag_key).is_some_and(|value| value == "True")
     }
 
 
@@ -490,6 +439,8 @@ impl TradeWorkspace {
             let response = at(ui, r, id, |ui| {
                 ui.add_enabled(enabled, egui::Button::new(label).min_size(r.size()))
             });
+            let response = response.on_disabled_hover_text(s.result.context.get(&format!("{flag_key}Reason"))
+                .map(String::as_str).unwrap_or("Trade action eligibility is unavailable."));
             self.controls.insert(id.into(), response.rect);
             if response.clicked() {
                 match intent {

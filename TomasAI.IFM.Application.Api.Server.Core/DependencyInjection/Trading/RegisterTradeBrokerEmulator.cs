@@ -140,8 +140,15 @@ public static partial class CoreServiceRegistration
     {
         var accountAlias = config["TradeBroker:Emulator:AccountAlias"] ?? "IFM-EMULATOR-PAPER";
         var startingCash = config.GetValue<decimal?>("TradeBroker:Emulator:StartingCash") ?? 1_000_000m;
+        var testDomain = Environment.GetEnvironmentVariable("IFM_TEST_ACTOR_DOMAIN");
+        var isolatedTest = !string.IsNullOrWhiteSpace(testDomain);
+        var configuredLedgerPath = config["TradeBroker:Emulator:LedgerPath"];
+        if (isolatedTest && (string.IsNullOrWhiteSpace(configuredLedgerPath) ||
+            !accountAlias.StartsWith("IFM-EMULATOR-TEST-", StringComparison.Ordinal)))
+            throw new InvalidOperationException("Actor tests require an explicit isolated emulator LedgerPath and an IFM-EMULATOR-TEST- account; development trading data cannot be used for test fills.");
         var scenario = new TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.EmulatorScenario(
-        accountAlias, "USD", startingCash, 0.65m, TimeSpan.FromSeconds(2));
+        accountAlias, "USD", startingCash, 0.65m, TimeSpan.FromSeconds(2),
+        IsolationScope: isolatedTest ? "isolated-test/" + testDomain : "development-trading", RequirePublishedMarketQuotes: !isolatedTest);
         container.RegisterInstance(scenario);
         var ledgerPath = config["TradeBroker:Emulator:LedgerPath"]
         ?? Path.Combine(AppContext.BaseDirectory, "data", "trade-broker", "emulator-ledger.json");
@@ -157,7 +164,7 @@ public static partial class CoreServiceRegistration
         container.RegisterSingleton<TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.OfflineFillSimulation>(() =>
         new(container.GetInstance<TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.EmulatorLedger>(),
         new() {
-            Enabled = config.GetValue("TradeBroker:Emulator:OfflineSimulation:Enabled", true),
+            Enabled = isolatedTest && config.GetValue("TradeBroker:Emulator:OfflineSimulation:Enabled", false),
             CompletionTime = TimeSpan.FromSeconds(config.GetValue("TradeBroker:Emulator:OfflineSimulation:CompletionSeconds", 30)),
             MaximumUnitsPerFill = config.GetValue("TradeBroker:Emulator:OfflineSimulation:MaximumUnitsPerFill", 3),
             RandomSeed = config.GetValue("TradeBroker:Emulator:OfflineSimulation:RandomSeed", 1)

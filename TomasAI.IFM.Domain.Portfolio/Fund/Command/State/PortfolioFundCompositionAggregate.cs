@@ -1,6 +1,7 @@
 using TomasAI.IFM.Domain.Portfolio.Shared.Contracts;
 using TomasAI.IFM.Domain.Portfolio.Shared.ViewModels;
 using TomasAI.IFM.Domain.Trade.Shared;
+using TomasAI.IFM.Domain.Portfolio.Fund;
 
 namespace TomasAI.IFM.Domain.Portfolio.Workflow;
 
@@ -223,6 +224,8 @@ public sealed class PortfolioFundCompositionAggregate
         ArgumentException.ThrowIfNullOrWhiteSpace(principal);
         ValidateUtc(request.RequestedAtUtc, nameof(request.RequestedAtUtc));
         var order = RequireManualOrder(request.PortfolioId, request.FundId, request.OrderId, request.ExpectedOrderVersion);
+        if (FundOrderActionPolicy.AddTradeReason(order, _trades[order.OrderId]) is { } additionDenied)
+            throw new InvalidOperationException(additionDenied);
         return AddManualTradeCore(order, request, principal.Trim());
     }
     /// <summary>Edits the terms of an unsubmitted manual trade without allocating a new identity.</summary>
@@ -235,9 +238,8 @@ public sealed class PortfolioFundCompositionAggregate
             ?? throw new KeyNotFoundException($"FundOrderTrade {request.TradeId} was not found.");
         if (trade.AggregateVersion != request.ExpectedTradeVersion)
             throw new InvalidOperationException("The trade changed while the editor was open.");
-        if (trade.TradeState != nameof(TradeState.NewTrade) || trade.ExecutionAttemptId != Guid.Empty ||
-            trade.ExecutionOrderId != 0 || trade.ExecutionTradeId != 0 || trade.TradeDate is not null)
-            throw new InvalidOperationException("Only a new trade without execution evidence can be changed.");
+        if (FundOrderActionPolicy.ChangeTradeReason(order, trade) is { } changeDenied)
+            throw new InvalidOperationException(changeDenied);
         if (string.IsNullOrWhiteSpace(request.Reference) || request.Reference.Length > 2048)
             throw new ArgumentException("Enter a trade reference of at most 2048 characters.", nameof(request));
         if (request.TradeType is not (nameof(TradeType.ShortIronCondor) or nameof(TradeType.LongIronCondor) or
@@ -292,13 +294,8 @@ public sealed class PortfolioFundCompositionAggregate
         var trades = _trades[order.OrderId];
         var trade = trades.SingleOrDefault(x => x.TradeId == request.TradeId)
             ?? throw new KeyNotFoundException($"FundOrderTrade {request.TradeId} was not found.");
-        var rejectedWithoutExposure = trade.TradeState is nameof(TradeState.Rejected) or nameof(TradeState.OrderCancelled)
-            && trade.ExecutionOrderId == 0 && trade.ExecutionTradeId == 0
-            && (trades.Length == 1 || (!trade.PrimaryTrade && trades.Length == 2
-                && trades.Any(x => x.PrimaryTrade && x.TradeState == nameof(TradeState.Open))));
-        if (!rejectedWithoutExposure &&
-            (trades.Length != 1 || trade.TradeState != nameof(TradeState.NewTrade)))
-            throw new InvalidOperationException("The trade has economic evidence or participates in a closing pair.");
+        if (FundOrderActionPolicy.RemoveTradeReason(order, trades, trade) is { } removalDenied)
+            throw new InvalidOperationException(removalDenied);
 
         var nextVersion = checked(order.AggregateVersion + 1);
         return SaveReservation(
@@ -315,8 +312,8 @@ public sealed class PortfolioFundCompositionAggregate
         var order = RequireManualOrder(
             request.PortfolioId, request.FundId, request.OrderId, request.ExpectedOrderVersion);
         var trades = _trades[order.OrderId];
-        if (trades.Length > 1 || trades.Any(trade => !string.Equals(trade.TradeState,nameof(TradeState.NewTrade),StringComparison.Ordinal)))
-            throw new InvalidOperationException("Only an empty order or an order containing one economically inactive new trade can be deleted.");
+        if (FundOrderActionPolicy.DeleteOrderReason(order, trades) is { } deletionDenied)
+            throw new InvalidOperationException(deletionDenied);
         var removedTradeIds = trades.Select(trade => trade.TradeId).ToArray();
         _orders.Remove(order.OrderId);
         _trades.Remove(order.OrderId);
@@ -671,10 +668,7 @@ public sealed class PortfolioFundCompositionAggregate
         var order = RequireOrder(orderId, version);
         if (order.PortfolioId != portfolioId) throw new InvalidOperationException("Portfolio ownership does not match.");
         if (order.FundId != fundId) throw new InvalidOperationException("Fund ownership does not match.");
-        if (order.Origin != CompositionOrigin.ManualUi) throw new InvalidOperationException("Automated orders are read-only.");
-        if (order.Status is not (nameof(FundCompositionState.Draft) or nameof(FundCompositionState.Opened)
-            or nameof(FundCompositionState.Rejected) or nameof(FundCompositionState.Cancelled)))
-            throw new InvalidOperationException("Only a settled manual order can be changed.");
+        if (FundOrderActionPolicy.ManualOrderReason(order) is { } denied) throw new InvalidOperationException(denied);
         return order;
     }
 

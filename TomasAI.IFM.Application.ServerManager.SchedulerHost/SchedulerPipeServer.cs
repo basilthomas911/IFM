@@ -85,6 +85,7 @@ public sealed class SchedulerPipeServer(
     private async Task ProcessConnectionAsync(Stream stream, CancellationToken cancellationToken)
     {
         var request = await ReadFrameAsync<SchedulerPipeRequest>(stream, cancellationToken);
+        if (request is null) return; // A connecting readiness client can cancel before sending a frame.
         SchedulerPipeResponse response;
         if (request.Version != SchedulerProtocol.Version)
         {
@@ -243,10 +244,13 @@ public sealed class SchedulerPipeServer(
     private static SchedulerPipeResponse Failure(SchedulerPipeRequest request, string code, string message)
         => new(SchedulerProtocol.Version, request.RequestId, false, code, message, null);
 
-    internal static async Task<T> ReadFrameAsync<T>(Stream stream, CancellationToken cancellationToken)
+    internal static async Task<T?> ReadFrameAsync<T>(Stream stream, CancellationToken cancellationToken) where T : class
     {
         var header = new byte[sizeof(int)];
-        await stream.ReadExactlyAsync(header, cancellationToken);
+        var received = await stream.ReadAsync(header, cancellationToken);
+        if (received == 0) return null;
+        // Once any frame bytes arrive, truncation remains a protocol error.
+        await stream.ReadExactlyAsync(header.AsMemory(received), cancellationToken);
         var length = BinaryPrimitives.ReadInt32LittleEndian(header);
         if (length <= 0 || length > SchedulerProtocol.MaximumFrameBytes)
         {

@@ -113,6 +113,11 @@ public static class FuturesItiSignalGeneratedComplete
             return true;
         }
 
+        // A Daily ATR result is independent of VX. Do not send invalid child commands,
+        // retry the Daily delivery, or reread current data to alter its frozen evidence.
+        // A later Daily completion with VX resumes the normal derived-period path.
+        if (!double.IsFinite(completed.VixFuturesPrice) || completed.VixFuturesPrice <= 0) return true;
+
         var signal = completed.FuturesItiSignal ?? throw new InvalidOperationException("A Daily ITI completion must contain its persisted signal snapshot.");
         if (signal.TimePeriod != TimeFrameType.Daily || !StringComparer.Ordinal.Equals(signal.ContractId, completed.EntityId.ContractId) || signal.ValueDate != completed.EntityId.ValueDate)
         {

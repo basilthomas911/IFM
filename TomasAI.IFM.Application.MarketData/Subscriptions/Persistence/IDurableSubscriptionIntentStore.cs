@@ -11,6 +11,9 @@ namespace TomasAI.IFM.Application.MarketData.Subscriptions.Persistence;
 /// </summary>
 public interface IDurableSubscriptionIntentStore
 {
+    Task<IReadOnlyList<DurableCompactionProof>> ReadCompactionProofsAsync(string scope, string dataset, long revision,
+        IReadOnlyList<DurableCompactionRequest> sources, CancellationToken cancellationToken = default)
+        => throw new NotSupportedException("Durable compaction proofs are unavailable.");
     Task<DurableSubscriptionSnapshot> ReadAsync(string scope, string dataset, CancellationToken cancellationToken = default);
     Task<DurableIntentResult?> FindOperationAsync(string scope, string dataset, Guid operationId,
         CancellationToken cancellationToken = default);

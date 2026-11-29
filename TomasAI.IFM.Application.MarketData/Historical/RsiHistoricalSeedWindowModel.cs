@@ -1,9 +1,14 @@
 using TomasAI.IFM.Application.MarketData.Contracts.Historical;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared;
+using TomasAI.IFM.Application.MarketData.Databento.Historical;
 namespace TomasAI.IFM.Application.MarketData.Historical;
 /// <summary>Completed session-aligned RSI intervals, including previous trading sessions and Daily closes.</summary>
 public static class RsiHistoricalSeedWindowModel
 {
+    /// <summary>Gets traded coverage for indicators without changing financial ledger session boundaries.</summary>
+    public static MarketSessionBounds GetSession(IMarketSessionCalendar calendar, DateOnly date)
+        => calendar is CmeFuturesMarketSessionCalendar cme ? cme.GetIndicatorSession(date) : calendar.GetSession(date);
+
     public static MarketSessionBounds[] Create(TimeFrameType interval, int count, DateTimeOffset asOfUtc, IMarketSessionCalendar calendar)
     {
         ArgumentNullException.ThrowIfNull(calendar);
@@ -22,7 +27,7 @@ public static class RsiHistoricalSeedWindowModel
         for (var lookback = 0; lookback < 1024 && result.Count < count; lookback++, date = date.AddDays(-1))
         {
             if (!calendar.IsTradingDate(date)) continue;
-            var session = calendar.GetSession(date);
+            var session = GetSession(calendar, date);
             if (interval == TimeFrameType.Daily)
             {
                 if (session.EndUtc <= asOfUtc) result.Add(session);

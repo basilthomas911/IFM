@@ -77,7 +77,8 @@ async fn broker_order_preparation_uses_backend_economics_and_native_confirmation
         workflow: uuid::Uuid::new_v4(),
         component: uuid::Uuid::new_v4(),
     };
-    for setting in ["WrongScope", "WrongLeg", "Normal"] {
+    let mut legacy_path = None;
+    for setting in ["WrongScope", "WrongLeg", "WrongAssignedFund", "Normal"] {
         mode(&b, "OrderPreparationMode", setting).await;
         let result = draft.prepare(&b, &r, deadline()).await;
         if setting != "Normal" {
@@ -85,6 +86,8 @@ async fn broker_order_preparation_uses_backend_economics_and_native_confirmation
             continue;
         }
         let prepared = result.unwrap();
+        assert_eq!(prepared.draft["AssignedFundId"], 2);
+        assert_eq!(prepared.result["Candidate"]["AssignedFundId"], 2);
         assert_eq!(prepared.result["CashAmount"], "302525.00");
         assert_eq!(prepared.result["TotalCommission"], "2.50");
         assert_eq!(prepared.result["TotalAmount"], "302527.50");
@@ -93,7 +96,7 @@ async fn broker_order_preparation_uses_backend_economics_and_native_confirmation
             &context,
             1,
             uuid::Uuid::new_v4(),
-            prepared.candidate_wire,
+            prepared.candidate_wire.clone(),
         )
         .unwrap();
         operation.evaluate(&b, &r, deadline()).await.unwrap();
@@ -108,6 +111,21 @@ async fn broker_order_preparation_uses_backend_economics_and_native_confirmation
         let path = std::path::PathBuf::from(std::env::var("IFM_STANDALONE_ORDER_JOURNAL").unwrap())
             .join(format!("{}.json", operation.id.simple()));
         std::fs::remove_file(path).unwrap();
+
+        // Replay the complete old wire layout through the real C# responder.
+        // Null assignment must hash exactly as it did before slot 35 existed.
+        let mut legacy = prepared.candidate_wire.clone();
+        let Value::Array(ref mut slots) = legacy else { panic!("candidate array") };
+        slots.truncate(35);
+        let mut old = Operation::prepare(&r, &context, 1, uuid::Uuid::new_v4(), legacy).unwrap();
+        old.evaluate(&b, &r, deadline()).await.unwrap();
+        assert_eq!(old.accepted.len(), 1);
+        // Workspace loading validates every journal before selecting the current
+        // trade, including completed historical records with no remaining work.
+        old.accepted.clear(); old.completed=None; old.confirmed=true;
+        ifm_ui_egui::services::order_submission_store::save(&old,2,"Historical completed order").await.unwrap();
+        legacy_path=Some(std::path::PathBuf::from(std::env::var("IFM_STANDALONE_ORDER_JOURNAL").unwrap())
+            .join(format!("{}.json",old.id.simple())));
     }
     for (verb, name) in [
         ("TradeWorkspaceMode", "ComposeFutures"),
@@ -178,6 +196,7 @@ async fn broker_order_preparation_uses_backend_economics_and_native_confirmation
     assert!(!current.result.documents.contains_key("confirmation"));
     assert_eq!(current.result.context["editable"], "True");
     assert_eq!(current.result.context["status"], "");
+    std::fs::remove_file(legacy_path.unwrap()).unwrap();
     for (verb, name) in [
         ("BrokerInitMode", "Disabled"),
         ("TradeWorkspaceMode", "Disabled"),

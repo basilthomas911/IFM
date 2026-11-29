@@ -23,4 +23,9 @@ public sealed record BrokerOrderDefinition
     [Key(13)] public int BrokerRevision { get; init; }
     [Key(14)] public Guid PriorOperationId { get; init; }
     [Key(15)] public decimal? RequestedSignedNetDebitLimit { get; init; }
+    // Read-time capabilities. Recomputed from committed state, never trusted by commands.
+    [Key(16)] public bool CanUpdate { get; init; }
+    [Key(17)] public bool CanCancel { get; init; }
+    [Key(18)] public string? UpdateDisabledReason { get; init; }
+    [Key(19)] public string? CancelDisabledReason { get; init; }
 }

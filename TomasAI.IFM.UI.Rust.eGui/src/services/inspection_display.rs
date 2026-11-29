@@ -70,6 +70,14 @@ pub fn semantic_document(registry: &Registry, kind: &str, wire: &Value) -> Resul
         }
         let mut output = serde_json::Map::new();
         for (name, index, inner) in shape.members {
+            // Preserve the canonical intent of the complete pre-assignment
+            // candidate layout. Do not rewrite or infer a fund for saved orders.
+            if kind == "TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition.PortfolioOrderCandidate"
+                && name == "AssignedFundId" && index == 35
+                && wire.as_array().is_some_and(|slots| slots.len() == 35)
+            {
+                continue;
+            }
             // The server omits a default setup revision from canonical JSON.
             // Pre-edit receipts also omit its trailing MessagePack slot.
             if kind == "TomasAI.IFM.Domain.Portfolio.Shared.Contracts.FundTradeSetupReference"

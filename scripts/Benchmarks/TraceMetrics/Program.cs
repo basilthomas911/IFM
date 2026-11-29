@@ -2,6 +2,10 @@ using Microsoft.Diagnostics.Tracing;
 using Microsoft.Diagnostics.Tracing.Parsers.Clr;
 using System.Text.Json;
 
+if (args.Length == 3 && args[0] == "--cold-spans")
+{
+    ColdSpanAnalysis.Run(args[1], args[2]); return;
+}
 if (args.Length is < 2 or > 4)
     throw new ArgumentException("Usage: TraceMetrics <input.nettrace> <output.json> [process-id] [mailbox-workload-scope]");
 var input = Path.GetFullPath(args[0]);

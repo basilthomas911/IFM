@@ -8,6 +8,17 @@ import session_tool
 
 
 class OperationalBoundaryTests(unittest.TestCase):
+    def test_capture_requires_pinned_build_but_upgrade_drain_still_checks_startup(self):
+        config={'replayConfiguration':'pins.json','apiUrl':'http://127.0.0.1:1'}
+        pins={'apiAssembly':{'path':'api.dll','sha256':'new'}}
+        with patch.object(capture_controller.tools,'load',return_value=pins),patch('replay_after_capture.validate_runtime_dependencies'),patch.object(boundary,'request',return_value={'RuntimeAssemblies':[]}):
+            with self.assertRaisesRegex(ValueError,'pinned optimized runtime'):
+                capture_controller.runtime(config,'protected')
+        with patch.object(boundary,'request',return_value={'Status':'Unhealthy'}) as request:
+            with self.assertRaisesRegex(ValueError,'startup is incomplete'):
+                capture_controller.runtime(config,'protected',verify_build=False)
+            self.assertEqual('/health/launch-ready',request.call_args.args[1])
+
     def test_feed_startup_finishes_before_pause_without_waiving_unhealthy_owner(self):
         unhealthy={'entries':{'market_data_runtime':{'status':'Degraded'}}}
         healthy={'status':'Unhealthy','entries':{'market_data_runtime':{'status':'Healthy'},'market_data_indicators':{'status':'Unhealthy'}}}

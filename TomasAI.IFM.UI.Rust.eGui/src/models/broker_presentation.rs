@@ -307,7 +307,10 @@ impl Cells for BrokerSummary {
 #[serde(default, rename_all = "camelCase")]
 pub struct BrokerMutation {
     /// Whether can mutate is enabled or currently true.
-    pub can_mutate: bool,
+    pub can_update: bool,
+    pub can_cancel: bool,
+    pub update_disabled_reason: Option<String>,
+    pub cancel_disabled_reason: Option<String>,
     /// Optional minimum; `None` represents an absent value.
     pub minimum: Option<DecimalText>,
     /// Optional maximum; `None` represents an absent value.
@@ -321,7 +324,8 @@ impl Cells for BrokerMutation {
     /// Resolves a named display cell; unsupported columns remain missing.
     fn cell(&self, key: &str) -> Cell<'_> {
         match key {
-            "CanMutate" | "canMutate" => self.can_mutate.scalar_cell(),
+            "canUpdate" => self.can_update.scalar_cell(),
+            "canCancel" => self.can_cancel.scalar_cell(),
             "Minimum" | "minimum" => self.minimum.scalar_cell(),
             "Maximum" | "maximum" => self.maximum.scalar_cell(),
             "Tick" | "tick" => self.tick.scalar_cell(),

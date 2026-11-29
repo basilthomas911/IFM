@@ -43,6 +43,15 @@ public sealed class FuturesItiSignalGeneratedCompleteTests
     }
 
     [Fact]
+    public async Task Missing_VX_skips_derived_periods_without_blocking_the_Daily_workflow()
+    {
+        var source=CreateCompletion(TimeFrameType.Daily) with {VixFuturesPrice=0};var context=CreateSuccessfulContext();
+        Assert.True(await FuturesItiSignalGeneratedComplete.GenerateDerivedPeriodsAsync(source,context,Substitute.For<ILogger<FuturesItiSignalEventActor>>()));
+        Assert.Empty(GetCommands(context));
+        await FuturesItiSignalGeneratedComplete.StartStrategyWorkflowAsync(source,context);
+        Assert.Equal(source.CommandId,GetWorkflowCommand(context).TriggerEventId);
+    }
+    [Fact]
     public async Task DailyCompletion_RequestsWeeklyAndMonthlyFromPersistedSignal()
     {
         var source = CreateCompletion(TimeFrameType.Daily);

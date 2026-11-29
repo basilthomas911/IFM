@@ -20,6 +20,7 @@ namespace TomasAI.IFM.Domain.Trade.Shared.Futures.Option.Position;
 [Union(10, typeof(CorrectVerticalSpreadPositionBasisCommand))]
 [Union(11, typeof(SnapshotVerticalSpreadPositionCommand))]
 [Union(12, typeof(ReconcileIronCondorPositionCurrencyEvidenceCommand))]
+[Union(13, typeof(ReconcileHistoricalOptionPositionCommand))]
 public abstract record PositionCommand : ICommand<StrategyPositionId>
 {
     [Key(0)] public Guid CommandId { get; init; }

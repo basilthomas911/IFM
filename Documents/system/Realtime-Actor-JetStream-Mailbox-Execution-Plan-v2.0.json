@@ -1,7 +1,7 @@
 {
   "version": "2.0",
   "date": "2026-11-25",
-  "status": "Dedicated production-handler replay host and certified native checkpoint implementation verified; authentic complete-session Memory/File qualification and activation remain pending",
+  "status": "Nov26 component correctness, retention, prepared two-second decisions and operational Memory/File load refreshed and passed; final original-session production-owner qualification remains pending; activation disabled",
   "scope": "All 22 core packages and both adjacent account safety packages",
   "audit": "Realtime-Actor-JetStream-Mailbox-Remaining-Work-2026-11-25.json",
   "agentConcurrency": {
@@ -506,16 +506,19 @@
     "benchmarkLog": ".artifacts/realtime-mailboxes/20261125-execution-v2/bdn/transport-codec-final.log",
     "profileComparison": ".artifacts/realtime-mailboxes/20261125-execution-v2/profiles/comparison.json",
     "latestQualification": {
-      "summary": "Documents/system/Realtime-Mailbox-Latency-Remediation-2026-11-25.md",
-      "load": ".artifacts/realtime-mailboxes/20261125-qualification-v4/final-reconciliation.json",
-      "workflow": ".artifacts/realtime-mailboxes/20261125-execution-v2/workflow-cold-start-qualification.md",
+      "summary": ".artifacts/realtime-mailboxes/20261126-final-gates-refresh/gate-summary.json",
+      "load": ".artifacts/realtime-mailboxes/20261126-final-gates-refresh/gate-summary.json",
+      "workflow": ".artifacts/realtime-mailboxes/20261126-final-gates-refresh/gate-summary.json",
       "sessions": "scripts/RealtimeMailboxSessions/nov30-dec1.capture-job.json",
       "activationEnabled": false,
-      "sessionsArmed": false,
+      "sessionsArmed": true,
       "gatesPassed": false,
       "twoSecondGateScope": "Prepared cached decision operators and local continuation",
       "bulkColdCreationGateApplicability": "ExplicitTestOnlyStress_NotDecisionPipelineGate",
-      "liveCounts": ".artifacts/realtime-mailboxes/20261125-safety/live-startup-rollover-counts.md"
+      "liveCounts": ".artifacts/realtime-mailboxes/20261125-safety/live-startup-rollover-counts.md",
+      "asOf": "2026-11-26",
+      "componentGatesPassed": true,
+      "remainingGate": "Two original full sessions with matching owner snapshots and production-handler Memory/File reconciliation/resources"
     },
     "remainingImplementation": {
       "actualSnapshotRestore": {
@@ -564,6 +567,59 @@
         "log": ".artifacts/realtime-mailboxes/20261125-simple-qualification/outcome-evidence-final-tests.log",
         "sessionQualification": false
       }
+    },
+    "latestQualificationRefresh": {
+      "asOf": "2026-11-26",
+      "evidence": ".artifacts/realtime-mailboxes/20261126-final-gates-refresh/gate-summary.json",
+      "applicationCodeChanged": false,
+      "tests": {
+        "nats": 259,
+        "workflowRecovery": 123,
+        "startupReplay": 25,
+        "captureTools": 74,
+        "actualPostgresScyllaIncluded": 4
+      },
+      "preparedDailyWholeBatchMilliseconds": [
+        955.703,
+        1069.209,
+        969.276
+      ],
+      "noncooperativeTerminalMilliseconds": 1912.89,
+      "operationalLoadMaximumMilliseconds": {
+        "MemorySteady": 42.7989,
+        "FileSteady": 38.0061,
+        "MemoryBurst": 555.1444,
+        "FileBurst": 596.0691
+      },
+      "fullSessionQualified": false,
+      "activationEnabled": false,
+      "coldStressInvestigation": {
+        "asOf": "2026-11-26",
+        "state": "MeasuredColdWorkloadDeadlinePassedStagedFullSessionsPending",
+        "evidence": ".artifacts/realtime-mailboxes/20261126-file-cold-final/result.json",
+        "previousOptimizationEvidence": ".artifacts/realtime-mailboxes/20261126-consumer-roundtrips/optimization-result.json",
+        "earlierRejectedTrials": ".artifacts/realtime-mailboxes/20261126-cold-consumer-improvement/investigation-result.json",
+        "profileEvidence": ".artifacts/realtime-mailboxes/20261126-cold-profile/profile-summary.json",
+        "profileConclusion": "Consumer provisioning and broker round trips dominate the cold publisher path; local delivery-proof flushes are substantial and overlap that work; actor handler execution is not dominant",
+        "applicationOptimizationRetained": true,
+        "activationEnabled": false,
+        "candidateReplayPinRequiredBeforeProductionQualification": false,
+        "natsTestsPassed": 281,
+        "fileColdBenchmarkMeanSecondsBefore": 2.345,
+        "fileColdBenchmarkMeanSecondsAfter": 1.512,
+        "fileColdMeasuredIterations": 10,
+        "fileColdWorstMeasuredBenchmarkSeconds": 1.637,
+        "fileColdCompleteWorkloadMaxSeconds": 1.961,
+        "coldWorkloadDeadlinePassed": true,
+        "newFilePhysicalPartitionsPerActor": 8,
+        "groupCommitMaximumDelayMilliseconds": 2,
+        "smallActiveSetsFlushImmediately": true,
+        "actualBrokerKillRestart": "Memory and File each recovered 32 original sources, 96 ordered effects, zero duplicates; witnesses match",
+        "scope": "3000 unknown File consumers remains stress-only; operational prepared-pipeline deadline unchanged",
+        "optimizedCapturePinEvidence": "C:\\repos\\IFM\\.artifacts\\realtime-mailboxes\\20261126-pin-optimized\\pin-verification.json",
+        "captureStartupQualified": false,
+        "captureStartupBlocker": "Pending VerticalPlan intent for trade 2502, generation 1 sequence 44, requests its Function during actor startup before consumer startup; NATS No responders. Authentic intent retained unchanged."
+      }
     }
   },
   "latestOperationalCapturePreflight": {
@@ -585,6 +641,8 @@
       "protected capture token not configured"
     ],
     "runtimeReady": true,
-    "runtimeEvidence": ".artifacts/realtime-mailboxes/20261125-development-restart/final-runtime-status.json"
+    "runtimeEvidence": ".artifacts/realtime-mailboxes/20261125-development-restart/final-runtime-status.json",
+    "historicalAsOf": "2026-11-25",
+    "supersededBy": "execution.latestQualificationRefresh and scripts/RealtimeMailboxSessions/nov30-dec1.capture-job.json"
   }
 }

@@ -72,6 +72,11 @@ def validate(config, now=None, allow_started=False):
         if Path(argv[0]).stem.lower() in ('python','python3') and not Path(argv[1]).is_file():raise ValueError('Concrete operation script is absent')
         if '--config' in argv and not Path(argv[argv.index('--config')+1]).is_file():raise ValueError('Concrete replay/outcome provider configuration is absent')
         if not 1<=action.get('maximumSeconds',0)<=604800:raise ValueError('Every operation requires a finite timeout')
+    if config.get('replayConfiguration'):
+        import replay_after_capture as replay
+        replay.validate_config(config['replayConfiguration'])
+        if Path(config['apiDirectory']).resolve()!=replay.pinned(tools.load(config['replayConfiguration'])['apiAssembly']).parent:
+            raise ValueError('Capture bootstrap and replay API pins differ')
     return plan,initial,deadline,end
 
 
@@ -83,7 +88,15 @@ def capacity(config, output):
     return result
 
 
-def runtime(config, token):
+def runtime(config, token, verify_build=True):
+    if verify_build and config.get('replayConfiguration'):
+        import replay_after_capture as replay
+        pins=tools.load(config['replayConfiguration']);replay.validate_runtime_dependencies(pins)
+        evidence=boundary.request(config['apiUrl'],'/internal/session-capture/configuration',token)
+        loaded={Path(boundary.field(row,'RelativePath')).name.lower():boundary.field(row,'Sha256').lower() for row in boundary.field(evidence,'RuntimeAssemblies',[])}
+        expected={Path(pins['apiAssembly']['path']).name:pins['apiAssembly'],**pins.get('runtimeDependencies',{}).get('api',{})}
+        if any(loaded.get(name.lower())!=value['sha256'].lower() for name,value in expected.items()):
+            raise ValueError('Running capture API does not match the pinned optimized runtime')
     startup=boundary.request(config['apiUrl'],'/health/launch-ready',token)
     if boundary.field(startup,'Status')!='Healthy':
         raise ValueError('Original application startup is incomplete; no capture boundary may be acquired')
@@ -194,7 +207,9 @@ def main():
         if not args.output:raise ValueError('Shutdown preparation requires a new explicit evidence directory')
         token=os.environ.get('IFM_SESSION_CAPTURE_ACCESS_TOKEN','')
         if not 32<=len(token)<=256:raise ValueError('Protected capture token is required')
-        runtime(config,token)
+        # An upgrade must drain the previous runtime before starting the pinned one.
+        # Capture validation and acquisition still require the exact pinned build.
+        runtime(config,token,verify_build=False)
         result=boundary.prepare_profile_shutdown(config,token,args.output)
     elif args.command=='boundary-smoke':
         if not args.output:raise ValueError('Smoke requires a new explicit evidence directory')

@@ -41,6 +41,8 @@ public sealed class OrderExecutionEventProjector : ConventionalEventProjector<Or
         try
         {
             await ProjectCoreAsync(changed).ConfigureAwait(false);
+            await Strategy.Workflow.IntrinsicTime.Execution.DailyFuturesEntrySettlement.NotifyAsync(context.ActorService,
+                changed.OrderExecutionDefinition).ConfigureAwait(false);
             if (changed.OrderExecutionDefinition.Order.StrategyWorkflowId is not null)
             {
                 var store = context.Container.Resolve<Strategy.Workflow.IntrinsicTime.Execution.Projection.StrategyExecutionHandoffReadStore>();

@@ -5,6 +5,7 @@ internal sealed class EodCaptureJournal : IDisposable
 {
     const int MaximumPending = 4096, MaximumPendingBytes = 16 * 1024 * 1024;
     readonly string root;
+    readonly int maximumPending;
     readonly FileStream lease;
     readonly SortedDictionary<string, EodHistoryEntry> pending = new(StringComparer.Ordinal);
     readonly Dictionary<Guid, EodHistoryEntry> byId = [];
@@ -18,8 +19,10 @@ internal sealed class EodCaptureJournal : IDisposable
     internal int Pending => pending.Count;
     internal IReadOnlyList<EodHistoryEntry> Batch(int count) => pending.Values.Take(count).ToArray();
     string Done(Guid id) => Path.Combine(root, "receipts", id.ToString("N")[..2], id.ToString("N") + ".eodr");
-    internal EodCaptureJournal(string directory)
+    internal EodCaptureJournal(string directory, int maximumPending = MaximumPending)
     {
+        if (maximumPending is < 1 or > MaximumPending) throw new ArgumentOutOfRangeException(nameof(maximumPending));
+        this.maximumPending = maximumPending;
         root = Path.Combine(Path.GetFullPath(directory), "recovery-v1");
         Directory.CreateDirectory(Path.Combine(root, "pending"));
         lease = new(Path.Combine(root, "owner.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
@@ -71,7 +74,7 @@ internal sealed class EodCaptureJournal : IDisposable
     void Add(EodHistoryEntry item)
     {
         var size = item.EventBytes.Length + item.CompletionBytes.Length;
-        if (pending.Count >= MaximumPending || bytes + size > MaximumPendingBytes) throw new IOException("EOD capture journal pending capacity exhausted.");
+        if (pending.Count >= maximumPending || bytes + size > MaximumPendingBytes) throw new IOException("EOD capture journal pending capacity exhausted.");
         if (!byId.TryAdd(item.Event.Id, item)) throw new InvalidDataException("Duplicate pending EOD capture ID.");
         pending.Add(item.FileName, item); bytes += size;
         durableSequences[item.Event.Id] = item.Row?.HistorySequenceId;
@@ -90,7 +93,7 @@ internal sealed class EodCaptureJournal : IDisposable
     internal async ValueTask PrepareAsync(EodHistoryEntry item)
     {
         Validate(item);
-        if (pending.Count >= MaximumPending || bytes + item.EventBytes.Length + item.CompletionBytes.Length > MaximumPendingBytes)
+        if (!CanAccept(item))
             throw new IOException("EOD capture journal pending capacity exhausted.");
         item.FileName = Path.Combine(root, "pending", $"{++ordinal:D19}-{item.Event.Id:N}.eodr");
         try { await EodHistorySpool.SaveBinaryAsync(item.FileName, item, "IFMEOD04").ConfigureAwait(false); }
@@ -105,6 +108,13 @@ internal sealed class EodCaptureJournal : IDisposable
             throw;
         }
         Add(item);
+    }
+    /// <summary>Checks bounded admission without changing durable or rolling state.</summary>
+    internal bool CanAccept(EodHistoryEntry item)
+    {
+        var size = item.EventBytes.Length + item.CompletionBytes.Length;
+        if (size > MaximumPendingBytes) throw new IOException("EOD capture exceeds journal byte capacity.");
+        return pending.Count < maximumPending && bytes + size <= MaximumPendingBytes;
     }
     internal ValueTask SaveAsync(EodHistoryEntry item) => new(EodHistorySpool.SaveBinaryAsync(item.FileName, item, "IFMEOD04"));
     internal async ValueTask AdvanceAsync(IReadOnlyList<EodHistoryEntry> items, int stage)

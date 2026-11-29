@@ -38,8 +38,7 @@ public static class IronCondorPositionChanged
             if (!changed.PositionSnapshot.IsOpen) return;
             await context.PublishRealtimeAsync(changed.PositionSnapshot).ConfigureAwait(false);
             if (await context.IsClosingAsync(changed.PositionSnapshot.Id).ConfigureAwait(false)) return;
-            if (changed.PositionSnapshot.AsOfUtc.Kind != DateTimeKind.Utc || !FuturesTradingValueDate.TryGet(new DateTimeOffset(changed.PositionSnapshot.AsOfUtc), out var valueDate))
-                throw new InvalidOperationException("IronCondorTradePlan.VALUE_DATE.UNAVAILABLE: position observation is outside an active futures session.");
+            if (!PositionPlanRouting.TryGetValueDate(changed.PositionSnapshot, out var valueDate)) return;
             var sourceFingerprint = SourceFingerprint(changed, valueDate);
             var original = context.Requests.Find(changed.Id, sourceFingerprint);
             if (original is not null)
@@ -65,6 +64,7 @@ public static class IronCondorPositionChanged
         /// <returns>The completed forward-price/trade-plan workflow and realtime publication.</returns>
         internal async ValueTask CalculateMonitoringPlanAsync(IIronCondorTradePositionRealtimeContext context, DateOnly valueDate, IronCondorTradePlanInputs capturedInputs, DateTime capturedAtUtc, string? sourceFingerprint = null)
         {
+            if (!PositionPlanRouting.TryGetValueDate(changed.PositionSnapshot, out _)) return;
             if (await context.IsClosingAsync(changed.PositionSnapshot.Id).ConfigureAwait(false)) return;
             sourceFingerprint ??= SourceFingerprint(changed, valueDate);
             var existing = context.Requests.Find(changed.Id, sourceFingerprint);
