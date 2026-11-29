@@ -50,8 +50,9 @@ P&L, missing commission, or stale reserve.
 
 ## Continuous integration
 
-`.github/workflows/account-reconciliation.yml` runs on pushes, pull requests and
-manual dispatches. The Linux integration job owns disposable PostgreSQL, NATS and
+`.github/workflows/account-reconciliation.yml` runs on demand through GitHub
+Actions → Account reconciliation → Run workflow. Pushes and pull requests do not
+start it automatically. The Linux integration job owns disposable PostgreSQL, NATS and
 Scylla containers and must pass both reserve cancellation/expiry cases. Its 21
 typed contract files are uploaded and consumed by the Windows Rust job, which
 must pass all three UI tests against those fresh contracts. Windows also checks

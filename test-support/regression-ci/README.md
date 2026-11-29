@@ -1,7 +1,7 @@
 # Regression CI inventory
 
 `manifest.json` inventories the regression test sources added or modified in
-commit `8450fc901`. The automatic workflow runs all tests in its 80 .NET test
+commit `8450fc901`. The on-demand workflow runs all tests in its 80 .NET test
 classes across 15 projects. It fails on skipped cases, an empty result set, or a
 required class missing from the TRX results. It includes AssignedFundId and
 backend-owned trade actions, real NATS and database integration, broker quote
@@ -18,9 +18,13 @@ both changed Python test modules on Windows and Linux. Older native performance
 and explicit DLL qualification cases marked `ignore` are not added regressions;
 their opt-in status is unchanged. Normal Rust harness output records them.
 
+All three workflows are manual-only. Open GitHub → Actions, select Account
+reconciliation, Regression tests, or Live development regressions, and choose
+Run workflow. Pushes, pull requests and schedules do not start these workflows.
+
 The two live suites are deliberately separate in `live-regressions.yml`. They
-run on the dedicated Windows runner after trusted `main` pushes or manual
-dispatches, never on pull-request events. They require all datasets running and
+run on the dedicated Windows runner when manually dispatched on `main`.
+They require all datasets running and
 Healthy, an active provider session, and an accessible Rust UI window. A closed
 or idle market is a failing prerequisite, not a skipped or passing live test.
 The live suite must execute one controlled recovery case and three backend/UI
