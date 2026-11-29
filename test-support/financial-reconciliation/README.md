@@ -28,7 +28,7 @@ managed UI report model. Both reserve paths must return available funds to cash
 without adding executions or commissions.
 
 The test exports typed, compressed C# MessagePack payloads to
-`.artifacts/account-reconciliation-tests/contracts`. Rust consumes that exact run's
+`.artifacts/account-reconciliation-tests/contracts-<run-id>`. Rust consumes that exact run's
 payloads, constructs the real financial panel and renders it with egui_kittest.
 It checks cash, realized P&L and fee widgets while switching Funds, empty
 Reservations grids, mixed-Fund rejection, unavailable balances, typed position
@@ -66,6 +66,6 @@ To reproduce the job handoff locally, use a new contract directory for each run:
 ./scripts/Verification/Test-AccountReconciliation.ps1 -Stage Rust -EvidenceDirectory .artifacts/ci-reconciliation/rust-ui -ContractDirectory .artifacts/ci-reconciliation/contracts
 ```
 
-The runner rejects missing contracts, an existing integration evidence directory,
+The runner rejects missing contracts, an existing integration contract directory,
 scenario drift, skipped integration cases and an empty or reduced Rust test
 selection. CI never updates the checked-in baselines.

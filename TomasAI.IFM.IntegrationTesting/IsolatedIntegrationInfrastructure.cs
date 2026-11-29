@@ -136,8 +136,15 @@ public sealed class IsolatedIntegrationInfrastructure : IAsyncDisposable
             CqlConnectionString = includeCql ? GetCqlConnectionString(CqlKeyspace) : string.Empty;
 
             AuxiliaryNatsUrl = $"nats://127.0.0.1:{auxiliaryNatsPort}";
-            SetCredentialEnvironment("POSTGRES_DEV_KEY");
-            SetCredentialEnvironment("POSTGRES_TEST_KEY");
+            SetCredentialEnvironment("POSTGRES_DEV_KEY", PostgresUser, PostgresPassword);
+            SetCredentialEnvironment("POSTGRES_TEST_KEY", PostgresUser, PostgresPassword);
+            if (includeCql)
+            {
+                // Disposable CQL images use AllowAllAuthenticator. Supply fixture-owned
+                // client credentials so a clean CI host never needs development secrets.
+                SetCredentialEnvironment("SCYLLADB_DEV_KEY", "cassandra", "cassandra");
+                SetCredentialEnvironment("SCYLLADB_TEST_KEY", "cassandra", "cassandra");
+            }
 
             await (WaitForPostgresAsync()).ConfigureAwait(false);
             if (includeRedis) await (WaitForTcpAsync(redisPort, "Redis")).ConfigureAwait(false);
@@ -203,13 +210,13 @@ public sealed class IsolatedIntegrationInfrastructure : IAsyncDisposable
         started = false;
     }
 
-    void SetCredentialEnvironment(string name)
+    void SetCredentialEnvironment(string name, string userId, string password)
     {
         previousEnvironment.TryAdd(name, Environment.GetEnvironmentVariable(name));
         Environment.SetEnvironmentVariable(name, JsonSerializer.Serialize(new
         {
-            userid = PostgresUser,
-            password = PostgresPassword
+            userid = userId,
+            password
         }));
     }
 
