@@ -1,0 +1,17 @@
+{
+  "Passed": true,
+  "ParsedScript": "research/Run-HmmYear.ps1",
+  "ScriptSha256": "762a15a0d676798b214c2e89340661490a6ef0c42a9a42297308c0fab3473f78",
+  "OptimizerAmendmentSha256": "1fbe4088b32e94b788d916e4814523a55db85a78071d19719731a6e9e6b30b6c",
+  "Cases": [
+    "PowerShell syntax",
+    "plain native argument",
+    "space/trailing slash argument",
+    "embedded quote rejection",
+    "allowed child path",
+    "external/archive rejection",
+    "parent traversal rejection",
+    "optimizer amendment hash"
+  ],
+  "ExperimentLaunched": false
+}

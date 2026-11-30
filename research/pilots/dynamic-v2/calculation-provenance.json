@@ -1,0 +1,10 @@
+{
+  "Files": {
+    "TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Command/Model/FuturesItiSignalCompute.cs": "f3c73ce71494d4e46ea7b3cef8afeb9ea8a9ca513cd45e03503f1a62205ea06d",
+    "TomasAI.IFM.Domain.MarketData.Analytics/FuturesEmaSignal/Command/Model/FuturesEmaAccumulator.cs": "b249cc5e027c88fdeaa17eca1497faed288c77f276b07698dca44404462a0a7f",
+    "TomasAI.IFM.Domain.MarketData.Analytics/FuturesAtrSignal/Command/Model/FuturesAtrWilderAccumulator.cs": "fae4007209110b23a90b2bcdf197e3c462ec5897e2adb5122837dfbb3f8b15d1",
+    "TomasAI.IFM.Domain.Trade/Futures/Position/Plan/Model/FuturesTrailingStopModel.cs": "46155266d1016d1ae7edb3a8288f15b88031c5eeb84837d48253b37e4d432b78",
+    "research/pilots/dynamic-v2/experiment.json": "84d732623bede70133e8d011bdf85634c9a7b7b3a66aa564a49cab4523c35181"
+  },
+  "Scope": "Pinned before final selection/refit; pure production calculations are compiled into isolated research replay, not modified or integrated."
+}

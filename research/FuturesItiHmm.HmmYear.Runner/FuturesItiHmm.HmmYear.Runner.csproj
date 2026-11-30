@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../FuturesItiHmm/FuturesItiHmm.csproj" />
+    <ProjectReference Include="../FuturesItiHmm.Replay/FuturesItiHmm.Replay.csproj" />
+    <ProjectReference Include="../FuturesItiHmm.IndicatorYear.Runner/FuturesItiHmm.IndicatorYear.Runner.csproj" />
+  </ItemGroup>
+</Project>

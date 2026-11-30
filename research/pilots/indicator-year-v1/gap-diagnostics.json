@@ -1,0 +1,113 @@
+{
+  "Scope": "Read-only timestamp coverage diagnostics, no prices/labels/P&L inspected; frozenmanifestunchanged",
+  "ManifestSha256": "477ed83ee2e59fec82e1ad515fa305347b9a0b0bc8120dac333023c2807566a1",
+  "Results": [
+    {
+      "Date": "2025-11-27",
+      "Contract": "ES20251219",
+      "PreCutoffRows": 37053,
+      "Gaps": [
+        {
+          "BarMinutes": 1,
+          "PreviousBucketStartNs": 1764264900000000000,
+          "FirstMissingBucketStartNs": 1764264960000000000,
+          "NextBucketStartNs": 1764265020000000000,
+          "MissingBuckets": 1,
+          "PreviousTradeNs": 1764264939647604289,
+          "NextTradeNs": 1764265052388367863,
+          "NextSourceRow": 36905,
+          "DuringForecastWindow": true
+        }
+      ],
+      "Inference": "Trade-only export cannot alone distinguish genuine no-trade minutes from upstream missing records.",
+      "SourceSha256": "2c5c4cb030a24759e3d76cc65cf0ae1ba38df5df84e342b3016b5cd3c29160d3",
+      "SourceHashMatchesFrozenManifest": true,
+      "ExclusionInterpretation": "Legacy strict replay cannot admit an empty1m scheduled interval; this does not establish corrupted provider data."
+    },
+    {
+      "Date": "2025-11-28",
+      "Contract": "ES20251219",
+      "PreCutoffRows": 75363,
+      "Gaps": [
+        {
+          "BarMinutes": 1,
+          "PreviousBucketStartNs": 1764297840000000000,
+          "FirstMissingBucketStartNs": 1764297900000000000,
+          "NextBucketStartNs": 1764336600000000000,
+          "MissingBuckets": 645,
+          "PreviousTradeNs": 1764297854831755747,
+          "NextTradeNs": 1764336600000000000,
+          "NextSourceRow": 4335,
+          "DuringForecastWindow": false
+        },
+        {
+          "BarMinutes": 5,
+          "PreviousBucketStartNs": 1764297600000000000,
+          "FirstMissingBucketStartNs": 1764297900000000000,
+          "NextBucketStartNs": 1764336600000000000,
+          "MissingBuckets": 129,
+          "PreviousTradeNs": 1764297854831755747,
+          "NextTradeNs": 1764336600000000000,
+          "NextSourceRow": 4335,
+          "DuringForecastWindow": false
+        }
+      ],
+      "Inference": "Trade-only export cannot alone distinguish genuine no-trade minutes from upstream missing records.",
+      "SourceSha256": "e32c7cebd5412a057b620ada248f27ff0b71919234b20594616f97deb5320562",
+      "SourceHashMatchesFrozenManifest": true,
+      "ExclusionInterpretation": "Legacy strict replay cannot admit an empty1m scheduled interval; this does not establish corrupted provider data.",
+      "SpecialAnnotation": "645 empty1m buckets and129 empty5m buckets beforeforecast opening; consistent with the independently documented CME derivatives halt on thisdate, not a normal scheduled17:00\u201318:00 break."
+    },
+    {
+      "Date": "2025-12-17",
+      "Contract": "ES20251219",
+      "PreCutoffRows": 97631,
+      "Gaps": [
+        {
+          "BarMinutes": 1,
+          "PreviousBucketStartNs": 1765942920000000000,
+          "FirstMissingBucketStartNs": 1765942980000000000,
+          "NextBucketStartNs": 1765943040000000000,
+          "MissingBuckets": 1,
+          "PreviousTradeNs": 1765942967631872785,
+          "NextTradeNs": 1765943054590411275,
+          "NextSourceRow": 6102,
+          "DuringForecastWindow": false
+        }
+      ],
+      "Inference": "Trade-only export cannot alone distinguish genuine no-trade minutes from upstream missing records.",
+      "SourceSha256": "1a7d7316a126d8ba0b6cad29fc5c490713d3cf17d5353c3a53bfad0e2f3835d5",
+      "SourceHashMatchesFrozenManifest": true,
+      "ExclusionInterpretation": "Legacy strict replay cannot admit an empty1m scheduled interval; this does not establish corrupted provider data."
+    },
+    {
+      "Date": "2025-12-26",
+      "Contract": "ES20260320",
+      "PreCutoffRows": 178814,
+      "Gaps": [
+        {
+          "BarMinutes": 1,
+          "PreviousBucketStartNs": 1766732940000000000,
+          "FirstMissingBucketStartNs": 1766733000000000000,
+          "NextBucketStartNs": 1766733060000000000,
+          "MissingBuckets": 1,
+          "PreviousTradeNs": 1766732988277587919,
+          "NextTradeNs": 1766733076032566431,
+          "NextSourceRow": 12053,
+          "DuringForecastWindow": false
+        }
+      ],
+      "Inference": "Trade-only export cannot alone distinguish genuine no-trade minutes from upstream missing records.",
+      "SourceSha256": "12c33475ed329844bfc9f947682560c2c2d8e577b7fa1e5dbb12f3354e8d6648",
+      "SourceHashMatchesFrozenManifest": true,
+      "ExclusionInterpretation": "Legacy strict replay cannot admit an empty1m scheduled interval; this does not establish corrupted provider data."
+    }
+  ],
+  "CmeHaltPrimaryEvidence": "https://www.cmegroup.com/market-data/cme-group-benchmark-administration/files/28-november-2025-cme-group-intraday-indices-cvol-and-petroleum.pdf",
+  "Recommendation": "Keepstrictfailuresvisible. Any segmentedrewarm orknownhalt calendar support mustbe explicitlyfrozenbeforemodel fitting. Never inventOHLC or silentlybridgeunknown gaps.",
+  "Decision": "Parent choseinitialstrict outcome-blind replay qualification for thisstudy. No segmentation/rewarm amendment; no inventedOHLC; no outcome-driven fallback.",
+  "DiagnosticSourceCode": {
+    "Path": "research/FuturesItiHmm.Replay/MarketReplay.cs",
+    "Sha256": "ad4d529898287041537aa373b94f4803b858ff8c39f727c1558659cc013823ab"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "Passed": true,
+  "ManifestSha256": "e1b223e92091a4cf1793ebf0ea32944fd5f0e65e9c5d50ab75223c740d8e0780",
+  "Tests": [
+    "239 exact source records except explicit role",
+    "all role counts/disjoint calendar partition",
+    "original-role map",
+    "unchanged sourcefacades/calendar exclusions",
+    "governing document hashes",
+    "manifest/protocol freeze parity"
+  ]
+}

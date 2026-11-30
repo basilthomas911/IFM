@@ -1,0 +1,6 @@
+{
+  "reason": "Independent head-transform audit exposed preterminal events sharing a terminal timestamp being excluded despite earlier source ordinals. Corrected eligibility uses recorded source row order. Inspected Nov20/21 now validation; next chronological normal sessions Nov24/25 reserved before corrected fitting. No probability threshold/seed/lambda grid changes.",
+  "PreviousManifest": "3ce0cee6b898a7423acd307b6616f92f49ca01d8f8e16082ccf95990d7f4129e",
+  "FinalManifest": "dc0053cd66f04ccb5985b56c4e53b764fe49b250dae9c635f489c6520f845b3d",
+  "HighProbabilityThreshold": 0.7
+}

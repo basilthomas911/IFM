@@ -1,0 +1,37 @@
+{
+  "Schema": "HmmYearOptimizerAmendment/v1",
+  "ResearchOnly": true,
+  "CreatedUtc": "2026-11-30T05:30:33.627403+00:00",
+  "OriginalManifestSha256": "e1b223e92091a4cf1793ebf0ea32944fd5f0e65e9c5d50ab75223c740d8e0780",
+  "OriginalProtocolSha256": "164039917fdfaf74022d57e92dc2b140070a4d468dca1fdfb3ad48c291d38493",
+  "SelectedHmmSha256": "a6795e878f43bff72bd42687884bceea848374852a0fbe09438c737dd642ce25",
+  "Reason": "Original projected-gradient heads at weak L2 penalties hit the frozen 10000-update cap. Independent original-row gradients confirm numerical nonconvergence and near duplicate direction/posterior features. This is a solver amendment, not evidence of absent signal.",
+  "ValidationStage": "No actual-HMM validation model predictions or scores have been computed/opened. Existing archive exposure for other comparisons remains acknowledged.",
+  "Preservation": "Original projected-gradient models/candidates and logs remain unchanged in heads/. New amended candidate bank uses heads-kkt/. Original metadata is immutable.",
+  "Unchanged": [
+    "119 earlier HMM-training sessions and selected three-state HMM",
+    "41 May-June head training sessions and training-only transforms",
+    "42 July-August tuning sessions",
+    "37 September-October validation sessions",
+    "All four model families and feature encodings",
+    "PhaseBalanced/v2 weights and weighted logistic negative log likelihood plus lambda/2 times squared slope coefficients; unpenalized intercept",
+    "Eight lambdas 1e-6,1e-5,1e-4,.001,.01,.1,1,10",
+    "Tune-only joint Brier, joint log loss then larger-lambda tie rule; no tuning/validation refit"
+  ],
+  "SolverPolicy": {
+    "FirstAttempt": "Existing core WeightedHead.Fit with constrain=false (L-BFGS), maximumIterations=10000. Same evaluation function, weights, data and positive L2 prior.",
+    "Acceptance": "Only finite, converged results with original geometry coefficient >=0 and independently recomputed original constrained projected-gradient infinity norm <=1e-6. For a feasible interior convex optimum the ordinary gradient condition also satisfies constrained KKT. Never clip a negative geometry coefficient.",
+    "BoundaryFallback": "If the unconstrained geometry coefficient is negative, use the existing genuine projected-gradient constrained solver with at most remaining iterations (10000 minus L-BFGS iterations). If the remaining budget or convergence is insufficient the candidate remains ineligible.",
+    "TotalUpdatesPerCandidate": 10000,
+    "ApplyTo": "Every one of the four families and all eight lambdas, without observing validation outcomes/scores.",
+    "ScopeOfCertification": "Numerical stationarity to existing tolerance, not bitwise identical finite-iteration coefficients or exact mathematical optimizer parameters."
+  },
+  "RequiredChecks": [
+    "Positive/interior and negative/boundary independent numerical fixtures",
+    "Original-row weighted transforms, loss and projected gradient for each selected amended head",
+    "Independent tuning scores and selection over amended eligible bank",
+    "Freeze amended model bank and all four hashes before evaluation",
+    "Report original projected-gradient exclusions and this amendment separately"
+  ],
+  "NextEvaluationBank": "heads-kkt only; no choice between original and amended banks using validation"
+}

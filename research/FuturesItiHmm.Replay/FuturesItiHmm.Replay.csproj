@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../FuturesItiHmm/FuturesItiHmm.csproj" />
+    <ProjectReference Include="../../TomasAI.IFM.Application.Contracts.MarketData.Analytics/TomasAI.IFM.Application.Contracts.MarketData.Analytics.csproj" />
+    <ProjectReference Include="../../TomasAI.IFM.Application.Contracts.Trade/TomasAI.IFM.Application.Contracts.Trade.csproj" />
+    <!-- Compile the actual pure calculations; no production actors or host are loaded. -->
+    <Compile Include="../../TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Command/Model/FuturesItiSignalCompute.cs" Link="Source/FuturesItiSignalCompute.cs" />
+    <Compile Include="../../TomasAI.IFM.Domain.MarketData.Analytics/FuturesEmaSignal/Command/Model/FuturesEmaAccumulator.cs" Link="Source/FuturesEmaAccumulator.cs" />
+    <Compile Include="../../TomasAI.IFM.Domain.MarketData.Analytics/FuturesEmaSignal/Command/Model/FuturesEmaAccumulatorResult.cs" Link="Source/FuturesEmaAccumulatorResult.cs" />
+    <Compile Include="../../TomasAI.IFM.Domain.MarketData.Analytics/FuturesAtrSignal/Command/Model/FuturesAtrWilderAccumulator.cs" Link="Source/FuturesAtrWilderAccumulator.cs" />
+    <Compile Include="../../TomasAI.IFM.Domain.MarketData.Analytics/FuturesAtrSignal/Command/Model/FuturesAtrWilderResult.cs" Link="Source/FuturesAtrWilderResult.cs" />
+    <Compile Include="../../TomasAI.IFM.Domain.Trade/Futures/Position/Plan/Model/FuturesTrailingStopModel.cs" Link="Source/FuturesTrailingStopModel.cs" />
+  </ItemGroup>
+</Project>

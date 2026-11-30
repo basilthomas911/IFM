@@ -1,0 +1,12 @@
+{
+  "ManifestSha256": "477ed83ee2e59fec82e1ad515fa305347b9a0b0bc8120dac333023c2807566a1",
+  "InventorySha256": "449fa2e33feb17859c797b5e31cfcf18915555a4a15576ffd7e6b696253d6d70",
+  "CompatibilitySha256": "5c1b07fb0fa5f9913cc18ad2577331e3625a3b53d93327ee9d8ba06208caacf0",
+  "NoOutcomeFieldsInspected": true,
+  "DataStatus": "Reserved archived validation with prior strategy exposure",
+  "Counts": {
+    "Fit": 169,
+    "Tune": 44,
+    "Validation": 44
+  }
+}

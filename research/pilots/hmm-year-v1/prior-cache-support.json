@@ -1,0 +1,1474 @@
+{
+  "Schema": "HmmYearPriorCacheSupport/v1",
+  "Policy": "Metadata counts only; no wave labels, probabilities, prices or outcome class inspected. Prior indicator-model caches are support evidence, not HMM observations. Native event count unavailable until actual HMM event extraction. New HMM clocks must verify corresponding coverage and counts.",
+  "Counts": {
+    "HmmTraining": {
+      "Sessions": 119,
+      "SourceRows": 60216156,
+      "Waves": 3473,
+      "Snapshots": 929004,
+      "ReadyTicks": 15864376,
+      "Unavailable": 256017
+    },
+    "HeadTraining": {
+      "Sessions": 41,
+      "SourceRows": 20349706,
+      "Waves": 1115,
+      "Snapshots": 310033,
+      "ReadyTicks": 5055957,
+      "Unavailable": 64872
+    },
+    "Tune": {
+      "Sessions": 42,
+      "SourceRows": 17574898,
+      "Waves": 1232,
+      "Snapshots": 311937,
+      "ReadyTicks": 4440749,
+      "Unavailable": 27816
+    },
+    "Validation": {
+      "Sessions": 37,
+      "SourceRows": 16654407,
+      "Waves": 1018,
+      "Snapshots": 306643,
+      "ReadyTicks": 4288209,
+      "Unavailable": 26840
+    }
+  },
+  "Sources": [
+    {
+      "Date": "2025-11-03",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2025-11-03.json",
+      "Sha256": "c67587d864e8543bccd0cb020dfca02df8ab168760c5dbd5111a4161aeaf928f"
+    },
+    {
+      "Date": "2025-11-04",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2025-11-04.json",
+      "Sha256": "440dd13171e60ecaa2bc74247c401f3088169d3009e81f53ca9b4a49aab1970b"
+    },
+    {
+      "Date": "2025-11-05",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2025-11-05.json",
+      "Sha256": "3ca2a0dc65cd50bfd27f21d9479462536c4e9ffe9b6c483fcb2b2b319e77e03d"
+    },
+    {
+      "Date": "2025-11-06",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2025-11-06.json",
+      "Sha256": "8700879af01763fccef69c727c7788cb5c947805b8e33704f5c07b3a55658f1e"
+    },
+    {
+      "Date": "2025-11-07",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2025-11-07.json",
+      "Sha256": "bd7b473bfd00d2235404371a34f72ce1b40845aa193b235bd364fa56362f257c"
+    },
+    {
+      "Date": "2025-11-10",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2025-11-10.json",
+      "Sha256": "4dd2217939abf47ac008c8e001e77291e7d45c97c4ab92b438fc46e8ff27cbca"
+    },
+    {
+      "Date": "2025-11-11",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2025-11-11.json",
+      "Sha256": "83406183847bb79e1743c1ce089bdae13f4b394b4c24efbe7ff860fde680e7aa"
+    },
+    {
+      "Date": "2025-11-12",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2025-11-12.json",
+      "Sha256": "cf3f4784556f36a0fb4a9c4ff13b028c4f229817c0c5a0da158841eba0c5ca4c"
+    },
+    {
+      "Date": "2025-11-13",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2025-11-13.json",
+      "Sha256": "a2ea7905beb66b8edecaecee7a4fed099f8c6222d5b14be68f069e46aea62384"
+    },
+    {
+      "Date": "2025-11-14",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2025-11-14.json",
+      "Sha256": "64138a6803293c89da33b7c34dc93736a88e11db4802dd15a72d765131544e99"
+    },
+    {
+      "Date": "2025-11-17",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2025-11-17.json",
+      "Sha256": "0ab0cb24f15a5be671d43ee9a47f1d43eab8c371b0850b2bb32d33403f41723d"
+    },
+    {
+      "Date": "2025-11-18",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2025-11-18.json",
+      "Sha256": "511fcb67b4e0e1086092e34e200e50824308a90d5e33b1f4db400732d86004eb"
+    },
+    {
+      "Date": "2025-11-19",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2025-11-19.json",
+      "Sha256": "f4a5e22b601db343384fc2835a260e2af2eab70a6950fb426c7b0ce14a13b3f2"
+    },
+    {
+      "Date": "2025-11-20",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2025-11-20.json",
+      "Sha256": "1c21314fe0baafe02a3d751ddd4984353d9706c3bfd1b1e56810bdd3e5e4a198"
+    },
+    {
+      "Date": "2025-11-21",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2025-11-21.json",
+      "Sha256": "030acf506e3a36a213b575a5660e2f536a42b9e6e50af5a86d399aaaab09c809"
+    },
+    {
+      "Date": "2025-11-24",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2025-11-24.json",
+      "Sha256": "143dfa43cc80f7a8faedfc610b1617424131a8b651afdfe0d33abdd24eeb1527"
+    },
+    {
+      "Date": "2025-11-25",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2025-11-25.json",
+      "Sha256": "8f5c8dde4516482efba1b394d307cc79a7af57f591966df9e690b6e0e903cb44"
+    },
+    {
+      "Date": "2025-11-26",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2025-11-26.json",
+      "Sha256": "f7dbc968f8d173000bb20c9d95e4696542041b69f76660fa87b110be7c229216"
+    },
+    {
+      "Date": "2025-12-01",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2025-12-01.json",
+      "Sha256": "f471abb82cb80acf1ac01efd1fa537196580525a2cbd6276630bb7262d4d795f"
+    },
+    {
+      "Date": "2025-12-02",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2025-12-02.json",
+      "Sha256": "ce00c46641dc78d4ccb610265f6b2f5787dd59f26ff033e2f23a85ec5f3f1a04"
+    },
+    {
+      "Date": "2025-12-03",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2025-12-03.json",
+      "Sha256": "0c328871bb6fdf9af2f826ccd727e8fef99dd8588a4d8384973b49bef26b5896"
+    },
+    {
+      "Date": "2025-12-04",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2025-12-04.json",
+      "Sha256": "4d77a8ba7ea949ffe55f8f90ab4b3da643814fc190d437b7154bbae8122e4399"
+    },
+    {
+      "Date": "2025-12-05",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2025-12-05.json",
+      "Sha256": "377a230c7f5aa3c627d054b3837b96ea221823cffb72a3c4cedd00967896b935"
+    },
+    {
+      "Date": "2025-12-08",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2025-12-08.json",
+      "Sha256": "a44d5d387346ef2c1785ca281da43256fb537766bcb85ff6d5135c1be7f58789"
+    },
+    {
+      "Date": "2025-12-09",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2025-12-09.json",
+      "Sha256": "4348cf652708c0e2ba4ecfc6b829a7060b725c879a336e55ff046eeba1246538"
+    },
+    {
+      "Date": "2025-12-10",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2025-12-10.json",
+      "Sha256": "bfa61e69cb36d98fd292a5850d6e3aad640b6053ce372d56ba000b7a31dc9d81"
+    },
+    {
+      "Date": "2025-12-11",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2025-12-11.json",
+      "Sha256": "41630bc62de887558ddae4e6ee08589e9d476ab2cc6754ff0fced53faf5c4e35"
+    },
+    {
+      "Date": "2025-12-12",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2025-12-12.json",
+      "Sha256": "2f1423316155fb2de5f1591bbc1a0f52dc429b184c949844c92d81a6514a95b4"
+    },
+    {
+      "Date": "2025-12-15",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2025-12-15.json",
+      "Sha256": "e2c5bbfdd640f8c2117a3627692e86d47e4c938088ec7f54583fb008c6658ae4"
+    },
+    {
+      "Date": "2025-12-16",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2025-12-16.json",
+      "Sha256": "558260364c0efefbcb9474f84e4a8b8bdbabeaace391754c18074ce6382834f9"
+    },
+    {
+      "Date": "2025-12-18",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2025-12-18.json",
+      "Sha256": "afec178cbc76f6393fd998aa85cdc33ab7bcf3826c07b3028b703c223dde4e6a"
+    },
+    {
+      "Date": "2025-12-19",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2025-12-19.json",
+      "Sha256": "b2fd12d0061299692d3013f60fbf52a4db615f2b782ddd428dc52423af5e162d"
+    },
+    {
+      "Date": "2025-12-22",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2025-12-22.json",
+      "Sha256": "1a52e4b8639a604e906e0b8131e5516fc75a6d878d30dfa2fab21bb10fa08a7f"
+    },
+    {
+      "Date": "2025-12-23",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2025-12-23.json",
+      "Sha256": "48b2213aa69335de2ccb1044dd01e50bae0c8a6762f3ac52bf2432b32a1cb34d"
+    },
+    {
+      "Date": "2025-12-29",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2025-12-29.json",
+      "Sha256": "06ca9531a88d3cf5c6c1008581b4c1a4af5a7df82c5e6b40dac90f9153003aca"
+    },
+    {
+      "Date": "2025-12-30",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2025-12-30.json",
+      "Sha256": "8d77a7ea461146e02eba50259a32e2ad1ab52734f356b80d547bc8bf70fe38b4"
+    },
+    {
+      "Date": "2025-12-31",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2025-12-31.json",
+      "Sha256": "d2aaec933bda8297f662639c7e3651842e355e462fa1d13d3d8de2373501bd67"
+    },
+    {
+      "Date": "2026-01-02",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-01-02.json",
+      "Sha256": "d52245db0ff41eb7ab8bcd99fb132a7b28ed34758a48e3ffaae39be4e40b7d38"
+    },
+    {
+      "Date": "2026-01-05",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-01-05.json",
+      "Sha256": "fd6ebfc47e9362f14234d57be35a38a2802875699febe6c6131ebfefac2c8d87"
+    },
+    {
+      "Date": "2026-01-06",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-01-06.json",
+      "Sha256": "c1ffe058492306ce9b57bbb64e9844f009dd97be5d57ef00b6c9cb799ab11bb7"
+    },
+    {
+      "Date": "2026-01-07",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-01-07.json",
+      "Sha256": "ea944a6f280763bf3caa0f420355afa0719892b8dc849f452c8b6d129f235399"
+    },
+    {
+      "Date": "2026-01-08",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-01-08.json",
+      "Sha256": "622d82c93863a6dc30f513e7ec60e506c10bdfd2cbcdfe15982bcd0326682e49"
+    },
+    {
+      "Date": "2026-01-09",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-01-09.json",
+      "Sha256": "1cdd39396892a6047002e88b789bb2389b212340f89311dbcbdabbfd512c2963"
+    },
+    {
+      "Date": "2026-01-12",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-01-12.json",
+      "Sha256": "e1159839a81820ac3f52d30f9b8f40757727378b0f1b625f1f57ade28de458e5"
+    },
+    {
+      "Date": "2026-01-13",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-01-13.json",
+      "Sha256": "222c57e32c1548de5cfd6f847a327d8427422c6a1f99c85e18d8d039521bec0a"
+    },
+    {
+      "Date": "2026-01-14",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-01-14.json",
+      "Sha256": "e737fbc68dc73b5b270daef327b89eef68744f1ad33f8e6c091dbe1d21f8520c"
+    },
+    {
+      "Date": "2026-01-15",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-01-15.json",
+      "Sha256": "e34df676f4f92e77127129975ee33b2dd492e5194682a09c4df5c843d79448ee"
+    },
+    {
+      "Date": "2026-01-16",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-01-16.json",
+      "Sha256": "ae533b2da1cd308024bb6e64c643f18bd0cd1ee1f99a7b449e27e12a7a2b5419"
+    },
+    {
+      "Date": "2026-01-19",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-01-19.json",
+      "Sha256": "3d8b6e73c4cb56611a8a354a207dbb0158257f68050e050d5bbe00d2a171ec77"
+    },
+    {
+      "Date": "2026-01-20",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-01-20.json",
+      "Sha256": "38cffaf68192016f4d2284d1949cfa84c3ef3058c3b897681d0e7129d53ebe76"
+    },
+    {
+      "Date": "2026-01-21",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-01-21.json",
+      "Sha256": "ff5e1602c153ac4ebf44b477a1a46285017bff91c70307c55ae045827535ffd9"
+    },
+    {
+      "Date": "2026-01-22",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-01-22.json",
+      "Sha256": "6c43b9a79c567565415a0b3f8be9d55792246c759aa5e39d514ab9a30a304624"
+    },
+    {
+      "Date": "2026-01-23",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-01-23.json",
+      "Sha256": "bb08d53f01092bb91b1d576b2a39cd9f3b3032121e6d31dd375cf5aac87866a6"
+    },
+    {
+      "Date": "2026-01-26",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-01-26.json",
+      "Sha256": "5ac01e1ac169985310e0c58ac836e848f44d5823e2dc42876fd924baf7858b03"
+    },
+    {
+      "Date": "2026-01-27",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-01-27.json",
+      "Sha256": "ed4bbfc6f3c01ff10fbdae546c1e6a265c24055321f27ae7e8e2caff98cabc72"
+    },
+    {
+      "Date": "2026-01-28",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-01-28.json",
+      "Sha256": "e57e25ae5d672fc96267b136e374d5a0a5059923da8dba68d88c3c09c72747f4"
+    },
+    {
+      "Date": "2026-01-29",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-01-29.json",
+      "Sha256": "c0853820679b694486f42bb8f5c681b52273c14c79688f7143dfe1f4680f0e3d"
+    },
+    {
+      "Date": "2026-01-30",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-01-30.json",
+      "Sha256": "596fa5951cc18d91aabacde656a1bd45d159b30dd6937ebcf732a39d6c0d4d41"
+    },
+    {
+      "Date": "2026-02-02",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-02-02.json",
+      "Sha256": "d4baa0abb5c8b2629ef0ed72e2d659313b29b479590b37db243beb22dced44a1"
+    },
+    {
+      "Date": "2026-02-03",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-02-03.json",
+      "Sha256": "a2ec479cd1c52432dc863acbd403178b8c1d321b6c51d53fb343169736b11eb8"
+    },
+    {
+      "Date": "2026-02-04",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-02-04.json",
+      "Sha256": "b084a6da00a45d909e987607caa3f6e29505bacc7ee58f32580b1e4019ab41a5"
+    },
+    {
+      "Date": "2026-02-05",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-02-05.json",
+      "Sha256": "b915e842c80023e07dd3871948f8c63492e311ac917bd107955161668f999ecf"
+    },
+    {
+      "Date": "2026-02-06",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-02-06.json",
+      "Sha256": "5971805013c9bdd63e92de0e54f4081a7e2d5dc5c940a0d9cbc3413952889956"
+    },
+    {
+      "Date": "2026-02-09",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-02-09.json",
+      "Sha256": "904e6becdfeaf496fed94fddf5ee51b7e553cc6f2531ca0dddc8a4ab3a3b7c16"
+    },
+    {
+      "Date": "2026-02-10",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-02-10.json",
+      "Sha256": "6642682f841d5b2c080245d2a289e873409b02624e547bb3665da8cc917b5e26"
+    },
+    {
+      "Date": "2026-02-11",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-02-11.json",
+      "Sha256": "1948e6b8ba44d287d61d496c589a12c2c366337ad8d6d3c4c4f6cc2fa14a83b1"
+    },
+    {
+      "Date": "2026-02-12",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-02-12.json",
+      "Sha256": "b9453dd43748d8747239bd64525f57b4dcf5d7ff20453e7da81f99eb390ad253"
+    },
+    {
+      "Date": "2026-02-13",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-02-13.json",
+      "Sha256": "c89baf6c24df2504500d6be17491cdab8109c84da79db256663edbe8589be2e7"
+    },
+    {
+      "Date": "2026-02-16",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-02-16.json",
+      "Sha256": "ed3895dd04ba1a1585b796855b43d6b763badc12f0b5122c688b80cce7614df1"
+    },
+    {
+      "Date": "2026-02-17",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-02-17.json",
+      "Sha256": "aa4235e84eb324631c73fb33b373ce430e552ae68267cfee169aeaa2af1bc732"
+    },
+    {
+      "Date": "2026-02-18",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-02-18.json",
+      "Sha256": "60de235cb3160a32c7f7fab187dd31e6a0f0a7177bbb9bd3c71560597943e852"
+    },
+    {
+      "Date": "2026-02-19",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-02-19.json",
+      "Sha256": "8eb0fd77998d2989e99607786cad931e761ad226f5b7ddcb1776fa479e171a06"
+    },
+    {
+      "Date": "2026-02-20",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-02-20.json",
+      "Sha256": "717048102bb10bfe07076763cc9f88ff9b62f680364adc5d53676b4d43453187"
+    },
+    {
+      "Date": "2026-02-23",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-02-23.json",
+      "Sha256": "ef5c4d8eb530b647f5f25e978de82777ceb91a818bfcc6765e701e9b8587c838"
+    },
+    {
+      "Date": "2026-02-24",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-02-24.json",
+      "Sha256": "42d0aed5bbaa2bb0e25f9246ceb021edfbecc5dd464c459639db5c604cfa69b6"
+    },
+    {
+      "Date": "2026-02-25",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-02-25.json",
+      "Sha256": "eb3f9ece737dcd6b2ca9baf87303367b1d135e8eb7d1c5a63dc2c38a363dc461"
+    },
+    {
+      "Date": "2026-02-26",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-02-26.json",
+      "Sha256": "2350a3b31d0ba203c682f2471e4dd35842c5a21bc414778e95e9b679669397ae"
+    },
+    {
+      "Date": "2026-02-27",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-02-27.json",
+      "Sha256": "69aadaec2ea442f23a810e08c9f2e516874344d401f6a81dd157333e74563484"
+    },
+    {
+      "Date": "2026-03-02",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-03-02.json",
+      "Sha256": "113cc18fc401b6b3644b0a8a54a588dad13d3c60d81e61d1f2b18da484078531"
+    },
+    {
+      "Date": "2026-03-03",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-03-03.json",
+      "Sha256": "92cf0356e43b604fd6bc88500ea63f7dd8257e79825b09d375464e5f1e427aa2"
+    },
+    {
+      "Date": "2026-03-04",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-03-04.json",
+      "Sha256": "841c3be1914438c918688f99ea4a9af9a3dfd32358413ce8f765a9da298176b4"
+    },
+    {
+      "Date": "2026-03-05",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-03-05.json",
+      "Sha256": "a629b93b6dbf6c2cde7e4860857dbd5b9529df80ee3e18089d2fb6e38e563eb9"
+    },
+    {
+      "Date": "2026-03-06",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-03-06.json",
+      "Sha256": "2720a1240865c7cfa2a07caa155aa0066a6296e3759cc2f899c1c8744a75dcf7"
+    },
+    {
+      "Date": "2026-03-09",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-03-09.json",
+      "Sha256": "35f2c8ab536d0b6d6a6493d99cefb7d8e30c70dd648b2264d8aab4b32c6b2ed2"
+    },
+    {
+      "Date": "2026-03-10",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-03-10.json",
+      "Sha256": "dbc7f4e3c7906aeef181788c64ff992628b262e2706216ab71a3851e6914b877"
+    },
+    {
+      "Date": "2026-03-11",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-03-11.json",
+      "Sha256": "3780eb437ccc7f85491ebd4a53d4e00cec4f34a4d788d6ad0b50cf0155cf46a9"
+    },
+    {
+      "Date": "2026-03-12",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-03-12.json",
+      "Sha256": "7c22c8251fe83d16f4d96042c8f303b3e158ba5e9e49471ba1efd389d685502f"
+    },
+    {
+      "Date": "2026-03-13",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-03-13.json",
+      "Sha256": "7602aff315e7854e49029f0c35be6b9431411c6ae0ab0216ff8b8703f0c57ccf"
+    },
+    {
+      "Date": "2026-03-16",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-03-16.json",
+      "Sha256": "96a4d788bb52df493c9499f1c69e8637d99b7e941ebcefe9259b2a4fddc06c29"
+    },
+    {
+      "Date": "2026-03-17",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-03-17.json",
+      "Sha256": "19b6f4a837483aef08b3ccb62aa62c2038ac3611249e0f82936029a094f7cb2e"
+    },
+    {
+      "Date": "2026-03-19",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-03-19.json",
+      "Sha256": "d57ca19c5410db9fc1557658fd3975ffeede21c8351e844888d7d32b6597c7b3"
+    },
+    {
+      "Date": "2026-03-20",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-03-20.json",
+      "Sha256": "2697ef69e1049cf762c5b7f60229372e3bfe2397163bb00fb330fa08a3b6d924"
+    },
+    {
+      "Date": "2026-03-23",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-03-23.json",
+      "Sha256": "fd0a34291f32e6858e63be49c2959d458d49dc6e5cb6e7964cefa2fca4a8217b"
+    },
+    {
+      "Date": "2026-03-24",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-03-24.json",
+      "Sha256": "8bc6d0a67f480f2ba0362d3d8ab2f814e87e28d74276b85c90b13e03d7c17de6"
+    },
+    {
+      "Date": "2026-03-25",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-03-25.json",
+      "Sha256": "e38b52051073a119e102220292bd1db0d0e444526dac9745b4dd96953b28355e"
+    },
+    {
+      "Date": "2026-03-26",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-03-26.json",
+      "Sha256": "455b565a178158a1391718e993b3ec4dbf9c83ce14e2ab3d74609915f0a3c45c"
+    },
+    {
+      "Date": "2026-03-27",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-03-27.json",
+      "Sha256": "e8ad7a16d167ea6f20ca7661e3b1c043801b91b10413124383c904ab2d74fe31"
+    },
+    {
+      "Date": "2026-03-30",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-03-30.json",
+      "Sha256": "1b44838849711930a857e9c8f4910c7c87248a3e72282b1f3ae61412092656a1"
+    },
+    {
+      "Date": "2026-03-31",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-03-31.json",
+      "Sha256": "f2a53776344f3a0815684559a5746aba57ee37e05a4333a186fb8aada7f5cd35"
+    },
+    {
+      "Date": "2026-04-01",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-04-01.json",
+      "Sha256": "88cfc208a8f300ce0dda5a144cf54ab3b95df502ebf081dc007679432e71a7d4"
+    },
+    {
+      "Date": "2026-04-02",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-04-02.json",
+      "Sha256": "2fbb7da6c9c1ab00a96c7d485d8aef2001bef410b17cd4404e94be91043a2d8e"
+    },
+    {
+      "Date": "2026-04-06",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-04-06.json",
+      "Sha256": "9a1ff56e15218daa9e6bbd1ec046704b4b8f50460546d4d524836e180d80b22c"
+    },
+    {
+      "Date": "2026-04-07",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-04-07.json",
+      "Sha256": "9e9a295e037b146de7042cf4b5b5194f45ada2c87e1335bbb01114beed0b58db"
+    },
+    {
+      "Date": "2026-04-08",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-04-08.json",
+      "Sha256": "65cb217d5987f13ca8965d6734152e56b4667e641b119a1cee03de4ede2ef9a3"
+    },
+    {
+      "Date": "2026-04-09",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-04-09.json",
+      "Sha256": "a49afa394788ecc5a7a9d4debb781976d1eb86285015fd016807388257115f39"
+    },
+    {
+      "Date": "2026-04-10",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-04-10.json",
+      "Sha256": "e8c072bbd45a52064b7027d14f0a9f2f03e3cb052e894f8ccc98d71e95ab4491"
+    },
+    {
+      "Date": "2026-04-13",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-04-13.json",
+      "Sha256": "bf7b778fd433e3ea372912a9954082c00bddf3e50f701f1edf2edbdb1eb985b5"
+    },
+    {
+      "Date": "2026-04-14",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-04-14.json",
+      "Sha256": "44be5a164b72fcfb7a602fafd6b7eaec2c5513e3ce209e088b9c79dc9d65bbef"
+    },
+    {
+      "Date": "2026-04-15",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-04-15.json",
+      "Sha256": "a9063692f5e65473d295953bdff5c24e42364c05dc5462e243e9bc7c5960d39a"
+    },
+    {
+      "Date": "2026-04-16",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-04-16.json",
+      "Sha256": "ed12eb5f78b357932e76e1a217eb61063fb8367906d96f220a274b1b06203ad0"
+    },
+    {
+      "Date": "2026-04-17",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-04-17.json",
+      "Sha256": "009f947f080ab19d99947f4fb11a28f3bf24d8fd734ae2cd1fabab6762e2dcbe"
+    },
+    {
+      "Date": "2026-04-20",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-04-20.json",
+      "Sha256": "86de34dbbb431bdac535f497911e55766b939abe8d75de39971be3214e867b61"
+    },
+    {
+      "Date": "2026-04-21",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-04-21.json",
+      "Sha256": "26e86289eb2a2f26b6c252d6db180c3a4fa97113a1639bb53b769c2369f3e277"
+    },
+    {
+      "Date": "2026-04-22",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-04-22.json",
+      "Sha256": "40eb79dd030590399513d66ffc73f0f182f171c89919d7bce66b4543d752a0f9"
+    },
+    {
+      "Date": "2026-04-23",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-04-23.json",
+      "Sha256": "e3b408057eca63e97fd80a27408994a5ed5b70e5df928046be785cbc3666fa1d"
+    },
+    {
+      "Date": "2026-04-24",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-04-24.json",
+      "Sha256": "7aaca700f13a8136b32c0f83ecd7ef5c9ede7aaf7651247d6b6014ba066dc317"
+    },
+    {
+      "Date": "2026-04-27",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-04-27.json",
+      "Sha256": "3f80c13263f593d3977b4a3a79919b3f8062a21bd46b77d27e34745ab0ffac5f"
+    },
+    {
+      "Date": "2026-04-28",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-04-28.json",
+      "Sha256": "6b637f3c858ce6cd9ca35711fae4bd420cf57feff407e0ad887417641cbc183d"
+    },
+    {
+      "Date": "2026-04-30",
+      "Role": "HmmTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-04-30.json",
+      "Sha256": "4df455ba4e732a45b478267a7889bfaa8df80391672bbce24471e1d4e5631c94"
+    },
+    {
+      "Date": "2026-05-01",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-05-01.json",
+      "Sha256": "615e7c32aec819cf66e6f0f40339ee7da40a86cadf77fb4c8b63533d80aa39ed"
+    },
+    {
+      "Date": "2026-05-04",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-05-04.json",
+      "Sha256": "aad7ab85ddcc08d483f05cf064ea90a82bd52fb6a9efd356c33092939704af9b"
+    },
+    {
+      "Date": "2026-05-05",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-05-05.json",
+      "Sha256": "2d7eebd5d6fa8610a12779308775b7692a9205176bf1f8e03c94878bfc7eeb6b"
+    },
+    {
+      "Date": "2026-05-06",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-05-06.json",
+      "Sha256": "5f2d00bd63c61a44ed24cae0679410556c7b19756c5b0bdb2b1b34dd37b20996"
+    },
+    {
+      "Date": "2026-05-07",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-05-07.json",
+      "Sha256": "347b7c09b3d036c0e5d38f79c4ce45817930d2336c63289c1020538df9b54925"
+    },
+    {
+      "Date": "2026-05-08",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-05-08.json",
+      "Sha256": "8d54429a39a3131c6408c67da111b3a2e6b5541b2971c742ed52b743e5407cd7"
+    },
+    {
+      "Date": "2026-05-11",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-05-11.json",
+      "Sha256": "62a801d4cfa3b9300a769de7854f05f21e9e378a9b69c5a064ad856f61f19975"
+    },
+    {
+      "Date": "2026-05-12",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-05-12.json",
+      "Sha256": "72e8eadd5fac71808b74202954afdfc69dca347e45fe1d0cdcaea4a9bb20a0a8"
+    },
+    {
+      "Date": "2026-05-13",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-05-13.json",
+      "Sha256": "623c5a68da8c8cb3112f5c1f70db67a6eb35e088dbd9d567eba5a7fc68198228"
+    },
+    {
+      "Date": "2026-05-14",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-05-14.json",
+      "Sha256": "93e9e9ea4e45a54460600857c15d93ba839a97517842a0b44e9365afcc813a7f"
+    },
+    {
+      "Date": "2026-05-15",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-05-15.json",
+      "Sha256": "8b61f1c33e98b2f16ce12c08d81bd0107815c6cfe25a760ae578661e7c1b3c9f"
+    },
+    {
+      "Date": "2026-05-18",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-05-18.json",
+      "Sha256": "d92797967425b7d314ea2ee3ac4a9b289be5180accf57897b45b3f5bd52f8882"
+    },
+    {
+      "Date": "2026-05-19",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-05-19.json",
+      "Sha256": "a36b5bbfd6077464c8dee9e0f25e972cb14edcd105238fdd823b20fa2d7ccb04"
+    },
+    {
+      "Date": "2026-05-20",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-05-20.json",
+      "Sha256": "4703afd8a0ab5de3bd7d253a6670beedddb58927822c918241651bbe6ac38085"
+    },
+    {
+      "Date": "2026-05-21",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-05-21.json",
+      "Sha256": "0ba4bc6c7869b6e971cf0e21eef147b4fea589b78c8bc15ba9cfa1e97843d66f"
+    },
+    {
+      "Date": "2026-05-22",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-05-22.json",
+      "Sha256": "3882f3bb8806aad6f0f0258ee8a12a1b0c27f5ea862a167813cbbcec1b6beb8d"
+    },
+    {
+      "Date": "2026-05-25",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-05-25.json",
+      "Sha256": "9961561ece835ceb8a7e89332adf59de1b16b2f56ac5c92cf0b3219174d1845f"
+    },
+    {
+      "Date": "2026-05-26",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-05-26.json",
+      "Sha256": "08d2e0197d966b618459de0b3fd64765b19f9dd6544447c7f410dc0110c009ab"
+    },
+    {
+      "Date": "2026-05-27",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-05-27.json",
+      "Sha256": "cb77f65e351b341de5398d5ffa72e2a5666f0cdecf1ff94eb32c401bac52071e"
+    },
+    {
+      "Date": "2026-05-28",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-05-28.json",
+      "Sha256": "9c2745d860a772549dd6c933c969008d340cc35d27f7da930b0e7070943fd452"
+    },
+    {
+      "Date": "2026-05-29",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-05-29.json",
+      "Sha256": "1896a1ece047a4c06829f94307c93397d0d8cbd82d1fccfddda7ff918502bcff"
+    },
+    {
+      "Date": "2026-06-01",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-06-01.json",
+      "Sha256": "0e86ff9763ab9385cfb0b0ac269baf5ab858f3886e2b86f5ce348384e01cb941"
+    },
+    {
+      "Date": "2026-06-02",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-06-02.json",
+      "Sha256": "8eb7aff95b765e5590e2e2b31ca49f8d9f4c195fd1ccc3d3bf3baaaf75cd4fe2"
+    },
+    {
+      "Date": "2026-06-03",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-06-03.json",
+      "Sha256": "8b9ae33eced73e1c0f89343da40bed272f574409461beb598e1caf389d198e96"
+    },
+    {
+      "Date": "2026-06-04",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-06-04.json",
+      "Sha256": "55d256cd210c00852c131c4ac4457afca140c496a54a41e215301d2f11f78696"
+    },
+    {
+      "Date": "2026-06-05",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-06-05.json",
+      "Sha256": "1c1e278af7c3b6506c0941ffafbafe2a4d6d42f1317a9a9e09fc37218b0304cf"
+    },
+    {
+      "Date": "2026-06-08",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-06-08.json",
+      "Sha256": "38de3c84d8e2e217ff4908ec04035a3a466e7415457cac11c41368373555cc1f"
+    },
+    {
+      "Date": "2026-06-09",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-06-09.json",
+      "Sha256": "38d430ddd99a5f424a9b8959cc1cf0dbafd550842a44c9758bc8985e91a79342"
+    },
+    {
+      "Date": "2026-06-10",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-06-10.json",
+      "Sha256": "f66476805cdea50e433ebe9a137a8958dc5fd18a0e618cf1946d8728b435c2cd"
+    },
+    {
+      "Date": "2026-06-11",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-06-11.json",
+      "Sha256": "c8f9eb14be404d5f337e45d8e4c2f16889454ca01a2d8bfdc2c44fe3b05411e7"
+    },
+    {
+      "Date": "2026-06-12",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-06-12.json",
+      "Sha256": "c3724954bf3701cf5fd1c7da39a9eb30f8a259531324bc01ed2915c169ce9db6"
+    },
+    {
+      "Date": "2026-06-15",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-06-15.json",
+      "Sha256": "75cf2b48eee10fe11f0973d7d1768dda5c5506cca359f0cb2f5691cc5a83384b"
+    },
+    {
+      "Date": "2026-06-18",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-06-18.json",
+      "Sha256": "e92c4d17ec67121d44dccb977a9db09a7aad862ecdee38f8dbc0bb71b796e632"
+    },
+    {
+      "Date": "2026-06-19",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-06-19.json",
+      "Sha256": "8eaf50dbb4da8fa8ad83c1b8ded61656d7ce093ba799bdb56e5e63a831281794"
+    },
+    {
+      "Date": "2026-06-22",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-06-22.json",
+      "Sha256": "cd1f8a44de821f0cdb7d4f32cc70cb8c1401d661ae3e52187bf3f74af0d86f12"
+    },
+    {
+      "Date": "2026-06-23",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-06-23.json",
+      "Sha256": "0c842f63867c5ee5bd254ffae71aad423e539000e6e5e3db90d896af7c484bdb"
+    },
+    {
+      "Date": "2026-06-24",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-06-24.json",
+      "Sha256": "25e8aea396224f4135f5e72661f0074063de6eb35d3086a02f21734813b93f56"
+    },
+    {
+      "Date": "2026-06-25",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-06-25.json",
+      "Sha256": "a12dfd442130ae5d8f19c4523b30c79768d8884d6903b00f0a4e185ce6f19b7e"
+    },
+    {
+      "Date": "2026-06-26",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-06-26.json",
+      "Sha256": "b780c999cee09cd5f11d31ea4305fac084d770988339990b9b5cb8ef26daee9a"
+    },
+    {
+      "Date": "2026-06-29",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-06-29.json",
+      "Sha256": "a5ff2cb6756b7b7efd4b1f7e4a831d6c3c1c832bb2404af34c18d3fffebd0971"
+    },
+    {
+      "Date": "2026-06-30",
+      "Role": "HeadTraining",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-06-30.json",
+      "Sha256": "70d5c07d451b6a11bb2d5da25165e48ed719781c298a286aa3af05c0f2dfe21d"
+    },
+    {
+      "Date": "2026-07-01",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-07-01.json",
+      "Sha256": "624fbd2f3ed928f6f2d826573d5759b9002b7df335c30fe25185d1ae5ca54581"
+    },
+    {
+      "Date": "2026-07-02",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-07-02.json",
+      "Sha256": "daf53979f16452c344d967e4f6122fa3944a6d7193a4bf05c4869b0c2fa88ac5"
+    },
+    {
+      "Date": "2026-07-03",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-07-03.json",
+      "Sha256": "2719386e6d4a121062d918f8a496cdf15ed10a2b12e0b645242baa3456971b8b"
+    },
+    {
+      "Date": "2026-07-06",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-07-06.json",
+      "Sha256": "727d2f0b17c0ef9eb870dd5ca815356c23b6ed1b2611357c60ae03aee1f8bc57"
+    },
+    {
+      "Date": "2026-07-07",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-07-07.json",
+      "Sha256": "7fbd7194d9cf6fd933ebfa7d291bbd1653d8679e59578dfd387495636ac7f241"
+    },
+    {
+      "Date": "2026-07-08",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-07-08.json",
+      "Sha256": "a4259770b07e743dfb568009b3f540294a7e3d83c1308e2e9b63188f32ae5ec5"
+    },
+    {
+      "Date": "2026-07-09",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-07-09.json",
+      "Sha256": "a80ee0b733e13df20f40bdc46c900040c96fb771fdf1cdeea8d82c824eed2b74"
+    },
+    {
+      "Date": "2026-07-10",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-07-10.json",
+      "Sha256": "cef48d1e1368c882bd47cb81bf3ab08c0b48df0efe2998a4a95890e65428c574"
+    },
+    {
+      "Date": "2026-07-13",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-07-13.json",
+      "Sha256": "cfed31d41af9577d0c451c72ef19693e8d8c87d15dc6a1b5faf35e717c0fd1ae"
+    },
+    {
+      "Date": "2026-07-14",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-07-14.json",
+      "Sha256": "0c5e5118c7f1fa900422810c2258ffe7f79e51946691fcfc82eb0d0b4570262d"
+    },
+    {
+      "Date": "2026-07-15",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-07-15.json",
+      "Sha256": "36e8417101dc63a236b5d5f52bbcc22070114335cf19226ac41c68f2b173aafb"
+    },
+    {
+      "Date": "2026-07-16",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-07-16.json",
+      "Sha256": "445f08928756cff2510eaf848e7b8bb098dcc71e3f1997d3775a305d6e93c667"
+    },
+    {
+      "Date": "2026-07-17",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-07-17.json",
+      "Sha256": "a54d181acc4bc4a229f83d052777c4a1e5b3b8830f3cea7f83065c7b67e5d56d"
+    },
+    {
+      "Date": "2026-07-20",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-07-20.json",
+      "Sha256": "e2712915625463949e4f85016e1e715b82815c7da2801115a96116af5a18be49"
+    },
+    {
+      "Date": "2026-07-21",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-07-21.json",
+      "Sha256": "3077087b2fcdbec72ee861cc4f1d1d59224908ff3b7c2a211bba7698f5994b43"
+    },
+    {
+      "Date": "2026-07-22",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-07-22.json",
+      "Sha256": "d56be5984b006c4c36bc2256cc391092bb962f32b39887f189f975bbee0fd1a9"
+    },
+    {
+      "Date": "2026-07-23",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-07-23.json",
+      "Sha256": "0d5f8fb59a17719accd82d669912afb2f96d429781b98a67b1f35c3043cc404b"
+    },
+    {
+      "Date": "2026-07-24",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-07-24.json",
+      "Sha256": "c9aab0af1c83fd8969cbba5a9995641a6d9ec9f7664d1bd49e5cf52d412d2a8c"
+    },
+    {
+      "Date": "2026-07-27",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-07-27.json",
+      "Sha256": "163d1122a7353674a6a7efef7edaa57a37a14a002998fb1599751d3592e9039b"
+    },
+    {
+      "Date": "2026-07-28",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-07-28.json",
+      "Sha256": "599fd0058052195e4ed39dc73e96c4d6c237a49953fc99ff7a2eb0b2529e9139"
+    },
+    {
+      "Date": "2026-07-29",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-07-29.json",
+      "Sha256": "b6c5eed6337ec6b739ccf055b9eb3be728945e470d5532e51f71b5c56815fe22"
+    },
+    {
+      "Date": "2026-07-30",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-07-30.json",
+      "Sha256": "c6d6ac2beda46569ab354fd686f555efa1db2525461aa36edb319007d4d28628"
+    },
+    {
+      "Date": "2026-07-31",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-07-31.json",
+      "Sha256": "e851da3a43a005b299518ed7d3ba20f1dd4292141de9abf0bd878a79179aa3ae"
+    },
+    {
+      "Date": "2026-08-03",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-08-03.json",
+      "Sha256": "b4f2ab95dd8d29096f237ae5769513c7f8c7f47d6a4f036f543ee73415c87c78"
+    },
+    {
+      "Date": "2026-08-04",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-08-04.json",
+      "Sha256": "7d05553ed9d8c2056010d21e8f32193d9be2f395c833f4af3e2ec632ce20f0f6"
+    },
+    {
+      "Date": "2026-08-05",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-08-05.json",
+      "Sha256": "c462ba7d640beac87b77a8c2a32b144dc9a5a3bf5bbf4957c17017d509547591"
+    },
+    {
+      "Date": "2026-08-06",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-08-06.json",
+      "Sha256": "d0df529cce6f039f1fe7bbc56df6dab5c602ec060bf259e69bdf7957b42fa1cd"
+    },
+    {
+      "Date": "2026-08-07",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-08-07.json",
+      "Sha256": "9c59b6f96d36973f72cf522866f171caeffc880c5d3c47a2cf4cd9c6510b9d31"
+    },
+    {
+      "Date": "2026-08-10",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-08-10.json",
+      "Sha256": "7a7d980ad93a2f1fbdf6b37a0a1cc993797e9ace6465f0f994f737bd445ab4a0"
+    },
+    {
+      "Date": "2026-08-11",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-08-11.json",
+      "Sha256": "bfb93ab8aee4c2bb9bdd4330c366a2417c4513a63a117aa09fe9e3222af0cf8d"
+    },
+    {
+      "Date": "2026-08-13",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-08-13.json",
+      "Sha256": "f8f35165927595a59b2b27e7a99509f9722f163915be6040b8ad5604bf967bb2"
+    },
+    {
+      "Date": "2026-08-14",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-08-14.json",
+      "Sha256": "983e8ddf0402e2d92ae0e3c197f841845167ee97db2eb876743c93da38ca5000"
+    },
+    {
+      "Date": "2026-08-17",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-08-17.json",
+      "Sha256": "296fdfaaa7e2659f6c0ca8a319b26b7134118e321737790fbcaeda7ad4236ee4"
+    },
+    {
+      "Date": "2026-08-19",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-08-19.json",
+      "Sha256": "afe0aa232e8436e768e9cff7c084905d7bf1177b512055cb5ebc5e81924d11a8"
+    },
+    {
+      "Date": "2026-08-20",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-08-20.json",
+      "Sha256": "c58a349842cee0f53e99b4ff528310eb39789971601d343f4402242228d6ab9e"
+    },
+    {
+      "Date": "2026-08-21",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-08-21.json",
+      "Sha256": "d2c97641474903a52b2773ceaf062b593eb271d59e4a71d0607e28ba8a0bd54b"
+    },
+    {
+      "Date": "2026-08-24",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-08-24.json",
+      "Sha256": "6c3f0560761ad4b50c83434db69d0a001230a595babda72b6f8dcab497b02178"
+    },
+    {
+      "Date": "2026-08-25",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-08-25.json",
+      "Sha256": "12107b70a792700be3990d64f1d58f96cd713a07af89cd4bc8be65fb03e5fef3"
+    },
+    {
+      "Date": "2026-08-26",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-08-26.json",
+      "Sha256": "0020fab20f652692abae4d83adc632d85f4e60fced8044905d0130ccb20899c6"
+    },
+    {
+      "Date": "2026-08-27",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-08-27.json",
+      "Sha256": "36a6d758e7c38f4b1c60ca1fe2db92826f9464e82534a95cfcf1ae34ade617a9"
+    },
+    {
+      "Date": "2026-08-28",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-08-28.json",
+      "Sha256": "e0e7244a498c98a07b991febf05aa6ada91ee49adee1bb2b8e14d53ec856f4b8"
+    },
+    {
+      "Date": "2026-08-31",
+      "Role": "Tune",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-08-31.json",
+      "Sha256": "2a37cec507ef7b214d5271b9143045c79c117768fcc9d0a78a314e9ecc3ec808"
+    },
+    {
+      "Date": "2026-09-01",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-09-01.json",
+      "Sha256": "8013849e3ef932c40fb4adaa37a6e81c2981849e88369471cf60aba08372e6f6"
+    },
+    {
+      "Date": "2026-09-02",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-09-02.json",
+      "Sha256": "5f6c15a0b49ca4cc5906efc4249116cc25930b07cde0418bc5ac2d88e6ce6f8e"
+    },
+    {
+      "Date": "2026-09-07",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-09-07.json",
+      "Sha256": "6ee9c2ef3e8e57a922d1b1e286edbbe9ae01165e7d8d82075f423504f6235643"
+    },
+    {
+      "Date": "2026-09-08",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-09-08.json",
+      "Sha256": "0c806fd651c7a093c4d1d4fb3f3af09ea8fe17656b3f56d61caef93c76c9aa5d"
+    },
+    {
+      "Date": "2026-09-11",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-09-11.json",
+      "Sha256": "0f7e29006014dcd81c3e8a5d1f120b09538d48cd89b19017e8641e49c90b244f"
+    },
+    {
+      "Date": "2026-09-14",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-09-14.json",
+      "Sha256": "7f057f359702bddf354956df57b14ef0182fc72a08aadba6a2a32bbe4c3fea34"
+    },
+    {
+      "Date": "2026-09-18",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-09-18.json",
+      "Sha256": "a2d21c39737298abcb7260a4d12d6fe88b4b12608cfd1826fd176b96046a41cc"
+    },
+    {
+      "Date": "2026-09-21",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-09-21.json",
+      "Sha256": "c05263e7980b89cdcfccea10546fd451bb74389a60d204743447d0579b5035a2"
+    },
+    {
+      "Date": "2026-09-22",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-09-22.json",
+      "Sha256": "80b6970e1215aa20446b95ad44ef92f33d76d2f12dc285529bcc03302a65823e"
+    },
+    {
+      "Date": "2026-09-23",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-09-23.json",
+      "Sha256": "f911b2edf37d8e9d9fff00c1b0fe80377e35b8a84ffc26dbfa9af736f43c2d64"
+    },
+    {
+      "Date": "2026-09-24",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-09-24.json",
+      "Sha256": "759f7d54f1083cfa0461884fa40ab5d009d63ad7c953346b6924eb8eea0f4fd0"
+    },
+    {
+      "Date": "2026-09-25",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-09-25.json",
+      "Sha256": "8d1e6ffdc373fb265bd2507c561fb9b531af3b4c84cd3b45bb04ac2f8226b7c9"
+    },
+    {
+      "Date": "2026-09-28",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-09-28.json",
+      "Sha256": "5ee48dd7ecf77e1d798cb5fcf22251551fbaeb80f04352e51575dcd7ec100d28"
+    },
+    {
+      "Date": "2026-09-29",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-09-29.json",
+      "Sha256": "cbaeebb0bdc4727073211ff5c32dd1a05cbcd64332530dbe2dae380c51905d3f"
+    },
+    {
+      "Date": "2026-09-30",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-09-30.json",
+      "Sha256": "7fd1eecdb51ee4bd139ee76abbcfca1805a8b6cc768250a0f9327454304ff768"
+    },
+    {
+      "Date": "2026-10-01",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-10-01.json",
+      "Sha256": "9c918239d14205e4e651c38cd46c20d99eb6ace200a23d77f49a6b1bbd4caf38"
+    },
+    {
+      "Date": "2026-10-02",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-10-02.json",
+      "Sha256": "798a61ceec53dde95984a6b071adca10d4baa62f66cfaab4bb43bf4e8f045849"
+    },
+    {
+      "Date": "2026-10-05",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-10-05.json",
+      "Sha256": "649b445a1ce1d04996702116cbe91979d708787118ac8ac0104dc4c608343bb0"
+    },
+    {
+      "Date": "2026-10-06",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-10-06.json",
+      "Sha256": "665786b0f408e10a776557ac9aa8ca88672f2138e216d6643afea852476f940a"
+    },
+    {
+      "Date": "2026-10-07",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-10-07.json",
+      "Sha256": "dca0a7c4b25125fd72f5b969ce5ab8fe90d326e0327f4f1fa58af7672b714d5c"
+    },
+    {
+      "Date": "2026-10-08",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-10-08.json",
+      "Sha256": "d40129226706abbe0f5d76f0b574ef8879b0842e066bc44e19e70ed0e074557a"
+    },
+    {
+      "Date": "2026-10-09",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-10-09.json",
+      "Sha256": "38cb181b4969ffcf8fa72fdb0f525edc59244598c7b82d1feb608c041ee7c026"
+    },
+    {
+      "Date": "2026-10-12",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-10-12.json",
+      "Sha256": "555bf23d8e738d995a54d187f5070d7e72c430724bbb32a070484752230e2ebf"
+    },
+    {
+      "Date": "2026-10-13",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-10-13.json",
+      "Sha256": "573136fcb605c675dba5f0e72a73225f336914e56f1a843c7d33e08d73983833"
+    },
+    {
+      "Date": "2026-10-14",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-10-14.json",
+      "Sha256": "7824e01e8a4eec0218c23c657f66825611b5a729d2d1fb2cb2e7920bc1ddb6c4"
+    },
+    {
+      "Date": "2026-10-15",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-10-15.json",
+      "Sha256": "cbdd610983f1a0ef7fdfe06d27e58b0882eaba23ced7d19bf4aa6907966fb90b"
+    },
+    {
+      "Date": "2026-10-16",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-10-16.json",
+      "Sha256": "84a673b4df1380f3be15cad3c500eff9f3ef135f3b0a9a19bc65ef28ec75824c"
+    },
+    {
+      "Date": "2026-10-19",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-10-19.json",
+      "Sha256": "0b39057f85c10a378e151ad75220341ece4202fd39a617335067d86249a0da2a"
+    },
+    {
+      "Date": "2026-10-20",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-10-20.json",
+      "Sha256": "60b0eae94698e47b55478fdcfa460630d29141e8dda274b06e3bab743b186f0d"
+    },
+    {
+      "Date": "2026-10-21",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard1\\day-2026-10-21.json",
+      "Sha256": "87b54c465fcb3a86121ca1daf3a178aeeba9b1f7c2b5fc75041ec7917639274b"
+    },
+    {
+      "Date": "2026-10-22",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard2\\day-2026-10-22.json",
+      "Sha256": "be4696fd8cca691b72aebf1892888e81a2d566ab52952b995463f9d07f38f1a6"
+    },
+    {
+      "Date": "2026-10-23",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard3\\day-2026-10-23.json",
+      "Sha256": "59cb8d01e1e24a07d9cbfea7903fd29c96c905b92d7c2e0f3bf80c8764ee9d52"
+    },
+    {
+      "Date": "2026-10-26",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard4\\day-2026-10-26.json",
+      "Sha256": "12c121b3b18f983dad655b7216c34cd86255064884c905a2f64d6b7c090d739f"
+    },
+    {
+      "Date": "2026-10-27",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard5\\day-2026-10-27.json",
+      "Sha256": "003e7c02c6a1b99e3660d9341592d1b36813a5a4fda10e0f2a4a9d523d8ec911"
+    },
+    {
+      "Date": "2026-10-28",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard6\\day-2026-10-28.json",
+      "Sha256": "0f831ae4f3097d72dae26a33e6cb2cf2a823081455e5f8083cb3b8d96a14bac6"
+    },
+    {
+      "Date": "2026-10-29",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard7\\day-2026-10-29.json",
+      "Sha256": "37aa1850bb6e109eaae8b4fa23dbff4a88f1c23dfe2f84f6445ffca8f77a3d20"
+    },
+    {
+      "Date": "2026-10-30",
+      "Role": "Validation",
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\replay-complete\\shard0\\day-2026-10-30.json",
+      "Sha256": "e01b2a2147c88b1782186d4f7ed8140c19e4742ff32cc341534c42b516d304b0"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "Schema": "HmmYearMetadataFreeze/v1",
+  "ManifestSha256": "e1b223e92091a4cf1793ebf0ea32944fd5f0e65e9c5d50ab75223c740d8e0780",
+  "ProtocolSha256": "164039917fdfaf74022d57e92dc2b140070a4d468dca1fdfb3ad48c291d38493",
+  "ParentQualifiedManifestSha256": "e6773f8a35e806dd5315a3a5079883947175d1ec60d6637196b427f7243d57b1",
+  "QualificationLedgerSha256": "268cfc506f95f7cddc37c7a3911eb2ab3eb4c477e3a58e6d7955352ba7a4c959",
+  "Counts": {
+    "HmmTraining": 119,
+    "HeadTraining": 41,
+    "Tune": 42,
+    "Validation": 37
+  },
+  "FreezeStage": "Before actual-HMM event extraction/training; prior archive model validation exposure explicitly acknowledged."
+}

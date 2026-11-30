@@ -1,0 +1,2390 @@
+{
+  "Schema": "FuturesItiHmmResearch/v2",
+  "DesignHash": "ccff764dd748a4f7ee3efe22cc0cc1971c4bab739a6eb089d6a69e7d263b829d",
+  "SpecificationHash": "a0e16b878a753fc3e1f832095a627d20e55998a2788c71f0966eba50dea645ec",
+  "PlanHash": "458e6ece1a05c52f7966ae159b4707a0d1915492736d61d34be75d8718413851",
+  "InputRoot": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs",
+  "Development": [
+    {
+      "Date": "2025-11-03",
+      "Role": "Development",
+      "Contract": "ES20251219",
+      "Instrument": 294973,
+      "StartNs": 1762124400000000000,
+      "OpenNs": 1762180200000000000,
+      "CutoffNs": 1762203300000000000,
+      "EndNs": 1762207200000000000,
+      "TickSha256": "a43ad693d46ca2789b4a54fcbd19d9cfeecec1fb42f4a66cbe1307ae978e595c",
+      "WarmupSha256": "cd0b300fb065b58f2aa8d016d0a8633e6f172f5ac8abacdaf985b86bae92d47f",
+      "CalendarEvidence": "Normal equity-index Globex 18:00 prior day-17:00 America/New_York; research forecast window 09:30-15:55. Existing CME calendar implementation and hash-certified original session export; includes Nov11 regular equity-index session, excludes Thanksgiving. Simulated availability."
+    },
+    {
+      "Date": "2025-11-04",
+      "Role": "Development",
+      "Contract": "ES20251219",
+      "Instrument": 294973,
+      "StartNs": 1762210800000000000,
+      "OpenNs": 1762266600000000000,
+      "CutoffNs": 1762289700000000000,
+      "EndNs": 1762293600000000000,
+      "TickSha256": "ef5563acad3d2b078aa928b82afd329e6d2fb8fbef3ea23750b800d4c22c8775",
+      "WarmupSha256": "7e3d99dca086ec20c304d5a90a8f45573bc7e565229c24dfffd0584b9db5f434",
+      "CalendarEvidence": "Normal equity-index Globex 18:00 prior day-17:00 America/New_York; research forecast window 09:30-15:55. Existing CME calendar implementation and hash-certified original session export; includes Nov11 regular equity-index session, excludes Thanksgiving. Simulated availability."
+    },
+    {
+      "Date": "2025-11-05",
+      "Role": "Development",
+      "Contract": "ES20251219",
+      "Instrument": 294973,
+      "StartNs": 1762297200000000000,
+      "OpenNs": 1762353000000000000,
+      "CutoffNs": 1762376100000000000,
+      "EndNs": 1762380000000000000,
+      "TickSha256": "6fb7b47218ab14fa3b097b88c7b5bdae7e406d705d664f4e7b7bf7a034add238",
+      "WarmupSha256": "32653c4c9286cd7a8a4bb48e6f6d75a9a40a16503a39cf4ddb1f4478575acd17",
+      "CalendarEvidence": "Normal equity-index Globex 18:00 prior day-17:00 America/New_York; research forecast window 09:30-15:55. Existing CME calendar implementation and hash-certified original session export; includes Nov11 regular equity-index session, excludes Thanksgiving. Simulated availability."
+    },
+    {
+      "Date": "2025-11-06",
+      "Role": "Development",
+      "Contract": "ES20251219",
+      "Instrument": 294973,
+      "StartNs": 1762383600000000000,
+      "OpenNs": 1762439400000000000,
+      "CutoffNs": 1762462500000000000,
+      "EndNs": 1762466400000000000,
+      "TickSha256": "70c5a96b2a8bf5f801a355e7e97e46193c58aea1ba6774c3a2ea238d92112704",
+      "WarmupSha256": "5134cd6b35557882ce83300dec025babae20c8175712e679707de866cfa7273a",
+      "CalendarEvidence": "Normal equity-index Globex 18:00 prior day-17:00 America/New_York; research forecast window 09:30-15:55. Existing CME calendar implementation and hash-certified original session export; includes Nov11 regular equity-index session, excludes Thanksgiving. Simulated availability."
+    },
+    {
+      "Date": "2025-11-07",
+      "Role": "Development",
+      "Contract": "ES20251219",
+      "Instrument": 294973,
+      "StartNs": 1762470000000000000,
+      "OpenNs": 1762525800000000000,
+      "CutoffNs": 1762548900000000000,
+      "EndNs": 1762552800000000000,
+      "TickSha256": "aaa5b9677ced8ce73337280ede3a2453704a563a574967c22293b74d42842fcd",
+      "WarmupSha256": "7739660d7f2f4f1c1873da867cb78772c4fe88531e0b98509ef9d0cdfd1c3c5f",
+      "CalendarEvidence": "Normal equity-index Globex 18:00 prior day-17:00 America/New_York; research forecast window 09:30-15:55. Existing CME calendar implementation and hash-certified original session export; includes Nov11 regular equity-index session, excludes Thanksgiving. Simulated availability."
+    },
+    {
+      "Date": "2025-11-10",
+      "Role": "Development",
+      "Contract": "ES20251219",
+      "Instrument": 294973,
+      "StartNs": 1762729200000000000,
+      "OpenNs": 1762785000000000000,
+      "CutoffNs": 1762808100000000000,
+      "EndNs": 1762812000000000000,
+      "TickSha256": "21c5fc3b5321610a2a8d4943425f5b21f6b2b03c39ab92b566d5e4d0ba0dbde2",
+      "WarmupSha256": "9205d78f5ebfa5a19cf41ffb85d39d65fd5abb2df8c81eb4b2168abcc93cdc87",
+      "CalendarEvidence": "Normal equity-index Globex 18:00 prior day-17:00 America/New_York; research forecast window 09:30-15:55. Existing CME calendar implementation and hash-certified original session export; includes Nov11 regular equity-index session, excludes Thanksgiving. Simulated availability."
+    },
+    {
+      "Date": "2025-11-11",
+      "Role": "Development",
+      "Contract": "ES20251219",
+      "Instrument": 294973,
+      "StartNs": 1762815600000000000,
+      "OpenNs": 1762871400000000000,
+      "CutoffNs": 1762894500000000000,
+      "EndNs": 1762898400000000000,
+      "TickSha256": "518f9545790b8e46d5c1917a534d6c9b98b39adc201645a96089cb1b6b9f4d06",
+      "WarmupSha256": "a08cd0583b96161466c66e596a3e64b7c2fe783804df73d49b3a0b6ca25875e2",
+      "CalendarEvidence": "Normal equity-index Globex 18:00 prior day-17:00 America/New_York; research forecast window 09:30-15:55. Existing CME calendar implementation and hash-certified original session export; includes Nov11 regular equity-index session, excludes Thanksgiving. Simulated availability."
+    },
+    {
+      "Date": "2025-11-12",
+      "Role": "Development",
+      "Contract": "ES20251219",
+      "Instrument": 294973,
+      "StartNs": 1762902000000000000,
+      "OpenNs": 1762957800000000000,
+      "CutoffNs": 1762980900000000000,
+      "EndNs": 1762984800000000000,
+      "TickSha256": "c3b3bb3f3980d72c2f1820a69debcadef2d8d0105467bf25032b28bb31236afa",
+      "WarmupSha256": "b9097de848068d945654eb58cf2611f0c12bc7b36100c5a80825dc70a83a1195",
+      "CalendarEvidence": "Normal equity-index Globex 18:00 prior day-17:00 America/New_York; research forecast window 09:30-15:55. Existing CME calendar implementation and hash-certified original session export; includes Nov11 regular equity-index session, excludes Thanksgiving. Simulated availability."
+    },
+    {
+      "Date": "2025-11-13",
+      "Role": "Development",
+      "Contract": "ES20251219",
+      "Instrument": 294973,
+      "StartNs": 1762988400000000000,
+      "OpenNs": 1763044200000000000,
+      "CutoffNs": 1763067300000000000,
+      "EndNs": 1763071200000000000,
+      "TickSha256": "8fd9152d2e6bde8989a840c78ef48522f88817bb4ad10ead794be6186fcbdd38",
+      "WarmupSha256": "9f1480b496fe662e3f4128e66495fa29668b3531a96754dcf6f2c0932e5a8c9b",
+      "CalendarEvidence": "Normal equity-index Globex 18:00 prior day-17:00 America/New_York; research forecast window 09:30-15:55. Existing CME calendar implementation and hash-certified original session export; includes Nov11 regular equity-index session, excludes Thanksgiving. Simulated availability."
+    },
+    {
+      "Date": "2025-11-14",
+      "Role": "Development",
+      "Contract": "ES20251219",
+      "Instrument": 294973,
+      "StartNs": 1763074800000000000,
+      "OpenNs": 1763130600000000000,
+      "CutoffNs": 1763153700000000000,
+      "EndNs": 1763157600000000000,
+      "TickSha256": "4b4901a01602cb59c8d6453c14a57e7d2a7d5201cb5d0ce90d80575e6b755423",
+      "WarmupSha256": "7ad8fd6e0d2408fb6ae3627262fdac76fc00b2b9753a75ffff21f1109d1aae09",
+      "CalendarEvidence": "Normal equity-index Globex 18:00 prior day-17:00 America/New_York; research forecast window 09:30-15:55. Existing CME calendar implementation and hash-certified original session export; includes Nov11 regular equity-index session, excludes Thanksgiving. Simulated availability."
+    },
+    {
+      "Date": "2025-11-17",
+      "Role": "Development",
+      "Contract": "ES20251219",
+      "Instrument": 294973,
+      "StartNs": 1763334000000000000,
+      "OpenNs": 1763389800000000000,
+      "CutoffNs": 1763412900000000000,
+      "EndNs": 1763416800000000000,
+      "TickSha256": "84d9b7fad3209af4c0991ccd443a62529140fb3c320dc374055e25192c42cd55",
+      "WarmupSha256": "0db7ba4a0052b777945194779f13e7a23b126bd538dcf31c8b2076efd0142aea",
+      "CalendarEvidence": "Normal equity-index Globex 18:00 prior day-17:00 America/New_York; research forecast window 09:30-15:55. Existing CME calendar implementation and hash-certified original session export; includes Nov11 regular equity-index session, excludes Thanksgiving. Simulated availability."
+    },
+    {
+      "Date": "2025-11-18",
+      "Role": "Development",
+      "Contract": "ES20251219",
+      "Instrument": 294973,
+      "StartNs": 1763420400000000000,
+      "OpenNs": 1763476200000000000,
+      "CutoffNs": 1763499300000000000,
+      "EndNs": 1763503200000000000,
+      "TickSha256": "ca482468d70278756099b16610ef7d78e75b0d37ebfe222536e380ca8cb7ebec",
+      "WarmupSha256": "54fa1334b33535f945d4ee1a623afdc4c0505f6d34293c70e5400ac0ad3f5422",
+      "CalendarEvidence": "Normal equity-index Globex 18:00 prior day-17:00 America/New_York; research forecast window 09:30-15:55. Existing CME calendar implementation and hash-certified original session export; includes Nov11 regular equity-index session, excludes Thanksgiving. Simulated availability."
+    },
+    {
+      "Date": "2025-11-19",
+      "Role": "Development",
+      "Contract": "ES20251219",
+      "Instrument": 294973,
+      "StartNs": 1763506800000000000,
+      "OpenNs": 1763562600000000000,
+      "CutoffNs": 1763585700000000000,
+      "EndNs": 1763589600000000000,
+      "TickSha256": "18accd926321478476c8f6afb324e018ffcc2906837d3c8d708fe283c10f824a",
+      "WarmupSha256": "f55e1965065959a02c552334d14fd11a1bc1c3053086d8e279a912bcd4f252ce",
+      "CalendarEvidence": "Normal equity-index Globex 18:00 prior day-17:00 America/New_York; research forecast window 09:30-15:55. Existing CME calendar implementation and hash-certified original session export; includes Nov11 regular equity-index session, excludes Thanksgiving. Simulated availability."
+    },
+    {
+      "Date": "2025-11-20",
+      "Role": "Development",
+      "Contract": "ES20251219",
+      "Instrument": 294973,
+      "StartNs": 1763593200000000000,
+      "OpenNs": 1763649000000000000,
+      "CutoffNs": 1763672100000000000,
+      "EndNs": 1763676000000000000,
+      "TickSha256": "ce0ff0674e0113f65dc3351b9c7d0edaa1fc8a202993289cda3e17a66e62694f",
+      "WarmupSha256": "f0520c8fd46ed6799bc649d2457bca8cf68f48cb1d3fee146565e8e6c18d6e2c",
+      "CalendarEvidence": "Normal equity-index Globex 18:00 prior day-17:00 America/New_York; research forecast window 09:30-15:55. Existing CME calendar implementation and hash-certified original session export; includes Nov11 regular equity-index session, excludes Thanksgiving. Simulated availability."
+    },
+    {
+      "Date": "2025-11-21",
+      "Role": "Development",
+      "Contract": "ES20251219",
+      "Instrument": 294973,
+      "StartNs": 1763679600000000000,
+      "OpenNs": 1763735400000000000,
+      "CutoffNs": 1763758500000000000,
+      "EndNs": 1763762400000000000,
+      "TickSha256": "6861455604b55974943ebf4122edbfce2c1f2f618e7e4b5305ab243901d1090e",
+      "WarmupSha256": "7fe0375855150391390f87e367c9ba5dd3fb49f9f831b362fb7be2dd51502994",
+      "CalendarEvidence": "Normal equity-index Globex 18:00 prior day-17:00 America/New_York; research forecast window 09:30-15:55. Existing CME calendar implementation and hash-certified original session export; includes Nov11 regular equity-index session, excludes Thanksgiving. Simulated availability."
+    },
+    {
+      "Date": "2025-11-24",
+      "Role": "Development",
+      "Contract": "ES20251219",
+      "Instrument": 294973,
+      "StartNs": 1763938800000000000,
+      "OpenNs": 1763994600000000000,
+      "CutoffNs": 1764017700000000000,
+      "EndNs": 1764021600000000000,
+      "TickSha256": "786c88ec554f51a966b1ef64622f131456d4f344c462431ac93671133e185fcd",
+      "WarmupSha256": "eae3d86ab51dd438a626cbed526789e081774a31d214e7d8fa2ede27413489cd",
+      "CalendarEvidence": "Normal equity-index Globex 18:00 prior day-17:00 America/New_York; research forecast window 09:30-15:55. Existing CME calendar implementation and hash-certified original session export; includes Nov11 regular equity-index session, excludes Thanksgiving. Simulated availability."
+    },
+    {
+      "Date": "2025-11-25",
+      "Role": "Development",
+      "Contract": "ES20251219",
+      "Instrument": 294973,
+      "StartNs": 1764025200000000000,
+      "OpenNs": 1764081000000000000,
+      "CutoffNs": 1764104100000000000,
+      "EndNs": 1764108000000000000,
+      "TickSha256": "a3e8bc243c4a08a0614aba679b1e354d2ef9b97f1bfb33612f547165fbb6e942",
+      "WarmupSha256": "bc2cb0b2c69135b452d9ac8c8968fa524af9d06465741949a0c888fef25e856c",
+      "CalendarEvidence": "Normal equity-index Globex 18:00 prior day-17:00 America/New_York; research forecast window 09:30-15:55. Existing CME calendar implementation and hash-certified original session export; includes Nov11 regular equity-index session, excludes Thanksgiving. Simulated availability."
+    }
+  ],
+  "Folds": [
+    {
+      "Id": "F1",
+      "Hmm": [
+        "2025-11-03",
+        "2025-11-04",
+        "2025-11-05",
+        "2025-11-06"
+      ],
+      "Head": [
+        "2025-11-07",
+        "2025-11-10",
+        "2025-11-11",
+        "2025-11-12",
+        "2025-11-13"
+      ],
+      "Validation": [
+        "2025-11-14",
+        "2025-11-17"
+      ]
+    },
+    {
+      "Id": "F2",
+      "Hmm": [
+        "2025-11-03",
+        "2025-11-04",
+        "2025-11-05",
+        "2025-11-06"
+      ],
+      "Head": [
+        "2025-11-07",
+        "2025-11-10",
+        "2025-11-11",
+        "2025-11-12",
+        "2025-11-13",
+        "2025-11-14",
+        "2025-11-17"
+      ],
+      "Validation": [
+        "2025-11-18",
+        "2025-11-19"
+      ]
+    },
+    {
+      "Id": "F3",
+      "Hmm": [
+        "2025-11-03",
+        "2025-11-04",
+        "2025-11-05",
+        "2025-11-06"
+      ],
+      "Head": [
+        "2025-11-07",
+        "2025-11-10",
+        "2025-11-11",
+        "2025-11-12",
+        "2025-11-13",
+        "2025-11-14",
+        "2025-11-17",
+        "2025-11-18",
+        "2025-11-19"
+      ],
+      "Validation": [
+        "2025-11-20",
+        "2025-11-21",
+        "2025-11-24",
+        "2025-11-25"
+      ]
+    }
+  ],
+  "FinalHmm": [
+    "2025-11-03",
+    "2025-11-04",
+    "2025-11-05",
+    "2025-11-06"
+  ],
+  "FinalHead": [
+    "2025-11-07",
+    "2025-11-10",
+    "2025-11-11",
+    "2025-11-12",
+    "2025-11-13",
+    "2025-11-14",
+    "2025-11-17",
+    "2025-11-18",
+    "2025-11-19",
+    "2025-11-20",
+    "2025-11-21",
+    "2025-11-24",
+    "2025-11-25"
+  ],
+  "Test": [],
+  "Registry": [
+    {
+      "Date": "2025-11-03",
+      "Exposure": "InspectedDevelopment",
+      "Evidence": "HMM C0-C4 and wave diagnostics",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-04",
+      "Exposure": "InspectedDevelopment",
+      "Evidence": "HMM C0-C4 and wave diagnostics",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-05",
+      "Exposure": "InspectedDevelopment",
+      "Evidence": "HMM C0-C4 and wave diagnostics",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-06",
+      "Exposure": "InspectedDevelopment",
+      "Evidence": "HMM C0-C4 and wave diagnostics",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-07",
+      "Exposure": "InspectedDevelopment",
+      "Evidence": "HMM C0-C4 and wave diagnostics",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-10",
+      "Exposure": "InspectedDevelopment",
+      "Evidence": "HMM C0-C4 and wave diagnostics",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-11",
+      "Exposure": "InspectedDevelopment",
+      "Evidence": "HMM C0-C4 and wave diagnostics",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-12",
+      "Exposure": "InspectedDevelopment",
+      "Evidence": "HMM C0-C4 and wave diagnostics",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-13",
+      "Exposure": "InspectedDevelopment",
+      "Evidence": "HMM C0-C4 and wave diagnostics",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-14",
+      "Exposure": "InspectedDevelopment",
+      "Evidence": "HMM C0-C4 and wave diagnostics",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-17",
+      "Exposure": "InspectedDevelopment",
+      "Evidence": "HMM C0-C4 and wave diagnostics",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-18",
+      "Exposure": "InspectedDevelopment",
+      "Evidence": "HMM C0-C4 and wave diagnostics",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-19",
+      "Exposure": "InspectedDevelopment",
+      "Evidence": "HMM C0-C4 and wave diagnostics",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-20",
+      "Exposure": "InspectedDevelopment",
+      "Evidence": "HMM C0-C4 and wave diagnostics",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-21",
+      "Exposure": "InspectedDevelopment",
+      "Evidence": "HMM C0-C4 and wave diagnostics",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-24",
+      "Exposure": "InspectedDevelopment",
+      "Evidence": "HMM C0-C4 and wave diagnostics",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-25",
+      "Exposure": "InspectedDevelopment",
+      "Evidence": "HMM C0-C4 and wave diagnostics",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-26",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-27",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-11-28",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-01",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-02",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-03",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-04",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-05",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-08",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-09",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-10",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-11",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-12",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-15",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-16",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-17",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-18",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-19",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-22",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-23",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-24",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-26",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-29",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-30",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2025-12-31",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-02",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-05",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-06",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-07",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-08",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-09",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-12",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-13",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-14",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-15",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-16",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-19",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-20",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-21",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-22",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-23",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-26",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-27",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-28",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-29",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-01-30",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-02",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-03",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-04",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-05",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-06",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-09",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-10",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-11",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-12",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-13",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-16",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-17",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-18",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-19",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-20",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-23",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-24",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-25",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-26",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-02-27",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-02",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-03",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-04",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-05",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-06",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-09",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-10",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-11",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-12",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-13",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-16",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-17",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-18",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-19",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-20",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-23",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-24",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-25",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-26",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-27",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-30",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-03-31",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-01",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-02",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-03",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-06",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-07",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-08",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-09",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-10",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-13",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-14",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-15",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-16",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-17",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-20",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-21",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-22",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-23",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-24",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-27",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-28",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-29",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-04-30",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-01",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-04",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-05",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-06",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-07",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-08",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-11",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-12",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-13",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-14",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-15",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-18",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-19",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-20",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-21",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-22",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-25",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-26",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-27",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-28",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-05-29",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-01",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-02",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-03",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-04",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-05",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-08",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-09",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-10",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-11",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-12",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-15",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-16",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-17",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-18",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-19",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-22",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-23",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-24",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-25",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-26",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-29",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-06-30",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-01",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-02",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-03",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-06",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-07",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-08",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-09",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-10",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-13",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-14",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-15",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-16",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-17",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-20",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-21",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-22",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-23",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-24",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-27",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-28",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-29",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-30",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-07-31",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-03",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-04",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-05",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-06",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-07",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-10",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-11",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-12",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-13",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-14",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-17",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-18",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-19",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-20",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-21",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-24",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-25",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-26",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-27",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-28",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-08-31",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-01",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-02",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-03",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-04",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-07",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-08",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-09",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-10",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-11",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-14",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-15",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-16",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-17",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-18",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-21",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-22",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-23",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-24",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-25",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-28",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-29",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-09-30",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-01",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-02",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-05",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-06",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-07",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-08",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-09",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-12",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-13",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-14",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-15",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-16",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-19",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-20",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-21",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-22",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-23",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-26",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-27",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-28",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-29",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    },
+    {
+      "Date": "2026-10-30",
+      "Exposure": "FreshnessUnverified",
+      "Evidence": "Existing full-year strategy archive has entry/exit/outcome reports; no provenance certifies absence of prior outcome inspection.",
+      "PriorUses": [
+        "daily-iti-long-entry-full-year-2025-2026"
+      ]
+    }
+  ],
+  "FreshStatus": "UnseenDataUnavailable",
+  "DateSelectionPolicy": "Use all 17 already inspected qualified ordinary November sessions for development. Do not inspect new archive outcomes to select test dates. Admission of a future calendar block requires documented Uninspected provenance and a separate pre-outcome freeze; none is presently certified. The availability inventory records prior strategy reuse, not proof that every outcome was inspected."
+}

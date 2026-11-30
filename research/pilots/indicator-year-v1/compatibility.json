@@ -1,0 +1,557 @@
+{
+  "Schema": "IndicatorYearProofCompatibility/v1",
+  "OnlyMetadataAugmented": true,
+  "OriginalArchiveFilesUntouched": true,
+  "Entries": [
+    {
+      "Date": "2026-10-01",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-01\\historical-source-proof.json",
+      "OriginalProofSha256": "dcb3f7ffb68dc83f57760d6befbd0c10cde191906e75eb6c2448250fc3ef2458",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-01.json",
+      "NormalizedProofSha256": "015c4dbc6d8764e0692e28e3ea5f2b1577fe81ed0f88bb2bb35626e55e7a2060",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-01",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 650395,
+        "aggressor_sha256": "40acf7972206a67ce9d0ffed09518dc28b677baa8374caddae3342ffb4ee49d8",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-01",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-02",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-02\\historical-source-proof.json",
+      "OriginalProofSha256": "dbcbd6931f5b9c9d18561c5bdd0d0f234dca2b0663d480e9a3e0d9d6d158bdb8",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-02.json",
+      "NormalizedProofSha256": "b0ea7d0ba0d6504486996203c109ba1eb6bae2a5b473027e03c31089a33419f0",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-02",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 528973,
+        "aggressor_sha256": "204292ca306f9895f1956cd4dd5e7b559cd02f9a22a43be881df01e7602c2e1d",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-02",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-05",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-05\\historical-source-proof.json",
+      "OriginalProofSha256": "ce3b529b2bb5547a0b9888b600d50db8cd32a82a81461c455519ebd614f82755",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-05.json",
+      "NormalizedProofSha256": "d535acbfcb0f8ce2b6c18b0e982da8a0f08d99b952288d0e0e799f8d97347169",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-05",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 371242,
+        "aggressor_sha256": "1a70033b6277967aef659e213d282899d7c667692493bc0e52eb6287414851ed",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-05",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-06",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-06\\historical-source-proof.json",
+      "OriginalProofSha256": "f71d52d5212542518485f343d555a95c3ea7b83ef53897b3ad21028dbddcd1dc",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-06.json",
+      "NormalizedProofSha256": "cc5cfe292f44c7b87b514a37b0eac9d7074e50e4622bae81b8cd0b4ac6df4388",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-06",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 341285,
+        "aggressor_sha256": "02bf16813c72ebddc06ccc6d3fe9f3e9b1e32bcd60de910eecd7bbc605f4740a",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-06",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-07",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-07\\historical-source-proof.json",
+      "OriginalProofSha256": "86ae8715909ad92283286b91ee34c9ef235fa32f22fd9945339957e2650ae389",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-07.json",
+      "NormalizedProofSha256": "053ab2e4a2ff8022694c7c86e03eea40d277439746a430b3010437f25391149f",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-07",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 380328,
+        "aggressor_sha256": "6fd6eb23dedb905a1886b1717d004e7bab9544feeea334693550ac3536587377",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-07",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-08",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-08\\historical-source-proof.json",
+      "OriginalProofSha256": "0fdeee5087b39e3e4de82b1b353e29652fe9e3ffbd5307bec90696d216b525a5",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-08.json",
+      "NormalizedProofSha256": "69110204738e3b3ed343c1c2e7f8c0930ddb1d05b8061a7b6e6df0ae4fece913",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-08",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 484478,
+        "aggressor_sha256": "f8e8c3e45efd7de4e8ece4536f6b860d3b6591c2de80dac64069c0e847718163",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-08",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-09",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-09\\historical-source-proof.json",
+      "OriginalProofSha256": "249a94cd614c56aa4951ab69dd0cb47b4907a17efbe9bad7d14096902797d675",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-09.json",
+      "NormalizedProofSha256": "dd1518df3dda338550adc82d96057ea667990a862176cda8e5252183950307a8",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-09",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 310277,
+        "aggressor_sha256": "20a07b4a74563d857203d87c2aa73d829287468ae75c8ae0dc817208ad1710cc",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-09",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-12",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-12\\historical-source-proof.json",
+      "OriginalProofSha256": "91d1d0f4feb0175f87dba59b75950abb2d0409d8b9f43443f7ab94e55a2903ca",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-12.json",
+      "NormalizedProofSha256": "557c13f55160d447ac2ac986b76d1d47328fb14fcaab158405d2d0079620e406",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-12",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 263002,
+        "aggressor_sha256": "904e3fe1903d44b5da3c92ca3300c9e75beb3083003a7f371d8b785a1619a9eb",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-12",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-13",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-13\\historical-source-proof.json",
+      "OriginalProofSha256": "251140a036f48ab8aa54aa2dad8820cc9392778cb25b17981829c2044e2b9036",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-13.json",
+      "NormalizedProofSha256": "dd85639e8e251f07e1b1fdc548c860ce39b9a1dcc7de791e6d8deeb38c3aef4e",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-13",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 338229,
+        "aggressor_sha256": "99e7032173469d96c898f03723f4bfb7680ecf9bd52bc74dd3e5e44679b9459c",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-13",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-14",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-14\\historical-source-proof.json",
+      "OriginalProofSha256": "7c0f60de6af9160d91396f54a5459d0f37863a9d6bdba035e001d79403e1691e",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-14.json",
+      "NormalizedProofSha256": "73f6b44278b51f5445d7bbb1b6eb4cd3d17546f385e55a61147da23963ba212d",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-14",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 551162,
+        "aggressor_sha256": "875f78db50c0b1acdc99d269a7965be4779a669221566b8d589622114d7c2c2c",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-14",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-15",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-15\\historical-source-proof.json",
+      "OriginalProofSha256": "5423c3e65068a03cb3f96f8e9e91212e780ec37b43148481b26fdc360cdb88c3",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-15.json",
+      "NormalizedProofSha256": "af81d2f5ecd33058f53d111c256719eacacc150ab89fb1f09764e8cc1d7da9e7",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-15",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 534488,
+        "aggressor_sha256": "67e27b34e1f964481ccc47b5549f38388098aabdb1e0ebf17f9429929e8eab9c",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-15",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-16",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-16\\historical-source-proof.json",
+      "OriginalProofSha256": "b2c185b27b3984d4152a464fc80484b897278eddf54dd12c7b1facc8eeb87d56",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-16.json",
+      "NormalizedProofSha256": "d2078942d3ef2e43443b7f0957bc9b14b84ac4e95afc40478b5fbb370233c660",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-16",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 619908,
+        "aggressor_sha256": "01e4820ba3c82d95583620c116cca3627f43abc617e08d3d25ed84c4b5f0c3f9",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-16",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-19",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-19\\historical-source-proof.json",
+      "OriginalProofSha256": "cad23779ad266a5c1309047ed2531e4d83dd052aa7672b0cfa8fbf665ece64c3",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-19.json",
+      "NormalizedProofSha256": "fffdbc241e446bcf890402ead7f62dee1fb9ea66a084b9ed86d5c570215d5d6d",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-19",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 483155,
+        "aggressor_sha256": "b8e759fad934772c8479cf1fcc5dd5f511ed33c27fb51ab6269c03fd0821493d",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-19",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-20",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-20\\historical-source-proof.json",
+      "OriginalProofSha256": "e8bce79c1a4b68d84dfaa6e12e766345840e379cfe50ef7d8486a6578a079afe",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-20.json",
+      "NormalizedProofSha256": "adc8f67ea39921fdd983ac98e5e9dd6dfd4e07fef5398eda200fe7052358c910",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-20",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 511728,
+        "aggressor_sha256": "a13a6e34ae7a5ac909dcf04ae9be7369196ccf82c3500b9d5ebff8c24d2eaa44",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-20",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-21",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-21\\historical-source-proof.json",
+      "OriginalProofSha256": "d3884b9d9c2f2686ab4aed201c934fed0ac84d02a346f742ec8e3f77a9af4e49",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-21.json",
+      "NormalizedProofSha256": "33d14481344f93be575b5e735fe6b139c6244967c1e8bb48a1ab2ab6f7f36da8",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-21",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 493410,
+        "aggressor_sha256": "88334bc91cc8377fdda2d6669aa5eecf820ff41eeac4b5bf72c6f979807d869e",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-21",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-22",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-22\\historical-source-proof.json",
+      "OriginalProofSha256": "483375a1bdd920bbfe65bebf9a65269096163a590b160d7db9b26668d425d11f",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-22.json",
+      "NormalizedProofSha256": "72adfe784e8085a32fb0144f81931ceab632c15174c96dbb7eeed91a5097e1cf",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-22",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 664133,
+        "aggressor_sha256": "55cfc132c48fa343aef4313c17631aa3473d8726e239045300da8bd88d6e4cfd",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-22",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-23",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-23\\historical-source-proof.json",
+      "OriginalProofSha256": "9dfa20a243d7827b643a461a8e3a146ab72a768abf95970e8623835f79303fb3",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-23.json",
+      "NormalizedProofSha256": "8b90bfd9665a357ff056bfbb0310ca671021bb118617c32daa0e7cbf815c8f1d",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-23",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 532141,
+        "aggressor_sha256": "8ed0426f0981ee6343160e69f78d5662e0148d055c65972ddb8056c5265eb6dc",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-23",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-26",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-26\\historical-source-proof.json",
+      "OriginalProofSha256": "0a54cd3f2d9d2153e870f82ede89d89775905b18ce00ccc1bea686623a1df358",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-26.json",
+      "NormalizedProofSha256": "e772adebae7b098ae9a977928cfc9d16c3774f58ab91daaf2619b7cbd36c311e",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-26",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 486398,
+        "aggressor_sha256": "6aad00492c650d845384a065602188c23190b376cfffa2a1b362ea0062e15d08",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-26",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-27",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-27\\historical-source-proof.json",
+      "OriginalProofSha256": "e7677274a4de1a7b30f9489bf332b01bde7c3203fc636dd27fd8006624faceb2",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-27.json",
+      "NormalizedProofSha256": "3ef7fd20da07715f53b4b2d24a763506cd122635e6c3bfa3bce03fe1896d5e3b",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-27",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 441475,
+        "aggressor_sha256": "15e1de802a0558400011c187535303a5eaf54f3c9bb5f5c29bf0e7ed4da25d10",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-27",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-28",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-28\\historical-source-proof.json",
+      "OriginalProofSha256": "cf7351df1d7629a5140cbbe22cf14d01f6c430372baeb677a19cca32888bb711",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-28.json",
+      "NormalizedProofSha256": "1ce0ba7a44bcf539d670f46112d11297a15daa87334f28ccb10914a5c21eb78f",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-28",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 512239,
+        "aggressor_sha256": "5d841626fca221ef0b66449b2ce1cc038451608b20ae0b967d58e692c7190c3c",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-28",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-29",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-29\\historical-source-proof.json",
+      "OriginalProofSha256": "e1be9a6027bbe3bac04405db6de38fd810fba2df0da0f65a4e17bb5b737b6f6f",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-29.json",
+      "NormalizedProofSha256": "b31eaea81c21293d6c93ab473a60c7abcd43d315116fb12da81a940b5bd1b2b0",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-29",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 613947,
+        "aggressor_sha256": "d4e053d7695516ab239280abdd0b4b40358badb2b285116cfd8ed2201155aba5",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-29",
+      "TickOrWarmupDataModified": false
+    },
+    {
+      "Date": "2026-10-30",
+      "OriginalProof": "E:\\IFM\\.artifacts\\daily-iti-long-entry-full-year-2025-2026\\inputs\\2026-10-30\\historical-source-proof.json",
+      "OriginalProofSha256": "1b83c5f53d9cea098016d9195d9055dc3d33c548fe225a0ac1ed7ed61ae3b3b6",
+      "NormalizedProof": "C:\\repos\\IFM\\research\\pilots\\indicator-year-v1\\normalized-proofs\\2026-10-30.json",
+      "NormalizedProofSha256": "d745bf75fcd7b618ea31997ae639d0e1ba8f6ccc30a481751cb943cd9ab2d586",
+      "AddedFields": [
+        "contract",
+        "instrument",
+        "original_timestamps_preserved"
+      ],
+      "ClockEvidence": "E:\\IFM\\.artifacts\\daily-iti-long-entry-confirmation-oct-nov2026\\input-proof.json",
+      "ClockEvidenceSha256": "5e42465c3c59e1204ed6d3f6ee6e37bba5b2f502a6503a6294aa1fbe098bb362",
+      "ClockEvidenceRecord": {
+        "date": "2026-10-30",
+        "period": "October",
+        "source": "E:\\IFM\\.artifacts\\daily-iti-oct2026-atr-floor-test",
+        "rows": 695889,
+        "aggressor_sha256": "fe5d608a9f70a5146d661396a51fb773eade043028f4d7c52d8cce9c6f088633",
+        "original_ticks_and_clocks_match": true
+      },
+      "IdentityEvidence": "Frozen archive plan plus instrument mapping; every input CSV row is validated by native replay",
+      "SourceFacade": "C:\\repos\\IFM\\.test-results\\hmm-indicator-year-v1\\source-facade\\2026-10-30",
+      "TickOrWarmupDataModified": false
+    }
+  ]
+}

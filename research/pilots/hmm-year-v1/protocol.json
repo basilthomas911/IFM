@@ -1,0 +1,110 @@
+{
+  "Schema": "HmmYearProtocol/v1",
+  "ResearchOnly": true,
+  "ManifestSha256": "e1b223e92091a4cf1793ebf0ea32944fd5f0e65e9c5d50ab75223c740d8e0780",
+  "Counts": {
+    "HmmTraining": 119,
+    "HeadTraining": 41,
+    "Tune": 42,
+    "Validation": 37
+  },
+  "StateCount": 3,
+  "Seeds": [
+    11,
+    29,
+    47
+  ],
+  "Trainer": {
+    "MaximumIterations": 200,
+    "StableIterations": 5,
+    "RelativeTolerance": 1e-06,
+    "MaximumObjectiveDecrease": 1e-08,
+    "Selection": "Converged seed with largest per-event training MAP objective; tie1e-10 smaller seed; no fallback if all fail."
+  },
+  "HmmDataPolicy": "Only native accepted genuine events from HmmTraining; training-only D7 standardization; separate source session/contract/gap segments; masked missing dimensions; no bootstrap DC; never outcome labels.",
+  "NoMemory": "Same selected HMM emissions and training standardizer; pi and each transition row equal omega_j=(sum training smoothed gamma_j+1)/(N+3). Omega uses HmmTraining only. Reset prior to omega at every genuine event; hold posterior between events.",
+  "Families": {
+    "GOnly": 1,
+    "GDirect": 23,
+    "GHMM": 25,
+    "GNoMemory": 25
+  },
+  "FairComparison": "All families share identical structurally ready snapshots, outcomes and weights. GDirect/GHMM/GNoMemory share all 23 direct features; only the final two posterior coordinates differ/add. GOnly is the original pure geometry baseline, not the previous 8-feature EMA/ADX ablation.",
+  "Lambdas": [
+    1e-06,
+    1e-05,
+    0.0001,
+    0.001,
+    0.01,
+    0.1,
+    1,
+    10
+  ],
+  "Selection": "Per family: Tune score .5 initialDC Brier + .5 PhaseBalanced later Brier; tie1e-10 joint logloss then larger lambda. Do not select HMM seed using Tune/head/Validation. No family selection using Validation.",
+  "Clock": "SnapshotClock/v2 + PhaseBalanced/v2; mandatory independent RealTick/v1 every ready unresolved source tick. Native event updates once; terminal event can update HMM but resolved wave not scored. Filtered alpha only, never smoothed forecast state.",
+  "Indicators": "5-minute ATR14 and EMA20/50/200; 1-minute ADX/DI. Completed-bar availability SimulatedClosePlusOneSecond. No future bars. Report warmup/readiness losses.",
+  "ResetPolicy": "Reset HMM per source session/contract/gap segment, not each wave. Prior-event context is from accepted events in current segment only; initial interarrival zero. Carry accepted pre-open events causally within session. Do not carry state over split/session boundaries.",
+  "OutcomePolicy": "Preserve core native first-extension asymmetry and exact ratchet stop; genuineDC threshold locked from ATR. Terminal source ordering and censoring unchanged. No labels enter HMM fitting or state standardization.",
+  "Evaluation": [
+    "Joint DC/phase-later Brier and stable finite-logit logloss",
+    "Separate unit-weight RealTick/v1 Brier/logloss/calibration",
+    "10 fixed calibration bins with counts/ECE; missing bins explicit",
+    "Paired gains GHMM versus GDirect and versus GNoMemory; descriptive whole-session bootstrap2000 seed20261129",
+    "Per-wave probability min/max/range and dynamic-usefulness median-range<=.01 flag",
+    "Pure EMA bull/bear/mixed and six stack orderings; distinguish ADX-conditioned context; wave direction and both observed outcomes",
+    "TargetNear/StopNear/BothNear/Interior support, distance and event-age panels; full-wave target-first/stop-first examples selected deterministically without favorable-result search",
+    "Training/tuning/validation role coverage, source ticks/events/waves/readiness/censoring; no silent exclusions"
+  ],
+  "ConclusionPolicy": "Descriptive research replication on reused archive. Do not claim fresh RepeatableGain certification from a single split. Report lack of gain, low support and uncertainty honestly; do not force probabilities to increase or optimize validation results.",
+  "FreezePolicy": "Pin source protocol before event extraction. Pin selected HMM/omega before head snapshots; pin all four selected head artifacts and data/code hashes before Validation evaluation. Any structural blocker stops or is logged explicitly; no date/seed/grid amendment after results.",
+  "PriorExclusions": "Carry parent calendar exclusion GoodFriday2026-04-03 plus18 outcome-blind strict-replay failures unchanged; no new outcome-based qualification. Empty trade minute does not by itself establish corrupted provider data.",
+  "Documents": [
+    {
+      "Path": "Documents/system/Futures-ITI-Signal-HMM-Design-v0.1.md",
+      "Version": "0.14",
+      "Sha256": "ccff764dd748a4f7ee3efe22cc0cc1971c4bab739a6eb089d6a69e7d263b829d"
+    },
+    {
+      "Path": "Documents/system/Futures-ITI-Signal-HMM-Research-Specification-v0.1.md",
+      "Version": "0.7",
+      "Sha256": "a0e16b878a753fc3e1f832095a627d20e55998a2788c71f0966eba50dea645ec"
+    },
+    {
+      "Path": "Documents/system/Futures-ITI-Signal-HMM-Research-Implementation-Plan-v0.1.md",
+      "Version": "0.9",
+      "Sha256": "458e6ece1a05c52f7966ae159b4707a0d1915492736d61d34be75d8718413851"
+    }
+  ],
+  "EvidenceSha256": {
+    ".test-results/hmm-indicator-year-v1/qualified-manifest.json": "e6773f8a35e806dd5315a3a5079883947175d1ec60d6637196b427f7243d57b1",
+    ".test-results/hmm-indicator-year-v1/qualification-ledger.json": "268cfc506f95f7cddc37c7a3911eb2ab3eb4c477e3a58e6d7955352ba7a4c959",
+    "research/pilots/indicator-year-v1/manifest.json": "477ed83ee2e59fec82e1ad515fa305347b9a0b0bc8120dac333023c2807566a1",
+    "research/pilots/indicator-year-v1/freeze.json": "42b879bc9464c5eab83b3917fb2ddbb8fe88b0e50e4877cf8f10de147c2570b4",
+    "research/pilots/indicator-year-v1/compatibility.json": "5c1b07fb0fa5f9913cc18ad2577331e3625a3b53d93327ee9d8ba06208caacf0",
+    "research/pilots/indicator-year-v1/inventory.json": "449fa2e33feb17859c797b5e31cfcf18915555a4a15576ffd7e6b696253d6d70",
+    "research/pilots/indicator-year-v1/gap-diagnostics.json": "a81c88ed793445198e1a8208b0df8e77d70031b019079d3be810f6f5d1b0ace6",
+    "research/pilots/indicator-year-v1/timestamp-gap-diagnostics.json": "d5f11676bb21631c0e76ec54e75a6f69a8cebc4d8f548c51433eb34042f8a0a7",
+    "research/FuturesItiHmm.Replay.Runner/DynamicPilot.cs": "936beef380f5e4078c99dd5abac9e9fee9ca11249d79ec05120614aeb29a25cb",
+    "research/FuturesItiHmm/HmmBaumWelch.cs": "1730d3c684cb65e4edf18e67efbc22ea0c055a2d85fd133d8f6dd1e4b5c61422",
+    "research/FuturesItiHmm/HmmEmission.cs": "3a2ff4fdd26f4ed5bab3ab684c98635a55805730542995bb16d5bdc70a786cdc",
+    "research/FuturesItiHmm/HmmForwardFilter.cs": "0072a447997fe7ba45c525507996fa94196901fe962263f0f07d3c6726765e79",
+    "research/FuturesItiHmm/HmmObservation.cs": "2ee0982a9c78fd5d05de6b158f25c9f594b1b286100c46f9f3d1e51dbb087e03",
+    "research/FuturesItiHmm/HmmParameters.cs": "735cd05eae609b94c58f17ade75efd8dc76a7968c6feb59d587a0b62aada03e9",
+    "research/FuturesItiHmm/HmmSmoother.cs": "1ae52f87317eecd826a4fb26901f1c2d01f59d10749651989c6f84356836c2b3",
+    "research/FuturesItiHmm/HmmStandardizer.cs": "26844d9de8f9bef1902db4e59679a68022d230e20f9855b619b60a4552769060",
+    "research/FuturesItiHmm/HmmTrainer.cs": "cf3eecb91f1368048d545f0e05fb636ab8c821394bdeb2e89af54f083005a157",
+    "research/FuturesItiHmm/OutcomeHead.cs": "98df75f3bc6845680c42eb80e8693de66ce808132a0d962a79060930c3dc27a7",
+    "research/FuturesItiHmm/ResearchArtifact.cs": "56aee8300080da003ed7baf4fda0b8a60486fd5a18ed8966a14bdc214ca2c9f2",
+    "research/FuturesItiHmm/ResearchMetrics.cs": "39e1be8f5e174d41a050c33d6ae648ea983f0fb46fb29a5dce321b7c8537cfba",
+    "research/FuturesItiHmm/WaveEvaluation.cs": "9d734cfe834acb7902e752d11c244e1ed86a041dd8cc18418d7b1c40a45dad12",
+    "research/FuturesItiHmm/WaveResearch.cs": "fd29a9380f56544118219c15b60dbf4bd96565b84d7f6b50207b5446b00a11a1",
+    "research/FuturesItiHmm.Replay/CausalReplayFilter.cs": "9cf35237c7f54f14598edb4b092634b934fe851d39315f0a58af6ece14bae4ff",
+    "research/FuturesItiHmm.Replay/DynamicClock.cs": "1d0924c75a2f0a2cfe76f3e2767455694c5cdb6f57b393c3d14e9e0b40fb8c02",
+    "research/FuturesItiHmm.Replay/MarketReplay.cs": "ad4d529898287041537aa373b94f4803b858ff8c39f727c1558659cc013823ab",
+    "research/FuturesItiHmm.Replay/OhlcAdx.cs": "37c1f487db262f9177ab9f95ef59133a3adc07e4f7c7450ebeff3e99bb3225da",
+    "research/FuturesItiHmm.Replay/QualifiedIndicators.cs": "e076fb2047d8bd5fe4dc1f6d35949820bf6286339e0f3489b7a700509fc17396",
+    "research/FuturesItiHmm.Replay/ReplayManifest.cs": "5862071a20077c7882c79349cf740ee538512a79f8b91aafca3ac4cd0271d66d",
+    "research/FuturesItiHmm.Replay/ResearchEpisode.cs": "5250cefa138342ccef2d22a11157fd2701d85495e6ab81726810ccb6498fba9b",
+    "research/FuturesItiHmm.Replay/WaveExperiment.cs": "c2449a0fb1b036ed1efdae5d497ed474a30c77daf58bffed03553a37a611264f"
+  }
+}

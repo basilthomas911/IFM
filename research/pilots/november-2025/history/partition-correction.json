@@ -1,0 +1,9 @@
+{
+  "reason": "Initial Nov18/19 label-count summary exposed during qualification; treated as inspected validation, not unseen test. Next chronological normal sessions Nov20/21 reserved before head fit; no performance-based selection.",
+  "oldManifest": "0b178903152c70c503cc91ab6cb0ec1381be4effeb07ccecf0344a374b83223a",
+  "newManifest": "cd51839c2f411551265ca65219a0e15c3673e882787ea23029a02c1a69d0a8ee",
+  "HighProbabilityThreshold": 0.7,
+  "MetricBins": 10,
+  "BootstrapSeed": 20261129,
+  "BootstrapReplicates": 2000
+}

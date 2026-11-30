@@ -1,0 +1,15 @@
+{
+  "rows": 486398,
+  "preserved_rows": 486398,
+  "archive_sha256": "d4fd391ed5056c2368fa581cc5b50352951230bc24d14322e2d65ef112b8fcf2",
+  "prefix_sha256": null,
+  "canonical_sha256": "5e27fe7f3248dcf97e71fe947a341efcf17d8aa381a0b761697523fba8444fe1",
+  "warmup_sha256": "29f6b5fd32a7ad71f3820693c6ef5287ddbdb8f3d0e5dcc7445a1bc72e681f68",
+  "warmup_bars": 2000,
+  "warmup_end": "2026-10-23T21:00:00.000000000Z",
+  "session_start": "2026-10-25T22:00:00.000000000Z",
+  "download_cost_usd": 0,
+  "contract": "ES20261218",
+  "instrument": 10252,
+  "original_timestamps_preserved": true
+}

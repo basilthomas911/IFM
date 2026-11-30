@@ -1,0 +1,95 @@
+{
+  "Scope": "Read-only timestamp coverage diagnostics, no prices/labels/P&L inspected; frozenmanifestunchanged",
+  "ManifestSha256": "477ed83ee2e59fec82e1ad515fa305347b9a0b0bc8120dac333023c2807566a1",
+  "Results": [
+    {
+      "Date": "2025-11-27",
+      "Contract": "ES20251219",
+      "PreCutoffRows": 37053,
+      "Gaps": [
+        {
+          "BarMinutes": 1,
+          "PreviousBucketStartNs": 1764264900000000000,
+          "FirstMissingBucketStartNs": 1764264960000000000,
+          "NextBucketStartNs": 1764265020000000000,
+          "MissingBuckets": 1,
+          "PreviousTradeNs": 1764264939647604289,
+          "NextTradeNs": 1764265052388367863,
+          "NextSourceRow": 36905,
+          "DuringForecastWindow": true
+        }
+      ],
+      "Inference": "Trade-only export cannot alone distinguish genuine no-trade minutes from upstream missing records."
+    },
+    {
+      "Date": "2025-11-28",
+      "Contract": "ES20251219",
+      "PreCutoffRows": 75363,
+      "Gaps": [
+        {
+          "BarMinutes": 1,
+          "PreviousBucketStartNs": 1764297840000000000,
+          "FirstMissingBucketStartNs": 1764297900000000000,
+          "NextBucketStartNs": 1764336600000000000,
+          "MissingBuckets": 645,
+          "PreviousTradeNs": 1764297854831755747,
+          "NextTradeNs": 1764336600000000000,
+          "NextSourceRow": 4335,
+          "DuringForecastWindow": false
+        },
+        {
+          "BarMinutes": 5,
+          "PreviousBucketStartNs": 1764297600000000000,
+          "FirstMissingBucketStartNs": 1764297900000000000,
+          "NextBucketStartNs": 1764336600000000000,
+          "MissingBuckets": 129,
+          "PreviousTradeNs": 1764297854831755747,
+          "NextTradeNs": 1764336600000000000,
+          "NextSourceRow": 4335,
+          "DuringForecastWindow": false
+        }
+      ],
+      "Inference": "Trade-only export cannot alone distinguish genuine no-trade minutes from upstream missing records."
+    },
+    {
+      "Date": "2025-12-17",
+      "Contract": "ES20251219",
+      "PreCutoffRows": 97631,
+      "Gaps": [
+        {
+          "BarMinutes": 1,
+          "PreviousBucketStartNs": 1765942920000000000,
+          "FirstMissingBucketStartNs": 1765942980000000000,
+          "NextBucketStartNs": 1765943040000000000,
+          "MissingBuckets": 1,
+          "PreviousTradeNs": 1765942967631872785,
+          "NextTradeNs": 1765943054590411275,
+          "NextSourceRow": 6102,
+          "DuringForecastWindow": false
+        }
+      ],
+      "Inference": "Trade-only export cannot alone distinguish genuine no-trade minutes from upstream missing records."
+    },
+    {
+      "Date": "2025-12-26",
+      "Contract": "ES20260320",
+      "PreCutoffRows": 178814,
+      "Gaps": [
+        {
+          "BarMinutes": 1,
+          "PreviousBucketStartNs": 1766732940000000000,
+          "FirstMissingBucketStartNs": 1766733000000000000,
+          "NextBucketStartNs": 1766733060000000000,
+          "MissingBuckets": 1,
+          "PreviousTradeNs": 1766732988277587919,
+          "NextTradeNs": 1766733076032566431,
+          "NextSourceRow": 12053,
+          "DuringForecastWindow": false
+        }
+      ],
+      "Inference": "Trade-only export cannot alone distinguish genuine no-trade minutes from upstream missing records."
+    }
+  ],
+  "CmeHaltPrimaryEvidence": "https://www.cmegroup.com/market-data/cme-group-benchmark-administration/files/28-november-2025-cme-group-intraday-indices-cvol-and-petroleum.pdf",
+  "Recommendation": "Keepstrictfailuresvisible. Any segmentedrewarm orknownhalt calendar support mustbe explicitlyfrozenbeforemodel fitting. Never inventOHLC or silentlybridgeunknown gaps."
+}

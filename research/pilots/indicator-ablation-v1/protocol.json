@@ -1,0 +1,123 @@
+{
+  "Schema": "IndicatorAblation/v1",
+  "ResearchOnly": true,
+  "DataStatus": "PreviouslyInspectedDevelopment",
+  "InputRoot": "C:\\repos\\IFM\\.test-results\\hmm-dynamic-v2-final\\first",
+  "Experiment": "C:\\repos\\IFM\\research\\pilots\\dynamic-v2\\experiment.json",
+  "ExperimentSha256": "84d732623bede70133e8d011bdf85634c9a7b7b3a66aa564a49cab4523c35181",
+  "Outcome": "First native extension before carried stop/opposite DC/cutoff; resolved preterminal forecasts only",
+  "CommonCohort": "Identical label-ready SnapshotClock/v2 rows and forward fold dates for every arm",
+  "Variants": {
+    "G": {
+      "Columns": [
+        "logStopTargetRatio"
+      ],
+      "Continuous": [
+        0
+      ]
+    },
+    "GEMA": {
+      "Columns": [
+        "logStopTargetRatio",
+        "alignedEma20_50Gap",
+        "alignedEma50_200Gap",
+        "alignedEmaStack",
+        "opposedEmaStack"
+      ],
+      "Continuous": [
+        0,
+        1,
+        2
+      ]
+    },
+    "GADX": {
+      "Columns": [
+        "logStopTargetRatio",
+        "adxStrength",
+        "adxChange",
+        "alignedDiBalance"
+      ],
+      "Continuous": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "GBoth": {
+      "Columns": [
+        "logStopTargetRatio",
+        "alignedEma20_50Gap",
+        "alignedEma50_200Gap",
+        "alignedEmaStack",
+        "opposedEmaStack",
+        "adxStrength",
+        "adxChange",
+        "alignedDiBalance"
+      ],
+      "Continuous": [
+        0,
+        1,
+        2,
+        5,
+        6,
+        7
+      ]
+    }
+  },
+  "FeatureDefinitions": {
+    "logStopTargetRatio": "ln(normalized stop distance)-ln(normalized projected native extension distance)",
+    "alignedEmaGaps": "wave direction * current raw gap; raw gaps use completed 5m EMA20/50/200 divided by latest completed 5m ATR14",
+    "alignedEmaStack": "1 iff both aligned EMA gaps strictly positive; opposed iff both strictly negative; mixed/equality is reference",
+    "ADX": "completed 1m OHLC Wilder ADX14/100, adjacent ready ADX change/100, wave direction * (+DI-minusDI)/(+DI+minusDI)"
+  },
+  "ExcludedFeatures": [
+    "HMM or no-memory posterior",
+    "joint Context (combines EMA and ADX)",
+    "EMA slopes",
+    "event mode",
+    "event age",
+    "remaining time",
+    "extra raw distance terms",
+    "EMA-ADX interaction terms"
+  ],
+  "Fit": "Existing weighted constrained logistic head; nonnegative first coefficient; other coefficients unconstrained; intercept unpenalized; weighted training-only population transforms; no calibrator",
+  "Lambdas": [
+    1e-06,
+    1e-05,
+    0.0001,
+    0.001,
+    0.01,
+    0.1,
+    1,
+    10
+  ],
+  "Convergence": "Existing projected Armijo gradient, tolerance1e-6, maximum10000 iterations; any failed fold excludes lambda",
+  "Selection": "Independent per arm: equal-fold mean (0.5 DC Brier + 0.5 phase-later Brier), then analogous log loss; tolerance1e-10 then larger lambda",
+  "Evaluation": "Report primary development folds, separate all-real-tick audit, paired probability shifts and descriptive session uncertainty. No fresh or causal-indicator-performance claims.",
+  "FinalRefit": "Original FinalHead pool for worked examples only; do not use in-sample example outcomes as validation",
+  "Snapshots": {
+    "snapshots-83984cb9-2025-11-03.json": "2ae0d24ec888b48acdcfc62414123d8cac2c151d3447ddfce0c95760ea219b68",
+    "snapshots-83984cb9-2025-11-04.json": "00aeb6457503cb433d6b3f43bc2d099f7d9f90792daaf622abe8f93e3c0e68bc",
+    "snapshots-83984cb9-2025-11-05.json": "21b747719f58f6faae3b14e2a380e8ef7752aacdd9074181b466d3541d516157",
+    "snapshots-83984cb9-2025-11-06.json": "5f2b8afcd398246b5b86e9d6552088a44e9fb834a2a9e6ad4d39364e01464802",
+    "snapshots-83984cb9-2025-11-07.json": "8bf949c5f7afcc8d37eca294ba0d2349cd13f2930dfb28453c13d18e16ad104c",
+    "snapshots-83984cb9-2025-11-10.json": "5762e17ce966270b784ff8f2307870803d12f4bcea933ac531ecfab234943218",
+    "snapshots-83984cb9-2025-11-11.json": "5c0c8cd2c459dba03d400dcb8383f8d988ed6c568b963ee1f4f410167729429d",
+    "snapshots-83984cb9-2025-11-12.json": "97f3da9a2f268d9e044cbfd965ec7b50c6b8e300e58b8b5710d673199948d1b4",
+    "snapshots-83984cb9-2025-11-13.json": "841b35275fe9ed13aef194491b5a18df0787e63b74e67defb67ba04408dcbc0e",
+    "snapshots-83984cb9-2025-11-14.json": "e5b224f7b8eb63ee9d3a141b3271851b1bfeea8b6c533e05f6fafa49042d5530",
+    "snapshots-83984cb9-2025-11-17.json": "a1de8d5cf3db2b008df0ccdb68fc9cf57d05307c9e2133217a00965899d84c30",
+    "snapshots-83984cb9-2025-11-18.json": "e174e9a54cfc73a276940d2c79333ab1be6436d6ef641c5bbcd330d2a134a30e",
+    "snapshots-83984cb9-2025-11-19.json": "cfbe7af3f37776cae8377f6063a7a0f1c55ed4658ad1b3555a270b31a359547a",
+    "snapshots-83984cb9-2025-11-20.json": "6273a861c0d230da870f93574c98fe3d573ffcc78bb3a82ec22778a465fc9291",
+    "snapshots-83984cb9-2025-11-21.json": "6e00c5c51912088860cfe9c0c4e337ff6b8b017134296c532d88da6d3120a1bd",
+    "snapshots-83984cb9-2025-11-24.json": "5f4ff810f923fd5471b62c3e4c5c2a0941e5921af030843d132e6ee95b2adb5b",
+    "snapshots-83984cb9-2025-11-25.json": "b3448e0f7b4eedaac4e580dffc27f8cb8e3863d30e74a7d5fb5be6787212e176"
+  },
+  "NativeAuxiliaryArtifact": {
+    "Path": "C:\\repos\\IFM\\.test-results\\hmm-dynamic-v2-final\\first\\model.json",
+    "Sha256": "0e8a8bc5631ab2f0f6d09396f8ccde684432dbebc3fafefd7d6d0c7843a888ab",
+    "Role": "Tick replay auxiliary clock only; none of its posterior values enter any head"
+  }
+}
