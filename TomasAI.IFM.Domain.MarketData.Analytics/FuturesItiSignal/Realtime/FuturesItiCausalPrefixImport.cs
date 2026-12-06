@@ -1,9 +1,9 @@
+using TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.State;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using MessagePack;
 using TomasAI.IFM.Application.Storage.EventSourceDb;
-using TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.State;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.Commands;
 using TomasAI.IFM.Domain.MarketData.Feed.Shared.FuturesMarketPrice.Events;
@@ -24,7 +24,7 @@ public static class FuturesItiCausalPrefixImport
     const string Provenance = "ReconstructedCausalInputsFromEarlierPersistedAtrAndArchivedVx";
     static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
 
-    public static async Task ApplyConfiguredAsync(FuturesItiResidentStore store, FuturesItiInputWal wal,
+    public static async Task ApplyConfiguredAsync(FuturesItiResidentCoordinator store, FuturesItiInputWal wal,
         Func<GenerateFuturesItiSignalCommand[], CancellationToken, Task<FuturesItiDurableAdmission>> prepare,
         CancellationToken token)
     {
@@ -36,7 +36,7 @@ public static class FuturesItiCausalPrefixImport
         await ApplyAsync(store, wal, new(path, sha), prepare, token).ConfigureAwait(false);
     }
 
-    public static async Task ApplyAsync(FuturesItiResidentStore store, FuturesItiInputWal wal, FileProof proof,
+    public static async Task ApplyAsync(FuturesItiResidentCoordinator store, FuturesItiInputWal wal, FileProof proof,
         Func<GenerateFuturesItiSignalCommand[], CancellationToken, Task<FuturesItiDurableAdmission>> prepare,
         CancellationToken token = default)
     {

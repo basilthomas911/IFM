@@ -39,7 +39,7 @@ public static partial class ApiServerModes
         {
             using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(3));
             var databases = app.Services.GetRequiredService<TomasAI.IFM.Application.Storage.IDbContextFactory>();
-            TomasAI.IFM.Application.Storage.SchemaDb.IDbSchemaContext[] schemas =
+            TomasAI.IFM.Framework.Storage.SchemaDb.IDbSchemaContext[] schemas =
             [
                 databases.EventSourceSchema, databases.SequenceIdSchema, databases.SystemAdminSchema, databases.ConfigurationSchema,
                 databases.ReferenceSchema, databases.SecuritiesSchema, databases.TradeSchema,

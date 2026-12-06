@@ -7,6 +7,16 @@ namespace TomasAI.IFM.Application.Storage.MarketDataServiceDb;
 /// <summary>Defines read operations for Market Data Service persistence.</summary>
 public interface IMarketDataServiceDbReadContext
 {
+    /// <summary>Reads durable authority compaction proofs at the supplied revision.</summary>
+    /// <param name="scope">The supplied scope.</param>
+/// <param name="dataset">The supplied dataset.</param>
+/// <param name="revision">The supplied revision.</param>
+/// <param name="sources">The supplied sources.</param>
+/// <param name="cancellationToken">The supplied cancellationToken.</param>
+/// <returns>The persistence operation result.</returns>
+Task<IReadOnlyList<TomasAI.IFM.Application.MarketData.Subscriptions.Persistence.DurableCompactionProof>> ReadCompactionProofsAsync(string scope, string dataset, long revision, IReadOnlyList<TomasAI.IFM.Application.MarketData.Subscriptions.Persistence.DurableCompactionRequest> sources, CancellationToken cancellationToken = default);
+
+
     /// <summary>Reads one accepted watchdog observation by its stable origin identity.</summary>
     /// <param name="observationId">The originating observation identity.</param>
     /// <param name="cancellationToken">Cancels the lookup.</param>

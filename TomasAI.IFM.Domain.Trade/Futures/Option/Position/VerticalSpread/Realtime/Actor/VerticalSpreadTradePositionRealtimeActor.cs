@@ -13,6 +13,23 @@ public sealed class VerticalSpreadTradePositionRealtimeActor(IRealtimeActorConte
 
     public const string ActorName = "VerticalSpreadTradePositionRealtime";
     readonly IVerticalSpreadTradePositionRealtimeContext _context = Require(actorContext);
+    protected override async ValueTask OnApplicationStartup(IEventActorContext<VerticalSpreadTradePositionRealtimeActor> context, CancellationToken cancellationToken)
+    {
+        if (_context.PositionIntents is not { } intents) return;
+        foreach (var pending in intents.Pending(TomasAI.IFM.Domain.Trade.Persistence.Realtime.PositionIntentKind.VerticalPlan))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var request = MessagePack.MessagePackSerializer.Deserialize<TomasAI.IFM.Domain.Trade.Shared.Trade.Position.Plan.UpdateVerticalSpreadTradePlanCommand>(pending.Request);
+            var actual = await _context.ReadRecoveryPositionAsync(request.Position.Id).ConfigureAwait(false);
+            if (actual is { IsOpen: false } && (actual.RouteGeneration > request.Position.RouteGeneration
+                || actual.RouteGeneration == request.Position.RouteGeneration && actual.PositionSequence >= request.Position.PositionSequence))
+            {
+                await intents.RetireClosedAsync(actual, request.SourceEventId).ConfigureAwait(false);
+                continue;
+            }
+            await new VerticalSpreadPositionChangedEvent { Id = request.SourceEventId, PositionSnapshot = request.Position }.ExecuteAsync(_context).ConfigureAwait(false);
+        }
+    }
     static readonly IReadOnlyDictionary<string, Func<IActorMessage, IEvent>> _parseMap = new Dictionary<string, Func<IActorMessage, IEvent>>(StringComparer.Ordinal)
     {
         [PositionChangedEvent.Verb] = static message => message.AsEvent<VerticalSpreadPositionChangedEvent>()!

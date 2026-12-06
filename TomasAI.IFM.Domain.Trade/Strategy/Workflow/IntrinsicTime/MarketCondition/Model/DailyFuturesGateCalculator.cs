@@ -64,8 +64,12 @@ public static class DailyFuturesGateCalculator
         if (!marketOnly && signal?.IntrinsicTimeMode != IntrinsicTimeModeType.TrendDirectionChanged) Reject("NOT_DC_EVENT");
         if (!marketOnly && (!IsEntryWindow(calendar, at) || s.SessionState != MarketSessionStatus.Open)) Reject("OUTSIDE_ENTRY_WINDOW");
         var minimum = RsiHistoricalSeedWindowModel.Create(TimeFrameType.FiveMinutes, 1, new DateTimeOffset(at).AddSeconds(-30), calendar)[0].StartUtc.UtcDateTime;
+        var frozenCohort = c.WorkflowView.DailyFuturesEntry?.EsDaily is { } opportunity
+            && EsDaily.EsDailyFrozenRegime.Matches(opportunity, regime);
         if (regime.ProducedAtUtc > at.AddSeconds(p.FutureClockSkewSeconds) || regime.MarketDataAsOfUtc > at.AddSeconds(p.FutureClockSkewSeconds)
-            || regime.MarketDataAsOfUtc < minimum || regime.ProducedAtUtc.AddSeconds(p.HorizonProfile.RegimeMaximumAgeSeconds) <= at) Reject("REGIME_STALE");
+            || !frozenCohort && regime.MarketDataAsOfUtc < minimum
+            || regime.ProducedAtUtc.AddSeconds(p.HorizonProfile.RegimeMaximumAgeSeconds) <= at) Reject("REGIME_STALE");
+        if (c.WorkflowView.DailyFuturesEntry?.EsDaily is not null && !frozenCohort) Reject("REGIME_COHORT_MISMATCH");
         var direction = regime.Decision.Direction;
         var alignment = marketOnly ? AssessmentTriggerAlignment.NotApplicable : direction == RegimeDirection.Neutral ? AssessmentTriggerAlignment.Neutral
             : (direction == RegimeDirection.Up && signal?.IntrinsicTimeTrend == IntrinsicTimeTrendType.UpTrend

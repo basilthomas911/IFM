@@ -1,3 +1,4 @@
+using TomasAI.IFM.Application.Storage.Composition;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using TomasAI.IFM.Domain.MarketData.Securities.Persistence;
 using TomasAI.IFM.Framework.Messaging.NatsJetStream;

@@ -18,7 +18,21 @@ public sealed class ProcessGcStatisticsTests
         var recorder = ProcessGcStatisticsRecorder.Start(config, "Fixture")!;
         try
         {
-            await Task.Delay(1250);
+            // Observe a real periodic sample instead of assuming the timer has
+            // been scheduled within 1.25 seconds on a busy build machine.
+            using var sampled = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            while (true)
+            {
+                if (File.Exists(recorder.HistoryPath))
+                {
+                    await using var file = new FileStream(recorder.HistoryPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                    using var reader = new StreamReader(file);
+                    var text = await reader.ReadToEndAsync(sampled.Token);
+                    if (text.Split('\n').SkipLast(1).Any(line =>
+                        JsonSerializer.Deserialize<ProcessGcSnapshot>(line)?.Phase == "Sample")) break;
+                }
+                await Task.Delay(25, sampled.Token);
+            }
             await recorder.DisposeAsync();
             var samples = (await File.ReadAllLinesAsync(recorder.HistoryPath).ConfigureAwait(true)).Select(line => JsonSerializer.Deserialize<ProcessGcSnapshot>(line)!).ToArray();
             Assert.Equal("Started", samples[0].Phase);

@@ -42,7 +42,16 @@ public interface ITradePlanDbReadContext
     Task<ITradePlanOffsetReadSession> OpenOffsetHistoryAsync(StrategyPositionId positionId, TradeStrategyKind strategy, DateOnly valueDate, int offset, int pageSize, long? maximumRevision = null, CancellationToken cancellationToken = default);
 
     /// <summary>Opens anchored history, seeking from the preceding page when a continuation is supplied.</summary>
-    Task<ITradePlanOffsetReadSession> OpenHistoryPageAsync(StrategyPositionId positionId, TradeStrategyKind strategy, DateOnly valueDate,
+    /// <param name="positionId">The supplied positionId.</param>
+/// <param name="strategy">The supplied strategy.</param>
+/// <param name="valueDate">The supplied valueDate.</param>
+/// <param name="offset">The supplied offset.</param>
+/// <param name="pageSize">The supplied pageSize.</param>
+/// <param name="maximumRevision">The supplied maximumRevision.</param>
+/// <param name="pagingState">The supplied pagingState.</param>
+/// <param name="cancellationToken">The supplied cancellationToken.</param>
+/// <returns>The persistence operation result.</returns>
+Task<ITradePlanOffsetReadSession> OpenHistoryPageAsync(StrategyPositionId positionId, TradeStrategyKind strategy, DateOnly valueDate,
         int offset, int pageSize, long? maximumRevision, byte[]? pagingState, CancellationToken cancellationToken = default);
 
     /// <summary>Gets the current material Trade Plan for a strategy position.</summary>

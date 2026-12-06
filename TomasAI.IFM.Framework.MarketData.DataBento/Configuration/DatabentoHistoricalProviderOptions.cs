@@ -5,6 +5,8 @@ namespace TomasAI.IFM.Framework.MarketData.DataBento;
 /// </summary>
 public sealed record DatabentoHistoricalProviderOptions
 {
+    /// <summary>Optional operator acquisition ceiling; zero permits only free requests.</summary>
+    public decimal? MaximumCostUsd { get; init; }
     /// <summary>
     /// Gets whether calls use the deterministic offline native provider.
     /// </summary>
@@ -24,6 +26,7 @@ public sealed record DatabentoHistoricalProviderOptions
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "S3928", Justification = "Parameterless instance validation reports the persisted option property identity.")]
     internal void Validate()
     {
+        if (MaximumCostUsd < 0) throw new ArgumentOutOfRangeException(nameof(MaximumCostUsd));
         if (TimeoutMilliseconds is 0 or uint.MaxValue)
         {
             throw new ArgumentOutOfRangeException(nameof(TimeoutMilliseconds));

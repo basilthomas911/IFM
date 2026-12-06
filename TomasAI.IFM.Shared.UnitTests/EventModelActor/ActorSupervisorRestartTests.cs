@@ -18,6 +18,66 @@ namespace TomasAI.IFM.Shared.UnitTests.EventModelActor;
 public sealed class ActorSupervisorRestartTests
 {
     [Fact]
+    public async Task Quiescence_stops_event_ingress_but_retains_command_consumers_during_accepted_handler()
+    {
+        await using var fixture = new Fixture(TimeSpan.Zero);
+        var commandConsumer = new Mock<IActorConsumer>();
+        var eventConsumer = new Mock<IJSActorConsumer>();
+        fixture.Supervisor.AddConsumer(ActorType.Command, commandConsumer.Object);
+        fixture.Supervisor.AddConsumer(ActorType.Event, eventConsumer.Object);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        fixture.Actor.ProcessingGate = release.Task;
+        (await fixture.Actor.Mailbox.ThreadQueues.WriteAsync(new Message(1))).Should().BeTrue();
+        await fixture.Actor.Started.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        var drain = fixture.Supervisor.QuiesceAsync(TimeSpan.FromSeconds(3)).AsTask();
+        eventConsumer.Verify(value => value.StopAsync(It.IsAny<CancellationToken>()), Times.Once);
+        commandConsumer.Verify(value => value.StopAsync(It.IsAny<CancellationToken>()), Times.Never);
+        drain.IsCompleted.Should().BeFalse();
+        release.SetResult();
+        (await drain).Should().BeTrue();
+        fixture.Actor.Processed.Should().Equal(1);
+        commandConsumer.Verify(value => value.StopAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Stop_before_Application_activation_returns_held_delivery_without_executing_business(bool bootstrapComplete)
+    {
+        await using var fixture = new Fixture(TimeSpan.Zero);
+        var bootstrap = ActorSystemBootstrap.For(fixture.Supervisor);
+        bootstrap.RequireCoordinatedStartup();
+        if (bootstrapComplete) bootstrap.Complete();
+        var message = new Message(1);
+        (await fixture.Actor.Mailbox.ThreadQueues.WriteAsync(message)).Should().BeTrue();
+        await fixture.Supervisor.StopAsync(fixture.Actor.Id).AsTask().WaitAsync(TimeSpan.FromSeconds(2));
+        fixture.Actor.Processed.Should().BeEmpty();
+        message.DisposeCount.Should().Be(1);
+        message.CompletionCount.Should().Be(1);
+        message.DeliverySucceeded.Should().BeFalse();
+        bootstrap.BusinessIsActive.Should().BeFalse();
+        fixture.Actor.Mailbox.ThreadQueues.Count.Should().BeGreaterThan(0);
+        fixture.Actor.Mailbox.ThreadQueues.GetThreadQueue(fixture.ThreadId).Count.Should().Be(0);
+        fixture.Actor.Mailbox.ThreadQueues.IsAccepting.Should().BeFalse();
+        bootstrap.Complete();
+        await bootstrap.ActivateAsync(default);
+        fixture.Actor.Processed.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Activated_actor_shutdown_still_processes_all_accepted_work()
+    {
+        await using var fixture = new Fixture(TimeSpan.FromMilliseconds(2));
+        var bootstrap = ActorSystemBootstrap.For(fixture.Supervisor);
+        bootstrap.RequireCoordinatedStartup(); bootstrap.Complete();
+        await bootstrap.ActivateAsync(default);
+        var messages = Enumerable.Range(0, 20).Select(value => new Message(value)).ToArray();
+        foreach (var message in messages) (await fixture.Actor.Mailbox.ThreadQueues.WriteAsync(message)).Should().BeTrue();
+        await fixture.Supervisor.StopAsync(fixture.Actor.Id).AsTask().WaitAsync(TimeSpan.FromSeconds(3));
+        fixture.Actor.Processed.Should().BeEquivalentTo(Enumerable.Range(0, 20));
+        messages.Should().OnlyContain(message => message.DeliverySucceeded && message.DisposeCount == 1 && message.CompletionCount == 1);
+    }
+    [Fact]
     public async Task Restart_drains_all_accepted_work_then_fences_generation_and_reopens_admission()
     {
         await using var fixture = new Fixture(TimeSpan.FromMilliseconds(2));
@@ -171,6 +231,7 @@ public sealed class ActorSupervisorRestartTests
         public int Value { get; } = value;
         public int DisposeCount => Volatile.Read(ref _disposed);
         public bool DeliverySucceeded { get; private set; }
+        public int CompletionCount { get; private set; }
         public ActorSubject Subject { get; } = new(ActorType.Command, "RestartSafety", "Run", "entity-1");
         public ActorSubject ReplySubject { get; set; }
         public TCommand? AsCommand<TCommand>() where TCommand : class, ICommand => default;
@@ -182,6 +243,7 @@ public sealed class ActorSupervisorRestartTests
         public void Dispose() => Interlocked.Increment(ref _disposed);
         public ValueTask CompleteDeliveryAsync(bool succeeded)
         {
+            CompletionCount++;
             DeliverySucceeded = succeeded;
             return ValueTask.CompletedTask;
         }

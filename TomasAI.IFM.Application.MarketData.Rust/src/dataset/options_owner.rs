@@ -774,7 +774,7 @@ impl Run {
                 .unwrap_or_else(Deadline::recovery);
             self.health.send_modify(|s| {
                 s.proofs.clear();
-                s.failure.get_or_insert(error);
+                s.failure = Some(error);
                 s.deadline = Some(s.deadline.map_or(deadline, |old| old.earliest(deadline)));
             });
             self.parent.cancellation().cancel();

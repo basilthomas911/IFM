@@ -233,12 +233,61 @@ public static partial class CoreServiceRegistration
             PortfolioId = provider.GetRequiredService<IConfiguration>().GetValue("AppSettings:IntrinsicTimeStrategyWorkflow:PortfolioId", 1),
         });
         services.AddSingleton<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.IIntrinsicTimeWorkflowStartPolicy>(
-        provider => provider.GetRequiredService<IntrinsicTimeStrategyWorkflowOptions>());
+        provider => new TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyWorkflowStartPolicy(
+            provider.GetRequiredService<IntrinsicTimeStrategyWorkflowOptions>(),
+            provider.GetRequiredService<TomasAI.IFM.Domain.Reference.Shared.ParameterSets.IParameterSetsApi>(),
+            () =>
+            {
+                var broker = siContainer.GetInstance<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>();
+                return broker.Environment == TomasAI.IFM.Application.TradeBroker.Contracts.BrokerEnvironment.Emulator ? broker.AccountAlias : null;
+            }, config.GetValue("AppSettings:IntrinsicTimeStrategyWorkflow:EsDailyOnly", false)));
         services.AddHostedService<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.StrategyExecutionHandoffRecoveryService>();
         services.AddHostedService<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Realtime.IntrinsicTimeSignalQueueRecoveryService>();
         services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.Projection.StrategyExecutionHandoffReadStore>();
         services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.StrategyExecutionHandoffProcessor>();
         services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.StrategyOpeningEvidenceVerifier>();
+        services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.History.EsDailyHistoryReceiptVerifier>();
+        services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySourceReadStore>();
+        services.AddSingleton<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.IEsDailyArchiveImportReader>(provider =>
+            ActivatorUtilities.CreateInstance<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyArchiveImportReader>(provider,
+                siContainer.GetInstance<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>()));
+        services.AddSingleton<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyIndicatorReceiptReader>();
+        services.AddSingleton<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeSessionIngress>();
+        services.AddSingleton<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailySessionCoordinator>();
+        services.AddSingleton(provider =>
+        {
+            var broker = siContainer.GetInstance<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>();
+            var account = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(broker.AccountAlias)));
+            return new TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeInputQueue(Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "IFM", "EsDailyNativeInputs", account));
+        });
+        services.AddSingleton(provider => ActivatorUtilities.CreateInstance<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeIntake>(provider,
+            siContainer.GetInstance<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>()));
+        services.AddSingleton<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.IEsDailyOrderedSourceConsumer>(
+            provider => provider.GetRequiredService<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeIntake>());
+        services.AddHostedService(provider => provider.GetRequiredService<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeIntake>());
+        services.AddHealthChecks().AddCheck<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeIntakeHealthCheck>(
+            "es_daily_native_intake", tags: ["runtime", "es-daily"]);
+        services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyDecisionSourceVerifier>();
+        services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyOpeningMonitorHandoff>();
+        services.AddSingleton(provider => ActivatorUtilities.CreateInstance<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyCapacitySettlementService>(provider,
+            siContainer.GetInstance<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>()));
+        services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.Session.EsDailyHistorySessionHandoff>();
+        services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.Session.EsDailyOpeningDispatch>();
+        services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.Session.EsDailyPositionMonitorDispatch>();
+        services.AddSingleton<TomasAI.IFM.Domain.Reference.ParameterSets.EsDaily.EsDailyDeploymentStore>();
+        services.AddSingleton<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyExecutionCatalogPublisher>(provider =>
+            ActivatorUtilities.CreateInstance<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyExecutionCatalogPublisher>(provider,
+                siContainer.GetInstance<TomasAI.IFM.Application.MarketData.Contracts.IInstrumentDefinitionStore>()));
+        services.AddSingleton<TomasAI.IFM.Domain.Reference.Shared.ParameterSets.IEsDailyDeploymentEffects,
+            TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyDeploymentEffects>();
+        services.AddSingleton<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.IEsDailyOpeningPreparation>(provider =>
+            ActivatorUtilities.CreateInstance<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyOpeningPreparation>(provider,
+                siContainer.GetInstance<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>()));
+        services.AddSingleton<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.IEsDailySessionAdmission,
+            TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailySessionAdmission>();
+        services.AddSingleton<TomasAI.IFM.Domain.MarketData.Analytics.Shared.IEsDailyNativeDetector,
+            TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.Model.EsDailyOriginalAsymmetricDetector>();
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Fund.Command.StrategyFundOrderRegistrationProof>();
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.GeneralLedger.IPortfolioTradeAccountingApi>(
             _ => siContainer.GetInstance<TomasAI.IFM.Domain.Portfolio.GeneralLedger.IPortfolioTradeAccountingApi>());
@@ -246,6 +295,9 @@ public static partial class CoreServiceRegistration
         .Get<DevelopmentTradingPortfolioOptions>() ?? new DevelopmentTradingPortfolioOptions();
         services.AddSingleton(developmentPortfolio.Validate());
         services.AddSingleton<DevelopmentTradingPortfolioProvisioner>();
+        services.AddSingleton<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.IEsDailyDevelopmentPermissions>(provider =>
+            ActivatorUtilities.CreateInstance<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyDevelopmentPermissions>(provider,
+                siContainer.GetInstance<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>()));
         if (hostEnvironment?.IsDevelopment() == true && developmentPortfolio.Enabled && string.IsNullOrWhiteSpace(config["IFM_TEST_ACTOR_DOMAIN"]))
             services.AddHostedService<DevelopmentWorkflowAssignmentRefreshService>();
         services.AddSingleton<DevelopmentTradingPortfolioIdentityRecovery>();

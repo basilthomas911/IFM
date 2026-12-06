@@ -587,7 +587,7 @@ public static class MarketDataDbSql
         SELECT CASE WHEN e.payload::jsonb ->> 'Status' IN ('Completed', 'Failed')
                     THEN e.payload ELSE COALESCE(p.payload, e.payload) END
         FROM historical_analytics_attempt_projection e
-        full JOIN historical_analytics_attempt_progress p USING (attempt_id)
+        FULL JOIN historical_analytics_attempt_progress p USING (attempt_id)
         WHERE attempt_id = $1;
         """;
 
@@ -1843,7 +1843,7 @@ public static class MarketDataDbSql
     internal const string MarketDataDbContext_Statement_2 =
         """
         INSERT INTO composition_preparation(workflow_id,input_revision,payload)
-        VALUES(:workflow,:revision,:payload) if NOT EXISTS;
+        VALUES(:workflow,:revision,:payload) IF NOT EXISTS;
         """;
 
     /// <summary>Inserts event stream id rows.</summary>
@@ -2120,4 +2120,5 @@ public static class MarketDataDbSql
         ORDER BY interval_end
         ON CONFLICT (contract_id,time_frame,value_date,source_version,interval_end) DO NOTHING;
         """;
+
 }

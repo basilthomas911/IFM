@@ -27,7 +27,7 @@ public sealed class FuturesOptionRealtimeActor(IRealtimeActorContext<FuturesOpti
         [typeof(OpenPositionRoutesChangedEvent)] = static (runtime, @event) => ((OpenPositionRoutesChangedEvent)@event).ExecuteAsync(runtime)
     }.ToFrozenDictionary();
     readonly IFuturesOptionRealtimeContext _runtime = ResolveContext(context);
-    protected override async ValueTask OnStartup(IEventActorContext<FuturesOptionRealtimeActor> context)
+    protected override async ValueTask OnApplicationStartup(IEventActorContext<FuturesOptionRealtimeActor> context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
         var routes = await (_runtime.DbFactory.TradeDb.GetOpenPositionRouteSnapshotAsync()).ConfigureAwait(false);

@@ -95,6 +95,22 @@ public sealed class IsolatedIntegrationInfrastructure : IAsyncDisposable
     /// <summary>Gets the mapped CQL port.</summary>
     public int CqlPort { get; private set; }
 
+    /// <summary>Owns only a broker for a child host; leaves shared database credentials and environment untouched.</summary>
+    public async Task StartBrokerOnlyAsync()
+    {
+        if (started) throw new InvalidOperationException("The isolated integration infrastructure has already been started.");
+        try
+        {
+            await DockerAsync(["run", "--detach", "--rm", "--name", NatsContainer, "--label", $"ifm.integration.run={runId}",
+                "--publish", "127.0.0.1::4222", NatsImage, "--jetstream"]).ConfigureAwait(false);
+            var port = await MappedPortAsync(NatsContainer, "4222/tcp").ConfigureAwait(false);
+            NatsUrl = AuxiliaryNatsUrl = $"nats://127.0.0.1:{port}";
+            await WaitForTcpAsync(port, "isolated child NATS").ConfigureAwait(false);
+            started = true;
+        }
+        catch { await DisposeAsync().ConfigureAwait(false); throw; }
+    }
+
     /// <summary>Starts all isolated services and waits until each is ready.</summary>
     public async Task StartAsync()
     {

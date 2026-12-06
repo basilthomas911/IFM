@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 
-using TomasAI.IFM.Application.Storage.SchemaDb;
+using TomasAI.IFM.Framework.Storage.SchemaDb;
 using TomasAI.IFM.Framework.Storage;
 using TomasAI.IFM.Shared.Storage;
 

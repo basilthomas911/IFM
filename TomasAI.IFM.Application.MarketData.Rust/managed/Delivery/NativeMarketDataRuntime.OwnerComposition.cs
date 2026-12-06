@@ -35,7 +35,7 @@ public sealed partial class NativeMarketDataRuntime
     /// exact scope, generation, API clock, quote policy and computation budget.</summary>
     public async Task<MarketCompositionSnapshot?> CaptureDatasetOwnerOptionRiskAsync(string contract,DateOnly valueDate,CancellationToken cancellationToken=default)
     {
-        var command=JsonSerializer.SerializeToUtf8Bytes(new{kind="monitored-risk",contract,date=valueDate.DayNumber});
+        var command=JsonSerializer.SerializeToUtf8Bytes(new{kind="monitored-risk",contract,date=OwnerDate(valueDate)});
         var operation=SubmitOwnerResult(command,library.OwnerCapture??throw new NotSupportedException("Native option risk capture is unavailable."),"submit native option risk",cancellationToken);
         try{await operation.Completed.ConfigureAwait(false);cancellationToken.ThrowIfCancellationRequested();return TakeOwnerComposition(operation.Id).Snapshot;}
         finally{lock(gate)if(referenceOperations.Remove(operation.Id))NativeMarketDataLibrary.Check(library.ReferenceDiscard(handle.Identity,operation.Id),"discard native option risk result");}

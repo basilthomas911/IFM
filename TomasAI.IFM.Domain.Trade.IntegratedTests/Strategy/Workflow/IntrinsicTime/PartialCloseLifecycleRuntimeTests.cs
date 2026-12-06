@@ -95,7 +95,7 @@ public sealed partial class TradeSelectionRuntimeTests
         var partial = CloseTrade(1);
         await using (var host = Host(brokerUrl: Environment.GetEnvironmentVariable("IFM_FINANCIAL_TEST_NATS_URL"), actualPortfolio: true))
         {
-            _ = host.CreateClient(); var supervisor = host.Services.GetRequiredService<IActorSupervisor>();
+            await IsolatedApplicationStartup.StartHostAsync(host); var supervisor = host.Services.GetRequiredService<IActorSupervisor>();
             try
             {
                 var actors = host.Services.GetRequiredService<IActorService>();
@@ -116,7 +116,7 @@ public sealed partial class TradeSelectionRuntimeTests
         }
         await using (var host = Host(brokerUrl: Environment.GetEnvironmentVariable("IFM_FINANCIAL_TEST_NATS_URL"), actualPortfolio: true))
         {
-            _ = host.CreateClient(); var supervisor = host.Services.GetRequiredService<IActorSupervisor>();
+            await IsolatedApplicationStartup.StartHostAsync(host); var supervisor = host.Services.GetRequiredService<IActorSupervisor>();
             try
             {
                 var actors = host.Services.GetRequiredService<IActorService>();

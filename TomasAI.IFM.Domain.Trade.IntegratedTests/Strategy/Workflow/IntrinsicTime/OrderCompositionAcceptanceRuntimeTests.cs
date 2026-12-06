@@ -34,7 +34,7 @@ public sealed partial class TradeSelectionRuntimeTests
             var container = (SimpleInjector.Container)services.Single(x => x.ServiceType == typeof(SimpleInjector.Container)).ImplementationInstance!;
             container.RegisterInstance(projector);
         });
-        _ = factory.CreateClient(); var supervisor = factory.Services.GetRequiredService<IActorSupervisor>();
+        await IsolatedApplicationStartup.StartHostAsync(factory); var supervisor = factory.Services.GetRequiredService<IActorSupervisor>();
         var producer = factory.Services.GetRequiredService<IActorProducer>();
         await producer.StartAsync(new(ActorType.Realtime, "ComposerAcceptanceVerification"));
         try

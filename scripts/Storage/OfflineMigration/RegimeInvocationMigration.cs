@@ -3,6 +3,7 @@ using TomasAI.IFM.Application.Storage.EventSourceDb;
 using TomasAI.IFM.Application.Storage.TradeDb;
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Events;
 using TomasAI.IFM.Shared.EventSourcing.ViewModels;
+using TomasAI.IFM.Application.EventSourcing;
 using TomasAI.IFM.Shared.Storage;
 
 namespace TomasAI.IFM.Storage.Tools;

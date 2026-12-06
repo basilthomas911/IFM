@@ -81,7 +81,9 @@ public sealed class FuturesItiSignalTimeFrameTests
 
         FuturesItiSignalCompute.TryCompute(Command(TimeFrameType.Daily, 5_012), current, out var reversal)
             .Should().BeTrue();
-        reversal.IntrinsicTimeMode.Should().Be(IntrinsicTimeModeType.TrendReversalChanged);
+        reversal.IntrinsicTimeMode.Should().Be(IntrinsicTimeModeType.Trending);
+        reversal.TrendExtreme.Should().Be(current.TrendExtreme);
+        reversal.TrendReversal.Should().Be(current.TrendReversal);
         reversal.IntrinsicTimeGroupId.Should().Be(2);
 
         var rangeCurrent = current with
@@ -95,7 +97,7 @@ public sealed class FuturesItiSignalTimeFrameTests
     }
 
     [Theory]
-    [InlineData(5000, 4990, IntrinsicTimeModeType.TrendExtremeChanged, 1.0)]
+    [InlineData(5000, 4990, IntrinsicTimeModeType.Trending, 1.0)]
     [InlineData(5000, 4989.75, IntrinsicTimeModeType.TrendOvershootExtended, 1.025)]
     public void Evaluator_ClassifiesBandQualifiedDowntrendMovesAtTheExtreme(
         double trendPrice, double price, IntrinsicTimeModeType expectedMode, double expectedBandLevel)
@@ -104,11 +106,11 @@ public sealed class FuturesItiSignalTimeFrameTests
         {
             IntrinsicTimeTrend = IntrinsicTimeTrendType.DownTrend,
             TrendPrice = trendPrice,
-            TrendExtreme = 4990.25,
-            TrendReversal = 4995,
-            BandAnchorPrice = 4992.25,
-            UpTrendTrigger = 5000.25,
-            DownTrendTrigger = 4990.25
+            TrendExtreme = trendPrice,
+            TrendReversal = trendPrice,
+            BandAnchorPrice = trendPrice,
+            UpTrendTrigger = trendPrice + 10,
+            DownTrendTrigger = trendPrice
         };
 
         // A sub-band move to a new low still does not emit a signal.
@@ -125,10 +127,11 @@ public sealed class FuturesItiSignalTimeFrameTests
         signal.BandSize.Should().Be(current.BandSize);
         signal.IntrinsicTimeTrend.Should().Be(IntrinsicTimeTrendType.DownTrend);
         signal.IntrinsicTimeGroupId.Should().Be(current.IntrinsicTimeGroupId);
-        signal.TrendExtreme.Should().Be(price);
-        signal.TrendReversal.Should().Be(price);
-        signal.UpTrendTrigger.Should().Be(price + current.Threshold);
-        signal.DownTrendTrigger.Should().Be(price);
+        var structural = expectedMode == IntrinsicTimeModeType.TrendOvershootExtended;
+        signal.TrendExtreme.Should().Be(structural ? price : current.TrendExtreme);
+        signal.TrendReversal.Should().Be(structural ? price : current.TrendReversal);
+        signal.UpTrendTrigger.Should().Be(structural ? price + current.Threshold : current.UpTrendTrigger);
+        signal.DownTrendTrigger.Should().Be(structural ? price : current.DownTrendTrigger);
     }
 
     [Fact]
@@ -159,7 +162,7 @@ public sealed class FuturesItiSignalTimeFrameTests
     }
 
     [Fact]
-    public void Evaluator_ReplaysNov13EsDailyTrendingSignalAsOvershootExtended()
+    public void Evaluator_LegacyNov13SnapshotRequiresAFullExtremeBandBeforeAnotherExtension()
     {
         const string contract = "ES20261218";
         var date = new DateOnly(2026, 11, 13);
@@ -183,12 +186,12 @@ public sealed class FuturesItiSignalTimeFrameTests
             tickTime, 7600.75, 18.98, date);
 
         FuturesItiSignalCompute.TryCompute(command, current, out var signal).Should().BeTrue();
-        signal.IntrinsicTimeMode.Should().Be(IntrinsicTimeModeType.TrendOvershootExtended);
+        signal.IntrinsicTimeMode.Should().Be(IntrinsicTimeModeType.Trending);
         signal.IntrinsicTimeTrend.Should().Be(IntrinsicTimeTrendType.DownTrend);
         signal.BandLevel.Should().BeApproximately(2.6055025145831263, 1e-10);
-        signal.TrendExtreme.Should().Be(7600.75);
-        signal.TrendReversal.Should().Be(7600.75);
-        signal.UpTrendTrigger.Should().BeApproximately(7620.036106890609, 1e-10);
+        signal.TrendExtreme.Should().Be(current.TrendExtreme);
+        signal.TrendReversal.Should().Be(current.TrendReversal);
+        signal.UpTrendTrigger.Should().Be(current.UpTrendTrigger);
     }
 
     [Theory]
@@ -218,7 +221,7 @@ public sealed class FuturesItiSignalTimeFrameTests
         down.BandSize.Should().BeApproximately(expectedThreshold * 0.20, 1e-10);
         down.UpTrendTrigger.Should().BeApproximately(downPrice + expectedThreshold, 1e-10);
 
-        var newExtreme = down.TrendExtreme - down.BandSize * 1.01;
+        var newExtreme = down.TrendPrice - down.Threshold * 1.4;
         FuturesItiSignalCompute.TryCompute(Command(period, newExtreme) with { VixFuturesPrice = 40 }, down, out var extended)
             .Should().BeTrue();
         extended.Threshold.Should().Be(down.Threshold);

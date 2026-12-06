@@ -178,8 +178,15 @@ public sealed class TradeSelectionEvaluator : ITradeSelectionCalculator
                 "Neutral" => "Neutral",
                 _ => "Unknown"
             };
+            if (command.WorkflowView.DailyFuturesEntry?.EsDaily is { Decision: { Accepted: true } esDecision })
+                accepted = esDecision.TradeDirection == 1 ? "Bullish" : "Bearish";
             Add(evidence, "C03", "Candidate.Bias", string.Equals(bias, accepted, StringComparison.Ordinal) && directions.Contains(bias, StringComparer.Ordinal), bias, new { Accepted = accepted, Permitted = directions }, portfolioNeutral ? "TS.VARIANT.DIRECTION" : "TS.PERMISSION.DIRECTION");
             Member(evidence, "C04", "Variant.Direction", regime.Direction, rule.AllowedRegimeDirections, "TS.VARIANT.DIRECTION");
+            if (command.WorkflowView.DailyFuturesEntry?.EsDaily is { } boundOpportunity)
+                Add(evidence, "C04P", "Variant.EsDailyPolicy", rule.EsDailyPolicy == boundOpportunity.Decision.Policy,
+                    rule.EsDailyPolicy, boundOpportunity.Decision.Policy, "TS.ES_DAILY.POLICY_BINDING_MISMATCH");
+            else if (rule.EsDailyPolicy is not null)
+                Add(evidence, "C04P", "Variant.EsDailyPolicy", false, rule.EsDailyPolicy, "CommittedEsDailyEvidence", "TS.ES_DAILY.EVIDENCE_REQUIRED");
             if (!Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RegimeDiscovery.Model.EmaStackRegimePolicy.Applies(regimeResult))
             {
             Member(evidence, "C05", "Variant.TrendPhase", regime.TrendPhase, rule.AllowedTrendPhases, "TS.VARIANT.PHASE");
@@ -266,7 +273,9 @@ public sealed class TradeSelectionEvaluator : ITradeSelectionCalculator
                 assessment.ValidUntilUtc.Value,
                 binding.ValidUntilUtc,
                 command.WorkflowView.ExpiresAtUtc,
-                intent is not null && command.WorkflowView.DailyFuturesEntry is { } dailyEntry ? DailyFuturesSession.FlattenUtc(dailyEntry.ValueDate) : DateTime.MaxValue
+                intent is not null && command.WorkflowView.DailyFuturesEntry is { } dailyEntry
+                    ? dailyEntry.EsDaily?.FlattenAtUtc ?? dailyEntry.Morning?.FlattenAtUtc ?? DailyFuturesSession.FlattenUtc(dailyEntry.ValueDate)
+                    : DateTime.MaxValue
             }.Min(),
             CommonPolicyReference = binding.CommonPolicy,
             AcceptedVolatilityEvidence = volatilityGate?.AllowsNewEntry == true && binding.VolatilityInput?.AcceptedEvidence is { } acceptedVolatility ? acceptedVolatility with

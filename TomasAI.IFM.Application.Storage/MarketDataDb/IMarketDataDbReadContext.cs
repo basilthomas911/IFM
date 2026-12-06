@@ -164,7 +164,13 @@ public interface IMarketDataDbReadContext : TomasAI.IFM.Application.MarketData.C
         MarketSeriesIdentity seriesIdentity,
         DateOnly valueDate,
         CancellationToken cancellationToken = default);
-    Task<FuturesEmaSignalReadModel?> GetLatestFuturesEmaSignalForTimeFrameAsync(
+    /// <summary>GetLatestFuturesEmaSignalForTimeFrameAsync typed persistence operation.</summary>
+/// <param name="seriesIdentity">The supplied seriesIdentity.</param>
+/// <param name="valueDate">The supplied valueDate.</param>
+/// <param name="timeFrame">The supplied timeFrame.</param>
+/// <param name="cancellationToken">The supplied cancellationToken.</param>
+/// <returns>The persistence operation result.</returns>
+Task<FuturesEmaSignalReadModel?> GetLatestFuturesEmaSignalForTimeFrameAsync(
         MarketSeriesIdentity seriesIdentity, DateOnly valueDate, TimeFrameType timeFrame, CancellationToken cancellationToken = default);
     /// <summary>Get Latest Futures Bollinger Band Signal using the MarketDataDb persistence.</summary>
     /// <param name="seriesIdentity">The series identity used by this operation.</param>

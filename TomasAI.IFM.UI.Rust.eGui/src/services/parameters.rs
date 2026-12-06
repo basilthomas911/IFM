@@ -25,6 +25,7 @@ pub fn from_document(
     }
     let kind = kind
         .strip_prefix("System.Nullable`1[")
+        .filter(|_| !kind.ends_with("[]"))
         .and_then(|v| v.strip_suffix(']'))
         .unwrap_or(kind);
     if let Some(inner) = kind.strip_suffix("[]").or_else(|| {
@@ -85,6 +86,7 @@ pub fn document(
     }
     let kind = kind
         .strip_prefix("System.Nullable`1[")
+        .filter(|_| !kind.ends_with("[]"))
         .and_then(|v| v.strip_suffix(']'))
         .unwrap_or(kind);
     if let Some(inner) = kind.strip_suffix("[]").or_else(|| {
@@ -145,8 +147,20 @@ pub fn document(
                 // Legacy position snapshots have the complete 0..25 prefix; these
                 // appended optional facts must stay absent rather than being invented.
                 (kind == "TomasAI.IFM.Domain.Trade.Shared.StrategyPositionSnapshot"
-                    && matches!((name.as_str(), index), ("DailyFuturesEntry", 26) | ("EndOfDayClosingQuotes", 27))
+                    && matches!((name.as_str(), index), ("DailyFuturesEntry", 26) | ("EndOfDayClosingQuotes", 27)
+                        | ("MorningMonitoring", 28) | ("EsDailyMonitoring", 29))
                     && slots.len() >= 26 && slots.len() <= index)
+                    .then_some(&absent_futures_watermark)
+            }).or_else(|| {
+                (kind == "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState"
+                    && name == "LifecycleVersion" && index == 9 && slots.len() == 9)
+                    .then_some(&original_draft_revision)
+            }).or_else(|| {
+                // Match the published C# formatter's retained 9/12/13-slot shapes.
+                (kind == "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState"
+                    && matches!(slots.len(), 9 | 12 | 13) && slots.len() <= index
+                    && matches!((name.as_str(), index), ("OpeningWorkflowId", 10)
+                        | ("OpeningDcTriggerId", 11) | ("Morning", 12) | ("EsDaily", 13)))
                     .then_some(&absent_futures_watermark)
             }).or_else(|| {
                 (kind == "TomasAI.IFM.Domain.Trade.Shared.EstablishedTradeDefinition"

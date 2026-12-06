@@ -27,7 +27,8 @@ public sealed class NativeOwnedOptionFeeds(NativeMarketDataRuntime runtime,Nativ
     public async Task<bool> AcquireAsync(TickerStreamOwner owner,FuturesOptionContractReadModel contract,DateOnly valueDate,DateOnly definitionDate,CancellationToken cancellationToken=default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        Accept(owner,contract,valueDate,definitionDate);
+        ArgumentNullException.ThrowIfNull(contract);
+        AcceptCanonical(owner,contract.ContractId,valueDate,definitionDate);
         await runtime.WaitDatasetOwnerReadyAsync(MarketDataLane.OptionsGlbx,true,cancellationToken).ConfigureAwait(false);
         return true;
     }

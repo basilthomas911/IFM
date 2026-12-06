@@ -42,4 +42,5 @@ public static class SequenceIdDbSql
         SELECT to_regprocedure('public.fn_get_current_sequence_id(text)') IS NOT NULL
         AND to_regprocedure('public.fn_get_next_sequence_id(text)') IS NOT NULL;
         """;
+
 }

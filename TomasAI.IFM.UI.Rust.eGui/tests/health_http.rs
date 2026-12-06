@@ -57,23 +57,32 @@ async fn health_transport_enforces_status_size_json_and_single_deadline() {
         if expected=="success"{assert_eq!(result.unwrap()["revision"],42);}else{assert!(result.err().unwrap().contains(expected));}
         worker.join().unwrap();
     }
-    let (url, worker) = server(
-        b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n".to_vec(),
-        Duration::from_millis(200),
-    );
-    let started = std::time::Instant::now();
-    let error = client
-        .get(
-            &url,
-            1024,
-            tokio::time::Instant::now() + Duration::from_millis(50),
-        )
-        .await
-        .err()
-        .unwrap();
-    assert!(error.contains("deadline"));
-    assert!(started.elapsed() < Duration::from_millis(150));
+    // Establish real HTTP and hold its incomplete body until the deadline fires.
+    // Controlled Tokio time proves the deadline without assuming CPU scheduling
+    // will resume this test within a 150 ms wall-clock window.
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/health", listener.local_addr().unwrap());
+    let (headers_sent, headers_ready) = tokio::sync::oneshot::channel();
+    let (release, held) = std::sync::mpsc::channel();
+    let worker = std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        let mut request = [0; 4096];
+        stream.read(&mut request).unwrap();
+        stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n").unwrap();
+        headers_sent.send(()).unwrap();
+        held.recv().unwrap();
+    });
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(30);
+    let pending = tokio::spawn(async move { client.get(&url, 1024, deadline).await });
+    headers_ready.await.unwrap();
+    tokio::time::pause();
+    tokio::time::advance(Duration::from_secs(31)).await;
+    let result = pending.await.unwrap();
+    tokio::time::resume();
+    release.send(()).unwrap();
     worker.join().unwrap();
+    let error = result.err().unwrap();
+    assert!(error.contains("deadline"));
 }
 
 

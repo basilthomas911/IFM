@@ -16,10 +16,16 @@ use tokio_util::sync::CancellationToken;
 /// Existing background quote qualification: positive ordered sides, not future,
 /// at most fifteen minutes old, exact bid/2 + ask/2 decimal midpoint.
 pub fn midpoint(quote: Tick<QuoteValue>, now: i64) -> Option<Decimal> {
+    midpoint_with_lead(quote,now,0)
+}
+/// Applies the explicitly reviewed source-clock lead allowance, in milliseconds.
+/// Stale, crossed and over-budget future observations remain unavailable.
+pub fn midpoint_with_lead(quote: Tick<QuoteValue>, now:i64, maximum_lead:i32)->Option<Decimal>{
+    if !(0..=2000).contains(&maximum_lead){return None;}
     let (bid, ask) = (quote.value.bid?, quote.value.ask?);
     if bid <= 0
         || ask < bid
-        || quote.event_ticks > now
+        || i128::from(quote.event_ticks)-i128::from(now) > i128::from(maximum_lead)*10_000
         || now.checked_sub(quote.event_ticks)? > 9_000_000_000
     {
         return None;

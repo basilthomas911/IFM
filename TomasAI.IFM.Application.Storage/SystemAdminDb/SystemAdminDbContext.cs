@@ -70,7 +70,7 @@ public sealed class SystemAdminDbContext(IDbConnectionSettings connectionSetting
         var bySource = query.Source != BackupSource.None;
         var byProtectionSet = preparedParameters3.ProtectionSetId is not null;
         var after = continuation.HasValue;
-        var sql = SystemAdminDbSql.ListOperations(bySource, byProtectionSet, after);
+        var sql = this.OperationPageSql(bySource, byProtectionSet, after);
         return[..await Use($"SystemAdminDbSql.ListOperations.{bySource}.{byProtectionSet}.{after}", sql)
             .SetParameters(preparedParameters3)
             .ExecuteQueryAsync(MapToOperation, cancellationToken)

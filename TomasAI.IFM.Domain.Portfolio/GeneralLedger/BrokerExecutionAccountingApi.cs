@@ -28,7 +28,7 @@ public sealed class BrokerExecutionAccountingApi(IFinancialQueryStore financialQ
             return await PostStrategyOpeningAsync(execution, sourceEventId, confirmedAtUtc, cancellationToken).ConfigureAwait(false);
         ValidateExecution(execution, sourceEventId, confirmedAtUtc);
 
-        var operationId = DeterministicId("portfolio-accounting", execution.Id.Format());
+        var operationId = ConfirmedExecutionOperationId(execution.Id);
         // Delivery metadata may differ on retry; execution evidence must not.
         var evidenceHash = FinancialCanonicalHash.Compute(execution);
         var intents = new BrokerAccountingIntentStore(transactions);
@@ -53,12 +53,25 @@ public sealed class BrokerExecutionAccountingApi(IFinancialQueryStore financialQ
         if (execution.PositionType != execution.Order.PositionType || execution.TradeOrderId != execution.Order.Id ||
             !string.Equals(FinancialCanonicalHash.Compute(execution.Components),FinancialCanonicalHash.Compute(execution.Order.Components),StringComparison.Ordinal))
             throw new ArgumentException("Execution identity and approved order disagree.",nameof(execution));
+        ExecutionCapacityAdjustment? closedCapacity = null;
+        if (execution.PositionType == TradeOrderPositionType.Closing && execution.Status == OrderExecutionStatus.Filled
+            && execution.TargetPositionId is { IsValid: true } target)
+        {
+            var openingOrder = await databases.TradeDb.GetTradeOrderAsync(new(target.Trade.PortfolioId, target.Trade.FundId, target.Trade.OrderId), cancellationToken).ConfigureAwait(false);
+            if (openingOrder?.StrategyWorkflowId is not null && openingOrder.BoundExecutionAttemptId is { } openingAttempt)
+            {
+                var opening = await databases.TradeDb.GetOrderExecutionAsync(openingOrder.Id, openingAttempt, cancellationToken).ConfigureAwait(false)
+                    ?? throw new InvalidOperationException("PORTFOLIO_ACCOUNTING.OPENING_EXECUTION_REQUIRED");
+                closedCapacity = ExecutionCapacityClosure.Create(execution, opening, sourceEventId);
+            }
+        }
         PostFundTransactionsCommand BuildCommand(IReadOnlyDictionary<Guid, decimal>? openingBasis)
         {
             var movementReference = $"BrokerExecution:{execution.Id.Format()}";
             var batch = BrokerExecutionAccountingModel.Create(new(
                 selected.Value, execution.Order, execution.Fills, movementReference,
                 confirmedAtUtc, openingBasis));
+            if (closedCapacity is not null) batch = batch with { ExecutionCapacity = closedCapacity };
             var command = new PostFundTransactionsCommand
             {
                 CommandId = DeterministicId("post-portfolio-accounting", execution.Id.Format()),
@@ -135,7 +148,7 @@ public sealed class BrokerExecutionAccountingApi(IFinancialQueryStore financialQ
             execution.Status is not (OrderExecutionStatus.PartiallyFilled or OrderExecutionStatus.Filled or OrderExecutionStatus.Cancelled or OrderExecutionStatus.Rejected))
             throw new ArgumentException("A committed emulator opening execution and exact source command are required.");
         var hash = FinancialCanonicalHash.Compute(execution);
-        var operation = DeterministicId("strategy-accounting", execution.Id.Format() + "|" + hash);
+        var operation = BrokerExecutionAccountingIdentity.AutomaticOpeningPosting(execution.Id, hash);
         var intents = new BrokerAccountingIntentStore(transactions);
         var original = await intents.ReadAsync(execution.TradeOrderId.PortfolioId, operation, hash, token).ConfigureAwait(false);
         if (original is not null)
@@ -195,6 +208,9 @@ public sealed class BrokerExecutionAccountingApi(IFinancialQueryStore financialQ
             throw new ArgumentException("A completed execution with fills, source event and UTC confirmation time is required.", nameof(confirmedAtUtc));
 
     }
+
+    /// <summary>Stable identity of the existing ordinary/closing execution posting; preserves historical journal identities.</summary>
+    public static Guid ConfirmedExecutionOperationId(OrderExecutionId execution) => BrokerExecutionAccountingIdentity.OrdinaryPosting(execution);
 
     private static Guid DeterministicId(string purpose, string identity) =>
         new(SHA256.HashData(Encoding.UTF8.GetBytes($"{purpose}|{identity}"))[..16]);

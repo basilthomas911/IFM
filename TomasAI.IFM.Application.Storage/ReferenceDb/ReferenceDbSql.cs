@@ -389,4 +389,5 @@ public static class ReferenceDbSql
         wednesday=EXCLUDED.wednesday,thursday=EXCLUDED.thursday,friday=EXCLUDED.friday,saturday=EXCLUDED.saturday,
             sunday=EXCLUDED.sunday;
         """;
+
 }

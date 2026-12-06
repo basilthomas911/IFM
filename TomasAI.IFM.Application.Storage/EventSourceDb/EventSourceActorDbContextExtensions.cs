@@ -14,7 +14,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
     using TomasAI.IFM.Shared.EventSourcing.ViewModels;
     using TomasAI.IFM.Shared.EventProjector;
     using TomasAI.IFM.Framework.Storage.Postgres;
-    using TomasAI.IFM.Application.Storage.EventSourceDb.Diagnostics;
+    using TomasAI.IFM.Framework.Telemetry.Financial;
     using Npgsql;
     using System.Diagnostics;
     using System.Data;
@@ -28,6 +28,90 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
     {
         extension(EventSourceActorDbContext context)
         {
+            /// <summary>Admits an ordered batch durably before the caller can attach its local processing capability.</summary>
+            internal async Task<IReadOnlyList<long>> AppendJournalInputsAsync(EnlistedEventTransaction transaction, IReadOnlyList<FuturesItiJournalInput> inputs, CancellationToken token)
+            {
+                var inserted = await transaction.QueryAsync(EventSourceActorDbSql.AppendFuturesItiJournalInputs, new AppendFuturesItiInputs(inputs).Values,
+                    EventSourceActorDbContext.MapToFuturesItiAdmission, token)
+            .ConfigureAwait(false);
+                if (inserted.Count != inputs.Count) throw new InvalidOperationException("Conflicting ITI source identity/payload.");
+                var identities = inserted.ToDictionary(value => value.Id, value => value.Sequence);
+                var result = inputs.Select(input => identities[input.CommandId]).ToArray();
+                var fresh = inserted.Where(value => value.IsNew).Select(value => inputs.Single(input => input.CommandId == value.Id)).ToArray();
+                if (fresh.Length > 0) _ = await transaction.ExecuteAsync(EventSourceActorDbSql.InvalidateFuturesItiEpochSeals, new InvalidateFuturesItiSeals(fresh.Select(input => input.Stream).ToArray(), fresh.Select(input => input.Epoch).ToArray()).Values, token)
+            .ConfigureAwait(false);
+                return result;
+            }
+
+
+            internal Task<IReadOnlyList<FuturesItiStoredInput>> ReadJournalCheckpointInputsAsync(EnlistedEventTransaction transaction, CancellationToken token = default)
+                => transaction.QueryAsync(EventSourceActorDbSql.ReadFuturesItiCheckpointInputs, [], EventSourceActorDbContext.MapToFuturesItiStoredInput, token);
+
+            /// <summary>Recovery-only original frozen input proof; ordinary tick decisions never call this query.</summary>
+            internal Task<IReadOnlyList<FuturesItiStoredInput>> ReadOriginalJournalSourceAsync(EnlistedEventTransaction transaction, string stream, Guid epoch, long ordinal, CancellationToken token = default)
+                => transaction.QueryAsync(EventSourceActorDbSql.ReadOriginalFuturesItiJournalInput, new ReadFuturesItiSource(stream, epoch, ordinal).Values, EventSourceActorDbContext.MapToFuturesItiStoredInput, token);
+
+            internal Task CheckpointJournalAsync(EnlistedEventTransaction transaction, string stream, long inputId, long version, CancellationToken token)
+                => transaction.ExecuteAsync(EventSourceActorDbSql.UpsertFuturesItiInputCheckpoint, new CheckpointFuturesItiInput(stream, inputId, version).Values, token);
+
+            internal async Task<bool> BindJournalRootCoreAsync(EnlistedEventTransaction transaction, Guid root, CancellationToken token = default)
+            {
+                var bound = await transaction.ScalarAsync(EventSourceActorDbSql.BindFuturesItiJournalRoot, new BindFuturesItiRoot(root).Values, token)
+            .ConfigureAwait(false);
+                if (bound is not Guid id || id != root)
+                    throw new InvalidOperationException("ITI source WAL is on another journal root. Mount the original journal before ownership handover.");
+                return true;
+            }
+
+            internal async Task<bool> BridgeJournalEpochAsync(EnlistedEventTransaction transaction, string stream, Guid prior, long ordinal, long sequence, Guid next, CancellationToken token)
+            {
+                if (await transaction.ScalarAsync(EventSourceActorDbSql.ReadFuturesItiEpochBridge, new ReadFuturesItiBridge(stream, prior, ordinal, sequence).Values, token)
+            .ConfigureAwait(false) is Guid existing)
+                {
+                    if (existing != next) throw new InvalidOperationException("ITI epoch was already handed to a different successor.");
+                    return true;
+                }
+                var result = await transaction.ScalarAsync(EventSourceActorDbSql.InsertFuturesItiEpochBridge, new BridgeFuturesItiEpoch(stream, prior, ordinal, sequence, next).Values, token)
+            .ConfigureAwait(false);
+                if (result is not Guid accepted || accepted != next)
+                    throw new InvalidOperationException("ITI epoch handover has no complete sealed predecessor.");
+                return true;
+            }
+
+            internal Task<IReadOnlyList<FuturesItiRetiredEpoch>> ReadRetiredJournalEpochsAsync(EnlistedEventTransaction transaction, CancellationToken token)
+                => transaction.QueryAsync(
+                    EventSourceActorDbSql.ReadFuturesItiRetiredEpochs, [],
+                    EventSourceActorDbContext.MapToFuturesItiRetiredEpoch, token);
+
+            internal async Task<bool> SealJournalEpochAsync(EnlistedEventTransaction transaction, string stream, Guid epoch, long ordinal, long sequence, long version, CancellationToken token)
+            {
+                await context.CheckpointJournalAsync(transaction, stream, sequence, version, token)
+            .ConfigureAwait(false);
+                _ = await transaction.ExecuteAsync(EventSourceActorDbSql.UpsertFuturesItiEpochSeal, new SealFuturesItiEpoch(stream, epoch, ordinal, sequence).Values, token)
+            .ConfigureAwait(false);
+                return true;
+            }
+
+
+            internal async IAsyncEnumerable<FuturesItiStoredInput> ReadPendingJournalAsync(
+                [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken token)
+            {
+                await using var readConnection = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(context.ConnectionString);
+                await readConnection.OpenAsync(token)
+            .ConfigureAwait(false);
+                await using var command = new NpgsqlCommand(EventSourceActorDbSql.FuturesItiPendingInputs, readConnection) { CommandTimeout = 0 };
+                await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SequentialAccess, token)
+            .ConfigureAwait(false);
+                while (await reader.ReadAsync(token)
+            .ConfigureAwait(false))
+                    yield return EventSourceActorDbContext.MapToFuturesItiStoredInput(reader);
+            }
+
+            internal async Task<bool> TryAcquireResidentTransactionFenceCoreAsync(EnlistedEventTransaction transaction, long fence, CancellationToken token)
+                => await transaction.ScalarAsync(EventSourceActorDbSql.ResidentTryTransactionFence,
+                    new ResidentFenceValues(fence).Values, token)
+            .ConfigureAwait(false) is true;
+
 
             /// <summary>Uses indexed stream metadata; no event deserialization or second identity read is required.</summary>
             internal async Task<long> ReadCommittedStreamHeadAsync(string eventStream, CancellationToken cancellationToken)
@@ -633,7 +717,8 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
             CommandAudit.CommandAuditEnvelope envelope, CancellationToken cancellationToken = default)
         {
             RequireActive();
-            await ConfigureTimeoutAsync(null, cancellationToken).ConfigureAwait(false);
+            await ConfigureTimeoutAsync(null, cancellationToken)
+            .ConfigureAwait(false);
             var results = await CommandAudit.CommandAuditPostgres.ReserveAsync(connection, transaction, [envelope], cancellationToken)
                 .ConfigureAwait(false);
             var result = results[0];
@@ -1106,7 +1191,8 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
         public Task AcknowledgeAsync(string projectionName, long eventId, CancellationToken token = default)
             => transactions.ExecuteAsync(async (db, ct) =>
             {
-                await AcknowledgeAsync(db, projectionName, eventId, ct).ConfigureAwait(false);
+                await AcknowledgeAsync(db, projectionName, eventId, ct)
+            .ConfigureAwait(false);
                 return true;
             }, token);
 
@@ -2539,4 +2625,103 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.EventLog
 
     [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
     internal readonly record struct ProjectionMarker(long EventId, DurableProjectionRequirement Requirement);
+
+}
+
+namespace TomasAI.IFM.Application.Storage.EventSourceDb
+{
+    using System.Data;
+    using Npgsql;
+    using TomasAI.IFM.Application.EventSourcing;
+    using TomasAI.IFM.Application.Storage.EventSourceDb.EventLog;
+    using TomasAI.IFM.Shared.EventSourcing;
+    using TomasAI.IFM.Framework.Storage.Postgres;
+
+    /// <summary>A caller-owned, exclusive database connection; caller serializes access and schedules probes.</summary>
+    internal sealed class EventSourceResidentSession : IEventSourceResidentSession
+    {
+        readonly EventSourceActorDbContext database;
+        readonly NpgsqlConnection connection;
+        readonly EventLogMessagePackCodec codec = new();
+        int failed, disposed;
+        internal EventSourceResidentSession(EventSourceActorDbContext database, NpgsqlConnection connection)
+            => (this.database, this.connection) = (database, connection);
+        public bool IsUsable => Volatile.Read(ref failed) == 0 && Volatile.Read(ref disposed) == 0 && connection.State == ConnectionState.Open;
+        public int BackendProcessId => connection.ProcessID;
+        public string JournalNamespace
+        {
+            get
+            {
+                var source = new NpgsqlConnectionStringBuilder(database.ConnectionString);
+                return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                    System.Text.Encoding.UTF8.GetBytes($"{source.Host}|{source.Port}|{source.Database}|{source.Username}")))[..24];
+            }
+        }
+        internal static async Task<IEventSourceResidentSession> OpenAsync(EventSourceActorDbContext database, long fence, CancellationToken token)
+        {
+            var connection = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(
+                new NpgsqlConnectionStringBuilder(database.ConnectionString) { Pooling = false, KeepAlive = 1 }.ConnectionString);
+            try
+            {
+                await connection.OpenAsync(token)
+            .ConfigureAwait(false);
+                await using var command = new NpgsqlCommand(EventSourceActorDbSql.ResidentAcquireFence, connection);
+                PostgresValueBinding.AddParameters(command, new ResidentFenceValues(fence).Values);
+                if (await command.ExecuteScalarAsync(token)
+                    .ConfigureAwait(false) is not true)
+                    throw new InvalidOperationException("Another API owns the resident writer fence.");
+                return new EventSourceResidentSession(database, connection);
+            }
+            catch { await connection.DisposeAsync()
+            .ConfigureAwait(false); throw; }
+        }
+        public async Task<T> ExecuteAsync<T>(Func<EnlistedEventTransaction, CancellationToken, Task<T>> operation, CancellationToken token)
+        {
+            if (!IsUsable) throw new InvalidOperationException("Resident database session is unavailable; reconcile before reopening.");
+            try
+            {
+                await using var transaction = await connection.BeginTransactionAsync(token)
+            .ConfigureAwait(false);
+                var enlisted = new EnlistedEventTransaction(connection, transaction, codec, database._eventLogSqlLayout, timeProvider: database.BusinessClock);
+                T value;
+                try { value = await operation(enlisted, token)
+            .ConfigureAwait(false); token.ThrowIfCancellationRequested(); }
+                catch
+                {
+                    try { await transaction.RollbackAsync(CancellationToken.None)
+            .ConfigureAwait(false); }
+                    catch { Interlocked.Exchange(ref failed, 1); }
+                    throw;
+                }
+                finally { enlisted.Complete(); }
+                try { await transaction.CommitAsync(token)
+            .ConfigureAwait(false); }
+                catch (PostgresException) { Interlocked.Exchange(ref failed, 1); throw; }
+                catch (Exception error)
+                {
+                    Interlocked.Exchange(ref failed, 1);
+                    throw new InvalidOperationException("Resident commit outcome must be reconciled from the journal/checkpoint on restart.", error);
+                }
+                return value;
+            }
+            catch { if (connection.State != ConnectionState.Open) Interlocked.Exchange(ref failed, 1); throw; }
+        }
+        public async Task ProbeAsync(CancellationToken token)
+        {
+            if (!IsUsable) throw new InvalidOperationException("Resident database session is unavailable.");
+            try
+            {
+                await using var command = new NpgsqlCommand(EventSourceActorDbSql.ResidentHeartbeat, connection) { CommandTimeout = 2 };
+                _ = await command.ExecuteScalarAsync(token)
+                    .ConfigureAwait(false);
+            }
+            catch { Interlocked.Exchange(ref failed, 1); throw; }
+        }
+        public async ValueTask DisposeAsync()
+        {
+            if (Interlocked.Exchange(ref disposed, 1) == 0) await connection.DisposeAsync()
+            .ConfigureAwait(false);
+        }
+    }
+    internal readonly record struct FuturesItiAdmissionRow(Guid Id, long Sequence, bool IsNew);
 }

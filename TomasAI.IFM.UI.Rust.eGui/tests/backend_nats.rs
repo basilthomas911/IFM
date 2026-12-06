@@ -2,6 +2,33 @@
 use ifm_ui_egui::backend::{codec, contracts::*, transport::*};
 use rmpv::Value;
 use std::time::Duration;
+
+/// Exercises the UI controller's actual seek cursor against C# Guid deserialization.
+#[tokio::test]
+#[ignore = "Requires isolated C# compatibility responder"]
+async fn strategy_queue_pagination_preserves_uuid_and_loads_second_page() {
+    use ifm_ui_egui::{backend::schema::Registry, state::strategy::StrategyController};
+    let backend = Backend::connect(Settings {
+        url: std::env::var("IFM_STANDALONE_TEST_NATS_URL").unwrap(),
+        credentials_file: None, token: None, request_timeout: Duration::from_secs(5),
+    }).await.unwrap();
+    let reply = backend.request(&ActorSubject::query("NativeCompatibility", "StrategyMode", "none"), &Value::from("Pagination"), None, None).await.unwrap();
+    service_result(&reply).unwrap();
+    let registry = Registry::compiled().unwrap();
+    let mut controller = StrategyController::default();
+    controller.refresh(&backend, &registry, false).await.unwrap();
+    let first = controller.snapshot(&registry).unwrap();
+    assert_eq!(first.rows.len(), 50);
+    assert!(first.has_more);
+    controller.refresh(&backend, &registry, true).await.unwrap();
+    let second = controller.snapshot(&registry).unwrap();
+    assert_eq!(second.rows.len(), 52);
+    assert!(!second.has_more);
+    let unique = second.rows.iter().map(|row| &row.id).collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(unique.len(), 52);
+    controller.refresh(&backend, &registry, true).await.unwrap();
+    assert_eq!(controller.snapshot(&registry).unwrap().rows.len(), 52);
+}
 #[path = "support/financial_operations.rs"]
 mod financial_operations;
 #[path = "support/manual_trades.rs"]

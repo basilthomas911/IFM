@@ -6,7 +6,7 @@ Status: Implemented. This is the source-layout follow-up to the [13-context alig
 
 ## Scope and acceptance
 
-Apply the [mandatory source layout](../../TomasAI.IFM.Application.Storage/Docs/Storage-Implementation-Details.md#source-organization-conventions) to all 13 concrete Application.Storage contexts. Each context owns exactly seven root source files and one `Schema/` folder with a schema executor and a native DDL catalog. Move supporting documentation to Storage's Docs directory and move independent services or shared infrastructure to their owning locations. The shared abstract schema executor stays outside the concrete context directories.
+Apply the [mandatory source layout](Storage/Storage-Implementation-Details.md#source-organization-conventions) to all 13 concrete Application.Storage contexts. Each context owns exactly seven root source files and one `Schema/` folder with a schema executor and a native DDL catalog. Move supporting documentation to Storage's Docs directory and move independent services or shared infrastructure to their owning locations. The shared abstract schema executor and its contracts, definition record, error classifier and SQL helper belong to `TomasAI.IFM.Framework.Storage/SchemaDb`, outside Application.Storage.
 
 Preserve public contracts, dependency injection lifetimes, physical database objects, provider dialects, event and serialization identities, parameter ordering, database integrity checks and transaction boundaries. Preserve existing public type names and namespaces where moving a declaration is sufficient. Changes to a public type or namespace require updating and verifying all consumers.
 

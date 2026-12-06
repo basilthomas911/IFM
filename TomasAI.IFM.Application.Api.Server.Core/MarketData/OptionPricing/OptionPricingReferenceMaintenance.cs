@@ -1,3 +1,4 @@
+using TomasAI.IFM.Application.Storage.Composition;
 using TomasAI.IFM.Domain.MarketData.Securities.Persistence;
 using TomasAI.IFM.Shared.MarketData.Definitions;
 using System.Collections.Immutable;
@@ -29,7 +30,7 @@ internal static class OptionPricingReferenceMaintenance
         if (expiry < ReviewedEsOptionReference.Calendar.CoverageFrom || expiry > ReviewedEsOptionReference.Calendar.CoverageUntil)
             throw new ArgumentException("Expiry is outside reviewed profile coverage.");
         using var logs = LoggerFactory.Create(_ => { });
-        var settings = TomasAI.IFM.Application.Storage.ApplicationStorageConnections.CreatePostgres(
+        var settings = TomasAI.IFM.Application.Storage.Composition.ApplicationStorageConnections.CreatePostgres(
             config["IFM_TEST_POSTGRES_CONNECTION"] ?? config["Storage:PostgresConnection"]
                 ?? config.GetConnectionString("EventSourceActorDbConnection")
                 ?? throw new InvalidOperationException("The shared PostgreSQL application connection is required."));

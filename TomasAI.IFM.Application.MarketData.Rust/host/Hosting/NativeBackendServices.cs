@@ -1,3 +1,4 @@
+using TomasAI.IFM.Application.Storage.Composition;
 using TomasAI.IFM.Application.MarketData.Rust.Host.OptionChains;
 using TomasAI.IFM.Domain.MarketData.Securities.Persistence;
 using TomasAI.IFM.Framework.Messaging.NatsJetStream;
@@ -161,7 +162,13 @@ public static class NativeBackendServices
             services.AddSingleton<EuropeanOptionUniverse>(); services.AddSingleton<TreasuryPricingProvider>();
             services.AddSingleton((config.GetSection("AppSettings:Databento:OptionExpiryCalendar").Get<OptionChains.OptionContractExpiryCalendarOptions>() ?? new()).Validate());
             services.AddSingleton<OptionChains.OptionContractExpiryCalendarRefreshService>();
-            services.AddSingleton<IMarketDataHistoricalProvider>(p => new NativeHistoricalProvider(p.GetRequiredService<NativeColdBackend>().HistoricalRuntime, TimeSpan.FromMinutes(30)));
+            services.AddSingleton<IMarketDataHistoricalProvider>(p =>
+            {
+                IMarketDataHistoricalProvider provider = new NativeHistoricalProvider(p.GetRequiredService<NativeColdBackend>().HistoricalRuntime, TimeSpan.FromMinutes(30));
+                return config.GetValue<decimal?>("AppSettings:Databento:HistoricalMaximumCostUsd") is { } ceiling
+                    ? new TomasAI.IFM.Framework.MarketData.DataBento.Historical.HistoricalCostCeilingProvider(provider, ceiling)
+                    : provider;
+            });
             services.AddApplicationMarketDataHistoricalApi(new() { StagingRoot = Path.Combine(AppContext.BaseDirectory, "market-data-history"), SeriesProfiles = new[] { (Root: "ES", Rule: "calendar-front", Symbol: "ES.c.0", Dataset: "GLBX.MDP3"), (Root: "VX", Rule: "calendar-front", Symbol: "VX.c.0", Dataset: "XCBF.PITCH"), (Root: "VX", Rule: "calendar-second", Symbol: "VX.c.1", Dataset: "XCBF.PITCH") }.Select(series => new DatabentoHistoricalSeriesProfile { Dataset = series.Dataset, MarketSeriesIdentity = MarketSeriesIdentity.ForFuturesSeries(new FuturesSeriesId(series.Root, series.Rule, "unadjusted", 1)).Format(), Symbols = [series.Symbol], Symbology = HistoricalSymbology.Continuous }).ToArray() });
             services.AddSingleton<IHistoricalDataLoaderStore, HistoricalDataLoaderStore>(); services.AddSingleton<IHistoricalObservationStore>(p => p.GetRequiredService<MarketDataDbContext>());
             services.AddSingleton<INativeSeedReplaySource>(p => { var cold = p.GetRequiredService<NativeColdBackend>(); return new NativeSeedReplaySource(cold.HistoricalRuntime, cold.ProviderKey, cold.Dns, Endpoints(config).ToDictionary(x => x.Lane == TomasAI.IFM.Application.MarketData.Rust.Delivery.MarketDataLane.FuturesGlbx ? "GLBX.MDP3" : "XCBF.PITCH", StringComparer.Ordinal)); });

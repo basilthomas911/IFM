@@ -21,7 +21,9 @@ public static class ApplicationStartupPlan
         new(ApplicationStartupActivity.QualifyOperationalState, true,
         [
             ApplicationStartupActivity.StartRealtimeAnalytics,
-            ApplicationStartupActivity.StartMarketData
+            ApplicationStartupActivity.StartMarketData,
+            ApplicationStartupActivity.WarmHistoricalAnalytics,
+            ApplicationStartupActivity.ApplyParameterSets
         ])
     ];
 

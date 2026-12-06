@@ -1,3 +1,4 @@
+using TomasAI.IFM.Framework.Storage.Postgres;
 using Microsoft.Extensions.Logging;
 using TomasAI.IFM.Application.Storage.EventSourceDb;
 using TomasAI.IFM.Domain.Trade.Shared;

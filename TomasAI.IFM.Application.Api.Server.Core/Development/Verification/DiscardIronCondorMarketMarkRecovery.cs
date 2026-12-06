@@ -1,3 +1,4 @@
+using TomasAI.IFM.Application.Storage.Composition;
 using System.Diagnostics;
 using TomasAI.IFM.Application.Storage;
 using TomasAI.IFM.Application.Storage.EventSourceDb;

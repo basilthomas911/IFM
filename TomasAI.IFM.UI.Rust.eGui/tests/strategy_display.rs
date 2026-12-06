@@ -4,6 +4,38 @@ use ifm_ui_egui::{
 };
 use serde_json::Value;
 
+/// Read-only acceptance against real persisted Development queues; never creates a workflow or order.
+#[tokio::test]
+#[ignore = "Requires the Development API and IFM_VERIFY_NATS_URL"]
+async fn development_strategy_queue_second_page_loads_without_uuid_parse_errors() {
+    use ifm_ui_egui::{backend::transport::{Backend, Settings}, services::strategy::{queue_catalog, workflow_queue_page, QueueScope}};
+    use std::time::Duration;
+    let backend = Backend::connect(Settings { url: std::env::var("IFM_VERIFY_NATS_URL").unwrap(),
+        credentials_file: None, token: None, request_timeout: Duration::from_secs(25) }).await.unwrap();
+    let registry = Registry::compiled().unwrap();
+    let deadline = || tokio::time::Instant::now() + Duration::from_secs(25);
+    let (assignments, _) = queue_catalog(&backend, &registry, "ES", deadline()).await.unwrap().expect("Development queue catalog");
+    let contract = std::env::var("IFM_VERIFY_CONTRACT").unwrap_or("ES20261218".into());
+    let from = chrono::DateTime::from_timestamp(0, 0).unwrap();
+    let to = chrono::Utc::now();
+    for assignment in assignments.iter().filter(|value| value.frame == "Daily" && value.root == "ES") {
+        let (first, more) = workflow_queue_page(&backend, &registry, "ES", "Daily", from, to, 1, deadline(),
+            QueueScope { contract: &contract, assignment: &assignment.key, before: None }).await.unwrap();
+        if !more { continue; }
+        let cursor = first.last().expect("Nonempty first page");
+        assert_eq!(cursor.row.id.len(), 32, "Exercise the actual compact UI identity");
+        let (second, _) = workflow_queue_page(&backend, &registry, "ES", "Daily", from, to, 2, deadline(),
+            QueueScope { contract: &contract, assignment: &assignment.key, before: Some(cursor) }).await.unwrap();
+        assert!(!second.is_empty(), "Expected persisted page 2 rows");
+        let ids = first.iter().chain(second.iter()).map(|row| &row.row.id).collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(ids.len(), first.len() + second.len(), "No duplicated seek boundary");
+        println!("Verified {contract} {}: page 1={} rows; page 2={} rows; compact cursor={} serialized as {}", assignment.key, first.len(), second.len(), cursor.row.id,
+            uuid::Uuid::parse_str(&cursor.row.id).unwrap().hyphenated());
+        return;
+    }
+    panic!("No Daily Development queue contained a second page for {contract}");
+}
+
 #[test]
 fn pre_runtime_workflows_still_decode_and_open_with_the_current_contracts() {
     let registry = Registry::compiled().unwrap();

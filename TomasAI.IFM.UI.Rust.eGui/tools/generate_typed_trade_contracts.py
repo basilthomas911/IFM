@@ -49,9 +49,13 @@ def snake(name):
  return 'r#'+name if name in {'type','ref','self','match','loop','mod','move','in','where'} else name
 BOXED_RECORDS={"StrategyPositionSnapshot","IronCondorTradePlanSnapshot","StrategyTradePlanSnapshot","TradeRealtimeSnapshot","FuturesOptionTickDataV2ReadModel"}
 def rust_type(kind,indirect=False):
- if kind.startswith('System.Nullable`1['):return rust_type(kind.split('[',1)[1][:-1],indirect)
  if kind=='System.Byte[]':return 'ByteBuffer'
- if kind.endswith('[]'):return 'Vec<'+rust_type(kind[:-2])+'>'
+ if kind.endswith('[]'):
+  element=kind[:-2]
+  value=rust_type(element)
+  if element.startswith('System.Nullable`1[') and not element.endswith('[]'):value='Option<'+value+'>'
+  return 'Vec<'+value+'>'
+ if kind.startswith('System.Nullable`1['):return rust_type(kind.split('[',1)[1][:-1],indirect)
  if kind.startswith('System.Collections.Immutable.ImmutableArray`1['):return 'Vec<'+rust_type(kind.split('[',1)[1][:-1])+'>'
  if indirect and names.get(kind) in BOXED_RECORDS:return "Box<"+names[kind]+">"
  return PRIMITIVES.get(kind,names.get(kind)) or (_ for _ in ()).throw(ValueError(kind))
@@ -112,7 +116,7 @@ for kind in sorted(names):
   lines += ['        map.end()','    }','}']
   lines += [f'impl Cells for {name} {{', '    fn cell(&self,column:&str)->Cell<\'_>{ match column {']
   for m in row['members']:
-   inner=m['type'].removeprefix('System.Nullable`1[').removesuffix(']') if m['type'].startswith('System.Nullable`1[') else m['type']
+   inner=m['type'].removeprefix('System.Nullable`1[').removesuffix(']') if m['type'].startswith('System.Nullable`1[') and not m['type'].endswith('[]') else m['type']
    if inner in PRIMITIVES or (inner in D and D[inner]['isEnum']):
     camel=m['name'][0].lower()+m['name'][1:]
     lines.append(f'        "{camel}" | "{m['name']}" => self.{snake(m["name"])}.scalar_cell(),')

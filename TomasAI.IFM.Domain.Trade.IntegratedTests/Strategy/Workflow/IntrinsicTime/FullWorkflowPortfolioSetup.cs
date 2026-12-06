@@ -17,7 +17,8 @@ namespace TomasAI.IFM.Domain.Trade.IntegratedTests.Strategy.Workflow.IntrinsicTi
 
 public sealed partial class TradeSelectionRuntimeTests
 {
-    static async Task InitializeWorkflowPortfolioAsync(IServiceProvider services, TradeSelectionBinding binding, bool initializeSchema = true)
+    static async Task InitializeWorkflowPortfolioAsync(IServiceProvider services, TradeSelectionBinding binding, bool initializeSchema = true, bool esDaily = false,
+        DateTime? authorityValidUntilUtc = null)
     {
         if (initializeSchema)
         {
@@ -41,12 +42,15 @@ public sealed partial class TradeSelectionRuntimeTests
             AuthorityEpoch = 1,
             SourceWatermark = "workflow-fixture/1",
             ValuationWatermark = "workflow-fixture/1",
-            ValidUntilUtc = source.ValidUntilUtc
+            ValidUntilUtc = authorityValidUntilUtc ?? source.ValidUntilUtc
         };
+        var clock = services.GetRequiredService<TimeProvider>();
         var sizing = new RiskSizingAuthority(id, id, authority.DeploymentKey, FinancialScopeKeys.Underlying("ES", "CME", "USD"),
-            1000000000, 1000000000, 1000000000, [], [], DateTime.UtcNow, source.ValidUntilUtc, "Emulator");
+            1000000000, 1000000000, 1000000000, [], [], clock.GetUtcNow().UtcDateTime, source.ValidUntilUtc, "Emulator");
         var requirements = RiskSizingModel.Requirements(new(100, 100, 100, 0, 100000, 1, 1, 0, 0, 0, 36), sizing, new(1, 10000, 10000, 5, 0, new FinancialEvidenceReference()));
         var limits = requirements.Exposures.Select(x => new CapacityLimit(x.ScopeKind, x.ScopeKey, x.Measure, x.Unit, 1000000000)).ToArray();
+        if (esDaily) limits = limits.Select(limit => limit.ScopeKind == CapacityScopeKind.Fund && limit.Measure == CapacityMeasure.GrossContracts
+            ? limit with { Maximum = 1 } : limit).ToArray();
         var fundLimits = limits.Where(x => x.ScopeKind is CapacityScopeKind.Portfolio or CapacityScopeKind.Fund).ToArray();
         var deploymentLimits = limits.Where(x => x.ScopeKind is CapacityScopeKind.Deployment or CapacityScopeKind.Underlying).ToArray();
         var book = new FinancialBookConfiguration
@@ -68,7 +72,7 @@ public sealed partial class TradeSelectionRuntimeTests
         // Subsequent Fund transitions, ledger funding, reservation and authorization use production services.
         await transactions.ExecuteAsync(async (db, ct) =>
         {
-            var committedAt = DateTime.UtcNow;
+            var committedAt = clock.GetUtcNow().UtcDateTime;
             var portfolio = new PortfolioCreatedEvent(Guid.NewGuid(), Guid.NewGuid(), 1, committedAt, "FullWorkflowFixture", source.Portfolio)
             {
                 AggregateId = id.ToString(System.Globalization.CultureInfo.InvariantCulture),
@@ -105,7 +109,7 @@ public sealed partial class TradeSelectionRuntimeTests
             [rule, ExecutionRule(LedgerTransactionKind.TradeSettlement, 104, 101), ExecutionRule(LedgerTransactionKind.Commission, 103, 101),
                 new(Guid.NewGuid(), 1, "workflow-close-realized", LedgerTransactionKind.RealizedPnl, new(104, 1), new(105, 1), true, new(106, 1), new(107, 1))],
             new(2020, 1, 1), new(2099, 12, 31));
-        var postingId = Guid.NewGuid(); var now = DateTime.UtcNow;
+        var postingId = Guid.NewGuid(); var now = clock.GetUtcNow().UtcDateTime;
         var posting = new PostFundTransactionCommand
         {
             CommandId = postingId,

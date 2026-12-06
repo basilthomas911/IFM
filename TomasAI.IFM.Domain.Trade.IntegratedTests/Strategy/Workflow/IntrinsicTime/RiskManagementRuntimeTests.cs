@@ -1,3 +1,4 @@
+using TomasAI.IFM.Domain.Reference.Configuration;
 using TomasAI.IFM.Domain.Trade.Shared;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,7 +29,7 @@ public sealed partial class TradeSelectionRuntimeTests
     {
         var broker = Environment.GetEnvironmentVariable("IFM_FINANCIAL_TEST_NATS_URL")
             ?? throw new InvalidOperationException("An isolated test broker is required.");
-        await using var host = Host(brokerUrl: broker); _ = host.CreateClient();
+        await using var host = Host(brokerUrl: broker); await IsolatedApplicationStartup.StartHostAsync(host);
         var supervisor = host.Services.GetRequiredService<IActorSupervisor>();
         var producer = host.Services.GetRequiredService<IActorProducer>();
         await producer.StartAsync(new(ActorType.Realtime, $"RiskResize{Guid.NewGuid():N}"));
@@ -147,7 +148,7 @@ public sealed partial class TradeSelectionRuntimeTests
     public async Task Risk_profiles_publish_exact_horizon_versions_in_real_configuration_storage()
     {
         var broker = Environment.GetEnvironmentVariable("IFM_FINANCIAL_TEST_NATS_URL") ?? throw new InvalidOperationException("An isolated test broker is required.");
-        await using var host = Host(brokerUrl: broker); _ = host.CreateClient(); var supervisor = host.Services.GetRequiredService<IActorSupervisor>();
+        await using var host = Host(brokerUrl: broker); await IsolatedApplicationStartup.StartHostAsync(host); var supervisor = host.Services.GetRequiredService<IActorSupervisor>();
         try
         {
             await host.Services.GetRequiredService<TomasAI.IFM.Application.Storage.ConfigurationDb.Schema.ConfigurationSchemaDb>().CreateAllAsync();
@@ -158,7 +159,7 @@ public sealed partial class TradeSelectionRuntimeTests
                 await db.InsertRiskManagementDraftAsync(policy, "Isolated Risk publication qualification", "risk-publication-fixture");
                 var kind = TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.CatalogPipelineParameterKind.RiskManagement;
                 var draft = await db.GetSelectionPipelinePolicyAsync(kind, policy.ParameterSetId, 1); draft!.Status.Should().Be(TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.CatalogLifecycleStatus.Draft);
-                await db.PublishAsync(TomasAI.IFM.Domain.Strategy.Contracts.Shared.Configuration.StrategyParameterSetKind.RiskManagement, policy.ParameterSetId, 1, DateTime.UtcNow.AddSeconds(-1));
+                await db.PublishQualifiedAsync(TomasAI.IFM.Domain.Strategy.Contracts.Shared.Configuration.StrategyParameterSetKind.RiskManagement, policy.ParameterSetId, 1, DateTime.UtcNow.AddSeconds(-1));
                 var published = await db.GetSelectionPipelinePolicyAsync(kind, policy.ParameterSetId, 1);
                 published!.Status.Should().Be(TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.CatalogLifecycleStatus.Published);
                 published.PayloadSha256.Should().Be(policy.Hash()); RiskParameterSet.Read(published.PayloadJson).TargetHorizon.Should().Be(horizon);
@@ -175,7 +176,7 @@ public sealed partial class TradeSelectionRuntimeTests
     public async Task Real_risk_actor_qualifies_all_twelve_variants_for_one_triggering_horizon(TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType horizon)
     {
         var broker = Environment.GetEnvironmentVariable("IFM_FINANCIAL_TEST_NATS_URL") ?? throw new InvalidOperationException("An isolated test broker is required.");
-        await using var host = Host(brokerUrl: broker); _ = host.CreateClient();
+        await using var host = Host(brokerUrl: broker); await IsolatedApplicationStartup.StartHostAsync(host);
         var supervisor = host.Services.GetRequiredService<IActorSupervisor>(); var producer = host.Services.GetRequiredService<IActorProducer>();
         await producer.StartAsync(new(ActorType.Realtime, $"RiskMatrix{Guid.NewGuid():N}"));
         try
@@ -204,7 +205,7 @@ public sealed partial class TradeSelectionRuntimeTests
     {
         string broker = Environment.GetEnvironmentVariable("IFM_FINANCIAL_TEST_NATS_URL")
             ?? throw new InvalidOperationException("An isolated IFM_FINANCIAL_TEST_NATS_URL is required.");
-        await using var host = Host(brokerUrl: broker); _ = host.CreateClient();
+        await using var host = Host(brokerUrl: broker); await IsolatedApplicationStartup.StartHostAsync(host);
         var supervisor = host.Services.GetRequiredService<IActorSupervisor>(); var producer = host.Services.GetRequiredService<IActorProducer>();
         await producer.StartAsync(new(ActorType.Realtime, "FinancialPreparationVerification"));
         try
@@ -267,7 +268,7 @@ public sealed partial class TradeSelectionRuntimeTests
     {
         string broker = Environment.GetEnvironmentVariable("IFM_FINANCIAL_TEST_NATS_URL")
             ?? throw new InvalidOperationException("An isolated IFM_FINANCIAL_TEST_NATS_URL is required.");
-        await using var host = Host(brokerUrl: broker); _ = host.CreateClient();
+        await using var host = Host(brokerUrl: broker); await IsolatedApplicationStartup.StartHostAsync(host);
         var supervisor = host.Services.GetRequiredService<IActorSupervisor>();
         var producer = host.Services.GetRequiredService<IActorProducer>();
         await producer.StartAsync(new(ActorType.Realtime, "FinancialRiskVerification"));

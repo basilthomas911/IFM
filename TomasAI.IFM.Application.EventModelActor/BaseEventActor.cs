@@ -102,7 +102,10 @@ public abstract class BaseEventActor<TActor>(
             var serviceId = typeof(TActor).Name;
             _logger.LogInformationEvent(serviceId, "Started {MailboxId} producer.", _actorId);
             using var generationScope = Id.ActorType == ActorType.Realtime ? RealtimeGeneration.Enter() : null;
-            await OnStartup(_context, cancellationToken).ConfigureAwait(false);
+            await ActorSystemBootstrap.For(supervisor).InitializeAsync(
+                () => OnStartup(_context, cancellationToken)).ConfigureAwait(false);
+            await ActorSystemBootstrap.For(supervisor).RegisterActorAsync(this, Id, 2,
+                token => OnApplicationStartup(_context, token), cancellationToken).ConfigureAwait(false);
             Volatile.Write(ref _lifecycle, 2);
         }
         catch (Exception startupFailure)
@@ -413,6 +416,7 @@ public abstract class BaseEventActor<TActor>(
     void HandleEventParseFailure(IActorMessage message, Exception exception) =>
         SharedActorDiagnosticLog.Write9(_logger, exception, _actorId.ActorType, Id, message.Subject);
 
+    protected virtual ValueTask OnApplicationStartup(IEventActorContext<TActor> context, CancellationToken cancellationToken) => ValueTask.CompletedTask;
     protected virtual ValueTask OnStartup(IEventActorContext<TActor> context) => ValueTask.CompletedTask;
     protected virtual ValueTask OnStartup(
         IEventActorContext<TActor> context,

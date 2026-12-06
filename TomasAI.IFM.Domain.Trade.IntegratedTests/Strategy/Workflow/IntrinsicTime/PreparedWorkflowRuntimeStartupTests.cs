@@ -19,7 +19,7 @@ public sealed partial class TradeSelectionRuntimeTests
             services.RemoveAll<IntrinsicTimeStrategyWorkflowOptions>();
             services.AddSingleton(new IntrinsicTimeStrategyWorkflowOptions { Enabled = false, LocalDecisionRuntimeEnabled = true });
         });
-        _ = host.CreateClient();
+        await IsolatedApplicationStartup.StartHostAsync(host);
         var runtime = host.Services.GetRequiredService<WorkflowCalculationRuntime>();
         var container = host.Services.GetRequiredService<SimpleInjector.Container>();
         var command = (IIntrinsicTimeStrategyWorkflowCommandContext)container.GetInstance<ICommandActorContext<IntrinsicTimeStrategyWorkflowCommandActor>>();

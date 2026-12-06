@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../TomasAI.IFM.Domain.Trade/TomasAI.IFM.Domain.Trade.csproj" />
+    <ProjectReference Include="../../TomasAI.IFM.Domain.MarketData.Analytics/TomasAI.IFM.Domain.MarketData.Analytics.csproj" />
+    <!-- Offline compatibility oracle only. Never loaded by an application service. -->
+    <Reference Include="FuturesItiHmm.Replay"><HintPath>../../.test-results/hmm-year-v1/build-kkt/FuturesItiHmm.Replay.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

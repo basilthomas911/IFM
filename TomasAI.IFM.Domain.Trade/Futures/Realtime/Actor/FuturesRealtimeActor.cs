@@ -25,7 +25,7 @@ public sealed class FuturesRealtimeActor(IRealtimeActorContext<FuturesRealtimeAc
         [typeof(FuturesTickTradeDataChangedEvent)] = static (context, domainEvent) => ((FuturesTickTradeDataChangedEvent)domainEvent).ExecuteAsync(context),
         [typeof(OpenPositionRoutesChangedEvent)] = static (context, domainEvent) => ((OpenPositionRoutesChangedEvent)domainEvent).ExecuteAsync(context)
     }.ToFrozenDictionary();
-    protected override async ValueTask OnStartup(IEventActorContext<FuturesRealtimeActor> context)
+    protected override async ValueTask OnApplicationStartup(IEventActorContext<FuturesRealtimeActor> context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
         var routes = await services.DbFactory.TradeDb.GetOpenPositionRouteSnapshotAsync().ConfigureAwait(false);

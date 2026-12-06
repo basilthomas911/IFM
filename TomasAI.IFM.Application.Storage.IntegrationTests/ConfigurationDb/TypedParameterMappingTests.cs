@@ -14,7 +14,7 @@ public sealed class TypedParameterMappingTests
         .Cast<UnionAttribute>().Select(x=>new object[]{x.SubType});
 
     [Theory][MemberData(nameof(Variants))]
-    public void All_eight_concrete_contracts_round_trip_through_typed_relational_rows(Type variant)
+    public void Every_concrete_contract_round_trips_through_typed_relational_rows(Type variant)
     {
         var concrete=Activator.CreateInstance(variant.GetProperty("Value")!.PropertyType)!;
         var value=((ParameterSetValue)Activator.CreateInstance(variant,concrete)!).WithIdentity(Guid.NewGuid(),3);
@@ -53,6 +53,22 @@ public sealed class TypedParameterMappingTests
             Assert.Equal(x.Columns.Count,x.Columns.Select(c=>c.Name).Distinct(StringComparer.Ordinal).Count());
             Assert.All(x.Columns,c=>Assert.DoesNotContain("json",ParameterValueMapping.SqlType(c.Type)));
         });
+    }
+
+    [Fact]
+    public void Every_ES_Daily_typed_table_is_created_after_its_parent()
+    {
+        var definitions = TomasAI.IFM.Application.Storage.ConfigurationDb.Schema.ConfigurationSchemaDb.GetDefinitions(false);
+        var names = definitions.Select(value => value.Name).ToList();
+        var tables = ParameterValueMapping.Tables.Where(value => value.Name.StartsWith("parameter_es_daily_", StringComparison.Ordinal)).ToArray();
+        Assert.True(tables.Length > 4);
+        foreach (var table in tables)
+        {
+            var definition = Assert.Single(definitions, value => value.Name == table.Name);
+            Assert.True(names.IndexOf("parameter_value_version") < names.IndexOf(table.Name));
+            if (table.Parent is not null) Assert.True(names.IndexOf(table.Parent.Name) < names.IndexOf(table.Name));
+            Assert.All(table.Columns, column => Assert.Contains($"{column.Name} {ParameterValueMapping.SqlType(column.Type)}", definition.CreateStatement));
+        }
     }
 
     [Fact]

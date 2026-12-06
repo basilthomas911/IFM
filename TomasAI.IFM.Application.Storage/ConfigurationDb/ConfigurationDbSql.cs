@@ -902,4 +902,5 @@ public static class ConfigurationDbSql
         VALUES ($1, $2, $3, $4)
         ON CONFLICT (kind, owner_id, owner_version) DO UPDATE SET content_sha256 = EXCLUDED.content_sha256;
         """;
+
 }

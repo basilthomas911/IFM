@@ -1,3 +1,4 @@
+using TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.State;
 using Microsoft.Extensions.Logging;
 using NATS.Client.Core;
 using TomasAI.IFM.Application.CommandPipeline;
@@ -8,7 +9,6 @@ using TomasAI.IFM.Shared.Extensions;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.Commands;
 using TomasAI.IFM.Shared.Validation;
 using TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.Validation;
-using TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.State;
 using TomasAI.IFM.Application.Storage;
 using TomasAI.IFM.Application.EventProjector.Contracts;
 using TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.Extensions;
@@ -45,7 +45,7 @@ public class FuturesItiSignalCommandActor(ICommandActorContext<FuturesItiSignalC
     IFuturesItiResidentRepository ResidentRepository => _repo as IFuturesItiResidentRepository
         ?? throw new InvalidOperationException("ITI requires the durable resident repository.");
     public bool OrderedIntakeEnabled => orderedIntakeEnabled;
-    public TomasAI.IFM.Application.Storage.EventSourceDb.FuturesItiResidentStore? ResidentStore => (_repo as IFuturesItiResidentRepository)?.ResidentStore;
+    public TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.State.FuturesItiResidentCoordinator? ResidentStore => (_repo as IFuturesItiResidentRepository)?.ResidentStore;
     public TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Realtime.FuturesItiInputWal? InputWal { get; private set; }
 
     public const string ActorName = "FuturesItiSignalCommand";
@@ -66,6 +66,10 @@ public class FuturesItiSignalCommandActor(ICommandActorContext<FuturesItiSignalC
         if (residencyEnabled && _repo is not IResidentCommandStateRepository<FuturesItiSignalCommandState>)
             throw new InvalidOperationException("Resident ITI requires an authoritative no-change stream guard.");
         await EventProjector.StartAsync(context).ConfigureAwait(false);
+    }
+
+    protected override async ValueTask OnApplicationStartup(ICommandActorContext<FuturesItiSignalCommandActor> context, CancellationToken cancellationToken)
+    {
         if (orderedIntakeEnabled)
         {
             try
@@ -305,7 +309,7 @@ public class FuturesItiSignalCommandActor(ICommandActorContext<FuturesItiSignalC
         {
             var store = ResidentStore!;
             store.AssertOwned();
-            var rows = new TomasAI.IFM.Application.Storage.EventSourceDb.FuturesItiResidentStore.Input[inputs.Length];
+            var rows = new TomasAI.IFM.Shared.EventSourcing.ViewModels.FuturesItiJournalInput[inputs.Length];
             for (var index = 0; index < inputs.Length; index++)
             {
                 var input = inputs[index];

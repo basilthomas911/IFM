@@ -24,7 +24,8 @@ public static class TradeTickQuoteSchemaSql
             theta double,
             rho double,
             PRIMARY KEY (contractId, valueDate, tickId)
-        ) WITH CLUSTERING ORDER BY (valueDate ASC, tickId ASC);
+
+            ) WITH CLUSTERING ORDER BY (valueDate ASC, tickId ASC);
         """;
 
     /// <summary>Creates the futures tick data by time table.</summary>
@@ -38,7 +39,8 @@ public static class TradeTickQuoteSchemaSql
             price decimal,
             size int,
             PRIMARY KEY ((contractId, valueDate), tickTime, tickId)
-        ) WITH CLUSTERING ORDER BY (tickTime DESC, tickId DESC);
+
+            ) WITH CLUSTERING ORDER BY (tickTime DESC, tickId DESC);
         """;
 
     /// <summary>Creates the futures tick data table.</summary>
@@ -52,7 +54,8 @@ public static class TradeTickQuoteSchemaSql
             price decimal,
             size int,
             PRIMARY KEY (contractId, valueDate, tickId)
-        ) WITH CLUSTERING ORDER BY (valueDate ASC, tickId ASC);
+
+            ) WITH CLUSTERING ORDER BY (valueDate ASC, tickId ASC);
         """;
 
     /// <summary>Stores only short-lived infrastructure capability probes, never application domain state.</summary>
@@ -61,7 +64,8 @@ public static class TradeTickQuoteSchemaSql
         CREATE TABLE IF NOT EXISTS ifm_recovery_probe (
             probe_id uuid PRIMARY KEY,
             observed_at_utc timestamp
-        );
+
+            );
         """;
 
     /// <summary>Creates the tick quote data table.</summary>
@@ -90,7 +94,8 @@ public static class TradeTickQuoteSchemaSql
             quote_count smallint,
             quote_data frozen<list<frozen<tick_quote_item>>>,
             PRIMARY KEY ((asset_type_id, contract_id), value_date, aggregation_time, sequence_id)
-        ) WITH CLUSTERING ORDER BY (value_date ASC, aggregation_time ASC, sequence_id ASC);
+
+            ) WITH CLUSTERING ORDER BY (value_date ASC, aggregation_time ASC, sequence_id ASC);
         """;
 
     /// <summary>Creates the tick quote item type.</summary>
@@ -109,7 +114,8 @@ public static class TradeTickQuoteSchemaSql
             ask_price decimal,
             ask_size bigint,
             ask_count bigint
-        );
+
+            );
         """;
 
     /// <summary>Creates the tick trade data table.</summary>
@@ -145,7 +151,82 @@ public static class TradeTickQuoteSchemaSql
             side smallint,
             dbn_flags smallint,
             PRIMARY KEY ((asset_type_id, contract_id), value_date, aggregation_time, sequence_id)
-        ) WITH CLUSTERING ORDER BY (value_date ASC, aggregation_time ASC, sequence_id ASC);
+
+            ) WITH CLUSTERING ORDER BY (value_date ASC, aggregation_time ASC, sequence_id ASC);
+        """;
+
+    /// <summary>CreateTradeBatchChunks raw trade persistence statement.</summary>
+    internal const string CreateTradeBatchChunks =
+        """
+        CREATE TABLE IF NOT EXISTS tick_trade_batch_data (
+            asset_type_id tinyint,
+            contract_id text,
+            value_date date,
+            utc_hour int,
+            event_second bigint,
+            chunk_id uuid,
+            batch_id uuid,
+            chunk_index int,
+            content_hash blob,
+            record_count int,
+            min_event_ns bigint,
+            max_event_ns bigint,
+            dataset text,
+            definition_date date,
+            publisher_id int,
+            instrument_id bigint,
+            source_epoch uuid,
+            trade_data frozen<list<frozen<tick_trade_item>>>,
+            PRIMARY KEY ((asset_type_id, contract_id, value_date, utc_hour), event_second, chunk_id)
+
+            );
+        """;
+
+    /// <summary>CreateTradeBatchItem raw trade persistence statement.</summary>
+    internal const string CreateTradeBatchItem =
+        """
+        CREATE TYPE IF NOT EXISTS tick_trade_item (
+            source_sequence bigint,
+            event_ns bigint,
+            receive_ns bigint,
+            header_flags smallint,
+            price_raw bigint,
+            price decimal,
+            size bigint,
+            action smallint,
+            side smallint,
+            dbn_flags smallint,
+            sequence_id bigint,
+            aggregation_ticks bigint,
+            event_id uuid,
+            command_id uuid,
+            event_log_id bigint,
+            aggregate_id text,
+            event_source text,
+            received_ticks bigint,
+            acceptance_ordinal bigint
+
+            );
+        """;
+
+    /// <summary>CreateTradeBatchManifest raw trade persistence statement.</summary>
+    internal const string CreateTradeBatchManifest =
+        """
+        CREATE TABLE IF NOT EXISTS tick_trade_batch_manifest (
+            asset_type_id tinyint,
+            contract_id text,
+            value_date date,
+            batch_id uuid,
+            content_hash blob,
+            chunk_count int,
+            dataset text,
+            definition_date date,
+            publisher_id int,
+            instrument_id bigint,
+            source_epoch uuid,
+            PRIMARY KEY ((asset_type_id, contract_id, value_date), batch_id)
+
+            );
         """;
 
     /// <summary>Drops the futures option tick data table.</summary>
@@ -189,4 +270,23 @@ public static class TradeTickQuoteSchemaSql
         """
         DROP TABLE IF EXISTS tick_trade_data;
         """;
+
+    /// <summary>PersistenceTradeTickQuoteSchemaDbStatement1 database operation.</summary>
+    internal const string PersistenceTradeTickQuoteSchemaDbStatement1 =
+        """
+        DROP TYPE IF EXISTS tick_trade_item;
+        """;
+
+    /// <summary>PersistenceTradeTickQuoteSchemaDbStatement2 database operation.</summary>
+    internal const string PersistenceTradeTickQuoteSchemaDbStatement2 =
+        """
+        DROP TABLE IF EXISTS tick_trade_batch_manifest;
+        """;
+
+    /// <summary>PersistenceTradeTickQuoteSchemaDbStatement3 database operation.</summary>
+    internal const string PersistenceTradeTickQuoteSchemaDbStatement3 =
+        """
+        DROP TABLE IF EXISTS tick_trade_batch_data;
+        """;
+
 }

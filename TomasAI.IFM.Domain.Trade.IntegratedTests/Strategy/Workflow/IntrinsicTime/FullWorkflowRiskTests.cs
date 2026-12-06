@@ -1,3 +1,4 @@
+using TomasAI.IFM.Framework.Caching;
 using TomasAI.IFM.Domain.Trade.Shared;
 using System.Collections.Immutable;
 using Microsoft.AspNetCore.Hosting;
@@ -109,13 +110,15 @@ public sealed partial class TradeSelectionRuntimeTests
             ActivityStopped = span => spans.Enqueue(span)
         };
         System.Diagnostics.ActivitySource.AddActivityListener(listener);
-        var broker = Environment.GetEnvironmentVariable(opening ? "IFM_CONFIGURED_TEST_NATS_URL" : "IFM_FINANCIAL_TEST_NATS_URL")
-            ?? throw new InvalidOperationException("A separately configured test NATS broker is required.");
+        await using var isolated = new TomasAI.IFM.IntegrationTesting.IsolatedIntegrationInfrastructure("workflowrisk", includeCql: false);
+        await isolated.StartBrokerOnlyAsync();
+        var broker = isolated.NatsUrl;
         Action? releaseFixtureCalls = null;
         var measurements = new System.Collections.Concurrent.ConcurrentDictionary<string, WorkflowMeasurement>(StringComparer.Ordinal);
         var starts = new System.Collections.Concurrent.ConcurrentDictionary<Guid, ExecuteIntrinsicTimeStrategyWorkflowCommand>();
         var workflowOptions = new IntrinsicTimeStrategyWorkflowOptions { Enabled = true, ExecuteDevelopmentOpenings = opening };
         var openingLedgerPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "IFM-StrategyOpening", Guid.NewGuid().ToString("N"), "ledger.json");
+        using var openingLedger = opening ? new TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.FileEmulatorLedgerStore(openingLedgerPath) : null;
         // Fresh ledgers must not share an account event stream with another scenario's fills,
         // qualification or snapshot generation. The intentional restart keeps this same alias.
         var openingAccountAlias = $"IFM-OPENING-{Guid.NewGuid():N}";
@@ -127,12 +130,16 @@ public sealed partial class TradeSelectionRuntimeTests
             // disabled starts so unrelated Function tests cannot launch one accidentally.
             services.RemoveAll<IntrinsicTimeStrategyWorkflowOptions>();
             services.AddSingleton(workflowOptions);
+            // These legacy cross-horizon fixtures supply the composite assessment source set.
+            // Pin that calculation instead of inheriting the development EMA-only setting.
+            services.RemoveAll<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.RegimeDiscovery.Options.RegimeDiscoveryExecutionOptions>();
+            services.AddSingleton(new TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.RegimeDiscovery.Options.RegimeDiscoveryExecutionOptions());
             var container = (SimpleInjector.Container)services.Single(x => x.ServiceType == typeof(SimpleInjector.Container)).ImplementationInstance!;
             if (opening)
             {
                 container.RegisterInstance(TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.EmulatorScenario.Development(openingAccountAlias));
                 container.RegisterInstance<TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.IEmulatorLedgerStore>(
-                    new TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.FileEmulatorLedgerStore(openingLedgerPath));
+                    openingLedger!);
             }
             if (loseBrokerReplies) container.RegisterDecorator<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker, LostOpeningBrokerReplies>(SimpleInjector.Lifestyle.Singleton);
             // Observe the post-commit enqueue boundary. Every full-workflow event still reaches
@@ -187,7 +194,7 @@ public sealed partial class TradeSelectionRuntimeTests
                 async key => (await container.GetInstance<IEventSourceActorStateRepository<IntrinsicTimeStrategyWorkflowCommandState>>().LoadStateAsync(starts[key.WorkflowId])).CurrentView!));
             services.RemoveAll<ICompositionPreparationStore>();
             services.AddSingleton(_ => container.GetInstance<ICompositionPreparationStore>());
-        }, broker, actualPortfolio: true, isolatedTransport: opening).WithWebHostBuilder(builder => builder.ConfigureAppConfiguration((context, config) =>
+        }, broker, actualPortfolio: true, isolatedTransport: true).WithWebHostBuilder(builder => builder.ConfigureAppConfiguration((context, config) =>
         {
             if (opening) config.AddInMemoryCollection(new Dictionary<string, string?>
             {
@@ -198,6 +205,7 @@ public sealed partial class TradeSelectionRuntimeTests
             if (benchmark is not null) WorkflowBenchmarkSettings.ValidateEnvironment(context.HostingEnvironment, config.Build(), broker);
         }));
         _ = host.CreateClient();
+        await IsolatedApplicationStartup.StartAsync(host.Services);
         var supervisor = host.Services.GetRequiredService<IActorSupervisor>();
         var producer = host.Services.GetRequiredService<IActorProducer>();
         await producer.StartAsync(new(ActorType.Realtime, $"FullWorkflowRisk{Guid.NewGuid():N}"));
@@ -225,6 +233,7 @@ public sealed partial class TradeSelectionRuntimeTests
                 await producer.StopAsync();
                 stopped = true;
                 await host.DisposeAsync();
+                openingLedger!.Dispose();
                 await VerifyOpeningRestartAsync(broker, openingLedgerPath, openingAccountAlias, openingResults);
             }
             benchmarkWriter?.Write(new { RecordType = "run_completed", benchmarkWriter.RunId, CompletedIterations = completedIterations });
@@ -321,16 +330,21 @@ public sealed partial class TradeSelectionRuntimeTests
             firstFixture = false;
             var parameters = assessment.WorkflowView.RegimeDiscoveryParameterSet!;
             var cache = host.Services.GetRequiredService<IRegimeDiscoveryMarketSignalCache>();
-            var request = RegimeDiscoverySnapshotRequestFactory.Create(MarketSeriesIdentity.ForContract(trigger.EntityId.ContractId), parameters);
+            var series = MarketSeriesIdentity.ForContract(trigger.EntityId.ContractId);
+            var calculationPolicy = host.Services.GetRequiredService<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.RegimeDiscovery.Options.RegimeDiscoveryExecutionOptions>().CalculationPolicy;
+            var request = calculationPolicy == TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RegimeDiscovery.Model.EmaStackRegimePolicy.Version
+                ? RegimeDiscoverySnapshotRequestFactory.CreateEmaStack(series, parameters)
+                : RegimeDiscoverySnapshotRequestFactory.Create(series, parameters);
             long sequence = 0;
+            var observationAt = DateTime.UtcNow;
             foreach (var requirement in request.Requirements)
                 cache.Upsert(new RegimeDiscoverySignalObservation
                 {
                     Metric = requirement.Metric,
                     SignalKey = new(request.MarketSeriesIdentity, IntrinsicTimeStrategyWorkflowRuntimeIntegrationTests.SignalKind(requirement.Metric), requirement.TimeFrame, requirement.CalculationConfigurationId),
                     Value = FinancialSignal(requirement.Metric, variant),
-                    MarketDataAsOfUtc = DateTime.UtcNow,
-                    CalculatedAtUtc = DateTime.UtcNow,
+                    MarketDataAsOfUtc = observationAt,
+                    CalculatedAtUtc = observationAt,
                     SourceSequence = ++sequence,
                     SchemaVersion = 1,
                     CalculationVersion = "1",
@@ -375,6 +389,16 @@ public sealed partial class TradeSelectionRuntimeTests
             Task<IntrinsicTimeStrategyWorkflowView>? completion = null;
             try
             {
+                // This fixture publishes its profiles after StartApplication, so prepare the
+                // new generation before admission, just as the production preparation worker does.
+                // Decision actors must never load configuration on demand.
+                var prepared = host.Services.GetRequiredService<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Runtime.WorkflowPreparedConfigurationCache>();
+                var preparedAt = DateTime.UtcNow;
+                var generation = TomasAI.IFM.Framework.Caching.ReadCacheInvalidation.Configuration;
+                var publishedRegime = await config.GetEffectiveRegimeDiscoveryAsync(preparedAt, horizon);
+                prepared.PublishRegime(horizon, publishedRegime!, generation, preparedAt);
+                var publishedAssessment = await config.GetEffectiveMarketConditionAssessmentAsync(preparedAt, profile.MarketProfileId, "ES", horizon);
+                prepared.Publish(profile.MarketProfileId, horizon, publishedAssessment!, generation, preparedAt);
                 measurement.Start();
                 completion = measurement.WaitAsync(start.EntityId.Format(), timeout.Token);
                 var reply = await producer.RequestAsync<ExecuteIntrinsicTimeStrategyWorkflowCommand, IntrinsicTimeStrategyWorkflowEntityId, GuidResult>(start.Subject, start, start.EntityId);
@@ -416,6 +440,8 @@ public sealed partial class TradeSelectionRuntimeTests
                 final = (await repository.LoadStateAsync(start)).CurrentView;
                 if (opening)
                 {
+                    if (final!.Status != WorkflowStrategyMachineStatus.Completed)
+                        output.WriteLine(System.Text.Json.JsonSerializer.Serialize(new { final.RegimeDiscovery, final.MarketCondition, final.TradeSelection, final.OrderComposition, final.RiskManagement }));
                     final!.Status.Should().Be(WorkflowStrategyMachineStatus.Completed, final.StopReasonCode);
                     final.Outcome.Should().Be(StrategyWorkflowOutcome.Completed, final.StopReasonCode);
                     final.PortfolioRiskDecision.Should().NotBeNull();
@@ -584,7 +610,8 @@ public sealed partial class TradeSelectionRuntimeTests
         }
     }
 
-    sealed class WorkflowMarketFixture(ICompositionPreparationStore storage, Func<CompositionPreparationKey, Task<IntrinsicTimeStrategyWorkflowView>> load) : ICompositionPreparationStore
+    sealed class WorkflowMarketFixture(ICompositionPreparationStore storage, Func<CompositionPreparationKey, Task<IntrinsicTimeStrategyWorkflowView>> load,
+        TimeProvider? clock = null, ICompositionRoutePlanStore? routes = null) : ICompositionPreparationStore
     {
         public Task<CompositionPreparation> CommitAsync(CompositionPreparation proposed, CancellationToken token) => storage.CommitAsync(proposed, token);
         public async Task<CompositionPreparation?> ReadAsync(CompositionPreparationKey key, CancellationToken token)
@@ -592,9 +619,33 @@ public sealed partial class TradeSelectionRuntimeTests
             var saved = await storage.ReadAsync(key, token);
             if (saved is not null) return saved;
             var view = await load(key);
-            var binding = CompositionBindingResolver.Resolve(view.TradeSelection.Result!.ReadSelectionResult(), view.SelectionBinding!, DateTime.UtcNow);
-            var at = DateTimeOffset.UtcNow;
+            var at = (clock ?? TimeProvider.System).GetUtcNow();
+            var binding = CompositionBindingResolver.Resolve(view.TradeSelection.Result!.ReadSelectionResult(), view.SelectionBinding!, at.UtcDateTime);
             var snapshot = CompositionSnapshotAdapter.To(CompositionFixture.Snapshot(binding, at));
+            if (view.DailyFuturesEntry?.EsDaily is { } entry)
+                snapshot = snapshot with { Instruments = snapshot.Instruments.Select(row => row with
+                {
+                    Instrument = row.Instrument with
+                    {
+                        ContractId = entry.SessionId.Contract,
+                        Quote = row.Instrument.Quote! with { ContractId = entry.SessionId.Contract,
+                            Bid = entry.Decision.SignalPrice, Ask = entry.Decision.SignalPrice },
+                        FutureDefinition = row.Instrument.FutureDefinition! with { ContractId = entry.SessionId.Contract }
+                    }
+                }).ToImmutableArray() };
+            if (routes is not null && view.DailyFuturesEntry?.EsDaily is { } source)
+            {
+                var futures = snapshot.Instruments.Select(row => row.Instrument.FutureDefinition!).ToImmutableArray();
+                var plan = new CompositionRoutePlan(1, "", "GLBX.MDP3", default, [],
+                    futures,
+                    [new() { DomainContractId = source.SessionId.Contract,
+                        ProviderContractName = source.SessionId.Contract == "ES20261218" ? "ESZ6" : "ESH7",
+                        RootSymbol = "ES", Dataset = "GLBX.MDP3",
+                        AssetTypeId = TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation.AssetTypeId.Futures }], null, null, null).Seal();
+                plan.Validate();
+                await routes.SaveAsync(plan, token);
+                snapshot = snapshot with { ScopeId = plan.PlanId };
+            }
             var deadline = view.SelectionBinding!.SchemaVersion == 2
                 ? view.OrderComposition.ExpiresAtUtc ?? view.ExpiresAtUtc
                 : view.CompositionHandoff!.Request.ExpiresAtUtc;

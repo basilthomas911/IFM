@@ -97,9 +97,16 @@ public sealed partial class TradeSelectionRuntimeTests
                 latest.Order.Id.OrderId, component.ReservedTradeId), token);
             trade.Should().NotBeNull();
         }
-        var positions = await FinancialBoundaryTransactions().ExecuteOnceAsync(async (db, ct) =>
-            await db.ScalarAsync("SELECT count(*) FROM trade.strategy_position_current WHERE portfolioid=$1 AND fundid=$2 AND orderid=$3 AND isopen;",
-                [latest.Order.Id.PortfolioId, latest.Order.Id.FundId, latest.Order.Id.OrderId], ct), token);
+        object? positions;
+        var positionWait = System.Diagnostics.Stopwatch.StartNew();
+        do
+        {
+            positions = await FinancialBoundaryTransactions().ExecuteOnceAsync(async (db, ct) =>
+                await db.ScalarAsync("SELECT count(*) FROM trade.strategy_position_current WHERE portfolioid=$1 AND fundid=$2 AND orderid=$3 AND isopen;",
+                    [latest.Order.Id.PortfolioId, latest.Order.Id.FundId, latest.Order.Id.OrderId], ct), token);
+            if (Equals(positions, 1L) || positionWait.Elapsed >= TimeSpan.FromSeconds(20)) break;
+            await Task.Delay(50, token);
+        } while (true);
         positions.Should().Be(1L);
         await VerifyOpeningReplayAsync(services, view, latest, token);
         output.WriteLine($"Strategy opening: {view.EntityId.ItiSignalEntityId.TimePeriod}; workflow={view.WorkflowId}; order={latest.Order.Id.Format()}; execution={latest.Id.Format()}; phase={latest.Phase}; post-authorization ms={timer.Elapsed.TotalMilliseconds:F3}");

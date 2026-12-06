@@ -27,13 +27,14 @@ using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Realtime.Actor;
 using TomasAI.IFM.Shared.EventModelActor.Contracts;
 using TomasAI.IFM.Shared.EventModelActor;
 using TomasAI.IFM.Shared.EventSourcing;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily;
 
 namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Development;
 /// <summary>
 /// Creates one explicit paper-trading authority through the same commands and immutable configuration
 /// lifecycle used by the trading runtime. Existing records are verified and never silently replaced.
 /// </summary>
-public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPortfolioOptions options, FinancialDevelopmentPolicy development, IConfigurationDbContext configuration, IMarketDataApi marketData, IPortfolioBusinessIdAllocator identities, IPortfolioCommandApi portfolios, IPortfolioFundCommandApi funds, IPortfolioFinancialPolicyCommandApi policies, IPortfolioQueryApi queries, IPortfolioFinancialApi financial, DevelopmentTradingPortfolioIdentityRecovery identityRecovery, IntrinsicTimeStrategyWorkflowOptions workflow, ILogger<DevelopmentTradingPortfolioProvisioner> logger, StrategyCatalogQualification? catalogQualification = null)
+public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPortfolioOptions options, FinancialDevelopmentPolicy development, IConfigurationDbContext configuration, IMarketDataApi marketData, IPortfolioBusinessIdAllocator identities, IPortfolioCommandApi portfolios, IPortfolioFundCommandApi funds, IPortfolioFinancialPolicyCommandApi policies, IPortfolioQueryApi queries, IPortfolioFinancialApi financial, DevelopmentTradingPortfolioIdentityRecovery identityRecovery, IntrinsicTimeStrategyWorkflowOptions workflow, ILogger<DevelopmentTradingPortfolioProvisioner> logger, StrategyCatalogQualification? catalogQualification = null, IEsDailyDevelopmentPermissions? esDailyPermissions = null)
 {
     static readonly string[] DeploymentFamilies = ["Future", "Vertical", "IronCondor"];
     static readonly string[] FutureVariants = ["LongFuture", "ShortFuture"];
@@ -262,6 +263,10 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
 
     async Task<PortfolioFinancialPolicyReadModel> EnsureFinancialPolicyAsync(PortfolioReadModel portfolio, CatalogKey[] deployments, CancellationToken token)
     {
+        var baselineDeployments=deployments;
+        var additionalDeployments=esDailyPermissions is null?[]:await esDailyPermissions.GetAsync(portfolio.PortfolioId,token).ConfigureAwait(false);
+        if(esDailyPermissions is not null)
+            deployments=deployments.Concat(additionalDeployments).Distinct().ToArray();
         var existing = await queries.GetPoliciesAsync(portfolio.PortfolioId, 200, token).ConfigureAwait(false);
         if (!existing.Success || existing.Value is null)
             throw new InvalidOperationException("Development policy discovery failed: " + existing.ErrorMessage);
@@ -284,6 +289,18 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
                 OperatingState = policy.OperatingState,
                 AggregateRevision = policy.AggregateRevision
             };
+            var approvedExtension=additionalDeployments.Length>0
+                && baselineDeployments.ToHashSet().SetEquals(policy.TradeFamilyLimits.Select(row=>row.CatalogDeployment).OfType<CatalogKey>().Except(additionalDeployments))
+                && policy.TradeFamilyLimits.All(row=>row.CatalogDeployment is { } key&&deployments.Contains(key));
+            if(approvedExtension)
+            {
+                var daily=policy.TradeFamilyLimits.Single(row=>row.CatalogDeployment==new CatalogKey(StrategyCatalogKind.Deployment,
+                    StrategyCatalogExamples.StableId("DevelopmentDailyFuture"),DevelopmentTradingPortfolioDefaults.DeploymentVersion(TimeFrameType.Daily)));
+                // Grant the exact additional identities; preserve every existing
+                // monetary limit and copy the existing Daily limit to new families.
+                expected=expected with { TradeFamilyLimits=deployments.Select(key=>policy.TradeFamilyLimits.SingleOrDefault(row=>row.CatalogDeployment==key)
+                    ?? daily with { CatalogDeployment=key }).ToArray() };
+            }
             if (!string.Equals(policy.CanonicalSha256(), expected.CanonicalSha256(), StringComparison.Ordinal))
             {
                 // The approved manifest changes strategy permissions, never capital or monetary limits.
@@ -291,7 +308,7 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
                 {
                     TradeFamilyLimits = policy.TradeFamilyLimits
                 };
-                if (!string.Equals(policy.CanonicalSha256(), prior.CanonicalSha256(), StringComparison.Ordinal) || !LegacyDeployments(policy.TradeFamilyLimits.Select(x => x.CatalogDeployment), DevelopmentTradingPortfolioOptions.Horizons))
+                if (!string.Equals(policy.CanonicalSha256(), prior.CanonicalSha256(), StringComparison.Ordinal) || !approvedExtension && !LegacyDeployments(policy.TradeFamilyLimits.Select(x => x.CatalogDeployment), DevelopmentTradingPortfolioOptions.Horizons))
                     throw new InvalidOperationException("Existing Development financial policy has unrelated changes; cannot migrate automatically.");
                 strategyPermissionsChanged = true;
                 var replacement = expected with
@@ -345,6 +362,8 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
     };
     async Task<FundMandateReadModel> EnsureFundAsync(PortfolioReadModel portfolio, PortfolioFinancialPolicyReadModel policy, TimeFrameType horizon, CatalogKey[] deployments, TradeSelectionParameterSet selection, SelectionConstructionPolicy construction, CancellationToken token)
     {
+        if(horizon==TimeFrameType.Daily&&esDailyPermissions is not null)
+            deployments=deployments.Concat(await esDailyPermissions.GetAsync(portfolio.PortfolioId,token).ConfigureAwait(false)).Distinct().ToArray();
         var year = DateTime.UtcNow.Year;
         var code = $"DEV-{year}-{horizon.ToString().ToUpperInvariant()}";
         var page = await queries.GetFundsAsync(portfolio.PortfolioId, null, 200, cancellationToken: token).ConfigureAwait(false);
@@ -401,6 +420,8 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
                 continue;
             var stored = await configuration.GetStrategyCatalogAsync(deployment, token).ConfigureAwait(false) ?? throw new InvalidOperationException("Development deployment disappeared during provisioning.");
             var asset = stored.Definition.Code.Contains("Future", StringComparison.Ordinal) ? "Futures" : "FuturesOption";
+            var deploymentSelection=stored.Definition.PipelineParameters.Single(value=>value.Kind==CatalogPipelineParameterKind.TradeSelection);
+            var deploymentComposition=stored.Definition.PipelineParameters.Single(value=>value.Kind==CatalogPipelineParameterKind.OrderComposition);
             var assignment = new FundTradeTemplateAssignmentReadModel
             {
                 PortfolioId = portfolio.PortfolioId,
@@ -421,10 +442,10 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
                     _ => stored.Definition.Code.Contains("Vertical", StringComparison.Ordinal) ? 20 : 30
                 }),
                 EffectiveFromUtc = ManifestEpoch,
-                TradeSelectionHintProfileId = selection.ParameterSetId,
-                TradeSelectionHintProfileVersion = selection.Version,
-                OrderCompositionProfileId = construction.ParameterSetId,
-                OrderCompositionProfileVersion = construction.Version,
+                TradeSelectionHintProfileId = deploymentSelection.Id,
+                TradeSelectionHintProfileVersion = deploymentSelection.Version,
+                OrderCompositionProfileId = deploymentComposition.Id,
+                OrderCompositionProfileVersion = deploymentComposition.Version,
                 CreatedOnUtc = ManifestEpoch,
                 CreatedBy = Principal,
                 SchemaVersion = 3,
@@ -774,6 +795,9 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
 
     static string DevelopmentDeploymentCode(CatalogKey key)
     {
+        foreach(var kind in Enum.GetValues<TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind>())
+            if(key==TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.ExecutionDeployment(kind))
+                return TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.ExecutionCode(kind);
         foreach (var horizon in DevelopmentTradingPortfolioOptions.Horizons)
             foreach (var family in new[]
             {

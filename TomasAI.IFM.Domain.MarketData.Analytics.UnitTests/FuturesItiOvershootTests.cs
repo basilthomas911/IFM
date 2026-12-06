@@ -52,19 +52,13 @@ public sealed class FuturesItiOvershootTests
         var start = Start(period, up);
         var ordinaryPrice = start.TrendExtreme + sign * start.BandSize * 1.01;
         var previous = start;
-        if (up && period == TimeFrameType.Daily)
+        if (period == TimeFrameType.Daily)
         {
             previous = Next(start, ordinaryPrice); // Daily's band-qualified Trending is enabled.
             Assert.Equal(IntrinsicTimeModeType.Trending, previous.IntrinsicTimeMode);
         }
-        else if (up)
-            Assert.False(FuturesItiSignalCompute.TryCompute(Command(period, ordinaryPrice, 1), start, out _));
         else
-        {
-            previous = Next(start, ordinaryPrice);
-            Assert.Equal(IntrinsicTimeModeType.TrendExtremeChanged, previous.IntrinsicTimeMode);
-            Assert.True(previous.BandLevel < 1);
-        }
+            Assert.False(FuturesItiSignalCompute.TryCompute(Command(period, ordinaryPrice, 1), start, out _));
 
         var extended = Next(previous, start.TrendPrice + sign * start.Threshold * 1.4);
         Assert.Equal(IntrinsicTimeModeType.TrendOvershootExtended, extended.IntrinsicTimeMode);
@@ -93,22 +87,14 @@ public sealed class FuturesItiOvershootTests
 
         var returnPrice = start.TrendPrice + sign * start.Threshold * 0.85;
         var returned = secondPullback;
-        if (up && period == TimeFrameType.Daily)
+        if (period == TimeFrameType.Daily)
         {
             returned = Next(secondPullback, returnPrice);
             Assert.Equal(IntrinsicTimeModeType.Trending, returned.IntrinsicTimeMode);
             Assert.Equal(start.IntrinsicTimeGroupId, returned.IntrinsicTimeGroupId);
         }
-        else if (up)
-            Assert.False(FuturesItiSignalCompute.TryCompute(Command(period, returnPrice, 5), secondPullback, out _));
         else
-        {
-            returned = Next(secondPullback, returnPrice);
-            Assert.True(returned.BandLevel < 1);
-            Assert.Equal(IntrinsicTimeModeType.TrendReversalChanged, returned.IntrinsicTimeMode);
-            Assert.Equal(higherExtreme.TrendExtreme, returned.TrendExtreme);
-            Assert.Equal(start.IntrinsicTimeGroupId, returned.IntrinsicTimeGroupId);
-        }
+            Assert.False(FuturesItiSignalCompute.TryCompute(Command(period, returnPrice, 5), secondPullback, out _));
 
         var reentered = Next(returned, returned.TrendExtreme + sign * returned.BandSize * 1.01);
         Assert.Equal(IntrinsicTimeModeType.TrendOvershootExtended, reentered.IntrinsicTimeMode);
@@ -124,13 +110,12 @@ public sealed class FuturesItiOvershootTests
     public void Exact_band_qualifies_but_inside_band_and_level_changes_alone_do_not(TimeFrameType period, bool up)
     {
         var start = Start(period, up);
-        if (up)
-            start = Next(start, start.TrendPrice + start.Threshold * 1.4);
+        start = Next(start, start.TrendPrice + (up ? 1 : -1) * start.Threshold * 1.4);
         var boundary = start.TrendExtreme + (up ? start.BandSize : -start.BandSize);
         var inside = up ? Math.BitDecrement(boundary) : Math.BitIncrement(boundary);
         Assert.False(FuturesItiSignalCompute.TryCompute(Command(period, inside, 1), start, out _));
         Assert.True(FuturesItiSignalCompute.TryCompute(Command(period, boundary, 1), start, out var moved));
-        Assert.Equal(up ? IntrinsicTimeModeType.TrendOvershootExtended : IntrinsicTimeModeType.TrendExtremeChanged, moved.IntrinsicTimeMode);
+        Assert.Equal(IntrinsicTimeModeType.TrendOvershootExtended, moved.IntrinsicTimeMode);
         var levelOnly = Command(period, moved.IntrinsicPrice, 2) with { VixFuturesPrice = 1 };
         Assert.False(FuturesItiSignalCompute.TryCompute(levelOnly, moved, out _));
     }

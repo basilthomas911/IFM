@@ -108,7 +108,8 @@ impl MarketData {
             else {
                 return Ok((true, None));
             };
-            let price = price_policy::calculate(raw, options, self.clock_ticks()?, maximum_age)?;
+            let lead=self.options.control.intent().and_then(|i|i.background.as_ref().map(|b|b.policy.maximum_lead)).unwrap_or(0);
+            let price = price_policy::calculate_with_lead(raw, options, self.clock_ticks()?, maximum_age,lead)?;
             let after = self.health(lane).status();
             return Ok((
                 true,

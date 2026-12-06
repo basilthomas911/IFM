@@ -1,3 +1,4 @@
+using TomasAI.IFM.Domain.Reference.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -91,7 +92,7 @@ public sealed class MarketConditionConfigurationDbTests(MarketConditionConfigura
         var parameterSet = ParameterSet();
         var effectiveFromUtc = UtcNow().AddMinutes(5);
         await fixture.Context.InsertMarketConditionDraftAsync(parameterSet, "MC-02 future", "mc-02-tests");
-        await fixture.Context.PublishAsync(StrategyParameterSetKind.MarketCondition,
+        await fixture.Context.PublishQualifiedAsync(StrategyParameterSetKind.MarketCondition,
             parameterSet.ParameterSetId, parameterSet.Version, effectiveFromUtc);
 
         var before = await fixture.Context.GetEffectiveMarketConditionAsync(
@@ -112,9 +113,9 @@ public sealed class MarketConditionConfigurationDbTests(MarketConditionConfigura
         var effectiveFromUtc = UtcNow().AddMinutes(-10);
         var retiredAtUtc = UtcNow().AddMinutes(-1);
         await fixture.Context.InsertMarketConditionDraftAsync(parameterSet, "MC-02 retire", "mc-02-tests");
-        await fixture.Context.PublishAsync(StrategyParameterSetKind.MarketCondition,
+        await fixture.Context.PublishQualifiedAsync(StrategyParameterSetKind.MarketCondition,
             parameterSet.ParameterSetId, parameterSet.Version, effectiveFromUtc);
-        await fixture.Context.RetireAsync(StrategyParameterSetKind.MarketCondition,
+        await fixture.Context.RetireQualifiedAsync(StrategyParameterSetKind.MarketCondition,
             parameterSet.ParameterSetId, parameterSet.Version, retiredAtUtc);
 
         var selected = await fixture.Context.GetEffectiveMarketConditionAsync(
@@ -134,9 +135,9 @@ public sealed class MarketConditionConfigurationDbTests(MarketConditionConfigura
         var newer = ParameterSet(fundId: fundId);
         await fixture.Context.InsertMarketConditionDraftAsync(older, "MC-02 ambiguity older", "mc-02-tests");
         await fixture.Context.InsertMarketConditionDraftAsync(newer, "MC-02 ambiguity newer", "mc-02-tests");
-        await fixture.Context.PublishAsync(StrategyParameterSetKind.MarketCondition,
+        await fixture.Context.PublishQualifiedAsync(StrategyParameterSetKind.MarketCondition,
             older.ParameterSetId, older.Version, UtcNow().AddMinutes(-2));
-        await fixture.Context.PublishAsync(StrategyParameterSetKind.MarketCondition,
+        await fixture.Context.PublishQualifiedAsync(StrategyParameterSetKind.MarketCondition,
             newer.ParameterSetId, newer.Version, UtcNow().AddMinutes(-1));
 
         var action = () => fixture.Context.GetEffectiveMarketConditionAsync(
@@ -153,27 +154,27 @@ public sealed class MarketConditionConfigurationDbTests(MarketConditionConfigura
         var parameterSet = ParameterSet();
         var effectiveFromUtc = UtcNow().AddMinutes(-1);
 
-        await FluentActions.Invoking(() => fixture.Context.PublishAsync(StrategyParameterSetKind.MarketCondition,
+        await FluentActions.Invoking(() => fixture.Context.PublishQualifiedAsync(StrategyParameterSetKind.MarketCondition,
                 missing.ParameterSetId, missing.Version, effectiveFromUtc))
             .Should().ThrowAsync<InvalidOperationException>().WithMessage("*exactly one Draft*");
 
         await fixture.Context.InsertMarketConditionDraftAsync(parameterSet, "MC-02 lifecycle", "mc-02-tests");
-        await FluentActions.Invoking(() => fixture.Context.RetireAsync(StrategyParameterSetKind.MarketCondition,
+        await FluentActions.Invoking(() => fixture.Context.RetireQualifiedAsync(StrategyParameterSetKind.MarketCondition,
                 parameterSet.ParameterSetId, parameterSet.Version, UtcNow()))
             .Should().ThrowAsync<InvalidOperationException>().WithMessage("*exactly one Published*");
 
-        await fixture.Context.PublishAsync(StrategyParameterSetKind.MarketCondition,
+        await fixture.Context.PublishQualifiedAsync(StrategyParameterSetKind.MarketCondition,
             parameterSet.ParameterSetId, parameterSet.Version, effectiveFromUtc);
-        await FluentActions.Invoking(() => fixture.Context.PublishAsync(StrategyParameterSetKind.MarketCondition,
+        await FluentActions.Invoking(() => fixture.Context.PublishQualifiedAsync(StrategyParameterSetKind.MarketCondition,
                 parameterSet.ParameterSetId, parameterSet.Version, effectiveFromUtc))
             .Should().ThrowAsync<InvalidOperationException>().WithMessage("*exactly one Draft*");
-        await FluentActions.Invoking(() => fixture.Context.RetireAsync(StrategyParameterSetKind.MarketCondition,
+        await FluentActions.Invoking(() => fixture.Context.RetireQualifiedAsync(StrategyParameterSetKind.MarketCondition,
                 parameterSet.ParameterSetId, parameterSet.Version, effectiveFromUtc.AddTicks(-1)))
             .Should().ThrowAsync<StorageException>();
 
-        await fixture.Context.RetireAsync(StrategyParameterSetKind.MarketCondition,
+        await fixture.Context.RetireQualifiedAsync(StrategyParameterSetKind.MarketCondition,
             parameterSet.ParameterSetId, parameterSet.Version, UtcNow());
-        await FluentActions.Invoking(() => fixture.Context.RetireAsync(StrategyParameterSetKind.MarketCondition,
+        await FluentActions.Invoking(() => fixture.Context.RetireQualifiedAsync(StrategyParameterSetKind.MarketCondition,
                 parameterSet.ParameterSetId, parameterSet.Version, UtcNow()))
             .Should().ThrowAsync<InvalidOperationException>().WithMessage("*exactly one Published*");
     }
@@ -183,7 +184,7 @@ public sealed class MarketConditionConfigurationDbTests(MarketConditionConfigura
     {
         var parameterSet = ParameterSet();
         await fixture.Context.InsertMarketConditionDraftAsync(parameterSet, "MC-02 immutable", "mc-02-tests");
-        await fixture.Context.PublishAsync(StrategyParameterSetKind.MarketCondition,
+        await fixture.Context.PublishQualifiedAsync(StrategyParameterSetKind.MarketCondition,
             parameterSet.ParameterSetId, parameterSet.Version, UtcNow().AddMinutes(-1));
 
         Func<Task> update = async () =>

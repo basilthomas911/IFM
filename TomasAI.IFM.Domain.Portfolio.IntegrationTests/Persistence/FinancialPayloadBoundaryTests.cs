@@ -1,4 +1,4 @@
-using TomasAI.IFM.Application.Storage.EventSourceDb.Diagnostics;
+using TomasAI.IFM.Framework.Telemetry.Financial;
 using FluentAssertions;
 using TomasAI.IFM.Domain.Portfolio.Financial.Repository;
 using TomasAI.IFM.Domain.Portfolio.GeneralLedger.Command;

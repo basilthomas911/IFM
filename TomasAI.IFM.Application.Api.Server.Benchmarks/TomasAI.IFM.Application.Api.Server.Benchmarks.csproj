@@ -33,4 +33,4 @@
   <ItemGroup><Compile Include="../test-support/FuturesOptionRoutingDeliveryFixture.cs" Link="Support/FuturesOptionRoutingDeliveryFixture.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../test-support/BrokerOrderDeliveryFixture.cs" Link="Support/BrokerOrderDeliveryFixture.cs" /></ItemGroup>
   <ItemGroup><Compile Include="../test-support/BrokerEmulatorSettlementFixture.cs" Link="Support/BrokerEmulatorSettlementFixture.cs" /></ItemGroup>
-<ItemGroup><Compile Include="../test-support/BrokerObservationDeliveryFixture.cs" Link="Support/BrokerObservationDeliveryFixture.cs" /></ItemGroup><ItemGroup><Compile Include="../test-support/WorkflowDispatchDeliveryFixture.cs" Link="Support/WorkflowDispatchDeliveryFixture.cs" /></ItemGroup></Project>
+<ItemGroup><Compile Include="../test-support/BrokerObservationDeliveryFixture.cs" Link="Support/BrokerObservationDeliveryFixture.cs" /></ItemGroup><ItemGroup><Compile Include="../test-support/WorkflowDispatchDeliveryFixture.cs" Link="Support/WorkflowDispatchDeliveryFixture.cs" /></ItemGroup><ItemGroup><ProjectReference Include="../TomasAI.IFM.Framework.Storage/TomasAI.IFM.Framework.Storage.csproj" /></ItemGroup></Project>

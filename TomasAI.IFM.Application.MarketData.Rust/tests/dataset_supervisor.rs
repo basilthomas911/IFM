@@ -22,6 +22,7 @@ struct NativeFactory {
     starts: AtomicUsize,
     failures: AtomicUsize,
     panic_first: AtomicBool,
+    fail_readiness: AtomicBool,
     live: Arc<AtomicUsize>,
     maximum: Arc<AtomicUsize>,
     controls: Mutex<Vec<watch::Sender<Readiness>>>,
@@ -36,6 +37,7 @@ impl NativeFactory {
             starts: AtomicUsize::new(0),
             failures: AtomicUsize::new(0),
             panic_first: AtomicBool::new(false),
+            fail_readiness: AtomicBool::new(false),
             live: Arc::new(AtomicUsize::new(0)),
             maximum: Arc::new(AtomicUsize::new(0)),
             controls: Mutex::new(Vec::new()),
@@ -108,7 +110,7 @@ impl Factory for NativeFactory {
         let (health, observed) = watch::channel(Readiness {
             setup_complete: false,
             proofs: self.proofs.clone(),
-            failure: None,
+            failure: self.fail_readiness.load(Ordering::Acquire).then(||"USTreasury pricing reference HTTP 404".into()),
             deadline: None,
         });
         self.controls.lock().unwrap().push(health);
@@ -557,4 +559,24 @@ async fn explicit_retry_after_terminal_failure_gets_one_final_reset_but_maintena
         .await
         .unwrap();
     assert!(root.disposable().unwrap());
+}
+
+#[tokio::test(start_paused=true)]
+async fn asynchronous_reference_failures_cannot_spin_generations_or_interrupt_futures(){
+ let root=Arc::new(Owner::default());let factory=NativeFactory::new(proofs());factory.fail_readiness.store(true,Ordering::Release);
+ let options=Supervisor::start(root.clone(),factory.clone(),Some(Arc::new(1)),required(),Deadline::recovery()).unwrap();
+ let futures_factory=NativeFactory::new(proofs());
+ let futures=Supervisor::start(root.clone(),futures_factory.clone(),Some(Arc::new(2)),required(),Deadline::recovery()).unwrap();
+ settle().await;
+ for _ in 0..1200 {advance(Duration::from_millis(100)).await;settle().await;}
+ assert!(factory.starts.load(Ordering::SeqCst)<=32,"async failures must be paced across owners");
+ assert_eq!(options.recovery().failures(0,16).len(),1,"one original two-minute incident, then one final reset");
+ assert_eq!(futures.recovery().status().phase,Phase::Running);assert_eq!(futures_factory.starts.load(Ordering::SeqCst),1);
+ factory.fail_readiness.store(false,Ordering::Release);
+ for _ in 0..60 {advance(Duration::from_millis(100)).await;settle().await;}
+ assert_eq!(options.recovery().status().phase,Phase::Running);
+ assert!(options.recovery().status().root_error.is_none());assert!(options.recovery().status().latest_error.is_none());
+ assert_eq!(options.recovery().failures(0,16).len(),1,"recovery does not erase history");
+ assert_eq!(factory.maximum.load(Ordering::SeqCst),1);
+ options.cancel();futures.cancel();options.join(Deadline::recovery()).await.unwrap();futures.join(Deadline::recovery()).await.unwrap();root.stop().unwrap();
 }

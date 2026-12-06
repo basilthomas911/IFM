@@ -33,4 +33,6 @@ public sealed record SelectionVariantRule
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1819", Justification = "Preserve the existing serialized array payload and public trade model contract.")]
     [Key(10), JsonRequired] public AssessmentVolatility[] AllowedVolatilityBehavior { get => [.. _AllowedVolatilityBehavior]; init => _AllowedVolatilityBehavior = value is null ? [] : [.. value]; }
     [Key(11), JsonRequired] public int Preference { get; init; }
+    /// <summary>Explicit new ES/Daily policy binding; historical variant direction rules remain unchanged.</summary>
+    [Key(12), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? EsDailyPolicy { get; init; }
 }

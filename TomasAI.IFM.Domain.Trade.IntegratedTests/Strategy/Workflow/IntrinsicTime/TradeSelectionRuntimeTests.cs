@@ -1,3 +1,4 @@
+using TomasAI.IFM.Domain.Reference.Configuration;
 using TomasAI.IFM.Domain.Portfolio.Shared.Common;
 using TomasAI.IFM.Domain.Trade.Shared;
 using NSubstitute;
@@ -45,7 +46,10 @@ public sealed partial class TradeSelectionRuntimeTests(TomasAI.IFM.IntegrationTe
     [InlineData(TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType.Monthly)]
     public async Task Expired_market_permission_does_not_lose_a_durable_NoTrade_result(TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType horizon)
     {
-        await using var factory = Host(); _ = factory.CreateClient();
+        await using var isolated = new TomasAI.IFM.IntegrationTesting.IsolatedIntegrationInfrastructure("selectiondeadline", includeCql: false);
+        await isolated.StartBrokerOnlyAsync();
+        await using var factory = Host(brokerUrl: isolated.NatsUrl); _ = factory.CreateClient();
+        await IsolatedApplicationStartup.StartAsync(factory.Services);
         var producer = factory.Services.GetRequiredService<IActorProducer>();
         await producer.StartAsync(new(ActorType.Realtime, "SelectionDeadlineVerification"));
         try
@@ -79,8 +83,13 @@ public sealed partial class TradeSelectionRuntimeTests(TomasAI.IFM.IntegrationTe
     [Fact, Trait("Gate", "TS-05"), Trait("Gate", "TS-07")]
     public async Task Production_Function_over_NATS_projects_and_appends_Postgres_with_idempotent_replay()
     {
-        await using var factory = Host(); _ = factory.CreateClient();
+        await using var broker = new TomasAI.IFM.IntegrationTesting.IsolatedIntegrationInfrastructure("esdailytransport", includeCql: false);
+        await broker.StartBrokerOnlyAsync();
+        await using var factory = Host(brokerUrl: broker.NatsUrl); _ = factory.CreateClient();
+        await IsolatedApplicationStartup.StartAsync(factory.Services);
         var supervisor = factory.Services.GetRequiredService<IActorSupervisor>();
+        var bootstrap = ActorSystemBootstrap.For(supervisor);
+        output.WriteLine($"Full-host Function preflight: actor bootstrap complete={bootstrap.IsComplete}; business active={bootstrap.BusinessIsActive}; supervisor ready={supervisor.IsReady}.");
         var producer = factory.Services.GetRequiredService<IActorProducer>(); await producer.StartAsync(new(ActorType.Realtime, "TradeSelectionVerification"));
         try
         {
@@ -127,7 +136,11 @@ public sealed partial class TradeSelectionRuntimeTests(TomasAI.IFM.IntegrationTe
     [Fact, Trait("Gate", "TS-02")]
     public async Task Typed_policy_and_activation_use_real_Postgres_immutable_lifecycle()
     {
-        await using var factory = Host(); _ = factory.CreateClient(); var supervisor = factory.Services.GetRequiredService<IActorSupervisor>();
+        await using var isolated = new TomasAI.IFM.IntegrationTesting.IsolatedIntegrationInfrastructure("selectiontyped", includeCql: false);
+        await isolated.StartBrokerOnlyAsync();
+        await using var factory = Host(brokerUrl: isolated.NatsUrl); _ = factory.CreateClient();
+        await IsolatedApplicationStartup.StartAsync(factory.Services);
+        var supervisor = factory.Services.GetRequiredService<IActorSupervisor>();
         try
         {
             await factory.Services.GetRequiredService<ConfigurationSchemaDb>().CreateAllAsync();
@@ -136,7 +149,7 @@ public sealed partial class TradeSelectionRuntimeTests(TomasAI.IFM.IntegrationTe
             await db.InsertTradeSelectionDraftAsync(p, "Trade selection integration fixture", "integration");
             var draft = await db.GetTradeSelectionVersionAsync(p.ParameterSetId, p.Version); draft!.PayloadSha256.Should().Be(TradeSelectionPolicy.Hash(p));
             Func<Task> premature = () => db.GetEffectiveTradeSelectionVersionAsync(p.ParameterSetId, p.Version, draft.PayloadSha256, at); await premature.Should().ThrowAsync<InvalidOperationException>();
-            await db.PublishAsync(StrategyParameterSetKind.TradeSelection, p.ParameterSetId, p.Version, at);
+            await db.PublishQualifiedAsync(StrategyParameterSetKind.TradeSelection, p.ParameterSetId, p.Version, at);
             var exact = await db.GetEffectiveTradeSelectionVersionAsync(p.ParameterSetId, p.Version, draft.PayloadSha256, at); exact.Status.Should().Be(ConfigurationParameterSetStatus.Published);
             var activation = new TradeSelectionActivation
             {
@@ -150,7 +163,7 @@ public sealed partial class TradeSelectionRuntimeTests(TomasAI.IFM.IntegrationTe
                 SelectionPolicyReference = new() { Kind = CatalogPipelineParameterKind.TradeSelection, Id = p.ParameterSetId, Version = 1, PayloadSha256 = draft.PayloadSha256 }
             };
             await db.InsertTradeSelectionActivationDraftAsync(activation, "Trade selection integration fixture", "integration");
-            await db.PublishAsync(StrategyParameterSetKind.IntrinsicTimeStrategyWorkflow, activation.ParameterSetId, 1, at);
+            await db.PublishQualifiedAsync(StrategyParameterSetKind.IntrinsicTimeStrategyWorkflow, activation.ParameterSetId, 1, at);
             var active = await db.GetEffectiveTradeSelectionActivationAsync(activation.ParameterSetId, 1, activation.Hash(), at); active.Should().BeEquivalentTo(activation);
             var storage = factory.Services.GetRequiredService<IDbContextFactory>();
             async Task Tamper(string table, Guid id) => await storage.ConfigurationDb.Use("SelectionVerification.Immutable", $"UPDATE reference_configuration.{table} SET description='changed' WHERE parameter_set_id=$1 AND version=1;")
@@ -159,12 +172,12 @@ public sealed partial class TradeSelectionRuntimeTests(TomasAI.IFM.IntegrationTe
             Func<Task> changeActivation = () => Tamper("intrinsic_time_strategy_workflow_parameter_set", activation.ParameterSetId); await changeActivation.Should().ThrowAsync<Exception>();
             var construction = new SelectionConstructionPolicy { SchemaVersion = 1, ParameterSetId = Guid.NewGuid(), Version = 1, MaximumLegs = 4, MinimumDaysToExpiry = 7, MaximumDaysToExpiry = 90, MinimumWingWidth = 5.000m, MaximumWingWidth = 10m, DeltaUnits = "UnderlyingEquivalent", MaximumDeltaTolerance = .10m };
             await db.InsertSelectionConstructionDraftAsync(construction, "Trade selection constraint fixture", "integration");
-            await db.PublishAsync(StrategyParameterSetKind.OrderComposition, construction.ParameterSetId, 1, at);
+            await db.PublishQualifiedAsync(StrategyParameterSetKind.OrderComposition, construction.ParameterSetId, 1, at);
             var stored = await db.GetSelectionPipelinePolicyAsync(CatalogPipelineParameterKind.OrderComposition, construction.ParameterSetId, 1); TradeSelectionContracts.ValidatePipelinePolicy(stored!); stored!.PayloadSha256.Should().Be(construction.Hash());
             Func<Task> changeConstruction = () => Tamper("order_composition_parameter_set", construction.ParameterSetId); await changeConstruction.Should().ThrowAsync<Exception>();
-            await db.RetireAsync(StrategyParameterSetKind.OrderComposition, construction.ParameterSetId, 1, at.AddMilliseconds(1));
-            await db.RetireAsync(StrategyParameterSetKind.IntrinsicTimeStrategyWorkflow, activation.ParameterSetId, 1, at.AddMilliseconds(1));
-            await db.RetireAsync(StrategyParameterSetKind.TradeSelection, p.ParameterSetId, 1, at.AddMilliseconds(1));
+            await db.RetireQualifiedAsync(StrategyParameterSetKind.OrderComposition, construction.ParameterSetId, 1, at.AddMilliseconds(1));
+            await db.RetireQualifiedAsync(StrategyParameterSetKind.IntrinsicTimeStrategyWorkflow, activation.ParameterSetId, 1, at.AddMilliseconds(1));
+            await db.RetireQualifiedAsync(StrategyParameterSetKind.TradeSelection, p.ParameterSetId, 1, at.AddMilliseconds(1));
             Func<Task> retired = () => db.GetEffectiveTradeSelectionVersionAsync(p.ParameterSetId, p.Version, draft.PayloadSha256, DateTime.UtcNow); await retired.Should().ThrowAsync<InvalidOperationException>();
         }
         finally { await global::SupervisorTestLifecycle.ShutdownAsync(factory.Services); }
@@ -205,12 +218,16 @@ public sealed partial class TradeSelectionRuntimeTests(TomasAI.IFM.IntegrationTe
     public async Task Actual_Postgres_projection_orphan_after_append_failure_is_recovered_by_the_identical_Function_request()
     {
         var recorder = new FailingRepository();
+        await using var isolated = new TomasAI.IFM.IntegrationTesting.IsolatedIntegrationInfrastructure("selectioncrash", includeCql: false);
+        await isolated.StartBrokerOnlyAsync();
         await using var factory = Host(services =>
         {
             var container = (SimpleInjector.Container)services.Single(x => x.ServiceType == typeof(SimpleInjector.Container)).ImplementationInstance!;
             container.Register<TradeSelectionFunctionStateRepository>(); recorder.Resolve = () => container.GetInstance<TradeSelectionFunctionStateRepository>();
             container.RegisterInstance<IEventSourceFunctionStateRepository<TradeSelectionFunctionState, ExecuteTradeSelectionPipelineCommand>>(recorder);
-        }); _ = factory.CreateClient(); var supervisor = factory.Services.GetRequiredService<IActorSupervisor>();
+        }, brokerUrl: isolated.NatsUrl); _ = factory.CreateClient();
+        await IsolatedApplicationStartup.StartAsync(factory.Services);
+        var supervisor = factory.Services.GetRequiredService<IActorSupervisor>();
         var producer = factory.Services.GetRequiredService<IActorProducer>(); await producer.StartAsync(new(ActorType.Realtime, "SelectionCrashVerification"));
         try
         {
@@ -233,25 +250,51 @@ public sealed partial class TradeSelectionRuntimeTests(TomasAI.IFM.IntegrationTe
         public ValueTask SaveCompletedStateAsync(IFunctionActorContext context, TradeSelectionFunctionState state, ExecuteTradeSelectionPipelineCommand c, CancellationToken t = default)
             => Fail ? ValueTask.FromException(new InvalidOperationException("Injected completed append failure")) : Resolve().SaveCompletedStateAsync(context, state, c, t);
     }
-    TomasAI.IFM.IntegrationTesting.KestrelWebApplicationFactory<TomasAI.IFM.Application.Api.Server.ApiServerEntryPoint> Host(Action<IServiceCollection>? configure = null, string? brokerUrl = null, bool actualPortfolio = false, bool isolatedTransport = false) => sourceFactory.WithWebHostBuilder(builder => EventLogEngineQualification.Configure(builder).UseSetting("IFM_TEST_ACTOR_DOMAIN", "TomasAI.IFM.Domain.Trade,TomasAI.IFM.Domain.MarketData.Analytics" + (actualPortfolio ? ",TomasAI.IFM.Domain.Portfolio" : ""))
-        .UseSetting("IFM_TEST_NATS_URL", brokerUrl ?? DomainActorIntegrationInfrastructureFixture.NatsUrl).ConfigureServices(services =>
+    static string IsolatedHostBroker(string? requested, bool isolatedTransport)
+    {
+        var shared = DomainActorIntegrationInfrastructureFixture.NatsUrl;
+        if (!isolatedTransport) return requested ?? shared;
+        return requested is null || string.Equals(requested, shared, StringComparison.Ordinal)
+            ? Environment.GetEnvironmentVariable("IFM_CONFIGURED_TEST_NATS_URL")
+                ?? throw new InvalidOperationException("A separately owned broker is required for an additional API host.")
+            : requested;
+    }
+
+    [Fact]
+    public void Additional_host_transport_cannot_share_the_assembly_hosts_command_consumers()
+    {
+        var shared = DomainActorIntegrationInfrastructureFixture.NatsUrl;
+        var separate = Environment.GetEnvironmentVariable("IFM_CONFIGURED_TEST_NATS_URL")!;
+        Assert.NotEqual(shared, separate);
+        Assert.Equal(separate, IsolatedHostBroker(null, true));
+        Assert.Equal(separate, IsolatedHostBroker(shared, true));
+        Assert.Equal("nats://127.0.0.1:45678", IsolatedHostBroker("nats://127.0.0.1:45678", true));
+        Assert.Equal(shared, IsolatedHostBroker(null, false));
+    }
+
+    TomasAI.IFM.IntegrationTesting.KestrelWebApplicationFactory<TomasAI.IFM.Application.Api.Server.ApiServerEntryPoint> Host(Action<IServiceCollection>? configure = null, string? brokerUrl = null, bool actualPortfolio = false, bool isolatedTransport = true, bool actualMarketData = false) => sourceFactory.WithWebHostBuilder(builder => EventLogEngineQualification.Configure(builder).UseSetting("IFM_TEST_ACTOR_DOMAIN", "TomasAI.IFM.Domain.Application.Actor,TomasAI.IFM.Domain.Trade,TomasAI.IFM.Domain.MarketData.Analytics" + (actualPortfolio ? ",TomasAI.IFM.Domain.Portfolio" : "")
+        + (actualMarketData ? ",TomasAI.IFM.Domain.MarketData,TomasAI.IFM.Domain.MarketData.Securities,TomasAI.IFM.Domain.Reference" : ""))
+        .UseSetting("IFM_TEST_NATS_URL", IsolatedHostBroker(brokerUrl, isolatedTransport)).ConfigureServices(services =>
         {
-            if (isolatedTransport && brokerUrl is not null)
+            services.RemoveAll<TomasAI.IFM.Domain.Application.Shared.IApplicationStartupActivities>();
+            services.AddSingleton<TomasAI.IFM.Domain.Application.Shared.IApplicationStartupActivities, IsolatedApplicationStartup>();
+            if (isolatedTransport)
             {
+                var transportUrl = IsolatedHostBroker(brokerUrl, isolatedTransport);
                 // The assembly-shared host remains alive on its own broker. Bind every
                 // transport role explicitly so its consumers cannot steal this host's requests.
                 services.RemoveAll<INatsProducerOptions>();
-                services.AddSingleton<INatsProducerOptions>(new NatsProducerOptions { Url = brokerUrl });
+                services.AddSingleton<INatsProducerOptions>(new NatsProducerOptions { Url = transportUrl });
                 services.RemoveAll<INatsEventListenerOptions>();
-                services.AddSingleton<INatsEventListenerOptions>(new NatsEventListenerOptions { Url = brokerUrl });
+                services.AddSingleton<INatsEventListenerOptions>(new NatsEventListenerOptions { Url = transportUrl });
                 services.RemoveAll<INatsJetStreamProducerOptions>();
-                services.AddSingleton<INatsJetStreamProducerOptions>(new NatsJetStreamProducerOptions { Url = brokerUrl });
+                services.AddSingleton<INatsJetStreamProducerOptions>(new NatsJetStreamProducerOptions { Url = transportUrl });
                 var consumer = services.Last(value => value.ServiceType == typeof(INatsConsumerOptions)).ImplementationInstance as NatsConsumerOptions
                     ?? throw new InvalidOperationException("Expected explicit Core NATS consumer settings.");
-                consumer.Url = brokerUrl;
+                consumer.Url = transportUrl;
                 var eventConsumer = services.Last(value => value.ServiceType == typeof(INatsJetStreamConsumerOptions)).ImplementationInstance as NatsJetStreamConsumerOptions
                     ?? throw new InvalidOperationException("Expected explicit JetStream consumer settings.");
-                eventConsumer.Url = brokerUrl;
+                eventConsumer.Url = transportUrl;
             }
             services.AddSingleton(new IntrinsicTimeStrategyWorkflowOptions { Enabled = false });
             var validators = TradeSelectionCatalogCapabilities.Create().Concat(TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.OrderComposer.Model.CompositionCatalogCapabilities.Create())
@@ -259,6 +302,8 @@ public sealed partial class TradeSelectionRuntimeTests(TomasAI.IFM.IntegrationTe
             var registry = new StrategyCatalogCapabilityRegistry(validators); services.RemoveAll<IStrategyCatalogCapabilities>(); services.AddSingleton<IStrategyCatalogCapabilities>(registry);
             var container = (SimpleInjector.Container)services.Single(x => x.ServiceType == typeof(SimpleInjector.Container)).ImplementationInstance!;
             container.Options.AllowOverridingRegistrations = true;
+            container.Register<TomasAI.IFM.Domain.Application.Shared.IApplicationStartupActivities>(
+                () => new IsolatedApplicationStartup(container.GetInstance<IActorSupervisor>()), SimpleInjector.Lifestyle.Singleton);
             if (!actualPortfolio)
             {
                 var authority = Substitute.For<IPortfolioQueryApi>();

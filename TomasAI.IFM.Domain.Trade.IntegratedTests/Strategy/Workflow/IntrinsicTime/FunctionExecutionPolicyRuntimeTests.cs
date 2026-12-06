@@ -34,7 +34,7 @@ public sealed partial class TradeSelectionRuntimeTests
             var container = (SimpleInjector.Container)services.Single(x => x.ServiceType == typeof(SimpleInjector.Container)).ImplementationInstance!;
             container.RegisterInstance<IMarketConditionAssessmentSnapshotProvider>(source);
         });
-        _ = factory.CreateClient();
+        await IsolatedApplicationStartup.StartHostAsync(factory);
         var supervisor = factory.Services.GetRequiredService<IActorSupervisor>();
         var producer = factory.Services.GetRequiredService<IActorProducer>();
         await producer.StartAsync(new(ActorType.Realtime, "AssessmentPolicyVerification"));
@@ -67,7 +67,7 @@ public sealed partial class TradeSelectionRuntimeTests
     public async Task Mapped_expired_policy_returns_timeout_over_NATS_without_completed_state(bool regime)
     {
         await using var factory = Host();
-        _ = factory.CreateClient();
+        await IsolatedApplicationStartup.StartHostAsync(factory);
         var supervisor = factory.Services.GetRequiredService<IActorSupervisor>();
         var producer = factory.Services.GetRequiredService<IActorProducer>();
         await producer.StartAsync(new(ActorType.Realtime, "ExpiredPolicyVerification"));

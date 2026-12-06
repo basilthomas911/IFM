@@ -52,7 +52,9 @@ public static class TradeSelectionPolicy
         Require(string.Equals(p.InstrumentRoot,"ES",StringComparison.Ordinal) && IsHorizon(p.TargetHorizon) && !string.IsNullOrWhiteSpace(p.ProfileCode) && p.ProfileCode.Length <= 100, "Invalid root/horizon/profile.");
         Require(p.MinimumRegimeConfidence is >= 0 and <= 1 && p.MinimumAssessmentConfidence is >= 0 and <= 1, "Confidence must be in [0,1].");
         Require(p.UnknownEvidencePolicy == UnknownEvidencePolicy.NoTrade, "Unsupported Unknown policy.");
-        Require(string.Equals(p.RankingPolicyVersion,"ts-rank-v1",StringComparison.Ordinal) && string.Equals(p.ReasonCodeCatalogVersion,"ts-reasons-v1",StringComparison.Ordinal) && string.Equals(p.SummaryTemplateVersion,"ts-summary-v1",StringComparison.Ordinal) && string.Equals(p.DirectionMappingVersion,"ts-direction-v1",StringComparison.Ordinal), "Unsupported semantic version.");
+        var esDaily = p.VariantRules.Any(rule => rule.EsDailyPolicy is not null);
+        Require(!esDaily || p.TargetHorizon == TimeFrameType.Daily, "ES/Daily direction binding requires Daily horizon.");
+        Require(string.Equals(p.RankingPolicyVersion,"ts-rank-v1",StringComparison.Ordinal) && string.Equals(p.ReasonCodeCatalogVersion,"ts-reasons-v1",StringComparison.Ordinal) && string.Equals(p.SummaryTemplateVersion,"ts-summary-v1",StringComparison.Ordinal) && string.Equals(p.DirectionMappingVersion,esDaily ? "ts-direction-es-daily-v1" : "ts-direction-v1",StringComparison.Ordinal), "Unsupported semantic version.");
         Require(p.MaximumAssignments is >= 1 and <= 16 && p.MaximumCandidates is >= 1 and <= 64 && p.MaximumCatalogDefinitions is >= 1 and <= 256, "Invalid cardinality limits.");
         Require(p.MaximumBindingPayloadBytes is >= 65536 and <= 262144 && p.MaximumResultPayloadBytes is >= 65536 and <= 524288, "Invalid payload limits.");
         Require(p.MaximumExecutionMilliseconds is >= 1 and <= 60000 && p.ResultLifetimeSeconds is >= 1 and <= 300 && p.FutureClockSkewSeconds is >= 0 and <= 60, "Invalid time limits.");
@@ -86,6 +88,19 @@ public static class TradeSelectionPolicy
             Require(valid, "Unsupported variant signature.");
             Set(r.AllowedRegimeDirections); Set(r.AllowedTrendPhases); Set(r.AllowedTrendStrengths); Set(r.AllowedStructureClassifications); Set(r.AllowedAssessmentConditions); Set(r.AllowedVolatilityBehavior);
             var direction = (string.Equals(r.Bias,"Balanced",StringComparison.Ordinal)) switch { true => RegimeDirection.Neutral, false => (string.Equals(r.Bias,"Bullish",StringComparison.Ordinal)) switch { true => RegimeDirection.Up, false => RegimeDirection.Down } };
+            if (r.EsDailyPolicy is { } policy)
+            {
+                var expected = policy switch
+                {
+                    "ES.Daily.MorningBull.GuardedEntry.v1" => ("Long", "Bullish", RegimeDirection.Up),
+                    "ES.Daily.AfternoonBull.ExtensionFade.v1" => ("Short", "Bearish", RegimeDirection.Up),
+                    "ES.Daily.AfternoonBear.ExtensionShort.v1" => ("Short", "Bearish", RegimeDirection.Down),
+                    _ => throw new ArgumentException("Unsupported ES/Daily policy binding.")
+                };
+                Require(r.BuilderCapabilityCode == "Future" && r.Side == expected.Item1 && r.Bias == expected.Item2,
+                    "ES/Daily policy requires its exact futures order side and bias.");
+                direction = expected.Item3;
+            }
             Require(r.AllowedRegimeDirections.All(x => x == direction), "Variant direction cannot invert its declared bias.");
         }
     }

@@ -27,4 +27,5 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
-<ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.DatabaseBackup.Adapters.AwsCloud/TomasAI.IFM.Application.DatabaseBackup.Adapters.AwsCloud.csproj" /></ItemGroup><ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.DatabaseBackup.Adapters.LocalWorkstation/TomasAI.IFM.Application.DatabaseBackup.Adapters.LocalWorkstation.csproj" /></ItemGroup><ItemGroup><Using Include="TomasAI.IFM.Framework.Messaging.Nats" /></ItemGroup></Project>
+<ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.DatabaseBackup.Adapters.AwsCloud/TomasAI.IFM.Application.DatabaseBackup.Adapters.AwsCloud.csproj" /></ItemGroup><ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.DatabaseBackup.Adapters.LocalWorkstation/TomasAI.IFM.Application.DatabaseBackup.Adapters.LocalWorkstation.csproj" /></ItemGroup><ItemGroup><Using Include="TomasAI.IFM.Framework.Messaging.Nats" /></ItemGroup>  <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.SystemAdmin/TomasAI.IFM.Application.SystemAdmin.csproj" /></ItemGroup>
+</Project>

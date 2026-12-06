@@ -54,7 +54,8 @@ public sealed class DailyAtrFuturesTests
         var view=S.View() with{TriggerEvent=dc,TriggerEventId=dc.Id};
         var arm=DailyFuturesEntryRules.Advance(null,view,false);
         var low=Step(89,2);
-        Assert.Equal(IntrinsicTimeModeType.TrendExtremeChanged,low.FuturesItiSignal.IntrinsicTimeMode);
+        // The symmetric legacy detector publishes band progress before overshoot without moving its structural low.
+        Assert.Equal(IntrinsicTimeModeType.Trending,low.FuturesItiSignal.IntrinsicTimeMode);
         view=view with{TriggerEvent=low,TriggerEventId=low.Id,DailyFuturesEntry=arm};
         Assert.Null(DailyFuturesEntryRules.Rejection(view,RegimeDirection.Down,S.At.AddSeconds(2)));
     }

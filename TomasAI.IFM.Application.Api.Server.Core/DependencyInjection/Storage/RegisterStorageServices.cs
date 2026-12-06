@@ -1,3 +1,4 @@
+using TomasAI.IFM.Application.Storage.Composition;
 using TomasAI.IFM.Domain.MarketData.Securities.Persistence;
 using TomasAI.IFM.Shared.EventModelActor.Contracts;
 using ISequenceIdDbContext = TomasAI.IFM.Shared.Identity.ISequenceIdDbContext;

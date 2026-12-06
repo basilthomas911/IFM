@@ -29,8 +29,9 @@ public sealed class FuturesItiSourceCaptureProtocolTests:IDisposable
     {
         var reader=new MessagePackReader(current);var fields=reader.ReadArrayHeader();
         var output=new System.Buffers.ArrayBufferWriter<byte>();var writer=new MessagePackWriter(output);writer.WriteArrayHeader(fields);
-        var commandFields=reader.ReadArrayHeader();Assert.Equal(21,commandFields);writer.WriteArrayHeader(commandFields-2);
-        for(var field=0;field<commandFields;field++){var raw=reader.ReadRaw();if(field<commandFields-2)writer.WriteRaw(raw);}
+        // A real pre-capture payload has keys 0..18; later appended fields must not shift this fixture.
+        var commandFields=reader.ReadArrayHeader();Assert.True(commandFields>=21);const int legacyFields=19;writer.WriteArrayHeader(legacyFields);
+        for(var field=0;field<commandFields;field++){var raw=reader.ReadRaw();if(field<legacyFields)writer.WriteRaw(raw);}
         for(var field=1;field<fields;field++)writer.WriteRaw(reader.ReadRaw());writer.Flush();return output.WrittenSpan.ToArray();
     }
     [Fact]

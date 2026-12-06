@@ -55,6 +55,7 @@ public sealed class MarketDataHostConnection : IAsyncDisposable
     public static T Decode<T>(byte[] value) => MessagePackSerializer.Deserialize<T>(value, Serialization);
     /// <summary>Recovery owns its deadline in Host; RPC must not introduce a competing timer.</summary>
     public static bool IsRecoveryRequest(string path) => path is "api/RecoverMarketDataAsync" or "api/RepairOptionObservationsAsync"
+        or "api/ReconcileCommittedSubscriptionsAsync"
         || path.EndsWith("/reset", StringComparison.Ordinal);
     public Task<T> PostAsync<T>(string path, object request, CancellationToken token, Guid? operationId = null)
         => PostCoreAsync<T>(path, request, null, token, operationId);

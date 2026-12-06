@@ -66,19 +66,10 @@ internal static class MarketDataServiceDbContextExtensions
         internal async Task<IReadOnlyList<DurableCompactionProof>> ReadDurableCompactionProofsAsync(string scope, string dataset, long revision,
             IReadOnlyList<DurableCompactionRequest> sources, CancellationToken cancellationToken)
         {
-            if (revision < 0 || sources.Count is < 1 or > 4) throw new ArgumentException("Invalid compaction proof bounds.");
             var requested = JsonSerializer.Serialize(sources.Select(x => new { id = x.SourceId, owner = DurableSubscriptionContract.Digest(x.Owner) }));
-            var rows = (await context.CreateDurableRepository().Use("Stage4Intent.CompactionProofs", """
-                SELECT r.id,coalesce(w.source_version,0),coalesce(w.source_event_id,'00000000-0000-0000-0000-000000000000'::uuid),coalesce(w.fact_digest,'')
-                FROM market_data_service.stage4_intent_current c
-                CROSS JOIN jsonb_to_recordset($4::jsonb) AS r(id text,owner text)
-                LEFT JOIN market_data_service.stage4_authority_watermark w
-                  ON w.scope=c.scope AND w.dataset=c.dataset AND w.source_id=r.id AND w.owner_digest=r.owner
-                  AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(c.snapshot->'Authorities') a WHERE a->>'SourceId'=r.id)
-                WHERE c.scope=$1 AND c.dataset=$2 AND c.revision=$3;
-                """)
+            var rows = (await context.CreateDurableRepository().Use("Stage4Intent.CompactionProofs", MarketDataServiceDbSql.PersistenceMarketDataServiceDbContextExtensionsStatement1)
                 .SetParameters(new DurableSubscriptionParameters(Values(Text(scope), Text(dataset), Bigint(revision), Text(requested))))
-                .ExecuteQueryAsync(row => new DurableCompactionProof(row.GetString(0),row.GetLong(1),row.GetGuid(2),row.GetString(3)), cancellationToken)
+                .ExecuteQueryAsync(MarketDataServiceDbContext.MapToPersistenceRow1, cancellationToken)
                 .ConfigureAwait(false)).ToArray();
             if (rows.Length != sources.Count) throw new InvalidOperationException("Committed source was superseded by a newer handoff");
             if (rows.Any(x => x.SourceVersion <= 0 || x.SourceEventId == Guid.Empty || x.FactDigest.Length != 64))
@@ -86,6 +77,7 @@ internal static class MarketDataServiceDbContextExtensions
             return rows;
         }
 
+        /// <summary>Reads the committed durable snapshot or returns its empty persistence representation.</summary>
         internal async Task<DurableSubscriptionSnapshot> ReadDurableSubscriptionAsync(string scope, string dataset,
             CancellationToken cancellationToken = default)
         {
@@ -154,7 +146,8 @@ internal static class MarketDataServiceDbContextExtensions
                         MarketDataServiceDbSql.ReadDurableWatermark,
                         Values(Text(input.Scope), Text(input.Dataset), Text(input.SourceId), Text(ownerDigest)),
                         row => new DurableAuthorityFence(row.GetString(0), row.GetLong(1), row.GetGuid(2), row.GetString(3), row.GetString(4)),
-                        cancellationToken).ConfigureAwait(false);
+                        cancellationToken)
+            .ConfigureAwait(false);
                     if (fence is not null)
                     {
                         if (fence.SourceId != input.SourceId || fence.OwnerDigest != ownerDigest)

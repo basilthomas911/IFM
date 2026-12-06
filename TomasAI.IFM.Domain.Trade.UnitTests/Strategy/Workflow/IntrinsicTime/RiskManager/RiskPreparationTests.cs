@@ -120,6 +120,38 @@ public sealed class RiskPreparationTests
         prepare.Should().Throw<RiskCalculationException>();
     }
 
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(2, true)]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    [InlineData(-1, true)]
+    public async Task EsDaily_requires_one_contract_capacity_from_the_existing_financial_owner(decimal maximum, bool enabled)
+    {
+        var input = await Input();
+        var fundId = input.Financial.Value!.FundId;
+        bool IsFundContracts(CapacityLimit value) => value.ScopeKind == CapacityScopeKind.Fund
+            && value.ScopeKey == FinancialScopeKeys.Fund(fundId) && value.Measure == CapacityMeasure.GrossContracts;
+        var limits = input.Financial.Value.Limits.Where(value => maximum >= 0 || !IsFundContracts(value))
+            .Select(value => IsFundContracts(value) ? value with { Maximum = maximum, Enabled = enabled } : value).ToArray();
+        var financial = input.Financial with { Value = input.Financial.Value with { Limits = limits } };
+        var view = input.View with { DailyFuturesEntry = new TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState { EsDaily = new() } };
+        if (maximum != 1 || !enabled)
+        {
+            Action rejected = () => RiskPreparation.Create(view, input.Policy, financial, Guid.NewGuid(), input.At);
+            rejected.Should().Throw<RiskCalculationException>().Which.ReasonCode.Should().Be("RM.ES_DAILY.ONE_CONTRACT_AUTHORITY_REQUIRED");
+            return;
+        }
+        var invocation = RiskPreparation.Create(view, input.Policy, financial, Guid.NewGuid(), input.At);
+        var approved = new RiskEvaluator().Calculate(invocation);
+        approved.Outcome.Should().Be(RiskAssessmentOutcome.Approved);
+        approved.StrategyUnits.Should().Be(1);
+        var held = financial with { Value = financial.Value! with { Usage = [new CapacityUsed(CapacityScopeKind.Fund,
+            FinancialScopeKeys.Fund(fundId), CapacityMeasure.GrossContracts, CapacityUnit.Contracts, 1, 0, 0)] } };
+        var blocked = new RiskEvaluator().Calculate(RiskPreparation.Create(view, input.Policy, held, Guid.NewGuid(), input.At));
+        blocked.StrategyUnits.Should().Be(0);
+    }
+
     internal static async Task<(IntrinsicTimeStrategyWorkflowView View, RiskParameterSet Policy, FinancialRead<FinancialAdmissionSnapshot> Financial, DateTime At)> Input()
     {
         var request = await RiskFixture.Command(); var candidate = request.CompositionResult.ReadCompositionResult().Candidate!;

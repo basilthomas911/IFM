@@ -536,7 +536,7 @@ public static class PortfolioDbSql
             WHERE t.portfolio_id=$1 AND t.fund_id=$2 AND o.financial_revision<=$3 AND t.kind=10
         )
         SELECT r.transaction_id,r.operation_id,r.financial_revision,r.item_ordinal,r.payload::text,
-            r.journal_id,COALESCE((SELECT sum(e.debit) FROM portfolio_financial.ledger_entry e
+            r.journal_id,COALESCE((SELECT SUM(e.debit) FROM portfolio_financial.ledger_entry e
                 WHERE e.journal_id=r.journal_id),0)
         FROM relevant r ORDER BY r.financial_revision,r.item_ordinal;
         """;
@@ -1661,4 +1661,5 @@ public static class PortfolioDbSql
         source_event_version=EXCLUDED.source_event_version,financial_revision=EXCLUDED.financial_revision,payload=EXCLUDED.payload
         WHERE accepted_execution_capacity.source_event_version < EXCLUDED.source_event_version;
         """;
+
 }

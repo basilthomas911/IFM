@@ -66,7 +66,7 @@ public sealed class SchedulerPipeClient(SchedulerClientOptions options) : ISched
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
             return Offline(
-                $"Scheduler Host is offline or did not accept a connection within {options.ConnectTimeoutMilliseconds} ms.");
+                $"Scheduler Host is offline or timed out (connection: {options.ConnectTimeoutMilliseconds} ms; request: {options.RequestTimeoutMilliseconds} ms).");
         }
         return response.Dashboard
             ?? throw new InvalidOperationException("Scheduler dashboard response contained no dashboard.");
@@ -142,9 +142,14 @@ await using var pipeDisposal = pipe.ConfigureAwait(true);
         using var timeout = new CancellationTokenSource(options.ConnectTimeoutMilliseconds);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
         await (pipe.ConnectAsync(linked.Token)).ConfigureAwait(true);
+        // Connection latency and a database-backed dashboard query have separate
+        // budgets. Do not abandon an accepted request when the connect budget ends.
+        timeout.CancelAfter(Timeout.InfiniteTimeSpan);
+        using var requestTimeout = new CancellationTokenSource(options.RequestTimeoutMilliseconds);
+        using var requestCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, requestTimeout.Token);
 
-        await (WriteFrameAsync(pipe, request, linked.Token)).ConfigureAwait(true);
-        var response = await (ReadFrameAsync<SchedulerPipeResponse>(pipe, linked.Token)).ConfigureAwait(true);
+        await (WriteFrameAsync(pipe, request, requestCancellation.Token)).ConfigureAwait(true);
+        var response = await (ReadFrameAsync<SchedulerPipeResponse>(pipe, requestCancellation.Token)).ConfigureAwait(true);
         if (response.RequestId != request.RequestId)
         {
             throw new InvalidDataException("Scheduler response request ID does not match the request.");

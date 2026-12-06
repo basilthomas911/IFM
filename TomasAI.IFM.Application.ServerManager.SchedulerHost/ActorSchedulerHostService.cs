@@ -23,6 +23,7 @@ public sealed class ActorSchedulerHostService(SchedulerHostOptions options, Sche
     private readonly long _generation = DateTimeOffset.UtcNow.UtcTicks;
     private CancellationToken _stopping;
     private bool _functionRegistered;
+    private bool _catalogPublished;
     private readonly Dictionary<string, (string Fingerprint, string Digest)> _artifactDigests = new(StringComparer.Ordinal);
     /// <inheritdoc />
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -40,10 +41,13 @@ public sealed class ActorSchedulerHostService(SchedulerHostOptions options, Sche
                 try
                 {
                     using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
-                    deadline.CancelAfter(TimeSpan.FromSeconds(25));
+                    // The first catalog pass hashes the deployed task artifacts.
+                    // It is bounded initialization IO, not the cached steady-state poll.
+                    deadline.CancelAfter(_catalogPublished ? TimeSpan.FromSeconds(25) : TimeSpan.FromMinutes(2));
                     await ownership.EnsureOwnedAsync(deadline.Token);
                     await EnsureFunctionRegistrationAsync(deadline.Token);
                     await PublishCatalogAsync(deadline.Token);
+                    _catalogPublished = true;
                     var dashboard = await queries.GetScheduledTasksDashboardAsync(new() { Environment = options.Environment, HostId = options.HostId, PageSize = 500 }, deadline.Token);
                     ActorScheduleRuntime.Require(dashboard);
                     foreach (var definition in dashboard.Value!.Schedules)

@@ -43,6 +43,7 @@ public sealed class BrokerOrderQuoteSettlementAuditTests
         var source=new FuturesTickQuoteDataChangedEvent
         {
             Id=Guid.NewGuid(),CommandId=Guid.NewGuid(),ReceivedOn=at,DefinitionDate=new(2026,8,25),
+            Dataset="GLBX.MDP3",PublisherId=1,InstrumentId=101,
             TickDataId=new("ESZ6",new(2026,8,25),1,at),
             QuoteData=new FuturesTickQuoteDataSegment([new FuturesTickQuoteData(1,ns,ns,0,0,5500m,1,1,0,5500.25m,1,1)],1),
             Subject=new(ActorType.Realtime,id.Name,FuturesTickQuoteDataChangedEvent.Verb,"same")

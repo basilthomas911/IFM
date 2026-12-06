@@ -164,29 +164,6 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     /// <returns>A task representing the publish operation.</returns>
     public async Task PublishAsync(StrategyParameterSetKind kind, Guid parameterSetId, int version, DateTime effectiveFromUtc, CancellationToken cancellationToken = default)
     {
-        if (kind == StrategyParameterSetKind.OrderComposition)
-        {
-            var row = await GetSelectionPipelinePolicyAsync(TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.CatalogPipelineParameterKind.OrderComposition, parameterSetId, version, cancellationToken)
-            .ConfigureAwait(false) ?? throw new InvalidOperationException("Exact construction constraints are missing.");
-            TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.TradeSelection.TradeSelectionContracts.ValidatePipelinePolicy(row);
-        }
-
-        if (kind == StrategyParameterSetKind.TradeSelection)
-            _ = await GetTradeSelectionVersionAsync(parameterSetId, version, cancellationToken)
-            .ConfigureAwait(false) ?? throw new InvalidOperationException("Exact TradeSelection policy is missing.");
-        if (kind == StrategyParameterSetKind.IntrinsicTimeStrategyWorkflow)
-        {
-            var row = await GetSelectionPipelinePolicyAsync(TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.CatalogPipelineParameterKind.IntrinsicTimeStrategyWorkflow, parameterSetId, version, cancellationToken)
-            .ConfigureAwait(false) ?? throw new InvalidOperationException("Missing workflow activation.");
-            var activation = TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Configuration.TradeSelection.TradeSelectionActivation.Read(row.PayloadJson);
-            if (!string.Equals(activation.Hash(), row.PayloadSha256, StringComparison.Ordinal) || activation.ParameterSetId != parameterSetId || activation.Version != version)
-                throw new InvalidOperationException("Workflow activation hash/identity mismatch.");
-            var selector = await GetEffectiveTradeSelectionVersionAsync(activation.SelectionPolicyReference.Id, activation.SelectionPolicyReference.Version, activation.SelectionPolicyReference.PayloadSha256, effectiveFromUtc, cancellationToken)
-            .ConfigureAwait(false);
-            if (selector.ParameterSet.TargetHorizon != activation.TargetHorizon || !string.Equals(selector.ParameterSet.InstrumentRoot, activation.InstrumentRoot, StringComparison.Ordinal))
-                throw new InvalidOperationException("Activation selector scope mismatch.");
-        }
-
         var sql = kind.PublishFor();
         var preparedParameters3 = new PublishConfiguration((short)ConfigurationParameterSetStatus.Published, effectiveFromUtc, parameterSetId, version, (short)ConfigurationParameterSetStatus.Draft);
         var affected = await dbFactory.ConfigurationDb.Use($"{nameof(ConfigurationDbSql)}.Publish.{kind}", sql)
@@ -194,7 +171,6 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
             .ExecuteCommandAsync(cancellationToken)
             .ConfigureAwait(false);
         this.EnsureSingleLifecycleTransition(affected, kind, parameterSetId, version, "publish", "Draft");
-        ReadCacheInvalidation.ConfigurationChanged();
     }
 
     /// <summary>Retires a published parameter-set version.</summary>
@@ -213,7 +189,6 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
             .ExecuteCommandAsync(cancellationToken)
             .ConfigureAwait(false);
         this.EnsureSingleLifecycleTransition(affected, kind, parameterSetId, version, "retire", "Published");
-        ReadCacheInvalidation.ConfigurationChanged();
     }
 
     /// <summary>Gets one exact immutable Regime Discovery version.</summary>
@@ -544,7 +519,6 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
                 .ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken)
             .ConfigureAwait(false);
-        ReadCacheInvalidation.ConfigurationChanged();
     }
 
     /// <summary>Retires a published strategy-catalog version.</summary>
@@ -566,7 +540,6 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
             .ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken)
             .ConfigureAwait(false);
-        ReadCacheInvalidation.ConfigurationChanged();
     }
 
 

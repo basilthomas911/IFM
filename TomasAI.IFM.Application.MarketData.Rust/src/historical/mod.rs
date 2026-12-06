@@ -495,6 +495,9 @@ impl History {
                         },
                     )
                     .header("Connection", "close");
+                let request = if endpoint == "reference.xml" {
+                    request.header("User-Agent", "TomasAI.IFM/1.0")
+                } else { request };
                 // Provider-returned download URLs may use another origin. Never
                 // forward the API credential to that origin or follow redirects.
                 let request = if !self.key.is_empty() && target.origin() == self.base.origin() {
@@ -523,6 +526,11 @@ impl History {
                     self.record_warnings(endpoint, &response)?;
                     if !response.status().is_success() && endpoint != "reference.json" {
                         let status = response.status().as_u16();
+                        if endpoint == "reference.xml" {
+                            // Public reference failures must not dump entire HTML pages
+                            // into every dataset generation and UI notification.
+                            return Err(self.provider(format!("Public reference HTTP {status}: {}{}",target.origin().ascii_serialization(),target.path())));
+                        }
                         let body = self.body(response.into_body(), 65_536).await?;
                         return Err(self.provider(format!(
                             "Historical HTTP {status} error: {}",

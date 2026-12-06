@@ -3,6 +3,18 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb;
 /// <summary>SQL statements and query templates for EventSourceActor storage.</summary>
 public static class EventSourceActorDbSql
 {
+    /// <summary>AppendFuturesItiJournalInputs persistence statement.</summary>
+    internal const string AppendFuturesItiJournalInputs =
+        """
+        INSERT INTO futures_iti_input_journal
+            (command_id,stream,dataset,publisher_id,instrument_id,stream_epoch,trade_ordinal,market_ticks,payload)
+        SELECT * FROM unnest($1::uuid[], $2::text[], $3::text[], $4::integer[], $5::bigint[],
+            $6::uuid[], $7::bigint[], $8::bigint[], $9::bytea[])
+        ON CONFLICT (command_id) DO UPDATE SET command_id = EXCLUDED.command_id
+        WHERE futures_iti_input_journal.payload = EXCLUDED.payload
+        RETURNING command_id,input_id,(xmax=0);
+        """;
+
     /// <summary>Reads unnest rows.</summary>
     internal const string BatchedProjectionMarkerWriter_Statement_1 =
         """
@@ -53,6 +65,14 @@ public static class EventSourceActorDbSql
     internal const string BinaryCopyEventLogAppender_ReserveEventIdsAsync_1 =
         """
         SELECT nextval('public.event_log_eventversion_seq') FROM generate_series(1, $1);
+        """;
+
+    /// <summary>BindFuturesItiJournalRoot persistence statement.</summary>
+    internal const string BindFuturesItiJournalRoot =
+        """
+        INSERT INTO futures_iti_journal_root(singleton,journal_root) VALUES (TRUE,$1)
+        ON CONFLICT(singleton) DO UPDATE SET journal_root=futures_iti_journal_root.journal_root
+        RETURNING journal_root;
         """;
 
     /// <summary>SQL for claim event projector outbox.</summary>
@@ -189,6 +209,26 @@ public static class EventSourceActorDbSql
     internal const string EventSourceActorDbContext_GetCommittedStreamVersionAsync_1 =
         """
         SELECT COALESCE(MAX(streamversion),0) FROM event_log WHERE eventstreamid=$1;
+        """;
+
+    /// <summary>FuturesItiPendingInputs persistence statement.</summary>
+    internal const string FuturesItiPendingInputs =
+        """
+        WITH epoch_first AS MATERIALIZED (
+            SELECT stream, stream_epoch, MIN(input_id) AS first_input_id
+            FROM futures_iti_input_journal GROUP BY stream, stream_epoch
+        )
+        SELECT j.input_id, j.stream, j.payload
+        FROM futures_iti_input_journal j
+        LEFT JOIN futures_iti_input_checkpoint c ON c.stream = j.stream
+        LEFT JOIN futures_iti_input_journal anchor ON anchor.input_id=c.input_id
+        JOIN epoch_first first_input ON first_input.stream=j.stream AND first_input.stream_epoch=j.stream_epoch
+        WHERE c.input_id IS NULL OR (j.stream_epoch=anchor.stream_epoch AND j.trade_ordinal>anchor.trade_ordinal)
+            OR (j.stream_epoch<>anchor.stream_epoch AND j.input_id>c.input_id)
+        ORDER BY j.stream,
+            CASE WHEN j.stream_epoch=anchor.stream_epoch THEN 0 ELSE 1 END,
+            first_input.first_input_id,
+            j.trade_ordinal;
         """;
 
     /// <summary>
@@ -1022,6 +1062,26 @@ public static class EventSourceActorDbSql
         RETURNING eventstreamid;
         """;
 
+    /// <summary>InsertFuturesItiEpochBridge persistence statement.</summary>
+    internal const string InsertFuturesItiEpochBridge =
+        """
+        INSERT INTO futures_iti_epoch_bridge(stream,from_epoch,to_epoch,last_ordinal,input_id)
+        SELECT stream,epoch,$5,last_ordinal,input_id FROM futures_iti_epoch_seal
+        WHERE stream=$1 AND epoch=$2 AND last_ordinal=$3 AND input_id=$4
+        ON CONFLICT(stream,from_epoch) DO UPDATE SET to_epoch=futures_iti_epoch_bridge.to_epoch
+        WHERE futures_iti_epoch_bridge.to_epoch=EXCLUDED.to_epoch
+            AND futures_iti_epoch_bridge.input_id=EXCLUDED.input_id
+        RETURNING to_epoch;
+        """;
+
+    /// <summary>InvalidateFuturesItiEpochSeals persistence statement.</summary>
+    internal const string InvalidateFuturesItiEpochSeals =
+        """
+        DELETE FROM futures_iti_epoch_seal seal USING
+            unnest($1::text[], $2::uuid[]) source(stream,epoch)
+        WHERE seal.stream=source.stream AND seal.epoch=source.epoch;
+        """;
+
     /// <summary>SQL for lock aggregate checkpoint source.</summary>
     internal const string LockAggregateCheckpointSource =
         """
@@ -1198,6 +1258,26 @@ public static class EventSourceActorDbSql
         ORDER BY e.is_legacy DESC,e.streamversion;
         """;
 
+    /// <summary>ReadFuturesItiCheckpointInputs persistence statement.</summary>
+    internal const string ReadFuturesItiCheckpointInputs =
+        """
+        SELECT j.input_id,j.stream,j.payload FROM futures_iti_input_checkpoint c
+        JOIN futures_iti_input_journal j ON j.input_id=c.input_id ORDER BY j.input_id;
+        """;
+
+    /// <summary>ReadFuturesItiEpochBridge persistence statement.</summary>
+    internal const string ReadFuturesItiEpochBridge =
+        """
+        SELECT to_epoch FROM futures_iti_epoch_bridge WHERE stream=$1 AND from_epoch=$2
+            AND last_ordinal=$3 AND input_id=$4;
+        """;
+
+    /// <summary>ReadFuturesItiRetiredEpochs persistence statement.</summary>
+    internal const string ReadFuturesItiRetiredEpochs =
+        """
+        SELECT stream,from_epoch,last_ordinal FROM futures_iti_epoch_bridge;
+        """;
+
     /// <summary>SQL for read latest committed event.</summary>
     internal const string ReadLatestCommittedEvent =
         """
@@ -1220,27 +1300,27 @@ public static class EventSourceActorDbSql
         ORDER BY l.eventversion;
         """;
 
-    const string PendingJournalStart = """
+    /// <summary>ReadOriginalFuturesItiJournalInput persistence statement.</summary>
+    internal const string ReadOriginalFuturesItiJournalInput =
+        """
+        SELECT input_id,stream,payload FROM futures_iti_input_journal
+        WHERE stream=$1 AND stream_epoch=$2 AND trade_ordinal=$3;
+        """;
+
+    /// <summary>Reads the oldest business events without a receipt.</summary>
+    internal const string ReadPendingBusinessEvents =
+        """
         WITH pending AS MATERIALIZED (
             SELECT eligible.eventversion
             FROM event_name_id en
             CROSS JOIN LATERAL (
                 SELECT e.eventversion FROM event_log e
                 WHERE e.eventnameid=en.eventnameid AND NOT EXISTS (
-
-        """;
-
-    // A row beyond the first 32 for its event-name ID cannot be in the global first 32.
-    const string PendingJournalPerNameLimit = """
-
+                    SELECT 1 FROM business_subscription_projection_receipt r WHERE r.event_id=e.eventversion
                 )
                 ORDER BY e.eventversion LIMIT 32
             ) eligible
-
-        """;
-
-    const string PendingJournalPayloads = """
-
+        WHERE en.eventname=ANY($1)
             ORDER BY eligible.eventversion LIMIT 32
         )
         SELECT e.eventstreamid,n.eventname,n.eventtypename,e.eventversion,e.eventpayload,e.commandid,
@@ -1249,11 +1329,6 @@ public static class EventSourceActorDbSql
         JOIN event_name_id n ON n.eventnameid=e.eventnameid
         ORDER BY e.eventversion;
         """;
-
-    /// <summary>Reads the oldest business events without a receipt.</summary>
-    internal const string ReadPendingBusinessEvents = PendingJournalStart
-        + "SELECT 1 FROM business_subscription_projection_receipt r WHERE r.event_id=e.eventversion"
-        + PendingJournalPerNameLimit + "WHERE en.eventname=ANY($1)" + PendingJournalPayloads;
 
     /// <summary>SQL for read pending business handoffs.</summary>
     internal const string ReadPendingBusinessHandoffs =
@@ -1268,9 +1343,27 @@ public static class EventSourceActorDbSql
         """;
 
     /// <summary>Reads event log rows.</summary>
-    internal const string ReadPendingRiskJournalEventsByName = PendingJournalStart
-        + "SELECT 1 FROM risk_history_projection_receipt r WHERE r.event_id=e.eventversion AND r.projection_name=$2"
-        + PendingJournalPerNameLimit + "WHERE en.eventname=$1" + PendingJournalPayloads;
+    internal const string ReadPendingRiskJournalEventsByName =
+        """
+        WITH pending AS MATERIALIZED (
+            SELECT eligible.eventversion
+            FROM event_name_id en
+            CROSS JOIN LATERAL (
+                SELECT e.eventversion FROM event_log e
+                WHERE e.eventnameid=en.eventnameid AND NOT EXISTS (
+                    SELECT 1 FROM risk_history_projection_receipt r WHERE r.event_id=e.eventversion AND r.projection_name=$2
+                )
+                ORDER BY e.eventversion LIMIT 32
+            ) eligible
+        WHERE en.eventname=$1
+            ORDER BY eligible.eventversion LIMIT 32
+        )
+        SELECT e.eventstreamid,n.eventname,n.eventtypename,e.eventversion,e.eventpayload,e.commandid,
+               e.eventtimestamp::text,e.streamversion
+        FROM pending p JOIN event_log e ON e.eventversion=p.eventversion
+        JOIN event_name_id n ON n.eventnameid=e.eventnameid
+        ORDER BY e.eventversion;
+        """;
 
     /// <summary>SQL for read prior business event.</summary>
     internal const string ReadPriorBusinessEvent =
@@ -1316,6 +1409,24 @@ public static class EventSourceActorDbSql
         WHERE stream.eventstreamid = updates.eventstreamid;
         """;
 
+    /// <summary>ResidentAcquireFence persistence statement.</summary>
+    internal const string ResidentAcquireFence =
+        """
+        SELECT pg_try_advisory_lock($1);
+        """;
+
+    /// <summary>ResidentHeartbeat persistence statement.</summary>
+    internal const string ResidentHeartbeat =
+        """
+        SELECT 1;
+        """;
+
+    /// <summary>ResidentTryTransactionFence persistence statement.</summary>
+    internal const string ResidentTryTransactionFence =
+        """
+        SELECT pg_try_advisory_xact_lock($1);
+        """;
+
     /// <summary>Inserts risk history projection receipt rows.</summary>
     internal const string RiskHistoryJournal_AcknowledgeAsync_1 =
         """
@@ -1340,9 +1451,27 @@ public static class EventSourceActorDbSql
         """;
 
     /// <summary>Reads event log rows.</summary>
-    internal const string RiskHistoryJournal_PageAsync_1 = PendingJournalStart
-        + "SELECT 1 FROM risk_history_projection_receipt r WHERE r.event_id=e.eventversion AND r.projection_name=$1"
-        + PendingJournalPerNameLimit + "WHERE en.eventname='WorkflowStrategyStateUpdatedEvent'" + PendingJournalPayloads;
+    internal const string RiskHistoryJournal_PageAsync_1 =
+        """
+        WITH pending AS MATERIALIZED (
+            SELECT eligible.eventversion
+            FROM event_name_id en
+            CROSS JOIN LATERAL (
+                SELECT e.eventversion FROM event_log e
+                WHERE e.eventnameid=en.eventnameid AND NOT EXISTS (
+                    SELECT 1 FROM risk_history_projection_receipt r WHERE r.event_id=e.eventversion AND r.projection_name=$1
+                )
+                ORDER BY e.eventversion LIMIT 32
+            ) eligible
+        WHERE en.eventname='WorkflowStrategyStateUpdatedEvent'
+            ORDER BY eligible.eventversion LIMIT 32
+        )
+        SELECT e.eventstreamid,n.eventname,n.eventtypename,e.eventversion,e.eventpayload,e.commandid,
+               e.eventtimestamp::text,e.streamversion
+        FROM pending p JOIN event_log e ON e.eventversion=p.eventversion
+        JOIN event_name_id n ON n.eventnameid=e.eventnameid
+        ORDER BY e.eventversion;
+        """;
 
     /// <summary>Inserts risk history projection issue rows.</summary>
     internal const string RiskHistoryJournal_QuarantineConflictAsync_1 =
@@ -2074,4 +2203,20 @@ public static class EventSourceActorDbSql
                 streamversion = COALESCE(event_projector_state.streamversion, EXCLUDED.streamversion),
                 updatedatutc = CURRENT_TIMESTAMP;
         """;
+
+    /// <summary>UpsertFuturesItiEpochSeal persistence statement.</summary>
+    internal const string UpsertFuturesItiEpochSeal =
+        """
+        INSERT INTO futures_iti_epoch_seal(stream,epoch,last_ordinal,input_id) VALUES ($1,$2,$3,$4)
+        ON CONFLICT(stream,epoch) DO UPDATE SET last_ordinal=EXCLUDED.last_ordinal,input_id=EXCLUDED.input_id;
+        """;
+
+    /// <summary>UpsertFuturesItiInputCheckpoint persistence statement.</summary>
+    internal const string UpsertFuturesItiInputCheckpoint =
+        """
+        INSERT INTO futures_iti_input_checkpoint(stream,input_id,stream_version) VALUES ($1,$2,$3)
+        ON CONFLICT(stream) DO UPDATE SET input_id=EXCLUDED.input_id,
+            stream_version=EXCLUDED.stream_version, updated_at=now();
+        """;
+
 }

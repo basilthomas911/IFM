@@ -23,6 +23,7 @@ impl State {
         source: super::super::live::Start,
         date: time::Date,
         clock: Arc<Clock>,
+        maximum_lead:i32,
         parent: Arc<Child>,
         diagnostic: impl Fn(&[String]) -> Result<(), String> + Send + Sync + 'static,
         changed: watch::Sender<u64>,
@@ -52,7 +53,7 @@ impl State {
                         |next| {
                             let mut known=quotes.lock().map_err(|_|"Background quotes interrupted")?;
                             let now=task_clock.utc_ticks().map_err(|_|"Background quote clock unavailable")?;
-                            let available=|quotes:&BTreeMap<String,Tick<QuoteValue>>|quotes.iter().filter_map(|(contract,quote)|super::super::bootstrap_quotes::midpoint(*quote,now).map(|_|contract.clone())).collect::<BTreeSet<_>>();
+                            let available=|quotes:&BTreeMap<String,Tick<QuoteValue>>|quotes.iter().filter_map(|(contract,quote)|super::super::bootstrap_quotes::midpoint_with_lead(*quote,now,maximum_lead).map(|_|contract.clone())).collect::<BTreeSet<_>>();
                             let membership_changed=available(&known)!=available(&next);
                             // Retain every source tick, but only availability
                             // changes wake planning. Price drift uses maintenance.
@@ -88,7 +89,7 @@ impl State {
             .map_err(|_| "Background quotes interrupted")?
             .iter()
             .filter_map(|(contract, quote)| {
-                super::super::bootstrap_quotes::midpoint(*quote, now)
+                super::super::bootstrap_quotes::midpoint_with_lead(*quote, now,maximum_lead)
                     .map(|price| (contract.clone(), price))
             })
             .collect())
@@ -153,6 +154,7 @@ mod tests {
                     source.clone(),
                     date,
                     clock.clone(),
+                    0,
                     parent.clone(),
                     |_| Ok(()),
                     changed.clone()
@@ -170,7 +172,7 @@ mod tests {
             .unwrap();
         assert!(
             state
-                .prices(source, date, clock, parent.clone(), |_| Ok(()), changed)
+                .prices(source, date, clock, 0,parent.clone(), |_| Ok(()), changed)
                 .unwrap()
                 .is_empty()
         );

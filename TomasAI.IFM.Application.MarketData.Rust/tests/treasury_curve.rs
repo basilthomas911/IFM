@@ -55,15 +55,24 @@ impl Server {
                                 while !head.ends_with(b"\r\n\r\n"){if stream.read(&mut byte).await.unwrap()==0{return;}head.push(byte[0]);assert!(head.len()<4096);}
                                 let head=String::from_utf8(head).unwrap();assert!(!head.to_ascii_lowercase().contains("authorization:"));
                                 assert!(head.contains("Accept: application/xml")||head.contains("accept: application/xml"));
-                                let target=head.split_whitespace().nth(1).unwrap();let url=reqwest::Url::parse(&format!("http://fixture{target}")).unwrap();
+                                let target=head.split_whitespace().nth(1).unwrap();let published=target.starts_with("/yield.xml");let url=reqwest::Url::parse(&format!("http://fixture{target}")).unwrap();
                                 let query=url.query_pairs().collect::<std::collections::BTreeMap<_,_>>();
-                                assert_eq!(query.get("data").unwrap(),"daily_treasury_yield_curve");let month=query.get("field_tdr_date_value_month").unwrap();
+                                if !published {assert_eq!(query.get("data").unwrap(),"daily_treasury_yield_curve");}let default_month=std::borrow::Cow::Borrowed("202611");let month=query.get("field_tdr_date_value_month").unwrap_or(&default_month);
                                 counts.fetch_add(1,Ordering::AcqRel);seen.send(()).await.unwrap();
-                                if mode==1{let _=stream.read(&mut byte).await;return;}
+                                if mode==1 || mode==7&&published {let _=stream.read(&mut byte).await;return;}
+                                if (mode==6||mode==7||mode==8)&&!published {let _=stream.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").await;return;}
+                                if mode==12&&published {let _=stream.write_all(b"HTTP/1.1 503 Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").await;return;}
                                 if mode==2{stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 1000\r\nConnection: close\r\n\r\n<feed>").await.unwrap();let _=stream.read(&mut byte).await;return;}
                                 if mode==3{let _=stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 1048577\r\nConnection: close\r\n\r\n").await;let _=stream.read(&mut byte).await;return;}
                                 if mode==4{let _=stream.write_all(b"HTTP/1.1 302 Found\r\nLocation: http://127.0.0.1:1/leak\r\nContent-Length: 0\r\nConnection: close\r\n\r\n").await;let _=stream.read(&mut byte).await;return;}
-                                let body=if mode==5{"invalid XML".into()}else{format!("<feed xmlns='http://www.w3.org/2005/Atom' xmlns:d='http://schemas.microsoft.com/ado/2007/08/dataservices' xmlns:m='http://schemas.microsoft.com/ado/2007/08/dataservices/metadata'><entry><content><m:properties><d:NEW_DATE>{}-{}-01T00:00:00</d:NEW_DATE><d:BC_1MONTH>5.00</d:BC_1MONTH></m:properties></content></entry></feed>",&month[..4],&month[4..])};
+                                let body=if (9..=13).contains(&mode)&&published {match mode {
+                                    9=>include_str!("../../test-support/TreasuryFixtures/published-2026-12.xml").into(),
+                                    10=>published_feed("12-03-2026","4.28"),11=>published_feed("12-07-2026","4.28"),
+                                    _=>"invalid XML".into(),
+                                }}else if (9..=13).contains(&mode)&&month=="202612" {
+                                    let xml=include_str!("../../test-support/TreasuryFixtures/monthly-lagging-2026-12.xml");
+                                    if mode==10 {xml.replace("2026-12-03","2026-12-04")}else{xml.into()}
+                                }else if published {published_feed(if mode==8{"12-02-2026"}else{"11-30-2026"},"4.28")} else if mode==5{"invalid XML".into()}else{format!("<feed xmlns='http://www.w3.org/2005/Atom' xmlns:d='http://schemas.microsoft.com/ado/2007/08/dataservices' xmlns:m='http://schemas.microsoft.com/ado/2007/08/dataservices/metadata'><entry><content><m:properties><d:NEW_DATE>{}-{}-01T00:00:00</d:NEW_DATE><d:BC_1MONTH>5.00</d:BC_1MONTH></m:properties></content></entry></feed>",&month[..4],&month[4..])};
                                 let head=format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\nX-Warning: complete reference warning\r\nX-Request-Id: treasury-fixture\r\nConnection: close\r\n\r\n",body.len());
                                 stream.write_all(head.as_bytes()).await.unwrap();stream.write_all(body.as_bytes()).await.unwrap();let _=stream.read(&mut byte).await;
                             };
@@ -97,6 +106,36 @@ fn resolver() -> Arc<Resolver> {
 }
 fn date(month: u8, day: u8) -> time::Date {
     time::Date::from_calendar_date(2026, time::Month::try_from(month).unwrap(), day).unwrap()
+}
+
+#[tokio::test]
+async fn successful_lagging_monthly_report_uses_newer_official_publication_for_exact_import_and_latest(){
+    let server=Server::new().await;server.mode.store(9,Ordering::Release);
+    let ticks=(date(12,6).with_hms(14,0,0).unwrap().assume_utc().unix_timestamp_nanos()/100) as i64;
+    let clock=Arc::new(Clock::new(ticks,false).unwrap());
+    let source=Treasury::new(&server.endpoint,resolver(),clock.clone()).unwrap()
+        .with_published_endpoint(&server.endpoint.replace("treasury.xml","yield.xml")).unwrap();
+    let token=CancellationToken::new();
+    let imported=source.range(date(12,4),date(12,4),&token,Deadline::recovery()).await.unwrap();
+    assert_eq!(imported.len(),1);assert_eq!(imported[0].date,date(12,4));assert_eq!(imported[0].rates.len(),12);
+    assert_eq!(source.latest(date(12,6),&token,Deadline::recovery()).await.unwrap().unwrap(),imported[0]);
+    clock.update(ticks+50_000_000,false).unwrap();
+    assert_eq!(source.latest(date(12,6),&token,Deadline::recovery()).await.unwrap().unwrap(),imported[0]);
+    assert_eq!(server.requests.load(Ordering::Acquire),2);server.stop().await;
+}
+
+#[tokio::test]
+async fn comparing_official_feeds_preserves_newer_monthly_rows_and_rejects_future_and_malformed_publications(){
+    for (mode,expected) in [(9,4),(10,4),(11,3),(12,3),(13,0)] {
+        let server=Server::new().await;server.mode.store(mode,Ordering::Release);
+        let ticks=(date(12,6).with_hms(14,0,0).unwrap().assume_utc().unix_timestamp_nanos()/100) as i64;
+        let clock=Arc::new(Clock::new(ticks,false).unwrap());
+        let source=Treasury::new(&server.endpoint,resolver(),clock).unwrap()
+            .with_published_endpoint(&server.endpoint.replace("treasury.xml","yield.xml")).unwrap();
+        let actual=source.latest(date(12,6),&CancellationToken::new(),Deadline::recovery()).await;
+        if expected==0 {assert!(actual.is_err());}else{assert_eq!(actual.unwrap().unwrap().date,date(12,expected));}
+        server.stop().await;
+    }
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -444,4 +483,63 @@ async fn native_context_preparation_owns_http_and_cancels_cache_waiters() {
         "expired deadline must not start another HTTP request"
     );
     server.stop().await;
+}
+
+fn published_feed(date:&str,rate:&str)->String {
+ format!("<QR_BC_CM><LIST_G_WEEK_OF_MONTH><G_WEEK_OF_MONTH><LIST_G_NEW_DATE><G_NEW_DATE><NEW_DATE>{date}</NEW_DATE><LIST_G_BC_CAT><G_BC_CAT><BC_1MONTH>{rate}</BC_1MONTH><BC_2MONTH/><BC_3MONTH>4.32</BC_3MONTH></G_BC_CAT></LIST_G_BC_CAT></G_NEW_DATE></LIST_G_NEW_DATE></G_WEEK_OF_MONTH></LIST_G_WEEK_OF_MONTH></QR_BC_CM>")
+}
+#[tokio::test]
+async fn monthly404_falls_back_to_official_published_curve_preserving_dates_missing_tenors_cache_and_history_boundaries(){
+ let server=Server::new().await;server.mode.store(6,Ordering::Release);
+ let clock=Arc::new(Clock::new(12300,false).unwrap());
+ let source=Treasury::new(&server.endpoint,resolver(),clock.clone()).unwrap().with_published_endpoint(&server.endpoint.replace("treasury.xml","yield.xml")).unwrap();
+ let token=CancellationToken::new();let row=source.latest(date(12,1),&token,Deadline::recovery()).await.unwrap().unwrap();
+ assert_eq!(row.date,date(11,30));assert_eq!(row.rates.len(),2);assert_eq!(row.rates[0].percentage.bits,[428,0,0,2<<16]);
+ assert_eq!(row.retrieved,12300);clock.update(12400,false).unwrap();
+ assert_eq!(source.latest(date(12,1),&token,Deadline::recovery()).await.unwrap().unwrap(),row);
+ assert_eq!(server.requests.load(Ordering::Acquire),3);
+ let error=source.range(date(10,1),date(10,2),&token,Deadline::recovery()).await.unwrap_err();
+ assert!(format!("{error:?}").contains("HTTP 404"));assert_eq!(server.requests.load(Ordering::Acquire),4);
+ server.stop().await;
+}
+#[tokio::test]
+async fn fallback_cannot_renew_original_deadline_or_accept_future_rows(){
+ let server=Server::new().await;server.mode.store(7,Ordering::Release);
+ let source=Treasury::new(&server.endpoint,resolver(),Arc::new(Clock::new(12300,false).unwrap())).unwrap().with_published_endpoint(&server.endpoint.replace("treasury.xml","yield.xml")).unwrap();
+ let began=std::time::Instant::now();
+ assert!(source.latest(date(12,1),&CancellationToken::new(),Deadline::after(Duration::from_millis(50))).await.is_err());
+ assert!(began.elapsed()<Duration::from_secs(1));
+ server.mode.store(8,Ordering::Release);
+ assert!(source.latest(date(12,1),&CancellationToken::new(),Deadline::recovery()).await.unwrap().is_none());
+ server.stop().await;
+}
+#[test]
+fn published_schema_rejects_ambiguity_and_preserves_decimal_nulls(){
+ use ifm_market_data_native::reference::treasury_curve::parse_published;
+ let xml=published_feed("11-30-2026","4.28");let rows=parse_published(xml.as_bytes(),12).unwrap();
+ assert_eq!(rows[0].date,date(11,30));assert_eq!(rows[0].rates.len(),2);
+ for bad in [published_feed("11-31-2026","4.28"),published_feed("11-30-2026","NaN"),xml.replace("<BC_2MONTH/>","<BC_1MONTH>5</BC_1MONTH>"),xml.replace("QR_BC_CM","WRONG"),xml.replace("<NEW_DATE>","<NEW_DATE>11-29-2026</NEW_DATE><NEW_DATE>")] {
+  assert!(parse_published(bad.as_bytes(),12).is_err());
+ }
+}
+
+#[test]
+fn official_published_month_omits_closed_holidays_and_preserves_all_twelve_tenors(){
+ let bytes=include_bytes!("../../test-support/TreasuryFixtures/published-2026-11.xml");
+ let rows=ifm_market_data_native::reference::treasury_curve::parse_published(bytes,12300).unwrap();
+ assert_eq!(rows.len(),19);assert_eq!(rows.last().unwrap().date,date(11,30));assert_eq!(rows.last().unwrap().rates.len(),12);
+ assert!(!rows.iter().any(|r|r.date==date(11,11)||r.date==date(11,26)));
+ assert_eq!(rows.last().unwrap().rates[0].percentage.bits,[428,0,0,2<<16]);
+}
+
+#[tokio::test]
+async fn published_month_supports_exact_day_import_without_claiming_other_months(){
+ let server=Server::new().await;server.mode.store(6,Ordering::Release);
+ let source=Treasury::new(&server.endpoint,resolver(),Arc::new(Clock::new(12300,false).unwrap())).unwrap().with_published_endpoint(&server.endpoint.replace("treasury.xml","yield.xml")).unwrap();
+ let token=CancellationToken::new();
+ let rows=source.range(date(11,30),date(11,30),&token,Deadline::recovery()).await.unwrap();
+ assert_eq!(rows.len(),1);assert_eq!(rows[0].date,date(11,30));assert_eq!(rows[0].retrieved,12300);
+ assert!(source.range(date(11,29),date(11,29),&token,Deadline::recovery()).await.unwrap().is_empty());
+ assert!(source.range(date(10,30),date(10,30),&token,Deadline::recovery()).await.is_err());
+ server.stop().await;
 }

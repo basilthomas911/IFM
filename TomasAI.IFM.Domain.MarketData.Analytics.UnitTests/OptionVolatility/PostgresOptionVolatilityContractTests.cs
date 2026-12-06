@@ -8,7 +8,7 @@ public sealed class PostgresOptionVolatilityContractTests
 {
     static string Sql(string name) => (string)(typeof(MarketDataDbContext).Assembly
         .GetType("TomasAI.IFM.Application.Storage.MarketDataDb.MarketDataDbSql")!
-        .GetField(name)!.GetRawConstantValue() ?? throw new InvalidOperationException(name));
+        .GetField(name, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.GetRawConstantValue() ?? throw new InvalidOperationException(name));
 
     [Fact]
     public void HistorySchemasIndexSeriesDatesAndRevisions()
@@ -31,7 +31,7 @@ public sealed class PostgresOptionVolatilityContractTests
     public void EvidenceUpsertsOnlyAcceptIdenticalPayloads()
     {
         foreach (var name in new[] { "InsertObservationById", "InsertObservationHistory", "InsertMetricHistory", "InsertSnapshot" })
-            Sql(name).Should().Contain("DO UPDATE SET payload=EXCLUDED.payload WHERE")
+            System.Text.RegularExpressions.Regex.Replace(Sql(name), @"\s+", " ").Should().Contain("DO UPDATE SET payload=EXCLUDED.payload WHERE")
                 .And.Contain(".payload=EXCLUDED.payload RETURNING 1;");
     }
 }

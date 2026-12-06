@@ -108,4 +108,5 @@ public static class ScheduledTaskDbSql
             payload=EXCLUDED.payload
         WHERE scheduled_task_run.revision <= EXCLUDED.revision;
         """;
+
 }

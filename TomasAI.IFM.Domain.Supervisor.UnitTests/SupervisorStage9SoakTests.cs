@@ -37,19 +37,26 @@ public sealed class SupervisorStage9SoakTests
 
         poller.Start();
         var deadline = DateTime.UtcNow + duration;
-        while (DateTime.UtcNow < deadline)
+        // Exercise two complete pressure/recovery cycles, including the injected
+        // collection failure. OS process sampling is not a 20 Hz throughput contract.
+        const int minimumCycles = 40;
+        var hardDeadline = deadline.AddSeconds(30);
+        while (DateTime.UtcNow < deadline || poller.CaptureStatus().CompletedCycles < minimumCycles)
         {
             Thread.Sleep(TimeSpan.FromMilliseconds(250));
             var status = poller.CaptureStatus();
             Assert.Equal(SupervisorPollingServiceState.Running, status.State);
             Assert.True(status.IsAlive);
+            Assert.True(DateTime.UtcNow < hardDeadline,
+                $"Poller did not finish {minimumCycles} qualification cycles: {status.CompletedCycles} completed.");
         }
         Assert.True(poller.Stop(TimeSpan.FromSeconds(5)));
         GC.Collect();
         var heapGrowth = GC.GetTotalMemory(true) - heapBefore;
         var finalStatus = poller.CaptureStatus();
 
-        Assert.True(finalStatus.CompletedCycles >= Math.Max(1, duration.TotalSeconds * 10));
+        Assert.True(finalStatus.CompletedCycles >= minimumCycles,
+            $"Completed {finalStatus.CompletedCycles} cycles in {duration}; failures={finalStatus.FailedCycles}.");
         Assert.True(actions.ObservedCycles > 0);
         Assert.True(exceptionLog.ActorFailures > 0);
         Assert.True(state.Current.HasValidHealthCount);
@@ -74,12 +81,12 @@ public sealed class SupervisorStage9SoakTests
             var observation = Interlocked.Increment(ref _observations);
             if (index == 0 && observation % 17 == 0)
                 throw new InvalidOperationException("Injected periodic collection failure.");
-            var phase = observation % 400;
-            var health = phase < 200
+            var phase = observation % 20;
+            var health = phase < 10
                 ? SupervisorActorHealth.Healthy
-                : phase < 300
+                : phase < 15
                     ? SupervisorActorHealth.Degraded
-                    : phase < 350
+                    : phase < 18
                         ? SupervisorActorHealth.Critical
                         : SupervisorActorHealth.Healthy;
             var depth = health == SupervisorActorHealth.Healthy ? 0 : health == SupervisorActorHealth.Degraded ? 75 : 100;

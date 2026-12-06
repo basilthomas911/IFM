@@ -320,6 +320,7 @@ impl Registry {
         use chrono::Datelike;
         if let Some(inner) = kind
             .strip_prefix("System.Nullable`1[")
+        .filter(|_| !kind.ends_with("[]"))
             .and_then(|s| s.strip_suffix(']'))
         {
             return if value.is_null() {
@@ -652,6 +653,7 @@ impl Registry {
         }
         if let Some(inner) = kind
             .strip_prefix("System.Nullable`1[")
+        .filter(|_| !kind.ends_with("[]"))
             .and_then(|s| s.strip_suffix(']'))
         {
             return self.project(inner, wire);

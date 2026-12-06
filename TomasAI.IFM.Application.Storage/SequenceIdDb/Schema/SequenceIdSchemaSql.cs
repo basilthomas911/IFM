@@ -64,4 +64,5 @@ public static class SequenceIdSchemaSql
         """
         DROP SEQUENCE IF EXISTS public.{0};
         """;
+
 }

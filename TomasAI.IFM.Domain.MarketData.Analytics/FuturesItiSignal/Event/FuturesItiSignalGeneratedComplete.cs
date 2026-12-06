@@ -149,13 +149,13 @@ public static class FuturesItiSignalGeneratedComplete
     /// the removed realtime ITI source route, so only a successfully projected
     /// Generate event can enter the strategy workflow.
     /// </summary>
-    internal static ValueTask StartStrategyWorkflowAsync(FuturesItiSignalGeneratedCompleteEvent completed, IEventActorContext context, ILogger? logger = null, FuturesItiSignalRuntimeTelemetry? telemetry = null)
+    internal static async ValueTask StartStrategyWorkflowAsync(FuturesItiSignalGeneratedCompleteEvent completed, IEventActorContext context, ILogger? logger = null, FuturesItiSignalRuntimeTelemetry? telemetry = null)
     {
         ArgumentNullException.ThrowIfNull(completed);
         ArgumentNullException.ThrowIfNull(context);
         if (context is IFuturesItiSignalEventContext eventContext && !eventContext.WorkflowStartPolicy.Enabled)
         {
-            return ValueTask.CompletedTask;
+            return;
         }
 
         var signal = completed.FuturesItiSignal ?? throw new InvalidOperationException("An ITI Generate completion must contain its persisted signal snapshot.");
@@ -191,7 +191,9 @@ public static class FuturesItiSignalGeneratedComplete
         var policy = (context as IFuturesItiSignalEventContext)?.WorkflowStartPolicy;
         var assignment = policy?.ResolveAssignment(completed.EntityId, requestedAtUtc);
         if (policy?.RequiresAssignment == true && assignment is null)
-            return ValueTask.CompletedTask;
+            return;
+        if (policy is TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.IEsDailyLegacyTriggerSuppression suppression
+            && await suppression.SuppressLegacyTriggerAsync(completed.EntityId, requestedAtUtc).ConfigureAwait(false)) return;
         var workflowEntityId = IntrinsicTimeStrategyWorkflowEntityId.Create(completed.EntityId) with { Assignment = assignment };
         var command = new ExecuteIntrinsicTimeStrategyWorkflowCommand
         {
@@ -216,6 +218,6 @@ public static class FuturesItiSignalGeneratedComplete
             FuturesItiSignalEventLogging.WorkflowRequested(logger, triggerId, command.CommandId, logValue1, logValue2, signal.ContractId, signal.ValueDate, signal.TimePeriod);
         }
 
-        return context.SendAsync<ExecuteIntrinsicTimeStrategyWorkflowCommand, IntrinsicTimeStrategyWorkflowEntityId>(command, workflowEntityId);
+        await context.SendAsync<ExecuteIntrinsicTimeStrategyWorkflowCommand, IntrinsicTimeStrategyWorkflowEntityId>(command, workflowEntityId).ConfigureAwait(false);
     }
 }

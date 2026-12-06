@@ -10,6 +10,10 @@ namespace TomasAI.IFM.Domain.Reference.Shared.ParameterSets;
 /// <summary>Compiled schema authority shared by authoring, queries and database registration.</summary>
 public sealed class ParameterSchemaRegistry
 {
+    public const string EsDailyPortfolioComponent = "strategy-workflow.es-daily-portfolio";
+    public const string EsDailyStrategyComponent = "strategy-workflow.es-daily-strategy";
+    public const string EsDailyFailureFilterComponent = "strategy-workflow.es-daily-failure-filter";
+    public const string EsDailyMorningGuardComponent = "strategy-workflow.es-daily-morning-guard";
     public const string StrategyOptionChainCacheComponent = "market-data.strategy-option-chain-cache";
     public const string RegimeComponent = "strategy-workflow.regime-discovery";
     public const string FuturesItiSignalComponent = "market-data-analytics.futures-iti-signal";
@@ -61,6 +65,10 @@ public sealed class ParameterSchemaRegistry
             CurrentVerticalSpreadMarketSelectionSchemaVersion,
             typeof(VerticalSpreadMarketSelectionParameterSet));
         registry.RegisterStrict(StrategyOptionChainCacheComponent, 1, typeof(TomasAI.IFM.Domain.MarketData.Shared.OptionChainCache.StrategyOptionChainParameterSet));
+        registry.RegisterStrict(EsDailyPortfolioComponent, 1, typeof(EsDailyPortfolioParameterSet));
+        registry.RegisterStrict(EsDailyStrategyComponent, 1, typeof(EsDailyStrategyParameterSet));
+        registry.RegisterStrict(EsDailyFailureFilterComponent, 1, typeof(EsDailyFailureFilterParameterSet));
+        registry.RegisterStrict(EsDailyMorningGuardComponent, 1, typeof(EsDailyMorningGuardParameterSet));
         return registry;
     }
 
@@ -142,7 +150,7 @@ public sealed class ParameterSchemaRegistry
     {
         if (Nullable.GetUnderlyingType(type) is { } underlying) return new(StringComparer.Ordinal) { { "anyOf", new object[] { Shape(underlying, schemaVersion), new { type = "null" } } } };
         if (type.IsEnum) return new(StringComparer.Ordinal) { { "type", "integer" }, { "enum", Enum.GetValues(type).Cast<object>().Select(Convert.ToInt64).ToArray() } };
-        if (type == typeof(string) || type == typeof(Guid) || type == typeof(DateTime)) return new(StringComparer.Ordinal) { { "type", "string" } };
+        if (type == typeof(string) || type == typeof(Guid) || type == typeof(DateTime) || type == typeof(DateOnly)) return new(StringComparer.Ordinal) { { "type", "string" } };
         if (type == typeof(bool)) return new(StringComparer.Ordinal) { { "type", "boolean" } };
         if (type == typeof(decimal) || type == typeof(double) || type == typeof(float)) return new(StringComparer.Ordinal) { { "type", "number" } };
         if (type.IsPrimitive) return new(StringComparer.Ordinal) { { "type", "integer" } };
@@ -155,7 +163,7 @@ public sealed class ParameterSchemaRegistry
         if (nullable is not null) return NullableShape(ShapeWithNullability(nullable, schemaVersion));
         Dictionary<string, object?> shape;
         if (type.IsEnum) shape = new(StringComparer.Ordinal) { { "type", "integer" }, { "enum", Enum.GetValues(type).Cast<object>().Select(Convert.ToInt64).ToArray() } };
-        else if (type == typeof(string) || type == typeof(Guid) || type == typeof(DateTime)) shape = new(StringComparer.Ordinal) { { "type", "string" } };
+        else if (type == typeof(string) || type == typeof(Guid) || type == typeof(DateTime) || type == typeof(DateOnly)) shape = new(StringComparer.Ordinal) { { "type", "string" } };
         else if (type == typeof(bool)) shape = new(StringComparer.Ordinal) { { "type", "boolean" } };
         else if (type == typeof(decimal) || type == typeof(double) || type == typeof(float)) shape = new(StringComparer.Ordinal) { { "type", "number" } };
         else if (type.IsPrimitive) shape = new(StringComparer.Ordinal) { { "type", "integer" } };
@@ -176,6 +184,7 @@ public sealed class ParameterSchemaRegistry
         bool valid;
         if (type == typeof(string)) valid = value.ValueKind == JsonValueKind.String;
         else if (type == typeof(Guid)) valid = value.ValueKind == JsonValueKind.String && Guid.TryParse(value.GetString(), out _);
+        else if (type == typeof(DateOnly)) valid = value.ValueKind == JsonValueKind.String && DateOnly.TryParseExact(value.GetString(), "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out _);
         else if (type == typeof(bool)) valid = value.ValueKind is JsonValueKind.True or JsonValueKind.False;
         else if (type.IsEnum) valid = value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out var number) && Enum.IsDefined(type, Enum.ToObject(type, number));
         else if (type.IsPrimitive || type == typeof(decimal))

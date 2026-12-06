@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using System.Reflection;
 using System.Collections;
 using System.Security.Cryptography;
@@ -11,10 +12,11 @@ using TomasAI.IFM.Domain.MarketData.Shared.ViewModels;
 using TomasAI.IFM.Domain.MarketData.Shared.QueryParameters;
 var fixture=JsonDocument.Parse(await File.ReadAllTextAsync(args[0])).RootElement[0];
 var model=MessagePackSerializer.Deserialize<FuturesOptionContractReadModel>(fixture.GetProperty("content").GetBytesFromBase64());
-var count=100000;var overlap=false;var hold=false;object?[]? lastDefinitionQuery=null;var expiryReads=0;var entered=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+var count=100000;var duplicateCanonical=false;var overlap=false;var hold=false;object?[]? lastDefinitionQuery=null;var expiryReads=0;var entered=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 var release=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 var securities=Proxy.Create<ISecuritiesDbContext>((method,input)=>method.Name switch{
     "GetOptionContractExpiriesAsync"=>ReadExpiries(),
+    "GetFuturesOptionContractAsync"=>Task.FromResult<FuturesOptionContractReadModel?>(model with{ReviewState=ReferenceReviewState.Draft,MappingVersion=null}),
     "ReadPublishedOptionDefinitionsAsync"=>ReadRange(input),
     "GetCachedOptionContractDefinitionsAsync"=>ReadPartition(input),
     _=>throw new InvalidDataException("Unexpected storage operation: "+method.Name)
@@ -22,7 +24,7 @@ var securities=Proxy.Create<ISecuritiesDbContext>((method,input)=>method.Name sw
 Task<IReadOnlyList<OptionContractExpiryReadModel>> ReadExpiries(){expiryReads++;return Task.FromResult<IReadOnlyList<OptionContractExpiryReadModel>>(overlap
     ?[new(){Symbol="ES",ContractId="ES20261218",ExpiryDate=new(2026,11,10)},new(){Symbol="ES",ContractId="ES20261218",ExpiryDate=new(2026,11,11)}]
     :[new(){Symbol="ES",ContractId="ES20261218",ExpiryDate=new(2026,11,10)}]);}
-async Task<IReadOnlyList<CachedOptionContractDefinitionReadModel>> Read(object?[]? input){lastDefinitionQuery=input;if(hold){entered.TrySetResult();await release.Task;}return new Rows(overlap && input?[2] is DateOnly expiry && expiry.Day==11 ? model with{StrikePrice=model.StrikePrice+1}:model,count);}
+async Task<IReadOnlyList<CachedOptionContractDefinitionReadModel>> Read(object?[]? input){lastDefinitionQuery=input;if(hold){entered.TrySetResult();await release.Task;}return duplicateCanonical ? Enumerable.Repeat(new CachedOptionContractDefinitionReadModel{Definition=model},2).ToArray() : new Rows(overlap && input?[2] is DateOnly expiry && expiry.Day==11 ? model with{StrikePrice=model.StrikePrice+1}:model,count);}
 Task<IReadOnlyList<CachedOptionContractDefinitionReadModel>> ReadPartition(object?[]? input)
 {
     var partition = (OptionDefinitionPartition)input![0]!;
@@ -105,6 +107,18 @@ var selected=JsonDocument.Parse(await rawFacts.ReadAsync(6,JsonSerializer.Serial
 if(selected[0].GetString()!="ES20261110C6000"||selected[29].GetString()!=model.MappingVersion
     ||lastDefinitionQuery?[1] as string!="ES20261218"||lastDefinitionQuery?[2] is not DateOnly selectedExpiry||selectedExpiry!=new DateOnly(2026,11,10))
     throw new Exception("Selected full metadata changed its captured source/version.");
+var canonicalReviewed=JsonDocument.Parse(await rawFacts.ReadAsync(6,JsonSerializer.SerializeToUtf8Bytes(new{contract=model.ContractId}),default)).RootElement;
+if(canonicalReviewed[13].GetInt32()!=2 || canonicalReviewed[29].GetString()!=model.MappingVersion)throw new Exception("Canonical monitor selected stale draft instead of published reviewed partition.");
+duplicateCanonical=true;
+try{await rawFacts.ReadAsync(6,JsonSerializer.SerializeToUtf8Bytes(new{contract=model.ContractId}),default);throw new Exception("Ambiguous canonical published versions admitted.");}catch(InvalidDataException){}finally{duplicateCanonical=false;}
+var reviewedModel=model;
+try {
+ model=model with{ReviewState=ReferenceReviewState.Draft};
+ try{await rawFacts.ReadAsync(6,JsonSerializer.SerializeToUtf8Bytes(new{contract=model.ContractId}),default);throw new Exception("Unreviewed published canonical reference admitted.");}catch(InvalidDataException){}
+ count=0;
+ try{await rawFacts.ReadAsync(6,JsonSerializer.SerializeToUtf8Bytes(new{contract=model.ContractId}),default);throw new Exception("Missing published canonical reference admitted.");}catch(InvalidDataException){}
+}finally{model=reviewedModel;count=1;}
+Console.WriteLine("PASS canonical monitored option resolves reviewed published partition; missing and draft mappings fail closed; exact-version requests never substitute latest.");
 foreach(var version in new[]{"missing-version",""}){
     try{await rawFacts.ReadAsync(6,JsonSerializer.SerializeToUtf8Bytes(new{contract="ES20261110C6000",version,source=new{root="ES",underlying="ES20261218",expiry=new DateOnly(2026,11,10).DayNumber}}),default);throw new Exception("Missing selected source/version was accepted.");}
     catch(InvalidDataException){}
@@ -117,6 +131,21 @@ var absent=JsonDocument.Parse(await new NativeReferenceFacts(missingFactory,conv
     JsonSerializer.SerializeToUtf8Bytes(new{contract="ES20261110C6000",version="absent"}),default)).RootElement;
 if(absent.ValueKind!=JsonValueKind.Null)throw new Exception("Missing exact reference version returned substituted metadata.");
 Console.WriteLine("PASS selected full metadata uses the published expiry source and exact mapping version; stale canonical rows are never read; missing/empty versions fail closed.");
+if(args.Length>1){
+ var config=new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string,string?>{{"MarketDataHost:Rust:LibraryPath",Path.GetFullPath(args[1])}}).Build();
+ await using var cold=new NativeColdBackend(config,TimeProvider.System,Microsoft.Extensions.Logging.Abstractions.NullLogger<NativeColdBackend>.Instance);
+ try{await cold.Runtime.HydrateCatalogAsync(InterruptedRows());throw new Exception("Incomplete cold catalog hydration committed.");}
+ catch(InvalidDataException error) when(error.Message=="Intentional incomplete catalog source"){}
+ Console.WriteLine("PASS cold backend configures bounded native catalog before hydration; incomplete hydration fails without committing.");
+ cold.Runtime.CreateDatasetOwner();
+ foreach(var day in new[]{new DateOnly(2026,12,1),new DateOnly(2028,2,29),new DateOnly(2026,11,30)})
+     if(await cold.Runtime.CaptureDatasetOwnerOptionRiskAsync("ES20261218C7425",day) is not null)
+         throw new Exception("An inactive monitored option returned invented pricing.");
+ Console.WriteLine("PASS real C# to Rust monitored-risk ABI uses YYYYMMDD, including leap days; inactive options return typed absence rather than invalid-input failures.");
+}
+async IAsyncEnumerable<TomasAI.IFM.Application.MarketData.Rust.Delivery.CatalogSourceLine> InterruptedRows(){
+ yield return await Task.FromException<TomasAI.IFM.Application.MarketData.Rust.Delivery.CatalogSourceLine>(new InvalidDataException("Intentional incomplete catalog source"));
+}
 Console.WriteLine("PASS compact C# raw source through actual eight-entry/4096-byte paging wrapper: complete 100000 rows; cross-partition duplicates preserve exact first-row pages/digest; 24-field bounded pages; SHA-256 full source integrity; immutable pages; partial/empty boundaries; invalid/expired identities; oversized/concurrent/cancelled capture; exact-expiry/underlying/provider-root filter propagation without expiry scanning; untouched 25-field browser source; malformed browser filters; no native resource handle.");
 public class Proxy:DispatchProxy {
  public Func<MethodInfo,object?[]?,object?> Handler=null!;

@@ -26,6 +26,9 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <None Include="../test-support/TreasuryFixtures/published-2026-11.xml" Link="Fixtures/published-treasury-2026-11.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../test-support/TreasuryFixtures/monthly-lagging-2026-12.xml" Link="Fixtures/monthly-lagging-2026-12.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../test-support/TreasuryFixtures/published-2026-12.xml" Link="Fixtures/published-2026-12.xml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup><Compile Include="../TomasAI.IFM.Application.Api.Server.Benchmarks/RealtimeMailboxes/OriginalRawPartitionExport.cs" Link="Qualification/OriginalRawPartitionExport.cs" /></ItemGroup>
 

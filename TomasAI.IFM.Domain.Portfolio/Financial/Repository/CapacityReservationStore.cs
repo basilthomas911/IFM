@@ -1,4 +1,4 @@
-using TomasAI.IFM.Application.Storage.EventSourceDb.Diagnostics;
+using TomasAI.IFM.Framework.Telemetry.Financial;
 using TomasAI.IFM.Application.Storage.EventSourceDb;
 using TomasAI.IFM.Application.Storage.PortfolioDb;
 using TomasAI.IFM.Domain.Portfolio.Shared.Financial;

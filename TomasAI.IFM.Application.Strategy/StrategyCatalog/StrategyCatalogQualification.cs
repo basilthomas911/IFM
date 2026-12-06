@@ -32,6 +32,7 @@ public sealed class StrategyCatalogQualification(IStrategyCatalogCapabilities? c
             .ConfigureAwait(false);
         await database.PublishPreparedStrategyCatalogAsync(proof, expectedContentHash, publishedBy, token)
             .ConfigureAwait(false);
+        TomasAI.IFM.Framework.Caching.ReadCacheInvalidation.ConfigurationChanged();
     }
 
     /// <summary>Reads and qualifies a published deployment without running application callbacks in a transaction.</summary>

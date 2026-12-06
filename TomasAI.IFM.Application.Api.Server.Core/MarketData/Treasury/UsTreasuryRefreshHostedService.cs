@@ -37,8 +37,12 @@ public sealed class UsTreasuryRefreshHostedService(
                         warmed = await marketData.WarmTreasuryPricingAsync(stoppingToken).ConfigureAwait(false);
                     if (!warmed.Succeeded)
                         logger.LogWarning("{Component}.{Method} "+"Official Treasury pricing warm-up is unavailable: {Reason}.",nameof(UsTreasuryRefreshHostedService),nameof(ExecuteAsync),warmed.Error);
-                    else if (submitted.RejectedSubmissions == 0)
-                        delay = TimeSpan.FromMinutes(30);
+                    else
+                    {
+                        logger.LogInformation("Official Treasury pricing ready: ValueDate={ValueDate}; ObservedAtUtc={ObservedAtUtc}; ValidUntilUtc={ValidUntilUtc}.",
+                            warmed.Rate!.ValueDate,warmed.Rate.ObservedAtUtc,warmed.ValidUntilUtc);
+                        if (submitted.RejectedSubmissions == 0) delay = TimeSpan.FromMinutes(30);
+                    }
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { return; }

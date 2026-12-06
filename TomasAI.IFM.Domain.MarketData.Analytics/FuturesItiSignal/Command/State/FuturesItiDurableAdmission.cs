@@ -14,9 +14,9 @@ internal partial class FuturesItiJournalResolver;
 /// <summary>Unserializable capability issued only after the exact batch has been journaled by its fenced owner.</summary>
 public sealed class FuturesItiDurableAdmission
 {
-    internal FuturesItiDurableAdmission(FuturesItiResidentStore store, GenerateFuturesItiSignalCommand[] inputs)
+    internal FuturesItiDurableAdmission(FuturesItiResidentCoordinator store, GenerateFuturesItiSignalCommand[] inputs)
         => (Store, Inputs) = (store, inputs);
-    internal FuturesItiResidentStore Store { get; }
+    internal FuturesItiResidentCoordinator Store { get; }
     internal GenerateFuturesItiSignalCommand[] Inputs { get; }
     internal bool Matches(GenerateFuturesItiSignalCommand command)
         => ReferenceEquals(command.ResidentAdmission, this) && ReferenceEquals(command.ResidentBatch, Inputs);
@@ -64,7 +64,7 @@ internal sealed class FuturesItiLocalMessage(GenerateFuturesItiSignalCommand com
 
 public interface IFuturesItiResidentRepository : IResidentCommandStateRepository<FuturesItiSignalCommandState>
 {
-    FuturesItiResidentStore? ResidentStore { get; }
+    FuturesItiResidentCoordinator? ResidentStore { get; }
     ValueTask OpenResidentWriterAsync(ICommandActorContext context, CancellationToken token);
     ValueTask CloseResidentWriterAsync();
     void AdvanceProcessed(string stream, long sequence);

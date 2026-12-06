@@ -103,7 +103,7 @@ public sealed class ApplicationStartupWorkflowTests
     }
 
     [Fact]
-    public async Task Slow_optional_warmup_does_not_delay_market_data_branch()
+    public async Task Slow_warmup_allows_ingestion_but_holds_operational_qualification()
     {
         var activities = new RecordingActivities
         {
@@ -113,22 +113,17 @@ public sealed class ApplicationStartupWorkflowTests
         var startup = Event().ExecuteAsync(context, context.Logger, CancellationToken.None).AsTask();
 
         await activities.BlockStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-        var progress = context.StartupStatusStore.Current;
-        while (progress.Activities.Length == 0)
-            progress = await context.StartupStatusStore.WaitForChangeAsync(progress, deadline.Token);
-
         Assert.False(startup.IsCompleted);
-        Assert.Equal(ApplicationLifecycleState.Starting, progress.State);
-        Assert.Equal(ApplicationStartupPlan.Activities.Count(definition => definition.Required), progress.Activities.Length);
-        Assert.All(progress.Activities, result => Assert.True(result.Required && result.IsSatisfied));
+        Assert.Equal(ApplicationLifecycleState.Starting, context.StartupStatusStore.Current.State);
+        Assert.Contains(ApplicationStartupActivity.StartMarketData, activities.Executed);
+        Assert.DoesNotContain(ApplicationStartupActivity.QualifyOperationalState, activities.Executed);
         activities.BlockRelease.TrySetResult();
         await startup;
         Assert.Equal(ApplicationLifecycleState.Running, context.StartupStatusStore.Current.State);
     }
 
     [Fact]
-    public async Task Late_optional_warmup_failure_remains_degraded_after_feed_qualification_succeeds()
+    public async Task Historical_seed_failure_prevents_business_qualification_even_when_ingestion_started()
     {
         var activities = new RecordingActivities
         {
@@ -138,19 +133,17 @@ public sealed class ApplicationStartupWorkflowTests
         var context = new TestContext(activities);
         var startup = Event().ExecuteAsync(context, context.Logger, CancellationToken.None).AsTask();
         await activities.BlockStarted.Task.WaitAsync(TimeSpan.FromSeconds(2));
-        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-        var progress = context.StartupStatusStore.Current;
-        while (!progress.Activities.Any(x => x.Activity == ApplicationStartupActivity.QualifyOperationalState && x.IsSatisfied))
-            progress = await context.StartupStatusStore.WaitForChangeAsync(progress, deadline.Token);
-
+        Assert.Contains(ApplicationStartupActivity.StartMarketData, activities.Executed);
+        Assert.DoesNotContain(ApplicationStartupActivity.QualifyOperationalState, activities.Executed);
         Assert.False(startup.IsCompleted);
         activities.BlockRelease.TrySetResult();
         await startup;
 
-        Assert.Equal(ApplicationLifecycleState.Degraded, context.StartupStatusStore.Current.State);
+        Assert.Equal(ApplicationLifecycleState.Failed, context.StartupStatusStore.Current.State);
         Assert.Contains(context.StartupStatusStore.Current.Activities,
             x => x.Activity == ApplicationStartupActivity.WarmHistoricalAnalytics && !x.IsSatisfied);
-        Assert.Single(context.SentEvents, x => x is ApplicationStartupDegradedEvent);
+        Assert.Single(context.SentEvents, x => x is ApplicationStartupFailEvent);
+        Assert.DoesNotContain(ApplicationStartupActivity.QualifyOperationalState, activities.Executed);
     }
 
     [Fact]
@@ -191,12 +184,13 @@ public sealed class ApplicationStartupWorkflowTests
 
     [Theory]
     [InlineData(ApplicationStartupActivity.ApplyParameterSets)]
-    public async Task Parameter_failure_is_visible_but_does_not_stop_the_feed(ApplicationStartupActivity failure)
+    public async Task Parameter_failure_allows_ingestion_but_prevents_business_qualification(ApplicationStartupActivity failure)
     {
         var activities = new RecordingActivities { Failure = failure }; var context = new TestContext(activities);
         await Event().ExecuteAsync(context, context.Logger, CancellationToken.None);
         Assert.Contains(ApplicationStartupActivity.StartMarketData, activities.Executed);
-        Assert.Equal(ApplicationLifecycleState.Degraded, context.StartupStatusStore.Current.State);
+        Assert.Equal(ApplicationLifecycleState.Failed, context.StartupStatusStore.Current.State);
+        Assert.DoesNotContain(ApplicationStartupActivity.QualifyOperationalState, activities.Executed);
         Assert.Single(activities.Executed, x => x == failure);
     }
     [Fact]

@@ -1,3 +1,4 @@
+using TomasAI.IFM.Framework.Caching;
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using System.Collections.Concurrent;
@@ -189,7 +190,7 @@ public sealed class WorkflowTwoSecondPipelineTests(ITestOutputHelper output)
             parameterRuntime.Resolve(Arg.Any<string>(), Arg.Any<TimeFrameType>()).Returns(new ParameterRuntimeResolution(false, false, null));
             preparedConfiguration.PublishRegime(TimeFrameType.Daily,
                 new(parameters, version.PayloadJson, reference.PayloadSha256, at.AddDays(-1)),
-                TomasAI.IFM.Application.Storage.ReadCacheInvalidation.Configuration, at);
+                TomasAI.IFM.Framework.Caching.ReadCacheInvalidation.Configuration, at);
         }
         context.ParameterRuntime.Returns(parameterRuntime); context.PreparedConfiguration.Returns(preparedConfiguration);
         context.RegimeDiscoverySnapshotProvider.Returns(new RegimeDiscoveryMarketSignalSnapshotProvider(clock));

@@ -124,7 +124,22 @@ public sealed class RegimeDiscoveryFunctionActor(
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
         ValidateMappedCommand(request, _validationMap);
-        return ValueTask.CompletedTask;
+        return request.WorkflowView.DailyFuturesEntry?.EsDaily is not null
+            ? VerifyFrozenCohortAsync(context, request, cancellationToken) : ValueTask.CompletedTask;
+    }
+
+    static async ValueTask VerifyFrozenCohortAsync(IFunctionActorContext<RegimeDiscoveryFunctionActor> context,
+        ExecuteRegimeDiscoveryPipelineCommand request, CancellationToken cancellationToken)
+    {
+        if (request.WorkflowView.DailyFuturesEntry?.EsDaily is { } evidence)
+        {
+            if (!await context.Container.Resolve<EsDaily.EsDailyDecisionSourceVerifier>().VerifyAsync(evidence, cancellationToken).ConfigureAwait(false))
+                throw new InvalidOperationException("RD.ES_DAILY.COMMITTED_DECISION_SOURCE_MISMATCH");
+            var expected = EsDaily.EsDailyFrozenRegime.Snapshot(evidence, request.Snapshot.CapturedAtUtc);
+            if (request.CalculationPolicy != Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RegimeDiscovery.Model.EmaStackRegimePolicy.Version
+                || !MessagePack.MessagePackSerializer.Serialize(expected).SequenceEqual(MessagePack.MessagePackSerializer.Serialize(request.Snapshot)))
+                throw new InvalidOperationException("RD.ES_DAILY.FROZEN_COHORT_MISMATCH");
+        }
     }
 
     protected override ValueTask<FunctionResult<

@@ -24,6 +24,7 @@ fn frame(sequence: i64) -> Frame {
         sequence,
         kind: 7,
         payload: vec![0x92, 0xc0, 0xc3],
+        origin_ticks: None,
     }
 }
 fn budget() -> Deadline {
@@ -446,7 +447,7 @@ impl Broker {
             let (read, mut write) = socket.into_split();
             let mut read = BufReader::new(read);
             if !stall_info {
-                write.write_all(b"INFO {\"server_id\":\"fixture\",\"version\":\"2.10.0\",\"proto\":1,\"max_payload\":1048576}\r\n").await.unwrap();
+                write.write_all(b"INFO {\"server_id\":\"fixture\",\"version\":\"2.10.0\",\"proto\":1,\"headers\":true,\"max_payload\":1048576}\r\n").await.unwrap();
             }
             let mut line = String::new();
             let mut published = false;
@@ -469,7 +470,13 @@ impl Broker {
                     if (!stall_flush || !published) && write.write_all(b"PONG\r\n").await.is_err() {
                         break;
                     }
-                } else if line.starts_with("PUB ") {
+                } else if line.starts_with("PUB ") || line.starts_with("HPUB ") {
+                    // Production messages carry origin headers. Consume their
+                    // wire bytes while keeping fixture assertions on the body.
+                    let fields = line.split_whitespace().collect::<Vec<_>>();
+                    let header_bytes = if fields[0] == "HPUB" {
+                        fields[fields.len()-2].parse::<usize>().unwrap()
+                    } else { 0 };
                     let count = line
                         .split_whitespace()
                         .last()
@@ -479,6 +486,11 @@ impl Broker {
                     let mut payload = vec![0; count + 2];
                     read.read_exact(&mut payload).await.unwrap();
                     payload.truncate(count);
+                    assert!(header_bytes <= payload.len());
+                    payload.drain(..header_bytes);
+                    if line.starts_with("HPUB ") {
+                        line = format!("PUB {} {}\r\n", fields[1..fields.len()-2].join(" "), payload.len());
+                    }
                     published = true;
                     if diagnostic_receipt && !stall_flush {
                         use sha2::{Digest, Sha256};

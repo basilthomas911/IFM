@@ -1,3 +1,4 @@
+using TomasAI.IFM.Application.Storage.Composition;
 using TomasAI.IFM.Shared.MarketData.Definitions;
 using Microsoft.Extensions.Configuration;
 using System.Globalization;
@@ -37,7 +38,7 @@ var config=new Microsoft.Extensions.Configuration.ConfigurationBuilder().SetBase
 var connection=config["IFM_TEST_POSTGRES_CONNECTION"]??config["Storage:PostgresConnection"]??config["ConnectionStrings:ReferenceDbConnection"]??throw new InvalidOperationException("Development reference connection required");
 if(new Npgsql.NpgsqlConnectionStringBuilder(connection).Database!="ifm_application_development")throw new InvalidOperationException("Restore is restricted to ifm_application_development");
 await using var rawConnection=new TomasAI.IFM.Framework.Storage.Postgres.PostgresObjectDataRepositoryConnection().As<Npgsql.NpgsqlConnection>(connection);await rawConnection.OpenAsync();
-var settings=TomasAI.IFM.Application.Storage.ApplicationStorageConnections.CreatePostgres(connection);
+var settings=TomasAI.IFM.Application.Storage.Composition.ApplicationStorageConnections.CreatePostgres(connection);
 TomasAI.IFM.Application.Storage.ReferenceDb.ReferenceDbContext? referenceDb=null;
 var factory=new TomasAI.IFM.Application.Storage.DbContextFactory(new TomasAI.IFM.Application.Storage.DbContextResolver(_=>referenceDb!));
 var log=Microsoft.Extensions.Logging.Abstractions.NullLogger<TomasAI.IFM.Framework.Storage.DbProvider>.Instance;

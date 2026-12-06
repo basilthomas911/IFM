@@ -196,6 +196,15 @@ sealed class ActorThreadV2(
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA2025", Justification = "Detached work explicitly transfers cancellation and admission resource ownership to an observer that disposes them after task completion; recovery does not wait for a handler.")]
     async ValueTask ProcessMailboxAsync(ActorThreadId threadId, CancellationToken cancellationToken)
     {
+        var processing = ActorSystemBootstrap.For(_supervisor).WaitForProcessingAsync(threadId, cancellationToken);
+        if (!processing.IsCompletedSuccessfully)
+        {
+            // Park the scheduling notification, not an actor worker. Otherwise
+            // pending business mailboxes could occupy every worker and prevent
+            // the Application startup command from ever reaching its actor.
+            _ = ResumeAfterBootstrapAsync(processing, threadId, cancellationToken);
+            return;
+        }
         if (!_supervisor.Children.TryGetValue(threadId.MailboxId, out var actor)
             || !actor.Mailbox.ThreadQueues.TryGetThreadQueue(threadId, out var queue)
             || queue is not IScheduledActorThreadQueue scheduled)
@@ -456,6 +465,17 @@ sealed class ActorThreadV2(
             ReleaseOwnership();
             if (!cancellationTransferred) executionCancellation?.Dispose();
         }
+    }
+
+    async Task ResumeAfterBootstrapAsync(Task processing, ActorThreadId threadId, CancellationToken token)
+    {
+        try
+        {
+            await processing.ConfigureAwait(false);
+            if (!token.IsCancellationRequested) _readyQueue.Schedule(threadId);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        catch (Exception) { /* The bootstrap owner reports the failure; intake remains closed. */ }
     }
 
     async Task ProcessBrokerBatchAsync(IActor actor,IBatchedRealtimeActor batched,IRealtimeBrokerBatch wrapper,

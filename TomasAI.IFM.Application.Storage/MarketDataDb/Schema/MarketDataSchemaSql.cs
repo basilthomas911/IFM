@@ -3,45 +3,6 @@ namespace TomasAI.IFM.Application.Storage.MarketDataDb.Schema;
 /// <summary>Contains PostgreSQL schema statements for MarketDataDb.</summary>
 public static class MarketDataSchemaSql
 {
-    public const string PositionEodQuoteEvidenceCreate = """
-        CREATE TABLE IF NOT EXISTS market_data.position_eod_quote_evidence (
-            evidence_id text PRIMARY KEY CHECK(length(evidence_id)=64),
-            payload bytea NOT NULL,
-            source_archive_sha256 text NOT NULL CHECK(length(source_archive_sha256)=64)
-        );
-        ALTER TABLE market_data.position_eod_quote_evidence ADD COLUMN IF NOT EXISTS contract_id text;
-        ALTER TABLE market_data.position_eod_quote_evidence ADD COLUMN IF NOT EXISTS value_date date;
-        ALTER TABLE market_data.position_eod_quote_evidence ADD COLUMN IF NOT EXISTS observed_at timestamptz;
-        CREATE INDEX IF NOT EXISTS position_eod_quote_evidence_lookup ON market_data.position_eod_quote_evidence(contract_id,value_date,observed_at DESC);
-        CREATE TABLE IF NOT EXISTS market_data.position_eod_quote_original (
-            sha256 text PRIMARY KEY CHECK(length(sha256)=64), original_record bytea NOT NULL
-        );
-        """;
-
-    internal const string ItiTrendVelocityCreate = """
-        ALTER TABLE IF EXISTS market_data.futures_iti_signal ADD COLUMN IF NOT EXISTS trendvelocity double precision;
-        ALTER TABLE IF EXISTS market_data.futures_iti_signal_by_contract_day ADD COLUMN IF NOT EXISTS trendvelocity double precision;
-        ALTER TABLE IF EXISTS market_data.futures_iti_signal_by_contract_month ADD COLUMN IF NOT EXISTS trendvelocity double precision;
-        ALTER TABLE IF EXISTS market_data.futures_iti_signal_by_trend_mode_month ADD COLUMN IF NOT EXISTS trendvelocity double precision;
-        ALTER TABLE IF EXISTS market_data.futures_iti_timeframe_state ADD COLUMN IF NOT EXISTS trendvelocity double precision;
-        """;
-
-    internal const string ItiTrendVelocityDrop = """
-        ALTER TABLE IF EXISTS market_data.futures_iti_signal DROP COLUMN IF EXISTS trendvelocity;
-        ALTER TABLE IF EXISTS market_data.futures_iti_signal_by_contract_day DROP COLUMN IF EXISTS trendvelocity;
-        ALTER TABLE IF EXISTS market_data.futures_iti_signal_by_contract_month DROP COLUMN IF EXISTS trendvelocity;
-        ALTER TABLE IF EXISTS market_data.futures_iti_signal_by_trend_mode_month DROP COLUMN IF EXISTS trendvelocity;
-        ALTER TABLE IF EXISTS market_data.futures_iti_timeframe_state DROP COLUMN IF EXISTS trendvelocity;
-        """;
-
-    internal const string DropDuplicateIndexes =
-        """
-        DROP INDEX IF EXISTS market_data.economic_calendar_country_code_ordered RESTRICT;
-        DROP INDEX IF EXISTS market_data.futures_option_tick_price_data_ordered RESTRICT;
-        DROP INDEX IF EXISTS market_data.vix_futures_contract_index_ordered RESTRICT;
-        DROP INDEX IF EXISTS market_data.market_holiday_ordered RESTRICT;
-        """;
-
     /// <summary>Creates the historical analytics attempt projection.</summary>
     internal const string CreateHistoricalAnalyticsAttemptProjection =
         """
@@ -49,11 +10,13 @@ public static class MarketDataSchemaSql
             attempt_id uuid PRIMARY KEY,
             event_id bigint NOT NULL,
             payload text NOT NULL
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS historical_analytics_attempt_progress (
             attempt_id uuid PRIMARY KEY,
             payload text NOT NULL
-        );
+
+            );
         """;
 
     /// <summary>Creates the historical data loader.</summary>
@@ -70,7 +33,8 @@ public static class MarketDataSchemaSql
             source_position text NOT NULL DEFAULT '',
             error_message text NOT NULL DEFAULT '',
             updated_at_utc timestamptz NOT NULL
-        );
+
+            );
 
         CREATE UNIQUE INDEX IF NOT EXISTS ux_historical_data_load_completed_request
             ON historical_data_load_checkpoint (request_sha256)
@@ -82,7 +46,29 @@ public static class MarketDataSchemaSql
             audit_json text NOT NULL,
             created_at_utc timestamptz NOT NULL,
             CONSTRAINT fk_historical_data_load_manifest_checkpoint FOREIGN KEY (data_load_attempt_id) REFERENCES historical_data_load_checkpoint(data_load_attempt_id) ON DELETE CASCADE
-        );
+
+            );
+        """;
+
+    /// <summary>Indexes the latest intraday reads after the indicator metadata columns are present.</summary>
+    internal const string CreateIntradayIndicatorIndexes =
+        """
+        CREATE INDEX IF NOT EXISTS futures_rsi_signal_latest_intraday
+            ON market_data.futures_rsi_signal
+            (contractId, timePeriod, periodLength, valueDate, marketDataAsOf DESC NULLS LAST, timestamp DESC);
+
+        CREATE INDEX IF NOT EXISTS futures_adx_signal_latest_intraday
+            ON market_data.futures_adx_signal
+            (contractId, timePeriod, periodLength, valueDate, marketDataAsOf DESC NULLS LAST, timestamp DESC);
+
+        CREATE INDEX IF NOT EXISTS futures_atr_signal_latest_intraday
+            ON market_data.futures_atr_signal
+            (contractId, timePeriod, periodLength, valueDate, marketDataAsOf DESC NULLS LAST, timestamp DESC);
+
+        CREATE INDEX IF NOT EXISTS futures_macd_signal_latest_intraday
+            ON market_data.futures_macd_signal
+            (contractId, timePeriod, signalEmaPeriod, fastEmaPeriod, slowEmaPeriod, valueDate,
+             marketDataAsOf DESC NULLS LAST, timestamp DESC);
         """;
 
     /// <summary>Creates the derived market data tables and query indexes.</summary>
@@ -91,7 +77,8 @@ public static class MarketDataSchemaSql
         CREATE TABLE IF NOT EXISTS market_data.ifm_recovery_probe (
             probe_id uuid PRIMARY KEY,
             observed_at_utc timestamptz
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.option_iv_observation_history (
             environment text,
@@ -105,7 +92,8 @@ public static class MarketDataSchemaSql
             available_at_utc timestamptz,
             payload bytea,
             PRIMARY KEY (environment,series_id,methodology_version,calendar_bucket,value_date,sampling_slot,revision,observation_id)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS option_iv_observation_history_ordered ON market_data.option_iv_observation_history (environment, series_id, methodology_version, calendar_bucket, value_date ASC,sampling_slot ASC,revision DESC,observation_id ASC);
 
         CREATE TABLE IF NOT EXISTS market_data.option_iv_observation_by_id (
@@ -113,7 +101,8 @@ public static class MarketDataSchemaSql
             observation_id text,
             payload bytea,
             PRIMARY KEY (environment,observation_id)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.option_iv_metric_history (
             environment text,
@@ -129,7 +118,8 @@ public static class MarketDataSchemaSql
             publication_sequence bigint,
             payload bytea,
             PRIMARY KEY (environment,series_id,methodology_version,metric_policy_version,calendar_bucket, value_date,sampling_slot,revision,snapshot_id)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS option_iv_metric_history_ordered ON market_data.option_iv_metric_history (environment, series_id, methodology_version, metric_policy_version, calendar_bucket, value_date ASC,sampling_slot ASC,revision DESC,snapshot_id ASC);
 
         CREATE TABLE IF NOT EXISTS market_data.option_iv_snapshot_by_id (
@@ -139,7 +129,8 @@ public static class MarketDataSchemaSql
             publication_sequence bigint,
             payload bytea,
             PRIMARY KEY (environment,snapshot_id)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.option_iv_latest (
             environment text,
@@ -151,7 +142,8 @@ public static class MarketDataSchemaSql
             publication_sequence bigint,
             available_at_utc timestamptz,
             PRIMARY KEY (environment,series_id,methodology_version,metric_policy_version)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.option_trade_evidence (
             contract_id text,
@@ -160,14 +152,16 @@ public static class MarketDataSchemaSql
             source_digest text,
             payload bytea,
             PRIMARY KEY (contract_id, value_date, source_id)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.composition_preparation (
             workflow_id uuid,
             input_revision bigint,
             payload bytea,
             PRIMARY KEY (workflow_id, input_revision)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.futures_eod_observation (
             seriesKey text,
@@ -192,7 +186,8 @@ public static class MarketDataSchemaSql
             isComplete boolean,
             isValid boolean,
             PRIMARY KEY (seriesKey, yearMonth, valueDate, contractId)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_eod_observation_ordered ON market_data.futures_eod_observation (seriesKey, yearMonth, valueDate DESC, contractId ASC);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_trade_session_bar (
@@ -222,7 +217,8 @@ public static class MarketDataSchemaSql
             isComplete boolean,
             isValid boolean,
             PRIMARY KEY (seriesKey, timePeriod, yearMonth, marketDataAsOf, observationId)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_trade_session_bar_ordered ON market_data.futures_trade_session_bar (seriesKey, timePeriod, yearMonth, marketDataAsOf DESC, observationId ASC);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_ema_signal (
@@ -255,7 +251,8 @@ public static class MarketDataSchemaSql
             calculationMethod text,
             isValid boolean,
             PRIMARY KEY (seriesKey, timePeriod, configurationId, yearMonth, marketDataAsOf, observationId)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_ema_signal_ordered ON market_data.futures_ema_signal (seriesKey, timePeriod, configurationId, yearMonth, marketDataAsOf DESC, observationId ASC);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_bollinger_band_signal (
@@ -290,7 +287,8 @@ public static class MarketDataSchemaSql
             calculationMethod text,
             isValid boolean,
             PRIMARY KEY (seriesKey, timePeriod, configurationId, yearMonth, marketDataAsOf, observationId)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_bollinger_band_signal_ordered ON market_data.futures_bollinger_band_signal (seriesKey, timePeriod, configurationId, yearMonth, marketDataAsOf DESC, observationId ASC);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_vx_term_structure_signal (
@@ -318,7 +316,8 @@ public static class MarketDataSchemaSql
             schemaVersion int,
             calculationVersion text,
             PRIMARY KEY (valueDate, configurationId, calculatedAt, frontSourceSequence, backSourceSequence)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_vx_term_structure_signal_ordered ON market_data.futures_vx_term_structure_signal (valueDate, configurationId, calculatedAt DESC,
                 frontSourceSequence DESC, backSourceSequence DESC);
 
@@ -348,7 +347,8 @@ public static class MarketDataSchemaSql
             schemaVersion int,
             calculationVersion text,
             PRIMARY KEY (contractId, valueDate, configurationId, asOfUtc, lastTradeOrdinal)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_vwap_signal_ordered ON market_data.futures_vwap_signal (contractId, valueDate, configurationId, asOfUtc DESC, lastTradeOrdinal DESC);
 
         CREATE TABLE IF NOT EXISTS market_data.market_data_download_log (
@@ -372,7 +372,8 @@ public static class MarketDataSchemaSql
             payload_sha256 text,
             projected_at_utc timestamptz,
             PRIMARY KEY (dataset, provider, scope, value_date, requested_at_utc, import_command_id)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS market_data_download_log_ordered ON market_data.market_data_download_log (dataset, provider, scope, value_date, requested_at_utc DESC, import_command_id DESC);
 
         CREATE TABLE IF NOT EXISTS market_data.market_data_import_ownership (
@@ -382,7 +383,8 @@ public static class MarketDataSchemaSql
             mayWrite boolean,
             createdOn timestamptz,
             PRIMARY KEY (dataset, logicalKey)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.market_outlook_snapshot (
             contractId text,
@@ -394,7 +396,8 @@ public static class MarketDataSchemaSql
             missingInputs text,
             snapshot bytea,
             PRIMARY KEY (contractId, valueDate)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS market_outlook_snapshot_ordered ON market_data.market_outlook_snapshot (contractId, valueDate DESC);
 
         CREATE TABLE IF NOT EXISTS market_data.market_outlook_working_state (
@@ -405,7 +408,8 @@ public static class MarketDataSchemaSql
             status text,
             workingState bytea,
             PRIMARY KEY (contractId, valueDate)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS market_outlook_working_state_ordered ON market_data.market_outlook_working_state (contractId, valueDate DESC);
 
         CREATE TABLE IF NOT EXISTS market_data.economic_calendar (
@@ -424,21 +428,24 @@ public static class MarketDataSchemaSql
             createdBy text,
             commandId uuid,
             PRIMARY KEY (countryCode, monthBucket, eventDate, eventName)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS economic_calendar_ordered ON market_data.economic_calendar (countryCode, monthBucket, eventDate DESC, eventName ASC);
 
         CREATE TABLE IF NOT EXISTS market_data.economic_calendar_country_code (
             lookupId int,
             countryCode text,
             PRIMARY KEY (lookupId, countryCode)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.trade_live_feed (
             orderId int,
             tradeId int,
             tradeLiveFeedState text,
             PRIMARY KEY (orderId, tradeId)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.futures_iti_signal (
             contractId text,
@@ -465,7 +472,8 @@ public static class MarketDataSchemaSql
             bandLevel double precision,
             reversalLevel double precision,
             PRIMARY KEY (contractId, valueDate, timePeriod, intrinsicTimeMode, intrinsicTimeTrend, intrinsicTimeGroupId, sequenceId)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_iti_signal_ordered ON market_data.futures_iti_signal (contractId, valueDate desc, timePeriod desc, intrinsicTimeMode desc, intrinsicTimeTrend desc,intrinsicTimeGroupId desc, sequenceId desc);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_iti_signal_by_contract_day (
@@ -493,7 +501,8 @@ public static class MarketDataSchemaSql
             bandLevel double precision,
             reversalLevel double precision,
             PRIMARY KEY (contractId, valueDate, intrinsicTimeMode, sequenceId, timePeriod, intrinsicTimeTrend, intrinsicTimeGroupId)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_iti_signal_by_contract_day_ordered ON market_data.futures_iti_signal_by_contract_day (contractId, valueDate, intrinsicTimeMode ASC, sequenceId DESC, timePeriod ASC, intrinsicTimeTrend ASC, intrinsicTimeGroupId ASC);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_iti_signal_by_contract_month (
@@ -522,7 +531,8 @@ public static class MarketDataSchemaSql
             bandLevel double precision,
             reversalLevel double precision,
             PRIMARY KEY (contractId, yearMonth, valueDate, sequenceId, timePeriod, intrinsicTimeMode, intrinsicTimeTrend, intrinsicTimeGroupId)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_iti_signal_by_contract_month_ordered ON market_data.futures_iti_signal_by_contract_month (contractId, yearMonth, valueDate DESC, sequenceId DESC, timePeriod ASC, intrinsicTimeMode ASC, intrinsicTimeTrend ASC, intrinsicTimeGroupId ASC);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_iti_signal_by_trend_mode_month (
@@ -551,7 +561,8 @@ public static class MarketDataSchemaSql
             bandLevel double precision,
             reversalLevel double precision,
             PRIMARY KEY (contractId, intrinsicTimeTrend, intrinsicTimeMode, yearMonth, valueDate, sequenceId, timePeriod, intrinsicTimeGroupId)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_iti_signal_by_trend_mode_month_ordered ON market_data.futures_iti_signal_by_trend_mode_month (contractId, intrinsicTimeTrend, intrinsicTimeMode, yearMonth, valueDate DESC, sequenceId DESC, timePeriod ASC, intrinsicTimeGroupId ASC);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_iti_timeframe_state (
@@ -584,7 +595,8 @@ public static class MarketDataSchemaSql
             bandLevel double precision,
             reversalLevel double precision,
             PRIMARY KEY (contractId, timePeriod, calendarBucketStart)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.futures_option_chain_quote_data (
             underlyingContractId text,
@@ -606,7 +618,8 @@ public static class MarketDataSchemaSql
             theta double precision,
             rho double precision,
             PRIMARY KEY (underlyingContractId, expiryDate, valueDate, contractId)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.futures_option_tick_price_data (
             contractId text,
@@ -626,7 +639,8 @@ public static class MarketDataSchemaSql
             theta double precision,
             rho double precision,
             PRIMARY KEY (contractId, valueDate, tickId)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.futures_bar_data (
             contractId text,
@@ -638,7 +652,8 @@ public static class MarketDataSchemaSql
             upTrendTrigger double precision,
             downTrendTrigger double precision,
             PRIMARY KEY (contractId, symbol, valueDate, barDate)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_bar_data_ordered ON market_data.futures_bar_data (contractId, symbol ASC, valueDate DESC,barDate ASC);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_closing_price (
@@ -648,7 +663,8 @@ public static class MarketDataSchemaSql
             createdOn timestamptz,
             createdBy text,
             PRIMARY KEY (contractId, valueDate)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.futures_eod_data (
             contractId text,
@@ -674,7 +690,8 @@ public static class MarketDataSchemaSql
             fiftyDMA numeric,
             twoHundredDMA numeric,
             PRIMARY KEY (contractId, valueDate, symbol)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_eod_data_ordered ON market_data.futures_eod_data (contractId, valueDate DESC, symbol ASC);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_eod_data_by_month (
@@ -702,7 +719,8 @@ public static class MarketDataSchemaSql
             fiftyDMA numeric,
             twoHundredDMA numeric,
             PRIMARY KEY (yearMonth, valueDate, contractId, symbol)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_eod_data_by_month_ordered ON market_data.futures_eod_data_by_month (yearMonth, valueDate DESC, contractId ASC, symbol ASC);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_intra_day_data (
@@ -728,7 +746,8 @@ public static class MarketDataSchemaSql
             marketDirectionIndicator double precision,
             windowSize int,
             PRIMARY KEY (contractId, valueDate, sequenceId)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_intra_day_data_ordered ON market_data.futures_intra_day_data (contractId, valueDate DESC, sequenceId DESC);
 
         CREATE TABLE IF NOT EXISTS market_data.vix_futures_eod_data (
@@ -740,20 +759,23 @@ public static class MarketDataSchemaSql
             closePrice numeric,
             volume bigint,
             PRIMARY KEY (contractId, valueDate)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS vix_futures_eod_data_ordered ON market_data.vix_futures_eod_data (contractId, valueDate DESC);
 
         CREATE TABLE IF NOT EXISTS market_data.vix_futures_contract_index (
             bucket int,
             contractId text,
             PRIMARY KEY (bucket, contractId)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.market_data_projection_month (
             projectionName text,
             yearMonth int,
             PRIMARY KEY (projectionName, yearMonth)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS market_data_projection_month_ordered ON market_data.market_data_projection_month (projectionName, yearMonth DESC);
 
         CREATE TABLE IF NOT EXISTS market_data.market_data_projection_state (
@@ -767,14 +789,16 @@ public static class MarketDataSchemaSql
             sourceFingerprint text,
             projectedFingerprint text,
             completedOn timestamptz
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.market_data_projection_mutation (
             projectionName text,
             mutationId uuid,
             startedOn timestamptz,
             PRIMARY KEY (projectionName, mutationId)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.market_data_projection_scope_state (
             projectionName text,
@@ -785,7 +809,8 @@ public static class MarketDataSchemaSql
             activeOperations uuid[],
             completedOn timestamptz,
             PRIMARY KEY (projectionName, scopeKey)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.market_data_projection_scope_mutation (
             projectionName text,
@@ -793,7 +818,8 @@ public static class MarketDataSchemaSql
             mutationId uuid,
             startedOn timestamptz,
             PRIMARY KEY (projectionName, scopeKey, mutationId)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.futures_trade_signal (
             contractId text,
@@ -828,7 +854,8 @@ public static class MarketDataSchemaSql
             twoHundredDMA numeric,
             tradeExecuteState text,
             PRIMARY KEY (contractId, valueDate, timePeriod, timestamp, sequenceId)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_trade_signal_ordered ON market_data.futures_trade_signal (contractId, timestamp, valueDate DESC, timePeriod DESC, timestamp DESC, sequenceId DESC);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_trade_signal_lookup_by_scope (
@@ -839,7 +866,8 @@ public static class MarketDataSchemaSql
             valueDate date,
             timePeriod text,
             PRIMARY KEY (scope, entryId)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.futures_trade_signal_quarantine (
             fingerprint text,
@@ -847,19 +875,22 @@ public static class MarketDataSchemaSql
             reason text,
             quarantinedOn timestamptz,
             PRIMARY KEY (fingerprint)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.futures_eod_data_index (
             valueDate date,
             contractId text,
             PRIMARY KEY (valueDate, contractId)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.futures_iti_signal_index (
             valueDate date,
             contractId text,
             PRIMARY KEY (valueDate, contractId)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.yield_curve_rates (
             id int,
@@ -877,7 +908,8 @@ public static class MarketDataSchemaSql
             twentyYear double precision,
             thirtyYear double precision,
             PRIMARY KEY (id, valueDate)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS yield_curve_rates_ordered ON market_data.yield_curve_rates (id, valueDate DESC);
 
         CREATE TABLE IF NOT EXISTS market_data.yield_curve_rate_by_date (
@@ -896,14 +928,16 @@ public static class MarketDataSchemaSql
             twentyYear double precision,
             thirtyYear double precision,
             PRIMARY KEY (lookupId, valueDate)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS yield_curve_rate_by_date_ordered ON market_data.yield_curve_rate_by_date (lookupId, valueDate DESC);
 
         CREATE TABLE IF NOT EXISTS market_data.yield_curve_rate_year (
             lookupId int,
             rateYear int,
             PRIMARY KEY (lookupId, rateYear)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS yield_curve_rate_year_ordered ON market_data.yield_curve_rate_year (lookupId, rateYear DESC);
 
         CREATE INDEX IF NOT EXISTS vix_futures_eod_value_date ON market_data.vix_futures_eod_data(valueDate,contractId);
@@ -915,7 +949,8 @@ public static class MarketDataSchemaSql
             valueDate DATE,
             rateOfReturn double precision,
             PRIMARY KEY (symbol, valueDate)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS rate_of_return_ordered ON market_data.rate_of_return (symbol, valueDate DESC);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_rsi_signal (
@@ -949,7 +984,8 @@ public static class MarketDataSchemaSql
             timePeriod TEXT,
             windowSize INT,
             PRIMARY KEY (contractId, timePeriod, periodLength, valueDate, timestamp)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_rsi_signal_ordered ON market_data.futures_rsi_signal (contractId, timePeriod, periodLength, timestamp, valueDate DESC, timestamp DESC);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_tdi_signal (
@@ -962,7 +998,8 @@ public static class MarketDataSchemaSql
             timePeriod TEXT,
             upTrendCount INT,
             PRIMARY KEY (contractId, valueDate, timestamp)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_tdi_signal_ordered ON market_data.futures_tdi_signal (contractId, timestamp, valueDate DESC, timestamp DESC);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_traders_dynamic_index_signal (
@@ -994,7 +1031,8 @@ public static class MarketDataSchemaSql
             sourceSequence BIGINT,
             sourceEventTimestamp timestamptz,
             PRIMARY KEY (contractId, timePeriod, configurationId, valueDate, timestamp)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_traders_dynamic_index_signal_ordered ON market_data.futures_traders_dynamic_index_signal (contractId, timePeriod, configurationId, timestamp, valueDate DESC, timestamp DESC);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_macd_signal (
@@ -1024,7 +1062,8 @@ public static class MarketDataSchemaSql
             isWarm BOOLEAN,
             observationCount INT,
             PRIMARY KEY (contractId, timePeriod, signalEmaPeriod, fastEmaPeriod, slowEmaPeriod, valueDate, timestamp)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_macd_signal_ordered ON market_data.futures_macd_signal (contractId, timePeriod, signalEmaPeriod, fastEmaPeriod, slowEmaPeriod, timestamp, valueDate DESC, timestamp DESC);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_adx_signal (
@@ -1048,7 +1087,8 @@ public static class MarketDataSchemaSql
             schemaVersion INT,
             isValid BOOLEAN,
             PRIMARY KEY (contractId, timePeriod, periodLength, valueDate, timestamp)
-        );
+
+            );
         ALTER TABLE market_data.futures_adx_signal ADD COLUMN IF NOT EXISTS isWarm BOOLEAN;
         CREATE INDEX IF NOT EXISTS futures_adx_signal_ordered ON market_data.futures_adx_signal (contractId, timePeriod, periodLength, timestamp, valueDate DESC, timestamp DESC);
 
@@ -1076,7 +1116,8 @@ public static class MarketDataSchemaSql
             atrRatio double precision,
             isWarm BOOLEAN,
             PRIMARY KEY (contractId, timePeriod, periodLength, valueDate, timestamp)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS futures_atr_signal_ordered ON market_data.futures_atr_signal (contractId, timePeriod, periodLength, timestamp, valueDate DESC, timestamp DESC);
 
         CREATE TABLE IF NOT EXISTS market_data.market_holiday (
@@ -1084,12 +1125,14 @@ public static class MarketDataSchemaSql
             holidayDate DATE,
             description TEXT,
             PRIMARY KEY (currencyType, holidayDate)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS market_data.normal_curve_data (
             stdDevIndex double precision PRIMARY KEY,
             percent double precision
-        );
+
+            );
 
         ALTER TABLE market_data.market_outlook_snapshot ADD COLUMN IF NOT EXISTS snapshot bytea;
 
@@ -1198,27 +1241,7 @@ public static class MarketDataSchemaSql
         CREATE INDEX IF NOT EXISTS futures_rsi_signal_signaltype ON market_data.futures_rsi_signal (signalType);
         """;
 
-    /// <summary>Indexes the latest intraday reads after the indicator metadata columns are present.</summary>
-    internal const string CreateIntradayIndicatorIndexes =
-        """
-        CREATE INDEX IF NOT EXISTS futures_rsi_signal_latest_intraday
-            ON market_data.futures_rsi_signal
-            (contractId, timePeriod, periodLength, valueDate, marketDataAsOf DESC NULLS LAST, timestamp DESC);
-
-        CREATE INDEX IF NOT EXISTS futures_adx_signal_latest_intraday
-            ON market_data.futures_adx_signal
-            (contractId, timePeriod, periodLength, valueDate, marketDataAsOf DESC NULLS LAST, timestamp DESC);
-
-        CREATE INDEX IF NOT EXISTS futures_atr_signal_latest_intraday
-            ON market_data.futures_atr_signal
-            (contractId, timePeriod, periodLength, valueDate, marketDataAsOf DESC NULLS LAST, timestamp DESC);
-
-        CREATE INDEX IF NOT EXISTS futures_macd_signal_latest_intraday
-            ON market_data.futures_macd_signal
-            (contractId, timePeriod, signalEmaPeriod, fastEmaPeriod, slowEmaPeriod, valueDate,
-             marketDataAsOf DESC NULLS LAST, timestamp DESC);
-        """;
-
+    /// <summary>CreateOptionChainStatisticsIndexes persistence statement.</summary>
     internal const string CreateOptionChainStatisticsIndexes =
         """
         CREATE INDEX IF NOT EXISTS futures_option_chain_quote_data_volume_latest
@@ -1230,6 +1253,15 @@ public static class MarketDataSchemaSql
             ON market_data.futures_option_chain_quote_data
             (underlyingcontractid, expirydate, contractid, openinterestvaluedate DESC, valuedate DESC)
             INCLUDE (openinterest) WHERE openinterest >= 0 AND openinterestvaluedate IS NOT NULL;
+        """;
+
+    /// <summary>DropDuplicateIndexes persistence statement.</summary>
+    internal const string DropDuplicateIndexes =
+        """
+        DROP INDEX IF EXISTS market_data.economic_calendar_country_code_ordered RESTRICT;
+        DROP INDEX IF EXISTS market_data.futures_option_tick_price_data_ordered RESTRICT;
+        DROP INDEX IF EXISTS market_data.vix_futures_contract_index_ordered RESTRICT;
+        DROP INDEX IF EXISTS market_data.market_holiday_ordered RESTRICT;
         """;
 
     /// <summary>Drops the historical analytics attempt projection.</summary>
@@ -1286,7 +1318,28 @@ public static class MarketDataSchemaSql
             interval_end timestamptz NOT NULL,
             payload bytea NOT NULL,
             PRIMARY KEY (contract_id, time_frame, value_date, source_version, interval_end)
-        );
+
+            );
+        """;
+
+    /// <summary>ItiTrendVelocityCreate persistence statement.</summary>
+    internal const string ItiTrendVelocityCreate =
+        """
+        ALTER TABLE IF EXISTS market_data.futures_iti_signal ADD COLUMN IF NOT EXISTS trendvelocity double precision;
+        ALTER TABLE IF EXISTS market_data.futures_iti_signal_by_contract_day ADD COLUMN IF NOT EXISTS trendvelocity double precision;
+        ALTER TABLE IF EXISTS market_data.futures_iti_signal_by_contract_month ADD COLUMN IF NOT EXISTS trendvelocity double precision;
+        ALTER TABLE IF EXISTS market_data.futures_iti_signal_by_trend_mode_month ADD COLUMN IF NOT EXISTS trendvelocity double precision;
+        ALTER TABLE IF EXISTS market_data.futures_iti_timeframe_state ADD COLUMN IF NOT EXISTS trendvelocity double precision;
+        """;
+
+    /// <summary>ItiTrendVelocityDrop persistence statement.</summary>
+    internal const string ItiTrendVelocityDrop =
+        """
+        ALTER TABLE IF EXISTS market_data.futures_iti_signal DROP COLUMN IF EXISTS trendvelocity;
+        ALTER TABLE IF EXISTS market_data.futures_iti_signal_by_contract_day DROP COLUMN IF EXISTS trendvelocity;
+        ALTER TABLE IF EXISTS market_data.futures_iti_signal_by_contract_month DROP COLUMN IF EXISTS trendvelocity;
+        ALTER TABLE IF EXISTS market_data.futures_iti_signal_by_trend_mode_month DROP COLUMN IF EXISTS trendvelocity;
+        ALTER TABLE IF EXISTS market_data.futures_iti_timeframe_state DROP COLUMN IF EXISTS trendvelocity;
         """;
 
     /// <summary>Creates the historical option-chain tables needed to restore a version-one configuration baseline.</summary>
@@ -1298,7 +1351,8 @@ public static class MarketDataSchemaSql
             version int,
             payload text,
             PRIMARY KEY (set_id, version)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS market_data.strategy_option_chain_parameter_current (
             environment text,
             set_id uuid,
@@ -1307,7 +1361,8 @@ public static class MarketDataSchemaSql
             published boolean,
             payload text,
             PRIMARY KEY (environment, set_id, version)
-        );
+
+            );
         """;
 
     /// <summary>Creates the current option-chain policy table.</summary>
@@ -1322,7 +1377,8 @@ public static class MarketDataSchemaSql
             published boolean,
             parameter_hash text NOT NULL,
             PRIMARY KEY (environment,set_id,version)
-        );
+
+            );
         """;
 
     /// <summary>Creates option-chain policy versions and their schema.</summary>
@@ -1334,7 +1390,34 @@ public static class MarketDataSchemaSql
             version int,
             parameter_hash text NOT NULL,
             PRIMARY KEY (set_id,version)
-        );
+
+            );
+        """;
+
+    /// <summary>PersistenceMarketDataSchemaDbStatement1 database operation.</summary>
+    internal const string PersistenceMarketDataSchemaDbStatement1 =
+        """
+        DROP TABLE IF EXISTS market_data.position_eod_quote_evidence; DROP TABLE IF EXISTS market_data.position_eod_quote_original;
+        """;
+
+    /// <summary>PositionEodQuoteEvidenceCreate persistence statement.</summary>
+    internal const string PositionEodQuoteEvidenceCreate =
+        """
+        CREATE TABLE IF NOT EXISTS market_data.position_eod_quote_evidence (
+            evidence_id text PRIMARY KEY CHECK(length(evidence_id)=64),
+            payload bytea NOT NULL,
+            source_archive_sha256 text NOT NULL CHECK(length(source_archive_sha256)=64)
+
+            );
+        ALTER TABLE market_data.position_eod_quote_evidence ADD COLUMN IF NOT EXISTS contract_id text;
+        ALTER TABLE market_data.position_eod_quote_evidence ADD COLUMN IF NOT EXISTS value_date date;
+        ALTER TABLE market_data.position_eod_quote_evidence ADD COLUMN IF NOT EXISTS observed_at timestamptz;
+        CREATE INDEX IF NOT EXISTS position_eod_quote_evidence_lookup ON market_data.position_eod_quote_evidence(contract_id,value_date,observed_at DESC);
+        CREATE TABLE IF NOT EXISTS market_data.position_eod_quote_original (
+            sha256 text PRIMARY KEY CHECK(length(sha256)=64),
+            original_record bytea NOT NULL
+
+            );
         """;
 
     /// <summary>Recreates missing canonical query indexes and rebuilds them transactionally.</summary>
@@ -1354,4 +1437,5 @@ public static class MarketDataSchemaSql
         REINDEX INDEX market_data.vix_futures_eod_value_date;
         REINDEX INDEX market_data.futures_iti_signal_ordered;
         """;
+
 }

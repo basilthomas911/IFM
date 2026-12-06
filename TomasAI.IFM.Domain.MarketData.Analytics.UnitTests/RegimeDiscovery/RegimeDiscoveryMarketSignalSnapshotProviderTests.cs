@@ -244,17 +244,20 @@ public sealed class RegimeDiscoveryMarketSignalSnapshotProviderTests
     public async Task Required_incompatible_observation_fails_explicitly(
         RegimeDiscoverySignalAvailability expected)
     {
-        var provider = new RegimeDiscoveryMarketSignalSnapshotProvider();
+        // Trading-time freshness pauses on weekends. Pin an open session so the
+        // two-hour-old observation is stale regardless of when this test runs.
+        var now = new DateTimeOffset(2026, 12, 4, 16, 0, 0, TimeSpan.Zero);
+        var provider = new RegimeDiscoveryMarketSignalSnapshotProvider(new AtrClock(now));
         var contract = $"ES-{Guid.NewGuid():N}";
-        var source = Observation(contract);
+        var source = Observation(contract) with { MarketDataAsOfUtc = now.UtcDateTime.AddSeconds(-1), CalculatedAtUtc = now.UtcDateTime };
         source = expected switch
         {
             RegimeDiscoverySignalAvailability.Stale => source with
-            { MarketDataAsOfUtc = DateTime.UtcNow.AddHours(-2) },
+            { MarketDataAsOfUtc = now.UtcDateTime.AddHours(-2) },
             RegimeDiscoverySignalAvailability.NotWarm => source with { IsWarm = false },
             RegimeDiscoverySignalAvailability.Invalid => source with { IsValid = false },
             RegimeDiscoverySignalAvailability.FutureTimestamp => source with
-            { MarketDataAsOfUtc = DateTime.UtcNow.AddMinutes(5) },
+            { MarketDataAsOfUtc = now.UtcDateTime.AddMinutes(5) },
             RegimeDiscoverySignalAvailability.SchemaUnsupported => source with { SchemaVersion = 2 },
             RegimeDiscoverySignalAvailability.CalculationVersionMismatch => source with
             { CalculationVersion = "2" },

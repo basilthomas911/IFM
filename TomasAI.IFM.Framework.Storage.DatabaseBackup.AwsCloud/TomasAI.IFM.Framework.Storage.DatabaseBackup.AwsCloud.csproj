@@ -12,6 +12,8 @@
     <PackageReference Include="AWSSDK.SecurityToken" Version="4.0.100.10" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.10" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.10" />
+    <!-- AWS dependencies otherwise resolve the vulnerable 9.0.5 CBOR package. -->
+    <PackageReference Include="System.Formats.Cbor" Version="9.0.24" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../TomasAI.IFM.Shared.Contracts/TomasAI.IFM.Shared.Contracts.csproj" />

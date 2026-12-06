@@ -74,4 +74,6 @@
 <ItemGroup><Compile Include="../TomasAI.IFM.Domain.Trade.UnitTests/Strategy/Workflow/IntrinsicTime/TradeSelection/TradeSelectionFixture.cs" Link="Support/TradeSelectionFixture.cs" /></ItemGroup>
 <ItemGroup><Compile Include="../test-support/OptionVxVetoScenario.cs" Link="Support/OptionVxVetoScenario.cs" /></ItemGroup>
 <ItemGroup><Compile Include="../test-support/DailyAtrFuturesScenario.cs" Link="Support/DailyAtrFuturesScenario.cs" /></ItemGroup>
-<ItemGroup><Compile Include="../test-support/ExpiryFixingTestScenario.cs" Link="Support/ExpiryFixingTestScenario.cs" /></ItemGroup></Project>
+<ItemGroup><Compile Include="../test-support/ExpiryFixingTestScenario.cs" Link="Support/ExpiryFixingTestScenario.cs" /></ItemGroup><ItemGroup><Compile Include="../scripts/Storage/RawTradeSchemaMigration/RawTradeSchemaMigration.cs" Link="Migrations/RawTradeSchemaMigration.cs" /></ItemGroup>  <ItemGroup><ProjectReference Include="../TomasAI.IFM.Framework.Storage/TomasAI.IFM.Framework.Storage.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.Storage.Composition/TomasAI.IFM.Application.Storage.Composition.csproj" /></ItemGroup>
+</Project>

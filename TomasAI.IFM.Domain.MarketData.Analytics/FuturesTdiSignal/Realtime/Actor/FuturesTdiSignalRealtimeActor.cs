@@ -67,8 +67,13 @@ public class FuturesTdiSignalRealtimeActor(
         ArgumentNullException.ThrowIfNull(context);
         await actorContext.Projector.StartAsync(context).ConfigureAwait(false);
         context.AddRealtimeRouter(RsiSignalsRoute, Id);
+    }
+
+    protected override ValueTask OnApplicationStartup(IEventActorContext<FuturesTdiSignalRealtimeActor> context, CancellationToken cancellationToken)
+    {
         recovering = new();
         recoveryLoop = RecoverPendingAsync(recovering.Token);
+        return ValueTask.CompletedTask;
     }
 
     protected override async ValueTask OnShutdown(IEventActorContext<FuturesTdiSignalRealtimeActor> context)

@@ -1,7 +1,7 @@
+using TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.State;
 using Npgsql;
 using TomasAI.IFM.Application.Storage.EventSourceDb;
 using TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command;
-using TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.State;
 using TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Realtime;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.Events;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.ViewModels;
@@ -51,7 +51,7 @@ public partial class FuturesItiStorageBaselineBenchmarks
         Require(await database.EventCountAsync(stream).ConfigureAwait(false) == count, "Duplicate batch appended another event.");
 
         var fenced = false;
-        try { await using var competing = await FuturesItiResidentStore.OpenAsync(database.Events).ConfigureAwait(false); }
+        try { await using var competing = await FuturesItiResidentCoordinator.OpenAsync(database.Events).ConfigureAwait(false); }
         catch (InvalidOperationException) { fenced = true; }
         Require(fenced, "A second owner acquired the database fence.");
 

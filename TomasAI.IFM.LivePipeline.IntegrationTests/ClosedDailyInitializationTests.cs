@@ -19,10 +19,12 @@ using Xunit;
 
 namespace TomasAI.IFM.LivePipeline.IntegrationTests;
 
-public sealed class ClosedDailyInitializationTests
+public sealed partial class ClosedDailyInitializationTests
 {
-    [Fact]
-    public async Task Weekend_initialization_seeds_the_completed_daily_oscillators_without_a_live_tick_or_rebuilding_daily_bands()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Weekend_initialization_seeds_the_completed_daily_oscillators_without_a_live_tick_or_rebuilding_daily_bands(bool publicationLag)
     {
         const string contract="ES20261218";
         var now=new DateTimeOffset(2026,11,28,12,0,0,TimeSpan.Zero); var date=new DateOnly(2026,11,27);
@@ -37,8 +39,10 @@ public sealed class ClosedDailyInitializationTests
             CalculationVersion="databento-historical-minute-seed-v1"}).ToArray();
         Assert.All(bars,b=>Assert.Empty(new FuturesTradeSessionBarReadModelValidationRules().Execute(b)));
         var db=Substitute.For<IDbContextFactory>(); var market=Substitute.For<IMarketDataApi>(); var actors=Substitute.For<IActorService>();
+        var coverageReady = !publicationLag;
         db.MarketDataDb.GetQualifiedIndicatorSeedBarsAsync(contract,TimeFrameType.Daily,Arg.Any<DateOnly>(),Arg.Any<DateTimeOffset[]>(),Arg.Any<string>(),Arg.Any<CancellationToken>())
-            .Returns(call=>Task.FromResult<IReadOnlyList<FuturesTradeSessionBarReadModel>>(bars.Where(b=>b.ValueDate==call.Arg<DateOnly>()).ToArray()));
+            .Returns(call=>Task.FromResult<IReadOnlyList<FuturesTradeSessionBarReadModel>>(coverageReady ? bars.Where(b=>b.ValueDate==call.Arg<DateOnly>()).ToArray() : []));
+        market.ReadIndicatorSeedBarsAsync(contract,TimeFrameType.Daily,Arg.Any<CancellationToken>()).Returns([]);
         var metadata=new MarketAnalyticsSignalMetadata{ContractId=contract,ValueDate=date,MarketDataAsOfUtc=bars[^1].LastMarketEventUtc,IsValid=true,
             SignalKey=new(series,MarketAnalyticsSignalKind.BollingerBand,TimeFrameType.Daily,"test")};
         db.MarketDataDb.GetLastFuturesAtrSignalAsync(contract,date,TimeFrameType.Daily,14,Arg.Any<CancellationToken>())
@@ -54,11 +58,16 @@ public sealed class ClosedDailyInitializationTests
             Contracts=[new(){DomainContractId=contract,ProviderContractName="ESZ6",AssetTypeId=AssetTypeId.Futures}]};
         var reader=new StoredSessionIndicatorSeedReader(db,calendar,clock,NullLogger<StoredSessionIndicatorSeedReader>.Instance,market,options);
         var warmup=new StoredSessionIndicatorWarmup(reader,actors,market,db,calendar,clock,NullLogger<StoredSessionIndicatorWarmup>.Instance);
-        Assert.True(await warmup.WarmCompletedDailyAsync(contract,date,default));
+        if (publicationLag)
+        {
+            await VerifyPendingHostedServiceAsync(warmup, market, calendar, clock, date, () => coverageReady = true,
+                () => Assert.Empty(actors.ReceivedCalls()));
+        }
+        else Assert.True(await warmup.WarmCompletedDailyAsync(contract,date,default));
         await actors.Received(2).RequestAsync<StartFuturesRsiSignalCommand,FuturesRsiSignalEntityId>(Arg.Any<StartFuturesRsiSignalCommand>(),Arg.Any<CancellationToken>());
         await actors.Received(48).RequestAsync<GenerateFuturesAtrDailySignalCommand,FuturesAtrDailySignalEntityId>(Arg.Any<GenerateFuturesAtrDailySignalCommand>(),Arg.Any<CancellationToken>());
         Assert.DoesNotContain(actors.ReceivedCalls(),c=>c.GetArguments().Any(a=>a is SeedFuturesEmaSignalsCommand or SeedFuturesBbSignalsCommand));
-        Assert.Empty(market.ReceivedCalls());
+        if (!publicationLag) Assert.Empty(market.ReceivedCalls());
     }
     sealed class Clock(DateTimeOffset now):TimeProvider{public override DateTimeOffset GetUtcNow()=>now;}
 }

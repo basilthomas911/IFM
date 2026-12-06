@@ -45,6 +45,10 @@ public static class RealtimeMailboxSafetyFixture
         public readonly List<Guid> CommandIds = [];
         public IFuturesTradeSessionBarSignalRealtimeContext Context { get; }
         public FuturesTradeSessionBarSignalRealtimeActor Actor { get; }
+        public ValueTask ActivateApplication() => (ValueTask)typeof(FuturesTradeSessionBarSignalRealtimeActor)
+            .GetMethod("OnApplicationStartup", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(Actor, [Context, CancellationToken.None])!;
+
         public Handler(FuturesTradeSessionBarCheckpointStore? checkpoints = null, List<FuturesTradeSessionBarReadModel>? persisted = null)
         {
             if (persisted is not null) Persisted = persisted;

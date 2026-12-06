@@ -1,3 +1,13 @@
+using System.Security.Cryptography;
+using TomasAI.IFM.Application.MarketData.Recovery;
+using TomasAI.IFM.Application.EventSourcing;
+using TomasAI.IFM.Domain.Reference.Shared.ViewModels;
+using TomasAI.IFM.Domain.Trade.Shared;
+using TomasAI.IFM.Domain.Trade.Shared.Trade.Position;
+using TomasAI.IFM.Framework.Serialization;
+using TomasAI.IFM.Shared.EventSourcing.ViewModels;
+using TomasAI.IFM.Domain.MarketData.Shared;
+
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared;
 using TomasAI.IFM.Domain.BrokerAccount.Contracts;
 using TomasAI.IFM.Domain.Trade.Shared;
@@ -21,6 +31,43 @@ namespace TomasAI.IFM.Application.Storage.TradeDb;
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1716", Justification = "Keep the published context interface and named argument contract; inherited capability members intentionally describe the same database operation.")]
 public interface ITradeDbReadContext
 {
+    /// <summary>CountEodRecoveryAsync typed persistence operation.</summary>
+/// <param name="now">The supplied now.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+Task<int> CountEodRecoveryAsync(DateTimeOffset now, CancellationToken token);
+    /// <summary>ReadEodPreviousSealAsync typed persistence operation.</summary>
+/// <param name="id">The supplied id.</param>
+/// <param name="boundary">The supplied boundary.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+Task<StrategyPositionSnapshot?> ReadEodPreviousSealAsync(StrategyPositionId id, DateTime boundary, CancellationToken token);
+    /// <summary>ReadEodPositionHistoryAsync typed persistence operation.</summary>
+/// <param name="id">The supplied id.</param>
+/// <param name="fromUtc">The supplied fromUtc.</param>
+/// <param name="throughUtc">The supplied throughUtc.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+Task<IReadOnlyList<StrategyPositionSnapshot>> ReadEodPositionHistoryAsync(StrategyPositionId id, DateTime fromUtc, DateTime throughUtc, CancellationToken token);
+    /// <summary>ReadEodSourceEventsAsync typed persistence operation.</summary>
+/// <param name="stream">The supplied stream.</param>
+/// <param name="fromVersion">The supplied fromVersion.</param>
+/// <param name="throughVersion">The supplied throughVersion.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+Task<IReadOnlyList<EventStreamReadModel>> ReadEodSourceEventsAsync(string stream, long fromVersion, long throughVersion, CancellationToken token);
+    /// <summary>ReadEodReferenceVersionsAsync typed persistence operation.</summary>
+/// <param name="contractId">The supplied contractId.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+Task<IReadOnlyList<ReferenceContractVersion>> ReadEodReferenceVersionsAsync(string contractId, CancellationToken token);
+    /// <summary>ReadEodQuoteEvidenceAsync typed persistence operation.</summary>
+/// <param name="contractId">The supplied contractId.</param>
+/// <param name="date">The supplied date.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+Task<IReadOnlyList<StoredPositionClosingQuote>> ReadEodQuoteEvidenceAsync(string contractId, DateOnly date, CancellationToken token);
+
     /// <summary>Reads the highest projected revision for an account.</summary>
     /// <param name="accountId">The broker account identity.</param>
     /// <param name="cancellationToken">Cancels the database read.</param>
@@ -136,7 +183,11 @@ public interface ITradeDbReadContext
     /// <returns>The selected row, or null when no matching published row exists.</returns>
     Task<StrategyPositionSnapshot?> GetStrategyPositionAsync(StrategyPositionId id, CancellationToken token = default);
     /// <summary>Reads a bounded keyset page of all open position owners, independently of routes and feed intent.</summary>
-    Task<StrategyPositionSnapshot[]> GetOpenPositionsForEndOfDayAsync(StrategyPositionId? after = null, int pageSize = 64, CancellationToken token = default);
+    /// <param name="after">The supplied after.</param>
+/// <param name="pageSize">The supplied pageSize.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+Task<StrategyPositionSnapshot[]> GetOpenPositionsForEndOfDayAsync(StrategyPositionId? after = null, int pageSize = 64, CancellationToken token = default);
     /// <summary>Get Strategy Position History through the typed trade persistence boundary.</summary>
     /// <param name="positionId">The position id supplied by the caller.</param>
     /// <param name="fromUtc">The from utc supplied by the caller.</param>
@@ -207,14 +258,35 @@ public interface ITradeDbReadContext
     Task<IntrinsicTimeStrategyWorkflowReadModel?> GetIntrinsicTimeStrategyWorkflowAsync(StrategyWorkflowId workflowId, CancellationToken cancellationToken);
 
     /// <summary>Reads and verifies workflow detail for callers that consume the decoded view.</summary>
-    Task<IntrinsicTimeStrategyWorkflowView?> GetIntrinsicTimeStrategyWorkflowViewAsync(StrategyWorkflowId workflowId, CancellationToken cancellationToken);
+    /// <param name="workflowId">The supplied workflowId.</param>
+/// <param name="cancellationToken">The supplied cancellationToken.</param>
+/// <returns>The persistence operation result.</returns>
+Task<IntrinsicTimeStrategyWorkflowView?> GetIntrinsicTimeStrategyWorkflowViewAsync(StrategyWorkflowId workflowId, CancellationToken cancellationToken);
 
     /// <summary>Reads the display fields for one Strategy Updates grid row.</summary>
-    Task<ICollection<string>> ListStrategyUpdatesContractsAsync(CancellationToken cancellationToken);
-    Task<ICollection<(Guid WorkflowId, long Revision, DateTime OrderAtUtc, long Sequence, bool LegacyUnassigned)>> ReadStrategyUpdatesQueueAsync(
+    /// <param name="cancellationToken">The supplied cancellationToken.</param>
+/// <returns>The persistence operation result.</returns>
+Task<ICollection<string>> ListStrategyUpdatesContractsAsync(CancellationToken cancellationToken);
+    /// <summary>ReadStrategyUpdatesQueueAsync typed persistence operation.</summary>
+/// <param name="contractId">The supplied contractId.</param>
+/// <param name="timeframe">The supplied timeframe.</param>
+/// <param name="assignmentKey">The supplied assignmentKey.</param>
+/// <param name="fromUtc">The supplied fromUtc.</param>
+/// <param name="toUtc">The supplied toUtc.</param>
+/// <param name="beforeSignalAtUtc">The supplied beforeSignalAtUtc.</param>
+/// <param name="beforeSignalSequence">The supplied beforeSignalSequence.</param>
+/// <param name="beforeWorkflowId">The supplied beforeWorkflowId.</param>
+/// <param name="limit">The supplied limit.</param>
+/// <param name="cancellationToken">The supplied cancellationToken.</param>
+/// <returns>The persistence operation result.</returns>
+Task<ICollection<StrategyUpdatesQueueRow>> ReadStrategyUpdatesQueueAsync(
         string contractId, string timeframe, string assignmentKey, DateTime fromUtc, DateTime toUtc,
         DateTime beforeSignalAtUtc, long beforeSignalSequence, Guid beforeWorkflowId, int limit, CancellationToken cancellationToken);
-    Task<IntrinsicTimeStrategyUpdatesGridRow?> GetIntrinsicTimeStrategyUpdatesGridRowAsync(StrategyWorkflowId workflowId, CancellationToken cancellationToken);
+    /// <summary>GetIntrinsicTimeStrategyUpdatesGridRowAsync typed persistence operation.</summary>
+/// <param name="workflowId">The supplied workflowId.</param>
+/// <param name="cancellationToken">The supplied cancellationToken.</param>
+/// <returns>The persistence operation result.</returns>
+Task<IntrinsicTimeStrategyUpdatesGridRow?> GetIntrinsicTimeStrategyUpdatesGridRowAsync(StrategyWorkflowId workflowId, CancellationToken cancellationToken);
 
     /// <summary>Get Active Intrinsic Time Strategy Workflow through the typed trade persistence boundary.</summary>
     /// <param name="workflowEntityId">The workflow entity id supplied by the caller.</param>

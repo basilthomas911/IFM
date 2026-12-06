@@ -47,9 +47,27 @@ internal sealed class StrategyResponder {
        if (q.QueueCatalog)
            return Result(new IntrinsicTimeStrategyUpdatesGridPage([], 1, 0, 0)
            {
-               Assignments = Mode == "AssignedQueues" ? Assignments : null,
-               Contracts = Mode == "AssignedQueues" ? ["ESH7"] : null
+               Assignments = Mode is "AssignedQueues" or "Pagination" ? Assignments : null,
+               Contracts = Mode is "AssignedQueues" or "Pagination" ? ["ESH7"] : null
            });
+       if (Mode == "Pagination")
+       {
+           var assignment = Assignments.Single(item => item.Timeframe == q.TimePeriod);
+           if (q.AssignmentKey != assignment.QueueSuffix() || q.ContractId != "ESZ6")
+               throw new InvalidDataException("Incorrect pagination scope");
+           if (q.PageNumber == 1 && (q.BeforeWorkflowId != Guid.Empty || q.BeforeSignalAtUtc is not null))
+               throw new InvalidDataException("First page must not send a cursor");
+           if (q.PageNumber == 2 && (q.BeforeWorkflowId != new Guid(1951, 0, 0, new byte[8])
+               || q.BeforeSignalSequence != 4951 || q.BeforeSignalAtUtc != StrategyFixtures.At))
+               throw new InvalidDataException("Second page changed its exact timestamp/sequence/Guid cursor");
+           if (q.PageNumber is not (1 or 2)) throw new InvalidDataException("Unexpected pagination page");
+           var template = IntrinsicTimeStrategyUpdatesGridRow.FromView(view);
+           var paginationRows = Enumerable.Range(q.PageNumber == 1 ? 0 : 50, q.PageNumber == 1 ? 50 : 2)
+               .Select(index => template with { WorkflowId = new(new Guid(2000 - index, 0, 0, new byte[8])),
+                   SignalSequence = 5000 - index, HistoryOrderAtUtc = StrategyFixtures.At,
+                   Signal = StrategyFixtures.Signal with { ContractId = q.ContractId, TimePeriod = q.TimePeriod } }).ToArray();
+           return Result(new IntrinsicTimeStrategyUpdatesGridPage(paginationRows, q.PageNumber, 50, 0) { HasMore = q.PageNumber == 1 });
+       }
        if (Mode == "AssignedQueues")
        {
            var assignment = Assignments.Single(item => item.Timeframe == q.TimePeriod);

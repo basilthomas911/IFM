@@ -31,6 +31,7 @@ public static class DailyFuturesEntryRules
     public static string? Rejection(IntrinsicTimeStrategyWorkflowView view, RegimeDirection direction, DateTime at)
     {
         if (view.DailyFuturesEntry is not { } entry) return null; // Historical workflows keep their frozen policy.
+        if (entry.EsDaily is not null) return EsDaily.EsDailyEntryRules.Rejection(view, direction, at);
         if (entry.OpeningWorkflowId is not null) return "TS.DAILY.OPENING_PENDING";
         if (direction is not (RegimeDirection.Up or RegimeDirection.Down)) return "TS.DAILY.EMA_RANGEBOUND";
         if (!InEntryWindow(at)) return "TS.DAILY.OUTSIDE_ENTRY_WINDOW";

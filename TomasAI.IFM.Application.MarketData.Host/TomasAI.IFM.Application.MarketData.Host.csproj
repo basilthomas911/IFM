@@ -21,4 +21,5 @@
     <ProjectReference Include="../TomasAI.IFM.Domain.MarketData.Securities/TomasAI.IFM.Domain.MarketData.Securities.csproj" />
   </ItemGroup>
   <ItemGroup><ProjectReference Include="..\TomasAI.IFM.Domain.Reference\TomasAI.IFM.Domain.Reference.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.Storage.Composition/TomasAI.IFM.Application.Storage.Composition.csproj" /></ItemGroup>
 </Project>

@@ -60,6 +60,9 @@ public sealed record ExecuteIntrinsicTimeStrategyWorkflowCommand : ICommand<Intr
     [Key(18)] public MarketConditionAssessmentBinding? AssessmentBinding { get; init; }
     [Key(19)] public TradeSelectionBinding? SelectionBinding { get; init; }
     [Key(20)] public StrategyPipelineFailure? SelectionInitializationFailure { get; init; }
+    /// <summary>Exact committed ES/Daily opportunity; absent for every historical workflow policy.</summary>
+    [Key(21), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EsDaily.EsDailyEntryEvidence? EsDailyEntry { get; init; }
 
 
     /// <summary>Gets the concrete command contract name.</summary>
@@ -116,7 +119,8 @@ public sealed record ExecuteIntrinsicTimeStrategyWorkflowCommand : ICommand<Intr
         string regimeDiscoveryParameterPayloadSha256,
         int fundId = 0,
         MarketConditionParameterSet? marketConditionParameterSet = null,
-        string marketConditionParameterPayloadSha256 = "", MarketConditionAssessmentBinding? assessmentBinding = null, TradeSelectionBinding? selectionBinding = null, StrategyPipelineFailure? selectionInitializationFailure = null)
+        string marketConditionParameterPayloadSha256 = "", MarketConditionAssessmentBinding? assessmentBinding = null, TradeSelectionBinding? selectionBinding = null, StrategyPipelineFailure? selectionInitializationFailure = null,
+        EsDaily.EsDailyEntryEvidence? esDailyEntry = null)
     {
         CommandId = commandId;
         Subject = subject;
@@ -139,5 +143,6 @@ public sealed record ExecuteIntrinsicTimeStrategyWorkflowCommand : ICommand<Intr
         AssessmentBinding = assessmentBinding;
         SelectionBinding = selectionBinding;
         SelectionInitializationFailure = selectionInitializationFailure;
+        EsDailyEntry = esDailyEntry;
     }
 }

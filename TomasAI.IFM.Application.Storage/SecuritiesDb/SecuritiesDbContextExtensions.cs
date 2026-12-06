@@ -408,7 +408,7 @@ internal static class SecuritiesDbContextExtensions
         /// that the provided  <paramref name = "e"/> contains valid and complete information for the query to
         /// succeed.</remarks>
         /// <param name = "e">The identifier of the futures contract, including the contract ID, symbol, and maturity date.</param>
-        /// <returns>A <see cref = "FuturesContractV3ReadModel"/> representing the futures contract if found; otherwise, <see 
+        /// <returns>A <see cref = "FuturesContractV3ReadModel"/> representing the futures contract if found; otherwise, <see
         ///langword="null"/>.</returns>
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1725", Justification = "Preserve the established storage context contract, including public named arguments and default values used by callers.")]
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "S927", Justification = "Preserve the established storage context contract, including public named arguments and default values used by callers.")]

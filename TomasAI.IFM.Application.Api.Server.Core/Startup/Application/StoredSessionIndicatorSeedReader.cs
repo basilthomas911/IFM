@@ -206,9 +206,13 @@ public sealed class StoredSessionIndicatorSeedReader(IDbContextFactory databases
                 }
                 if (!CoversOriginal(bar, original))
                 {
-                    logger.LogWarning("Original stored trades cannot qualify indicator seed for {ContractId} {TimeFrame} {IntervalStartUtc}: original {OriginalTrades} [{OriginalFirst}, {OriginalLast}], rebuilt {RebuiltTrades} [{RebuiltFirst}, {RebuiltLast}].",
-                        contractId, frame, window.StartUtc, original?.TradeCount, original?.FirstMarketEventUtc,
-                        original?.LastMarketEventUtc, bar?.TradeCount, bar?.FirstMarketEventUtc, bar?.LastMarketEventUtc);
+                    // An empty local store is expected after a cold start; native
+                    // replay owns that acquisition. Warn only when existing evidence
+                    // actually disagrees, rather than once for every absent interval.
+                    if (original is not null)
+                        logger.LogWarning("Original stored trades cannot qualify indicator seed for {ContractId} {TimeFrame} {IntervalStartUtc}: original {OriginalTrades} [{OriginalFirst}, {OriginalLast}], rebuilt {RebuiltTrades} [{RebuiltFirst}, {RebuiltLast}].",
+                            contractId, frame, window.StartUtc, original.TradeCount, original.FirstMarketEventUtc,
+                            original.LastMarketEventUtc, bar?.TradeCount, bar?.FirstMarketEventUtc, bar?.LastMarketEventUtc);
                     if (continuation is not null && window.ValueDate == currentValueDate)
                     {
                         pendingLiveReplay = true;
@@ -225,6 +229,7 @@ public sealed class StoredSessionIndicatorSeedReader(IDbContextFactory databases
         if (pendingLiveReplay)
         {
             if (!allowProvider || market is null) return [];
+            logger.LogInformation("Local indicator seed coverage is incomplete for {ContractId} {TimeFrame}; acquiring qualified native replay.", contractId, frame);
             // The Host can replay gaps in the current session using Live. Transfer
             // the verified prior-session bars to its qualified coverage first.
             foreach (var group in bars.Values.Where(bar => bar.ValueDate != currentValueDate).GroupBy(bar => bar.ValueDate))
@@ -258,7 +263,7 @@ public sealed class StoredSessionIndicatorSeedReader(IDbContextFactory databases
             bars = SelectQualifiedDaily(contractId, windows,
                 await market.ReadIndicatorSeedBarsAsync(contractId, TimeFrameType.Daily, token).ConfigureAwait(false));
         if (bars.Length == 0)
-            logger.LogWarning("Daily indicator seed unavailable for {ContractId}: complete provider-qualified coverage is required for all {Count} sessions.", contractId, windows.Length);
+            logger.LogInformation("Daily indicator seed waiting for {ContractId}: complete provider-qualified coverage is required for all {Count} sessions; retained baseline is unchanged.", contractId, windows.Length);
         else
             logger.LogInformation("Qualified Daily baseline supplied {Count} completed original session bars for {ContractId} through {Through}.", bars.Length, contractId, bars[^1].LastMarketEventUtc);
         return bars;

@@ -31,9 +31,11 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.TradeFlow;
 public sealed class BrokerExecutionHandoffTests
 {
     [Theory]
-    [InlineData(OrderExecutionStatus.PartiallyFilled)]
-    [InlineData(OrderExecutionStatus.Filled)]
-    public async Task Working_partial_execution_updates_the_fund_without_finalizing_the_trade(OrderExecutionStatus status)
+    [InlineData(OrderExecutionStatus.PartiallyFilled, TradeOrderPositionType.Opening)]
+    [InlineData(OrderExecutionStatus.Filled, TradeOrderPositionType.Opening)]
+    [InlineData(OrderExecutionStatus.Filled, TradeOrderPositionType.Closing)]
+    public async Task Execution_progress_retains_the_committed_closing_command_identity_before_accounting(OrderExecutionStatus status,
+        TradeOrderPositionType positionType)
     {
         var broker = Placement();
         var actors = Substitute.For<IActorService>();
@@ -58,9 +60,9 @@ public sealed class BrokerExecutionHandoffTests
         var source = new OrderExecutionChangedEvent {
             Id = Guid.NewGuid(), CommandId = Guid.NewGuid(), EntityId = broker.Id.Execution,
             ReceivedOn = DateTime.UtcNow,
-            OrderExecutionDefinition = new() { Order = broker.Order, TradeOrderId = broker.Order.Id,
+            OrderExecutionDefinition = new() { Order = broker.Order with { PositionType = positionType }, TradeOrderId = broker.Order.Id,
                 Components = broker.Order.Components, ExecutionAttemptId = broker.Id.Execution.ExecutionAttemptId,
-                Status = status, OrderQuantity = 2, CumulativeFilledQuantity = 1,
+                PositionType = positionType, Status = status, OrderQuantity = 2, CumulativeFilledQuantity = 1,
                 CompletedAtUtc = DateTime.UtcNow, Fills = [new() { ExecutionFillId = Guid.NewGuid() }] }
         };
         var descriptor = new OrderExecutionEventProjector(context).ProjectionDescriptors.Single();
@@ -68,6 +70,9 @@ public sealed class BrokerExecutionHandoffTests
             await Assert.ThrowsAsync<InvalidOperationException>(async () => await descriptor.ApplyAsync(source, default!));
         else
             await descriptor.ApplyAsync(source, default!);
+        if (positionType == TradeOrderPositionType.Closing)
+            await accounting.Received(1).PostConfirmedExecutionAsync(source.OrderExecutionDefinition, source.CommandId,
+                Arg.Any<DateTime>(), Arg.Any<CancellationToken>());
         await actors.Received(1).SendAsync<RecordFundTradeSubmissionCommand, PortfolioFundId>(
             Arg.Is<RecordFundTradeSubmissionCommand>(command => command.ExecutionEvidence.ExecutionStatus == status.ToString()
                 && command.ExecutionEvidence.ExecutionAttemptId == broker.Id.Execution.ExecutionAttemptId),

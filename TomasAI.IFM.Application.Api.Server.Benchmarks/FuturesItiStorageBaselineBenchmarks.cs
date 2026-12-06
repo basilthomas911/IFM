@@ -1,3 +1,4 @@
+using TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.State;
 using BenchmarkDotNet.Attributes;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
@@ -5,7 +6,6 @@ using TomasAI.IFM.Application.EventProjector.Contracts;
 using TomasAI.IFM.Application.MarketData.OperationsHealth;
 using TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.Actor;
 using TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command;
-using TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.State;
 using TomasAI.IFM.Domain.MarketData.Analytics.RegimeDiscovery;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.Commands;
@@ -295,7 +295,7 @@ public partial class FuturesItiStorageBaselineBenchmarks
         }
         public ValueTask ValidateNoChangeAsync(FuturesItiSignalCommandState state, ICommand command, CancellationToken cancellationToken)
         { Guards++; return inner.ValidateNoChangeAsync(state, command, cancellationToken); }
-        public TomasAI.IFM.Application.Storage.EventSourceDb.FuturesItiResidentStore? ResidentStore => inner.ResidentStore;
+        public TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.State.FuturesItiResidentCoordinator? ResidentStore => inner.ResidentStore;
         public ValueTask OpenResidentWriterAsync(ICommandActorContext context, CancellationToken token) => inner.OpenResidentWriterAsync(context, token);
         public ValueTask CloseResidentWriterAsync() => inner.CloseResidentWriterAsync();
         public void AdvanceProcessed(string stream, long sequence) => inner.AdvanceProcessed(stream, sequence);

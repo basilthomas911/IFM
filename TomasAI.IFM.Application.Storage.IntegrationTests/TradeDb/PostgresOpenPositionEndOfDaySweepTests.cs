@@ -50,7 +50,7 @@ public sealed class PostgresOpenPositionEndOfDaySweepTests(PostgresTradePlanFixt
     }
 
     static OpenPositionEndOfDaySweep Sweep(TradeDbContext db, IStrategyPositionCommandApi commands)
-        => new(db, commands, new CmeFuturesMarketSessionCalendar(), new Clock(), new());
+        => new(new global::TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(db), commands, new CmeFuturesMarketSessionCalendar(), new Clock(), new());
 
     [Theory]
     [InlineData(TradeStrategyKind.IronCondor, false)]
@@ -226,7 +226,7 @@ public sealed class PostgresOpenPositionEndOfDaySweepTests(PostgresTradePlanFixt
                     await db.UpsertStrategyPositionAsync(seal.Value!);
                     return new ServiceOk<Guid>(Guid.NewGuid());
                 });
-        OpenPositionEndOfDaySweep Create(TradeDbContext context) => new(context, commands.Object,
+        OpenPositionEndOfDaySweep Create(TradeDbContext context) => new(new TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(context), commands.Object,
             new CmeFuturesMarketSessionCalendar(), clock, new());
         try
         {

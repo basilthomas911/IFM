@@ -140,7 +140,11 @@ public sealed class IronCondorPositionLivePublicationTests
         Assert.True(descriptor.UseDurableReplay); // Financial transitions sharing this event type retain durability.
         var fixture = new Fixture(); var changed = (IronCondorPositionChangedEvent)fixture.Events[0];
         changed = changed with { PositionSnapshot = changed.PositionSnapshot with { Phase = phase } };
-        await descriptor.ApplyAsync(changed, default!);
+        var execution = new TomasAI.IFM.Shared.EventProjector.ProjectionExecutionContext(projector.ProjectorName, 1, 1,
+            new(projector.ProjectorName, 1, TomasAI.IFM.Shared.EventProjector.EventProjectorEffectKind.TargetProjection),
+            Guid.NewGuid(), TomasAI.IFM.Shared.EventProjector.EventProjectionIdempotencyStrategy.NaturalKeyMutation,
+            CancellationToken.None);
+        await descriptor.ApplyAsync(changed, execution);
         await context.DbFactory.TradeDb.Received(1).UpsertStrategyPositionAsync(changed.PositionSnapshot, Arg.Any<CancellationToken>());
         var sent = context.ReceivedCalls().Where(call => call.GetMethodInfo().Name == "SendAsync").ToArray();
         Assert.Equal(publishesBoundary, sent.Length > 0);

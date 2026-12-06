@@ -23,6 +23,7 @@ public class KestrelWebApplicationFactory<TEntryPoint> : WebApplicationFactory<T
 
     readonly Action<IWebHostBuilder>? configureWebHost;
     readonly bool useOwnHost;
+    readonly string stateRoot = Path.Combine(AppContext.BaseDirectory, "qualification", "hosts", Guid.NewGuid().ToString("N"));
     IServiceProvider? readyServices;
     IServiceProvider? startedServices;
     readonly object disposalGate = new();
@@ -192,6 +193,12 @@ public class KestrelWebApplicationFactory<TEntryPoint> : WebApplicationFactory<T
             .UseSetting("ApplicationStartup:AutoStartAfterBootstrap", "false")
             .UseSetting("MarketDataRecovery:Enabled", "false")
             .UseSetting("MarketDataRecovery:HardRecovery:Pipeline:Enabled", "false");
+        // The shared fixture host remains alive while configured child hosts run.
+        // Each child's exclusive file owners need their own paths before eager API registration.
+        // Explicit caller settings, including intentional restart paths, are applied afterward.
+        if (useOwnHost && configureWebHost is not null)
+            foreach (var setting in IsolatedHostStatePaths.Settings(stateRoot))
+                builder.UseSetting(setting.Key, setting.Value);
         if (useOwnHost && configureSharedServices is not null)
             builder.ConfigureServices(configureSharedServices);
         configureWebHost?.Invoke(builder);

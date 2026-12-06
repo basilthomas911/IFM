@@ -371,7 +371,7 @@ public sealed class SecuritiesDbContext(IDbConnectionSettings connectionSettings
     public Task DeleteFuturesContractAsync(FuturesContractId e)
 =>this.DeleteFuturesContractAsyncCoreBinding(e);
     /// <summary>
-    /// 
+    ///
     /// </summary>
     /// <param name="symbol">The root symbol used to select the projection rows.</param>
     /// <returns>Completion of the database operation.</returns>
@@ -385,7 +385,7 @@ public sealed class SecuritiesDbContext(IDbConnectionSettings connectionSettings
     }
 
     /// <summary>
-    /// Get currently traded futures contract from the database 
+    /// Get currently traded futures contract from the database
     /// </summary>
     /// <returns>The futures contract with the specified ID</returns>
     /// <param name="symbol">The root symbol used to select the projection rows.</param>
@@ -414,7 +414,7 @@ public sealed class SecuritiesDbContext(IDbConnectionSettings connectionSettings
     }
 
     /// <summary>
-    /// Get currently traded futures contracts from the database 
+    /// Get currently traded futures contracts from the database
     /// </summary>
     /// <returns>The futures contract with the specified ID</returns>
     /// <param name="symbol">The root symbol used to select the projection rows.</param>

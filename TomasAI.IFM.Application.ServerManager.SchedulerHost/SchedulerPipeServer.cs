@@ -111,7 +111,17 @@ public sealed class SchedulerPipeServer(
             }
         }
 
-        await WriteFrameAsync(stream, response, cancellationToken);
+        try
+        {
+            await WriteFrameAsync(stream, response, cancellationToken);
+        }
+        catch (IOException exception) when ((exception.HResult & 0xffff) is 109 or 232 or 233)
+        {
+            // A dashboard caller may cancel while the query is in progress. The
+            // response is then undeliverable; this is not a Scheduler Host failure.
+            // Keep this scoped to response transport so store/protocol errors surface.
+            logger.LogDebug("Scheduler client disconnected before response {RequestId} could be delivered.", request.RequestId);
+        }
     }
 
     private async Task<SchedulerPipeResponse> DispatchAsync(

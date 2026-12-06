@@ -88,6 +88,10 @@ public interface IActorSupervisor
     ValueTask StopConsumersAsync();
     ValueTask StopConsumersAsync(CancellationToken cancellationToken);
 
+    /// <summary>Stops market/event intake and drains accepted work while request/reply dependencies remain available.</summary>
+    ValueTask<bool> QuiesceAsync(TimeSpan timeout, CancellationToken cancellationToken = default)
+        => ThreadPool.WaitForIdleAsync(TimeSpan.Zero, timeout, cancellationToken);
+
     /// <summary>
     /// Stops intake, drains accepted mailbox work, and then stops actors and their producers.
     /// </summary>

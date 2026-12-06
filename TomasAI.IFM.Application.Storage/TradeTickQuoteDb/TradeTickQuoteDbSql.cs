@@ -297,4 +297,43 @@ public static class TradeTickQuoteDbSql
             action, side, dbn_flags)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
         """;
+
+    /// <summary>TradeBatchInsertChunk raw trade persistence statement.</summary>
+    internal const string TradeBatchInsertChunk =
+        """
+        INSERT INTO tick_trade_batch_data
+        (asset_type_id,contract_id,value_date,utc_hour,event_second,chunk_id,batch_id,chunk_index,
+         content_hash,record_count,min_event_ns,max_event_ns,dataset,definition_date,publisher_id,instrument_id,source_epoch,trade_data)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) IF NOT EXISTS;
+        """;
+
+    /// <summary>TradeBatchInsertManifest raw trade persistence statement.</summary>
+    internal const string TradeBatchInsertManifest =
+        """
+        INSERT INTO tick_trade_batch_manifest
+        (asset_type_id,contract_id,value_date,batch_id,content_hash,chunk_count,dataset,definition_date,publisher_id,instrument_id,source_epoch)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?) IF NOT EXISTS;
+        """;
+
+    /// <summary>TradeBatchReadChunk raw trade persistence statement.</summary>
+    internal const string TradeBatchReadChunk =
+        """
+        SELECT content_hash FROM tick_trade_batch_data
+        WHERE asset_type_id=? AND contract_id=? AND value_date=? AND utc_hour=? AND event_second=? AND chunk_id=?;
+        """;
+
+    /// <summary>TradeBatchReadManifest raw trade persistence statement.</summary>
+    internal const string TradeBatchReadManifest =
+        """
+        SELECT content_hash,chunk_count FROM tick_trade_batch_manifest
+        WHERE asset_type_id=? AND contract_id=? AND value_date=? AND batch_id=?;
+        """;
+
+    /// <summary>TradeBatchReadRange raw trade persistence statement.</summary>
+    internal const string TradeBatchReadRange =
+        """
+        SELECT event_second,chunk_id,content_hash,record_count,trade_data FROM tick_trade_batch_data
+        WHERE asset_type_id=? AND contract_id=? AND value_date=? AND utc_hour=? AND event_second>=? AND event_second<=?;
+        """;
+
 }

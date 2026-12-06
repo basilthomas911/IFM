@@ -16,6 +16,20 @@ public static class FuturesTrailingStopModel
     {
         ArgumentNullException.ThrowIfNull(position);
         ArgumentNullException.ThrowIfNull(parameters);
+        if (position.DailyFuturesEntry?.EsDaily is not null)
+        {
+            if (!Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyMonitoring.MatchesPosition(position))
+                return new(position.Legs[0].OpeningPrice, position.Legs[0].OpeningPrice, false);
+            var monitor = position.EsDailyMonitoring!;
+            return new(monitor.Extreme, monitor.Stop, monitor.ExitReason == "PLAN.ES_DAILY.TRAILING_STOP");
+        }
+        if (position.DailyFuturesEntry?.Morning is not null)
+        {
+            if (!Strategy.Workflow.IntrinsicTime.Morning.EsMorningMonitoring.MatchesPosition(position))
+                return new(position.Legs[0].OpeningPrice, position.Legs[0].OpeningPrice, false);
+            var morning = position.MorningMonitoring!;
+            return new(morning.ExtremePrice, morning.StopPrice, morning.ExitReason == "PLAN.FUTURES.TRAILING_STOP");
+        }
         var leg = position.Legs[0];
         var sign = Math.Sign(leg.SignedQuantity);
         var extreme = leg.OpeningPrice;

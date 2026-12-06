@@ -23,6 +23,7 @@ using TomasAI.IFM.TestSupport;
 
 namespace TomasAI.IFM.Domain.Trade.UnitTests.RealtimeDelivery;
 
+[Collection(TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime.Runtime.WorkflowDecisionQualificationCollection.Name)]
 public sealed class IronCondorCloseProgressRetryTests
 {
     [Theory]
@@ -64,7 +65,7 @@ public sealed class IronCondorCloseProgressRetryTests
         var transactions = new PostgresEventTransaction(settings);
         await using var sql = new NpgsqlConnection(new NpgsqlConnectionStringBuilder(infrastructure.PostgresConnectionString) {
             Username = infrastructure.PostgresUser, Password = infrastructure.PostgresPassword }.ConnectionString); await sql.OpenAsync();
-        await using (var ddl = new NpgsqlCommand("CREATE SCHEMA trade_plan; CREATE SCHEMA trade; " + TradePlanSchemaSql.IronCondorExitIntentCreate +
+        await using (var ddl = new NpgsqlCommand("CREATE SCHEMA trade_plan; CREATE SCHEMA trade; " + TradePlanSchemaDb.IronCondorExitIntentCreateStatement +
             "CREATE TABLE trade.live_feed_recovery(trade_id text,value_date date);", sql)) await ddl.ExecuteNonQueryAsync();
         var position = IronCondorPositionDeliveryFixture.Position(7) with { RouteGeneration = 3, IsOpen = false };
         var plan = new StrategyTradePlanSnapshot { Position = position, ValueDate = position.ValueDate, State = TradePlanState.Closed };

@@ -32,6 +32,7 @@ public sealed class NativeColdBackend:IAsyncDisposable
         try
         {
             Runtime.ConfigureApiClock(clock.GetUtcNow(),configuration.GetValue("MarketDataHost:Rust:AdvancingClock",true));
+            Runtime.ConfigureCatalog(100_000,64*1024*1024);
 
             Runtime.ConfigureTreasury(configuration["MarketDataHost:Rust:TreasuryEndpoint"]??UsTreasuryCurve.Endpoint,Dns);
             notices=ObserveAsync();

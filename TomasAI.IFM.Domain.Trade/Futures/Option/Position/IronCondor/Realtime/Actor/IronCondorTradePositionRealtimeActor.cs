@@ -23,7 +23,7 @@ public sealed class IronCondorTradePositionRealtimeActor(IRealtimeActorContext<I
         [typeof(IronCondorPositionChangedEvent)] = static (@event, context) => ((IronCondorPositionChangedEvent)@event).ExecuteAsync(context),
         [typeof(IronCondorMonitoringInputsChangedEvent)] = static (@event, context) => ((IronCondorMonitoringInputsChangedEvent)@event).ExecuteAsync(context)
     }.ToFrozenDictionary();
-    protected override ValueTask OnStartup(IEventActorContext<IronCondorTradePositionRealtimeActor> context) => _context.RecoverPublicationsAsync();
+    protected override ValueTask OnApplicationStartup(IEventActorContext<IronCondorTradePositionRealtimeActor> context, CancellationToken cancellationToken) => _context.RecoverPublicationsAsync();
 
     protected override IEvent ParseMessage(IEventActorContext<IronCondorTradePositionRealtimeActor> context, IActorMessage message) => ParseMappedRealtimeEvent(context, message, _parseMap);
     protected override ValueTask ReceiveAsync(IEventActorContext<IronCondorTradePositionRealtimeActor> context, IEvent @event) => ResolveMappedEventHandler(@event, _receiveMap)(@event, _context);

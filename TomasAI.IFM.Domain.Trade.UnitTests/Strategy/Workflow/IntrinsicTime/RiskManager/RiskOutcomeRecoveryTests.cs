@@ -18,6 +18,26 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime.Ris
 
 public sealed class RiskOutcomeRecoveryTests
 {
+    [Theory]
+    [InlineData(TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RiskManagement.PortfolioRiskDecisionStatus.ExecuteTradeOrders)]
+    [InlineData(TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RiskManagement.PortfolioRiskDecisionStatus.NoTradeOrders)]
+    public async Task Portfolio_decisions_do_not_emit_legacy_fund_terminal_outcomes(
+        TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RiskManagement.PortfolioRiskDecisionStatus status)
+    {
+        var input = await RiskFixture.Command();
+        var source = new WorkflowStrategyStateUpdatedEvent { State = new()
+        {
+            CurrentStage = StrategyWorkflowStage.RiskManagement, Status = WorkflowStrategyMachineStatus.Completed,
+            TerminalAtUtc = input.ExpiresAtUtc, OrderComposition = new() { Result = input.CompositionResult },
+            PortfolioRiskDecision = new() { Status = status }
+        } };
+        source.TerminalRisk.Should().BeNull();
+        var funds = Substitute.For<TomasAI.IFM.Application.Contracts.Portfolio.IPortfolioFundOrderReader>();
+        var service = new RiskObservationRecoveryService(null!, null!, funds, Substitute.For<IActorService>(),
+            NullLogger<RiskObservationRecoveryService>.Instance, null!);
+        await service.SynchronizeAsync(source, CancellationToken.None);
+        await funds.DidNotReceiveWithAnyArgs().ReadOrderAsync(default, default, default);
+    }
     [Fact]
     public void Projection_cursor_never_resets_or_moves_backwards()
     {

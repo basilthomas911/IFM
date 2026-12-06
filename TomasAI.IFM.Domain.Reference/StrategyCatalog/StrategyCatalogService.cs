@@ -65,7 +65,7 @@ public sealed class StrategyCatalogService(IDbContextFactory factory, IPostgresE
                 publication = await (qualification ?? new StrategyCatalogQualification()).PreparePublicationAsync(database, key, hash, effective, token)
                     .ConfigureAwait(false);
         }
-        return await unitOfWork.ExecuteOnceAsync<StrategyCatalogSourceEvent?>(async (transaction, cancellationToken) =>
+        var committed = await unitOfWork.ExecuteOnceAsync<StrategyCatalogSourceEvent?>(async (transaction, cancellationToken) =>
         {
             var prepared = await database.PrepareStrategyCatalogTransitionAsync(
                 transaction, request, principal, stream, publication, draft, cancellationToken).ConfigureAwait(false);
@@ -85,14 +85,18 @@ public sealed class StrategyCatalogService(IDbContextFactory factory, IPostgresE
             await database.AdvanceParameterRevisionFenceAsync(transaction, cancellationToken).ConfigureAwait(false);
             return source;
         }, token).ConfigureAwait(false);
+        if (committed is not null) TomasAI.IFM.Framework.Caching.ReadCacheInvalidation.ConfigurationChanged();
+        return committed;
     }
 
-    public Task<bool> ProjectAsync(StrategyCatalogSourceEvent fact, bool rebuild, CancellationToken token)
+    public async Task<bool> ProjectAsync(StrategyCatalogSourceEvent fact, bool rebuild, CancellationToken token)
     {
         ArgumentNullException.ThrowIfNull(fact);
-        return (transactions ?? throw new InvalidOperationException("Catalog event persistence is unavailable."))
+        var applied = await (transactions ?? throw new InvalidOperationException("Catalog event persistence is unavailable."))
             .ExecuteOnceAsync((transaction, cancellationToken) =>
-                factory.ConfigurationDb.ProjectStrategyCatalogSourceAsync(transaction, fact, rebuild, cancellationToken), token);
+                factory.ConfigurationDb.ProjectStrategyCatalogSourceAsync(transaction, fact, rebuild, cancellationToken), token).ConfigureAwait(false);
+        if (applied) TomasAI.IFM.Framework.Caching.ReadCacheInvalidation.ConfigurationChanged();
+        return applied;
     }
 
     public async Task<string> QueryAsync(CatalogQueryRequest request, CancellationToken ct = default)

@@ -359,6 +359,8 @@ public class ActorSupervisor : IActorSupervisor, IAsyncDisposable
                 actor = _children[mailboxId];
                 actor.Mailbox.ThreadQueues.PauseAdmission();
                 SharedActorDiagnosticLog.Write18(_logger, null, mailboxId, nameof(StopAsync));
+                await ActorSystemBootstrap.For(this).StopBeforeActivationAsync(mailboxId,
+                    () => actor.Mailbox.ThreadQueues.RejectPendingBeforeActivationAsync(cancellationToken), cancellationToken).ConfigureAwait(false);
                 if (!await actor.Mailbox.ThreadQueues
                     .WaitForIdleAsync(ShutdownDrainTimeout, cancellationToken)
                     .ConfigureAwait(false))
@@ -851,6 +853,18 @@ public class ActorSupervisor : IActorSupervisor, IAsyncDisposable
     /// </summary>
     public IActorThreadPool ThreadPool => _threadPool;
 
+    /// <summary>Preserves downstream command/query consumers until all accepted event handlers have finished.</summary>
+    public async ValueTask<bool> QuiesceAsync(TimeSpan timeout, CancellationToken cancellationToken = default)
+    {
+        if (timeout <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(timeout));
+        SetReadiness(false);
+        await StopIngressConsumersAsync().AsTask().WaitAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var actor in _children.Values)
+            await ActorSystemBootstrap.For(this).StopBeforeActivationAsync(actor.Id,
+                () => actor.Mailbox.ThreadQueues.RejectPendingBeforeActivationAsync(), cancellationToken).ConfigureAwait(false);
+        return await _threadPool.WaitForIdleAsync(ShutdownQuietPeriod, timeout, cancellationToken).ConfigureAwait(false);
+    }
+
     /// <summary>
     /// Stops external intake first, drains all accepted mailbox work, then stops actors and their producers.
     /// Cancellation bounds the caller's wait without cancelling the shared shutdown operation once it has begun.
@@ -904,6 +918,9 @@ public class ActorSupervisor : IActorSupervisor, IAsyncDisposable
             var drained = false;
             try
             {
+                foreach (var actor in _children.Values)
+                    await ActorSystemBootstrap.For(this).StopBeforeActivationAsync(actor.Id,
+                        () => actor.Mailbox.ThreadQueues.RejectPendingBeforeActivationAsync(), CancellationToken.None).ConfigureAwait(false);
                 drained = await _threadPool.WaitForIdleAsync(
                     ShutdownQuietPeriod,
                     ShutdownDrainTimeout,

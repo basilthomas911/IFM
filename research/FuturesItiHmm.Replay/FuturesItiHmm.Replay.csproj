@@ -11,5 +11,9 @@
     <Compile Include="../../TomasAI.IFM.Domain.MarketData.Analytics/FuturesAtrSignal/Command/Model/FuturesAtrWilderAccumulator.cs" Link="Source/FuturesAtrWilderAccumulator.cs" />
     <Compile Include="../../TomasAI.IFM.Domain.MarketData.Analytics/FuturesAtrSignal/Command/Model/FuturesAtrWilderResult.cs" Link="Source/FuturesAtrWilderResult.cs" />
     <Compile Include="../../TomasAI.IFM.Domain.Trade/Futures/Position/Plan/Model/FuturesTrailingStopModel.cs" Link="Source/FuturesTrailingStopModel.cs" />
+    <!-- The shared stop calculation also recognizes persisted morning policies. -->
+    <Compile Include="../../TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Morning/EsMorningMonitoring.cs" Link="Source/EsMorningMonitoring.cs" />
+    <Compile Include="../../TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Morning/EsMorningPolicy.cs" Link="Source/EsMorningPolicy.cs" />
+    <Compile Include="../../TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Morning/EsMorningFeatures.cs" Link="Source/EsMorningFeatures.cs" />
   </ItemGroup>
 </Project>

@@ -3,111 +3,6 @@ namespace TomasAI.IFM.Application.Storage.TradeDb.Schema;
 /// <summary>Contains PostgreSQL schema statements for TradeDb.</summary>
 public static class TradeSchemaSql
 {
-    /// <summary>Append-only quarantine evidence; normal projections exclude both pending and completed corrections.</summary>
-    public const string EmulatorScenarioQuarantineRegistryCreate = """
-        CREATE SCHEMA IF NOT EXISTS trade;
-        CREATE TABLE IF NOT EXISTS trade.emulator_scenario_quarantine (
-            portfolioid int NOT NULL, fundid int NOT NULL, tradeid int NOT NULL,
-            opening_order_id int NOT NULL, closing_order_id int NOT NULL,
-            operation_id uuid NOT NULL, evidence_hash text NOT NULL, reason text NOT NULL,
-            state text NOT NULL CHECK (state IN ('Pending','Complete')),
-            created_at_utc timestamptz NOT NULL, receipt jsonb,
-            PRIMARY KEY(portfolioid,fundid,tradeid)
-        );
-        """;
-
-    public const string EmulatorScenarioQuarantineCreate = EmulatorScenarioQuarantineRegistryCreate + """
-        CREATE OR REPLACE VIEW trade.established_trade_active AS SELECT t.* FROM trade.established_trade t
-            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
-                WHERE q.portfolioid=t.portfolioid AND q.fundid=t.fundid
-                  AND q.tradeid=t.tradeid);
-        CREATE OR REPLACE VIEW trade.established_trade_history_active AS SELECT t.* FROM trade.established_trade_history t
-            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
-                WHERE q.portfolioid=t.portfolioid AND q.fundid=t.fundid
-                  AND q.tradeid=t.tradeid);
-        CREATE OR REPLACE VIEW trade.strategy_position_current_active AS SELECT t.* FROM trade.strategy_position_current t
-            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
-                WHERE q.portfolioid=t.portfolioid AND q.fundid=t.fundid
-                  AND q.tradeid=t.tradeid);
-        CREATE OR REPLACE VIEW trade.trade_order_active AS SELECT t.* FROM trade.trade_order t
-            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
-                WHERE q.portfolioid=t.portfolioid AND q.fundid=t.fundid
-                  AND (q.opening_order_id=t.orderid OR q.closing_order_id=t.orderid));
-        CREATE OR REPLACE VIEW trade.order_execution_active AS SELECT t.* FROM trade.order_execution t
-            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
-                WHERE q.portfolioid=t.portfolioid AND q.fundid=t.fundid
-                  AND (q.opening_order_id=t.orderid OR q.closing_order_id=t.orderid));
-        CREATE OR REPLACE VIEW trade.strategy_position_history_active AS SELECT h.* FROM trade.strategy_position_history h
-            WHERE NOT EXISTS (SELECT 1 FROM trade.strategy_position_current p JOIN trade.emulator_scenario_quarantine q
-                ON q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid WHERE p.positionid=h.positionid);
-        """;
-
-    public const string PositionEndOfDayRecoveryCreate = """
-        CREATE TABLE IF NOT EXISTS trade.position_eod_recovery (
-            position_id uuid NOT NULL, value_date date NOT NULL, position_identity bytea NOT NULL,
-            boundary_utc timestamptz NOT NULL, state text NOT NULL DEFAULT 'Pending',
-            attempts integer NOT NULL DEFAULT 0, next_attempt_at timestamptz NOT NULL,
-            lease_id uuid, lease_until timestamptz, last_error text NOT NULL DEFAULT '',
-            updated_at timestamptz NOT NULL,
-            PRIMARY KEY(position_id,value_date),
-            CHECK(state IN ('Pending','Working','Complete'))
-        );
-        CREATE INDEX IF NOT EXISTS position_eod_recovery_due ON trade.position_eod_recovery(next_attempt_at,position_id,value_date)
-            WHERE state<>'Complete';
-        """;
-
-    internal const string StrategySignalQueueCreate =
-        """
-        CREATE TABLE IF NOT EXISTS trade.intrinsic_time_strategy_signal_queue (
-            workflowEntityId text PRIMARY KEY
-        );
-
-        CREATE INDEX IF NOT EXISTS intrinsic_time_strategy_workflow_trigger
-            ON trade.intrinsic_time_strategy_workflow (workflowEntityId, triggerEventId);
-        """;
-
-    internal const string StrategySignalQueueDrop =
-        """
-        DROP INDEX IF EXISTS trade.intrinsic_time_strategy_workflow_trigger;
-        DROP TABLE IF EXISTS trade.intrinsic_time_strategy_signal_queue;
-        """;
-
-    internal const string StrategyUpdatesQueueCreate =
-        """
-        ALTER TABLE trade.intrinsic_time_strategy_workflow
-            ADD COLUMN IF NOT EXISTS signalatutc timestamptz,
-            ADD COLUMN IF NOT EXISTS signalsequence bigint NOT NULL DEFAULT 0,
-            ADD COLUMN IF NOT EXISTS assignmentkey text;
-
-        CREATE INDEX IF NOT EXISTS intrinsic_time_strategy_workflow_queue_order
-            ON trade.intrinsic_time_strategy_workflow
-            (contractid, timeperiod, assignmentkey, signalatutc DESC, signalsequence DESC, workflowid DESC)
-            WHERE assignmentkey IS NOT NULL;
-
-        CREATE INDEX IF NOT EXISTS intrinsic_time_strategy_workflow_legacy_order
-            ON trade.intrinsic_time_strategy_workflow
-            (contractid, timeperiod, COALESCE(signalatutc, startedatutc) DESC, signalsequence DESC, workflowid DESC)
-            WHERE assignmentkey IS NULL;
-        """;
-
-    internal const string StrategyUpdatesQueueDrop =
-        """
-        DROP INDEX IF EXISTS trade.intrinsic_time_strategy_workflow_queue_order;
-        DROP INDEX IF EXISTS trade.intrinsic_time_strategy_workflow_legacy_order;
-        ALTER TABLE IF EXISTS trade.intrinsic_time_strategy_workflow
-            DROP COLUMN IF EXISTS assignmentkey,
-            DROP COLUMN IF EXISTS signalsequence,
-            DROP COLUMN IF EXISTS signalatutc;
-        """;
-
-    internal const string DropDuplicateIndexes =
-        """
-        DROP INDEX IF EXISTS trade.order_execution_fill_ordered RESTRICT;
-        DROP INDEX IF EXISTS trade.intrinsic_time_strategy_workflow_timeline_ordered RESTRICT;
-        DROP INDEX IF EXISTS trade.trade_limit_ordered RESTRICT;
-        DROP INDEX IF EXISTS trade.trade_type_limit_ordered RESTRICT;
-        """;
-
     /// <summary>Creates the trade, execution, position and strategy projection schema.</summary>
     internal const string CreateTradeTables =
         """
@@ -116,7 +11,8 @@ public static class TradeSchemaSql
             revision bigint,
             account_definition bytea,
             PRIMARY KEY (account_alias, revision)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS broker_account_read_model_ordered ON trade.broker_account_read_model (account_alias, revision DESC);
 
@@ -131,7 +27,8 @@ public static class TradeSchemaSql
             definitionHash text,
             payload bytea,
             PRIMARY KEY (portfolioId, fundId, orderId, revision)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS trade_order_ordered ON trade.trade_order (portfolioId, fundId, orderId DESC, revision DESC);
         CREATE INDEX IF NOT EXISTS trade_order_fills_page_ordered ON trade.trade_order (portfolioId, fundId, valueDate, orderId, revision DESC);
@@ -146,7 +43,8 @@ public static class TradeSchemaSql
             completedAtUtc timestamptz,
             payload bytea,
             PRIMARY KEY (portfolioId, fundId, orderId, executionAttemptId)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS trade.order_execution_fill (
             executionAttemptId uuid,
@@ -157,8 +55,8 @@ public static class TradeSchemaSql
             filledAtUtc timestamptz,
             payload bytea,
             PRIMARY KEY (executionAttemptId, filledAtUtc, executionFillId)
-        );
 
+            );
 
         CREATE TABLE IF NOT EXISTS trade.established_trade (
             portfolioId int,
@@ -171,7 +69,8 @@ public static class TradeSchemaSql
             evidenceRevision int,
             payload bytea,
             PRIMARY KEY (portfolioId, fundId, orderId, tradeId)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS trade.established_trade_history (
             portfolioId int,
@@ -183,7 +82,8 @@ public static class TradeSchemaSql
             evidenceRevision int,
             payload bytea,
             PRIMARY KEY (portfolioId, fundId, strategyKind, establishedAtUtc, orderId, tradeId, evidenceRevision)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS established_trade_history_ordered ON trade.established_trade_history (portfolioId, fundId, strategyKind, establishedAtUtc DESC, orderId ASC, tradeId ASC, evidenceRevision DESC);
 
@@ -200,7 +100,8 @@ public static class TradeSchemaSql
             asOfUtc timestamptz,
             payload bytea,
             PRIMARY KEY (portfolioId, fundId, orderId, tradeId, positionId)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS strategy_position_current_open_eod
             ON trade.strategy_position_current(portfolioId,fundId,orderId,tradeId,positionId) WHERE isOpen;
@@ -212,7 +113,8 @@ public static class TradeSchemaSql
             phase text,
             payload bytea,
             PRIMARY KEY (positionId, asOfUtc, positionSequence)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS strategy_position_history_ordered ON trade.strategy_position_history (positionId, asOfUtc DESC, positionSequence DESC);
 
@@ -227,7 +129,8 @@ public static class TradeSchemaSql
             tradeType text,
             generation bigint,
             PRIMARY KEY (contractId, positionId, tradeLegId)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS trade.open_position_route_recovery (
             shard smallint,
@@ -241,7 +144,8 @@ public static class TradeSchemaSql
             tradeType text,
             generation bigint,
             PRIMARY KEY (shard, positionId, tradeLegId)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS trade.risk_management_invocation (
             workflow_id uuid,
@@ -250,7 +154,8 @@ public static class TradeSchemaSql
             payload bytea,
             content_hash text,
             PRIMARY KEY (workflow_id,invocation_id,revision)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS risk_management_invocation_ordered ON trade.risk_management_invocation (workflow_id, invocation_id, revision DESC);
 
@@ -261,7 +166,8 @@ public static class TradeSchemaSql
             payload bytea NOT NULL,
             content_hash text NOT NULL,
             PRIMARY KEY (workflow_id, invocation_id)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS trade.risk_management_history (
             portfolio_id int,
@@ -272,7 +178,8 @@ public static class TradeSchemaSql
             revision bigint,
             payload bytea,
             PRIMARY KEY (portfolio_id,fund_id,value_date,evaluated_at_utc,invocation_id)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS risk_management_history_ordered ON trade.risk_management_history (portfolio_id, fund_id, value_date, evaluated_at_utc DESC, invocation_id ASC);
 
@@ -283,7 +190,8 @@ public static class TradeSchemaSql
             input_hash text,
             payload bytea,
             PRIMARY KEY (workflow_id,invocation_id)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS trade.order_composition_history (
             portfolio_id int,
@@ -299,7 +207,8 @@ public static class TradeSchemaSql
             result_id uuid,
             result_hash text,
             PRIMARY KEY (portfolio_id,fund_id,value_date,evaluated_at_utc,invocation_id)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS order_composition_history_ordered ON trade.order_composition_history (portfolio_id, fund_id, value_date, evaluated_at_utc DESC, invocation_id ASC);
 
@@ -316,7 +225,8 @@ public static class TradeSchemaSql
             updatedOn timestamptz,
             updatedBy text,
             PRIMARY KEY (tradeId, orderId, contractId)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS trade.option_leg_data (
             orderId int,
@@ -339,7 +249,8 @@ public static class TradeSchemaSql
             updatedOn timestamptz,
             updatedBy text,
             PRIMARY KEY (orderId, tradeId, valueDate, tradeType, daysToExpiry, tradeStatus, optionLegId)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS option_leg_data_ordered ON trade.option_leg_data (orderId, tradeId desc, valueDate desc, tradeType desc, daysToExpiry desc, tradeStatus asc, optionLegId asc);
 
@@ -361,7 +272,8 @@ public static class TradeSchemaSql
             updatedOn timestamptz,
             updatedBy text,
             PRIMARY KEY (orderId, tradeId)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS option_trade_ordered ON trade.option_trade (orderId, tradeId desc);
 
@@ -376,7 +288,8 @@ public static class TradeSchemaSql
             forwardSpread numeric,
             netSpread numeric,
             PRIMARY KEY (orderId, tradeId, valueDate, tradeType, barDate)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS option_trade_spread_bar_data_ordered ON trade.option_trade_spread_bar_data (orderId, tradeid desc, valueDate desc, tradeType asc, barDate desc);
 
@@ -393,7 +306,8 @@ public static class TradeSchemaSql
             createdOn timestamptz,
             createdBy text,
             PRIMARY KEY (orderId, tradeId, valueDate, tradeType, sequenceId)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS option_trade_spread_data_ordered ON trade.option_trade_spread_data (orderId, tradeId DESC, valueDate DESC, tradeType ASC, sequenceId DESC);
 
@@ -404,7 +318,8 @@ public static class TradeSchemaSql
             source_event_id uuid NOT NULL,
             source_payload bytea NOT NULL,
             PRIMARY KEY (workflow_id, command_id)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS trade.regime_discovery (
             workflowId uuid PRIMARY KEY,
             workflowEntityId text,
@@ -423,7 +338,8 @@ public static class TradeSchemaSql
             schemaVersion int,
             terminalAtUtc timestamptz,
             updatedAtUtc timestamptz
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS trade.market_condition (
             workflowId uuid PRIMARY KEY,
@@ -462,7 +378,8 @@ public static class TradeSchemaSql
             blockingReasonsPayload bytea,
             reasonsPayload bytea,
             summaryText text
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS trade.trade_selection_invocation_event (
             workflow_id uuid,
@@ -494,7 +411,8 @@ public static class TradeSchemaSql
             result_payload bytea,
             event_payload bytea,
             PRIMARY KEY (workflow_id, invocation_id, source_sequence)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS trade_selection_invocation_event_ordered ON trade.trade_selection_invocation_event (workflow_id, invocation_id, source_sequence DESC);
 
@@ -512,7 +430,8 @@ public static class TradeSchemaSql
             result_id uuid,
             result_sha256 text,
             PRIMARY KEY (portfolio_id, fund_id, value_date, occurred_at_utc, workflow_id, invocation_id)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS trade_selection_history_by_fund_date_ordered ON trade.trade_selection_history_by_fund_date (portfolio_id, fund_id, value_date, occurred_at_utc DESC, workflow_id ASC, invocation_id ASC);
 
@@ -520,7 +439,8 @@ public static class TradeSchemaSql
             workflow_id uuid PRIMARY KEY,
             payload bytea,
             payload_sha256 text
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS trade.market_condition_assessment_by_profile (
             market_profile_id text,
@@ -531,7 +451,8 @@ public static class TradeSchemaSql
             payload bytea,
             payload_sha256 text,
             PRIMARY KEY (market_profile_id,instrument_root,target_horizon,evaluated_at_utc,workflow_id)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS market_condition_assessment_by_profile_ordered ON trade.market_condition_assessment_by_profile (market_profile_id, instrument_root, target_horizon, evaluated_at_utc DESC, workflow_id ASC);
 
@@ -573,7 +494,8 @@ public static class TradeSchemaSql
             reasonsPayload bytea,
             summaryText text,
             PRIMARY KEY (fundId, instrumentRoot, targetHorizon, evaluatedAtUtc, workflowId)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS market_condition_by_fund_ordered ON trade.market_condition_by_fund (fundId, instrumentRoot, targetHorizon, evaluatedAtUtc DESC, workflowId DESC);
 
@@ -598,7 +520,8 @@ public static class TradeSchemaSql
             startedAtUtc timestamptz,
             terminalAtUtc timestamptz,
             updatedAtUtc timestamptz
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS trade.intrinsic_time_strategy_workflow_active (
             workflowEntityId text PRIMARY KEY,
@@ -613,7 +536,8 @@ public static class TradeSchemaSql
             statePayload bytea,
             startedAtUtc timestamptz,
             updatedAtUtc timestamptz
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS trade.intrinsic_time_strategy_workflow_start_attempt (
             workflowEntityId text,
@@ -627,7 +551,8 @@ public static class TradeSchemaSql
             reasonCode text,
             sourceEventId bigint,
             PRIMARY KEY (workflowEntityId, requestedAtUtc, requestedWorkflowId)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS intrinsic_time_strategy_workflow_start_attempt_ordered ON trade.intrinsic_time_strategy_workflow_start_attempt (workflowEntityId, requestedAtUtc DESC, requestedWorkflowId DESC);
 
@@ -642,8 +567,8 @@ public static class TradeSchemaSql
             eventPayload bytea,
             occurredAtUtc timestamptz,
             PRIMARY KEY (workflowId, eventId)
-        );
 
+            );
 
         CREATE TABLE IF NOT EXISTS trade.intrinsic_time_strategy_workflow_by_entity (
             workflowEntityId text,
@@ -656,7 +581,8 @@ public static class TradeSchemaSql
             terminalAtUtc timestamptz,
             stopReasonCode text,
             PRIMARY KEY (workflowEntityId, startedAtUtc, workflowId)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS intrinsic_time_strategy_workflow_by_entity_ordered ON trade.intrinsic_time_strategy_workflow_by_entity (workflowEntityId, startedAtUtc DESC, workflowId DESC);
 
@@ -672,7 +598,8 @@ public static class TradeSchemaSql
             terminalAtUtc timestamptz,
             stopReasonCode text,
             PRIMARY KEY (status, startedDate, startedAtUtc, workflowId)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS intrinsic_time_strategy_workflow_by_status_day_ordered ON trade.intrinsic_time_strategy_workflow_by_status_day (status, startedDate, startedAtUtc DESC, workflowId DESC);
 
@@ -684,7 +611,8 @@ public static class TradeSchemaSql
             createdOn timestamptz,
             createdBy text,
             PRIMARY KEY (orderId, tradeId, fillDate)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS trade_fill_ordered ON trade.trade_fill (orderId, tradeId desc, fillDate desc);
 
@@ -700,7 +628,8 @@ public static class TradeSchemaSql
             createdOn timestamptz,
             createdBy text,
             PRIMARY KEY (orderId, tradeId, fillDate, contractId)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS trade_fill_data_ordered ON trade.trade_fill_data (orderId, tradeId desc, fillDate desc, contractId asc);
 
@@ -721,15 +650,16 @@ public static class TradeSchemaSql
             updatedOn timestamptz,
             updatedBy text,
             PRIMARY KEY (tradeId, tradeType)
-        );
 
+            );
 
         CREATE TABLE IF NOT EXISTS trade.trade_live_feed (
             orderId int,
             tradeId int,
             liveFeed boolean,
             PRIMARY KEY (orderId, tradeId)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS trade_live_feed_ordered ON trade.trade_live_feed (orderId, tradeId DESC);
 
@@ -742,7 +672,8 @@ public static class TradeSchemaSql
             createdOn timestamptz,
             createdBy text,
             PRIMARY KEY (contractId, valueDate, sequenceId)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS trade_placement_signal_ordered ON trade.trade_placement_signal (contractId, valueDate DESC, sequenceId DESC);
 
@@ -796,7 +727,8 @@ public static class TradeSchemaSql
             createdOn timestamptz,
             createdBy text,
             PRIMARY KEY (orderId, tradeId, valueDate, sequenceId)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS trade_plan_ordered ON trade.trade_plan (orderId, tradeId DESC, valueDate DESC, sequenceId DESC);
 
@@ -807,7 +739,8 @@ public static class TradeSchemaSql
             tradeType text,
             limitType text,
             PRIMARY KEY (orderId, tradeId, valueDate, tradeType)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS trade_plan_forward_loss_limit_ordered ON trade.trade_plan_forward_loss_limit (orderId, tradeId DESC, valueDate DESC, tradeType ASC);
 
@@ -817,7 +750,8 @@ public static class TradeSchemaSql
             forwardLossRatio double precision,
             sequenceId bigint,
             PRIMARY KEY (partitionId, valueDate, forwardLossRatio, sequenceId)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS trade_plan_forward_loss_ratio_ordered ON trade.trade_plan_forward_loss_ratio (partitionId, valueDate desc, forwardLossRatio asc, sequenceId desc);
 
@@ -844,7 +778,8 @@ public static class TradeSchemaSql
             updatedOn timestamptz,
             updatedBy text,
             PRIMARY KEY (orderId, tradeId, valueDate, tradeStatus, daysToExpiry, tradeType)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS trade.trade_position_state (
             orderId int,
@@ -853,7 +788,8 @@ public static class TradeSchemaSql
             openedOn timestamptz,
             openedBy text,
             PRIMARY KEY (orderId, tradeId)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS trade_position_state_ordered ON trade.trade_position_state (orderId, tradeId desc);
 
@@ -864,8 +800,8 @@ public static class TradeSchemaSql
             minProfitLimit numeric,
             maxProfitLimit numeric,
             PRIMARY KEY (tradeId, tradeType)
-        );
 
+            );
 
         ALTER TABLE trade.market_condition ADD COLUMN IF NOT EXISTS volatilityBehavior text;
 
@@ -914,10 +850,83 @@ public static class TradeSchemaSql
         DROP SCHEMA IF EXISTS trade CASCADE;
         """;
 
+    /// <summary>DropDuplicateIndexes persistence statement.</summary>
+    internal const string DropDuplicateIndexes =
+        """
+        DROP INDEX IF EXISTS trade.order_execution_fill_ordered RESTRICT;
+        DROP INDEX IF EXISTS trade.intrinsic_time_strategy_workflow_timeline_ordered RESTRICT;
+        DROP INDEX IF EXISTS trade.trade_limit_ordered RESTRICT;
+        DROP INDEX IF EXISTS trade.trade_type_limit_ordered RESTRICT;
+        """;
+
     /// <summary>Drops the live feed recovery.</summary>
     internal const string DropLiveFeedRecovery =
         """
         DROP TABLE IF EXISTS trade.live_feed_recovery;
+        """;
+
+    /// <summary>EmulatorScenarioQuarantineCreate persistence statement.</summary>
+    internal const string EmulatorScenarioQuarantineCreate =
+        """
+        CREATE SCHEMA IF NOT EXISTS trade;
+        CREATE TABLE IF NOT EXISTS trade.emulator_scenario_quarantine (
+            portfolioid int NOT NULL,
+            fundid int NOT NULL,
+            tradeid int NOT NULL,
+            opening_order_id int NOT NULL,
+            closing_order_id int NOT NULL,
+            operation_id uuid NOT NULL,
+            evidence_hash text NOT NULL,
+            reason text NOT NULL,
+            state text NOT NULL CHECK (state IN ('Pending','Complete')),
+            created_at_utc timestamptz NOT NULL,
+            receipt jsonb,
+            PRIMARY KEY(portfolioid,fundid,tradeid)
+
+            );CREATE OR REPLACE VIEW trade.established_trade_active AS SELECT t.* FROM trade.established_trade t
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=t.portfolioid AND q.fundid=t.fundid
+                  AND q.tradeid=t.tradeid);
+        CREATE OR REPLACE VIEW trade.established_trade_history_active AS SELECT t.* FROM trade.established_trade_history t
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=t.portfolioid AND q.fundid=t.fundid
+                  AND q.tradeid=t.tradeid);
+        CREATE OR REPLACE VIEW trade.strategy_position_current_active AS SELECT t.* FROM trade.strategy_position_current t
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=t.portfolioid AND q.fundid=t.fundid
+                  AND q.tradeid=t.tradeid);
+        CREATE OR REPLACE VIEW trade.trade_order_active AS SELECT t.* FROM trade.trade_order t
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=t.portfolioid AND q.fundid=t.fundid
+                  AND (q.opening_order_id=t.orderid OR q.closing_order_id=t.orderid));
+        CREATE OR REPLACE VIEW trade.order_execution_active AS SELECT t.* FROM trade.order_execution t
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=t.portfolioid AND q.fundid=t.fundid
+                  AND (q.opening_order_id=t.orderid OR q.closing_order_id=t.orderid));
+        CREATE OR REPLACE VIEW trade.strategy_position_history_active AS SELECT h.* FROM trade.strategy_position_history h
+            WHERE NOT EXISTS (SELECT 1 FROM trade.strategy_position_current p JOIN trade.emulator_scenario_quarantine q
+                ON q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid WHERE p.positionid=h.positionid);
+        """;
+
+    /// <summary>Append-only quarantine evidence; normal projections exclude both pending and completed corrections.</summary>
+    internal const string EmulatorScenarioQuarantineRegistryCreate =
+        """
+        CREATE SCHEMA IF NOT EXISTS trade;
+        CREATE TABLE IF NOT EXISTS trade.emulator_scenario_quarantine (
+            portfolioid int NOT NULL,
+            fundid int NOT NULL,
+            tradeid int NOT NULL,
+            opening_order_id int NOT NULL,
+            closing_order_id int NOT NULL,
+            operation_id uuid NOT NULL,
+            evidence_hash text NOT NULL,
+            reason text NOT NULL,
+            state text NOT NULL CHECK (state IN ('Pending','Complete')),
+            created_at_utc timestamptz NOT NULL,
+            receipt jsonb,
+            PRIMARY KEY(portfolioid,fundid,tradeid)
+
+            );
         """;
 
     /// <summary>Defines the live feed recovery create schema operation.</summary>
@@ -930,7 +939,49 @@ public static class TradeSchemaSql
             contract_id text NOT NULL,
             updated_at timestamptz NOT NULL,
             PRIMARY KEY (value_date, trade_id, contract_id)
-        );
+
+            );
+        """;
+
+    /// <summary>PersistenceTradeSchemaDbStatement15 database operation.</summary>
+    internal const string PersistenceTradeSchemaDbStatement15 =
+        """
+        SELECT 1;
+        """;
+
+    /// <summary>PersistenceTradeSchemaDbStatement16 database operation.</summary>
+    internal const string PersistenceTradeSchemaDbStatement16 =
+        """
+        SELECT 1;
+        """;
+
+    /// <summary>PersistenceTradeSchemaDbStatement17 database operation.</summary>
+    internal const string PersistenceTradeSchemaDbStatement17 =
+        """
+        DROP TABLE IF EXISTS trade.position_eod_recovery;
+        """;
+
+    /// <summary>PositionEndOfDayRecoveryCreate persistence statement.</summary>
+    internal const string PositionEndOfDayRecoveryCreate =
+        """
+        CREATE TABLE IF NOT EXISTS trade.position_eod_recovery (
+            position_id uuid NOT NULL,
+            value_date date NOT NULL,
+            position_identity bytea NOT NULL,
+            boundary_utc timestamptz NOT NULL,
+            state text NOT NULL DEFAULT 'Pending',
+            attempts integer NOT NULL DEFAULT 0,
+            next_attempt_at timestamptz NOT NULL,
+            lease_id uuid,
+            lease_until timestamptz,
+            last_error text NOT NULL DEFAULT '',
+            updated_at timestamptz NOT NULL,
+            PRIMARY KEY(position_id,value_date),
+            CHECK(state IN ('Pending','Working','Complete'))
+
+            );
+        CREATE INDEX IF NOT EXISTS position_eod_recovery_due ON trade.position_eod_recovery(next_attempt_at,position_id,value_date)
+            WHERE state<>'Complete';
         """;
 
     /// <summary>Defines the strategy execution handoff create schema operation.</summary>
@@ -943,8 +994,59 @@ public static class TradeSchemaSql
             phase integer NOT NULL,
             updated_at timestamptz NOT NULL,
             payload bytea NOT NULL
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS strategy_execution_handoff_workflow ON trade.strategy_execution_handoff(workflow_id);
         CREATE INDEX IF NOT EXISTS strategy_execution_handoff_pending ON trade.strategy_execution_handoff(handoff_id) WHERE phase<6;
         """;
+
+    /// <summary>StrategySignalQueueCreate persistence statement.</summary>
+    internal const string StrategySignalQueueCreate =
+        """
+        CREATE TABLE IF NOT EXISTS trade.intrinsic_time_strategy_signal_queue (
+            workflowEntityId text PRIMARY KEY
+
+            );
+
+        CREATE INDEX IF NOT EXISTS intrinsic_time_strategy_workflow_trigger
+            ON trade.intrinsic_time_strategy_workflow (workflowEntityId, triggerEventId);
+        """;
+
+    /// <summary>StrategySignalQueueDrop persistence statement.</summary>
+    internal const string StrategySignalQueueDrop =
+        """
+        DROP INDEX IF EXISTS trade.intrinsic_time_strategy_workflow_trigger;
+        DROP TABLE IF EXISTS trade.intrinsic_time_strategy_signal_queue;
+        """;
+
+    /// <summary>StrategyUpdatesQueueCreate persistence statement.</summary>
+    internal const string StrategyUpdatesQueueCreate =
+        """
+        ALTER TABLE trade.intrinsic_time_strategy_workflow
+            ADD COLUMN IF NOT EXISTS signalatutc timestamptz,
+            ADD COLUMN IF NOT EXISTS signalsequence bigint NOT NULL DEFAULT 0,
+            ADD COLUMN IF NOT EXISTS assignmentkey text;
+
+        CREATE INDEX IF NOT EXISTS intrinsic_time_strategy_workflow_queue_order
+            ON trade.intrinsic_time_strategy_workflow
+            (contractid, timeperiod, assignmentkey, signalatutc DESC, signalsequence DESC, workflowid DESC)
+            WHERE assignmentkey IS NOT NULL;
+
+        CREATE INDEX IF NOT EXISTS intrinsic_time_strategy_workflow_legacy_order
+            ON trade.intrinsic_time_strategy_workflow
+            (contractid, timeperiod, COALESCE(signalatutc, startedatutc) DESC, signalsequence DESC, workflowid DESC)
+            WHERE assignmentkey IS NULL;
+        """;
+
+    /// <summary>StrategyUpdatesQueueDrop persistence statement.</summary>
+    internal const string StrategyUpdatesQueueDrop =
+        """
+        DROP INDEX IF EXISTS trade.intrinsic_time_strategy_workflow_queue_order;
+        DROP INDEX IF EXISTS trade.intrinsic_time_strategy_workflow_legacy_order;
+        ALTER TABLE IF EXISTS trade.intrinsic_time_strategy_workflow
+            DROP COLUMN IF EXISTS assignmentkey,
+            DROP COLUMN IF EXISTS signalsequence,
+            DROP COLUMN IF EXISTS signalatutc;
+        """;
+
 }

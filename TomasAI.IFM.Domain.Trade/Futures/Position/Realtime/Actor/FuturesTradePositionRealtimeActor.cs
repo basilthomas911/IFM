@@ -25,7 +25,7 @@ public sealed class FuturesTradePositionRealtimeActor(IRealtimeActorContext<Futu
     {
         [typeof(FuturesPositionChangedEvent)] = static (@event, context) => @event.ExecuteAsync(context)
     }.ToFrozenDictionary();
-    protected override async ValueTask OnStartup(IEventActorContext<FuturesTradePositionRealtimeActor> context)
+    protected override async ValueTask OnApplicationStartup(IEventActorContext<FuturesTradePositionRealtimeActor> context, CancellationToken cancellationToken)
     {
         await DailyFuturesExitDispatch.RecoverAsync(_context).ConfigureAwait(false);
         if(_context.PositionIntents is {} store)

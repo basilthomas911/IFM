@@ -237,7 +237,7 @@ async fn workflow_page_inner(
         let mut parts = body.as_array().cloned().ok_or("Invalid strategy request layout")?;
         parts.extend([scope.contract.into(), scope.assignment.into(), false.into()]);
         if let Some(before) = scope.before {
-            parts.extend([timestamp_wire(before.history_order_at.unwrap_or(before.occurred)), before.signal_sequence.into(), before.row.id.as_str().into()]);
+            parts.extend([timestamp_wire(before.history_order_at.unwrap_or(before.occurred)), before.signal_sequence.into(), workflow_uuid_wire(&before.row.id)?]);
         }
         body = Value::Array(parts);
     }
@@ -392,6 +392,33 @@ fn grid_text(value: &Value) -> Result<&str, String> {
     value
         .as_str()
         .ok_or_else(|| "Invalid Strategy Updates text field".into())
+}
+
+// Display keys use compact UUIDs; MessagePack-CSharp's Guid formatter requires
+// the canonical 36-character string on the wire.
+fn workflow_uuid_wire(id: &str) -> Result<Value, String> {
+    let id = uuid::Uuid::parse_str(id).map_err(|_| "Invalid strategy workflow UUID")?;
+    if id.is_nil() { return Err("Invalid empty strategy workflow UUID".into()); }
+    Ok(id.hyphenated().to_string().into())
+}
+
+#[cfg(test)]
+mod pagination_uuid_tests {
+    use super::*;
+
+    #[test]
+    fn compact_and_canonical_workflow_ids_have_the_same_csharp_guid_wire_value() {
+        let canonical = "7c196a72-36ac-4a9c-983c-97a3d44c97ab";
+        assert_eq!(workflow_uuid_wire("7c196a7236ac4a9c983c97a3d44c97ab").unwrap(), Value::from(canonical));
+        assert_eq!(workflow_uuid_wire(canonical).unwrap(), Value::from(canonical));
+    }
+
+    #[test]
+    fn malformed_and_empty_cursors_are_rejected_before_sending_a_query() {
+        for value in ["", "invalid", "00000000000000000000000000000000"] {
+            assert!(workflow_uuid_wire(value).is_err(), "{value}");
+        }
+    }
 }
 
 /// Loads the selected execution and fences its identity and minimum revision.

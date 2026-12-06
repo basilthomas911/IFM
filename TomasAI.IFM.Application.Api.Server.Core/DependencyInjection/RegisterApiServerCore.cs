@@ -163,6 +163,8 @@ public static partial class CoreServiceRegistration
         RegisterEventProducers(services, config, logger, hostEnvironment, siContainer, focusedActorIntegration);
         RegisterHostedServices(services, config, logger, hostEnvironment, siContainer, focusedActorIntegration);
         RegisterGenericTypes(siContainer, config, logger, businessClock);
+        services.AddSingleton<TomasAI.IFM.Application.Api.Server.Core.Startup.Application.ApplicationBusinessPreparation>();
+        TomasAI.IFM.Application.Api.Server.Core.Startup.Application.ApplicationBusinessServices.Coordinate(services);
         return services;
 
 

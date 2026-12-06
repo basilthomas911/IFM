@@ -2724,7 +2724,6 @@ public class MarketDataDbContext(IDbConnectionSettings connectionSettings, IDbCo
             .SetParameters(preparedParameters45)
             .ExecuteCommandAsync(cancellationToken)
             .ConfigureAwait(false);
-        if (outcome.Dataset == MarketDataDownloadDataset.EconomicCalendar) ReadCacheInvalidation.CalendarChanged();
     }
 
     /// <summary>Get Market Data Download Log using the MarketDataDb persistence.</summary>
@@ -3016,7 +3015,6 @@ public class MarketDataDbContext(IDbConnectionSettings connectionSettings, IDbCo
                 .ExecuteOnceAsync(async (transaction,token) => { await MarketDataDbContextExtensions.ImportEconomicCalendarsAsync(transaction,batch,token)
             .ConfigureAwait(false); return true; })
             .ConfigureAwait(false);
-            ReadCacheInvalidation.CalendarChanged();
             return;
     }
 
@@ -3037,7 +3035,6 @@ public class MarketDataDbContext(IDbConnectionSettings connectionSettings, IDbCo
                     return true;
                 })
             .ConfigureAwait(false);
-            ReadCacheInvalidation.CalendarChanged();
             return;
     }
 
@@ -3166,11 +3163,19 @@ public class MarketDataDbContext(IDbConnectionSettings connectionSettings, IDbCo
     /// <returns>The typed result of the market-data query or mutation.</returns>
     public Task<FuturesEmaSignalReadModel?> GetLatestFuturesEmaSignalAsync(MarketSeriesIdentity seriesIdentity, DateOnly valueDate, CancellationToken cancellationToken = default) => this.ReadLatestAsync(seriesIdentity, valueDate, EmaConfigurationId, MarketDataDbSql.GetLatestFuturesEmaSignal, nameof(MarketDataDbSql.GetLatestFuturesEmaSignal), MapToFuturesEmaSignal, cancellationToken);
 
-    public async Task<FuturesEmaSignalReadModel?> GetLatestFuturesEmaSignalForTimeFrameAsync(MarketSeriesIdentity seriesIdentity, DateOnly valueDate, TimeFrameType timeFrame, CancellationToken cancellationToken = default)
+    /// <summary>GetLatestFuturesEmaSignalForTimeFrameAsync typed persistence operation.</summary>
+/// <param name="seriesIdentity">The supplied seriesIdentity.</param>
+/// <param name="valueDate">The supplied valueDate.</param>
+/// <param name="timeFrame">The supplied timeFrame.</param>
+/// <param name="cancellationToken">The supplied cancellationToken.</param>
+/// <returns>The persistence operation result.</returns>
+public async Task<FuturesEmaSignalReadModel?> GetLatestFuturesEmaSignalForTimeFrameAsync(MarketSeriesIdentity seriesIdentity, DateOnly valueDate, TimeFrameType timeFrame, CancellationToken cancellationToken = default)
         => await this.ReadMonthAsync(seriesIdentity, valueDate, valueDate.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc), EmaConfigurationId,
-            MarketDataDbSql.GetLatestFuturesEmaSignal, nameof(MarketDataDbSql.GetLatestFuturesEmaSignal), MapToFuturesEmaSignal, cancellationToken, timeFrame).ConfigureAwait(false)
+            MarketDataDbSql.GetLatestFuturesEmaSignal, nameof(MarketDataDbSql.GetLatestFuturesEmaSignal), MapToFuturesEmaSignal, cancellationToken, timeFrame)
+            .ConfigureAwait(false)
             ?? await this.ReadMonthAsync(seriesIdentity, valueDate.AddMonths(-1), valueDate.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc), EmaConfigurationId,
-                MarketDataDbSql.GetLatestFuturesEmaSignal, nameof(MarketDataDbSql.GetLatestFuturesEmaSignal), MapToFuturesEmaSignal, cancellationToken, timeFrame).ConfigureAwait(false);
+                MarketDataDbSql.GetLatestFuturesEmaSignal, nameof(MarketDataDbSql.GetLatestFuturesEmaSignal), MapToFuturesEmaSignal, cancellationToken, timeFrame)
+            .ConfigureAwait(false);
     /// <inheritdoc/>
     /// <summary>Get Latest Futures Bollinger Band Signal using the MarketDataDb persistence.</summary>
     /// <param name="seriesIdentity">The series identity used by this operation.</param>
@@ -3961,4 +3966,9 @@ internal static global::TomasAI.IFM.Domain.MarketData.Analytics.Shared.OptionVol
 internal static global::TomasAI.IFM.Domain.MarketData.Analytics.Shared.OptionVolatility.OptionIvMetricRevision MapToPublishOptionIvRow13(global::System.Data.Common.DbDataReader row) => MarketDataDbContextExtensions.Deserialize<OptionIvMetricRevision>(row.GetFieldValue<byte[]>(2));
 internal static (string Id, string Digest, long Sequence, global::System.DateTime Available) MapToPublishOptionIvRow14(global::System.Data.Common.DbDataReader row) => (Id:row.GetString(0),Digest:row.GetString(1),Sequence:row.GetInt64(2),Available:row.GetDateTime(3));
 internal static string MapToRebuildTradeSignalIndexesRow15(global::System.Data.Common.DbDataReader reader) => reader.GetString(0);
+
+    /// <summary>Maps persistence columns by explicit ordinal.</summary>
+    internal static global::TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSignal.FuturesTradeSessionBarReadModel MapToPersistenceRow1(global::TomasAI.IFM.Shared.Storage.IObjectDataRecord row, string contractId, global::TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType frame, global::System.DateOnly valueDate, global::TomasAI.IFM.Domain.MarketData.Analytics.Shared.Common.MarketSeriesIdentity? seriesIdentity) => row.IsNull(17) && seriesIdentity is { } series
+                ? MarketDataDbContext.MapToStoredTradeSessionBar(row, contractId, frame, valueDate) with { MarketSeriesIdentity = series }
+                : MarketDataDbContext.MapToReadQualifiedIndicatorSeedsCoreRow3(row, contractId, frame, valueDate);
 }

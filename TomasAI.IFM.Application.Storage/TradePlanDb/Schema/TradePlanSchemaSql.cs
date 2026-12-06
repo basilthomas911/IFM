@@ -3,39 +3,6 @@ namespace TomasAI.IFM.Application.Storage.TradePlanDb.Schema;
 /// <summary>Contains PostgreSQL schema statements for TradePlanDb.</summary>
 public static class TradePlanSchemaSql
 {
-    internal const string QuarantineViews = TomasAI.IFM.Application.Storage.TradeDb.Schema.TradeSchemaSql.EmulatorScenarioQuarantineRegistryCreate + """
-        CREATE OR REPLACE VIEW trade_plan.futures_trade_plan_active AS SELECT p.* FROM trade_plan.futures_trade_plan p
-            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
-                WHERE q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid);
-        CREATE OR REPLACE VIEW trade_plan.iron_condor_trade_plan_active AS SELECT p.* FROM trade_plan.iron_condor_trade_plan p
-            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
-                WHERE q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid);
-        CREATE OR REPLACE VIEW trade_plan.vertical_spread_trade_plan_active AS SELECT p.* FROM trade_plan.vertical_spread_trade_plan p
-            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
-                WHERE q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid);
-        CREATE OR REPLACE VIEW trade_plan.position_trade_plan_activity_by_date_active AS SELECT p.* FROM trade_plan.position_trade_plan_activity_by_date p
-            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
-                WHERE q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid);
-        CREATE OR REPLACE VIEW trade_plan.position_exit_workflow_active AS SELECT p.* FROM trade_plan.position_exit_workflow p
-            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
-                WHERE q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid);
-        """;
-
-    public const string IronCondorExitIntentCreate = """
-        CREATE TABLE IF NOT EXISTS trade_plan.iron_condor_exit_intent (
-            positionid uuid PRIMARY KEY, payload bytea NOT NULL,
-            state text NOT NULL DEFAULT 'Pending' CHECK(state IN ('Pending','Working','Dispatched')),
-            attempts integer NOT NULL DEFAULT 0, nextattempt timestamptz NOT NULL DEFAULT now(),
-            leaseid uuid, leaseuntil timestamptz, lasterror text NOT NULL DEFAULT ''
-        );
-        ALTER TABLE trade_plan.iron_condor_exit_intent ADD COLUMN IF NOT EXISTS lastprogress text NOT NULL DEFAULT '';
-        ALTER TABLE trade_plan.iron_condor_exit_intent ADD COLUMN IF NOT EXISTS finalized boolean NOT NULL DEFAULT false;
-        ALTER TABLE trade_plan.iron_condor_exit_intent ADD COLUMN IF NOT EXISTS pendingprogress bytea;
-        ALTER TABLE trade_plan.iron_condor_exit_intent ADD COLUMN IF NOT EXISTS pendingstamp text;
-        CREATE INDEX IF NOT EXISTS iron_condor_exit_intent_due ON trade_plan.iron_condor_exit_intent(nextattempt)
-            WHERE state<>'Dispatched';
-        """;
-
     /// <summary>Creates the trade plan schema and its database objects.</summary>
     internal const string Create =
         """
@@ -54,7 +21,8 @@ public static class TradePlanSchemaSql
             contentHash text,
             payload bytea,
             PRIMARY KEY (portfolioId,fundId,orderId,tradeId,positionId,valueDate,planRevision)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS trade_plan.vertical_spread_trade_plan (
             portfolioId integer,
             fundId integer,
@@ -69,7 +37,8 @@ public static class TradePlanSchemaSql
             contentHash text,
             payload bytea,
             PRIMARY KEY (portfolioId,fundId,orderId,tradeId,positionId,valueDate,planRevision)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS trade_plan.futures_trade_plan (
             portfolioId integer,
             fundId integer,
@@ -84,7 +53,8 @@ public static class TradePlanSchemaSql
             contentHash text,
             payload bytea,
             PRIMARY KEY (portfolioId,fundId,orderId,tradeId,positionId,valueDate,planRevision)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS trade_plan.position_trade_plan_activity_by_date (
             valueDate date,
             calculatedAtUtc timestamptz,
@@ -100,7 +70,8 @@ public static class TradePlanSchemaSql
             contentHash text,
             payload bytea,
             PRIMARY KEY (valueDate,calculatedAtUtc,portfolioId,fundId,orderId,tradeId,positionId,planRevision)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS trade_plan.position_exit_workflow (
             portfolioId integer,
             fundId integer,
@@ -116,7 +87,8 @@ public static class TradePlanSchemaSql
             sourcePlanEventId uuid,
             payload bytea,
             PRIMARY KEY (portfolioId,fundId,orderId,tradeId,positionId,valueDate,updatedAtUtc,exitDecisionId,stageRevision)
-        );
+
+            );
         ALTER TABLE trade_plan.iron_condor_trade_plan ADD COLUMN IF NOT EXISTS sequenceId bigint;
         ALTER TABLE trade_plan.iron_condor_trade_plan ADD COLUMN IF NOT EXISTS actionDate timestamptz;
         ALTER TABLE trade_plan.iron_condor_trade_plan ADD COLUMN IF NOT EXISTS tradeDate date;
@@ -228,4 +200,74 @@ public static class TradePlanSchemaSql
         """
         DROP SCHEMA IF EXISTS trade_plan CASCADE;
         """;
+
+    /// <summary>IronCondorExitIntentCreate persistence statement.</summary>
+    internal const string IronCondorExitIntentCreate =
+        """
+        CREATE TABLE IF NOT EXISTS trade_plan.iron_condor_exit_intent (
+            positionid uuid PRIMARY KEY,
+            payload bytea NOT NULL,
+            state text NOT NULL DEFAULT 'Pending' CHECK(state IN ('Pending','Working','Dispatched')),
+            attempts integer NOT NULL DEFAULT 0,
+            nextattempt timestamptz NOT NULL DEFAULT now(),
+            leaseid uuid,
+            leaseuntil timestamptz,
+            lasterror text NOT NULL DEFAULT ''
+
+            );
+        ALTER TABLE trade_plan.iron_condor_exit_intent ADD COLUMN IF NOT EXISTS lastprogress text NOT NULL DEFAULT '';
+        ALTER TABLE trade_plan.iron_condor_exit_intent ADD COLUMN IF NOT EXISTS finalized boolean NOT NULL DEFAULT false;
+        ALTER TABLE trade_plan.iron_condor_exit_intent ADD COLUMN IF NOT EXISTS pendingprogress bytea;
+        ALTER TABLE trade_plan.iron_condor_exit_intent ADD COLUMN IF NOT EXISTS pendingstamp text;
+        CREATE INDEX IF NOT EXISTS iron_condor_exit_intent_due ON trade_plan.iron_condor_exit_intent(nextattempt)
+            WHERE state<>'Dispatched';
+        """;
+
+    /// <summary>PersistenceTradePlanSchemaDbStatement1 database operation.</summary>
+    internal const string PersistenceTradePlanSchemaDbStatement1 =
+        """
+        SELECT 1;
+        """;
+
+    /// <summary>PersistenceTradePlanSchemaDbStatement2 database operation.</summary>
+    internal const string PersistenceTradePlanSchemaDbStatement2 =
+        """
+        DROP TABLE IF EXISTS trade_plan.iron_condor_exit_intent;
+        """;
+
+    /// <summary>QuarantineViews persistence statement.</summary>
+    internal const string QuarantineViews =
+        """
+        CREATE SCHEMA IF NOT EXISTS trade;
+        CREATE TABLE IF NOT EXISTS trade.emulator_scenario_quarantine (
+            portfolioid int NOT NULL,
+            fundid int NOT NULL,
+            tradeid int NOT NULL,
+            opening_order_id int NOT NULL,
+            closing_order_id int NOT NULL,
+            operation_id uuid NOT NULL,
+            evidence_hash text NOT NULL,
+            reason text NOT NULL,
+            state text NOT NULL CHECK (state IN ('Pending','Complete')),
+            created_at_utc timestamptz NOT NULL,
+            receipt jsonb,
+            PRIMARY KEY(portfolioid,fundid,tradeid)
+
+            );CREATE OR REPLACE VIEW trade_plan.futures_trade_plan_active AS SELECT p.* FROM trade_plan.futures_trade_plan p
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid);
+        CREATE OR REPLACE VIEW trade_plan.iron_condor_trade_plan_active AS SELECT p.* FROM trade_plan.iron_condor_trade_plan p
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid);
+        CREATE OR REPLACE VIEW trade_plan.vertical_spread_trade_plan_active AS SELECT p.* FROM trade_plan.vertical_spread_trade_plan p
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid);
+        CREATE OR REPLACE VIEW trade_plan.position_trade_plan_activity_by_date_active AS SELECT p.* FROM trade_plan.position_trade_plan_activity_by_date p
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid);
+        CREATE OR REPLACE VIEW trade_plan.position_exit_workflow_active AS SELECT p.* FROM trade_plan.position_exit_workflow p
+            WHERE NOT EXISTS (SELECT 1 FROM trade.emulator_scenario_quarantine q
+                WHERE q.portfolioid=p.portfolioid AND q.fundid=p.fundid AND q.tradeid=p.tradeid);
+        """;
+
 }

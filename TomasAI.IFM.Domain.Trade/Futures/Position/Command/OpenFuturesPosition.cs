@@ -77,7 +77,16 @@ public static class OpenFuturesPosition
         {
             var stateMachine = CreateStateMachine(state);
             var positionDecision = stateMachine.Open(command.Trade, command.EntityId.PositionId, command.EffectiveAtUtc);
-            positionChange = new(positionDecision.Accepted, positionDecision.Value, positionDecision.Code, positionDecision.Detail);
+            var snapshot = positionDecision.Value;
+            if (positionDecision.Accepted && command.Trade.DailyFuturesEntry?.EsDaily is not null)
+            {
+                if (command.InitialEsDailyMonitoring is null)
+                    throw new InvalidOperationException("ES_DAILY.OPENING_MONITOR_HANDOFF_REQUIRED");
+                snapshot = snapshot! with { EsDailyMonitoring = command.InitialEsDailyMonitoring };
+                if (!Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyMonitoring.MatchesPosition(snapshot))
+                    throw new InvalidOperationException("ES_DAILY.OPENING_MONITOR_HANDOFF_MISMATCH");
+            }
+            positionChange = new(positionDecision.Accepted, snapshot, positionDecision.Code, positionDecision.Detail);
             return positionChange.Accepted;
         }
     }

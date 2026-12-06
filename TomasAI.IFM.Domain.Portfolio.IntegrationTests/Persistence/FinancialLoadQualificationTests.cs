@@ -1,4 +1,4 @@
-using TomasAI.IFM.Application.Storage.EventSourceDb.Diagnostics;
+using TomasAI.IFM.Framework.Telemetry.Financial;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Diagnostics.Metrics;

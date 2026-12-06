@@ -14,7 +14,8 @@ public static class PortfolioSchemaSql
             source_event_version bigint NOT NULL,
             financial_revision bigint NOT NULL,
             payload bytea NOT NULL
-        );
+
+            );
         """;
 
     /// <summary>Drops the Portfolio projection schema.</summary>
@@ -48,18 +49,21 @@ public static class PortfolioSchemaSql
         CREATE TABLE IF NOT EXISTS portfolio_financial.schema_version (
             singleton boolean PRIMARY KEY CHECK(singleton),
             version int NOT NULL
-        );
+
+            );
         INSERT INTO portfolio_financial.schema_version VALUES(true,2) ON CONFLICT(singleton) DO UPDATE SET version=EXCLUDED.version;
         CREATE TABLE IF NOT EXISTS portfolio_financial.financial_projection_checkpoint (
             source_event_id uuid PRIMARY KEY,
             portfolio_id int NOT NULL,
             event_version bigint NOT NULL UNIQUE REFERENCES event_log(eventVersion),
             financial_revision bigint NOT NULL
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.financial_history_receipt (
             event_version bigint PRIMARY KEY REFERENCES event_log(eventVersion),
             projected_at_utc timestamptz NOT NULL
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.financial_operation_receipt (
             portfolio_id int NOT NULL,
             operation_id uuid NOT NULL,
@@ -68,7 +72,8 @@ public static class PortfolioSchemaSql
             event_version bigint NOT NULL UNIQUE REFERENCES event_log(eventVersion),
             financial_revision bigint NOT NULL,
             PRIMARY KEY(portfolio_id,operation_id)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.fund_risk_authorization_read (
             portfolio_id int NOT NULL,
             fund_id int NOT NULL,
@@ -76,12 +81,14 @@ public static class PortfolioSchemaSql
             source_event_id uuid NOT NULL,
             "authorization" jsonb NOT NULL,
             PRIMARY KEY(portfolio_id,fund_id,command_id)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS fund_risk_authorization_by_command
           ON portfolio_financial.fund_risk_authorization_read(command_id);
         CREATE TABLE IF NOT EXISTS portfolio_financial.fund_risk_authorization_projection_receipt (
             event_version bigint PRIMARY KEY REFERENCES event_log(eventVersion)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.ledger_book (
             book_id int PRIMARY KEY CHECK(book_id>0),
             accounting_entity_id uuid NOT NULL,
@@ -92,7 +99,8 @@ public static class PortfolioSchemaSql
             version bigint NOT NULL CHECK(version>0),
             status text NOT NULL CHECK(status IN ('Draft','Active','Closed')),
             UNIQUE(book_id,portfolio_id)
-        );
+
+            );
         CREATE UNIQUE INDEX IF NOT EXISTS ledger_book_exclusive_account ON portfolio_financial.ledger_book(environment,execution_account_ref) WHERE status='Active';
         CREATE UNIQUE INDEX IF NOT EXISTS ledger_book_active_portfolio ON portfolio_financial.ledger_book(portfolio_id) WHERE status='Active';
         CREATE TABLE IF NOT EXISTS portfolio_financial.ledger_account (
@@ -106,7 +114,8 @@ public static class PortfolioSchemaSql
             status text NOT NULL CHECK(status IN ('Draft','Active','Retired')),
             content_hash text NOT NULL,
             PRIMARY KEY(book_id,account_id,version)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.ledger_posting_rule (
             book_id int NOT NULL REFERENCES portfolio_financial.ledger_book,
             rule_id uuid NOT NULL,
@@ -119,7 +128,8 @@ public static class PortfolioSchemaSql
             effective_to date,
             PRIMARY KEY(book_id,rule_id,version),
             CHECK(effective_to IS NULL OR effective_to>=effective_from)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.financial_authority (
             portfolio_id int PRIMARY KEY CHECK(portfolio_id>0),
             book_id int NOT NULL,
@@ -131,7 +141,8 @@ public static class PortfolioSchemaSql
             valuation_watermark text NOT NULL DEFAULT '',
             migration_state text NOT NULL DEFAULT 'Unqualified',
             FOREIGN KEY(book_id,portfolio_id) REFERENCES portfolio_financial.ledger_book(book_id,portfolio_id)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.broker_accounting_intent (
             portfolio_id int NOT NULL CHECK(portfolio_id>0),
             operation_id uuid NOT NULL,
@@ -140,7 +151,8 @@ public static class PortfolioSchemaSql
             command_hash text NOT NULL CHECK(length(command_hash)=64),
             created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
             PRIMARY KEY(portfolio_id,operation_id)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.broker_closing_basis_claim (
             portfolio_id int NOT NULL,
             position_key text NOT NULL,
@@ -153,7 +165,8 @@ public static class PortfolioSchemaSql
             PRIMARY KEY(portfolio_id,position_key,opening_leg_id,operation_id),
             UNIQUE(portfolio_id,position_key,opening_leg_id,execution_attempt_id),
             FOREIGN KEY(portfolio_id,operation_id) REFERENCES portfolio_financial.broker_accounting_intent
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.ledger_transaction (
             transaction_id bigint PRIMARY KEY CHECK(transaction_id>0),
             book_id int NOT NULL,
@@ -175,7 +188,8 @@ public static class PortfolioSchemaSql
             payload jsonb NOT NULL,
             UNIQUE(portfolio_id,operation_id,item_ordinal),
             FOREIGN KEY(book_id,portfolio_id) REFERENCES portfolio_financial.ledger_book(book_id,portfolio_id)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.ledger_journal (
             journal_id bigint PRIMARY KEY CHECK(journal_id>0),
             transaction_id bigint UNIQUE NOT NULL REFERENCES portfolio_financial.ledger_transaction,
@@ -197,7 +211,8 @@ public static class PortfolioSchemaSql
             FOREIGN KEY(book_id,portfolio_id) REFERENCES portfolio_financial.ledger_book(book_id,portfolio_id),
             FOREIGN KEY(book_id,rule_id,rule_version) REFERENCES portfolio_financial.ledger_posting_rule(book_id,rule_id,version),
             UNIQUE(journal_id,book_id)
-        );
+
+            );
         ALTER TABLE portfolio_financial.ledger_journal ADD COLUMN IF NOT EXISTS created_transaction_id xid8 NOT NULL DEFAULT pg_current_xact_id();
         CREATE TABLE IF NOT EXISTS portfolio_financial.ledger_entry (
             journal_id bigint NOT NULL,
@@ -216,7 +231,8 @@ public static class PortfolioSchemaSql
             PRIMARY KEY(journal_id,ordinal),
             FOREIGN KEY(journal_id,book_id) REFERENCES portfolio_financial.ledger_journal(journal_id,book_id),
             FOREIGN KEY(book_id,account_id,account_version) REFERENCES portfolio_financial.ledger_account(book_id,account_id,version)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.ledger_account_balance (
             book_id int NOT NULL,
             account_id int NOT NULL,
@@ -228,7 +244,8 @@ public static class PortfolioSchemaSql
             revision bigint NOT NULL CHECK(revision>0),
             CHECK(balance=debit_total-credit_total),
             UNIQUE NULLS NOT DISTINCT(book_id,account_id,fund_id,currency)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.ledger_posting_receipt (
             portfolio_id int NOT NULL,
             operation_id uuid NOT NULL,
@@ -241,7 +258,8 @@ public static class PortfolioSchemaSql
             financial_revision bigint NOT NULL CHECK(financial_revision>0),
             payload jsonb NOT NULL,
             PRIMARY KEY(portfolio_id,operation_id)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.financial_source_receipt (
             book_id int NOT NULL REFERENCES portfolio_financial.ledger_book,
             source_system text NOT NULL,
@@ -251,7 +269,8 @@ public static class PortfolioSchemaSql
             operation_id uuid NOT NULL,
             journal_id bigint REFERENCES portfolio_financial.ledger_journal,
             PRIMARY KEY(book_id,source_system,source_event_key,posting_purpose)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.financial_encumbrance (
             obligation_id uuid PRIMARY KEY,
             portfolio_id int NOT NULL,
@@ -265,7 +284,8 @@ public static class PortfolioSchemaSql
             revision bigint NOT NULL CHECK(revision>0),
             evidence jsonb NOT NULL,
             FOREIGN KEY(book_id,portfolio_id) REFERENCES portfolio_financial.ledger_book(book_id,portfolio_id)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.capacity_reservation (
             reservation_id uuid PRIMARY KEY,
             portfolio_id int NOT NULL,
@@ -293,14 +313,16 @@ public static class PortfolioSchemaSql
             CHECK(filled_units>=0 AND cancelled_units>=0 AND filled_units+cancelled_units+remaining_units=strategy_units),
             UNIQUE(portfolio_id,operation_id),
             FOREIGN KEY(book_id,portfolio_id) REFERENCES portfolio_financial.ledger_book(book_id,portfolio_id)
-        );
+
+            );
         CREATE UNIQUE INDEX IF NOT EXISTS capacity_one_active_order ON portfolio_financial.capacity_reservation(portfolio_id,order_id) WHERE status NOT IN (8,9);
         CREATE TABLE IF NOT EXISTS portfolio_financial.capacity_funding_receipt (
             transaction_id bigint PRIMARY KEY REFERENCES portfolio_financial.ledger_transaction,
             reservation_id uuid NOT NULL REFERENCES portfolio_financial.capacity_reservation,
             component int NOT NULL CHECK(component BETWEEN 1 AND 3),
             cash_paid numeric(28,2) NOT NULL CHECK(cash_paid>0)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS capacity_funding_by_reservation ON portfolio_financial.capacity_funding_receipt(reservation_id);
         CREATE TABLE IF NOT EXISTS portfolio_financial.capacity_usage (
             portfolio_id int NOT NULL,
@@ -313,7 +335,8 @@ public static class PortfolioSchemaSql
             position numeric(38,10) NOT NULL,
             revision bigint NOT NULL CHECK(revision>0),
             PRIMARY KEY(portfolio_id,scope_kind,scope_key,measure,unit)
-        );
+
+            );
         ALTER TABLE portfolio_financial.capacity_reservation ADD COLUMN IF NOT EXISTS closed_units int NOT NULL DEFAULT 0
           CHECK(closed_units>=0 AND closed_units<=filled_units);
         CREATE TABLE IF NOT EXISTS portfolio_financial.capacity_expiry_dispatch (
@@ -326,7 +349,8 @@ public static class PortfolioSchemaSql
             status text NOT NULL CHECK(status IN ('Pending','Committed','ExpiredWithoutCommit')),
             created_at_utc timestamptz NOT NULL,
             reconciled_at_utc timestamptz
-        );
+
+            );
         CREATE UNIQUE INDEX IF NOT EXISTS capacity_expiry_pending_reservation ON portfolio_financial.capacity_expiry_dispatch(reservation_id) WHERE status='Pending';
         CREATE INDEX IF NOT EXISTS capacity_expiry_pending_age ON portfolio_financial.capacity_expiry_dispatch(created_at_utc,operation_id) WHERE status='Pending';
         CREATE TABLE IF NOT EXISTS portfolio_financial.emulator_order (
@@ -340,7 +364,8 @@ public static class PortfolioSchemaSql
             receipt jsonb NOT NULL,
             input_hash text NOT NULL,
             submitted_at_utc timestamptz NOT NULL
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.capacity_lifecycle (
             reservation_id uuid NOT NULL REFERENCES portfolio_financial.capacity_reservation,
             version bigint NOT NULL CHECK(version>0),
@@ -361,7 +386,8 @@ public static class PortfolioSchemaSql
             PRIMARY KEY(reservation_id,version),
             UNIQUE(reservation_id,source_identity),
             UNIQUE(reservation_id,operation_id)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.ledger_period (
             book_id int NOT NULL REFERENCES portfolio_financial.ledger_book,
             period_id uuid NOT NULL,
@@ -372,7 +398,8 @@ public static class PortfolioSchemaSql
             source_cut text NOT NULL,
             evidence jsonb NOT NULL,
             PRIMARY KEY(book_id,period_id)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.ledger_valuation (
             book_id int NOT NULL REFERENCES portfolio_financial.ledger_book,
             fund_id int NOT NULL,
@@ -381,7 +408,8 @@ public static class PortfolioSchemaSql
             source_sequence bigint NOT NULL,
             revision bigint NOT NULL,
             PRIMARY KEY(book_id,fund_id,position_key)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.ledger_reconciliation (
             reconciliation_id uuid PRIMARY KEY,
             book_id int NOT NULL REFERENCES portfolio_financial.ledger_book,
@@ -394,7 +422,8 @@ public static class PortfolioSchemaSql
             differences jsonb NOT NULL,
             resolution_links jsonb NOT NULL,
             status text NOT NULL
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.accounting_export (
             destination_company text NOT NULL,
             export_id uuid NOT NULL,
@@ -407,14 +436,16 @@ public static class PortfolioSchemaSql
             retry_count int NOT NULL DEFAULT 0,
             metadata jsonb NOT NULL,
             PRIMARY KEY(destination_company,export_id)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.accounting_export_source (
             destination_company text NOT NULL,
             journal_id bigint NOT NULL REFERENCES portfolio_financial.ledger_journal,
             export_id uuid NOT NULL,
             PRIMARY KEY(destination_company,journal_id),
             FOREIGN KEY(destination_company,export_id) REFERENCES portfolio_financial.accounting_export
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio_financial.accounting_export_attempt (
             destination_company text NOT NULL,
             export_id uuid NOT NULL,
@@ -424,7 +455,8 @@ public static class PortfolioSchemaSql
             PRIMARY KEY(destination_company,export_id,attempt_id),
             FOREIGN KEY(destination_company,export_id) REFERENCES portfolio_financial.accounting_export,
             CHECK((outcome='Delivered' AND external_receipt IS NOT NULL) OR (outcome<>'Delivered' AND external_receipt IS NULL))
-        );
+
+            );
         CREATE OR REPLACE FUNCTION portfolio_financial.check_journal_balance() RETURNS trigger LANGUAGE plpgsql AS $$
         DECLARE entry_count int; debits numeric; credits numeric;
         BEGIN
@@ -520,7 +552,8 @@ public static class PortfolioSchemaSql
             committed_at_utc timestamptz NOT NULL,
             payload_json jsonb NOT NULL,
             PRIMARY KEY(portfolio_id,month,financial_revision,operation_id)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS financial_operation_history_by_operation
           ON portfolio.financial_operation_by_portfolio_month(portfolio_id,operation_id);
         """;
@@ -532,14 +565,16 @@ public static class PortfolioSchemaSql
         CREATE TABLE IF NOT EXISTS portfolio.schema_version (
             singleton boolean PRIMARY KEY CHECK(singleton),
             version int NOT NULL
-        );
+
+            );
         INSERT INTO portfolio.schema_version VALUES(true,1) ON CONFLICT(singleton) DO NOTHING;
         CREATE TABLE IF NOT EXISTS portfolio.projection_tombstone (
             entity_kind text NOT NULL,
             entity_key text NOT NULL,
             source_event_id bigint NOT NULL,
             PRIMARY KEY(entity_kind,entity_key)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio.portfolio_by_id (
             portfolio_id int NOT NULL,
             portfolio_version bigint NOT NULL,
@@ -551,7 +586,8 @@ public static class PortfolioSchemaSql
             payload_json jsonb NOT NULL,
             payload_hash text NOT NULL,
             PRIMARY KEY(portfolio_id,portfolio_version)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio.portfolio_by_state (
             operating_state text NOT NULL,
             state_bucket int NOT NULL,
@@ -564,7 +600,8 @@ public static class PortfolioSchemaSql
             payload_json jsonb NOT NULL,
             payload_hash text NOT NULL,
             PRIMARY KEY(operating_state,state_bucket,portfolio_id)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS portfolio_by_state_page ON portfolio.portfolio_by_state(operating_state,portfolio_id);
         CREATE TABLE IF NOT EXISTS portfolio.fund_by_portfolio (
             portfolio_id int NOT NULL,
@@ -578,7 +615,8 @@ public static class PortfolioSchemaSql
             payload_json jsonb NOT NULL,
             payload_hash text NOT NULL,
             PRIMARY KEY(portfolio_id,fund_id,fund_mandate_version)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS fund_by_id ON portfolio.fund_by_portfolio(fund_id,fund_mandate_version DESC);
         ALTER TABLE portfolio.fund_by_portfolio ADD COLUMN IF NOT EXISTS base_contracts jsonb
             GENERATED ALWAYS AS (COALESCE(payload_json->'BaseContracts','[]'::jsonb)) STORED;
@@ -596,7 +634,8 @@ public static class PortfolioSchemaSql
             payload_json jsonb NOT NULL,
             payload_hash text NOT NULL,
             PRIMARY KEY(portfolio_id,trading_year,decision_horizon,effective_from_utc,fund_id)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio.fund_template_assignment (
             portfolio_id int NOT NULL,
             fund_id int NOT NULL,
@@ -610,7 +649,8 @@ public static class PortfolioSchemaSql
             payload_json jsonb NOT NULL,
             payload_hash text NOT NULL,
             PRIMARY KEY(portfolio_id,fund_id,fund_mandate_version,trade_template_id,trade_template_version)
-        );
+
+            );
         ALTER TABLE portfolio.active_fund_by_portfolio_horizon ADD COLUMN IF NOT EXISTS base_contracts jsonb
             GENERATED ALWAYS AS (COALESCE(payload_json->'BaseContracts','[]'::jsonb)) STORED;
         CREATE TABLE IF NOT EXISTS portfolio.fund_allocation (
@@ -624,7 +664,8 @@ public static class PortfolioSchemaSql
             payload_json jsonb NOT NULL,
             payload_hash text NOT NULL,
             PRIMARY KEY(portfolio_id,fund_id,allocation_version)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio.fund_risk_envelope (
             portfolio_id int NOT NULL,
             fund_id int NOT NULL,
@@ -636,7 +677,8 @@ public static class PortfolioSchemaSql
             payload_json jsonb NOT NULL,
             payload_hash text NOT NULL,
             PRIMARY KEY(portfolio_id,fund_id,envelope_version)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio.fund_order (
             portfolio_id int NOT NULL,
             fund_id int NOT NULL,
@@ -650,7 +692,8 @@ public static class PortfolioSchemaSql
             updated_on_utc timestamptz NOT NULL,
             payload_json jsonb NOT NULL,
             payload_hash text NOT NULL
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS fund_order_timeline ON portfolio.fund_order(portfolio_id,fund_id,order_month,created_on_utc DESC,order_id DESC);
         CREATE TABLE IF NOT EXISTS portfolio.fund_order_trade (
             order_id int NOT NULL,
@@ -663,7 +706,8 @@ public static class PortfolioSchemaSql
             updated_on_utc timestamptz NOT NULL,
             payload_json jsonb NOT NULL,
             payload_hash text NOT NULL
-        );
+
+            );
         ALTER TABLE portfolio.fund_order_trade ADD COLUMN IF NOT EXISTS trade_status text
             GENERATED ALWAYS AS (COALESCE(payload_json->>'TradeStatus', '')) STORED;
         ALTER TABLE portfolio.fund_order_trade ADD COLUMN IF NOT EXISTS trade_reference text
@@ -684,7 +728,8 @@ public static class PortfolioSchemaSql
             payload_json jsonb NOT NULL,
             payload_hash text NOT NULL,
             PRIMARY KEY(workflow_id,order_id)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio.portfolio_policy (
             policy_id int NOT NULL,
             policy_version bigint NOT NULL,
@@ -697,7 +742,8 @@ public static class PortfolioSchemaSql
             payload_json jsonb NOT NULL,
             payload_hash text NOT NULL,
             PRIMARY KEY(policy_id,policy_version)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS portfolio_policy_by_portfolio ON portfolio.portfolio_policy(portfolio_id,policy_id DESC,policy_version DESC);
         CREATE TABLE IF NOT EXISTS portfolio.active_portfolio_policy (
             portfolio_id int PRIMARY KEY,
@@ -709,7 +755,8 @@ public static class PortfolioSchemaSql
             updated_on_utc timestamptz NOT NULL,
             payload_json jsonb NOT NULL,
             payload_hash text NOT NULL
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio.order_composition_decision (
             operation_id uuid PRIMARY KEY,
             composition_id uuid NOT NULL,
@@ -721,7 +768,8 @@ public static class PortfolioSchemaSql
             receipt jsonb NOT NULL,
             committed_at_utc timestamptz NOT NULL,
             UNIQUE(portfolio_id,composition_id)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio.order_composition_fund_decision (
             operation_id uuid NOT NULL REFERENCES portfolio.order_composition_decision(operation_id) ON DELETE RESTRICT,
             fund_id int NOT NULL,
@@ -729,7 +777,8 @@ public static class PortfolioSchemaSql
             reason_code text NOT NULL,
             order_id int NULL,
             PRIMARY KEY(operation_id,fund_id)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio.accepted_trade_order (
             order_id int PRIMARY KEY,
             operation_id uuid NOT NULL REFERENCES portfolio.order_composition_decision(operation_id) ON DELETE RESTRICT,
@@ -740,7 +789,8 @@ public static class PortfolioSchemaSql
             definition jsonb NOT NULL,
             valid_until_utc timestamptz NOT NULL,
             UNIQUE(operation_id,fund_id)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio.accepted_trade_order_leg (
             order_id int NOT NULL REFERENCES portfolio.accepted_trade_order(order_id) ON DELETE RESTRICT,
             component_id uuid NOT NULL,
@@ -748,7 +798,8 @@ public static class PortfolioSchemaSql
             ordinal int NOT NULL,
             definition jsonb NOT NULL,
             PRIMARY KEY(order_id,component_id,trade_leg_id)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio.accepted_trade_order_capacity (
             order_id int NOT NULL REFERENCES portfolio.accepted_trade_order(order_id) ON DELETE RESTRICT,
             portfolio_id int NOT NULL,
@@ -761,7 +812,8 @@ public static class PortfolioSchemaSql
             method_version int NOT NULL,
             financial_revision bigint NOT NULL,
             PRIMARY KEY(order_id,scope_kind,scope_key,measure,unit)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS portfolio.accepted_position_close (
             operation_id uuid PRIMARY KEY REFERENCES portfolio.order_composition_decision(operation_id) ON DELETE RESTRICT,
             target_position_id text NOT NULL,
@@ -769,7 +821,8 @@ public static class PortfolioSchemaSql
             target_trade_id int NOT NULL,
             close_order_id int NOT NULL UNIQUE REFERENCES portfolio.accepted_trade_order(order_id) ON DELETE RESTRICT,
             accepted_at_utc timestamptz NOT NULL
-        );
+
+            );
         ALTER TABLE portfolio.accepted_position_close DROP CONSTRAINT IF EXISTS accepted_position_close_target_position_id_key;
         CREATE INDEX IF NOT EXISTS accepted_position_close_by_target ON portfolio.accepted_position_close(target_position_id);CREATE TABLE IF NOT EXISTS portfolio.financial_operation_by_portfolio_month (
             portfolio_id int NOT NULL,
@@ -781,8 +834,10 @@ public static class PortfolioSchemaSql
             committed_at_utc timestamptz NOT NULL,
             payload_json jsonb NOT NULL,
             PRIMARY KEY(portfolio_id,month,financial_revision,operation_id)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS financial_operation_history_by_operation
           ON portfolio.financial_operation_by_portfolio_month(portfolio_id,operation_id);
         """;
+
 }

@@ -1,3 +1,4 @@
+using TomasAI.IFM.Domain.Reference.Configuration;
 using TomasAI.IFM.Domain.Reference.ParameterSets.Persistence;
 using TomasAI.IFM.Domain.Reference.Shared.Configuration.Strategy;
 using TomasAI.IFM.Domain.Reference.Shared.ProjectionOutcomes;
@@ -60,9 +61,9 @@ public sealed class RegimeDiscoveryConfigurationEventProjector
     {
         RegimeDiscoveryConfigurationParameterSetCreatedEvent created => context.ConfigurationDb.InsertRegimeDiscoveryDraftAsync(
             created.ParameterSet, created.Description, created.CreatedBy, token),
-        RegimeDiscoveryConfigurationParameterSetPublishedEvent published => context.ConfigurationDb.PublishAsync(StrategyParameterSetKind.RegimeDiscovery,
+        RegimeDiscoveryConfigurationParameterSetPublishedEvent published => context.ConfigurationDb.PublishQualifiedAsync(StrategyParameterSetKind.RegimeDiscovery,
             published.EntityId.ParameterSetId, published.EntityId.Version, published.EffectiveFromUtc, token),
-        RegimeDiscoveryConfigurationParameterSetRetiredEvent retired => context.ConfigurationDb.RetireAsync(StrategyParameterSetKind.RegimeDiscovery,
+        RegimeDiscoveryConfigurationParameterSetRetiredEvent retired => context.ConfigurationDb.RetireQualifiedAsync(StrategyParameterSetKind.RegimeDiscovery,
             retired.EntityId.ParameterSetId, retired.EntityId.Version, retired.RetiredAtUtc, token),
         _ => throw new InvalidDataException("Unsupported configuration source event.")
     };
@@ -85,18 +86,23 @@ public sealed class RegimeDiscoveryConfigurationEventProjector
             await RegimeDiscoveryAcceptedProjection.ApplyAsync(context.ConfigurationDb, transaction, source, cancellationToken).ConfigureAwait(false);
             return true;
         }, token).ConfigureAwait(false);
+        if (applied) TomasAI.IFM.Framework.Caching.ReadCacheInvalidation.ConfigurationChanged();
         return new(applied ? EventProjectionApplyOutcome.Applied : EventProjectionApplyOutcome.AlreadyApplied);
     }
 
-    Task RebuildAsync(IEvent source, CancellationToken token)
+    async Task RebuildAsync(IEvent source, CancellationToken token)
     {
-        if (!IsPostgres) {
-return ProjectAsync(source, token);}
-        return context.Container.Resolve<IPostgresEventTransaction>().ExecuteOnceAsync(async (transaction, cancellationToken) =>
+        if (!IsPostgres)
+        {
+            await ProjectAsync(source, token).ConfigureAwait(false);
+            return;
+        }
+        await context.Container.Resolve<IPostgresEventTransaction>().ExecuteOnceAsync(async (transaction, cancellationToken) =>
         {
             await RegimeDiscoveryAcceptedProjection.ApplyAsync(context.ConfigurationDb, transaction, source, cancellationToken).ConfigureAwait(false);
             return true;
-        }, token);
+        }, token).ConfigureAwait(false);
+        TomasAI.IFM.Framework.Caching.ReadCacheInvalidation.ConfigurationChanged();
     }
 
     static IRegimeDiscoveryConfigurationCommandContext Typed(

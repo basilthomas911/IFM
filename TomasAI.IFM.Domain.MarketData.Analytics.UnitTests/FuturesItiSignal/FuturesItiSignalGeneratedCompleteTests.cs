@@ -21,6 +21,25 @@ namespace TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal;
 public sealed class FuturesItiSignalGeneratedCompleteTests
 {
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Explicit_new_policy_ownership_controls_the_legacy_completion_route(bool suppress)
+    {
+        var source = CreateCompletion(TimeFrameType.Daily);
+        var context = Substitute.For<IFuturesItiSignalEventContext>();
+        var policy = Substitute.For<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.IIntrinsicTimeWorkflowStartPolicy,
+            TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.IEsDailyLegacyTriggerSuppression>();
+        policy.Enabled.Returns(true);
+        ((TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.IEsDailyLegacyTriggerSuppression)policy)
+            .SuppressLegacyTriggerAsync(Arg.Any<FuturesItiSignalEntityId>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+            .Returns(ValueTask.FromResult(suppress));
+        context.WorkflowStartPolicy.Returns(policy);
+        await FuturesItiSignalGeneratedComplete.StartStrategyWorkflowAsync(source, context);
+        Assert.Equal(suppress ? 0 : 1, context.ReceivedCalls().SelectMany(call => call.GetArguments())
+            .OfType<ExecuteIntrinsicTimeStrategyWorkflowCommand>().Count());
+    }
+
+    [Theory]
     [InlineData(IntrinsicTimeModeType.TrendOvershootExtended)]
     [InlineData(IntrinsicTimeModeType.TrendOvershootReversal)]
     public async Task Overshoot_completions_preserve_mode_and_stable_workflow_trigger_and_child_identities(IntrinsicTimeModeType mode)

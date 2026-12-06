@@ -82,7 +82,7 @@ public sealed class FuturesItiSignalRealtimeActorTests
     sealed class TestActor(IRealtimeActorContext<FuturesItiSignalRealtimeActor> context)
         : FuturesItiSignalRealtimeActor(context)
     {
-        public ValueTask Start(IEventActorContext<FuturesItiSignalRealtimeActor> context) => OnStartup(context);
+        public ValueTask Start(IEventActorContext<FuturesItiSignalRealtimeActor> context) => OnApplicationStartup(context, default);
         public ValueTask Stop(IEventActorContext<FuturesItiSignalRealtimeActor> context) => OnShutdown(context);
         public IEvent Parse(IEventActorContext<FuturesItiSignalRealtimeActor> context, IActorMessage message) =>
             ParseMessage(context, message);

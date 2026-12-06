@@ -17,6 +17,8 @@ public sealed class RecordedBarrierSourceTests
         var liveActor = (IEventActor<FuturesTradeSessionBarSignalRealtimeActor>)live.Actor;
         var recordedActor = (IEventActor<FuturesTradeSessionBarSignalRealtimeActor>)recorded.Actor;
         await liveActor.OnStartup(live.Context); await recordedActor.OnStartup(recorded.Context);
+        Assert.False(liveClock.Observed.Task.IsCompleted);
+        await live.ActivateApplication(); await recorded.ActivateApplication();
         try
         {
             await liveClock.Observed.Task.WaitAsync(TimeSpan.FromSeconds(3));

@@ -19,7 +19,8 @@ public static class SystemAdminSchemaSql
             last_event_id bigint NOT NULL,
             last_source_event_id uuid NOT NULL,
             PRIMARY KEY (artifact_replica_id, source)
-        );
+
+            );
         """;
 
     /// <summary>Creates the backup policy.</summary>
@@ -35,7 +36,8 @@ public static class SystemAdminSchemaSql
             last_event_id bigint NOT NULL,
             last_source_event_id uuid NOT NULL,
             PRIMARY KEY (environment_identity, policy_id)
-        );
+
+            );
         """;
 
     /// <summary>Committed execution intents reference complete authoritative source bytes.</summary>
@@ -45,7 +47,8 @@ public static class SystemAdminSchemaSql
             event_id bigint PRIMARY KEY REFERENCES event_log(eventversion),
             event_uuid uuid NOT NULL UNIQUE,
             published_utc timestamptz NULL
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_database_backup_execution_pending
             ON system_admin.database_backup_execution_outbox(event_id) WHERE published_utc IS NULL;
         """;
@@ -58,7 +61,8 @@ public static class SystemAdminSchemaSql
             last_event_id bigint NOT NULL,
             applied_count bigint NOT NULL,
             updated_utc timestamptz NOT NULL
-        );
+
+            );
         """;
 
     /// <summary>Creates the projection receipt.</summary>
@@ -71,7 +75,8 @@ public static class SystemAdminSchemaSql
             source_event_id uuid NOT NULL,
             applied_utc timestamptz NOT NULL,
             PRIMARY KEY (projector_name, event_id)
-        );
+
+            );
         """;
 
     /// <summary>Creates the recovery error.</summary>
@@ -88,7 +93,8 @@ public static class SystemAdminSchemaSql
             last_event_id bigint NOT NULL,
             last_source_event_id uuid NOT NULL,
             PRIMARY KEY (operation_id, error_identity)
-        );
+
+            );
         """;
 
     /// <summary>Creates the recovery operation.</summary>
@@ -116,7 +122,8 @@ public static class SystemAdminSchemaSql
             backup_lineage_json text NOT NULL DEFAULT '',
             last_event_id bigint NOT NULL,
             last_source_event_id uuid NOT NULL
-        );
+
+            );
         ALTER TABLE system_admin.database_recovery_operation
             ADD COLUMN IF NOT EXISTS backup_lineage_json text NOT NULL DEFAULT '';
         CREATE INDEX IF NOT EXISTS ix_database_recovery_operation_history
@@ -143,7 +150,8 @@ public static class SystemAdminSchemaSql
             last_event_id bigint NOT NULL,
             last_source_event_id uuid NOT NULL,
             PRIMARY KEY (operation_id, phase, event_revision)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_database_recovery_phase_revision
             ON system_admin.database_recovery_phase (operation_id, event_revision) INCLUDE (progress_percent);
         """;
@@ -176,7 +184,8 @@ public static class SystemAdminSchemaSql
             last_event_id bigint NOT NULL,
             last_source_event_id uuid NOT NULL,
             PRIMARY KEY (operation_id, phase, engine, statistics_revision)
-        );
+
+            );
         """;
 
     /// <summary>Creates the restore point.</summary>
@@ -199,7 +208,8 @@ public static class SystemAdminSchemaSql
             last_event_id bigint NOT NULL,
             last_source_event_id uuid NOT NULL,
             PRIMARY KEY (restore_point_id, source)
-        );
+
+            );
         ALTER TABLE system_admin.database_restore_point
             ADD COLUMN IF NOT EXISTS backup_lineage_json text NOT NULL DEFAULT '';
         CREATE INDEX IF NOT EXISTS ix_database_restore_point_latest
@@ -222,7 +232,8 @@ public static class SystemAdminSchemaSql
             last_event_id bigint NOT NULL,
             last_source_event_id uuid NOT NULL,
             PRIMARY KEY (plan_id, source)
-        );
+
+            );
         """;
 
     /// <summary>Creates the schema.</summary>
@@ -248,7 +259,8 @@ public static class SystemAdminSchemaSql
             last_event_id bigint NOT NULL,
             last_source_event_id uuid NOT NULL,
             PRIMARY KEY (environment_identity, source, host_id)
-        );
+
+            );
         """;
 
     /// <summary>Drops the artifact replica.</summary>
@@ -328,4 +340,5 @@ public static class SystemAdminSchemaSql
         """
         DROP TABLE IF EXISTS system_admin.database_backup_service_health;
         """;
+
 }

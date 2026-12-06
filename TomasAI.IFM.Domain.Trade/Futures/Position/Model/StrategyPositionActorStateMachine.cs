@@ -41,6 +41,25 @@ public sealed class StrategyPositionActorStateMachine
     }
 
     public TradeDecision<StrategyPositionSnapshot> UpdateLeg(Guid tradeLegId, decimal price, long sourceSequence, DateTime occurredAtUtc, long routeGeneration) => UpdateLeg(tradeLegId, null, price, sourceSequence, occurredAtUtc, routeGeneration);
+    /// <summary>Values a verified ES journal checkpoint without mixing its ordinal with the ordinary quote sequence.</summary>
+    public TradeDecision<StrategyPositionSnapshot> UpdateEsDailyJournal(TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring monitoring)
+    {
+        if (Current is null || !Current.IsOpen || Current.Legs.Length != 1
+            || !global::TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyMonitoring.MatchesPosition(Current with { EsDailyMonitoring = monitoring }))
+            return Reject("ES_DAILY.POSITION_MONITOR_OWNER_MISMATCH", "A verified checkpoint of this open ES position is required.");
+        var at = DateTime.UnixEpoch.AddTicks(monitoring.LastNs / 100);
+        var leg = _legs[_orderedLegIds[0]];
+        if (at >= leg.LastPriceAtUtc)
+            _legs[leg.TradeLegId] = leg with { CurrentPrice = monitoring.LastPrice, LastPriceAtUtc = at };
+        // A newer ordinary quote may already have valued the position. Preserve
+        // that quote and its sequence while advancing the independent exit journal.
+        var asOf = at > Current.AsOfUtc ? at : Current.AsOfUtc;
+        Current = Build(Current.Id, Current.StrategyKind, StrategyPositionPhase.MarkToMarket,
+            checked(Current.PositionSequence + 1), Current.RouteGeneration, asOf, true, Current.RealizedPnl)
+            with { EsDailyMonitoring = monitoring };
+        return TradeDecision<StrategyPositionSnapshot>.Accept(Current);
+    }
+
     public TradeDecision<StrategyPositionSnapshot> UpdateLeg(Guid tradeLegId, string? contractId, decimal price, long sourceSequence, DateTime occurredAtUtc, long routeGeneration, TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionTickDataV2ReadModel? optionTick = null)
     {
         if (Current is null)
@@ -268,7 +287,9 @@ public sealed class StrategyPositionActorStateMachine
             HistoryPositionSequence = reuseDailyRow ? Current!.HistoryPositionSequence : sequence,
             OpeningCommission = Current?.OpeningCommission, OpeningValueDate = Current?.OpeningValueDate,
             ContractCashMultiplier = Current?.ContractCashMultiplier,
-            DailyFuturesEntry = Current?.DailyFuturesEntry
+            DailyFuturesEntry = Current?.DailyFuturesEntry,
+            MorningMonitoring = Current?.MorningMonitoring,
+            EsDailyMonitoring = Current?.EsDailyMonitoring
         });
     }
 

@@ -3,64 +3,10 @@ namespace TomasAI.IFM.Application.Storage.TradeDb;
 /// <summary>SQL statements and query templates for Trade storage.</summary>
 public static class TradeDbSql
 {
-    internal const string ReadOpenPositionsForEndOfDay = """
-        SELECT payload FROM trade.strategy_position_current_active WHERE isOpen
-        ORDER BY portfolioId,fundId,orderId,tradeId,positionId LIMIT $1;
-        """;
-    internal const string ReadOpenPositionsForEndOfDayAfter = """
-        SELECT payload FROM trade.strategy_position_current_active WHERE isOpen
-          AND (portfolioId,fundId,orderId,tradeId,positionId)>($1,$2,$3,$4,$5)
-        ORDER BY portfolioId,fundId,orderId,tradeId,positionId LIMIT $6;
-        """;
-    public const string FindStartedIntrinsicTimeTrigger = """
-        SELECT EXISTS (SELECT 1 FROM trade.intrinsic_time_strategy_workflow
-            WHERE workflowentityid=$1 AND triggereventid=$2);
-        """;
-
-    public const string MarkIntrinsicTimeSignalQueuePending = """
-        INSERT INTO trade.intrinsic_time_strategy_signal_queue(workflowentityid)
-        VALUES ($1) ON CONFLICT DO NOTHING;
-        """;
-
-    public const string ClearIntrinsicTimeSignalQueuePending = """
+    /// <summary>ClearIntrinsicTimeSignalQueuePending persistence statement.</summary>
+    internal const string ClearIntrinsicTimeSignalQueuePending =
+        """
         DELETE FROM trade.intrinsic_time_strategy_signal_queue WHERE workflowentityid=$1;
-        """;
-
-    public const string ReadPendingIntrinsicTimeSignalQueues = """
-        SELECT q.workflowentityid, a.statepayload
-        FROM trade.intrinsic_time_strategy_signal_queue q
-        JOIN trade.intrinsic_time_strategy_workflow_active a USING (workflowentityid)
-        WHERE q.workflowentityid > $1
-        ORDER BY q.workflowentityid LIMIT 64;
-        """;
-
-    /// <summary>Lists exact futures contracts with workflow history.</summary>
-    internal const string ListStrategyUpdatesContracts = """
-        SELECT DISTINCT contractid FROM trade.intrinsic_time_strategy_workflow
-        WHERE contractid IS NOT NULL ORDER BY contractid;
-        """;
-
-    internal const string ReadStrategyUpdatesQueue = """
-        SELECT workflowid, workflowrevision, sort_at, signalsequence, legacy_unassigned FROM (
-          (SELECT workflowid, workflowrevision, signalatutc AS sort_at, signalsequence, false AS legacy_unassigned
-           FROM trade.intrinsic_time_strategy_workflow
-           WHERE contractid = $1 AND timeperiod = $2 AND assignmentkey = $3
-             AND signalatutc >= $4 AND signalatutc <= $5
-             AND (signalatutc, signalsequence, workflowid) < ($6, $7, $8)
-           ORDER BY signalatutc DESC, signalsequence DESC, workflowid DESC
-           LIMIT $9)
-          UNION ALL
-          (SELECT workflowid, workflowrevision, COALESCE(signalatutc, startedatutc) AS sort_at,
-                  signalsequence, true AS legacy_unassigned
-           FROM trade.intrinsic_time_strategy_workflow
-           WHERE contractid = $1 AND timeperiod = $2 AND assignmentkey IS NULL
-             AND COALESCE(signalatutc, startedatutc) >= $4 AND COALESCE(signalatutc, startedatutc) <= $5
-             AND (COALESCE(signalatutc, startedatutc), signalsequence, workflowid) < ($6, $7, $8)
-           ORDER BY sort_at DESC, signalsequence DESC, workflowid DESC
-           LIMIT $9)
-        ) AS history
-        ORDER BY sort_at DESC, signalsequence DESC, workflowid DESC
-        LIMIT $9;
         """;
 
     /// <summary>SQL for context statement1.</summary>
@@ -269,6 +215,13 @@ public static class TradeDbSql
           AND (establishedatutc < $6 OR (establishedatutc = $6 AND
             (orderid > $7 OR (orderid = $7 AND (tradeid > $8 OR (tradeid = $8 AND evidencerevision < $9))))))
         ORDER BY establishedatutc DESC, orderid, tradeid, evidencerevision DESC LIMIT $10;
+        """;
+
+    /// <summary>FindStartedIntrinsicTimeTrigger persistence statement.</summary>
+    internal const string FindStartedIntrinsicTimeTrigger =
+        """
+        SELECT EXISTS (SELECT 1 FROM trade.intrinsic_time_strategy_workflow
+            WHERE workflowentityid=$1 AND triggereventid=$2);
         """;
 
     /// <summary>SQL for get active intrinsic time strategy workflow.</summary>
@@ -2320,6 +2273,26 @@ public static class TradeDbSql
                 minprofitlimit=EXCLUDED.minprofitlimit, maxprofitlimit=EXCLUDED.maxprofitlimit;
         """;
 
+    /// <summary>Lists exact futures contracts with workflow history.</summary>
+    internal const string ListStrategyUpdatesContracts =
+        """
+        SELECT DISTINCT contractid FROM trade.intrinsic_time_strategy_workflow
+        WHERE contractid IS NOT NULL ORDER BY contractid;
+        """;
+
+    /// <summary>LockDecisionStream persistence statement.</summary>
+    internal const string LockDecisionStream =
+        """
+        SELECT pg_advisory_xact_lock(hashtextextended($1, 711371));
+        """;
+
+    /// <summary>MarkIntrinsicTimeSignalQueuePending persistence statement.</summary>
+    internal const string MarkIntrinsicTimeSignalQueuePending =
+        """
+        INSERT INTO trade.intrinsic_time_strategy_signal_queue(workflowentityid)
+        VALUES ($1) ON CONFLICT DO NOTHING;
+        """;
+
     /// <summary>SQL for native get active intrinsic time strategy workflow.</summary>
     internal const string NativeGetActiveIntrinsicTimeStrategyWorkflow =
         """
@@ -2337,14 +2310,6 @@ public static class TradeDbSql
                contractid, timeframestartvaluedate, timeperiod, triggereventid, correlationid,
                status, outcome, currentstage, workflowrevision, lasteventid, stateschemaversion,
                statepayload, stopreasoncode, startedatutc, terminalatutc, updatedatutc
-        FROM trade.intrinsic_time_strategy_workflow
-        WHERE workflowid = $1;
-        """;
-
-    internal const string NativeGetIntrinsicTimeStrategyWorkflowView =
-        """
-        SELECT workflowentityid, workflowrevision, stateschemaversion,
-               octet_length(statepayload), statepayload
         FROM trade.intrinsic_time_strategy_workflow
         WHERE workflowid = $1;
         """;
@@ -2371,6 +2336,15 @@ public static class TradeDbSql
         LIMIT $3;
         """;
 
+    /// <summary>NativeGetIntrinsicTimeStrategyWorkflowView persistence statement.</summary>
+    internal const string NativeGetIntrinsicTimeStrategyWorkflowView =
+        """
+        SELECT workflowentityid, workflowrevision, stateschemaversion,
+               octet_length(statepayload), statepayload
+        FROM trade.intrinsic_time_strategy_workflow
+        WHERE workflowid = $1;
+        """;
+
     /// <summary>SQL for native get intrinsic time strategy workflows by entity.</summary>
     internal const string NativeGetIntrinsicTimeStrategyWorkflowsByEntity =
         """
@@ -2393,6 +2367,114 @@ public static class TradeDbSql
         LIMIT $3;
         """;
 
+    /// <summary>Persists or reads EOD recovery facts.</summary>
+    internal const string PersistenceTradeDbContextEndOfDayRecoveryStatement1 =
+        """
+        INSERT INTO trade.position_eod_recovery(position_id,value_date,position_identity,boundary_utc,next_attempt_at,updated_at)
+        VALUES($1,$2,$3,$4,$4,now())
+        ON CONFLICT(position_id,value_date) DO UPDATE SET
+            state=CASE WHEN position_eod_recovery.state='Complete' THEN 'Pending' ELSE position_eod_recovery.state END,
+            next_attempt_at=CASE WHEN position_eod_recovery.state='Complete' THEN EXCLUDED.next_attempt_at ELSE position_eod_recovery.next_attempt_at END;
+        """;
+
+    /// <summary>Persists or reads EOD recovery facts.</summary>
+    internal const string PersistenceTradeDbContextEndOfDayRecoveryStatement10 =
+        """
+        INSERT INTO market_data.position_eod_quote_original VALUES($1,$2) ON CONFLICT DO NOTHING;
+        """;
+
+    /// <summary>Persists or reads EOD recovery facts.</summary>
+    internal const string PersistenceTradeDbContextEndOfDayRecoveryStatement11 =
+        """
+        INSERT INTO market_data.position_eod_quote_evidence(evidence_id,payload,source_archive_sha256,contract_id,value_date,observed_at)
+        VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT DO NOTHING;
+        """;
+
+    /// <summary>Persists or reads EOD recovery facts.</summary>
+    internal const string PersistenceTradeDbContextEndOfDayRecoveryStatement12 =
+        """
+        SELECT payload FROM market_data.position_eod_quote_evidence WHERE evidence_id=$1;
+        """;
+
+    /// <summary>Persists or reads EOD recovery facts.</summary>
+    internal const string PersistenceTradeDbContextEndOfDayRecoveryStatement13 =
+        """
+        SELECT original_record FROM market_data.position_eod_quote_original WHERE sha256=$1;
+        """;
+
+    /// <summary>Persists or reads EOD recovery facts.</summary>
+    internal const string PersistenceTradeDbContextEndOfDayRecoveryStatement2 =
+        """
+        SELECT COUNT(*) FROM trade.position_eod_recovery j JOIN trade.strategy_position_current_active p ON p.positionid=j.position_id
+        WHERE j.state<>'Complete' AND j.boundary_utc<=$1 AND p.isopen;
+        """;
+
+    /// <summary>Persists or reads EOD recovery facts.</summary>
+    internal const string PersistenceTradeDbContextEndOfDayRecoveryStatement3 =
+        """
+        WITH candidate AS (
+            SELECT queued.position_id,queued.value_date FROM trade.position_eod_recovery queued
+            WHERE next_attempt_at<=$1 AND boundary_utc<=$1
+              AND (state='Pending' OR (state='Working' AND lease_until<=$1))
+              AND NOT EXISTS (SELECT 1 FROM trade.position_eod_recovery earlier WHERE earlier.position_id=queued.position_id
+                AND earlier.value_date<queued.value_date AND earlier.state<>'Complete')
+            ORDER BY next_attempt_at,position_id,value_date FOR UPDATE SKIP LOCKED LIMIT 1
+        )
+        UPDATE trade.position_eod_recovery j SET state='Working',lease_id=$2,lease_until=$3,
+            attempts=j.attempts+1,updated_at=$1 FROM candidate c
+        WHERE j.position_id=c.position_id AND j.value_date=c.value_date
+        RETURNING j.position_identity,j.value_date,j.boundary_utc,j.lease_id,j.attempts;
+        """;
+
+    /// <summary>Persists or reads EOD recovery facts.</summary>
+    internal const string PersistenceTradeDbContextEndOfDayRecoveryStatement4 =
+        """
+        UPDATE trade.position_eod_recovery SET state=$1,last_error=$2,next_attempt_at=$3,
+            lease_id=NULL,lease_until=NULL,updated_at=$4
+        WHERE position_id=$5 AND value_date=$6 AND lease_id=$7 AND state='Working' RETURNING position_id;
+        """;
+
+    /// <summary>Persists or reads EOD recovery facts.</summary>
+    internal const string PersistenceTradeDbContextEndOfDayRecoveryStatement5 =
+        """
+        SELECT payload FROM trade.strategy_position_history_active WHERE positionid=$1 AND asofutc BETWEEN $2 AND $3 ORDER BY asofutc DESC LIMIT 256;
+        """;
+
+    /// <summary>Persists or reads EOD recovery facts.</summary>
+    internal const string PersistenceTradeDbContextEndOfDayRecoveryStatement6 =
+        """
+        SELECT e.eventversion,n.eventtypename,e.streamversion,e.eventpayload FROM event_log e
+        JOIN event_stream_id s USING(eventstreamid) JOIN event_name_id n USING(eventnameid)
+        WHERE s.eventstream=$1 AND e.streamversion BETWEEN $2 AND $3 ORDER BY e.streamversion;
+        """;
+
+    /// <summary>Persists or reads EOD recovery facts.</summary>
+    internal const string PersistenceTradeDbContextEndOfDayRecoveryStatement7 =
+        """
+        SELECT payload FROM trade.strategy_position_history_active WHERE positionid=$1 AND phase='EndOfDay' AND asofutc<=$2
+        ORDER BY asofutc DESC,positionsequence DESC LIMIT 1;
+        """;
+
+    /// <summary>Persists or reads EOD recovery facts.</summary>
+    internal const string PersistenceTradeDbContextEndOfDayRecoveryStatement8 =
+        """
+        SELECT payload FROM securities.securities_reference_version WHERE contract_id=$1 AND published IS TRUE ORDER BY version DESC LIMIT 64;
+        """;
+
+    /// <summary>Persists or reads EOD recovery facts.</summary>
+    internal const string PersistenceTradeDbContextEndOfDayRecoveryStatement9 =
+        """
+        SELECT e.payload FROM market_data.position_eod_quote_evidence e JOIN market_data.position_eod_quote_original o
+            ON o.sha256=e.source_archive_sha256 WHERE e.contract_id=$1 AND e.value_date=$2
+        ORDER BY e.observed_at DESC LIMIT 16;
+        """;
+
+    /// <summary>PersistenceTradeDbContextExtensionsStatement14 database operation.</summary>
+    internal const string PersistenceTradeDbContextExtensionsStatement14 =
+        """
+        DELETE FROM trade.order_execution_fill WHERE executionattemptid=$1 AND executionfillid=ANY($2);
+        """;
+
     /// <summary>SQL for project broker account.</summary>
     internal const string ProjectBrokerAccount =
         """
@@ -2401,37 +2483,19 @@ public static class TradeDbSql
         ON CONFLICT (account_alias, revision) DO UPDATE SET account_definition = EXCLUDED.account_definition;
         """;
 
-    const string FundOrderFillsProjection =
+    /// <summary>ReadActiveDecisionRecoveryPage persistence statement.</summary>
+    internal const string ReadActiveDecisionRecoveryPage =
         """
-        SELECT o.payload, e.payload,
-            (SELECT CASE WHEN COUNT(*) = 1 THEN MIN(t.tradeid) END
-             FROM trade.established_trade_active t
-             WHERE t.portfolioid=o.portfolioid AND t.fundid=o.fundid AND t.orderid=o.orderid),
-            (SELECT first.updatedatutc FROM trade.trade_order_active first
-             WHERE first.portfolioid=o.portfolioid AND first.fundid=o.fundid AND first.orderid=o.orderid
-             ORDER BY first.revision LIMIT 1)
-        FROM latest o
-        LEFT JOIN trade.order_execution_active e USING (portfolioid, fundid, orderid)
+        SELECT workflowid,statepayload FROM trade.intrinsic_time_strategy_workflow
+        WHERE status='Running' AND stateschemaversion=2 AND workflowid>$1 ORDER BY workflowid LIMIT 64;
         """;
 
-    /// <summary>Reads the first page at the initial order and attempt cursor.</summary>
-    internal const string ReadFundOrderFillsFirstPage =
+    /// <summary>ReadDecisionOutcome persistence statement.</summary>
+    internal const string ReadDecisionOutcome =
         """
-        WITH latest AS (
-            SELECT DISTINCT ON (orderid) portfolioid, fundid, orderid, payload
-            FROM trade.trade_order_active
-            WHERE portfolioid=$1 AND fundid=$2 AND valuedate=$3 AND orderid >= 0
-            ORDER BY orderid, revision DESC
-        )
-        """ + "\n" + FundOrderFillsProjection + "\n" + """
-        WHERE (o.orderid, COALESCE(e.executionattemptid, '00000000-0000-0000-0000-000000000000'::uuid))
-            > (0, '00000000-0000-0000-0000-000000000000'::uuid)
-        ORDER BY o.orderid, e.executionattemptid
-        LIMIT $4;
+        SELECT statepayload FROM trade.intrinsic_time_strategy_workflow WHERE workflowid=$1;
         """;
 
-    // Each later order contributes at least one result through the left join. The cursor
-    // order can contribute zero after attempt filtering, so read one extra order key.
     /// <summary>Seeks to the continuation order and bounds the order keys before joining execution attempts.</summary>
     internal const string ReadFundOrderFillsContinuationPage =
         """
@@ -2452,10 +2516,67 @@ public static class TradeDbSql
                 LIMIT 1
             ) o
         )
-        """ + "\n" + FundOrderFillsProjection + "\n" + """
+        SELECT o.payload, e.payload,
+            (SELECT CASE WHEN COUNT(*) = 1 THEN MIN(t.tradeid) END
+             FROM trade.established_trade_active t
+             WHERE t.portfolioid=o.portfolioid AND t.fundid=o.fundid AND t.orderid=o.orderid),
+            (SELECT first.updatedatutc FROM trade.trade_order_active first
+             WHERE first.portfolioid=o.portfolioid AND first.fundid=o.fundid AND first.orderid=o.orderid
+             ORDER BY first.revision LIMIT 1)
+        FROM latest o
+        LEFT JOIN trade.order_execution_active e USING (portfolioid, fundid, orderid)
         WHERE (o.orderid, COALESCE(e.executionattemptid, '00000000-0000-0000-0000-000000000000'::uuid)) > ($4,$5)
         ORDER BY o.orderid, e.executionattemptid
         LIMIT $6;
+        """;
+
+    /// <summary>Reads the first page at the initial order and attempt cursor.</summary>
+    internal const string ReadFundOrderFillsFirstPage =
+        """
+        WITH latest AS (
+            SELECT DISTINCT ON (orderid) portfolioid, fundid, orderid, payload
+            FROM trade.trade_order_active
+            WHERE portfolioid=$1 AND fundid=$2 AND valuedate=$3 AND orderid >= 0
+            ORDER BY orderid, revision DESC
+        )
+        SELECT o.payload, e.payload,
+            (SELECT CASE WHEN COUNT(*) = 1 THEN MIN(t.tradeid) END
+             FROM trade.established_trade_active t
+             WHERE t.portfolioid=o.portfolioid AND t.fundid=o.fundid AND t.orderid=o.orderid),
+            (SELECT first.updatedatutc FROM trade.trade_order_active first
+             WHERE first.portfolioid=o.portfolioid AND first.fundid=o.fundid AND first.orderid=o.orderid
+             ORDER BY first.revision LIMIT 1)
+        FROM latest o
+        LEFT JOIN trade.order_execution_active e USING (portfolioid, fundid, orderid)
+        WHERE (o.orderid, COALESCE(e.executionattemptid, '00000000-0000-0000-0000-000000000000'::uuid))
+            > (0, '00000000-0000-0000-0000-000000000000'::uuid)
+        ORDER BY o.orderid, e.executionattemptid
+        LIMIT $4;
+        """;
+
+    /// <summary>ReadOpenPositionsForEndOfDay persistence statement.</summary>
+    internal const string ReadOpenPositionsForEndOfDay =
+        """
+        SELECT payload FROM trade.strategy_position_current_active WHERE isopen
+        ORDER BY portfolioid,fundid,orderid,tradeid,positionid LIMIT $1;
+        """;
+
+    /// <summary>ReadOpenPositionsForEndOfDayAfter persistence statement.</summary>
+    internal const string ReadOpenPositionsForEndOfDayAfter =
+        """
+        SELECT payload FROM trade.strategy_position_current_active WHERE isopen
+          AND (portfolioid,fundid,orderid,tradeid,positionid)>($1,$2,$3,$4,$5)
+        ORDER BY portfolioid,fundid,orderid,tradeid,positionid LIMIT $6;
+        """;
+
+    /// <summary>ReadPendingIntrinsicTimeSignalQueues persistence statement.</summary>
+    internal const string ReadPendingIntrinsicTimeSignalQueues =
+        """
+        SELECT q.workflowentityid, a.statepayload
+        FROM trade.intrinsic_time_strategy_signal_queue q
+        JOIN trade.intrinsic_time_strategy_workflow_active a USING (workflowentityid)
+        WHERE q.workflowentityid > $1
+        ORDER BY q.workflowentityid LIMIT 64;
         """;
 
     /// <summary>SQL for read pending strategy handoffs.</summary>
@@ -2594,6 +2715,31 @@ public static class TradeDbSql
     internal const string ReadStrategyHandoffsByWorkflow =
         """
         SELECT payload FROM trade.strategy_execution_handoff WHERE workflow_id=$1 ORDER BY handoff_id;
+        """;
+
+    /// <summary>ReadStrategyUpdatesQueue persistence statement.</summary>
+    internal const string ReadStrategyUpdatesQueue =
+        """
+        SELECT workflowid, workflowrevision, sort_at, signalsequence, legacy_unassigned FROM (
+          (SELECT workflowid, workflowrevision, signalatutc AS sort_at, signalsequence, FALSE AS legacy_unassigned
+           FROM trade.intrinsic_time_strategy_workflow
+           WHERE contractid = $1 AND timeperiod = $2 AND assignmentkey = $3
+             AND signalatutc >= $4 AND signalatutc <= $5
+             AND (signalatutc, signalsequence, workflowid) < ($6, $7, $8)
+           ORDER BY signalatutc DESC, signalsequence DESC, workflowid DESC
+           LIMIT $9)
+          UNION ALL
+          (SELECT workflowid, workflowrevision, COALESCE(signalatutc, startedatutc) AS sort_at,
+                  signalsequence, TRUE AS legacy_unassigned
+           FROM trade.intrinsic_time_strategy_workflow
+           WHERE contractid = $1 AND timeperiod = $2 AND assignmentkey IS NULL
+             AND COALESCE(signalatutc, startedatutc) >= $4 AND COALESCE(signalatutc, startedatutc) <= $5
+             AND (COALESCE(signalatutc, startedatutc), signalsequence, workflowid) < ($6, $7, $8)
+           ORDER BY sort_at DESC, signalsequence DESC, workflowid DESC
+           LIMIT $9)
+        ) AS history
+        ORDER BY sort_at DESC, signalsequence DESC, workflowid DESC
+        LIMIT $9;
         """;
 
     /// <summary>SQL for read trade limits.</summary>
@@ -2981,4 +3127,5 @@ public static class TradeDbSql
         VALUES ({2})
         ON CONFLICT ({3}) DO UPDATE SET {4}{5};
         """;
+
 }

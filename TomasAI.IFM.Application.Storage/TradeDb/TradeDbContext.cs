@@ -1,3 +1,24 @@
+using TomasAI.IFM.Framework.Storage.Postgres;
+using System.Security.Cryptography;
+using TomasAI.IFM.Application.MarketData.Recovery;
+using TomasAI.IFM.Application.EventSourcing;
+using TomasAI.IFM.Domain.Reference.Shared.ViewModels;
+using TomasAI.IFM.Domain.Trade.Shared;
+using TomasAI.IFM.Domain.Trade.Shared.Trade.Position;
+using TomasAI.IFM.Framework.Serialization;
+using TomasAI.IFM.Shared.EventSourcing.ViewModels;
+using TomasAI.IFM.Domain.MarketData.Shared;
+
+using System.Buffers;
+using System.Data;
+using MessagePack;
+using Npgsql;
+using NpgsqlTypes;
+using TomasAI.IFM.Domain.Trade.Shared;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Model;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.ViewModels;
+using TomasAI.IFM.Framework.Serialization;
+
 using TomasAI.IFM.Domain.Trade.Shared.Order.Execution;
 using TomasAI.IFM.Shared.EventSourcing.ViewModels;
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution;
@@ -41,7 +62,7 @@ namespace TomasAI.IFM.Application.Storage.TradeDb;
 /// <param name = "sequenceIdGenerator">The technical sequence allocator.</param>
 /// <param name = "logger">The storage logger.</param>
 /// <param name="timeProvider">The business clock used for caller-visible timestamps.</param>
-public sealed partial class TradeDbContext(IDbConnectionSettings connectionSettings, IDbContextFactory dbFactory, ISequenceIdGenerator sequenceIdGenerator, ILogger<DbProvider> logger, TimeProvider? timeProvider = null) : ObjectDataRepository<TradeDbContext>(connectionSettings[TradeDbConnection], logger), ITradeDbContext
+public sealed class TradeDbContext(IDbConnectionSettings connectionSettings, IDbContextFactory dbFactory, ISequenceIdGenerator sequenceIdGenerator, ILogger<DbProvider> logger, TimeProvider? timeProvider = null) : ObjectDataRepository<TradeDbContext>(connectionSettings[TradeDbConnection], logger), ITradeDbContext
 {
     internal static EventLogReadModel MapToStrategyHandoffAuthorization(System.Data.Common.DbDataReader row)
         => new(row.GetInt64(0), row.GetString(1), row.GetString(2), row.GetInt64(3),
@@ -1014,16 +1035,21 @@ public sealed partial class TradeDbContext(IDbConnectionSettings connectionSetti
     public Task<ICollection<string>> ListStrategyUpdatesContractsAsync(CancellationToken cancellationToken) =>
         this.Use(nameof(TradeDbSql.ListStrategyUpdatesContracts), TradeDbSql.ListStrategyUpdatesContracts)
             .SetParameters(new TradeDbValues(Values()))
-            .ExecuteQueryAsync(row => row.GetString(0), cancellationToken);
+            .ExecuteQueryAsync(TradeDbContext.MapToPersistenceRow1, cancellationToken);
 
     /// <inheritdoc/>
-    public Task<ICollection<(Guid WorkflowId, long Revision, DateTime OrderAtUtc, long Sequence, bool LegacyUnassigned)>> ReadStrategyUpdatesQueueAsync(
+    public Task<ICollection<StrategyUpdatesQueueRow>> ReadStrategyUpdatesQueueAsync(
         string contractId, string timeframe, string assignmentKey, DateTime fromUtc, DateTime toUtc,
-        DateTime beforeSignalAtUtc, long beforeSignalSequence, Guid beforeWorkflowId, int limit, CancellationToken cancellationToken) =>
+        DateTime beforeSignalAtUtc, long beforeSignalSequence, Guid beforeWorkflowId, int limit, CancellationToken cancellationToken)
+    {
+        var parameters = new TradeDbValues(Values(Text(contractId), Text(timeframe), Text(assignmentKey), TimestampTz(fromUtc),
+                TimestampTz(toUtc), TimestampTz(beforeSignalAtUtc), Bigint(beforeSignalSequence), Uuid(beforeWorkflowId), Integer(limit)));
+        return
         this.Use(nameof(TradeDbSql.ReadStrategyUpdatesQueue), TradeDbSql.ReadStrategyUpdatesQueue)
-            .SetParameters(new TradeDbValues(Values(Text(contractId), Text(timeframe), Text(assignmentKey), TimestampTz(fromUtc),
-                TimestampTz(toUtc), TimestampTz(beforeSignalAtUtc), Bigint(beforeSignalSequence), Uuid(beforeWorkflowId), Integer(limit))))
-            .ExecuteQueryAsync(row => (row.GetGuid(0), row.GetLong(1), row.GetDateTime(2), row.GetLong(3), row.GetBool(4)), cancellationToken);
+            .SetParameters(parameters)
+            .ExecuteQueryAsync(MapToStrategyQueueRow, cancellationToken);
+
+    }
 
     /// <inheritdoc/>
     public Task<IntrinsicTimeStrategyWorkflowReadModel?> GetIntrinsicTimeStrategyWorkflowAsync(StrategyWorkflowId workflowId) => GetIntrinsicTimeStrategyWorkflowAsync(workflowId, CancellationToken.None);
@@ -1370,37 +1396,16 @@ public sealed partial class TradeDbContext(IDbConnectionSettings connectionSetti
 
     /// <inheritdoc/>
     public Task ReplaceOpenPositionRoutesAsync(StrategyPositionSnapshot position, CancellationToken token = default) => this.ReplaceOpenPositionRoutesAsyncCoreBinding(position, token);
-    Task<StrategyPositionSnapshot[]> TomasAI.IFM.Application.MarketData.Recovery.IOpenPositionEndOfDayStore.ReadOpenAsync(StrategyPositionId? after, int pageSize, CancellationToken token)
-        => GetOpenPositionsForEndOfDayAsync(after, pageSize, token);
-    Task<StrategyPositionSnapshot?> TomasAI.IFM.Application.MarketData.Recovery.IOpenPositionEndOfDayStore.LoadPositionAsync(StrategyPositionId id, CancellationToken token)
-        => GetStrategyPositionAsync(id, token);
-    Task<EstablishedTradeDefinition?> TomasAI.IFM.Application.MarketData.Recovery.IOpenPositionEndOfDayStore.LoadTradeAsync(TradeEntityId id, CancellationToken token)
-        => GetEstablishedTradeAsync(id, token);
-    async Task<StrategyPositionSnapshot?> TomasAI.IFM.Application.MarketData.Recovery.IOpenPositionEndOfDayStore.ReadSealAsync(StrategyPositionId id, DateOnly valueDate, DateTime fromUtc, DateTime toUtc, CancellationToken token)
-    {
-        byte[]? cursor = null;
-        do
-        {
-            var page = await GetStrategyPositionHistoryAsync(id.PositionId, fromUtc, toUtc, 64, cursor, token).ConfigureAwait(false);
-            var matches = page.Items.Where(row => row.ValueDate == valueDate && row.Phase == StrategyPositionPhase.EndOfDay).ToArray();
-            if (matches.Length > 1) throw new InvalidDataException("Multiple EOD position rows for one session.");
-            if (matches.Length == 1) return matches[0];
-            cursor = page.PagingState;
-        } while (cursor is not null);
-        return null;
-    }
     /// <inheritdoc/>
     public async Task<StrategyPositionSnapshot[]> GetOpenPositionsForEndOfDayAsync(StrategyPositionId? after = null, int pageSize = 64, CancellationToken token = default)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(pageSize, 256);
-        if (after is { IsValid: false }) throw new ArgumentException("Invalid open-position cursor.", nameof(after));
         object?[] values = after is { } last
             ? [last.Trade.PortfolioId,last.Trade.FundId,last.Trade.OrderId,last.Trade.TradeId,last.PositionId,pageSize]
             : [pageSize];
         var rows = await this.NativeTransaction().ExecuteOnceAsync((db, ct) => db.QueryAsync(
             after is null ? TradeDbSql.ReadOpenPositionsForEndOfDay : TradeDbSql.ReadOpenPositionsForEndOfDayAfter,
-            values, row => PooledPostgresPayload.Deserialize<StrategyPositionSnapshot>(row, 0), ct), token).ConfigureAwait(false);
+            values, TradeDbContext.MapToPersistenceRow2, ct), token)
+            .ConfigureAwait(false);
         return rows.ToArray();
     }
     /// <inheritdoc/>
@@ -1461,4 +1466,172 @@ internal static OpenPositionRouteReadModel MapToNativeRoute(System.Data.Common.D
 internal static global::TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Events.MarketConditionAssessmentCompletedEvent MapToGetMarketConditionAssessmentHistoryCoreBindingRow1(global::System.Data.Common.DbDataReader r) => (r.GetFieldValue<byte[]>(0)).VerifyAssessment(r.GetString(1));
 internal static (object Payload, global::System.DateTime At, int Order, int Trade, int Revision) MapToTradeReadEstablishedHistoryRow2(global::System.Data.Common.DbDataReader row) => (Payload: row.GetValue(0), At: row.GetDateTime(1), Order: row.GetInt32(2), Trade: row.GetInt32(3), Revision: row.GetInt32(4));
 internal static (global::TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RiskManagement.RiskHistoryRow Item, global::System.DateTime AtUtc, global::System.Guid Invocation) MapToRiskReadHistoryRow3(global::System.Data.Common.DbDataReader r) => (Item:PooledPostgresPayload.Deserialize<RiskHistoryRow>(r, 0),AtUtc:r.GetDateTime(1),Invocation:r.GetGuid(2));
+
+    /// <inheritdoc/>
+    public Task<IntrinsicTimeStrategyWorkflowView?> GetIntrinsicTimeStrategyWorkflowViewAsync(
+        StrategyWorkflowId workflowId, CancellationToken cancellationToken) =>
+        this.ReadWorkflowViewAsync(workflowId, forGrid: false, cancellationToken);
+
+    /// <inheritdoc/>
+    public async Task<IntrinsicTimeStrategyUpdatesGridRow?> GetIntrinsicTimeStrategyUpdatesGridRowAsync(
+        StrategyWorkflowId workflowId, CancellationToken cancellationToken)
+    {
+        var view = await this.ReadWorkflowViewAsync(workflowId, forGrid: true, cancellationToken)
+            .ConfigureAwait(false);
+        return view is null ? null : IntrinsicTimeStrategyUpdatesGridRow.FromView(view);
+    }
+
+
+    /// <summary>ScheduleEodRecoveryAsync typed persistence operation.</summary>
+/// <param name="id">The supplied id.</param>
+/// <param name="date">The supplied date.</param>
+/// <param name="boundaryUtc">The supplied boundaryUtc.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+public Task ScheduleEodRecoveryAsync(StrategyPositionId id, DateOnly date, DateTime boundaryUtc, CancellationToken token)
+        => this.NativeTransaction().ExecuteOnceAsync((db,ct)=>db.ExecuteAsync(TradeDbSql.PersistenceTradeDbContextEndOfDayRecoveryStatement1,[id.PositionId,date,MessagePackBinarySerializer.Shared.Serialize(id),boundaryUtc],ct),token);
+
+    /// <summary>CountEodRecoveryAsync typed persistence operation.</summary>
+/// <param name="now">The supplied now.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+public async Task<int> CountEodRecoveryAsync(DateTimeOffset now, CancellationToken token)
+        => Convert.ToInt32(await this.NativeTransaction().ExecuteOnceAsync((db,ct)=>db.ScalarAsync(TradeDbSql.PersistenceTradeDbContextEndOfDayRecoveryStatement2,[now],ct),token)
+            .ConfigureAwait(false),System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>ClaimEodRecoveryAsync typed persistence operation.</summary>
+/// <param name="now">The supplied now.</param>
+/// <param name="leaseUntil">The supplied leaseUntil.</param>
+/// <param name="leaseId">The supplied leaseId.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+public async Task<PositionEndOfDayJob?> ClaimEodRecoveryAsync(DateTimeOffset now, DateTimeOffset leaseUntil, Guid leaseId, CancellationToken token)
+    {
+        var rows=await this.NativeTransaction().ExecuteOnceAsync((db,ct)=>db.QueryAsync(TradeDbSql.PersistenceTradeDbContextEndOfDayRecoveryStatement3,[now,leaseId,leaseUntil],TradeDbContext.MapToPersistenceRow3,ct),token)
+            .ConfigureAwait(false);
+        return rows.SingleOrDefault();
+    }
+
+    /// <summary>FinishEodRecoveryAsync typed persistence operation.</summary>
+/// <param name="job">The supplied job.</param>
+/// <param name="now">The supplied now.</param>
+/// <param name="nextAttemptAt">The supplied nextAttemptAt.</param>
+/// <param name="state">The supplied state.</param>
+/// <param name="error">The supplied error.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+public Task FinishEodRecoveryAsync(PositionEndOfDayJob job, DateTimeOffset now, DateTimeOffset nextAttemptAt, string state, string error, CancellationToken token)
+    {
+        return this.NativeTransaction().ExecuteOnceAsync(async(db,ct)=>{
+            var changed=await db.ScalarAsync(TradeDbSql.PersistenceTradeDbContextEndOfDayRecoveryStatement4,[state,error,
+                    nextAttemptAt,now,job.PositionId.PositionId,job.ValueDate,job.LeaseId],ct)
+            .ConfigureAwait(false);
+            if(changed is null)throw new InvalidOperationException("EOD.RECOVERY.LEASE_LOST");return true;
+        },token);
+    }
+
+    /// <summary>ReadEodPreviousSealAsync typed persistence operation.</summary>
+/// <param name="id">The supplied id.</param>
+/// <param name="boundary">The supplied boundary.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+public async Task<StrategyPositionSnapshot?> ReadEodPreviousSealAsync(StrategyPositionId id, DateTime boundary, CancellationToken token)
+    {
+        var rows=await this.NativeTransaction().ExecuteOnceAsync((db,ct)=>db.QueryAsync(TradeDbSql.PersistenceTradeDbContextEndOfDayRecoveryStatement7,[id.PositionId,boundary],TradeDbContext.MapToPersistenceRow4,ct),token)
+            .ConfigureAwait(false);
+        return rows.SingleOrDefault();
+    }
+
+    /// <summary>SaveEodQuoteAsync typed persistence operation.</summary>
+/// <param name="acquired">The supplied acquired.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+public Task SaveEodQuoteAsync(AcquiredPositionClosingQuote acquired, CancellationToken token)
+    {
+        var quote=acquired.Quote;var bytes=MessagePackBinarySerializer.Shared.Serialize(quote);
+        var expected=Convert.ToHexString(SHA256.HashData(MessagePackBinarySerializer.Shared.Serialize(quote with {EvidenceId=string.Empty})));
+        if(acquired.OriginalRecord.Length is 0 or >ClosingBookArchive.MaximumBytes || expected!=quote.EvidenceId
+            || Convert.ToHexString(SHA256.HashData(acquired.OriginalRecord))!=quote.SourceArchiveSha256)
+            throw new InvalidDataException("EOD.RECOVERY.INVALID_ORIGINAL_RECORD");
+        return this.NativeTransaction().ExecuteOnceAsync(async(db,ct)=>{
+            await db.ExecuteAsync(TradeDbSql.PersistenceTradeDbContextEndOfDayRecoveryStatement10,[quote.SourceArchiveSha256,acquired.OriginalRecord],ct)
+            .ConfigureAwait(false);
+            await db.ExecuteAsync(TradeDbSql.PersistenceTradeDbContextEndOfDayRecoveryStatement11,[quote.EvidenceId,bytes,quote.SourceArchiveSha256,quote.ContractId,quote.ValueDate,quote.ObservedAtUtc],ct)
+            .ConfigureAwait(false);
+            var saved=await db.ScalarAsync(TradeDbSql.PersistenceTradeDbContextEndOfDayRecoveryStatement12,[quote.EvidenceId],ct)
+            .ConfigureAwait(false);
+            var original=await db.ScalarAsync(TradeDbSql.PersistenceTradeDbContextEndOfDayRecoveryStatement13,[quote.SourceArchiveSha256],ct)
+            .ConfigureAwait(false);
+            if(saved is not byte[] stored || !stored.AsSpan().SequenceEqual(bytes) || original is not byte[] record || !record.AsSpan().SequenceEqual(acquired.OriginalRecord))
+                throw new InvalidDataException("EOD.RECOVERY.EVIDENCE_CONFLICT");return true;
+        },token);
+    }
+
+    /// <summary>ReadEodPositionHistoryAsync typed persistence operation.</summary>
+/// <param name="id">The supplied id.</param>
+/// <param name="fromUtc">The supplied fromUtc.</param>
+/// <param name="throughUtc">The supplied throughUtc.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+public Task<IReadOnlyList<StrategyPositionSnapshot>> ReadEodPositionHistoryAsync(StrategyPositionId id, DateTime fromUtc, DateTime throughUtc, CancellationToken token)
+        => this.NativeTransaction().ExecuteOnceAsync((db,ct)=>db.QueryAsync(TradeDbSql.PersistenceTradeDbContextEndOfDayRecoveryStatement5,[id.PositionId,fromUtc,throughUtc],TradeDbContext.MapToPersistenceRow5,ct),token);
+    /// <summary>ReadEodSourceEventsAsync typed persistence operation.</summary>
+/// <param name="stream">The supplied stream.</param>
+/// <param name="fromVersion">The supplied fromVersion.</param>
+/// <param name="throughVersion">The supplied throughVersion.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+public Task<IReadOnlyList<EventStreamReadModel>> ReadEodSourceEventsAsync(string stream, long fromVersion, long throughVersion, CancellationToken token)
+        => this.NativeTransaction().ExecuteOnceAsync((db,ct)=>db.QueryAsync(TradeDbSql.PersistenceTradeDbContextEndOfDayRecoveryStatement6,[stream,fromVersion,throughVersion],TradeDbContext.MapToPersistenceRow6,ct),token);
+    /// <summary>ReadEodReferenceVersionsAsync typed persistence operation.</summary>
+/// <param name="contractId">The supplied contractId.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+public Task<IReadOnlyList<ReferenceContractVersion>> ReadEodReferenceVersionsAsync(string contractId, CancellationToken token)
+        => this.NativeTransaction().ExecuteOnceAsync((db,ct)=>db.QueryAsync(TradeDbSql.PersistenceTradeDbContextEndOfDayRecoveryStatement8,[contractId],TradeDbContext.MapToPersistenceRow7,ct),token);
+    /// <summary>ReadEodQuoteEvidenceAsync typed persistence operation.</summary>
+/// <param name="contractId">The supplied contractId.</param>
+/// <param name="date">The supplied date.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+public Task<IReadOnlyList<StoredPositionClosingQuote>> ReadEodQuoteEvidenceAsync(string contractId, DateOnly date, CancellationToken token)
+        => this.NativeTransaction().ExecuteOnceAsync((db,ct)=>db.QueryAsync(TradeDbSql.PersistenceTradeDbContextEndOfDayRecoveryStatement9,[contractId,date],TradeDbContext.MapToPersistenceRow8,ct),token);
+
+
+    /// <summary>Maps persistence columns by explicit ordinal.</summary>
+    internal static string MapToPersistenceRow1(global::TomasAI.IFM.Shared.Storage.IObjectDataRecord row) => row.GetString(0);
+
+
+    /// <summary>Maps persistence columns by explicit ordinal.</summary>
+    internal static global::TomasAI.IFM.Domain.Trade.Shared.StrategyPositionSnapshot MapToPersistenceRow2(global::System.Data.Common.DbDataReader row) => PooledPostgresPayload.Deserialize<StrategyPositionSnapshot>(row, 0);
+
+
+    /// <summary>Maps persistence columns by explicit ordinal.</summary>
+    internal static global::TomasAI.IFM.Application.MarketData.Recovery.PositionEndOfDayJob MapToPersistenceRow3(global::System.Data.Common.DbDataReader row) => new PositionEndOfDayJob(
+                MessagePackBinarySerializer.Shared.Deserialize<StrategyPositionId>(row.GetFieldValue<byte[]>(0)),
+                row.GetFieldValue<DateOnly>(1),row.GetDateTime(2),row.GetGuid(3),row.GetInt32(4));
+
+
+    /// <summary>Maps persistence columns by explicit ordinal.</summary>
+    internal static global::TomasAI.IFM.Domain.Trade.Shared.StrategyPositionSnapshot MapToPersistenceRow4(global::System.Data.Common.DbDataReader row) => MessagePackBinarySerializer.Shared.Deserialize<StrategyPositionSnapshot>(row.GetFieldValue<byte[]>(0));
+
+
+    /// <summary>Maps persistence columns by explicit ordinal.</summary>
+    internal static global::TomasAI.IFM.Domain.Trade.Shared.StrategyPositionSnapshot MapToPersistenceRow5(global::System.Data.Common.DbDataReader row) => MessagePackBinarySerializer.Shared.Deserialize<StrategyPositionSnapshot>(row.GetFieldValue<byte[]>(0));
+
+
+    /// <summary>Maps persistence columns by explicit ordinal.</summary>
+    internal static global::TomasAI.IFM.Shared.EventSourcing.ViewModels.EventStreamReadModel MapToPersistenceRow6(global::System.Data.Common.DbDataReader row) => new EventStreamReadModel { EventVersion=row.GetInt64(0),EventTypeName=row.GetString(1),StreamVersion=row.GetInt64(2),EventData=row.GetFieldValue<byte[]>(3) };
+
+
+    /// <summary>Maps persistence columns by explicit ordinal.</summary>
+    internal static global::TomasAI.IFM.Domain.Reference.Shared.ViewModels.ReferenceContractVersion MapToPersistenceRow7(global::System.Data.Common.DbDataReader row) => MessagePackBinarySerializer.Shared.Deserialize<ReferenceContractVersion>(row.GetFieldValue<byte[]>(0));
+
+
+    /// <summary>Maps persistence columns by explicit ordinal.</summary>
+    internal static global::TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote MapToPersistenceRow8(global::System.Data.Common.DbDataReader row) => MessagePackBinarySerializer.Shared.Deserialize<StoredPositionClosingQuote>(row.GetFieldValue<byte[]>(0));
+
+    /// <summary>Maps queue projection columns by ordinal.</summary>
+    internal static StrategyUpdatesQueueRow MapToStrategyQueueRow(TomasAI.IFM.Shared.Storage.IObjectDataRecord row) => new(row.GetGuid(0),row.GetLong(1),row.GetDateTime(2),row.GetLong(3),row.GetBool(4));
+
 }

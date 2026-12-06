@@ -11,6 +11,30 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb;
 /// </summary>
 public interface IEventSourceActorDbReadContext
 {
+        /// <summary>Performs the ReadPendingFuturesItiInputsAsync persistence operation without actor coordination.</summary>
+        /// <param name="token">The caller-supplied token.</param>
+        /// <returns>The database operation result.</returns>
+        IAsyncEnumerable<FuturesItiStoredInput> ReadPendingFuturesItiInputsAsync(CancellationToken token);
+        /// <summary>Performs the ReadFuturesItiCheckpointInputsAsync persistence operation without actor coordination.</summary>
+        /// <param name="transaction">The caller-supplied transaction.</param>
+        /// <param name="token">The caller-supplied token.</param>
+        /// <returns>The database operation result.</returns>
+        Task<IReadOnlyList<FuturesItiStoredInput>> ReadFuturesItiCheckpointInputsAsync(EnlistedEventTransaction transaction, CancellationToken token);
+        /// <summary>Performs the ReadOriginalFuturesItiSourceAsync persistence operation without actor coordination.</summary>
+        /// <param name="transaction">The caller-supplied transaction.</param>
+        /// <param name="stream">The caller-supplied stream.</param>
+        /// <param name="epoch">The caller-supplied epoch.</param>
+        /// <param name="ordinal">The caller-supplied ordinal.</param>
+        /// <param name="token">The caller-supplied token.</param>
+        /// <returns>The database operation result.</returns>
+        Task<IReadOnlyList<FuturesItiStoredInput>> ReadOriginalFuturesItiSourceAsync(EnlistedEventTransaction transaction, string stream, Guid epoch, long ordinal, CancellationToken token);
+        /// <summary>Performs the ReadFuturesItiRetiredEpochsAsync persistence operation without actor coordination.</summary>
+        /// <param name="transaction">The caller-supplied transaction.</param>
+        /// <param name="token">The caller-supplied token.</param>
+        /// <returns>The database operation result.</returns>
+        Task<IReadOnlyList<FuturesItiRetiredEpoch>> ReadFuturesItiRetiredEpochsAsync(EnlistedEventTransaction transaction, CancellationToken token);
+
+
     /// <summary>Reads the committed source head, newest qualified checkpoint and replay tail in one statement.</summary>
     /// <param name="stream">The exact event stream name.</param>
     /// <param name="sidecar">The sidecar supplied by the caller.</param>

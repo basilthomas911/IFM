@@ -8,6 +8,22 @@ use ifm_ui_egui::{
 };
 use serde::Serialize;
 
+#[test]
+fn nullable_feature_array_preserves_missing_values_and_appended_monitoring_is_typed() {
+    let mut fields = vec![rmpv::Value::Nil; 19];
+    fields[17] = rmpv::Value::Array(vec![1.5.into(), rmpv::Value::Nil, 2.5.into()]);
+    let evidence = EsMorningEntryEvidence::from_backend(&rmpv::Value::Array(fields)).unwrap();
+    assert_eq!(evidence.features, Some(vec![Some(1.5), None, Some(2.5)]));
+    let legacy = StrategyPositionSnapshot::from_backend(&rmpv::Value::Array(vec![rmpv::Value::Nil; 26])).unwrap();
+    assert!(legacy.morning_monitoring.is_none());
+    assert!(legacy.es_daily_monitoring.is_none());
+    let current = StrategyPositionSnapshot { es_daily_monitoring: Some(EsDailyPositionMonitoring {
+        policy: Some("ES.Daily.MorningBull.GuardedEntry.v1".into()), ..Default::default()
+    }), ..legacy };
+    let document = serde_json::to_value(&current).unwrap();
+    assert_eq!(document["esDailyMonitoring"]["policy"], "ES.Daily.MorningBull.GuardedEntry.v1");
+}
+
 
 /// Server-owned workflow lineage can be appended without changing existing order fields.
 #[test]

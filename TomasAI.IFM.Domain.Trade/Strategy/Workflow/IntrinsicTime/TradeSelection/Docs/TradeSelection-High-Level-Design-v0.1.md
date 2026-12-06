@@ -60,7 +60,7 @@ RegimeDiscovery describes direction, phase, strength, volatility and structure. 
 | OrderComposition | Exact contracts, expiries, strikes, prices, validated leg ratios and one-unit economics |
 | Portfolio Risk Manager | Final units, current exposure/reservations, financial limits and atomic risk authority |
 
-Reuse the [implemented normalized catalog](../../../../../../TomasAI.IFM.Application.Storage/Docs/ConfigurationDb-Strategy-Catalog-Implementation.md). Common identity/version rows and typed relationship tables already support the required combinations; no selector-only template table or new strategy-specific columns are needed for this scope.
+Reuse the [implemented normalized catalog](../../../../../../Documents/system/Storage/ConfigurationDb-Strategy-Catalog-Implementation.md). Common identity/version rows and typed relationship tables already support the required combinations; no selector-only template table or new strategy-specific columns are needed for this scope.
 
 Family membership groups trading approaches and is not execution permission. A Deployment pins one Strategy, allowed Structure/Variant versions, products, one horizon and exact parameter bindings. A Variant pins its Structure. Every reference uses CatalogKey `(kind, GUID, int version)` and a verified content hash. Specialized parameter sets pin their own schema versions. Unknown future strategies can remain draft catalog definitions; they require qualified capabilities before execution, not a silent fallback to an existing shape.
 

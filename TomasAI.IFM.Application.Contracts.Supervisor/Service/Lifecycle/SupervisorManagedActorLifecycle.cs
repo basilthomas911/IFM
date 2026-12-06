@@ -95,7 +95,6 @@ public sealed class SupervisorManagedActorLifecycle(
 
             stage = "StartConsumers";
             await _actorSupervisor.StartConsumersAsync(cancellationToken).ConfigureAwait(false);
-            _actorSupervisor.SetReadiness(true);
 
             stage = "StartMetricsPoller";
             _poller.Start();
@@ -104,6 +103,7 @@ public sealed class SupervisorManagedActorLifecycle(
                 throw new InvalidOperationException("The Supervisor actor metrics poller did not start.");
 
             Volatile.Write(ref _running, 1);
+            _actorSupervisor.SetReadiness(true);
             return new(SupervisorOperationOutcome.Succeeded, operationId, expected, started, "Completed", null);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -152,6 +152,11 @@ public sealed class SupervisorManagedActorLifecycle(
             {
                 RecordRollbackFailure("Poller", exception, failures);
             }
+
+            stage = "DrainAcceptedWork";
+            if (!await _actorSupervisor.QuiesceAsync(_options.ActorShutdownTimeout, cancellationToken).ConfigureAwait(false))
+                return new(SupervisorOperationOutcome.PartiallyCompleted, operationId, expected, 0,
+                    "HostRecoveryRequired", "Accepted actor work did not drain while request/reply consumers were available.");
 
             stage = "StopConsumers";
             try { await _actorSupervisor.StopConsumersAsync(cancellationToken).ConfigureAwait(false); }

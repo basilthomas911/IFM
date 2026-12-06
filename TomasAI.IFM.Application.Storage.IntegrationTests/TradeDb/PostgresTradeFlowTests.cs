@@ -181,9 +181,10 @@ public sealed class PostgresTradeFlowTests(PostgresTradePlanFixture fixture)
             ContractCashMultiplier=50,OpeningCommission=0,OpeningValueDate=date.AddDays(-1),UnrealizedPnl=2,DailyOpeningPnl=1,
             Legs=[new() { TradeLegId=Guid.NewGuid(),ContractId="CLOSE-FIXTURE",SignedQuantity=1,OpeningPrice=10,CurrentPrice=12,CashMultiplier=50,LastPriceAtUtc=boundary.AddHours(-3) }] };
         var current=nextSession ? original with { ValueDate=date.AddDays(1),Phase=StrategyPositionPhase.MarkToMarket,PositionSequence=11,HistoryPositionSequence=11,HistoryAsOfUtc=boundary.AddHours(4),AsOfUtc=boundary.AddHours(4),DailyOpeningPnl=2 } : original;
+        var originalRecord=System.Text.Encoding.UTF8.GetBytes("controlled closing quote archive");
         var quote=new StoredPositionClosingQuote { ContractId="CLOSE-FIXTURE",ValueDate=date,InstrumentId=42,SourceSequence=5,
             EventTimestampNanoseconds=(boundary.AddMinutes(-1).Ticks-DateTime.UnixEpoch.Ticks)*100,ReceiveTimestampNanoseconds=(boundary.AddMinutes(-1).Ticks-DateTime.UnixEpoch.Ticks)*100,
-            Bid=13,Ask=15,BidSize=1,AskSize=1,SourceArchiveSha256=new string('A',64) };
+            Bid=13,Ask=15,BidSize=1,AskSize=1,SourceArchiveSha256=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(originalRecord)) };
         quote=quote with { EvidenceId=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(MessagePackBinarySerializer.Shared.Serialize(quote))) };
         var command=new EndOfDayIronCondorPositionCommand { CommandId=Guid.NewGuid(),EntityId=id,ValueDate=date,EffectiveAtUtc=boundary,HistoricalSnapshot=original,HistoricalClosingQuotes=[quote],
             Subject=new(ActorType.Command,"FuturesIronCondorTradePositionCommand",EndOfDayIronCondorPositionCommand.Verb,id.Format()) };
@@ -192,6 +193,7 @@ public sealed class PostgresTradeFlowTests(PostgresTradePlanFixture fixture)
             await db.AppendAsync(new EnlistedEventAppend(command.StreamId,originalFact.CommandId,originalFact,0),ct);
             await context.ProjectPositionAsync(db,original,ct);
             if(nextSession) await context.ProjectPositionAsync(db,current,ct);
+            await db.ExecuteAsync("INSERT INTO market_data.position_eod_quote_original(sha256,original_record) VALUES($1,$2) ON CONFLICT DO NOTHING;",[quote.SourceArchiveSha256,originalRecord],ct);
             await db.ExecuteAsync("INSERT INTO market_data.position_eod_quote_evidence(evidence_id,payload,source_archive_sha256) VALUES($1,$2,$3) ON CONFLICT DO NOTHING;",[quote.EvidenceId,MessagePackBinarySerializer.Shared.Serialize(quote),quote.SourceArchiveSha256],ct);return true;
         });
         command=command with { HistoricalSourceEventId=Convert.ToInt64(await fixture.Transactions.ExecuteOnceAsync((db,ct)=>db.ScalarAsync("SELECT e.eventversion FROM event_log e JOIN event_stream_id s USING(eventstreamid) WHERE s.eventstream=$1;",[command.StreamId],ct))) };
@@ -229,9 +231,10 @@ public sealed class PostgresTradeFlowTests(PostgresTradePlanFixture fixture)
             ContractCashMultiplier=50,OpeningCommission=0,OpeningValueDate=date.AddDays(-1),UnrealizedPnl=2,DailyOpeningPnl=1,
             Legs=[new() { TradeLegId=Guid.NewGuid(),ContractId="CLOSE-FIXTURE",SignedQuantity=1,OpeningPrice=10,CurrentPrice=12,CashMultiplier=50,LastPriceAtUtc=boundary.AddHours(-3) }] };
         var current=nextSession ? original with { ValueDate=date.AddDays(1),Phase=StrategyPositionPhase.MarkToMarket,PositionSequence=11,HistoryPositionSequence=11,HistoryAsOfUtc=boundary.AddHours(4),AsOfUtc=boundary.AddHours(4),DailyOpeningPnl=2 } : original;
+        var originalRecord=System.Text.Encoding.UTF8.GetBytes("controlled closing quote archive");
         var quote=new StoredPositionClosingQuote { ContractId="CLOSE-FIXTURE",ValueDate=date,InstrumentId=42,SourceSequence=5,
             EventTimestampNanoseconds=(boundary.AddMinutes(-1).Ticks-DateTime.UnixEpoch.Ticks)*100,ReceiveTimestampNanoseconds=(boundary.AddMinutes(-1).Ticks-DateTime.UnixEpoch.Ticks)*100,
-            Bid=13,Ask=15,BidSize=1,AskSize=1,SourceArchiveSha256=new string('A',64) };
+            Bid=13,Ask=15,BidSize=1,AskSize=1,SourceArchiveSha256=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(originalRecord)) };
         quote=quote with { EvidenceId=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(MessagePackBinarySerializer.Shared.Serialize(quote))) };
         var command=new EndOfDayVerticalSpreadPositionCommand { CommandId=Guid.NewGuid(),EntityId=id,ValueDate=date,EffectiveAtUtc=boundary,HistoricalSnapshot=original,HistoricalClosingQuotes=[quote],
             Subject=new(ActorType.Command,"FuturesVerticalSpreadTradePositionCommand",EndOfDayVerticalSpreadPositionCommand.Verb,id.Format()) };
@@ -240,6 +243,7 @@ public sealed class PostgresTradeFlowTests(PostgresTradePlanFixture fixture)
             await db.AppendAsync(new EnlistedEventAppend(command.StreamId,originalFact.CommandId,originalFact,0),ct);
             await context.ProjectPositionAsync(db,original,ct);
             if(nextSession) await context.ProjectPositionAsync(db,current,ct);
+            await db.ExecuteAsync("INSERT INTO market_data.position_eod_quote_original(sha256,original_record) VALUES($1,$2) ON CONFLICT DO NOTHING;",[quote.SourceArchiveSha256,originalRecord],ct);
             await db.ExecuteAsync("INSERT INTO market_data.position_eod_quote_evidence(evidence_id,payload,source_archive_sha256) VALUES($1,$2,$3) ON CONFLICT DO NOTHING;",[quote.EvidenceId,MessagePackBinarySerializer.Shared.Serialize(quote),quote.SourceArchiveSha256],ct);return true;
         });
         command=command with { HistoricalSourceEventId=Convert.ToInt64(await fixture.Transactions.ExecuteOnceAsync((db,ct)=>db.ScalarAsync("SELECT e.eventversion FROM event_log e JOIN event_stream_id s USING(eventstreamid) WHERE s.eventstream=$1;",[command.StreamId],ct))) };

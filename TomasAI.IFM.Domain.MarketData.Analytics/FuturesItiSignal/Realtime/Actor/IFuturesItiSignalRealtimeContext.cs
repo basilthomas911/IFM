@@ -12,6 +12,7 @@ public interface IFuturesItiSignalRealtimeContext : IRealtimeActorContext<Future
 {
     /// <summary>Gets fallback ingress recovery; null is reserved for explicitly volatile tests.</summary>
     FuturesItiIngressRecovery? IngressRecovery => null;
+    TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.IEsDailyOrderedSourceConsumer? EsDailySourceConsumer => null;
 
     /// <summary>Gets current provider-neutral market-data state.</summary>
     IMarketDataApi MarketDataApi { get; }

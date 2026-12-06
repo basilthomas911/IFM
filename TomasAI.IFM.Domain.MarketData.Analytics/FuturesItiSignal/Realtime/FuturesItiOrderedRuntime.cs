@@ -20,6 +20,7 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
     readonly Channel<Queued> channel = Channel.CreateBounded<Queued>(
         new BoundedChannelOptions(4096) { SingleReader = true, SingleWriter = false, FullMode = BoundedChannelFullMode.Wait });
     readonly FuturesAtrHotCacheReader atr = new();
+    readonly EsDailyCausalInputCapture esDailyInputs = new();
     readonly CancellationTokenSource lifetime = new();
     readonly SemaphoreSlim captureGate = new(1, 1);
     readonly Func<FuturesMarketPriceUpdatedRealtimeEvent, CancellationToken, ValueTask> callback;
@@ -176,6 +177,9 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
             trade.SourceSequence,trade.EventTimestamp.UtcDateTime,trade.ReceiveTimestamp.UtcDateTime);
         if(command.SourceEventId!=source.Id||command.CommandId!=OriginalCommandId(source)||command.SourceCursor!=cursor||command.Timestamp!=trade.EventTimestamp.UtcDateTime
             ||command.FuturesPrice!=(double)trade.LastPrice)throw new InvalidDataException("Original ITI batch source differs from its frozen causal command.");
+        if (command.MorningObservation is { } morning && (morning.SourceId != source.Id || morning.Size != trade.LastSize
+            || morning.EventTimestampNanoseconds != (source.SourceTrade?.TradeData.EventTimestampNanoseconds ?? 0)))
+            throw new InvalidDataException("Original morning source differs from its frozen size or nanosecond identity.");
     }
     public async ValueTask PrepareBatchAsync(IReadOnlyList<FuturesMarketPriceUpdatedRealtimeEvent> sources,CancellationToken token)
     {
@@ -333,11 +337,15 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
         var identity = $"ITI|{source.Price.ContractId}|{source.Price.ValueDate:yyyyMMdd}|{source.SourceDataset}|{source.Price.PublisherId}|{source.Price.InstrumentId}|{trade.StreamEpochId:N}|{trade.TradeOrdinal}";
         var command = new GenerateFuturesItiSignalCommand(source.Price.ContractId, source.Price.ValueDate, TimeFrameType.Daily,
             trade.EventTimestamp.UtcDateTime, (double)trade.LastPrice, vxPrice);
+        _ = RegimeDiscoverySignalCacheAdapter.TryGetLatestEma(source.Price.ContractId, TimeFrameType.FiveMinutes, out var morningEma);
+        var morning = EsMorningObservationCapture.Capture(source, morningEma) with { ContractVerified = contractReady, TradeUsable = usable };
         command = command with
         {
             CommandId = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(identity)).AsSpan(0,16)),
             Subject = new(ActorType.Command, GenerateFuturesItiSignalCommand.Actor, GenerateFuturesItiSignalCommand.Verb, command.EntityId.Format()),
             DailyAtr = threshold, RequireDailyAtr = true, InputsFrozen = true,
+            MorningObservation = morning,
+            EsDailyInputs = esDailyInputs.Capture(source.Price.ContractId, source.Price.ValueDate, trade.EventTimestamp.UtcDateTime, morning, morningEma, current),
             SourceCaptureRequired=stageOnly,SourceEventId=stageOnly?source.Id:Guid.Empty,
             InputUnavailableReason = usable && contractReady && threshold is not null ? null : unavailable,
             VerifiedEpochStart = verifiedEpochs.Contains(trade.StreamEpochId),
@@ -380,6 +388,8 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
                 while (records.Count < 64 && channel.Reader.TryPeek(out var next) && next.Command.StreamId == first.Command.StreamId
                     && channel.Reader.TryRead(out next)) records.Add(next);
                 var inputs = records.Select(record => record.Command).ToArray();
+                if (context.EsDailySourceConsumer is { } esDaily)
+                    await esDaily.ConsumeAsync(inputs, lifetime.Token).ConfigureAwait(false);
                 var owner = FuturesItiLocalCommandEndpoint.Current
                     ?? throw new InvalidOperationException("ITI fenced command owner is not available.");
                 var prepared = await owner.PrepareInputsAsync(inputs, lifetime.Token).ConfigureAwait(false);

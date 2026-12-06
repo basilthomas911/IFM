@@ -16,6 +16,32 @@ public sealed class MarketDataApiNatsContractTests
     private static string BrokerUrl => Harness.ExplicitBrokerUrl.Value;
 
     [Fact(Timeout = 15000)]
+    public async Task Committed_reconciliation_preserves_the_native_deadline_over_real_NATS()
+    {
+        await using var connections = new NatsConnectionManager();
+        var connection = new MarketDataHostConnection(connections, BrokerUrl, "handoff" + Guid.NewGuid().ToString("N"));
+        var nats = await connection.GetClientAsync(default);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        await using var subscription = await nats.Connection.SubscribeCoreAsync<MarketDataHostRequest>(connection.Scope + ".control",
+            serializer: NatsMessagePackSerializer<MarketDataHostRequest>.Default, cancellationToken: deadline.Token);
+        var server = Task.Run(async () =>
+        {
+            await foreach (var message in subscription.Msgs.ReadAllAsync(deadline.Token))
+            {
+                Assert.Equal("api/ReconcileCommittedSubscriptionsAsync", message.Data!.Path);
+                Assert.Equal(DateTime.MaxValue, message.Data.DeadlineUtc);
+                await message.ReplyAsync(new MarketDataHostReply(MarketDataHostConnection.Encode(true), null),
+                    serializer: NatsMessagePackSerializer<MarketDataHostReply>.Default, cancellationToken: deadline.Token);
+                break;
+            }
+        }, deadline.Token);
+        await nats.PingAsync(deadline.Token);
+        Assert.True(await connection.PostAsync<bool>("api/ReconcileCommittedSubscriptionsAsync", new { }, deadline.Token));
+        await server.WaitAsync(deadline.Token);
+        Assert.False(MarketDataHostConnection.IsRecoveryRequest("api/GetBackendStatusAsync"));
+    }
+
+    [Fact(Timeout = 15000)]
     public async Task Existing_API_supports_nullable_owner_and_polymorphic_result_over_real_NATS()
     {
         await using var connections = new NatsConnectionManager();

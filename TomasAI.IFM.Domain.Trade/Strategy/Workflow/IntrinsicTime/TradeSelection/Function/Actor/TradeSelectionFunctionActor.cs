@@ -79,14 +79,16 @@ public sealed class TradeSelectionFunctionActor(ITradeSelectionFunctionContext a
         IFunctionActorContext<TradeSelectionFunctionActor> context, IActorMessage message)
         => ParseMappedFunction(context, message, _parseMap);
 
-    protected override ValueTask ValidateAsync(IFunctionActorContext<TradeSelectionFunctionActor> context,
+    protected override async ValueTask ValidateAsync(IFunctionActorContext<TradeSelectionFunctionActor> context,
         ActorThreadId threadId, ExecuteTradeSelectionPipelineCommand request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(request);
         cancellationToken.ThrowIfCancellationRequested();
         ValidateMappedCommand(request, _validationMap);
-        return ValueTask.CompletedTask;
+        if (request.WorkflowView.DailyFuturesEntry?.EsDaily is { } evidence
+            && !await context.Container.Resolve<EsDaily.EsDailyDecisionSourceVerifier>().VerifyAsync(evidence, cancellationToken).ConfigureAwait(false))
+            throw new InvalidOperationException("TS.ES_DAILY.COMMITTED_DECISION_SOURCE_MISMATCH");
     }
 
     static readonly IReadOnlyDictionary<Type, Func<FunctionEventContext<ExecuteTradeSelectionPipelineCommand>, TimeProvider,

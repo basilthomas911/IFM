@@ -149,7 +149,7 @@ public sealed class ItiIngressRecoveryTests
         : TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Realtime.Actor.FuturesItiSignalRealtimeActor(context,
             new TomasAI.IFM.Shared.EventModelActor.ResidentActorPilotOptions { FuturesItiOrderedIntakeEnabled = true })
     {
-        public ValueTask TryStart() => OnStartup(context);
+        public ValueTask TryStart() => OnApplicationStartup(context, default);
     }
     [Fact]
     public void Recovery_directory_has_one_exclusive_owner()

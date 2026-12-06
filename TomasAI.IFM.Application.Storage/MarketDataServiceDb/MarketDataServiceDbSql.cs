@@ -169,28 +169,50 @@ public static class MarketDataServiceDbSql
         FROM market_data_service.futures_rollover_contract_assignment ORDER BY contract_role;
         """;
 
-    /// <summary>SQL for list observations.</summary>
-    const string ObservationListProjection =
+    /// <summary>ListDownObservations persistence statement.</summary>
+    internal const string ListDownObservations =
         """
         SELECT watchdog_status_log_id,observation_id,correlation_id,value_date,observed_on_utc,operation_reason,
             major_status,display_health,core_contracts_ready,recovery_attempt,native_backend,native_abi_version,
             native_generation,failure_stage,failure_detail,feed_status_details,row_version
-        FROM market_data_service.watchdog_status_log
+        FROM market_data_service.watchdog_status_log WHERE major_status='Down' ORDER BY observed_on_utc DESC LIMIT $1;
         """;
-    const string ObservationListOrder = " ORDER BY observed_on_utc DESC LIMIT ";
-    internal const string ListObservations = ObservationListProjection + ObservationListOrder + "$1";
+
+    /// <summary>ListObservations persistence statement.</summary>
+    internal const string ListObservations =
+        """
+        SELECT watchdog_status_log_id,observation_id,correlation_id,value_date,observed_on_utc,operation_reason,
+            major_status,display_health,core_contracts_ready,recovery_attempt,native_backend,native_abi_version,
+            native_generation,failure_stage,failure_detail,feed_status_details,row_version
+        FROM market_data_service.watchdog_status_log ORDER BY observed_on_utc DESC LIMIT $1;
+        """;
+
+    /// <summary>ListObservationsByDate persistence statement.</summary>
     internal const string ListObservationsByDate =
-        ObservationListProjection + " WHERE value_date=$1" + ObservationListOrder + "$2";
-    internal const string ListObservationsByStatus =
-        ObservationListProjection + " WHERE major_status=$1" + ObservationListOrder + "$2";
-    internal const string ListUpObservations =
-        ObservationListProjection + " WHERE major_status='Up'" + ObservationListOrder + "$1";
-    internal const string ListResettingObservations =
-        ObservationListProjection + " WHERE major_status='Resetting'" + ObservationListOrder + "$1";
-    internal const string ListDownObservations =
-        ObservationListProjection + " WHERE major_status='Down'" + ObservationListOrder + "$1";
+        """
+        SELECT watchdog_status_log_id,observation_id,correlation_id,value_date,observed_on_utc,operation_reason,
+            major_status,display_health,core_contracts_ready,recovery_attempt,native_backend,native_abi_version,
+            native_generation,failure_stage,failure_detail,feed_status_details,row_version
+        FROM market_data_service.watchdog_status_log WHERE value_date=$1 ORDER BY observed_on_utc DESC LIMIT $2;
+        """;
+
+    /// <summary>ListObservationsByDateAndStatus persistence statement.</summary>
     internal const string ListObservationsByDateAndStatus =
-        ObservationListProjection + " WHERE value_date=$1 AND major_status=$2" + ObservationListOrder + "$3";
+        """
+        SELECT watchdog_status_log_id,observation_id,correlation_id,value_date,observed_on_utc,operation_reason,
+            major_status,display_health,core_contracts_ready,recovery_attempt,native_backend,native_abi_version,
+            native_generation,failure_stage,failure_detail,feed_status_details,row_version
+        FROM market_data_service.watchdog_status_log WHERE value_date=$1 AND major_status=$2 ORDER BY observed_on_utc DESC LIMIT $3;
+        """;
+
+    /// <summary>ListObservationsByStatus persistence statement.</summary>
+    internal const string ListObservationsByStatus =
+        """
+        SELECT watchdog_status_log_id,observation_id,correlation_id,value_date,observed_on_utc,operation_reason,
+            major_status,display_health,core_contracts_ready,recovery_attempt,native_backend,native_abi_version,
+            native_generation,failure_stage,failure_detail,feed_status_details,row_version
+        FROM market_data_service.watchdog_status_log WHERE major_status=$1 ORDER BY observed_on_utc DESC LIMIT $2;
+        """;
 
     /// <summary>SQL for list open dataset incidents.</summary>
     internal const string ListOpenDatasetIncidents =
@@ -198,6 +220,24 @@ public static class MarketDataServiceDbSql
         SELECT transition_id,correlation_id,snapshot,row_version
         FROM market_data_service.dataset_incident_current
         WHERE is_open=TRUE ORDER BY dataset;
+        """;
+
+    /// <summary>ListResettingObservations persistence statement.</summary>
+    internal const string ListResettingObservations =
+        """
+        SELECT watchdog_status_log_id,observation_id,correlation_id,value_date,observed_on_utc,operation_reason,
+            major_status,display_health,core_contracts_ready,recovery_attempt,native_backend,native_abi_version,
+            native_generation,failure_stage,failure_detail,feed_status_details,row_version
+        FROM market_data_service.watchdog_status_log WHERE major_status='Resetting' ORDER BY observed_on_utc DESC LIMIT $1;
+        """;
+
+    /// <summary>ListUpObservations persistence statement.</summary>
+    internal const string ListUpObservations =
+        """
+        SELECT watchdog_status_log_id,observation_id,correlation_id,value_date,observed_on_utc,operation_reason,
+            major_status,display_health,core_contracts_ready,recovery_attempt,native_backend,native_abi_version,
+            native_generation,failure_stage,failure_detail,feed_status_details,row_version
+        FROM market_data_service.watchdog_status_log WHERE major_status='Up' ORDER BY observed_on_utc DESC LIMIT $1;
         """;
 
     /// <summary>SQL for persist dataset incident.</summary>
@@ -220,6 +260,18 @@ public static class MarketDataServiceDbSql
           row_version=market_data_service.dataset_incident_current.row_version+1
         WHERE EXISTS(SELECT 1 FROM history)
         RETURNING row_version;
+        """;
+
+    /// <summary>PersistenceMarketDataServiceDbContextExtensionsStatement1 database operation.</summary>
+    internal const string PersistenceMarketDataServiceDbContextExtensionsStatement1 =
+        """
+        SELECT r.id,COALESCE(w.source_version,0),COALESCE(w.source_event_id,'00000000-0000-0000-0000-000000000000'::uuid),COALESCE(w.fact_digest,'')
+        FROM market_data_service.stage4_intent_current c
+        CROSS JOIN jsonb_to_recordset($4::jsonb) AS r(id text,owner text)
+        LEFT JOIN market_data_service.stage4_authority_watermark w
+          ON w.scope=c.scope AND w.dataset=c.dataset AND w.source_id=r.id AND w.owner_digest=r.owner
+          AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(c.snapshot->'Authorities') a WHERE a->>'SourceId'=r.id)
+        WHERE c.scope=$1 AND c.dataset=$2 AND c.revision=$3;
         """;
 
     /// <summary>SQL for read durable current.</summary>
@@ -250,13 +302,38 @@ public static class MarketDataServiceDbSql
         WHERE scope=$1 AND dataset=$2 AND delivered_at_utc IS NULL ORDER BY revision LIMIT $3;
         """;
 
-    const string RecoveryLogDateFilter = "SELECT payload FROM market_data_service.marketdata_recovery_log WHERE value_date=$1";
-    const string RecoveryLogOrder = " ORDER BY operation_id,sequence LIMIT ";
-    internal const string ReadRecoveryLogByDate = RecoveryLogDateFilter + RecoveryLogOrder + "$2";
-    internal const string ReadRecoveryLogByDataset = RecoveryLogDateFilter + " AND dataset=$2" + RecoveryLogOrder + "$3";
-    internal const string ReadRecoveryLogByOperation = RecoveryLogDateFilter + " AND operation_id=$2" + RecoveryLogOrder + "$3";
+    /// <summary>Reads a compacted source fence, including conflicting reuse of its owner.</summary>
+    internal const string ReadDurableWatermark =
+        """
+        SELECT source_id,source_version,source_event_id,fact_digest,owner_digest
+        FROM market_data_service.stage4_authority_watermark
+        WHERE scope=$1 AND dataset=$2 AND (source_id=$3 OR owner_digest=$4)
+        ORDER BY (source_id=$3) DESC LIMIT 1;
+        """;
+
+    /// <summary>ReadRecoveryLogByDataset persistence statement.</summary>
+    internal const string ReadRecoveryLogByDataset =
+        """
+        SELECT payload FROM market_data_service.marketdata_recovery_log WHERE value_date=$1 AND dataset=$2 ORDER BY operation_id,sequence LIMIT $3;
+        """;
+
+    /// <summary>ReadRecoveryLogByDatasetAndOperation persistence statement.</summary>
     internal const string ReadRecoveryLogByDatasetAndOperation =
-        RecoveryLogDateFilter + " AND dataset=$2 AND operation_id=$3" + RecoveryLogOrder + "$4";
+        """
+        SELECT payload FROM market_data_service.marketdata_recovery_log WHERE value_date=$1 AND dataset=$2 AND operation_id=$3 ORDER BY operation_id,sequence LIMIT $4;
+        """;
+
+    /// <summary>ReadRecoveryLogByDate persistence statement.</summary>
+    internal const string ReadRecoveryLogByDate =
+        """
+        SELECT payload FROM market_data_service.marketdata_recovery_log WHERE value_date=$1 ORDER BY operation_id,sequence LIMIT $2;
+        """;
+
+    /// <summary>ReadRecoveryLogByOperation persistence statement.</summary>
+    internal const string ReadRecoveryLogByOperation =
+        """
+        SELECT payload FROM market_data_service.marketdata_recovery_log WHERE value_date=$1 AND operation_id=$2 ORDER BY operation_id,sequence LIMIT $3;
+        """;
 
     /// <summary>SQL for reserve durable lease identity.</summary>
     internal const string ReserveDurableLeaseIdentity =
@@ -294,14 +371,6 @@ public static class MarketDataServiceDbSql
         SET revision=$3,snapshot=$4::jsonb WHERE scope=$1 AND dataset=$2 AND revision=$5;
         """;
 
-    /// <summary>Reads a compacted source fence, including conflicting reuse of its owner.</summary>
-    internal const string ReadDurableWatermark = """
-        SELECT source_id,source_version,source_event_id,fact_digest,owner_digest
-        FROM market_data_service.stage4_authority_watermark
-        WHERE scope=$1 AND dataset=$2 AND (source_id=$3 OR owner_digest=$4)
-        ORDER BY (source_id=$3) DESC LIMIT 1;
-        """;
-
     /// <summary>SQL for update durable watermark.</summary>
     internal const string UpdateDurableWatermark =
         """
@@ -325,4 +394,5 @@ public static class MarketDataServiceDbSql
             major_status,display_health,core_contracts_ready,recovery_attempt,native_backend,native_abi_version,
             native_generation,failure_stage,failure_detail,feed_status_details,row_version;
         """;
+
 }

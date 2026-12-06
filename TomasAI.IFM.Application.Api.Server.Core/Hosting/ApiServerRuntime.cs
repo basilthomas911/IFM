@@ -47,7 +47,6 @@ public sealed partial class ApiServerLifecycle
         }
 
         var preflightFailures = new System.Collections.Concurrent.ConcurrentQueue<Exception>();
-        var configurationReady = false;
         // PostgreSQL can race on CREATE SCHEMA IF NOT EXISTS when the namespace
         // does not exist yet. Only these table steps share the prerequisite.
         var marketDataNamespace = RunPreflightAsync("Market Data namespace", async () =>
@@ -65,17 +64,6 @@ public sealed partial class ApiServerLifecycle
                 using var schemaDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
                 await app.Services.GetRequiredService<EventSourceSchemaDb>()
                     .EnsureAggregateCheckpointSchemaAsync(schemaDeadline.Token);
-            }),
-            RunPreflightAsync("Broker order projection", async () =>
-            {
-
-                using var deadline = CancellationTokenSource.CreateLinkedTokenSource(app.Lifetime.ApplicationStopping);
-                deadline.CancelAfter(TimeSpan.FromSeconds(30));
-                var container = app.Services.GetRequiredService<SimpleInjector.Container>();
-                var store = container.GetInstance<IBrokerOrderReadStore>();
-                var rebuilder = new BrokerOrderReadModelRebuilder(app.Services.GetRequiredService<IPostgresEventTransaction>());
-                var restored = await rebuilder.RebuildAsync(store, deadline.Token);
-                logger.LogInformation("Restored {Count} broker-order definitions from committed snapshots.", restored);
             }),
             RunPreflightAsync("Recovery schema", async () =>
             {
@@ -127,12 +115,7 @@ public sealed partial class ApiServerLifecycle
                 using var schemaDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
                 await app.Services.GetRequiredService<MarketDataSchemaDb>().CreateAsync(
                     ["historical_data_loader", "historical_analytics_attempt_projection"], schemaDeadline.Token);
-                var storage = app.Services.GetRequiredService<TomasAI.IFM.Application.Storage.IDbContextFactory>().MarketDataDb;
-                while (await storage.ReadUnprojectedHistoricalDataLoadsAsync(schemaDeadline.Token) is { Count: > 0 } legacy)
-                    foreach (var checkpoint in legacy)
-                        await storage.BackfillHistoricalAnalyticsProgressAsync(
-                            TomasAI.IFM.Application.MarketData.Contracts.Historical.HistoricalAnalyticsDiagnosticsProjection.From(checkpoint),
-                            schemaDeadline.Token);
+
             }),
             RunPreflightAsync("Indicator seed coverage schema", async () =>
             {
@@ -146,40 +129,9 @@ public sealed partial class ApiServerLifecycle
                     app.Services.GetRequiredService<TomasAI.IFM.Shared.Storage.IDbConnectionSettings>(),
                     app.Services.GetRequiredService<ILogger<TomasAI.IFM.Framework.Storage.DbProvider>>()).CreateAllAsync();
 
-                var migratedParameters = await app.Services.GetRequiredService<TomasAI.IFM.Domain.Reference.ParameterSets.Migration.ParameterCatalogMigrationService>()
-                    .ExecuteAsync(app.Lifetime.ApplicationStopping);
-                logger.LogInformation("Typed parameter catalog migration completed: {SourceFacts} source facts replayed", migratedParameters);
-                configurationReady = true;
+
             })
         ).ConfigureAwait(false);
-        if (configurationReady)
-            await RunPreflightAsync("Development strategy defaults", async () =>
-            {
-                var workflowOptions = app.Services.GetRequiredService<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Realtime.Actor.IntrinsicTimeStrategyWorkflowOptions>();
-                if (app.Environment.IsDevelopment()
-                && workflowOptions.ProvisionDevelopmentMarketConditionAssessmentDefaults)
-                {
-                    var regimeDefaults = await app.Services
-                    .GetRequiredService<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Development.RegimeDiscoveryDefaultProvisioner>()
-                    .EnsureAsync(DateTime.UtcNow, "IFM Development startup");
-                    Log.Information(
-                    "Development Regime Discovery defaults ready: {ExistingProfiles} existing, {PublishedProfiles} published",
-                    regimeDefaults.ExistingProfiles,
-                    regimeDefaults.PublishedProfiles);
-                    var defaults = await app.Services
-                    .GetRequiredService<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Development.MarketConditionAssessmentDefaultProvisioner>()
-                    .EnsureAsync(workflowOptions.MarketConditionAssessmentProfileId, DateTime.UtcNow, "IFM Development startup");
-                    Log.Information(
-                    "Development Market Condition Assessment defaults ready for {MarketProfileId}: {ExistingProfiles} existing, {PublishedProfiles} published, {ReplacedProfiles} replaced",
-                    workflowOptions.MarketConditionAssessmentProfileId,
-                    defaults.ExistingProfiles,
-                    defaults.PublishedProfiles,
-                    defaults.ReplacedProfiles);
-                }
-            });
-        else
-            logger.LogWarning("API startup step Development strategy defaults blocked by configuration initialization.");
-
         if (!preflightFailures.IsEmpty)
         {
             logger.LogError("API startup blocked HTTP and actor startup because prerequisite checks failed.");
@@ -211,6 +163,8 @@ public sealed partial class ApiServerLifecycle
         // any NATS actor subscriptions. If Kestrel cannot bind (for example, a
         // duplicate API host owns the port), no actor can consume messages from
         // a service provider that is immediately torn down.
+        var systemBootstrap = ActorSystemBootstrap.For(app.Services.GetRequiredService<IActorSupervisor>());
+        systemBootstrap.RequireCoordinatedStartup();
         await app.StartAsync();
         if (HistoricalSessionReplay.Active is null)
         await new NatsJetStreamStartupPurge(
@@ -236,44 +190,22 @@ public sealed partial class ApiServerLifecycle
                 app.Lifetime.ApplicationStopping);
                 actorStartupDeadline.CancelAfter(orchestration.ActorStartupTimeout);
                 await app.MapEventModelActorsAsync(logger, actorStartupDeadline.Token);
+                actorsStarted = true;
+                if (!await app.Services.GetRequiredService<TomasAI.IFM.Application.Api.Server.Core.Startup.Readiness.IApplicationBootstrapReadiness>()
+                    .IsHealthyAsync(actorStartupDeadline.Token).ConfigureAwait(false))
+                    throw new InvalidOperationException("System bootstrap health verification failed; business startup is blocked.");
+                systemBootstrap.Complete();
+                await systemBootstrap.ActivateControlPlaneAsync(actorStartupDeadline.Token).ConfigureAwait(false);
+                logger.LogInformation("System bootstrap complete: infrastructure and actor initialization verified; Application startup may begin.");
                 actorStartupSignal.Complete();
             }
             catch (Exception exception)
             {
                 actorStartupSignal.Fail(exception);
+                systemBootstrap.Fail(exception);
                 throw;
             }
             actorsStarted = true;
-            var developmentPortfolio = app.Services.GetRequiredService<DevelopmentTradingPortfolioOptions>();
-            if (app.Environment.IsDevelopment()
-            && developmentPortfolio.Enabled
-            && string.IsNullOrWhiteSpace(app.Configuration["IFM_TEST_ACTOR_DOMAIN"]))
-            {
-                using var provisioningDeadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
-                var provisioner = app.Services.GetRequiredService<DevelopmentTradingPortfolioProvisioner>();
-                await provisioner.EnsureAsync(provisioningDeadline.Token);
-                if (args.Contains("--verify-development-provisioning", StringComparer.Ordinal))
-                {
-                    var seeder = app.Services.GetServices<IHostedService>().OfType<DevelopmentOptionChainParameterSeeder>().Single();
-                    if (!await seeder.EnsureAsync(provisioningDeadline.Token))
-                    throw new InvalidOperationException("Development option-chain defaults were not published.");
-                    var expected = DevelopmentTradingPortfolioDefaults.OptionCacheProfiles();
-                    var database = app.Services.GetRequiredService<TomasAI.IFM.Application.Storage.IDbContextFactory>();
-                    var projectionDeadline = DateTime.UtcNow.AddSeconds(15);
-                    while (true)
-                    {
-                        var persisted = await database.MarketDataDb.ReadPublishedAsync("Development", provisioningDeadline.Token);
-                        if (expected.All(profile => persisted.Any(row => row.ParameterSetId == profile.ParameterSetId && row.Hash() == profile.Hash()))) break;
-                        if (DateTime.UtcNow >= projectionDeadline) throw new InvalidOperationException("Development option-chain default projection did not complete.");
-                        await Task.Delay(100, provisioningDeadline.Token);
-                    }
-                    Log.Information("Verified three authoritative option-chain profiles in ScyllaDB.");
-                    var repeated = await provisioner.EnsureAsync(provisioningDeadline.Token);
-                    Log.Information("Development provisioning repeated successfully: {Report}",
-                    System.Text.Json.JsonSerializer.Serialize(repeated));
-                    app.Lifetime.StopApplication();
-                }
-            }
             await app.WaitForShutdownAsync();
         }
         finally

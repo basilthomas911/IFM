@@ -24,6 +24,8 @@ public record GenerateFuturesItiSignalCommand : ICommand<FuturesItiSignalEntityI
     protected GenerateFuturesItiSignalCommand(GenerateFuturesItiSignalCommand original)
     {
         DailyAtr = original.DailyAtr;
+        MorningObservation = original.MorningObservation;
+        EsDailyInputs = original.EsDailyInputs;
         RequireDailyAtr = original.RequireDailyAtr;
         SourceCursor = original.SourceCursor;
         SourceCaptureRequired = original.SourceCaptureRequired;
@@ -62,6 +64,8 @@ public record GenerateFuturesItiSignalCommand : ICommand<FuturesItiSignalEntityI
     [Key(18)] public bool VerifiedEpochStart { get; init; }
     [Key(19)] public bool SourceCaptureRequired { get; init; }
     [Key(20)] public Guid SourceEventId { get; init; }
+    [Key(21)] public EsMorningFrozenObservation? MorningObservation { get; init; }
+    [Key(22)] public EsDailyFrozenInputs? EsDailyInputs { get; init; }
     // Local capabilities never survive a network round trip or deserialization.
     [IgnoreMember] public object? ResidentAdmission { get; init; }
     [IgnoreMember] public long JournalSequence { get; init; }

@@ -5,6 +5,7 @@ namespace TomasAI.IFM.Domain.Trade.Shared;
 
 /// <summary>One coherent whole-strategy position version.</summary>
 [MessagePackObject]
+[MessagePackFormatter(typeof(StrategyPositionSnapshotFormatter))]
 public sealed record StrategyPositionSnapshot
 {
     [Key(0)] public ushort SchemaVersion { get; init; } = 2;
@@ -50,6 +51,10 @@ public sealed record StrategyPositionSnapshot
     public DailyFuturesEntryState? DailyFuturesEntry { get; init; }
     [Key(27)] [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public StoredPositionClosingQuote[]? EndOfDayClosingQuotes { get; init; }
+    [Key(28)] [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EsMorningPositionMonitoring? MorningMonitoring { get; init; }
+    [Key(29)] [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring? EsDailyMonitoring { get; init; }
 
 }
 

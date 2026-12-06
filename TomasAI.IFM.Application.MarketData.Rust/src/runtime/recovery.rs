@@ -445,8 +445,11 @@ impl Recovery {
             if state.status.root_error.is_none() {
                 state.status.root_error = Some("Dataset readiness deadline expired".into());
             }
-            state.status.latest_error =
-                Some("The two-minute dataset recovery deadline expired".into());
+            let deadline_error="The two-minute dataset recovery deadline expired";
+            state.status.latest_error = Some(bounded(&match state.status.latest_error.as_deref() {
+                Some(last) if last!=deadline_error => format!("{deadline_error}; last failure: {last}"),
+                _=>deadline_error.to_owned(),
+            }));
             Self::audit_start(state);
             if !state.reset_available {
                 let status = state.status.clone();

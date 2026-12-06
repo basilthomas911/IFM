@@ -1,4 +1,4 @@
-using TomasAI.IFM.Application.Storage.FileSystem;
+using TomasAI.IFM.Application.SystemAdmin.Artifacts;
 using System.Text;
 namespace TomasAI.IFM.Domain.SystemAdmin.UnitTests;
 /// <summary>Checks complete paged UTF-8 output and artifact boundaries.</summary>

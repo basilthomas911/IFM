@@ -22,7 +22,9 @@ public sealed class CertifiedReplayArchiveInputsTests
             var manifest=Path.Combine(target,"archive-prefix-copy.json");await File.WriteAllTextAsync(manifest,JsonSerializer.Serialize(new{kind="CommittedSourceArchivePrefixes",archiveOwnershipOnly=true,boundary=prefix,files}));var manifestSha=Hash(manifest);
             CertifiedReplayArchiveInputs.Prepare(copy,session,manifest,manifestSha,Path.Combine(root,"restored"),true);
             await using(var reader=new DurableRealtimeSessionArchive(new(){Enabled=true,Directory=copy,SessionId=session}))
-            {Assert.Single(reader.ReadCommitted());CertifiedReplayArchiveInputs.Prepare(copy,session,manifest,manifestSha,Path.Combine(root,"restored"),true);}
+            {Assert.Single(reader.ReadCommitted());}
+            // The archive handle owns writable receipt sidecars; release it before certifying the immutable copy again.
+            CertifiedReplayArchiveInputs.Prepare(copy,session,manifest,manifestSha,Path.Combine(root,"restored"),true);
             Assert.False(Directory.Exists(Path.Combine(root,"restored")));
             Assert.Throws<InvalidDataException>(()=>CertifiedReplayArchiveInputs.Prepare(live,session,manifest,manifestSha,root,true));
             var body=files.First(file=>file.relativePath.EndsWith(".rto",StringComparison.Ordinal));using(var stream=new FileStream(Path.Combine(target,body.relativePath),FileMode.Open,FileAccess.ReadWrite)){stream.Position=stream.Length-1;var value=stream.ReadByte();stream.Position=stream.Length-1;stream.WriteByte((byte)(value^1));}

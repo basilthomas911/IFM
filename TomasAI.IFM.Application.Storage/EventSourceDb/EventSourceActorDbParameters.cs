@@ -573,3 +573,70 @@ internal readonly record struct MaintenanceSourceStream(string Stream) : IBindVa
 {
     public object Bind() => Values(Text(Stream));
 }
+
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
+internal readonly record struct InvalidateFuturesItiSeals(string[] Streams, Guid[] Epochs) : IBindValue
+{
+    internal object?[] Values => [Streams, Epochs];
+    public object Bind() => Values;
+}
+
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
+internal readonly record struct ReadFuturesItiSource(string Stream, Guid Epoch, long Ordinal) : IBindValue
+{
+    internal object?[] Values => [Stream, Epoch, Ordinal];
+    public object Bind() => Values;
+}
+
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
+internal readonly record struct CheckpointFuturesItiInput(string Stream, long InputId, long Version) : IBindValue
+{
+    internal object?[] Values => [Stream, InputId, Version];
+    public object Bind() => Values;
+}
+
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
+internal readonly record struct BindFuturesItiRoot(Guid Root) : IBindValue
+{
+    internal object?[] Values => [Root];
+    public object Bind() => Values;
+}
+
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
+internal readonly record struct ReadFuturesItiBridge(string Stream, Guid Prior, long Ordinal, long Sequence) : IBindValue
+{
+    internal object?[] Values => [Stream, Prior, Ordinal, Sequence];
+    public object Bind() => Values;
+}
+
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
+internal readonly record struct BridgeFuturesItiEpoch(string Stream, Guid Prior, long Ordinal, long Sequence, Guid Next) : IBindValue
+{
+    internal object?[] Values => [Stream, Prior, Ordinal, Sequence, Next];
+    public object Bind() => Values;
+}
+
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
+internal readonly record struct SealFuturesItiEpoch(string Stream, Guid Epoch, long Ordinal, long Sequence) : IBindValue
+{
+    internal object?[] Values => [Stream, Epoch, Ordinal, Sequence];
+    public object Bind() => Values;
+}
+
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
+internal readonly record struct AppendFuturesItiInputs(IReadOnlyList<TomasAI.IFM.Shared.EventSourcing.ViewModels.FuturesItiJournalInput> Inputs) : IBindValue
+{
+    internal object?[] Values => [Inputs.Select(input => input.CommandId).ToArray(), Inputs.Select(input => input.Stream).ToArray(),
+        Inputs.Select(input => input.Dataset).ToArray(), Inputs.Select(input => input.PublisherId).ToArray(),
+        Inputs.Select(input => input.InstrumentId).ToArray(), Inputs.Select(input => input.Epoch).ToArray(),
+        Inputs.Select(input => input.Ordinal).ToArray(), Inputs.Select(input => input.MarketTicks).ToArray(),
+        Inputs.Select(input => input.Payload).ToArray()];
+    public object Bind() => Values;
+}
+
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
+internal readonly record struct ResidentFenceValues(long Fence) : IBindValue
+{
+    internal object?[] Values => [Fence];
+    public object Bind() => Values;
+}

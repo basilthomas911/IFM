@@ -282,9 +282,13 @@ public sealed class StoredSessionIndicatorSeedTests
         FuturesTradeSessionBarReadModel[] expected = Enumerable.Range(0, 48)
             .Select(_ => new FuturesTradeSessionBarReadModel { ContractId = "ES20261218", TimeFrame = frame }).ToArray();
         market.ReadIndicatorSeedBarsAsync("ES20261218", frame, Arg.Any<CancellationToken>()).Returns(Task.FromResult(expected));
+        var logger = Substitute.For<Microsoft.Extensions.Logging.ILogger<StoredSessionIndicatorSeedReader>>();
         var reader = new StoredSessionIndicatorSeedReader(db, new CmeFuturesMarketSessionCalendar(), new Clock(Start.AddHours(3)),
-            NullLogger<StoredSessionIndicatorSeedReader>.Instance, market);
+            logger, market);
         Assert.Same(expected, await reader.ReadAsync("ES20261218", frame, 48, default));
+        Assert.DoesNotContain(logger.ReceivedCalls(), call => call.GetMethodInfo().Name == "Log"
+            && call.GetArguments()[0] is Microsoft.Extensions.Logging.LogLevel level
+            && level >= Microsoft.Extensions.Logging.LogLevel.Warning);
         await market.Received(1).ReadIndicatorSeedBarsAsync("ES20261218", frame, Arg.Any<CancellationToken>());
         if (frame == TimeFrameType.FourHours)
             await ticks.DidNotReceive().GetRawFuturesTradeWindowAsync(Arg.Any<string>(), Arg.Any<DateOnly>(), Arg.Any<TimeOnly>(), Arg.Any<TimeOnly>(), Arg.Any<CancellationToken>());

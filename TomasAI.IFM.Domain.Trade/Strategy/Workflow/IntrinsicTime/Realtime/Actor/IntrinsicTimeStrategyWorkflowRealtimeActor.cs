@@ -61,7 +61,7 @@ public sealed partial class IntrinsicTimeStrategyWorkflowRealtimeActor(IRealtime
         [StrategyWorkflowStage.RiskManagement] = static (context, snapshot) => RiskManager.Realtime.ExecuteRiskManagement.ExecuteAsync(snapshot, RequireEventContext(context))
     };
     /// <inheritdoc/>
-    protected override async ValueTask OnStartup(IEventActorContext<IntrinsicTimeStrategyWorkflowRealtimeActor> context)
+    protected override async ValueTask OnApplicationStartup(IEventActorContext<IntrinsicTimeStrategyWorkflowRealtimeActor> context, CancellationToken cancellationToken)
     {
         // The hosted owner recovers independently of actor admission. An unavailable
         // historical destination must not prevent unrelated assignment mailboxes starting.

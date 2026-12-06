@@ -58,6 +58,7 @@ public sealed class IntrinsicTimeStrategyWorkflowMessageContractTests
         nameof(FailTradeSelectionCommand),
         nameof(PrepareRiskManagementCommand),
         nameof(RedispatchCurrentStrategyPipelineCommand),
+        nameof(SettleDailyFuturesEntryCommand),
         nameof(TimeoutMarketConditionCommand),
         nameof(TimeoutOrderCompositionCommand),
         nameof(TimeoutRegimeDiscoveryCommand),
@@ -134,7 +135,7 @@ public sealed class IntrinsicTimeStrategyWorkflowMessageContractTests
         foreach (var type in CommandTypes.Concat(EventTypes))
         {
             var keyedProperties = GetKeyedProperties(type);
-            if (type == typeof(IntrinsicTimeStrategySignalQueuedEvent))
+            if (type == typeof(IntrinsicTimeStrategySignalQueuedEvent) || type == typeof(SettleDailyFuturesEntryCommand))
             {
                 // This append-only event uses MessagePack's property-initialization contract.
                 type.GetConstructor(Type.EmptyTypes).Should().NotBeNull();
@@ -275,11 +276,11 @@ public sealed class IntrinsicTimeStrategyWorkflowMessageContractTests
 
     static object CreatePopulatedContract(Type type)
     {
-        if (type == typeof(IntrinsicTimeStrategySignalQueuedEvent))
+        if (type == typeof(IntrinsicTimeStrategySignalQueuedEvent) || type == typeof(SettleDailyFuturesEntryCommand))
         {
-            var queued = new IntrinsicTimeStrategySignalQueuedEvent();
+            var queued = Activator.CreateInstance(type)!;
             foreach (var (property, _) in GetKeyedProperties(type))
-                property.SetValue(queued, CreateSampleValue(property.PropertyType, LowerFirst(property.Name), false));
+                property.SetValue(queued, CreateSampleValue(property.PropertyType, LowerFirst(property.Name), typeof(ICommand).IsAssignableFrom(type)));
             return queued;
         }
         var constructor = type.GetConstructors().Single(candidate =>
@@ -293,6 +294,15 @@ public sealed class IntrinsicTimeStrategyWorkflowMessageContractTests
 
     static object CreateSampleValue(Type type, string parameterName, bool isCommand)
     {
+        if (type == typeof(Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence))
+            return new Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence
+            {
+                DecisionEventLogId = 42, DecisionStreamVersion = 3, DecisionSourceEventId = Guid.NewGuid(),
+                SessionId = new(Guid.NewGuid(), new(2026, 8, 25), "ES20260918", "RawWithInitialBarCalibration.v1"),
+                Decision = new() { Id = Guid.NewGuid(), Accepted = true, Policy = "ES.Daily.MorningBull.GuardedEntry.v1",
+                    DcIndicators = new() }, Portfolio = new(Guid.NewGuid(), 1, "strategy-workflow.es-daily-portfolio", new('a', 64)),
+                AssignmentId = Guid.NewGuid(), AssignmentRevision = 1, SourceEpoch = Guid.NewGuid()
+            };
         if (type == typeof(ExecuteIntrinsicTimeStrategyWorkflowCommand))
             return CreatePopulatedContract(type);
         if (type == typeof(Guid) || type == typeof(Guid?))

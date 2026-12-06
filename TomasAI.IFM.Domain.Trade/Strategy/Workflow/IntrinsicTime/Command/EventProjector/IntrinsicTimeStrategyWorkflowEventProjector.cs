@@ -156,6 +156,8 @@ public sealed class IntrinsicTimeStrategyWorkflowEventProjector : ConventionalEv
             }
             if (!snapshot.SkipPipelineDispatch)
                 await _subscriptionProjection.ProjectCommittedAsync(snapshot, context).ConfigureAwait(false);
+            if (EsDaily.EsDailyCapacitySettlementService.DefinitiveNoTrade(snapshot.State))
+                await _actorContext.Container.Resolve<EsDaily.EsDailyCapacitySettlementService>().NoTradeAsync(snapshot, context).ConfigureAwait(false);
             if (_actorContext.Logger.IsEnabled(global::Microsoft.Extensions.Logging.LogLevel.Information))
             {
                 var loggingArgument1 = snapshot.WorkflowId.ToString();

@@ -20,7 +20,7 @@ public sealed partial class TradeSelectionRuntimeTests
         var view = MessagePackBinarySerializer.Shared.Deserialize<IntrinsicTimeStrategyWorkflowView>(
             await File.ReadAllBytesAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "ready-futures-no-trade-view.msgpack")))!;
         view.EntryCommit!.Approval.HasValidFingerprint().Should().BeTrue();
-        await using var host = Host(); _ = host.CreateClient();
+        await using var host = Host(); await IsolatedApplicationStartup.StartHostAsync(host);
         try
         {
             var context = (IIntrinsicTimeStrategyWorkflowCommandContext)host.Services.GetRequiredService<SimpleInjector.Container>()

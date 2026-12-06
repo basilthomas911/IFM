@@ -15,6 +15,7 @@ public sealed class UsTreasuryCurve(HttpClient client, TimeProvider? timeProvide
     public const string Source = "USTreasury";
     public const string Series = "daily_treasury_yield_curve";
     public const string Endpoint = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml";
+    public const string PublishedEndpoint = "https://home.treasury.gov/sites/default/files/interest-rates/yield.xml";
     public const string ConventionEvidence = "https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics/interest-rates-frequently-asked-questions";
     public static TreasuryRateConversionPolicy ConversionPolicy { get; } = new(Source, Series,
         TreasuryRateConvention.UsTreasuryCmtNominalSemiannual, "USTreasury-ParCmt-Semiannual/v1", ConventionEvidence);
@@ -33,6 +34,7 @@ public sealed class UsTreasuryCurve(HttpClient client, TimeProvider? timeProvide
     readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
     readonly SemaphoreSlim gate = new(1, 1);
     readonly Dictionary<DateOnly, (DateTimeOffset Expires, ImmutableArray<TreasuryCurveSnapshot> Rows)> months = new();
+    (DateTimeOffset Expires, ImmutableArray<TreasuryCurveSnapshot> Rows)? published;
     public string DownloadLogProvider => Source;
 
     /// <inheritdoc/>
@@ -49,10 +51,60 @@ public sealed class UsTreasuryCurve(HttpClient client, TimeProvider? timeProvide
     /// <inheritdoc/>
     public async Task<TreasuryCurveSnapshot?> GetLatestAsync(DateOnly asOfDate, CancellationToken cancellationToken = default)
     {
+        using var operationTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(30), clock);
+        using var operation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, operationTimeout.Token);
+        cancellationToken = operation.Token;
         var from = DateOnly.FromDayNumber(Math.Max(new DateOnly(1990, 1, 1).DayNumber, asOfDate.DayNumber - 13));
-        var rows = await GetRangeAsync(from, asOfDate, cancellationToken).ConfigureAwait(false);
-        return rows.Count > 0 ? rows[^1] : null;
+        await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            if (published is { } cached && cached.Expires > clock.GetUtcNow()
+                && cached.Rows.LastOrDefault(row => row.ValueDate >= from && row.ValueDate <= asOfDate) is { } known)
+                return months.Values.Where(month => month.Expires > clock.GetUtcNow()).SelectMany(month => month.Rows)
+                    .Where(row => row.ValueDate >= known.ValueDate && row.ValueDate <= asOfDate).Append(known)
+                    .MaxBy(row => row.ValueDate);
+        }
+        finally { gate.Release(); }
+        TreasuryCurveSnapshot? monthly = null;
+        try
+        {
+            var rows = await GetRangeAsync(from, asOfDate, cancellationToken).ConfigureAwait(false);
+            monthly = rows.Count > 0 ? rows[^1] : null;
+        }
+        catch (HttpRequestException error) when (error.StatusCode == System.Net.HttpStatusCode.NotFound)
+        { /* Latest-only fallback may cross a month boundary; range coverage remains exact. */ }
+        if (monthly?.ValueDate == asOfDate) return monthly;
+        // A successful monthly endpoint can lag the official published report.
+        // Compare original observations; pricing still owns deadline qualification.
+        await gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            try { await ReadPublishedLockedAsync(cancellationToken).ConfigureAwait(false); }
+            catch (HttpRequestException) when (monthly is not null) { return monthly; }
+            var latest = published!.Value.Rows.LastOrDefault(row => row.ValueDate >= from && row.ValueDate <= asOfDate);
+            return latest is not null && (monthly is null || latest.ValueDate > monthly.ValueDate) ? latest : monthly;
+        }
+        finally { gate.Release(); }
     }
+
+    async Task ReadPublishedLockedAsync(CancellationToken token)
+    {
+        if (published is not { } cached || cached.Expires <= clock.GetUtcNow())
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(PublishedEndpoint));
+            request.Headers.UserAgent.ParseAdd("TomasAI.IFM/1.0");
+            request.Headers.Accept.ParseAdd("application/xml");
+            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+            await response.Content.LoadIntoBufferAsync(1_048_576, token).ConfigureAwait(false);
+            await using var stream = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
+            using var reader = XmlReader.Create(stream, new XmlReaderSettings { Async = true, DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 1_048_576 });
+            var doc = await XDocument.LoadAsync(reader, LoadOptions.None, token).ConfigureAwait(false);
+            var retrieved = clock.GetUtcNow();
+            published = (retrieved.AddMinutes(1), ParsePublished(doc, retrieved));
+        }
+    }
+
 
     /// <inheritdoc/>
     public async Task<IReadOnlyList<TreasuryCurveSnapshot>> GetRangeAsync(DateOnly fromInclusive, DateOnly toInclusive,
@@ -74,24 +126,51 @@ public sealed class UsTreasuryCurve(HttpClient client, TimeProvider? timeProvide
                 {
                     var uri = $"{Endpoint}?data={Series}&field_tdr_date_value_month={month.ToString("yyyyMM", CultureInfo.InvariantCulture)}";
                     using var response = await client.GetAsync(new Uri(uri), HttpCompletionOption.ResponseHeadersRead, linked.Token).ConfigureAwait(false);
-                    response.EnsureSuccessStatusCode();
-                    await response.Content.LoadIntoBufferAsync(1_048_576, linked.Token).ConfigureAwait(false);
-                    var stream = await response.Content.ReadAsStreamAsync(linked.Token).ConfigureAwait(false);
-                    await using var streamDisposal = stream.ConfigureAwait(false);
-                    using var reader = XmlReader.Create(stream, new XmlReaderSettings
+                    if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
                     {
-                        Async = true,
-                        DtdProcessing = DtdProcessing.Prohibit,
-                        XmlResolver = null,
-                        MaxCharactersInDocument = 1_048_576
-                    });
-                    var document = await XDocument.LoadAsync(reader, LoadOptions.None, linked.Token).ConfigureAwait(false);
-                    var retrieved = clock.GetUtcNow();
-                    entry = (retrieved.AddMinutes(1), Parse(document, month, retrieved));
+                        await ReadPublishedLockedAsync(linked.Token).ConfigureAwait(false);
+                        var rows = published!.Value.Rows;
+                        if (!rows.Any(row => row.ValueDate.Year == month.Year && row.ValueDate.Month == month.Month))
+                            response.EnsureSuccessStatusCode(); // Never invent historical month coverage.
+                        entry = published!.Value;
+                    }
+                    else
+                    {
+                        response.EnsureSuccessStatusCode();
+                        await response.Content.LoadIntoBufferAsync(1_048_576, linked.Token).ConfigureAwait(false);
+                        var stream = await response.Content.ReadAsStreamAsync(linked.Token).ConfigureAwait(false);
+                        await using var streamDisposal = stream.ConfigureAwait(false);
+                        using var reader = XmlReader.Create(stream, new XmlReaderSettings
+                        {
+                            Async = true,
+                            DtdProcessing = DtdProcessing.Prohibit,
+                            XmlResolver = null,
+                            MaxCharactersInDocument = 1_048_576
+                        });
+                        var document = await XDocument.LoadAsync(reader, LoadOptions.None, linked.Token).ConfigureAwait(false);
+                        var retrieved = clock.GetUtcNow();
+                        entry = (retrieved.AddMinutes(1), Parse(document, month, retrieved));
+                    }
                     // Keep the cache bounded, including on-demand historical imports. Never retimestamp cache hits.
                     if (!months.ContainsKey(month) && months.Count >= 2)
                         months.Remove(months.MinBy(x => x.Value.Expires).Key);
                     months[month] = entry;
+                }
+                var current = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+                if (month.Year == current.Year && month.Month == current.Month
+                    && (entry.Rows.Length == 0 || entry.Rows[^1].ValueDate < toInclusive))
+                {
+                    try
+                    {
+                        await ReadPublishedLockedAsync(linked.Token).ConfigureAwait(false);
+                        var supplement = published!.Value;
+                        entry = (entry.Expires < supplement.Expires ? entry.Expires : supplement.Expires,
+                            entry.Rows.Concat(supplement.Rows.Where(row => row.ValueDate.Year == month.Year && row.ValueDate.Month == month.Month))
+                                .DistinctBy(row => row.ValueDate).OrderBy(row => row.ValueDate).ToImmutableArray());
+                        months[month] = entry;
+                    }
+                    catch (HttpRequestException) when (entry.Rows.Length > 0)
+                    { /* Keep real monthly observations; pricing still rejects stale value dates. */ }
                 }
                 result.AddRange(entry.Rows.Where(x => x.ValueDate >= fromInclusive && x.ValueDate <= toInclusive));
                 if (month == lastMonth) break;
@@ -136,6 +215,46 @@ public sealed class UsTreasuryCurve(HttpClient client, TimeProvider? timeProvide
             rows[date] = snapshot;
         }
         return rows.Values.ToImmutableArray();
+    }
+
+    static ImmutableArray<TreasuryCurveSnapshot> ParsePublished(XDocument doc, DateTimeOffset retrieved)
+    {
+        if (doc.Root?.Name != "QR_BC_CM") throw new InvalidDataException("Expected published Treasury par curve report.");
+        var entries = doc.Root.Elements("LIST_G_WEEK_OF_MONTH").Elements("G_WEEK_OF_MONTH")
+            .Elements("LIST_G_NEW_DATE").Elements("G_NEW_DATE").ToArray();
+        if (entries.Length is < 1 or > 31) throw new InvalidDataException("Published Treasury report date bound exceeded.");
+        DateOnly? month = null;
+        var dates = new HashSet<DateOnly>();
+        var normalized = new XElement(Atom + "feed");
+        foreach (var entry in entries)
+        {
+            var fields = entry.Elements("NEW_DATE").ToArray();
+            var text = fields.Length == 1 ? fields[0].Value : string.Empty;
+            var closed = text.EndsWith(" MARKET CLOSED", StringComparison.Ordinal);
+            if (closed) text = text[..^14];
+            if (fields.Length != 1 || !DateOnly.TryParseExact(text, "MM-dd-yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+                || !dates.Add(date)) throw new InvalidDataException("Invalid or duplicate published Treasury date.");
+            month ??= new(date.Year, date.Month, 1);
+            if (month.Value.Year != date.Year || month.Value.Month != date.Month) throw new InvalidDataException("Published Treasury report spans multiple months.");
+            var categories = entry.Elements("LIST_G_BC_CAT").Elements("G_BC_CAT").ToArray();
+            if (categories.Length != 1 || categories[0].Elements().GroupBy(x => x.Name).Any(g => g.Count() != 1))
+                throw new InvalidDataException("Invalid or duplicate published Treasury rate fields.");
+            if (closed)
+            {
+                if (string.IsNullOrWhiteSpace((string?)categories[0].Element("BOND_MKT_UNAVAIL"))
+                    || Columns.Any(column => categories[0].Element(column.Name) is { } field && !string.IsNullOrWhiteSpace(field.Value)
+                        && (string?)field.Attribute(Meta + "null") != "true"))
+                    throw new InvalidDataException("Inconsistent closed Treasury publication.");
+                continue;
+            }
+            var properties = new XElement(Meta + "properties", new XElement(Data + "NEW_DATE", date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + "T00:00:00"));
+            foreach (var (name, _) in Columns)
+                if (categories[0].Element(name) is { } rate)
+                    properties.Add(new XElement(Data + name, rate.Attributes().Where(a => a.Name == Meta + "null"), rate.Value));
+            normalized.Add(new XElement(Atom + "entry", new XElement(Atom + "content", properties)));
+        }
+        if (!normalized.HasElements) throw new InvalidDataException("Published Treasury report has no observations.");
+        return Parse(new XDocument(normalized), month!.Value, retrieved);
     }
 
     /// <summary>Releases the resources owned by this instance.</summary>

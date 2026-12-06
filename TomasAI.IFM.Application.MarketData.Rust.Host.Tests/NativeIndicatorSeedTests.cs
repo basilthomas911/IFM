@@ -19,7 +19,7 @@ using Xunit.Abstractions;
 namespace TomasAI.IFM.Application.MarketData.Rust.Host.Tests;
 
 /// <summary>Qualifies original minute coverage and the no-purchase ceiling in the actual native Host seed implementation.</summary>
-public sealed class NativeIndicatorSeedTests(ITestOutputHelper output)
+public sealed partial class NativeIndicatorSeedTests(ITestOutputHelper output)
 {
     [Fact]
     public async Task Cold_ema_bootstrap_cannot_block_cached_ordinary_daily_recovery()

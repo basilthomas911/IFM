@@ -1,3 +1,4 @@
+using TomasAI.IFM.Framework.Caching;
 using NSubstitute;
 using TomasAI.IFM.Application.Storage;
 using TomasAI.IFM.Application.Storage.ConfigurationDb;

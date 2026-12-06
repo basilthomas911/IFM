@@ -112,6 +112,10 @@ public static class ParameterHistoryReader
     }
     public static ParameterSetValue ReadValues(string component, string historicalJson) => component switch
     {
+        ParameterSchemaRegistry.EsDailyPortfolioComponent => ParameterSetValue.From(Read<EsDailyPortfolioParameterSet>(historicalJson)),
+        ParameterSchemaRegistry.EsDailyStrategyComponent => ParameterSetValue.From(Read<EsDailyStrategyParameterSet>(historicalJson)),
+        ParameterSchemaRegistry.EsDailyFailureFilterComponent => ParameterSetValue.From(Read<EsDailyFailureFilterParameterSet>(historicalJson)),
+        ParameterSchemaRegistry.EsDailyMorningGuardComponent => ParameterSetValue.From(Read<EsDailyMorningGuardParameterSet>(historicalJson)),
         ParameterSchemaRegistry.RegimeComponent => ParameterSetValue.From(Read<RegimeDiscoveryParameterSet>(historicalJson)),
         ParameterSchemaRegistry.FuturesItiSignalComponent => ParameterSetValue.From(Read<FuturesItiSignalParameterSet>(historicalJson)),
         ParameterSchemaRegistry.OptionVolatilitySeriesComponent => ParameterSetValue.From(Read<OptionVolatilitySeriesParameterSet>(historicalJson)),

@@ -1,4 +1,11 @@
 <Project>
+ <PropertyGroup Condition="'$(MSBuildProjectName)' == 'TomasAI.IFM.Application.Storage' And '$(UseArtifactsOutput)' != 'true'">
+   <!-- Keep generated folders out of Storage's database-only source layout. -->
+   <BaseOutputPath Condition="'$(BaseOutputPath)' == ''">$(MSBuildThisFileDirectory).artifacts/build/$(MSBuildProjectName)/bin/</BaseOutputPath>
+   <BaseIntermediateOutputPath Condition="'$(BaseIntermediateOutputPath)' == ''">$(MSBuildThisFileDirectory).artifacts/build/$(MSBuildProjectName)/obj/</BaseIntermediateOutputPath>
+   <MSBuildProjectExtensionsPath Condition="'$(MSBuildProjectExtensionsPath)' == ''">$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
+   <VSTestResultsDirectory>$(MSBuildThisFileDirectory).test-results/$(MSBuildProjectName)</VSTestResultsDirectory>
+ </PropertyGroup>
  <PropertyGroup Condition="$([System.String]::Copy('$(MSBuildProjectName)').EndsWith('IntegrationTests')) Or $([System.String]::Copy('$(MSBuildProjectName)').EndsWith('IntegratedTests')) Or '$(MSBuildProjectName)' == 'TomasAI.IFM.Domain.Trade.VerificationTests'">
    <!-- Integration hosts use shared process-wide infrastructure and must not run
         multiple test collections concurrently. -->

@@ -1,3 +1,4 @@
+using TomasAI.IFM.Domain.Reference.Configuration;
 using System;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -20,7 +21,7 @@ public sealed class StrategyRiskParameterSetStorageTests(MarketConditionConfigur
         stored!.ParameterSet.Should().BeEquivalentTo(policy);
         stored.PayloadSha256.Should().Be(policy.Hash());
         stored.Status.Should().Be(ConfigurationParameterSetStatus.Draft);
-        await fixture.Context.PublishAsync(StrategyParameterSetKind.StrategyPositionRisk,
+        await fixture.Context.PublishQualifiedAsync(StrategyParameterSetKind.StrategyPositionRisk,
             policy.ParameterSetId, policy.Version, DateTime.UtcNow.AddSeconds(-1));
         stored = await fixture.Context.GetStrategyPositionRiskVersionAsync(policy.ParameterSetId, policy.Version);
         stored!.Status.Should().Be(ConfigurationParameterSetStatus.Published);

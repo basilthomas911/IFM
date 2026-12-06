@@ -39,7 +39,7 @@ public sealed partial class TradeSelectionRuntimeTests
             services.RemoveAll<IMarketConditionAssessmentSnapshotProvider>();
             services.AddSingleton<IMarketConditionAssessmentSnapshotProvider>(new FinancialPathMarketInputs(() => assessment));
         }, broker);
-        _ = host.CreateClient(); var supervisor = host.Services.GetRequiredService<IActorSupervisor>(); var producer = host.Services.GetRequiredService<IActorProducer>();
+        await IsolatedApplicationStartup.StartHostAsync(host); var supervisor = host.Services.GetRequiredService<IActorSupervisor>(); var producer = host.Services.GetRequiredService<IActorProducer>();
         await producer.StartAsync(new(ActorType.Realtime, $"FiveStageFinancial{Guid.NewGuid():N}"));
         try
         {

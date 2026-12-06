@@ -53,6 +53,7 @@ public static class RiskResizing
         if (view.FinancialHandoff is { } pending)
             RiskUnitModel.Require(pending.Phase == RiskFinancialHandoffPhase.ReservePending && pending.Reservation is null && pending.Authorization is null && absence is not null && pending.ReservationRequest.Body.RiskInvocationId == previous.CommandId && IsFencedOut(pending.ReservationRequest, absence) && read.FinancialRevision >= absence.FinancialRevision && read.Value?.BookId == pending.ReservationRequest.Body.BookId, "RM.RESIZE.RESERVATION_UNRESOLVED");
         var authority = Authority(previous, read, now);
+        RiskPreparation.ValidateEsDailyCapacity(view, read.Value!, authority.FundId);
         view = view with
         {
             RiskResize = new(previous.CommandId, view.FinancialHandoff?.ReservationRequest.OperationId ?? Guid.Empty, view.FinancialHandoff?.ReservationRequest.ExpectedFinancialRevision ?? 0, absence?.FinancialRevision ?? 0, read.FinancialRevision, now)

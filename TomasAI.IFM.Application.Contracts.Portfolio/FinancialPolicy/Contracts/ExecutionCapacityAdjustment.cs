@@ -16,4 +16,9 @@ public sealed record ExecutionCapacityAdjustment
     [Key(7)] public int CancelledUnits { get; init; }
     /// <summary>A committed Trade Order expiry fenced execution before any broker submission.</summary>
     [Key(8)] public bool UnsubmittedExpiry { get; init; }
+    /// <summary>Full closure of the single accepted futures position; verified against both execution owners.</summary>
+    [Key(9)] [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public int ClosedUnits { get; init; }
+    [Key(10)] [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public Guid ClosingExecutionId { get; init; }
 }

@@ -29,6 +29,22 @@ using TomasAI.IFM.Shared.StatusConsole.ViewModels;
 using TomasAI.IFM.Domain.MarketData.Shared.Commands;
 using TomasAI.IFM.Domain.MarketData.Shared.Events;
 
+if (args.Length == 2 && args[0] == "--monitor-fixtures")
+{
+    var destination = Path.GetFullPath(args[1]);
+    Directory.CreateDirectory(destination);
+    MonitorFixtures.Export(destination);
+    return;
+}
+if (args.Length == 2 && args[0] == "--parameter-fixtures")
+{
+    var destination = Path.GetFullPath(args[1]);
+    Directory.CreateDirectory(destination);
+    ParameterFixtures.Export(destination);
+    var count = ContractSchemaFixtures.Export(destination);
+    Console.WriteLine($"Exported parameter fixtures and {count} compiled contract schemas to {destination}");
+    return;
+}
 if (args.Length == 2 && args[0] == "--assigned-fund-fixtures") { AssignedFundFixtures.Export(Path.GetFullPath(args[1])); return; }
 if(args.Length==4&&args[0]=="--control"){
  var uri=new Uri(args[1]);if(!uri.IsLoopback||uri.Port==4222||args[2].Length==0||!args[2].All(char.IsAsciiLetterOrDigit))throw new InvalidOperationException("Control requires isolated loopback fixtures");
@@ -190,45 +206,8 @@ Write("catalog-command", new StrategyCatalogCommand {
 // Include the catalog wire fixtures added after the primitive set above.
 FixtureFiles.WriteAllText(Path.Combine(output, "fixtures.json"), JsonSerializer.Serialize(entries, new JsonSerializerOptions { WriteIndented = true }));
 
-// Reflect actual compiled client contracts rather than inferring MessagePack keys from names.
-var visited = new HashSet<string>();
-var assemblies = new Queue<Assembly>();
-assemblies.Enqueue(typeof(MarketDataQueryApi).Assembly);
-var types = new List<Type>();
-while (assemblies.TryDequeue(out var assembly))
-{
-    if (!visited.Add(assembly.FullName!)) continue;
-    types.AddRange(assembly.GetExportedTypes());
-    foreach (var reference in assembly.GetReferencedAssemblies().Where(a => a.Name!.StartsWith("TomasAI.IFM.", StringComparison.Ordinal)))
-        assemblies.Enqueue(Assembly.Load(reference));
-}
-// Framework enums used by typed domain fields are wire contracts too.
-types.AddRange([typeof(DayOfWeek),typeof(DateTimeKind)]);
-var namedModels=types.Where(t=>t.Namespace=="TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.ViewModels").ToHashSet();
-bool Named(Type type)=>type.GetCustomAttribute<MessagePackObjectAttribute>()?.KeyAsPropertyName==true||namedModels.Contains(type)&&type.GetCustomAttribute<MessagePackObjectAttribute>() is null;
-var schemas = types.Distinct().Where(t => t.GetCustomAttribute<MessagePackObjectAttribute>() != null || t.IsEnum || t.GetCustomAttributes<UnionAttribute>().Any() || namedModels.Contains(t))
-    .OrderBy(t => t.FullName).Select(t => new {
-        type = t.FullName, isEnum = t.IsEnum,
-        errorId = t.GetField("ErrorId", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetRawConstantValue(),
-        mapByName = Named(t),
-        genericParameters = t.IsGenericTypeDefinition ? t.GetGenericArguments().Select(a=>a.Name).ToArray() : [],
-        unions = t.GetCustomAttributes<UnionAttribute>().Select(u=>new{tag=u.Key,type=u.SubType.ToString()}).ToArray(),
-        enumValues = t.IsEnum ? Enum.GetNames(t).Select(n => new { name = n, value = Convert.ToInt64(Enum.Parse(t, n)) }).ToArray() : null,
-        members = t.GetMembers(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
-            .Select(m => new { member = m, key = m.GetCustomAttribute<KeyAttribute>() })
-            .Where(m => m.member.GetCustomAttribute<IgnoreMemberAttribute>() == null && (m.key != null ||
-                Named(t) &&
-                (m.member is PropertyInfo {GetMethod.IsPublic:true} p && p.GetIndexParameters().Length==0 || m.member is FieldInfo {IsPublic:true})))
-            .Select(m => new {
-                name = m.member.Name, index = Named(t) ? null : m.key?.IntKey,
-                mapKey = Named(t) ? m.member.Name : m.key?.StringKey,
-                type = (m.member is PropertyInfo p ? p.PropertyType : ((FieldInfo)m.member).FieldType).ToString()
-            }).ToArray(),
-        actor = t.GetField("Actor", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetRawConstantValue(),
-        verb = t.GetField("Verb", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy)?.GetRawConstantValue()
-    }).ToArray();
-FixtureFiles.WriteAllText(Path.Combine(output, "contracts.json"), JsonSerializer.Serialize(schemas, new JsonSerializerOptions { WriteIndented = true }));
-Console.WriteLine($"Exported {entries.Count} fixtures and {schemas.Length} compiled contract schemas to {output}");
+var schemasCount = ContractSchemaFixtures.Export(output);
+Console.WriteLine($"Exported {entries.Count} fixtures and {schemasCount} compiled contract schemas to {output}");
 OperationInventory.Export(output);
 await ComposerSessionFixtures.Export(output,providerContract);
 MonitorFixtures.Export(output);

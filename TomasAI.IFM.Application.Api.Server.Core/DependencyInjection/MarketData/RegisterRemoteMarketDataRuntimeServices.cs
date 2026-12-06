@@ -224,7 +224,9 @@ public static partial class CoreServiceRegistration
         services.AddSingleton<TomasAI.IFM.Application.Api.Server.Core.HostedServices.ApiRecoveryRestartEscalation>();
         services.AddSingleton<TomasAI.IFM.Application.Api.Server.Core.HostedServices.TradeFeedRecoveryStartupService>();
         services.AddSingleton(_ => config.GetSection("AppSettings:TradeEndOfDay").Get<TomasAI.IFM.Application.MarketData.Recovery.OpenPositionEndOfDayOptions>() ?? new());
-        services.AddSingleton<TomasAI.IFM.Application.MarketData.Recovery.IPositionEndOfDayRecoveryStore>(p => p.GetRequiredService<IDbContextFactory>().TradeDb);
+        services.AddSingleton(p => new TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(p.GetRequiredService<IDbContextFactory>().TradeDb));
+        services.AddSingleton<TomasAI.IFM.Application.MarketData.Recovery.IPositionEndOfDayRecoveryStore>(p => p.GetRequiredService<TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository>());
+        services.AddSingleton<TomasAI.IFM.Application.MarketData.Recovery.IOpenPositionEndOfDayStore>(p => p.GetRequiredService<TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository>());
         services.AddSingleton<TomasAI.IFM.Application.MarketData.Recovery.IPositionEndOfDayRecoveryQueue>(p => p.GetRequiredService<TomasAI.IFM.Application.MarketData.Recovery.IPositionEndOfDayRecoveryStore>());
         services.AddSingleton(_ => config.GetSection("AppSettings:ClosingQuoteAcquisition").Get<TomasAI.IFM.Application.MarketData.Recovery.ClosingQuoteAcquisitionOptions>() ?? new());
         services.AddSingleton<TomasAI.IFM.Application.MarketData.Recovery.IPositionClosingQuoteSource>(p => new TomasAI.IFM.Application.MarketData.Recovery.DatabentoPositionClosingQuoteSource(
@@ -233,7 +235,7 @@ public static partial class CoreServiceRegistration
             // qualified leg before continuing, so restart/retry resumes progress.
             new HttpClient { Timeout=TimeSpan.FromSeconds(90) }, p.GetRequiredService<TomasAI.IFM.Application.MarketData.Recovery.ClosingQuoteAcquisitionOptions>()));
         services.AddSingleton(p => new TomasAI.IFM.Application.MarketData.Recovery.PositionEndOfDayRecovery(
-            p.GetRequiredService<TomasAI.IFM.Application.MarketData.Recovery.IPositionEndOfDayRecoveryStore>(), p.GetRequiredService<IDbContextFactory>().TradeDb,
+            p.GetRequiredService<TomasAI.IFM.Application.MarketData.Recovery.IPositionEndOfDayRecoveryStore>(), p.GetRequiredService<TomasAI.IFM.Application.MarketData.Recovery.IOpenPositionEndOfDayStore>(),
             p.GetRequiredService<TomasAI.IFM.Application.MarketData.Recovery.IPositionClosingQuoteSource>(),
             p.GetRequiredService<TomasAI.IFM.Domain.Trade.Shared.ServiceApi.IStrategyPositionCommandApi>(), p.GetRequiredService<TimeProvider>(),
             p.GetRequiredService<TomasAI.IFM.Application.MarketData.Recovery.OpenPositionEndOfDayOptions>()));
@@ -241,7 +243,7 @@ public static partial class CoreServiceRegistration
         services.AddHostedService(p => p.GetRequiredService<TomasAI.IFM.Application.Api.Server.Core.HostedServices.PositionEndOfDayRecoveryWorker>());
         services.AddHealthChecks().AddCheck<TomasAI.IFM.Application.Api.Server.Core.HostedServices.PositionEndOfDayRecoveryWorker>("position_eod_recovery", tags: ["ready"]);
         services.AddSingleton(p => new TomasAI.IFM.Application.MarketData.Recovery.OpenPositionEndOfDaySweep(
-            p.GetRequiredService<IDbContextFactory>().TradeDb,
+            p.GetRequiredService<TomasAI.IFM.Application.MarketData.Recovery.IOpenPositionEndOfDayStore>(),
             p.GetRequiredService<TomasAI.IFM.Domain.Trade.Shared.ServiceApi.IStrategyPositionCommandApi>(),
             p.GetRequiredService<IMarketSessionCalendar>(), p.GetRequiredService<TimeProvider>(),
             p.GetRequiredService<TomasAI.IFM.Application.MarketData.Recovery.OpenPositionEndOfDayOptions>(),

@@ -1,3 +1,4 @@
+using TomasAI.IFM.Application.Storage.Composition;
 using System;
 using TomasAI.IFM.Application.Storage.EventSourceDb;
 using Xunit;

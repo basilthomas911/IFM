@@ -758,15 +758,13 @@ public class NatsJetStreamActorConsumer(
             var accepted = false;
             try
             {
-                var actor = _supervisor.Children.GetValueOrDefault(subject.ActorId)
-                    ?? throw new InvalidOperationException(
-                        $"Actor not found in context children for mailbox {subject.ActorId}");
-                var admission = await actor.Mailbox.ThreadQueues.TryAdmitAsync(
-                    message,
-                    subject,
-                    CancellationToken.None).ConfigureAwait(false);
+                var actor = _supervisor.Children.GetValueOrDefault(subject.ActorId);
+                if (actor is null && !_cts.IsCancellationRequested)
+                    throw new InvalidOperationException($"Actor not found in context children for mailbox {subject.ActorId}");
+                var admission = actor is null ? ActorAdmissionResult.Rejected(ActorAdmissionReason.Stopping)
+                    : await AdmitOwnedAsync(actor.Mailbox.ThreadQueues, message, subject, _cts.Token).ConfigureAwait(false);
                 accepted = admission.Accepted;
-                if (!admission.Accepted)
+                if (!admission.Accepted && !(admission.Reason == ActorAdmissionReason.Stopping && _cts.IsCancellationRequested))
                     throw new InvalidOperationException(
                         $"Mailbox rejected owned JetStream event for {subject.ActorId}: "
                         + $"{admission.Reason.ToStringFast()}.");
@@ -794,6 +792,29 @@ public class NatsJetStreamActorConsumer(
                 }
             }
         }
+    }
+
+    internal static async ValueTask<ActorAdmissionResult> AdmitOwnedAsync(IActorThreadQueues queues, IActorMessage message,
+        ActorSubject subject, CancellationToken stopping)
+    {
+        try
+        {
+            while (!stopping.IsCancellationRequested)
+            {
+                var result = await queues.TryAdmitAsync(message, subject, stopping).ConfigureAwait(false);
+                if (result.Accepted || result.Reason is not (ActorAdmissionReason.MailboxLimit or ActorAdmissionReason.GlobalMessageLimit
+                    or ActorAdmissionReason.GlobalByteLimit or ActorAdmissionReason.ActorTypeMessageLimit or ActorAdmissionReason.ActorTypeByteLimit))
+                    return result;
+                // The transport retains its bounded owned branch. Rejected
+                // admission has released its actor-budget charge; no actor lock
+                // or global reservation is held while waiting for capacity.
+                await Task.Delay(5, stopping).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException) when (stopping.IsCancellationRequested) { }
+        // Stop retains the unaccepted event in JetStream by NAK. It must not
+        // deadlock on a pre-activation/observe-only mailbox or acknowledge it.
+        return ActorAdmissionResult.Rejected(ActorAdmissionReason.Stopping);
     }
 
     /// <summary>

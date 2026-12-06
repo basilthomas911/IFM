@@ -478,8 +478,31 @@ public static partial class TradeSelectionContracts
             Require(Enum.IsDefined(decision.Status) && comparison is not null && comparison.Priority == c.AssignmentPriority && comparison.Deployment == c.DeploymentKey
                 && comparison.Strategy == c.StrategyKey && comparison.Structure == c.StructureKey && comparison.Variant == c.VariantKey && comparison.ProductId == c.Product.ProductId
                 && comparison.AssignmentVersion == c.AssignmentVersion, "TS.RESULT.INVALID", "Comparison identity mismatch.");
+            var hasPolicyBinding = decision.RuleEvidence.Any(row => row.RuleId == "C04P");
+            var structure = b.CatalogDefinitions.Single(node => node.Key == c.StructureKey);
+            var variantDefinition = b.CatalogDefinitions.Single(node => node.Key == c.VariantKey);
+            var builder = structure.Capabilities.Single(value => value.Role == "builder");
+            var rules = p.VariantRules;
+            var specialized = c.SpecializedParameterBindings.SingleOrDefault(value => value.Role == "TradeSelectionVariants");
+            if (specialized is not null) rules = TradeSelectionPolicy.ReadSpecialized(
+                b.CatalogDefinitions.Single(node => node.Key == specialized.ParameterSet).SettingsJson, p).Rules;
+            var rule = rules.Single(value => value.BuilderCapabilityCode == builder.Code && value.BuilderCapabilityVersion == builder.Version
+                && value.Side == variantDefinition.Side && value.Bias == variantDefinition.Bias && value.PremiumMode == variantDefinition.PremiumMode);
+            Require(!hasPolicyBinding || p.DirectionMappingVersion == "ts-direction-es-daily-v1", "TS.RESULT.INVALID", "Legacy result cannot append ES/Daily policy evidence.");
+            Require(decision.Status == SelectionCandidateStatus.NotEvaluated || rule.EsDailyPolicy is null || hasPolicyBinding,
+                "TS.RESULT.INVALID", "ES/Daily candidate requires its explicit policy evidence.");
+            if (hasPolicyBinding)
+            {
+                var bindingEvidence = decision.RuleEvidence.Single(row => row.RuleId == "C04P");
+                Require(bindingEvidence.FieldPath == "Variant.EsDailyPolicy" && bindingEvidence.ActualJson == JsonSerializer.Serialize(rule.EsDailyPolicy)
+                    && (bindingEvidence.Status != SelectionRuleStatus.Passed
+                        || rule.EsDailyPolicy is not null && bindingEvidence.ActualJson == bindingEvidence.ExpectedJson),
+                    "TS.RESULT.INVALID", "ES/Daily policy evidence differs from the published rule.");
+            }
+            var expectedCandidateRules = Enumerable.Range(1, 9).SelectMany(index => index == 4 && hasPolicyBinding
+                ? new[] { "C04", "C04P" } : [$"C{index:D2}"]);
             Require(decision.Status == SelectionCandidateStatus.NotEvaluated ? decision.RuleEvidence.Length == 0 && r.GlobalEvidence.Any(x => x.Status == SelectionRuleStatus.Rejected)
-                : decision.RuleEvidence.Select(x => x.RuleId).SequenceEqual(Enumerable.Range(1, 9).Select(x => $"C{x:D2}"), StringComparer.Ordinal), "TS.RESULT.INVALID", "Incomplete candidate evidence.");
+                : decision.RuleEvidence.Select(x => x.RuleId).SequenceEqual(expectedCandidateRules, StringComparer.Ordinal), "TS.RESULT.INVALID", "Incomplete candidate evidence.");
             if (decision.Status is SelectionCandidateStatus.Selected or SelectionCandidateStatus.EligibleNotSelected)
                 Require(decision.RuleEvidence.All(x => x.Status == SelectionRuleStatus.Passed) && r.GlobalEvidence.All(x => x.Status == SelectionRuleStatus.Passed), "TS.RESULT.INVALID", "Rejected candidate marked eligible.");
         }

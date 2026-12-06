@@ -43,15 +43,12 @@ public class FuturesItiSignalStateRepository(
     ICommandActorContext? residentContext;
     readonly Dictionary<string, long> processed = new(StringComparer.Ordinal);
     static readonly CommandAuditMessagePackCodec auditCodec = new();
-    public FuturesItiResidentStore? ResidentStore { get; private set; }
+    public FuturesItiResidentCoordinator? ResidentStore { get; private set; }
     public async ValueTask OpenResidentWriterAsync(ICommandActorContext context, CancellationToken token)
     {
         if (ResidentStore is not null) throw new InvalidOperationException("ITI writer already registered.");
-        var source = EventSourceDb as EventSourceActorDbContext
-            ?? throw new InvalidOperationException("Resident ITI requires PostgreSQL event storage.");
-        ResidentStore = await FuturesItiResidentStore.OpenAsync(source, token).ConfigureAwait(false);
+        ResidentStore = await FuturesItiResidentCoordinator.OpenAsync(EventSourceDb, token).ConfigureAwait(false);
         residentContext = context;
-        _ = await ResidentStore.ExecuteAsync((transaction, ct) => transaction.ExecuteAsync(FuturesItiResidentStore.CreateStatement, [], ct), token).ConfigureAwait(false);
     }
     public async ValueTask CloseResidentWriterAsync()
     {
@@ -114,7 +111,7 @@ public class FuturesItiSignalStateRepository(
         {
             if (ResidentStore is null)
             {
-                if (await transaction.ScalarAsync("SELECT pg_try_advisory_xact_lock($1)", [FuturesItiResidentStore.Fence], token).ConfigureAwait(false) is not true)
+                if (!await EventSourceDb.TryAcquireResidentTransactionFenceAsync(transaction, FuturesItiResidentCoordinator.Fence, token).ConfigureAwait(false))
                     throw new InvalidOperationException("ITI stream is owned by another resident writer.");
             }
             else if (!ReferenceEquals(context, residentContext))
@@ -137,7 +134,7 @@ public class FuturesItiSignalStateRepository(
             }
             var sequence = admission?.Inputs[^1].JournalSequence ?? processed.GetValueOrDefault(command.StreamId);
             if (ResidentStore is not null && sequence > 0)
-                await FuturesItiResidentStore.CheckpointAsync(transaction, command.StreamId, sequence, version, token).ConfigureAwait(false);
+                await EventSourceDb.CheckpointFuturesItiInputAsync(transaction, command.StreamId, sequence, version, token).ConfigureAwait(false);
             return true;
         }
         if (ResidentStore is { } store) _ = await store.ExecuteAsync(PersistAsync, cancellationToken).ConfigureAwait(false);

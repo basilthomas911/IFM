@@ -32,7 +32,7 @@ public sealed class TradeBatchScyllaTests
             VALUES (1,'ES-legacy',?,?,1,6000.25);
             """, new LocalDate(2026, 11, 23), new LocalTime(0)))) { }
         // Recreate the pre-upgrade state in this disposable keyspace, retaining a populated legacy table.
-        foreach (var sql in new[] { "DROP TABLE tick_trade_batch_data_v1;", "DROP TABLE tick_trade_batch_manifest_v1;", "DROP TYPE tick_trade_item_v1;" })
+        foreach (var sql in new[] { "DROP TABLE tick_trade_batch_data;", "DROP TABLE tick_trade_batch_manifest;", "DROP TYPE tick_trade_item;" })
         { using var result = await session.ExecuteAsync(new SimpleStatement(sql)); }
         await schema.CreateAllAsync();
         using (var preserved = await session.ExecuteAsync(new SimpleStatement("SELECT price FROM tick_trade_data WHERE asset_type_id=1 AND contract_id='ES-legacy';")))
@@ -62,7 +62,7 @@ public sealed class TradeBatchScyllaTests
         await Assert.ThrowsAsync<InvalidDataException>(() => store.WriteAsync(batch with { Records = new(altered, altered.Length) }));
         // Simulate a crash after the manifest and first second were committed.
         using (await session.ExecuteAsync(new SimpleStatement(
-            "DELETE FROM tick_trade_batch_data_v1 WHERE asset_type_id=? AND contract_id=? AND value_date=? AND utc_hour=? AND event_second=?;",
+            "DELETE FROM tick_trade_batch_data WHERE asset_type_id=? AND contract_id=? AND value_date=? AND utc_hour=? AND event_second=?;",
             (sbyte)batch.AssetType, batch.ContractId, new LocalDate(2026, 11, 23),
             checked((int)((origin / 1_000_000_000 + 1) / 3600)), origin / 1_000_000_000 + 1))) { }
         store = await TradeBatchScyllaStore.PrepareAsync(session); // fresh reader/writer, no local state

@@ -6,9 +6,9 @@ Status: IN PROGRESS. Trading-time freshness and tooltip prerequisites are deploy
 
 ## 1 Purpose and scope
 
-Align all 13 concrete Application.Storage DB contexts with the mandatory [Storage implementation conventions](../../TomasAI.IFM.Application.Storage/Docs/Storage-Implementation-Details.md), the [C# extension conventions](CSharp-Extension-Conventions.md), the [actor implementation conventions](Actor-Implementation-Conventions.md), and the existing [PostgreSQL and ScyllaDB persistence boundaries](PostgreSQL-and-ScyllaDB-Storage-Refactoring-Implementation-Plan-v1.0.md).
+Align all 13 concrete Application.Storage DB contexts with the mandatory [Storage implementation conventions](Storage/Storage-Implementation-Details.md), the [C# extension conventions](CSharp-Extension-Conventions.md), the [actor implementation conventions](Actor-Implementation-Conventions.md), and the existing [PostgreSQL and ScyllaDB persistence boundaries](PostgreSQL-and-ScyllaDB-Storage-Refactoring-Implementation-Plan-v1.0.md).
 
-The scope comprises ConfigurationDb, EventSourceDb, MarketDataDb, MarketDataServiceDb, PortfolioDb, ReferenceDb, ScheduledTaskDb, SecuritiesDb, SequenceIdDb, SystemAdminDb, TradeDb, TradePlanDb and TradeTickQuoteDb. The shared abstract SchemaDbContext is supporting infrastructure, rather than a fourteenth concrete context; its executor, helper placement and documentation are included where needed by these changes.
+The scope comprises ConfigurationDb, EventSourceDb, MarketDataDb, MarketDataServiceDb, PortfolioDb, ReferenceDb, ScheduledTaskDb, SecuritiesDb, SequenceIdDb, SystemAdminDb, TradeDb, TradePlanDb and TradeTickQuoteDb. The shared abstract SchemaDbContext and supporting schema contracts, definitions and helpers belong to `TomasAI.IFM.Framework.Storage/SchemaDb`, rather than a fourteenth Application.Storage context; its executor, helper placement and documentation are included where needed by these changes.
 
 This work changes ownership and implementation structure while preserving observable behavior. It does not introduce core backtesting, new trading rules, automatic position opening, manual trade lifecycle testing, a database provider migration or performance tuning unrelated to the alignment.
 

@@ -97,16 +97,20 @@
         "EventType": 0,
         "CurrencyEvidenceEventId": null,
         "HistoricalEndOfDay": null,
-        "HistoricalSourceEventId": 0
+        "HistoricalSourceEventId": 0,
+        "VerifiedPriceCorrectionId": "00000000-0000-0000-0000-000000000000"
       },
       "payloadBase64": "kwHDmpQApG5vbmWkbm9uZaRub25l2SQxMTExMTExMS0yMjIyLTMzMzMtNDQ0NC01NTU1NTU1NTU1NTWSlAAAAADZJDAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMADZJGFhYWFhYWFhLWJiYmItY2NjYy1kZGRkLWVlZWVlZWVlZWVlZcCuZnJvemVuLWZpeHR1cmXW/2rd70DcABYCkpQAAAAA2SQwMDAwMDAwMC0wMDAwLTAwMDAtMDAwMC0wMDAwMDAwMDAwMDAAAAcCkKYzMTIuNTCmLTQ1LjI1oTDW/2rd70DDkAAAxwz/AAAAAP////GIbgkAwKEwoTDHDP8AAAAA////8YhuCQAAwMM=",
       "appendedDefaultWireFields": [
         null,
         null,
-        0
+        0,
+        "00000000-0000-0000-0000-000000000000"
       ],
       "nestedAppendedDefaultWireFields": {
         "8": [
+          null,
+          null,
           null,
           null,
           null,
@@ -207,16 +211,20 @@
         "EventType": 0,
         "CurrencyEvidenceEventId": null,
         "HistoricalEndOfDay": null,
-        "HistoricalSourceEventId": 0
+        "HistoricalSourceEventId": 0,
+        "VerifiedPriceCorrectionId": "00000000-0000-0000-0000-000000000000"
       },
       "payloadBase64": "kwHDkscDYs0BFsYAAACvhpqUAKRub25lBQAz2SQxAQD3Ai0yMjIyLTMzMzMtNDQ0NC01AQCTkpQAAAAA2SQwAQAQLQgACwUABAIAQwDZJGEBAPcCLWJiYmItY2NjYy1kZGRkLWUBAP8LwK5mcm96ZW4tZml4dHVyZdb/at3vQNwAFgJtABryBQAHApCmMzEyLjUwpi00NS4yNaEwSwBww5AAAMcM/7kA2f////GIbgkAwKEwoTAUAFAJAADAww==",
       "appendedDefaultWireFields": [
         null,
         null,
-        0
+        0,
+        "00000000-0000-0000-0000-000000000000"
       ],
       "nestedAppendedDefaultWireFields": {
         "8": [
+          null,
+          null,
           null,
           null,
           null,
@@ -270,9 +278,20 @@
         "VixFuturesPrice": 0,
         "DeriveLongerPeriods": false,
         "EventName": "FuturesItiSignalGeneratedEvent",
-        "EventType": 0
+        "EventType": 0,
+        "SourceCursor": null,
+        "JournalSequence": 0,
+        "RequiredProjection": {
+          "ActorName": "FuturesItiSignalCommandActor",
+          "ProjectorName": "FuturesItiSignalEventProjector",
+          "InitialStage": 3
+        }
       },
-      "payloadBase64": "kwHCnZQApG5vbmWkbm9uZaRub25l2SQxMTExMTExMS0yMjIyLTMzMzMtNDQ0NC01NTU1NTU1NTU1NTXAANkkYWFhYWFhYWEtYmJiYi1jY2NjLWRkZGQtZWVlZWVlZWVlZWVlpnNpZ25hbK5mcm96ZW4tZml4dHVyZdb/at3vQMDW/2rd70CnZml4dHVyZcsAAAAAAAAAAMI="
+      "payloadBase64": "kwHCnZQApG5vbmWkbm9uZaRub25l2SQxMTExMTExMS0yMjIyLTMzMzMtNDQ0NC01NTU1NTU1NTU1NTXAANkkYWFhYWFhYWEtYmJiYi1jY2NjLWRkZGQtZWVlZWVlZWVlZWVlpnNpZ25hbK5mcm96ZW4tZml4dHVyZdb/at3vQMDW/2rd70CnZml4dHVyZcsAAAAAAAAAAMI=",
+      "appendedDefaultWireFields": [
+        null,
+        0
+      ]
     },
     {
       "file": "iti-generated-lz4.bin",
@@ -320,9 +339,20 @@
         "VixFuturesPrice": 0,
         "DeriveLongerPeriods": false,
         "EventName": "FuturesItiSignalGeneratedEvent",
-        "EventType": 0
+        "EventType": 0,
+        "SourceCursor": null,
+        "JournalSequence": 0,
+        "RequiredProjection": {
+          "ActorName": "FuturesItiSignalCommandActor",
+          "ProjectorName": "FuturesItiSignalEventProjector",
+          "InitialStage": 3
+        }
       },
-      "payloadBase64": "kwHCktVizJXGAAAAc4adlACkbm9uZQUAM9kkMQEA9wItMjIyMi0zMzMzLTQ0NDQtNQEAU8AA2SRhAQD3Ai1iYmJiLWNjY2MtZGRkZC1lAQDyDqZzaWduYWyuZnJvemVuLWZpeHR1cmXW/2rd70DABwATpxUAoMsAAAAAAAAAAMI="
+      "payloadBase64": "kwHCktVizJXGAAAAc4adlACkbm9uZQUAM9kkMQEA9wItMjIyMi0zMzMzLTQ0NDQtNQEAU8AA2SRhAQD3Ai1iYmJiLWNjY2MtZGRkZC1lAQDyDqZzaWduYWyuZnJvemVuLWZpeHR1cmXW/2rd70DABwATpxUAoMsAAAAAAAAAAMI=",
+      "appendedDefaultWireFields": [
+        null,
+        0
+      ]
     },
     {
       "file": "fund-mandate-created-plain.bin",
@@ -392,14 +422,21 @@
           "CreatedBy": "fixture",
           "HistoricalSource": "",
           "HistoricalSourceFundId": null,
-          "PermittedTradeStrategyFamilies": []
+          "PermittedTradeStrategyFamilies": [],
+          "BaseContracts": []
         },
         "IdempotencyKey": "00000000-0000-0000-0000-000000000000",
         "ProjectionFacts": null,
         "EventName": "FundMandateCreatedEvent",
         "EventType": 0
       },
-      "payloadBase64": "kwHC3AARlACkbm9uZaRub25lpG5vbmXZJDExMTExMTExLTIyMjItMzMzMy00NDQ0LTU1NTU1NTU1NTU1NZGkbm9uZQDZJGFhYWFhYWFhLWJiYmItY2NjYy1kZGRkLWVlZWVlZWVlZWVlZaCuUG9ydGZvbGlvRXZlbnTW/2rd70AD1v9q3e9Ap2ZpeHR1cmXZJDAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMNkkMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAw1v9q3e9A3AAWDCKnRklYVFVSRbVGcm96ZW4gcmVwbGF5IGZpeHR1cmUAAQAAxwz/AAAAAP////GIbgkAwKCgkJCQkJDW/2rd70CnZml4dHVyZaDAkNkkMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwwA=="
+      "payloadBase64": "kwHC3AARlACkbm9uZaRub25lpG5vbmXZJDExMTExMTExLTIyMjItMzMzMy00NDQ0LTU1NTU1NTU1NTU1NZGkbm9uZQDZJGFhYWFhYWFhLWJiYmItY2NjYy1kZGRkLWVlZWVlZWVlZWVlZaCuUG9ydGZvbGlvRXZlbnTW/2rd70AD1v9q3e9Ap2ZpeHR1cmXZJDAwMDAwMDAwLTAwMDAtMDAwMC0wMDAwLTAwMDAwMDAwMDAwMNkkMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAw1v9q3e9A3AAWDCKnRklYVFVSRbVGcm96ZW4gcmVwbGF5IGZpeHR1cmUAAQAAxwz/AAAAAP////GIbgkAwKCgkJCQkJDW/2rd70CnZml4dHVyZaDAkNkkMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAwwA==",
+      "appendedDefaultWireFields": [],
+      "nestedAppendedDefaultWireFields": {
+        "14": [
+          []
+        ]
+      }
     },
     {
       "file": "fund-mandate-created-lz4.bin",
@@ -469,14 +506,21 @@
           "CreatedBy": "fixture",
           "HistoricalSource": "",
           "HistoricalSourceFundId": null,
-          "PermittedTradeStrategyFamilies": []
+          "PermittedTradeStrategyFamilies": [],
+          "BaseContracts": []
         },
         "IdempotencyKey": "00000000-0000-0000-0000-000000000000",
         "ProjectionFacts": null,
         "EventName": "FundMandateCreatedEvent",
         "EventType": 0
       },
-      "payloadBase64": "kwHCkscDYs0BVMYAAADQptwAEZQApG5vbmUFADPZJDEBAPcCLTIyMjItMzMzMy00NDQ0LTUBABGRMQBDANkkYQEA9wItYmJiYi1jY2NjLWRkZGQtZQEA8gigrlBvcnRmb2xpb0V2ZW501v9q3e9AAwcAs6dmaXh0dXJl2SQwAQAQLQgACwUABAIADyYAEwJaAPMN3AAWDCKnRklYVFVSRbVGcm96ZW4gcmVwbGF5IHUA8AgAAQAAxwz/AAAAAP////GIbgkAwKCgkAEAAkQABJ4AP6DAkHsAD1AwMDAwwA=="
+      "payloadBase64": "kwHCkscDYs0BVMYAAADQptwAEZQApG5vbmUFADPZJDEBAPcCLTIyMjItMzMzMy00NDQ0LTUBABGRMQBDANkkYQEA9wItYmJiYi1jY2NjLWRkZGQtZQEA8gigrlBvcnRmb2xpb0V2ZW501v9q3e9AAwcAs6dmaXh0dXJl2SQwAQAQLQgACwUABAIADyYAEwJaAPMN3AAWDCKnRklYVFVSRbVGcm96ZW4gcmVwbGF5IHUA8AgAAQAAxwz/AAAAAP////GIbgkAwKCgkAEAAkQABJ4AP6DAkHsAD1AwMDAwwA==",
+      "appendedDefaultWireFields": [],
+      "nestedAppendedDefaultWireFields": {
+        "14": [
+          []
+        ]
+      }
     }
   ]
 }

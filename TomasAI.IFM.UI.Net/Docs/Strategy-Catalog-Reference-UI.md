@@ -54,4 +54,4 @@ Schema-v3 Fund assignments use the next Fund aggregate revision as their assignm
 
 Publishing a definition does not grant Fund permission or activate a workflow. The production capability registry currently has no TradeSelection strategy builders/evaluators registered: executable definitions remain Draft until qualified implementations are supplied. TradeSelection TS-01 through TS-08 remain on hold.
 
-See [storage and integration](../../TomasAI.IFM.Application.Storage/Docs/ConfigurationDb-Strategy-Catalog-Implementation.md) and [Legacy retirement](../../TomasAI.IFM.Domain.Reference/Docs/Strategy-Catalog-Legacy-Retirement.md).
+See [storage and integration](../../Documents/system/Storage/ConfigurationDb-Strategy-Catalog-Implementation.md) and [Legacy retirement](../../TomasAI.IFM.Domain.Reference/Docs/Strategy-Catalog-Legacy-Retirement.md).

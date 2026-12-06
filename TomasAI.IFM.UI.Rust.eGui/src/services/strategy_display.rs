@@ -233,6 +233,15 @@ fn member(registry: &Registry, kind: &str, wire: &Value, name: &str) -> Result<V
 
 /// Provides derived for the strategy display implementation.
 fn derived(registry: &Registry, kind: &str, wire: &Value, name: &str) -> Result<Value, String> {
+    if kind == "TomasAI.IFM.Domain.MarketData.Analytics.Shared.Events.FuturesItiSignalGeneratedEvent"
+        && name == "RequiredProjection"
+    {
+        return Ok(Value::Map(vec![
+            ("ActorName".into(), "FuturesItiSignalCommandActor".into()),
+            ("ProjectorName".into(), "FuturesItiSignalEventProjector".into()),
+            ("InitialStage".into(), registry.enum_value("TomasAI.IFM.Shared.EventProjector.EventProjectorStageType", "ApplyProjection")?.into()),
+        ]));
+    }
     if kind == "TomasAI.IFM.Domain.Reference.Shared.ViewModels.TradeStrategyFamilyReference"
         && name == "IsValid"
     {

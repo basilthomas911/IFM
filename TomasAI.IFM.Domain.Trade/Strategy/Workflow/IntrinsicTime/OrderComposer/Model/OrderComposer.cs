@@ -226,6 +226,9 @@ namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.OrderComposer
         if (minSize < p.MinimumDisplayedSize || capacity < 1)
             return Reject("LIQUIDITY");
         int units = (int)Math.Min(capacity, int.MaxValue);
+        // These ES/Daily policies share an absolute one-contract budget. The
+        // immutable candidate must retain that ceiling through Risk sizing and retries.
+        if (c.WorkflowView.DailyFuturesEntry?.EsDaily is not null) units = Math.Min(units, 1);
         decimal cost = input.Length * p.FeePerContract + ticks.Sum(x => x * p.SlippageTicksPerLeg * multiplier);
         var delta = option ? input.Sum(x => x.Sign * values[x.Instrument.Instrument.ContractId].Delta) : input[0].Sign;
         if (Math.Abs(delta - p.TargetNetDelta) > p.BalanceTolerance || string.Equals(intent.Bias, "Bullish", StringComparison.Ordinal) && delta <= 0 || string.Equals(intent.Bias, "Bearish", StringComparison.Ordinal) && delta >= 0 || string.Equals(intent.Bias, "Balanced", StringComparison.Ordinal) && p.TargetNetDelta != 0)
@@ -254,12 +257,16 @@ namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.OrderComposer
                 return Reject("PREMIUM");
         }
 
+        // Risk and monitoring must use the same executable, tick-rounded stop.
+        var plannedDistance = c.WorkflowView.DailyFuturesEntry?.EsDaily?.Decision.TrailDistance
+            ?? c.WorkflowView.DailyFuturesEntry?.Threshold ?? p.FuturesPlannedDistance;
         var risk = option ? Payoff(input.Select((x, i) => (instruments[i].Strike!.Value, instruments[i].IsCall!.Value, x.Sign)).ToArray(), worst, multiplier, cost) : new CompositionRisk
         {
             RiskBound = "Unbounded",
             Notional = Math.Abs(limit) * multiplier,
-            PlannedLoss = (c.WorkflowView.DailyFuturesEntry?.Threshold ?? p.FuturesPlannedDistance) * multiplier + cost,
-            StressLoss = Math.Max(c.WorkflowView.DailyFuturesEntry?.Threshold ?? 0, p.FuturesStressDistance) * multiplier + cost
+            PlannedLoss = plannedDistance * multiplier + cost,
+            StressLoss = Math.Max(c.WorkflowView.DailyFuturesEntry?.EsDaily?.Decision.TrailDistance
+                ?? c.WorkflowView.DailyFuturesEntry?.Threshold ?? 0, p.FuturesStressDistance) * multiplier + cost
         };
         if (option && (risk.MaximumLoss <= 0 || risk.MaximumProfit <= 0 || risk.PayoffRewardToRisk < p.MinimumRewardToRisk))
             return Reject("PAYOFF");

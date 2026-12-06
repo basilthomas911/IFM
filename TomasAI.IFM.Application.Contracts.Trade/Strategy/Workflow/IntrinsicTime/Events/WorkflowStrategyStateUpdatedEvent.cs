@@ -55,7 +55,7 @@ public sealed record WorkflowStrategyStateUpdatedEvent : IEvent<IntrinsicTimeStr
         get
         {
             var candidate = State.OrderComposition.Result?.CompositionResult?.Candidate;
-            if (candidate is null || State.CurrentStage != StrategyWorkflowStage.RiskManagement || State.TerminalAtUtc is null
+            if (candidate is null || State.PortfolioRiskDecision is not null || State.CurrentStage != StrategyWorkflowStage.RiskManagement || State.TerminalAtUtc is null
                 || State.Status is WorkflowStrategyMachineStatus.Started or WorkflowStrategyMachineStatus.Empty
                 || State.FinancialHandoff?.Phase is Pipeline.RiskManagement.RiskFinancialHandoffPhase.Authorized
                     or Pipeline.RiskManagement.RiskFinancialHandoffPhase.Consumed or Pipeline.RiskManagement.RiskFinancialHandoffPhase.ConsumePending

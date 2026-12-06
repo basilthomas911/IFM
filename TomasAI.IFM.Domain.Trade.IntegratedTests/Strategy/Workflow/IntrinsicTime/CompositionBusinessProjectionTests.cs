@@ -253,13 +253,13 @@ public sealed partial class CompositionBusinessProjectionTests
             f.db = new TomasAI.IFM.Framework.Storage.Postgres.PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(c.ConnectionString);
             await f.db.OpenAsync();
             await f.Sql($"CREATE SCHEMA {f.schema}; CREATE TABLE {f.schema}.event_name_id(eventNameId integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,eventName text,eventTypeName text); CREATE TABLE {f.schema}.event_log(eventStreamId bigint,eventNameId integer,eventVersion bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,streamVersion bigint,eventPayload bytea NOT NULL,commandId uuid,eventTimestamp text,messageOriginJson jsonb);");
-            await f.Sql(TomasAI.IFM.Application.Storage.EventSourceDb.Schema.EventSourceActorSchemaSql.CreateBusinessSubscriptionJournal);
-            await f.Sql("CREATE SCHEMA IF NOT EXISTS market_data_service;");
-            await f.Sql(MarketDataServiceSchemaSql.CreateDurableSubscriptions);
-            await f.Sql(MarketDataServiceSchemaSql.CreateCompositionRoutePlan);
             f.settings = new DbConnectionSettings().Add(EventSourceActorDbContext.EventSourceActorDbConnection, c.ConnectionString, "System.Data.Postgres")
                 .Add(MarketDataServiceDbContext.MarketDataServiceDbConnection, c.ConnectionString, "System.Data.Postgres");
             var logger = Substitute.For<ILogger<DbProvider>>();
+            await new TomasAI.IFM.Application.Storage.EventSourceDb.Schema.EventSourceSchemaDb(f.settings, logger)
+                .CreateAsync(["business_subscription_projection_receipt"]);
+            await new MarketDataServiceSchemaDb(f.settings, logger)
+                .CreateAsync(["market_data_service", "stage4_subscription_intent", "composition_route_plan"]);
             var factory = Substitute.For<IDbContextFactory>();
             f.Events = new(f.settings, factory, logger);
             factory.ActorEventSourceDb.Returns(f.Events);

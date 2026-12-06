@@ -39,7 +39,6 @@ public class EventDatabaseFixture : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        if (Db is not null) await Db.DisposeAsync();
         await infrastructure.DisposeAsync();
     }
 }

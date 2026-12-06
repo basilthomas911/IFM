@@ -67,7 +67,9 @@ public class EconomicCalendarStateRepository(
                 };
             }
         }
+        var hasChanges = state.Events.Count != 0;
         await SaveStateWithPeriodicSnapshotAsync(context, state, command, () => state.CaptureSnapshot(command), cancellationToken).ConfigureAwait(false);
+        if (hasChanges) TomasAI.IFM.Framework.Caching.ReadCacheInvalidation.CalendarChanged();
     }
 
     /// <summary>

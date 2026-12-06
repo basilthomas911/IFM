@@ -1,3 +1,4 @@
+using TomasAI.IFM.Shared.EventSourcing.ViewModels;
 namespace TomasAI.IFM.Application.Storage.EventSourceDb
 {
     using CommandStatus = TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit.CommandStatus;
@@ -10,6 +11,59 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
     /// </summary>
     public interface IEventSourceActorDbWriteContext
     {
+        /// <summary>Performs the OpenResidentSessionAsync persistence operation without actor coordination.</summary>
+        /// <param name="fence">The caller-supplied fence.</param>
+        /// <param name="token">The caller-supplied token.</param>
+        /// <returns>The database operation result.</returns>
+        Task<IEventSourceResidentSession> OpenResidentSessionAsync(long fence, CancellationToken token);
+        /// <summary>Performs the AppendFuturesItiInputsAsync persistence operation without actor coordination.</summary>
+        /// <param name="transaction">The caller-supplied transaction.</param>
+        /// <param name="inputs">The caller-supplied inputs.</param>
+        /// <param name="token">The caller-supplied token.</param>
+        /// <returns>The database operation result.</returns>
+        Task<IReadOnlyList<long>> AppendFuturesItiInputsAsync(EnlistedEventTransaction transaction, IReadOnlyList<FuturesItiJournalInput> inputs, CancellationToken token);
+        /// <summary>Performs the CheckpointFuturesItiInputAsync persistence operation without actor coordination.</summary>
+        /// <param name="transaction">The caller-supplied transaction.</param>
+        /// <param name="stream">The caller-supplied stream.</param>
+        /// <param name="inputId">The caller-supplied inputId.</param>
+        /// <param name="version">The caller-supplied version.</param>
+        /// <param name="token">The caller-supplied token.</param>
+        /// <returns>The database operation result.</returns>
+        Task CheckpointFuturesItiInputAsync(EnlistedEventTransaction transaction, string stream, long inputId, long version, CancellationToken token);
+        /// <summary>Performs the BindFuturesItiJournalRootAsync persistence operation without actor coordination.</summary>
+        /// <param name="transaction">The caller-supplied transaction.</param>
+        /// <param name="root">The caller-supplied root.</param>
+        /// <param name="token">The caller-supplied token.</param>
+        /// <returns>The database operation result.</returns>
+        Task<bool> BindFuturesItiJournalRootAsync(EnlistedEventTransaction transaction, Guid root, CancellationToken token);
+        /// <summary>Performs the BridgeFuturesItiEpochAsync persistence operation without actor coordination.</summary>
+        /// <param name="transaction">The caller-supplied transaction.</param>
+        /// <param name="stream">The caller-supplied stream.</param>
+        /// <param name="prior">The caller-supplied prior.</param>
+        /// <param name="ordinal">The caller-supplied ordinal.</param>
+        /// <param name="sequence">The caller-supplied sequence.</param>
+        /// <param name="next">The caller-supplied next.</param>
+        /// <param name="token">The caller-supplied token.</param>
+        /// <returns>The database operation result.</returns>
+        Task<bool> BridgeFuturesItiEpochAsync(EnlistedEventTransaction transaction, string stream, Guid prior, long ordinal, long sequence, Guid next, CancellationToken token);
+        /// <summary>Performs the SealFuturesItiEpochAsync persistence operation without actor coordination.</summary>
+        /// <param name="transaction">The caller-supplied transaction.</param>
+        /// <param name="stream">The caller-supplied stream.</param>
+        /// <param name="epoch">The caller-supplied epoch.</param>
+        /// <param name="ordinal">The caller-supplied ordinal.</param>
+        /// <param name="sequence">The caller-supplied sequence.</param>
+        /// <param name="version">The caller-supplied version.</param>
+        /// <param name="token">The caller-supplied token.</param>
+        /// <returns>The database operation result.</returns>
+        Task<bool> SealFuturesItiEpochAsync(EnlistedEventTransaction transaction, string stream, Guid epoch, long ordinal, long sequence, long version, CancellationToken token);
+        /// <summary>Performs the TryAcquireResidentTransactionFenceAsync persistence operation without actor coordination.</summary>
+        /// <param name="transaction">The caller-supplied transaction.</param>
+        /// <param name="fence">The caller-supplied fence.</param>
+        /// <param name="token">The caller-supplied token.</param>
+        /// <returns>The database operation result.</returns>
+        Task<bool> TryAcquireResidentTransactionFenceAsync(EnlistedEventTransaction transaction, long fence, CancellationToken token);
+
+
         /// <summary>Atomically indexes a full-state sidecar checkpoint at the authoritative source revision.</summary>
         /// <param name="stream">The exact event stream name.</param>
         /// <param name="sidecar">The sidecar supplied by the caller.</param>

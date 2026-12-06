@@ -41,6 +41,11 @@ public sealed class OrderExecutionEventProjector : ConventionalEventProjector<Or
         try
         {
             await ProjectCoreAsync(changed).ConfigureAwait(false);
+            if ((changed.ClosedPositions.Length != 0 || changed.OrderExecutionDefinition.Order.StrategyWorkflowId is not null
+                && changed.OrderExecutionDefinition.Fills.Length == 0
+                && changed.OrderExecutionDefinition.Status is OrderExecutionStatus.Cancelled or OrderExecutionStatus.Rejected)
+                && context.EsDailySettlement is { } capacity)
+                await capacity.ClosedAsync(changed).ConfigureAwait(false);
             await Strategy.Workflow.IntrinsicTime.Execution.DailyFuturesEntrySettlement.NotifyAsync(context.ActorService,
                 changed.OrderExecutionDefinition).ConfigureAwait(false);
             if (changed.OrderExecutionDefinition.Order.StrategyWorkflowId is not null)
@@ -98,8 +103,11 @@ public sealed class OrderExecutionEventProjector : ConventionalEventProjector<Or
         if (confirmedAt == default)
             throw new InvalidOperationException("ORDER_EXECUTION.COMPLETION_TIME_MISSING");
         var confirmedAtUtc = confirmedAt.Kind == DateTimeKind.Utc ? confirmedAt : DateTime.SpecifyKind(confirmedAt, DateTimeKind.Utc);
+        // Capacity evidence resolves the committed command UUID. Financial
+        // journal/operation identities remain derived from the execution.
         Ensure(await context.PortfolioAccounting.PostConfirmedExecutionAsync(changed.OrderExecutionDefinition,
-            changed.OrderExecutionDefinition.Order.StrategyWorkflowId is not null ? changed.CommandId : changed.Id == Guid.Empty ? changed.CommandId : changed.Id, confirmedAtUtc).ConfigureAwait(false));
+            changed.OrderExecutionDefinition.Order.StrategyWorkflowId is not null || changed.OrderExecutionDefinition.PositionType == TradeOrderPositionType.Closing
+                ? changed.CommandId : changed.Id == Guid.Empty ? changed.CommandId : changed.Id, confirmedAtUtc).ConfigureAwait(false));
         foreach (var trade in changed.CreatedTrades)
         {
             await EstablishAsync(trade).ConfigureAwait(false);

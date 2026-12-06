@@ -8,6 +8,24 @@ namespace TomasAI.IFM.Application.ServerManager.SchedulerHost.PortableTests;
 
 public sealed class SchedulerPipeFrameTests
 {
+    [Theory]
+    [InlineData(109)] [InlineData(232)] [InlineData(233)]
+    public async Task Client_cancellation_while_writing_a_response_is_not_a_host_failure(int error)
+    {
+        var request = new SchedulerPipeRequest(-1, Guid.NewGuid(), SchedulerProtocol.GetDashboardOperation, DateTimeOffset.UtcNow);
+        var payload = JsonSerializer.SerializeToUtf8Bytes(request, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        var bytes = new byte[4 + payload.Length]; BinaryPrimitives.WriteInt32LittleEndian(bytes, payload.Length); payload.CopyTo(bytes, 4);
+        using var stream = new DisconnectedResponseStream(bytes, error);
+        var server = new SchedulerPipeServer(new SchedulerHostOptions(), null!, Microsoft.Extensions.Logging.Abstractions.NullLogger<SchedulerPipeServer>.Instance);
+        await (Task)typeof(SchedulerPipeServer).GetMethod("ProcessConnectionAsync", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(server, [stream, CancellationToken.None])!;
+    }
+
+    sealed class DisconnectedResponseStream(byte[] input, int error) : MemoryStream(input)
+    {
+        public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+            => ValueTask.FromException(new IOException("Client disconnected", unchecked((int)0x80070000) | error));
+    }
     static Task<SchedulerPipeRequest?> Read(Stream stream) => (Task<SchedulerPipeRequest?>)typeof(SchedulerPipeServer)
         .GetMethod("ReadFrameAsync",BindingFlags.NonPublic|BindingFlags.Static)!.MakeGenericMethod(typeof(SchedulerPipeRequest))
         .Invoke(null,[stream,CancellationToken.None])!;

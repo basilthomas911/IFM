@@ -90,7 +90,7 @@ public sealed class NativeReferenceFacts(IDbContextFactory databases,IOptionPric
                 if(string.IsNullOrWhiteSpace(canonical)||canonical.Length>1024)throw new InvalidDataException("Invalid raw canonical option identity.");
                 var raw=value.TryGetProperty("version",out var immutableVersion)
                     ?(await ReadVersionAsync(canonical,immutableVersion.GetString()??throw new InvalidDataException("Missing immutable version."),cancellationToken).ConfigureAwait(false))?.Option
-                    :await databases.SecuritiesDb.GetFuturesOptionContractAsync(canonical,cancellationToken).ConfigureAwait(false);
+                    :await definitionSnapshots.ReadCanonicalAsync(canonical,cancellationToken).ConfigureAwait(false);
                 return JsonSerializer.SerializeToUtf8Bytes(raw is null?null:NativeReferenceProjection.Option(raw));
             case 7: return await definitionSnapshots.ReadAsync(value,cancellationToken).ConfigureAwait(false);
             case 8: return await new NativeBrowserFacts(databases).ReadAsync(value,cancellationToken).ConfigureAwait(false);

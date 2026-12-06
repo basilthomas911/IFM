@@ -57,7 +57,8 @@ public sealed class ApiApplicationStartupActivities(
     IActorService? actorService = null,
     ConfigurationSchemaDb? configurationSchema = null,
     FourHourDatabentoSeedReplay? liveSeedReplay = null,
-    StoredSessionIndicatorWarmup? storedIndicatorWarmup = null) : IApplicationStartupActivities, TomasAI.IFM.Application.MarketData.IMarketSessionAnalyticsInitializer
+    StoredSessionIndicatorWarmup? storedIndicatorWarmup = null,
+    ApplicationBusinessServices? businessServices = null) : IApplicationStartupActivities, TomasAI.IFM.Application.MarketData.IMarketSessionAnalyticsInitializer
 {
     readonly ConcurrentDictionary<DateOnly, FuturesContractV3ReadModel[]> contractsByValueDate = new();
     readonly SemaphoreSlim sessionAnalyticsGate = new(1, 1);
@@ -83,7 +84,7 @@ public sealed class ApiApplicationStartupActivities(
         return ApplicationStartupActivityOutcome.Started;
     }
 
-    public ValueTask<ApplicationStartupActivityOutcome> ResolveAuthorityAsync(
+    public async ValueTask<ApplicationStartupActivityOutcome> ResolveAuthorityAsync(
         ApplicationStartupContext context,
         CancellationToken cancellationToken)
     {
@@ -94,7 +95,8 @@ public sealed class ApiApplicationStartupActivities(
         if (session.OperationalValueDate != context.ValueDate)
             throw new InvalidOperationException(
                 $"Startup value date {context.ValueDate:yyyy-MM-dd} does not match authority {session.OperationalValueDate:yyyy-MM-dd}.");
-        return ValueTask.FromResult(ApplicationStartupActivityOutcome.AlreadySatisfied);
+        if (businessServices is not null) await businessServices.PrepareAsync(cancellationToken).ConfigureAwait(false);
+        return ApplicationStartupActivityOutcome.AlreadySatisfied;
     }
 
     public async ValueTask<ApplicationStartupActivityOutcome> ReconcileReferenceDataAsync(
@@ -686,7 +688,7 @@ public sealed class ApiApplicationStartupActivities(
         return false;
     }
 
-    public ValueTask<ApplicationStartupActivityOutcome> QualifyOperationalStateAsync(
+    public async ValueTask<ApplicationStartupActivityOutcome> QualifyOperationalStateAsync(
         ApplicationStartupContext context,
         CancellationToken cancellationToken)
     {
@@ -699,9 +701,10 @@ public sealed class ApiApplicationStartupActivities(
         if (marketSessionAuthority.Current.ActiveValueDate is not null
             && !marketDataApi.IsDatabentoFeedUp())
             throw new InvalidOperationException("Databento did not satisfy the bounded up/down qualification probe.");
+        if (businessServices is not null) await businessServices.StartAsync(cancellationToken).ConfigureAwait(false);
         logger.LogInformation(
             "{Component}.{Method} "+"Application operational qualification passed for value date {ValueDate}.",nameof(ApiApplicationStartupActivities),nameof(QualifyOperationalStateAsync),            context.ValueDate);
-        return ValueTask.FromResult(ApplicationStartupActivityOutcome.AlreadySatisfied);
+        return ApplicationStartupActivityOutcome.AlreadySatisfied;
     }
 
     bool HistoricalWarmupRequired() => historicalWarmupOptions.Enabled;

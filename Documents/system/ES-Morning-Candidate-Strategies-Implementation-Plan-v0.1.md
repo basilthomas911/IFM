@@ -1,10 +1,10 @@
 # ES Morning Candidate Strategies Implementation Plan
 
-Version 0.1 · 2026-11-30 · Planning complete; implementation not started
+Version 0.2 · 2026-11-30 · Revised after strategy and lifecycle review; implementation started, qualification incomplete (section 10)
 
 Implement two C# ES morning candidates: a bullish DC+25% strategy with the frozen path and VWAP large-loss filter, and a bearish fixed-15 DC−50% strategy without that filter. Completion requires each strategy to create its own opening order, receive confirmed fills, monitor the resulting position, create its own closing order, receive all closing fills, and reconcile the closed trade across the financial ledger, emulator and Rust UI.
 
-Use existing local market data and models. No paid downloads, new subscriptions, automatic GitHub Actions triggers or live IBKR orders are included. This document changes no strategy code. The first execution target is an isolated instance of the existing emulator and normal backend actor pipeline. Live IBKR routing is a separate future scope: the current opening factory explicitly accepts only emulator routes.
+Use existing local market data and models. No paid downloads, new subscriptions, automatic GitHub Actions triggers or live IBKR orders are included. Implementation status is recorded in section 10. The first execution target is an isolated instance of the existing emulator and normal backend actor pipeline. Live IBKR routing is a separate future scope: the current opening factory explicitly accepts only emulator routes.
 
 ## 1. Frozen strategy rules
 
@@ -30,6 +30,31 @@ For simultaneous conditions in the historical policy, choose stop, then extensio
 Normal-session flatten is 15:55 Eastern. The existing historical oracle uses explicitly pinned 12:45 cutoffs on its shortened sessions. Replay must preserve those pinned dates. Runtime scheduling must use the exchange calendar and a configured pre-close offset; where its cutoff differs from the research manifest, record the difference rather than silently changing the oracle. Daylight saving, holidays and shortened sessions are mandatory tests.
 
 Only one first-crossing opportunity is evaluated per qualifying wave. A filter rejection ends that opportunity; do not keep rescoring the same wave until it becomes acceptable. Replayed source messages must return the original decision. An uncertain opening outcome continues through the existing reconciliation lifecycle rather than creating another opening attempt.
+
+### DC arming and opportunity expiration
+
+Each detector advances through the qualified overnight source history, but only a genuine native DC occurring at or after 09:30 and before 11:00 Eastern can arm a morning entry. Bootstrap/initialization state is not a qualifying DC. An overnight DC cannot be carried into RTH to create an entry. Capture the candidate direction, completed-bar EMA qualification and threshold at that DC; later changes to EMA or ATR do not requalify the arm.
+
+Process each ordered source frame in this sequence: update the native detector and observations; service existing filled exposure; replace or expire unfilled arms; evaluate a remaining arm's first crossing; arbitrate the two candidates together before reserving capacity. Native initialization and extension classification must remain identical to the saved detector reference.
+
+| Event or state | Required effect on an unfilled arm |
+|---|---|
+| Any new native DC in the same detector stream | Expire the prior arm, including an opposite-direction DC; arm the new DC only if its time, direction and frozen EMA evidence qualify |
+| Matching-direction native extension | Expire the arm before evaluating a crossing on that source frame; never enter on that extension frame |
+| First 25%/50% crossing | Consume the opportunity for decision evaluation, whether accepted, filter-rejected, target-invalid or skipped because the portfolio is busy; no later crossing retry |
+| Target unavailable or already reached at crossing | Record a terminal rejection; require `direction × (target − crossing price) > 0` for acceptance |
+| 11:00 boundary, session cutoff, session/contract change | Expire the arm and cancel an unfilled opening remainder through the normal order lifecycle; an actual fill is handled under the protection rules below |
+| Duplicate source frame or persisted crossing decision | Return the recorded effect without rearming or rescoring |
+
+A new arm may exist while another position is open, but a first crossing that occurs while capacity is occupied is skipped permanently for that wave, as in the reference. Changes to arms never rewrite the policy or exit evidence of a filled position. A definitive pre-order failure releases its reservation; it does not recreate the consumed first crossing. An unresolved broker outcome retains ownership until reconciliation.
+
+### Indicator availability and boundary ordering
+
+For historical compatibility, a completed five-minute bar covering `[B−5 minutes, B)` becomes available at `B+1 second`. A DC before that instant uses the preceding available bar; a DC exactly at or after it uses the newly available bar, provided the indicator calculation and publication evidence are present. Replay orders availability publication before a trade frame at that same availability instant. Use the saved `QualifiedIndicators` conventions for observed time, bar end, seed state and Wilder ATR14/EMA calculation; do not replace them with provider arrival time or use the forming bar.
+
+In runtime, a bar must have reached both its scheduled availability and its actual committed publication. If the required new observation is missing, stale or incoherent, block the new entry with a reason instead of silently using a different bar. Record actual publication lag separately from event time. EMA20/50/200 must come from the same completed observation. Use the available ATR to advance the bullish detector, then freeze the effective threshold emitted at DC; the bearish detector remains fixed at 15.
+
+Mandatory fixtures put DCs and price crossings just before, exactly at and just after a five-minute end and its one-second availability boundary. Include 09:30, 11:00, daylight-saving transitions, shortened-session cutoff, restart at the boundary and delayed indicator publication. Preserve nanosecond/source-sequence order for distinct observations that share a timestamp.
 
 ## 2. Bullish model and causal data contract
 
@@ -97,7 +122,7 @@ The current raw research archive contains trades, not a verified historical exec
 | P2 C# inference and candidate admission | P1 | Pure model evaluator, first-crossing entry policies, durable decision reasons | All 95 existing forward scores agree within absolute 1e-12 and all accept/reject decisions match exactly; cutoff equality and numerical extremes pass; 15 known rejections reproduced; bear never depends on bullish model |
 | P3 Assignments and funded opening | P2 | Two Daily candidates sharing capacity, authoritative sizing, normal opening handoff | Concurrent reservation test permits one opening; insufficient funds/margin blocks; accepted intent reaches actual emulator fill and creates a position with full policy evidence; no direct trade/position seeding in this proof |
 | P4 Candidate exits and full closure | P3 | Per-policy trail, native-extension exit, clock flatten and exact closing quantities | Six mandatory automatic scenarios: long/short × extension/stop/session; all reach confirmed closing fills and zero residual quantity; duplicate conditions produce one exit authority |
-| P5 Persistent full-host integration | P3, P4 | Isolated API/actor host, actual configured messaging/storage, emulator execution and financial reconciliation | Full open/close chain through public ingress/query surfaces; restart and partial-fill matrix; durable accounting and reservations agree after replay |
+| P5 Persistent full-host integration | P3, P4 | Isolated API/actor host, actual configured messaging/storage, emulator execution and financial reconciliation | Full open/close chain through public ingress/query surfaces; every long/short recovery row in section 6 passes; durable accounting and reservations agree after replay |
 | P6 Rust UI verification | P5 | Backend evidence displayed through normal query/subscription contracts | Headless UI projection tests plus an interactive desktop run show automatic long and short open-to-closed lifecycles; no manual Submit/Cancel/Close action; no UI strategy rules |
 | P7 Historical parity and development qualification | P0–P6 | Reproducible local runner, reports and isolated development-emulator qualification | Unfiltered and filtered references match; no paid data; each required E2E case passes with evidence; startup/recovery healthy; on-demand execution documented |
 
@@ -107,7 +132,7 @@ Keep implementations focused on these candidates and existing owners. A failed p
 
 Promote the necessary research artifacts and compact golden fixtures out of ignored `.test-results` into a versioned test-support location. Do not commit the full raw archive or the Python virtual environment. Export only the portable model parameters and pinned expected calculations; preserve source hashes and the original Python pipeline as the reference. Record exact executable commands and required local paths in the eventual runner manifest.
 
-Create hand-calculated examples for threshold floor activation, fractional ATR rounding, bullish first crossing, bearish 7.5-point progress, actual-fill slippage, asymmetric bearish distance, favorable post-entry extremes, stop equality, simultaneous exits and first extension. State the detector's initialization DC treatment explicitly. Legacy policy fixtures must retain strict entry comparison and automatic tightening where those old policies used them.
+Create hand-calculated examples for threshold floor activation, fractional ATR rounding, bullish first crossing, bearish 7.5-point progress, actual-fill slippage, asymmetric bearish distance, favorable post-entry extremes, stop equality, simultaneous exits and first extension. Freeze the initialization/arming and completed-bar availability contracts in section 1, fill-protection and handoff contracts in P3, and closing-attempt contract in P4. Legacy policy fixtures must retain strict entry comparison and automatic tightening where those old policies used them.
 
 **Gate:** every numeric policy decision can be reproduced without a live host or future information; model and detector versions cannot mix silently.
 
@@ -118,6 +143,8 @@ Integrate versioned detector streams at the market-data owner rather than calcul
 Drive progress checks from ordered price observations, not only selected ITI event notifications: the first 25%/50% crossing may occur between ITI events. Persist enough path and VWAP state, or restore it from a verified bounded source prefix, to resume after restart. Never silently start an accumulator mid-wave. Define behavior for known transport replay versus unseen delayed/out-of-order data: replay is idempotent; broken continuity blocks new entries until repaired. Existing positions retain their exit monitoring.
 
 Test identical timestamps with ordered sequence numbers, legitimate equal-price trades, transport duplicates, source gaps, reconnects, unchanged-price ticks contributing volume, zero/negative volume, contract roll, overnight warmup, 09:30 VWAP reset, the first five RTH minutes and a lag observation exactly five minutes old. Appending or changing future rows must not change any prior feature vector or decision. EMA state changes after DC must leave wave membership unchanged.
+
+Test every row of the DC-arm expiration table and the exact bar-end-plus-one-second availability boundary. In particular, verify that an overnight DC, an initialization record, a superseded DC and a crossing on a matching-extension frame never start an opening. Confirm both DC and actual historical next-row fill occur inside the morning window in compatibility mode.
 
 **Gate:** all six model inputs and detector identities match saved causal examples and restart reconstruction.
 
@@ -135,7 +162,33 @@ Carry a unique candidate/detector assignment through the workflow, order candida
 
 Use existing workflow commands, financial authority, risk reservation and execution handoff. Test approval-to-dispatch races, simultaneous candidates, quote expiry, expiry at 11:00, cancelled-before-fill, fill during cancellation, partial opening fill, broker rejection, unknown broker outcome and restart before/after broker acceptance. Unknown outcomes retain their reservation until reconciled; fill consumption follows actual evidence. Definitive pre-order failure may release the reservation without creating a second logical crossing opportunity.
 
-The historical next-row rule is a replay execution convention. Runtime submits only after the crossing decision and cannot guarantee the next historical price. Revalidate time, quote and extension-distance constraints at dispatch. Compute fill-based trail geometry from observed fills; if partial fills arrive, protect filled exposure immediately and define how remaining entry quantity is cancelled or settled when an exit becomes necessary. Freeze the resulting risk geometry by policy generation rather than recomputing it from later target movement.
+The historical next-row rule is a replay execution convention. Runtime submits only after the crossing decision and cannot guarantee the next historical price. Revalidate time, quote, authorization, funded risk and extension-distance constraints at dispatch. Freeze the target snapshot at the crossing; determine the trail distance from confirmed fill evidence according to the candidate policy. A valid single-contract fill retains the researched trail rules unchanged. Runtime exception handling below applies to executions that historical next-row admission would not permit; report these separately from historical strategy P&L parity.
+
+#### Protection for late or invalid opening fills
+
+Before dispatch, require positive remaining target distance, valid funded risk and time before 11:00. If validation fails before broker acceptance, do not submit. If an order is already accepted, cancel its remaining quantity and reconcile; cancellation requested is not proof that no fill exists.
+
+Every authoritative opening execution must be recorded and accounted for, even if it arrives after cancellation, expiration or an entry rejection. Never discard a fill because the entry window has closed or mark a filled position as an unfilled rejection. Use broker execution time and its market-source anchor, not callback receive time, to distinguish these cases:
+
+| Confirmed execution condition | Required automatic response |
+|---|---|
+| Execution occurred before 11:00, but its callback/projection is delayed | Establish the position and catch up all post-fill observations as specified below; normal strategy monitoring applies if no exit was already reached |
+| Execution occurred at or after 11:00, or after the order's admission/authorization expired | Cancel any remaining entry quantity; persist `ENTRY.PROTECTION.LATE_FILL` and create a protective close through the normal closing workflow |
+| `direction × (frozen target − fill price) <= 0`, or a matching extension ended eligibility before the actual execution | Persist `ENTRY.PROTECTION.TARGET_PASSED`, cancel the remainder and close the actual filled exposure; do not construct a zero/negative bearish trailing distance |
+| Actual fill-based loss/fee requirements exceed the committed risk authorization | Persist `ENTRY.PROTECTION.RISK_EXCEEDED`, cancel the remainder and close the actual exposure; do not silently enlarge the approved risk or fabricate an acceptable entry price |
+| Fill time/order relative to the market source cannot be established or required market history cannot be recovered | Persist `ENTRY.PROTECTION.HANDOFF_UNVERIFIED`, block further entries and cancel the remainder; retain the true filled position and seek its protective close using current executable evidence |
+
+These are distinct protective exit reasons, using the same durable exit authority and accounting path as normal exits. They do not count as a successful normal extension/stop/session fixture. If no executable quote is available, retain the visible unclosed position and pending protective exit until fresh evidence permits a fill. All such pending cases fail the final flat-state gate until actually resolved.
+
+#### Lossless handoff from execution to monitoring
+
+The ordered market-data owner must retain source frames, including trade prices and native extension events, while an opening is pending and until its position-monitor handoff is acknowledged. Persist an opening execution anchor, the last applied market-source sequence, stream/contract identity and a handoff generation. In the isolated emulator, include the matching quote/book observation identity and its causal trade/detector watermark in the execution evidence. Equal timestamps alone cannot identify source order.
+
+Initialize the trail extreme at the actual first fill price. Reconstruct and apply every eligible source frame from that execution anchor through a captured handoff watermark in order, then atomically join ongoing delivery. Include a matching extension on the execution's own source frame when execution precedes that frame's exit evaluation, as in the historical next-row loop. Do not use pre-fill extremes. An extension already preceding the actual execution belongs to the protective target-passed case above. Deduplicate live and catch-up delivery by source identity; persist the applied watermark with the resulting extreme/stop/exit state. A latest-price snapshot or coalesced update cannot replace an omitted high, low, stop touch or extension.
+
+If a trigger was reached during this interval, persist its first exit authority before acknowledging the handoff. Close at the next currently executable price; never backdate a broker fill to the missed historical trigger. Bound retained history by an explicit handoff acknowledgment/retention policy, and treat missing history as unverified protection rather than silently starting from a later price. Restart before acknowledgment must replay the same retained frames and converge on the same first exit reason without duplicate orders.
+
+Required fixtures delay the opening callback and position projection while the source records (a) a favorable extreme then retracement, (b) an extension then reversal and (c) a stop touch then recovery. Include equal-time source frames and a fill-frame extension. Run each with both directions, uninterrupted, duplicated and restarted.
 
 **Gate:** an actual broker-emulator fill, received through the standard observation/reconciliation path, creates exactly the authorized trade and position with no manually inserted filled state.
 
@@ -151,6 +204,24 @@ For the separately enabled multi-contract test configuration, the first confirme
 
 Session flatten must fire without a new trade tick and after host restart. If executable quotes are unavailable, retain a visible pending exit and resume when valid evidence returns. Never manufacture a fill to satisfy the flatten deadline; report any unfilled exposure honestly.
 
+#### Closing authorization and retry ownership
+
+Closing is a reduction of actual filled exposure. Its authorization must not depend on the 09:30–11:00 entry window, availability of the bullish model, a fresh opening EMA/ATR qualification, disabled-new-entry settings, unused opening slots or an exhausted new-entry loss budget. It still requires verified residual ownership/quantity, current executable prices, valid closing authorization and the existing financial consistency checks. A real broker/account restriction remains observable pending exposure, not a fabricated successful close.
+
+Preserve one logical exit identity and its first committed reason for each position generation. Beneath it, persist monotonically numbered closing attempts. Each new attempt has distinct composition, financial operation, broker-order and idempotency identities bound to its attempt ordinal and residual-position revision. Replaying an attempt reuses its identical payload/hash; never reuse one command or financial-operation ID with a new timestamp, quantity or authorization body.
+
+The current close-risk request uses a two-minute validity period. Before sending or resending an order, confirm that its authorization and quote evidence remain valid. If an authorization expires before dispatch, retire that undispatched attempt and obtain a new authorization under a new attempt identity. If dispatch may already have occurred, first reconcile its broker outcome; expiry is not evidence that the broker order is absent.
+
+| Closing observation | Required next action |
+|---|---|
+| Accepted/working order, unknown response or disconnected broker | Retain ownership and reservations; reconcile the same broker order after reconnect; do not submit a competing close |
+| Definitive rejection/cancellation with no unresolved working quantity | Read the latest actual residual and late fills; if nonzero, create a newly authorized attempt for that residual only |
+| Partial closing fill | Apply the fill once, update accounting/residual, reconcile the working remainder and replace only after its terminal cancellation/rejection is confirmed |
+| Final closing fill | Wait for entry remainder terminality and any racing opening executions, then require zero residual, terminal orders and settled financial projections before declaring closed |
+| No executable quote or recoverable dependency outage | Keep the exit pending and retry automatically on quote/connection recovery and the durable retry timer; preserve the first exit reason |
+
+Use the injected clock for durable retries: 1, 2 and 5 seconds, then a 5-second capped interval until completion or a documented permanent broker/account rejection. Restart resumes overdue reconciliation immediately. A permanent rejection is a visible failed qualification requiring resolution; it cannot release uncertain exposure or count as a passing skipped case. Reconciliation precedes every replacement attempt, so a late execution cannot reverse the position or double-charge fees. Deterministic transient-fault fixtures must recover automatically without a user action.
+
 **Gate:** each of the six directional/exit scenarios reaches the final-state assertions in section 6.
 
 ### P5 Persistent full-host integration
@@ -162,6 +233,8 @@ A test may initialize reference contracts, calendars, policy assignments, accoun
 Existing `DailyAtrFuturesTests`, `PostgresDailyAtrFuturesTests`, partial-close actor tests and `FrozenEmulatorOrderExecutionTests` are useful component coverage; none alone proves this complete strategy-to-ledger chain. Add a named `EsMorningStrategyEndToEndTests` suite in the full-host integration layer, rather than labelling an isolated calculator test as E2E.
 
 Use two-contract partial-fill cases in a separately funded $100,000 test configuration with a cap of two. Keep the normal $50,000 qualification at one contract. Cover restart after reservation, after broker acceptance before acknowledgement, after opening fill before projection, after exit intent before dispatch, after partial close, and after final fill before financial projection. Re-deliver source and broker observations with stable identities and verify exactly-once financial effects.
+
+Parameterize every recovery row in section 6 for bullish and bearish directions. Tests must first observe a real emulator-generated opening fill before introducing a closing fault, and must then observe the real closing executions and final-state assertions. Combine restart with an expired close authorization and an unknown broker response in dedicated cases; do not treat separate happy-path tests as proof of the combined race. Advance the injected clock beyond the actual two-minute authorization lifetime in the expiry cases.
 
 **Gate:** restart/replay converges to the same final quantities, journal totals, reserves and query state as the uninterrupted run.
 
@@ -196,6 +269,26 @@ Historical checks use existing local archives only. Ported pure strategy calcula
 | Missing executable quote | Order/exit remains unfilled with reason; fresh authorized test quote later completes it; no stale/frozen/synthetic-development quote bypass |
 | Partial fill and restart | Two-contract fixture opens/closes in parts through emulator observations; restart preserves residual quantity; final total close equals total opening fills |
 
+The six normal directional/exit scenarios above are mandatory and retain their original trigger reasons. The additional matrix below is also mandatory; every row runs for **both bullish long and bearish short**, with isolated account/store identities and final ledger/emulator/UI-query reconciliation. The UI desktop gate observes successful normal long/short runs; backend recovery rows additionally verify the same query contracts headlessly.
+
+| Recovery ID | Fault or boundary injected | Required observed result |
+|---|---|---|
+| R01 | Opening executed before 11:00, notification/projection arrives after 11:00 | Catch-up preserves true execution time; normal monitoring or the already-reached normal exit completes automatically |
+| R02 | Opening actually executes at/after 11:00 or after authorization expiry, including a fill racing cancellation | Protective late-fill close; every actual fill accounted for; no unfilled remainder or reversed position |
+| R03 | Opening fill is at/beyond the frozen target, or the extension occurred before execution | Protective target-passed close; no invalid stop-distance exception and no discarded position |
+| R04 | Opening fill requires more risk than authorized | Protective risk-exceeded close; no unauthorized risk expansion |
+| R05 | Projection/handoff delayed across extreme/retracement, extension/reversal, stop/recovery, or fill-frame extension | Ordered catch-up retains the first applicable exit, source watermark and never-loosened stop; duplicates and restart do not change it |
+| R06 | Source gap or lost handoff anchor prevents verified catch-up | Further entries blocked; actual exposure retained; protective close completes after fresh executable evidence returns; no invented missing ticks |
+| R07 | Stop/extension exit after 11:00 with new entries disabled, bullish model unavailable and new-entry capacity/loss budget exhausted | Existing closing authority remains usable and closes the position; no opening prerequisite gates the reduction |
+| R08 | First closing order definitively rejected with zero fills | New uniquely authorized attempt closes only the reconciled residual; one logical exit, no manual retry |
+| R09 | Close authorization expires before dispatch; clock advances beyond two minutes and host restarts | Old undispatched attempt retired; new immutable authorization/attempt closes the position without input-hash reuse |
+| R10 | Broker accepts close but acknowledgement is lost; authorization expires during disconnect/restart | Reconcile the accepted order first; recover its fill or proven terminal remainder before replacement; no duplicate close |
+| R11 | Two-contract opening/close partially fills, then cancellation and restart race late executions | First-fill geometry retained; all quantities reconcile to zero without over-close; fees/journals occur once |
+| R12 | Quotes disappear or become stale at normal/protective/session exit, then recover | No fabricated fill during outage; durable pending exit fills automatically when valid quotes return |
+| R13 | Final closing fill arrives before financial/UI projections, followed by redelivery and restart | Closed state declared only after entry orders are terminal, quantities are flat, reserves released and financial projections reconciled |
+
+Separate entry tests cover overnight and bootstrap DC rejection, superseded-arm expiration, extension-frame rejection, busy first-crossing consumption, 11:00 cancellation, contract/session reset and every indicator availability boundary in section 1. These tests and R01–R13 must appear as named results in the qualification report, not merely prose in a successful summary.
+
 For every successful automatic lifecycle, assert all of the following through normal public queries and persisted evidence:
 
 1. Trace links source observations → DC → first crossing → candidate/model decision → Risk authorization → financial reservation → broker opening intent → broker execution → established trade/position → exit trigger/plan → broker closing intent → closing executions → journals and projections. Preserve candidate/model hashes and correlation IDs.
@@ -205,6 +298,7 @@ For every successful automatic lifecycle, assert all of the following through no
 5. Realized gross P&L is computed from actual opening/closing fill prices, signed quantities and multiplier. Net P&L deducts each actual fee once. Final cash minus initial cash equals net realized P&L, with no external flows; unrealized P&L is zero. Emulator, fund ledger and UI agree to the cent under the same fee/cash convention.
 6. Replaying market/broker events and restarting the host cannot add an order, fill, commission or journal effect. Original journals remain preserved. No test account, order or journal appears in the user's development trading account.
 7. The UI and backend expose the final exit reason and completed state. The first exit request is not accepted as evidence of a fully closed trade.
+8. Persisted source watermarks demonstrate that no eligible post-fill high/low, stop or extension observation was omitted during handoff. Each logical exit's attempt history explains any replacement authorization/order, with immutable request hashes and no unresolved prior broker attempt.
 
 “100% opened and closed” means every required scenario passes and every filled contract is closed automatically. It does not mean a 100% trading win rate or guaranteed fills when the market is unavailable. One failing required long or short lifecycle leaves implementation incomplete.
 
@@ -231,6 +325,8 @@ These references prove implementation consistency with previously inspected rese
 - [ ] P5 persistence, partial fills, duplicate delivery and recovery reconcile.
 - [ ] P6 Rust UI and backend show matching completed long/short lifecycles.
 - [ ] P7 on-demand runner and historical parity report pass; no required test silently skipped.
+- [ ] DC-arm expiration and bar-end-plus-one-second boundary fixtures pass for both candidates.
+- [ ] R01–R13 each pass for bullish and bearish, including late fills, lossless handoff, close-authorization expiry and broker reconnect/rejection.
 - [ ] No paid data, development-account contamination or live IBKR orders.
 
 Completion evidence must name the executed tests and show their results. This planning document does not claim that those future tests have been implemented or passed.
@@ -258,3 +354,26 @@ Repository paths below identify inspected integration points. Test class and pol
 - `.test-results/iti-bull-entry-filter-v1/features/extract.py` and `models/protocol.json`, `models/folds.json`, `models/fitted/`
 - `.test-results/iti-mixed-path-vwap-50k-v1/protocol.json`, `summary.json`, `forward-periods.json` and `filter-verification.json`
 - `.test-results/iti-mixed-es-50k-per-contract-v1/fixed-one-control/summary.json`
+
+## 10. Implementation status — 2026-11-30
+
+**P0–P7 are not complete. Both new candidates remain unregistered for automatic development trading. Automatic emulator opening, closing, financial reconciliation and Rust desktop qualification have not been demonstrated.** The completion checklist above remains unchecked.
+
+| Phase | Delivered so far | Remaining gate |
+|---|---|---|
+| P0 | Six portable frozen monthly models, provenance manifest, 95 independent Python scoring decisions, exporter and fixture instructions | Complete historical event/price/fill reference qualification |
+| P1 | Independent native threshold streams; causal path/VWAP; frozen raw size, nanosecond and completed-EMA capture in the ordered WAL; durable session checkpoint and opening-handoff observations | Complete as-of indicator selection at publication boundaries, register the candidate owner with the runtime and qualify full lossless handoff/recovery |
+| P2 | C# logistic inference, exact reference decisions, inclusive first crossing, frozen DC qualification, arm expiration and durable decision consumption | Connect accepted candidate evidence to normal Trade Selection and the funded opening workflow |
+| P3 | Per-session shared reservation component | Normal financial authority, global account capacity, broker opening and actual fills |
+| P4 | Versioned entry/monitoring contracts; fixed fill-based trails; native-extension/stop/calendar priorities; protective late/invalid-fill decisions; trade-plan dispatch by persisted morning evidence | All six automatic emulator opening/closing scenarios |
+| P5 | Exclusive, checksummed session checkpoints; duplicate/restore tests; exact legacy MessagePack bytes and intent-hash recovery; isolated full-host state directories | Actual opening/closing attempt renewal, partial fills and R01–R13 in both directions |
+| P6 | No Rust UI changes | Backend query presentation, Rust regressions and desktop verification |
+| P7 | Test result artifacts under `.test-results/es-morning-implementation/` | Complete local qualification runner and historical portfolio parity |
+
+The prerequisite trade-domain regression gate fails. A separate detached checkout of unchanged commit `8aede30f4` reproduced **14 of the same failing test cases**, covering futures broker delivery/quote settlement, frozen exit recovery, workflow contract inventory/serialization and Iron Condor opening publication. See `baseline-comparison.json`, `baseline-trade.trx` and `all-trade.trx` in the results directory. Disposable-Postgres authentication failures appeared intermittently during combined runs; the close-control test passed when run alone. The detached checkout also exposed a test helper that requires a `.git` directory and does not support worktree `.git` files. These differences are recorded separately rather than attributed to the candidate implementation.
+
+Focused candidate and legacy daily-policy tests verify calculations and persistence components only. The isolated NATS/Postgres full-host preflight verifies host ownership and Function persistence; it does not open or close a candidate trade. Required emulator lifecycle and UI gates remain outstanding while the prerequisite regression gate is unresolved.
+
+Latest executed results: **78/78** focused candidate/legacy tests, **1,510/1,510** analytics tests, and **1/1** isolated full-host preflight passed. The complete trade unit assembly passed **2,456** and failed **15** of **2,471** cases. Both disposable-Postgres cases that failed intermittently in combined runs passed in separate isolated reruns. Machine-readable status, test counts and outstanding gates are in `.test-results/es-morning-implementation/qualification-status.json`.
+
+No paid market data was requested, no live order was sent, and the running development API was not restarted. Temporary baseline checkout files were isolated from the user's working tree.

@@ -50,7 +50,7 @@ public class FuturesItiSignalRealtimeActor(
     IFuturesItiSignalRealtimeContext TypedContext { get; } = IsArgumentNull.Named(actorContext as IFuturesItiSignalRealtimeContext, nameof(actorContext))!;
 
     /// <inheritdoc />
-    protected override async ValueTask OnStartup(IEventActorContext<FuturesItiSignalRealtimeActor> context)
+    protected override async ValueTask OnApplicationStartup(IEventActorContext<FuturesItiSignalRealtimeActor> context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
         if (residency?.FuturesItiOrderedIntakeEnabled == true)

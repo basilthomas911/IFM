@@ -316,6 +316,7 @@ public static partial class CoreServiceRegistration
         };
         services.AddDatabentoHistoricalMarketDataServices(new DatabentoHistoricalProviderOptions
         {
+            MaximumCostUsd = config.GetValue<decimal?>("AppSettings:Databento:HistoricalMaximumCostUsd"),
             UseSyntheticProvider = feedOptions.DataSource == FeedDataSourceMode.Synthetic
         });
         services.AddApplicationMarketDataHistoricalApi(historicalOptions);

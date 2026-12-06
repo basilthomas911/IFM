@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\TomasAI.IFM.Framework.Telemetry\TomasAI.IFM.Framework.Telemetry.csproj" />
     <Compile Remove="SqlServer\**" />
     <EmbeddedResource Remove="SqlServer\**" />
     <None Remove="SqlServer\**" />
@@ -15,7 +16,7 @@
   <ItemGroup>
 	  <InternalsVisibleTo Include="$(MSBuildProjectName).IntegrationTests" />
 	  <InternalsVisibleTo Include="TomasAI.IFM.Domain.Portfolio.IntegrationTests" />
-	  <InternalsVisibleTo Include="TomasAI.IFM.Domain.Trade.IntegratedTests" />
+
 	  <InternalsVisibleTo Include="TomasAI.IFM.Framework.Storage.Benchmarks" />
 	  <InternalsVisibleTo Include="TomasAI.IFM.Application.Storage.Benchmarks" />
 	  <InternalsVisibleTo Include="TomasAI.IFM.Application.Actor.IntegrationTests" />
@@ -46,4 +47,4 @@
   </ItemGroup>
 
 <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.EventSourcing/TomasAI.IFM.Application.EventSourcing.csproj" /><Using Include="TomasAI.IFM.Application.EventSourcing" /></ItemGroup>
-<ItemGroup><Using Include="TomasAI.IFM.Shared.Identity" /></ItemGroup><ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.Contracts.BrokerAccount/TomasAI.IFM.Application.Contracts.BrokerAccount.csproj" /></ItemGroup><ItemGroup><ProjectReference Include="../TomasAI.IFM.Framework.Caching/TomasAI.IFM.Framework.Caching.csproj" /></ItemGroup></Project>
+<ItemGroup><Using Include="TomasAI.IFM.Shared.Identity" /></ItemGroup><ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.Contracts.BrokerAccount/TomasAI.IFM.Application.Contracts.BrokerAccount.csproj" /></ItemGroup><ItemGroup><ProjectReference Include="../TomasAI.IFM.Framework.Caching/TomasAI.IFM.Framework.Caching.csproj" /></ItemGroup><ItemGroup></ItemGroup></Project>

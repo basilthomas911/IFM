@@ -42,8 +42,9 @@ public sealed class CompositionAcceptanceTests
     [Fact]
     public async Task Accepted_candidate_advances_once_and_preserves_the_immutable_risk_input()
     {
-        var c = await CompositionFixture.Command("LongBullishIronCondor");
+        var c = await CompositionFixture.Command("LongBullishIronCondor", atUtc: new DateTime(2026, 11, 2, 15, 0, 0, DateTimeKind.Utc));
         var result = new Composer(new Black76ComposerPricer()).Calculate(c);
+        Assert.True(result.Candidate is not null, System.Text.Json.JsonSerializer.Serialize(result));
         var fixture = new TradeSelectionHandoffTests.Fixture(c.WorkflowView.SelectionDispatch!);
         fixture.Restore(c.WorkflowView with { CompositionExecution = c });
         var command = CompositionFixture.Completion(c, result); command.Execute(fixture.Context, fixture.State);

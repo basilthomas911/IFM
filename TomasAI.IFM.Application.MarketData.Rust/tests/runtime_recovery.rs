@@ -288,3 +288,22 @@ async fn first_provider_silence_starts_full_recovery_at_detection_not_app_start(
     assert_eq!(health.status().phase, Phase::Failed);
     assert_eq!(health.failures(0, 16).len(), 1);
 }
+
+#[tokio::test(start_paused=true)]
+async fn terminal_notice_retains_actual_reference_error_instead_of_replacing_it_with_only_timeout(){
+ use ifm_market_data_native::{dataset::transport::Lane,messaging::recovery_notice::Notice};
+ let health=Recovery::new(all(),Deadline::recovery());let first=health.status().ticket;
+ health.fault(first,"Native background policy/coverage changed",Deadline::recovery()).unwrap();
+ let ticket=health.replace(all(),Deadline::recovery()).unwrap();
+ health.fault(ticket,"USTreasury published curve fetch HTTP 404; Preparing new-generation pricing contexts",Deadline::recovery()).unwrap();
+ advance(Duration::from_secs(120)).await;assert_eq!(health.status().phase,Phase::Failed);
+ let terminal=health.failures(0,16).pop().unwrap();
+ assert_eq!(terminal.status.root_error.as_deref(),Some("Native background policy/coverage changed"));
+ assert!(terminal.status.latest_error.as_deref().unwrap().contains("USTreasury"));
+ let date=time::Date::from_calendar_date(2026,time::Month::December,1).unwrap();let notice=Notice::new([1;16],Lane::OptionsGlbx,date,&terminal,0).unwrap();
+ let value=rmpv::decode::read_value(&mut notice.bytes.as_slice()).unwrap();let text=value.as_array().unwrap()[7].as_str().unwrap();
+ assert!(text.contains("HTTP 404"));assert!(text.contains("pricing contexts"));assert!(text.contains("two-minute"));
+ health.replace(all(),Deadline::recovery()).unwrap();ready(&health);
+ assert!(health.status().latest_error.is_none());assert!(health.status().root_error.is_none());
+ assert!(health.failures(0,16)[0].status.latest_error.as_deref().unwrap().contains("USTreasury"));
+}

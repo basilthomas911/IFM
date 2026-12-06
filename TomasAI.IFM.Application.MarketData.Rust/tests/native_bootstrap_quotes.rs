@@ -74,3 +74,28 @@ fn bootstrap_midpoint_matches_every_actual_clr_decimal_bit_pattern() {
         );
     }
 }
+
+#[test]
+fn reviewed_clock_lead_is_bounded_and_does_not_extend_staleness(){
+ use ifm_market_data_native::dataset::bootstrap_quotes::midpoint_with_lead;
+ let now=10_000_000_000;
+ assert!(midpoint_with_lead(quote(Some(1),Some(2),now+20_000_000),now,2000).is_some());
+ assert!(midpoint_with_lead(quote(Some(1),Some(2),now+20_000_001),now,2000).is_none());
+ assert!(midpoint_with_lead(quote(Some(1),Some(2),now+1),now,0).is_none());
+ assert!(midpoint_with_lead(quote(Some(1),Some(2),now-9_000_000_001),now,2000).is_none());
+ assert!(midpoint_with_lead(quote(Some(3),Some(2),now),now,2000).is_none());
+ assert!(midpoint_with_lead(quote(Some(1),Some(2),now),now,2001).is_none());
+ assert!(midpoint_with_lead(quote(Some(1),Some(2),now),now,-1).is_none());
+}
+
+#[test]
+fn canonical_mark_respects_reviewed_lead_without_masking_stale_or_crossed_quotes(){
+ use ifm_market_data_native::{dataset::live::RawPrices,latest::price_policy::{calculate,calculate_with_lead}};
+ let now=10_000_000_000;let raw=|at|RawPrices{generation:1,trade:None,quote:Some(quote(Some(1000000000),Some(2000000000),at))};
+ assert!(calculate(raw(now+1),false,now,1_000_000).unwrap().is_none());
+ assert!(calculate_with_lead(raw(now+20_000_000),false,now,1_000_000,2000).unwrap().is_some());
+ assert!(calculate_with_lead(raw(now+20_000_001),false,now,1_000_000,2000).unwrap().is_none());
+ assert!(calculate_with_lead(raw(now-1_000_001),false,now,1_000_000,2000).unwrap().is_none());
+ let crossed=RawPrices{generation:1,trade:None,quote:Some(quote(Some(3),Some(2),now))};
+ assert_eq!(calculate_with_lead(crossed,true,now,1_000_000,2000),Err("InvalidFuturesOptionQuote"));
+}

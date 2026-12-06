@@ -680,9 +680,17 @@ fn indexed_chain_merge_preserves_stale_retention_duplicates_and_scope() {
     rows[0].delta = None;
     rows[0].is_stale = Some(false);
     rows.push(rows[0].clone());
+    let mut expected = chain_before::merge_display(Some(&previous), &incoming).unwrap();
+    // This frozen template has incomplete quote books. The old performance
+    // baseline predates their required stale/ineligible display classification.
+    assert!(incoming.contracts.as_ref().unwrap().iter().all(|row| row.bid.is_none() || row.ask.is_none()));
+    for retained in expected.contracts.as_mut().unwrap() {
+        retained.is_stale = Some(true);
+        retained.selection_valid = Some(false);
+    }
     assert_eq!(
         option_chain::merge_display(Some(&previous), &incoming).unwrap(),
-        chain_before::merge_display(Some(&previous), &incoming).unwrap()
+        expected
     );
     incoming.underlying_contract_id = Some("another-contract".into());
     assert_eq!(

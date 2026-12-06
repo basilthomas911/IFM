@@ -70,8 +70,10 @@ public sealed class BrokerOrderCommandActor(ICommandActorContext<BrokerOrderComm
     protected override async ValueTask OnStartup(ICommandActorContext<BrokerOrderCommandActor> context)
     {
         await _services.EventProjector.StartAsync(context).ConfigureAwait(false);
-        await _services.ObservationBridge.StartAsync().ConfigureAwait(false);
     }
+
+    protected override ValueTask OnApplicationStartup(ICommandActorContext<BrokerOrderCommandActor> context, CancellationToken cancellationToken)
+        => _services.ObservationBridge.StartAsync();
 
     protected override async ValueTask OnShutdown(ICommandActorContext<BrokerOrderCommandActor> context)
     {

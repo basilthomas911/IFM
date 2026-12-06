@@ -222,7 +222,9 @@ public sealed class NativeFuturesSeedReplay(
         var valueDate = calendar.GetValueDate(now);
         var sessionStart = calendar.IsTradingDate(valueDate) ? calendar.GetSession(valueDate).StartUtc : cutoff;
         var missing = windows.Where(window => !retained.ContainsKey(window.StartUtc)).ToArray();
-        var historicalWindows = missing.Where(window => window.StartUtc < sessionStart
+        // Daily windows are completed indicator sessions, including planned early
+        // closes before the clearing session ends. Never send them to live replay.
+        var historicalWindows = missing.Where(window => timeFrame == TimeFrameType.Daily || window.StartUtc < sessionStart
             || window.StartUtc < now.AddHours(-23)).ToArray();
         // CFE OHLCV is partitioned by on/off-market publisher. Their minute
         // open/close ordering cannot be recovered by merging OHLCV rows.
@@ -267,21 +269,28 @@ public sealed class NativeFuturesSeedReplay(
         var result = new List<FuturesTradeSessionBarReadModel>(windows.Length);
         var validation = new FuturesTradeSessionBarReadModelValidationRules();
         var remainingBudget = maximumCostUsd;
-        foreach (var selected in HistoricalMinuteRanges(windows, timeFrame))
+        var ranges = HistoricalMinuteRanges(windows, timeFrame).ToArray();
+        if (historical is IHistoricalProviderAvailability availability)
+        {
+            // A completed exchange session is not necessarily published yet.
+            // Check the exact OHLCV schema before any estimate, acquisition or
+            // cache write. Never truncate a Daily window to the available tail.
+            var latest = ranges.MaxBy(range => range[^1].EndUtc)!;
+            var requiredEnd = latest[^1].EndUtc;
+            var availableEnd = await availability.GetAvailableEndAsync(Request(latest), token).ConfigureAwait(false);
+            if (availableEnd < requiredEnd)
+            {
+                logger?.LogInformation("Historical indicator seed waiting for publication: ContractId={ContractId}; TimeFrame={TimeFrame}; RequiredEndUtc={RequiredEndUtc}; AvailableEndUtc={AvailableEndUtc}; retained baseline is unchanged.",
+                    contractId, timeFrame, requiredEnd, availableEnd);
+                return [];
+            }
+        }
+        foreach (var selected in ranges)
         {
             var start = selected[0].StartUtc;
             var end = selected[^1].EndUtc;
             var minuteCount = selected.Sum(window => (int)(window.EndUtc - window.StartUtc).TotalMinutes);
-            var request = new HistoricalProviderRequest
-            {
-                Dataset = registration.Dataset ?? options.FeedOptions.Dataset,
-                Symbols = [registration.ProviderContractName], Schema = HistoricalDataSchema.OhlcvOneMinute,
-                Symbology = HistoricalSymbology.RawSymbol, StartUtc = start, EndUtc = end,
-                // Permit bounded exact redelivery without confusing it with a
-                // second original minute. Conflicting records remain errors.
-                RecordLimit = checked(minuteCount * 2 + 1),
-                RequestHash = $"indicator-seed-v1|{sourceVersion}|{contractId}|{start:O}|{end:O}"
-            };
+            var request = Request(selected);
             var estimate = await historical.EstimateAsync(request, token).ConfigureAwait(false);
             if (estimate.EstimatedCostUsd < 0 || estimate.EstimatedCostUsd > remainingBudget)
                 throw new InvalidOperationException($"Indicator historical seed estimate ${estimate.EstimatedCostUsd} exceeds the remaining ${remainingBudget} acquisition budget; no data was purchased.");
@@ -354,6 +363,16 @@ public sealed class NativeFuturesSeedReplay(
                 contractId, start, end, selected.Length);
         }
         return result.ToArray();
+
+        HistoricalProviderRequest Request(MarketSessionBounds[] selected) => new()
+        {
+            Dataset = registration.Dataset ?? options.FeedOptions.Dataset,
+            Symbols = [registration.ProviderContractName], Schema = HistoricalDataSchema.OhlcvOneMinute,
+            Symbology = HistoricalSymbology.RawSymbol, StartUtc = selected[0].StartUtc, EndUtc = selected[^1].EndUtc,
+            // Preserve exact redelivery and original completed-session bounds.
+            RecordLimit = checked(selected.Sum(window => (int)(window.EndUtc - window.StartUtc).TotalMinutes) * 2 + 1),
+            RequestHash = $"indicator-seed-v1|{sourceVersion}|{contractId}|{selected[0].StartUtc:O}|{selected[^1].EndUtc:O}"
+        };
     }
 
     async Task<FuturesTradeSessionBarReadModel[]> ReadHistoricalTradesAsync(

@@ -2,4 +2,5 @@
 <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
 <ItemGroup><ProjectReference Include="../../../TomasAI.IFM.Application.Storage/TomasAI.IFM.Application.Storage.csproj" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../../../TomasAI.IFM.Domain.Portfolio/TomasAI.IFM.Domain.Portfolio.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../../../TomasAI.IFM.Framework.Storage/TomasAI.IFM.Framework.Storage.csproj" /></ItemGroup>
 </Project>

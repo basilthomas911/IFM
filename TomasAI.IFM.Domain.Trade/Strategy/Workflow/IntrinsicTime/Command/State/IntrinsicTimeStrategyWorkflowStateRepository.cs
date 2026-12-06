@@ -1,4 +1,4 @@
-﻿using TomasAI.IFM.Application.EventSourcing.Persistence.Command;
+using TomasAI.IFM.Application.EventSourcing.Persistence.Command;
 using TomasAI.IFM.Application.EventSourcing.Repository;
 using TomasAI.IFM.Application.Storage.EventSourceDb;
 using TomasAI.IFM.Application.Storage.TradeDb;
@@ -175,6 +175,13 @@ public sealed class IntrinsicTimeStrategyWorkflowStateRepository(IEventSourceAct
             var owner = transactions ?? throw new InvalidOperationException("Atomic workflow persistence requires the PostgreSQL transaction service.");
             var writer = dbFactory.TradeDb as IEnlistedTradeDbWriter ?? throw new InvalidOperationException("TradeDb requires an enlisted workflow writer.");
             var pending = new DomainEventCollection(state.Events);
+            var acceptances = (decisionCommands ?? []).Append(command)
+                .OfType<AcceptOrderCompositionPreparationCommand>().DistinctBy(value => value.CommandId)
+                .Where(value => pending.OfType<WorkflowStrategyStateUpdatedEvent>().Any(snapshot =>
+                    snapshot.CommandId == value.CommandId && snapshot.State.CompositionDispatch?.MarketEvidence == value.Evidence)).ToArray();
+            if (acceptances.Length > 0 && (!string.Equals(dbFactory.MarketDataDb.ProviderName, "System.Data.Postgres", StringComparison.Ordinal)
+                || PostgresDatabaseIdentity.Parse(_eventSource.ConnectionString) != PostgresDatabaseIdentity.Parse(dbFactory.MarketDataDb.ConnectionString)))
+                throw new InvalidOperationException("Workflow source and composition preparation must share one PostgreSQL database/security identity.");
             if (decisionCommands is not null)
             {
                 var commands = decisionCommands.Select(value => value.CommandId).Append(command.CommandId).ToHashSet();
@@ -185,11 +192,15 @@ public sealed class IntrinsicTimeStrategyWorkflowStateRepository(IEventSourceAct
             {
             await owner.ExecuteOnceAsync(async (transaction, token) =>
             {
-                await transaction.ExecuteAsync(TradeDbWorkflowRuntimeSql.LockDecisionStream, [command.StreamId], token).ConfigureAwait(false);
+                await transaction.ExecuteAsync(TradeDbSql.LockDecisionStream, [command.StreamId], token).ConfigureAwait(false);
                 await transaction.ReserveCommandAsync(command, token).ConfigureAwait(false);
                 if (decisionCommands is not null)
                     foreach (var decision in decisionCommands.DistinctBy(value => value.CommandId))
                         await transaction.ReserveCommandAsync(decision, token).ConfigureAwait(false);
+                // Local calculations only capture resident inputs. Persist that exact capture atomically
+                // with its acceptance events, before subscription projection can observe the reference.
+                foreach (var acceptance in acceptances)
+                    await OrderComposer.Model.CompositionPreparationPersistence.SaveAsync(transaction, acceptance, token).ConfigureAwait(false);
                 var version = state.PersistedStreamVersion;
                 foreach (var domainEvent in pending)
                 {

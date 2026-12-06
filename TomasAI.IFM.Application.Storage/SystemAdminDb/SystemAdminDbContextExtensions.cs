@@ -13,6 +13,8 @@ internal static class SystemAdminDbContextExtensions
     static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     extension(SystemAdminDbContext context)
     {
+ internal string OperationPageSql(bool bySource, bool byProtectionSet, bool after) => (bySource,byProtectionSet,after) switch { (false,false,false) => SystemAdminDbSql.ListOperations000,(false,false,true) => SystemAdminDbSql.ListOperations001,(false,true,false) => SystemAdminDbSql.ListOperations010,(false,true,true) => SystemAdminDbSql.ListOperations011,(true,false,false) => SystemAdminDbSql.ListOperations100,(true,false,true) => SystemAdminDbSql.ListOperations101,(true,true,false) => SystemAdminDbSql.ListOperations110,(true,true,true) => SystemAdminDbSql.ListOperations111 };
+
         /// <summary>Atomically applies accepted backup rows and technical projection receipts.</summary>
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "S2325", Justification = "Retain the established context/extension instance API used by storage callers; changing it to static would change the public access contract.")]
         internal async ValueTask<EventProjectionApplyOutcome> ApplyDatabaseBackupSnapshotCoreAsync(string projectorName, DatabaseBackupProjectionSnapshot snapshot, CancellationToken cancellationToken)

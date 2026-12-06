@@ -1,3 +1,4 @@
+using TomasAI.IFM.Framework.Caching;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
@@ -29,7 +30,7 @@ public sealed class ParameterRuntimeResolutionTests
         var at = DateTime.UtcNow;
         var p = RegimeDiscoveryParameterSet.CreateDefault(Guid.NewGuid(), Guid.NewGuid(), TimeFrameType.Daily);
         var resolved = new ResolvedRegimeDiscoveryParameterSet(p, RegimeDiscoveryParameterPayload.Serialize(p), RegimeDiscoveryParameterPayload.ComputeSha256(p), at.AddDays(-1));
-        cache.PublishRegime(TimeFrameType.Daily, resolved, TomasAI.IFM.Application.Storage.ReadCacheInvalidation.Configuration, at);
+        cache.PublishRegime(TimeFrameType.Daily, resolved, TomasAI.IFM.Framework.Caching.ReadCacheInvalidation.Configuration, at);
         cache.TryAcquireRegime(TimeFrameType.Daily, at, out var actual).Should().BeTrue(); actual.Should().BeSameAs(resolved);
         cache.TryAcquireRegime(TimeFrameType.Weekly, at, out _).Should().BeFalse();
         cache.TryAcquireRegime(TimeFrameType.Daily, at.AddMinutes(1), out _).Should().BeFalse();

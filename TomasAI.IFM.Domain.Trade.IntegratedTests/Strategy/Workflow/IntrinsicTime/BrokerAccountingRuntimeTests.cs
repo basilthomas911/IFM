@@ -32,7 +32,7 @@ public sealed partial class TradeSelectionRuntimeTests
         if (EventLogEngineQualification.Validate() is null)
             throw new InvalidOperationException("This test requires the owned event-log qualification fixture.");
         await using var host = Host(brokerUrl: Environment.GetEnvironmentVariable("IFM_FINANCIAL_TEST_NATS_URL"), actualPortfolio: true);
-        _ = host.CreateClient();
+        await IsolatedApplicationStartup.StartHostAsync(host);
         var supervisor = host.Services.GetRequiredService<IActorSupervisor>();
         var stopped = false;
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(45));
@@ -354,7 +354,7 @@ public sealed partial class TradeSelectionRuntimeTests
             await host.DisposeAsync();
             stopped = true;
             await using var restartedHost = Host(brokerUrl: Environment.GetEnvironmentVariable("IFM_FINANCIAL_TEST_NATS_URL"), actualPortfolio: true);
-            _ = restartedHost.CreateClient();
+            await IsolatedApplicationStartup.StartHostAsync(restartedHost);
             var restartedSupervisor = restartedHost.Services.GetRequiredService<IActorSupervisor>();
             try
             {

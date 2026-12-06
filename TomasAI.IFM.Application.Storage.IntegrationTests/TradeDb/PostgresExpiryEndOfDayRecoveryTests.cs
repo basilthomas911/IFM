@@ -1,3 +1,4 @@
+using TomasAI.IFM.Domain.Trade.Futures.Position.Recovery;
 using System.Security.Cryptography;
 using Moq;
 using TomasAI.IFM.Application.MarketData.Recovery;
@@ -31,9 +32,9 @@ public sealed partial class PostgresAutomaticPositionEndOfDayRecoveryTests
         }
         var sourceFact=Fact(original);
         await fixture.Transactions.ExecuteOnceAsync(async(tx,ct)=>{await tx.AppendAsync(new EnlistedEventAppend(stream,sourceFact.CommandId,sourceFact,0),ct);await db.ProjectPositionAsync(tx,original,ct);return true;});
-        var exact=(await db.ReadSourceAsync(original.Id,F.Date,default))!;
+        var exact=(await new PositionEndOfDayRecoveryRepository(db).ReadSourceAsync(original.Id,F.Date,default))!;
         var quotes=original.Legs.Select(l=>F.Quote(F.Convention(l.Strike!.Value)).Quote).ToArray();
-        foreach(var quote in quotes)await db.SaveQuoteAsync(new(quote,F.Quote(F.Convention(quote.ExpiryFixing!.Convention.Strike!.Value)).OriginalRecord),default);
+        foreach(var quote in quotes)await new PositionEndOfDayRecoveryRepository(db).SaveQuoteAsync(new(quote,F.Quote(F.Convention(quote.ExpiryFixing!.Convention.Strike!.Value)).OriginalRecord),default);
         var source=Mock.Of<IEventSourceActorDbContext>(x=>x.ProviderName=="System.Data.Postgres" && x.ConnectionString==fixture.Connection);
         async Task Commit(StoredPositionClosingQuote[] supplied)
         {
@@ -51,7 +52,7 @@ public sealed partial class PostgresAutomaticPositionEndOfDayRecoveryTests
         {
             var bad=quotes[0] with{EvidenceId="",ExpiryFixing=quotes[0].ExpiryFixing! with{ReferencePayloadSha256=new('b',64)}};
             bad=bad with{EvidenceId=Convert.ToHexString(SHA256.HashData(MessagePackBinarySerializer.Shared.Serialize(bad)))};
-            await db.SaveQuoteAsync(new(bad,F.Quote(F.Convention()).OriginalRecord),default);
+            await new PositionEndOfDayRecoveryRepository(db).SaveQuoteAsync(new(bad,F.Quote(F.Convention()).OriginalRecord),default);
             await Assert.ThrowsAsync<InvalidOperationException>(()=>Commit([bad,quotes[1]]));
             Assert.Equal(1,await fixture.EventCountAsync(stream));
             // Remove only the deliberately invalid auxiliary evidence before the worker reads this fixture.
@@ -62,8 +63,8 @@ public sealed partial class PostgresAutomaticPositionEndOfDayRecoveryTests
             var provider=new Mock<IPositionClosingQuoteSource>(MockBehavior.Strict);
             var clock=new Clock(new DateTimeOffset(F.Boundary.AddHours(1)));
             var options=new OpenPositionEndOfDayOptions();
-            await db.ScheduleAsync(original.Id,F.Date,F.Boundary,default);
-            var worker=new PositionEndOfDayRecovery(db,db,provider.Object,commandApi.Object,clock,options);
+            await new PositionEndOfDayRecoveryRepository(db).ScheduleAsync(original.Id,F.Date,F.Boundary,default);
+            var worker=new PositionEndOfDayRecovery(new PositionEndOfDayRecoveryRepository(db),new global::TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(db),provider.Object,commandApi.Object,clock,options);
             Assert.True(await worker.RunOneAsync(default));
             Assert.Equal(2,await fixture.EventCountAsync(stream));
             var current=(await db.GetStrategyPositionAsync(original.Id))!;
@@ -71,12 +72,12 @@ public sealed partial class PostgresAutomaticPositionEndOfDayRecoveryTests
             Assert.Equal(original.LastMarketObservationUtc,current.LastMarketObservationUtc);
             Assert.Equal(original.Legs.Select(l=>l.LastPriceAtUtc),current.Legs.Select(l=>l.LastPriceAtUtc));
             clock.Now=clock.Now.AddMinutes(11);
-            var restarted=new PositionEndOfDayRecovery(await Context(),db,provider.Object,commandApi.Object,clock,options);
+            var restarted=new PositionEndOfDayRecovery(new PositionEndOfDayRecoveryRepository(await Context()),new global::TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(db),provider.Object,commandApi.Object,clock,options);
             Assert.True(await restarted.RunOneAsync(default));
             Assert.Equal(2,await fixture.EventCountAsync(stream));Assert.Equal(0,await restarted.GetOutstandingCountAsync(default));
             commandApi.Verify(x=>x.RepairEndOfDayAsync(It.IsAny<StrategyPositionSnapshot>(),It.IsAny<long>(),F.Date,F.Boundary,It.IsAny<StoredPositionClosingQuote[]>(),It.IsAny<CancellationToken>()),Times.Once);
             Assert.True(PositionEndOfDayRecovery.IsQualified(current,F.Date,F.Boundary,TimeSpan.FromMinutes(15)));
-            await db.ScheduleAsync(original.Id,F.Date,F.Boundary,default);Assert.True(await restarted.RunOneAsync(default));
+            await new PositionEndOfDayRecoveryRepository(db).ScheduleAsync(original.Id,F.Date,F.Boundary,default);Assert.True(await restarted.RunOneAsync(default));
             Assert.Equal(2,await fixture.EventCountAsync(stream));
         }
         finally{var saved=(await db.GetStrategyPositionAsync(original.Id))!;await db.UpsertStrategyPositionAsync(saved with{IsOpen=false,PositionSequence=saved.PositionSequence+1});}

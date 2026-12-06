@@ -27,6 +27,7 @@ default = ["desktop"]
 desktop = []
 visual-tests = []
 [dev-dependencies]
+tokio = { version = "=1.53.1", features = ["test-util"] }
 criterion = { version = "=0.8.2", default-features = false, features = ["cargo_bench_support"] }
 egui_kittest = { version = "=0.32.3", features = ["wgpu", "snapshot"] }
 

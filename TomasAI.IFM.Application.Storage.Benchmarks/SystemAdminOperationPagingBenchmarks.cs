@@ -57,7 +57,17 @@ public class SystemAdminOperationPagingBenchmarks
     static string Protection(int value) => FormattableString.Invariant($"set-{((value - 1) / 2) % 12}");
 
     static string SplitSql(short source, string? protection, Guid? cursor) =>
-        SystemAdminDbSql.ListOperations(source != 0, protection is not null, cursor.HasValue);
+        (source != 0, protection is not null, cursor.HasValue) switch
+        {
+            (false, false, false) => SystemAdminDbSql.ListOperations000,
+            (false, false, true) => SystemAdminDbSql.ListOperations001,
+            (false, true, false) => SystemAdminDbSql.ListOperations010,
+            (false, true, true) => SystemAdminDbSql.ListOperations011,
+            (true, false, false) => SystemAdminDbSql.ListOperations100,
+            (true, false, true) => SystemAdminDbSql.ListOperations101,
+            (true, true, false) => SystemAdminDbSql.ListOperations110,
+            (true, true, true) => SystemAdminDbSql.ListOperations111
+        };
 
     static (short Source, string? Protection, Guid? Cursor) Filters(string page) =>
         (page.StartsWith("Scoped", StringComparison.Ordinal) ? (short)1 : (short)0,

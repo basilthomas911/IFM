@@ -29,6 +29,12 @@ internal sealed record StorageSource(string Path, CompilationUnitSyntax Root)
 /// <summary>Reports every occurrence; ownership rules include supporting files rather than only the context class.</summary>
 internal static class StorageConventionAudit
 {
+    internal static readonly string[] RootFiles = ["DbContextFactory.cs", "DbContextResolver.cs", "IDbContextFactory.cs", "IDbContextResolver.cs", "TomasAI.IFM.Application.Storage.csproj"];
+
+    internal static IReadOnlyList<string> InspectRootFiles(IEnumerable<string> files)
+        => files.Where(file => !RootFiles.Contains(file, StringComparer.Ordinal))
+            .Select(file => "Storage root file has no factory/resolver ownership: " + file).ToArray();
+
     internal static readonly StorageContextSpec[] Contexts =
     [
         new("ConfigurationDb", "ConfigurationDbContext"),
@@ -162,7 +168,7 @@ internal static class StorageConventionAudit
 
     static readonly HashSet<string> RuntimeSqlKeywords = new(
         ("ALL AND AS ASC BETWEEN BY CASE CAST COALESCE COLLATE CONFLICT CROSS DELETE DESC DISTINCT DO ELSE END EXCLUSIVE " +
-         "EXISTS FALSE FETCH FOR FROM GROUP HAVING IN INNER INSERT INTERSECT INTO IS JOIN LATERAL LEFT LIKE LIMIT LOCAL LOCK " +
+         "EXISTS FALSE FETCH FOR FROM FULL GROUP HAVING IF IN INNER INSERT INTERSECT INTO IS JOIN LATERAL LEFT LIKE LIMIT LOCAL LOCK " +
          "MAX MIN MODE NOT NOTHING NULL OFFSET ON OR ORDER OUTER OVERRIDING RECURSIVE RETURNING RIGHT ROLLBACK ROW SAVEPOINT " +
          "SELECT SET SHARE SYSTEM TABLE THEN TO TRUE UNION UPDATE USING VALUE VALUES WHEN WHERE WITH " +
          "ALLOW ANY APPLY ARRAY AVG BATCH COUNT CURRENT_TIMESTAMP EXCEPT EXCLUDED FILTER FILTERING FOLLOWING GREATEST INTERVAL LEAST LOCKED MATERIALIZED NOWAIT NULLIF " +

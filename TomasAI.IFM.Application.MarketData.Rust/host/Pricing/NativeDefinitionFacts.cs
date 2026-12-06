@@ -18,6 +18,21 @@ public sealed class NativeDefinitionFacts(IDbContextFactory databases,TimeProvid
     readonly TimeProvider retention=retentionTime??TimeProvider.System;
     readonly object gate=new();
     readonly Dictionary<string,Snapshot> snapshots=[];
+    /// <summary>Resolves canonical monitoring through the current published expiry partition.
+    /// Raw catalog metadata identifies the partition; it cannot replace a reviewed mapping.</summary>
+    public async Task<FuturesOptionContractReadModel?> ReadCanonicalAsync(string contract,CancellationToken token)
+    {
+        var raw=await databases.SecuritiesDb.GetFuturesOptionContractAsync(contract,token).ConfigureAwait(false);
+        if(raw is null)return null;
+        if(string.IsNullOrWhiteSpace(raw.UnderlyingContractId))
+            throw new InvalidDataException("Canonical option lacks its exact underlying reference.");
+        var rows=await ReadPartitionAsync(raw.Symbol,raw.UnderlyingContractId,raw.ContractMonth,null,token).ConfigureAwait(false);
+        var exact=rows.Where(row=>row.Definition.ContractId==contract).Select(row=>row.Definition).ToArray();
+        if(exact.Length!=1)throw new InvalidDataException("Published canonical option definition is missing or ambiguous.");
+        if(exact[0].ReviewState!=ReferenceReviewState.Reviewed || FuturesReferenceQualification.Errors(exact[0]).Count!=0)
+            throw new InvalidDataException("Published canonical option definition is not completely reviewed.");
+        return exact[0];
+    }
     int building;
     sealed record Snapshot(byte[][] Rows,string Digest,long Created);
     /// <summary>Reads selected full metadata from the published expiry source

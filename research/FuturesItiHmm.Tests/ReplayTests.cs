@@ -74,8 +74,10 @@ public sealed class ReplayTests
                 emitted ? result.BandLevel : null);
             Assert.True(sign * (stop.Stop - previousStop) >= 0); previousStop = stop.Stop;
             if (i == 3) Assert.True(stop.Tightened);
-            if (sign < 0 && success && prices[i] == 5799.75m) Assert.False(emitted);
+            if (sign < 0 && success && prices[i] == 5799.75m)
+                Assert.Equal(IntrinsicTimeModeType.TrendOvershootExtended, state.IntrinsicTimeMode);
             if (sign > 0 && success && prices[i] == 5816) Assert.NotEqual(IntrinsicTimeModeType.TrendOvershootExtended, state.IntrinsicTimeMode);
+            if (episode.Resolution is not null) break;
         }
         Assert.Equal(success ? 1 : 0, episode.Resolution!.Label);
         Assert.Equal(success ? "FirstExtension" : "StopFirst", episode.Resolution.Reason);
@@ -96,7 +98,7 @@ public sealed class ReplayTests
         var c = new ResearchEpisode("ES20261218", "gap", -1, 5808, 8, Start, Start + MarketReplay.Minute, atr);
         c.Censor(Start + 100, "ContractRoll"); Assert.Null(c.Resolution!.Label);
     }
-    [Fact] public void ProjectionUsesIndependentClonesAndPreservesDirectionalDifference()
+    [Fact] public void ProjectionUsesIndependentClonesAndMirroredFirstExtensions()
     {
         var atr = new DailyItiAtrThreshold("ES20261218", 8, QualifiedIndicators.Utc(Start), QualifiedIndicators.Utc(Start), 1);
         var date = new DateOnly(2026, 11, 27);
@@ -107,7 +109,7 @@ public sealed class ReplayTests
             ResearchDetector.Advance("ES20261218", date, Start, 5808, atr, seed, out var dc);
             ResearchDetector.Advance("ES20261218", date, Start, sign > 0 ? 5816 : 5800, atr, dc, out var state);
             var original = state with { };
-            Assert.Equal(sign > 0 ? 5816.25m : 5798.25m, ResearchDetector.Project(state, Start, sign > 0 ? 5816 : 5800));
+            Assert.Equal(sign > 0 ? 5816.25m : 5799.75m, ResearchDetector.Project(state, Start, sign > 0 ? 5816 : 5800));
             Assert.Equal(original, state);
         }
     }

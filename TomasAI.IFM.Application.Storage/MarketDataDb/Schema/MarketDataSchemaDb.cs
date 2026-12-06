@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using TomasAI.IFM.Application.Storage.EventSourceDb;
-using TomasAI.IFM.Application.Storage.SchemaDb;
+using TomasAI.IFM.Framework.Storage.SchemaDb;
 using TomasAI.IFM.Framework.Storage;
 using TomasAI.IFM.Shared.Storage;
 using static TomasAI.IFM.Application.Storage.MarketDataDb.Schema.MarketDataSchemaSql;
@@ -53,7 +53,7 @@ public sealed class MarketDataSchemaDb(IDbConnectionSettings connectionSettings,
         new("historical_data_loader", CreateHistoricalDataLoader, DropHistoricalDataLoader),
         new("historical_analytics_attempt_projection", CreateHistoricalAnalyticsAttemptProjection, DropHistoricalAnalyticsAttemptProjection),
         new("market_data", CreateStatement, DropMarketData),
-        new("position_eod_quote_evidence", PositionEodQuoteEvidenceCreate, "DROP TABLE IF EXISTS market_data.position_eod_quote_evidence; DROP TABLE IF EXISTS market_data.position_eod_quote_original;"),
+        new("position_eod_quote_evidence", PositionEodQuoteEvidenceCreate, MarketDataSchemaSql.PersistenceMarketDataSchemaDbStatement1),
         new("iti_trend_velocity", ItiTrendVelocityCreate, ItiTrendVelocityDrop),
         new("indicator_seed_coverage", IndicatorSeedCoverageCreate, DropIndicatorSeedCoverage),
         new("strategy_option_chain_parameter_version", OptionChainVersionCreate, DropOptionChainVersion),

@@ -17,7 +17,7 @@ public sealed partial class TradeSelectionRuntimeTests
     [Fact, Trait("Gate", "OC-02")]
     public async Task OrderComposer_rules_publish_exact_versions_and_reject_invalid_profiles_in_Postgres()
     {
-        await using var factory = Host(); _ = factory.CreateClient();
+        await using var factory = Host(); await IsolatedApplicationStartup.StartHostAsync(factory);
         var supervisor = factory.Services.GetRequiredService<IActorSupervisor>();
         try
         {

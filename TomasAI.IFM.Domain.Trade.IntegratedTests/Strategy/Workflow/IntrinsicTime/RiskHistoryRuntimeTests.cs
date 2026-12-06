@@ -31,7 +31,7 @@ public sealed partial class TradeSelectionRuntimeTests
     {
         var broker = Environment.GetEnvironmentVariable("IFM_FINANCIAL_TEST_NATS_URL") ?? throw new InvalidOperationException("Isolated broker required.");
         var funds = Substitute.For<IPortfolioFundOrderReader>();
-        await using var host = Host(services => { services.AddSingleton<RiskHistoryJournal>(); services.AddSingleton(funds); }, brokerUrl: broker); _ = host.CreateClient();
+        await using var host = Host(services => { services.AddSingleton<RiskHistoryJournal>(); services.AddSingleton(funds); }, brokerUrl: broker); await IsolatedApplicationStartup.StartHostAsync(host);
         var supervisor = host.Services.GetRequiredService<IActorSupervisor>(); var producer = host.Services.GetRequiredService<IActorProducer>();
         await producer.StartAsync(new(ActorType.Realtime, $"RiskHistory{Guid.NewGuid():N}"));
         try

@@ -1,3 +1,4 @@
+using TomasAI.IFM.Framework.Caching;
 using TomasAI.IFM.Application.EventSourcing.Repository;
 using TomasAI.IFM.Application.Storage.EventSourceDb;
 using TomasAI.IFM.Application.Storage;
@@ -78,7 +79,7 @@ public sealed class DownloadLogStateRepository(
                 return true;
             },cancellationToken).ConfigureAwait(false);
             if (pending.OfType<MarketDataDownloadLogInsertedEvent>().Any(x => x.Outcome.Dataset == MarketDataDownloadDataset.EconomicCalendar))
-                TomasAI.IFM.Application.Storage.ReadCacheInvalidation.CalendarChanged();
+                TomasAI.IFM.Framework.Caching.ReadCacheInvalidation.CalendarChanged();
             state.AcceptChanges();
             await DenormalizeEventsAsync(context,pending).ConfigureAwait(false);
             return;

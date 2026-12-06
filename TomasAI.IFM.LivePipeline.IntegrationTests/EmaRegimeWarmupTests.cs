@@ -44,7 +44,7 @@ public sealed class EmaRegimeWarmupTests
                         MarketDataAsOfUtc=window.EndUtc.AddSeconds(-1)}});
         }
         using var service=new EmaRegimeWarmupService(db,market,actors,calendar,new Clock(now),
-            new RegimeDiscoveryExecutionOptions{CalculationPolicy=EmaStackRegimePolicy.Version},NullLogger<EmaRegimeWarmupService>.Instance);
+            new RegimeDiscoveryExecutionOptions{CalculationPolicy=EmaStackRegimePolicy.Version},NullLogger<EmaRegimeWarmupService>.Instance, new TomasAI.IFM.Application.Api.Server.Core.Startup.Actors.ActorRuntimeStartupSignal());
         foreach(var horizon in new[]{TimeFrameType.Daily,TimeFrameType.Weekly,TimeFrameType.Monthly})
             Assert.True(await service.WarmHorizonAsync(horizon,default));
         Assert.Empty(actors.ReceivedCalls());
@@ -77,7 +77,7 @@ public sealed class EmaRegimeWarmupTests
                 return new ServiceOk<Guid>(Guid.NewGuid());
             });
         using var service=new EmaRegimeWarmupService(db,market,actors,calendar,new Clock(now),
-            new RegimeDiscoveryExecutionOptions{CalculationPolicy=EmaStackRegimePolicy.Version},NullLogger<EmaRegimeWarmupService>.Instance);
+            new RegimeDiscoveryExecutionOptions{CalculationPolicy=EmaStackRegimePolicy.Version},NullLogger<EmaRegimeWarmupService>.Instance, new TomasAI.IFM.Application.Api.Server.Core.Startup.Actors.ActorRuntimeStartupSignal());
         Assert.Equal(!gap,await service.RestoreOrSeedAsync(contract,TimeFrameType.Monthly,default));
         if(gap){
             await market.Received(1).ReadEmaSeedBarsAsync(contract,TimeFrameType.Daily,300,Arg.Any<CancellationToken>());
@@ -108,7 +108,7 @@ public sealed class EmaRegimeWarmupTests
         market.ReadEmaSeedBarsAsync(contract, TimeFrameType.FourHours, 300, Arg.Any<CancellationToken>()).Returns(call =>
         { entered.TrySetResult(); return pending.Task.WaitAsync(call.Arg<CancellationToken>()); });
         EmaRegimeWarmupService Create() => new(db, market, actors, calendar, clock,
-            new RegimeDiscoveryExecutionOptions { CalculationPolicy = EmaStackRegimePolicy.Version }, NullLogger<EmaRegimeWarmupService>.Instance);
+            new RegimeDiscoveryExecutionOptions { CalculationPolicy = EmaStackRegimePolicy.Version }, NullLogger<EmaRegimeWarmupService>.Instance, new TomasAI.IFM.Application.Api.Server.Core.Startup.Actors.ActorRuntimeStartupSignal());
         using var stop = new CancellationTokenSource();
         using var worker = Create();
         var weekly = worker.RestoreOrSeedAsync(contract, TimeFrameType.Weekly, stop.Token);

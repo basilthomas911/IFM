@@ -466,7 +466,7 @@ impl Configuration {
                     .transpose()?
                     .flatten()
                     .and_then(|raw| raw.quote)
-                    .and_then(|q| super::bootstrap_quotes::midpoint(q, clock.utc_ticks().ok()?))
+                    .and_then(|q| super::bootstrap_quotes::midpoint_with_lead(q, clock.utc_ticks().ok()?,self.policy.maximum_lead))
                 {
                     prices.insert(row.contract.clone(), price);
                 } else {
@@ -511,6 +511,7 @@ impl Configuration {
                         source,
                         base.date,
                         clock.clone(),
+                        self.policy.maximum_lead,
                         parent.clone(),
                         move |missing| report_waiting(&diagnostics, missing, &diagnostic_clock),
                         self.quote_changes.clone(),

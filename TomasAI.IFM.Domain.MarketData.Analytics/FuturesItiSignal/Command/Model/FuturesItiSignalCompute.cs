@@ -7,7 +7,8 @@ namespace TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.Model
 /// <summary>
 /// Pure transition evaluator shared by the realtime pre-filter and durable ITI
 /// command actor. Each direction change sets the trend's threshold. Recurring
-/// signals require one band of movement, and uptrends publish only overshoots.
+/// signals require one band of movement. Both directions retain their DC anchors
+/// until overshoot before publishing structural extreme/reversal updates.
 /// </summary>
 public sealed class FuturesItiSignalCompute
 {
@@ -19,13 +20,15 @@ public sealed class FuturesItiSignalCompute
 
     readonly GenerateFuturesItiSignalCommand _command;
     readonly FuturesItiSignalV2ReadModel? _current;
+    readonly double? _candidateThreshold;
 
     FuturesItiSignalCompute(
         GenerateFuturesItiSignalCommand command,
-        FuturesItiSignalV2ReadModel? current)
+        FuturesItiSignalV2ReadModel? current, double? candidateThreshold = null)
     {
         _command = command ?? throw new ArgumentNullException(nameof(command));
         _current = current;
+        _candidateThreshold = candidateThreshold;
     }
 
     public static bool Create(
@@ -47,12 +50,46 @@ public sealed class FuturesItiSignalCompute
         out FuturesItiSignalV2ReadModel signal)
         => new FuturesItiSignalCompute(command, current).TryCompute(out signal);
 
+    /// <summary>Runs the native transition rules for an explicitly owned candidate stream, without fabricating ATR evidence.</summary>
+    public static bool TryComputeCandidate(string contract, DateOnly valueDate, DateTime atUtc, double price,
+        double threshold, FuturesItiSignalV2ReadModel? current, out FuturesItiSignalV2ReadModel signal)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(contract);
+        if (atUtc.Kind != DateTimeKind.Utc || valueDate == default || !double.IsFinite(price) || price <= 0
+            || price % FuturesPriceTick != 0 || !double.IsFinite(threshold) || threshold <= 0
+            || current is not null && (current.ContractId != contract || current.ValueDate != valueDate
+                || current.TimePeriod != TimeFrameType.Daily || current.IntrinsicTime > atUtc))
+            throw new ArgumentException("ITI.CANDIDATE.INVALID_INPUT");
+        return new FuturesItiSignalCompute(new(contract, valueDate, TimeFrameType.Daily, atUtc, price, 0),
+            current, threshold).TryCompute(out signal);
+    }
+
+    /// <summary>Finds the first native extension on the ES price grid without changing the current detector.</summary>
+    public static decimal? ProjectCandidateExtension(FuturesItiSignalV2ReadModel current, DateTime atUtc, decimal price)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+        var sign = current.IntrinsicTimeTrend == IntrinsicTimeTrendType.UpTrend ? 1 : -1;
+        var dc = (decimal)current.TrendPrice; var threshold = (decimal)current.Threshold;
+        if (threshold <= 0 || price <= 0) throw new ArgumentException("ITI.CANDIDATE.INVALID_GEOMETRY");
+        var extreme = (decimal)current.TrendExtreme;
+        var boundary = sign > 0 ? Math.Max(price, Math.Max(dc + threshold, extreme + .20m * threshold))
+            : Math.Min(price, Math.Min(dc - threshold, extreme - .20m * threshold));
+        var target = sign > 0 ? decimal.Ceiling(boundary / .25m) * .25m : decimal.Floor(boundary / .25m) * .25m;
+        for (var n = 0; n < 10000; n++, target += sign * .25m)
+        {
+            if (target <= 0) return null;
+            if (TryComputeCandidate(current.ContractId, current.ValueDate, atUtc, (double)target, current.Threshold,
+                current, out var next) && next.IntrinsicTimeMode == IntrinsicTimeModeType.TrendOvershootExtended) return target;
+        }
+        return null;
+    }
+
     internal bool TryCompute(out FuturesItiSignalV2ReadModel signal)
     {
         if (!double.IsFinite(_command.VixFuturesPrice) || _command.VixFuturesPrice < 0
-            || _command.VixFuturesPrice == 0 && !(_command.TimePeriod == TimeFrameType.Daily && _command.RequireDailyAtr))
+            || _command.VixFuturesPrice == 0 && !(_candidateThreshold.HasValue || _command.TimePeriod == TimeFrameType.Daily && _command.RequireDailyAtr))
         { signal = default!; return false; }
-        if (_command.TimePeriod == TimeFrameType.Daily && _command.RequireDailyAtr && _command.DailyAtr?.IsUsableAt(_command.ContractId, _command.Timestamp) != true
+        if (_candidateThreshold is null && _command.TimePeriod == TimeFrameType.Daily && _command.RequireDailyAtr && _command.DailyAtr?.IsUsableAt(_command.ContractId, _command.Timestamp) != true
             && (!IsCurrentFrame() || _current!.IntrinsicTimeTrend == IntrinsicTimeTrendType.UpTrend
                 && _command.FuturesPrice <= _current.DownTrendTrigger || IsCurrentFrame()
                 && _current!.IntrinsicTimeTrend == IntrinsicTimeTrendType.DownTrend && _command.FuturesPrice >= _current.UpTrendTrigger))
@@ -90,17 +127,13 @@ public sealed class FuturesItiSignalCompute
         }
         else
         {
+            var isOvershoot = IsOvershoot(CalculateBandLevel(current.TrendPrice - price, current.Threshold));
             if (price >= current.UpTrendTrigger)
                 signal = Enrich(CreateDirectionChangedSignal(IntrinsicTimeTrendType.UpTrend));
-            else if (price <= current.TrendExtreme - bandSize)
+            else if (isOvershoot && price <= current.TrendExtreme - bandSize)
                 signal = Enrich(CreateExtremeChangedSignal());
-            else if (price >= current.TrendReversal + bandSize)
+            else if (isOvershoot && price >= current.TrendReversal + bandSize)
                 signal = Enrich(CreateReversalChangedSignal());
-            else if (price < current.TrendExtreme && HasMovedOneBand(current, price, bandSize))
-                signal = Enrich(CreateExtremeChangedSignal());
-            // Plain Trending publication is disabled. Keep the structural new-low case above.
-            // else if (HasMovedOneBand(current, price, bandSize))
-            //     signal = Enrich(CreateTrendingSignal());
             else if (_command.TimePeriod == TimeFrameType.Daily && HasMovedOneBand(current, price, bandSize))
                 signal = Enrich(CreateTrendingSignal());
             else
@@ -245,7 +278,7 @@ public sealed class FuturesItiSignalCompute
     {
         var lambda = _command.VixFuturesPrice > 0 ? CalculateLambda(_command.VixFuturesPrice) : 0;
         var threshold = signal.IntrinsicTimeMode == IntrinsicTimeModeType.TrendDirectionChanged
-            ? signal.TimePeriod == TimeFrameType.Daily && _command.DailyAtr is { } atr && atr.IsUsableAt(_command.ContractId, _command.Timestamp) ? atr.Value : CalculateDirectionThreshold(signal, lambda)
+            ? _candidateThreshold ?? (signal.TimePeriod == TimeFrameType.Daily && _command.DailyAtr is { } atr && atr.IsUsableAt(_command.ContractId, _command.Timestamp) ? atr.Value : CalculateDirectionThreshold(signal, lambda))
             : _current!.Threshold;
         var upTrendTrigger = signal.UpTrendTrigger;
         var downTrendTrigger = signal.DownTrendTrigger;

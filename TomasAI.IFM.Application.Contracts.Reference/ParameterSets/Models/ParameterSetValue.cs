@@ -14,6 +14,10 @@ namespace TomasAI.IFM.Domain.Reference.Shared.ParameterSets;
 [Union(5,typeof(IronCondorMarketSelectionParameterValue))]
 [Union(6,typeof(VerticalSpreadMarketSelectionParameterValue))]
 [Union(7,typeof(StrategyOptionChainParameterValue))]
+[Union(8,typeof(EsDailyPortfolioParameterValue))]
+[Union(9,typeof(EsDailyStrategyParameterValue))]
+[Union(10,typeof(EsDailyFailureFilterParameterValue))]
+[Union(11,typeof(EsDailyMorningGuardParameterValue))]
 public abstract record ParameterSetValue
 {
     [IgnoreMember] public abstract Guid SetId {get;}
@@ -31,9 +35,17 @@ public abstract record ParameterSetValue
         IronCondorMarketSelectionParameterValue x when x.Value is T value=>value,
         VerticalSpreadMarketSelectionParameterValue x when x.Value is T value=>value,
         StrategyOptionChainParameterValue x when x.Value is T value=>value,
+        EsDailyPortfolioParameterValue x when x.Value is T value=>value,
+        EsDailyStrategyParameterValue x when x.Value is T value=>value,
+        EsDailyFailureFilterParameterValue x when x.Value is T value=>value,
+        EsDailyMorningGuardParameterValue x when x.Value is T value=>value,
         _=>throw new ArgumentException("Parameter type does not match the selected component")
     };
 
+    public static ParameterSetValue From(EsDailyPortfolioParameterSet value) => new EsDailyPortfolioParameterValue(value);
+    public static ParameterSetValue From(EsDailyStrategyParameterSet value) => new EsDailyStrategyParameterValue(value);
+    public static ParameterSetValue From(EsDailyFailureFilterParameterSet value) => new EsDailyFailureFilterParameterValue(value);
+    public static ParameterSetValue From(EsDailyMorningGuardParameterSet value) => new EsDailyMorningGuardParameterValue(value);
     public static ParameterSetValue From(RegimeDiscoveryParameterSet value) => new RegimeDiscoveryParameterValue(value);
     public static ParameterSetValue From(FuturesItiSignalParameterSet value) => new FuturesItiSignalParameterValue(value);
     public static ParameterSetValue From(OptionVolatilitySeriesParameterSet value) => new OptionVolatilitySeriesParameterValue(value);
@@ -124,3 +136,43 @@ public sealed record StrategyOptionChainParameterValue([property: Key(0)] Strate
     public override ParameterSetValue WithIdentity(Guid setId,int version)=>this with{Value=Value with{ParameterSetId=setId,Version=version}};
 }
 
+
+[MessagePackObject]
+public sealed record EsDailyPortfolioParameterValue([property: Key(0)] EsDailyPortfolioParameterSet Value) : ParameterSetValue
+{
+    [IgnoreMember] public override Guid SetId => Value.ParameterSetId;
+    [IgnoreMember] public override int Version => Value.Version;
+    [IgnoreMember] public override int SchemaVersion => Value.SchemaVersion;
+    [IgnoreMember] public override string ComponentCode => ParameterSchemaRegistry.EsDailyPortfolioComponent;
+    public override ParameterSetValue WithIdentity(Guid setId, int version) => this with { Value = Value with { ParameterSetId = setId, Version = version } };
+}
+
+[MessagePackObject]
+public sealed record EsDailyStrategyParameterValue([property: Key(0)] EsDailyStrategyParameterSet Value) : ParameterSetValue
+{
+    [IgnoreMember] public override Guid SetId => Value.ParameterSetId;
+    [IgnoreMember] public override int Version => Value.Version;
+    [IgnoreMember] public override int SchemaVersion => Value.SchemaVersion;
+    [IgnoreMember] public override string ComponentCode => ParameterSchemaRegistry.EsDailyStrategyComponent;
+    public override ParameterSetValue WithIdentity(Guid setId, int version) => this with { Value = Value with { ParameterSetId = setId, Version = version } };
+}
+
+[MessagePackObject]
+public sealed record EsDailyFailureFilterParameterValue([property: Key(0)] EsDailyFailureFilterParameterSet Value) : ParameterSetValue
+{
+    [IgnoreMember] public override Guid SetId => Value.ParameterSetId;
+    [IgnoreMember] public override int Version => Value.Version;
+    [IgnoreMember] public override int SchemaVersion => Value.SchemaVersion;
+    [IgnoreMember] public override string ComponentCode => ParameterSchemaRegistry.EsDailyFailureFilterComponent;
+    public override ParameterSetValue WithIdentity(Guid setId, int version) => this with { Value = Value with { ParameterSetId = setId, Version = version } };
+}
+
+[MessagePackObject]
+public sealed record EsDailyMorningGuardParameterValue([property: Key(0)] EsDailyMorningGuardParameterSet Value) : ParameterSetValue
+{
+    [IgnoreMember] public override Guid SetId => Value.ParameterSetId;
+    [IgnoreMember] public override int Version => Value.Version;
+    [IgnoreMember] public override int SchemaVersion => Value.SchemaVersion;
+    [IgnoreMember] public override string ComponentCode => ParameterSchemaRegistry.EsDailyMorningGuardComponent;
+    public override ParameterSetValue WithIdentity(Guid setId, int version) => this with { Value = Value with { ParameterSetId = setId, Version = version } };
+}

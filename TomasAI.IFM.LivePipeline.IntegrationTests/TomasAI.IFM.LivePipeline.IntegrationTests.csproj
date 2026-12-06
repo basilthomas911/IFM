@@ -24,4 +24,4 @@
   </ItemGroup>
 <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.EventModelActor/TomasAI.IFM.Application.EventModelActor.csproj" /><Using Include="TomasAI.IFM.Application.EventModelActor" /></ItemGroup>
 <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.EventSourcing/TomasAI.IFM.Application.EventSourcing.csproj" /><Using Include="TomasAI.IFM.Application.EventSourcing" /></ItemGroup>
-</Project>
+<ItemGroup><ProjectReference Include="../TomasAI.IFM.Framework.Storage/TomasAI.IFM.Framework.Storage.csproj" /></ItemGroup></Project>

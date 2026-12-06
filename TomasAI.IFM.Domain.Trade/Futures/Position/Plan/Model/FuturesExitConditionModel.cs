@@ -12,6 +12,30 @@ public static class FuturesExitConditionModel
             return new(TradePlanState.Closed, TradePlanAction.None, false, "PLAN.CLOSED", "Position is closed.");
         if (position.DailyFuturesEntry is { } entry)
         {
+            if (entry.EsDaily is { } es)
+            {
+                var reason = Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyMonitoring.MatchesPosition(position)
+                    ? position.EsDailyMonitoring!.ExitReason : "ENTRY.PROTECTION.HANDOFF_UNVERIFIED";
+                reason ??= nowUtc >= es.FlattenAtUtc ? "PLAN.ES_DAILY.SESSION_FLATTEN" : null;
+                return reason is not null
+                    ? new(TradePlanState.ExitRequired, TradePlanAction.ExitAtMarket, true, reason, "Frozen ES/Daily policy requested closure of actual filled exposure.")
+                    : new(TradePlanState.Normal, TradePlanAction.Monitor, false, "PLAN.ES_DAILY.MONITOR", "Frozen full-threshold trail and native/price target are being monitored.");
+            }
+            if (entry.Morning is { } morning)
+            {
+                var monitor = position.MorningMonitoring;
+                var reason = monitor?.ExitReason;
+                if (!Strategy.Workflow.IntrinsicTime.Morning.EsMorningMonitoring.MatchesPosition(position))
+                    reason = "ENTRY.PROTECTION.HANDOFF_UNVERIFIED";
+                if (reason is not null)
+                    return new(TradePlanState.ExitRequired, TradePlanAction.ExitAtMarket, true, reason,
+                        "Frozen morning policy requested automatic closure of actual filled exposure.");
+                if (nowUtc >= morning.FlattenAtUtc)
+                    return new(TradePlanState.ExitRequired, TradePlanAction.ExitAtMarket, true,
+                        "PLAN.MORNING.SESSION_FLATTEN", "Morning futures reached the frozen exchange-calendar cutoff.");
+                return new(TradePlanState.Normal, TradePlanAction.Monitor, false,
+                    "PLAN.MORNING.MONITOR", "Frozen post-fill trail and originating native detector are being monitored.");
+            }
             if (nowUtc >= DailyFuturesSession.FlattenUtc(entry.ValueDate))
                 return new(TradePlanState.ExitRequired, TradePlanAction.ExitAtMarket, true, "PLAN.DAILY.SESSION_FLATTEN", "Daily ATR futures must be flat by 15:55 America/New_York.");
             return new(TradePlanState.Normal, TradePlanAction.Monitor, false, "PLAN.DAILY.ATR_TRAIL", "Daily ATR futures exits use the tightening trail or the 15:55 session flatten.");

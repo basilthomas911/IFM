@@ -102,7 +102,18 @@ public sealed partial class TradeSelectionRuntimeTests
             services.RemoveAll<PositionRealtimeIntents>();
             services.AddSingleton(_=>new PositionRealtimeIntents(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path)!,"position-intents")));
             container.RegisterInstance(EmulatorScenario.Development(alias));
-            // The configured production store owns the only ledger lease; resolve it after host initialization.
+            // Host callbacks run after eager registration. Pin the fixture-owned file explicitly
+            // so restart assertions read the same ledger used by the emulator.
+            container.RegisterInstance<IEmulatorLedgerStore>(new FileEmulatorLedgerStore(path));
+            var mailbox = services.Last(value => value.ServiceType == typeof(RealtimeMailboxOptions)).ImplementationInstance as RealtimeMailboxOptions
+                ?? throw new InvalidOperationException("The fixture requires explicitly registered realtime mailbox options.");
+            mailbox.Enabled = true;
+            mailbox.CapacityQualified = true;
+            mailbox.Storage = RealtimeMailboxStorage.File;
+            mailbox.Directory = System.IO.Path.Combine(System.IO.Path.GetDirectoryName(path)!, "mailboxes");
+            mailbox.StreamPrefix = "IFM_VAL1_" + owner;
+            mailbox.Epoch = "financial_owner_v2";
+            mailbox.Validate();
         }, url, actualPortfolio: true, isolatedTransport: true).WithWebHostBuilder(builder=>builder.ConfigureAppConfiguration((_,configuration)=>configuration.AddInMemoryCollection(new Dictionary<string,string?>
         {
             ["TradeBroker:Emulator:LedgerPath"]=path,
@@ -124,6 +135,7 @@ public sealed partial class TradeSelectionRuntimeTests
         await using (var host = NewHost())
         {
             _ = host.CreateClient();
+            await IsolatedApplicationStartup.StartAsync(host.Services);
             AssertPositionIntentContainer(host.Services,url);
             ownedStores.Add((IDisposable)host.Services.GetRequiredService<SimpleInjector.Container>().GetInstance<IEmulatorLedgerStore>());
             await host.Services.GetRequiredService<IActorProducer>().StartAsync(new(ActorType.Realtime, $"ManualLifecycle{Guid.NewGuid():N}"));
@@ -237,11 +249,13 @@ public sealed partial class TradeSelectionRuntimeTests
         timer.Restart();
         foreach(var store in ownedStores)store.Dispose();ownedStores.Clear();
         var ledgerBefore = ReadManualCheckpoint(path);
+        ledgerBefore.Should().NotBeNull("the fixture emulator must persist its own ledger before restart");
         ledgerBefore.Orders.Should().HaveCount(2);
         ledgerBefore.Journal.Count(row => row.Kind == "Place").Should().Be(2);
         await using (var restarted = NewHost())
         {
             _ = restarted.CreateClient();
+            await IsolatedApplicationStartup.StartAsync(restarted.Services);
             AssertPositionIntentContainer(restarted.Services,url);
             ownedStores.Add((IDisposable)restarted.Services.GetRequiredService<SimpleInjector.Container>().GetInstance<IEmulatorLedgerStore>());
             await restarted.Services.GetRequiredService<IActorProducer>().StartAsync(new(ActorType.Realtime, $"ManualRestart{Guid.NewGuid():N}"));

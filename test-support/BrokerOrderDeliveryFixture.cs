@@ -64,6 +64,7 @@ public sealed class BrokerOrderDeliveryFixture : IAsyncDisposable
         return new FuturesTickQuoteDataChangedEvent
         {
             Id=new Guid(sequence,0,0,new byte[8]),CommandId=new Guid(sequence,0,0,new byte[8]),ReceivedOn=time,DefinitionDate=new(2026,8,25),
+            Dataset="GLBX.MDP3",PublisherId=1,InstrumentId=101,
             TickDataId=new("ESZ6",new(2026,8,25),sequence,time),
             Subject=new(ActorType.Realtime,BrokerOrderRealtimeActor.ActorName,FuturesTickQuoteDataChangedEvent.Verb,"same"),
             QuoteCount=2,QuoteData=new FuturesTickQuoteDataSegment([

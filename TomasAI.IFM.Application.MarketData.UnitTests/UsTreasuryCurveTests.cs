@@ -26,6 +26,124 @@ public sealed class UsTreasuryCurveTests(ITestOutputHelper output)
     }
     static HttpResponseMessage Response(string body) => new(HttpStatusCode.OK) { Content = new StringContent(body) };
 
+    static string Published(string date = "11-30-2026", string rate = "4.28") =>
+        $"<QR_BC_CM><LIST_G_WEEK_OF_MONTH><G_WEEK_OF_MONTH><LIST_G_NEW_DATE><G_NEW_DATE><NEW_DATE>{date}</NEW_DATE><LIST_G_BC_CAT><G_BC_CAT><BC_1MONTH>{rate}</BC_1MONTH><BC_2MONTH/><BC_3MONTH>4.32</BC_3MONTH></G_BC_CAT></LIST_G_BC_CAT></G_NEW_DATE></LIST_G_NEW_DATE></G_WEEK_OF_MONTH></LIST_G_WEEK_OF_MONTH></QR_BC_CM>";
+
+    [Theory]
+    [InlineData("2026-12-03","12-04-2026",4)]
+    [InlineData("2026-12-04","12-03-2026",4)]
+    [InlineData("2026-12-03","12-07-2026",3)]
+    [InlineData("2026-12-03","11-30-2026",3)]
+    public async Task Successful_but_lagging_monthly_report_is_compared_with_published_dates_without_retimestamping(string monthly,string published,int expected)
+    {
+        var clock=new Clock { Now=new(2026,12,6,14,0,0,TimeSpan.Zero) };
+        using var handler=new Handler((r,_)=>Task.FromResult(Response(r.RequestUri!.AbsoluteUri==UsTreasuryCurve.PublishedEndpoint
+            ? Published(published) : Feed(Row(r.RequestUri.Query.EndsWith("202611")?"2026-11-30":monthly)))));
+        using var http=new HttpClient(handler);using var source=new UsTreasuryCurve(http,clock);
+        var first=await source.GetLatestAsync(new(2026,12,6));Assert.Equal(new DateOnly(2026,12,expected),first!.ValueDate);
+        var calls=handler.Calls;clock.Now=clock.Now.AddSeconds(5);
+        var cached=await source.GetLatestAsync(new(2026,12,6));Assert.Equal(first,cached);Assert.Equal(calls,handler.Calls);
+    }
+
+    [Fact]
+    public async Task Actual_December_reports_supply_Friday_for_exact_import_and_pricing_without_weekend_staleness()
+    {
+        var clock=new Clock { Now=new(2026,12,6,14,0,0,TimeSpan.Zero) };
+        var monthly=await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory,"Fixtures/monthly-lagging-2026-12.xml"));
+        var published=await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory,"Fixtures/published-2026-12.xml"));
+        using var handler=new Handler((r,_)=>Task.FromResult(Response(r.RequestUri!.AbsoluteUri==UsTreasuryCurve.PublishedEndpoint?published:monthly)));
+        using var http=new HttpClient(handler);using var source=new UsTreasuryCurve(http,clock);
+        var imported=Assert.Single(await source.GetRangeAsync(new(2026,12,4),new(2026,12,4)));
+        Assert.Equal(new DateOnly(2026,12,4),imported.ValueDate);Assert.Equal(12,imported.Rates.Count);
+        using var provider=new TreasuryPricingProvider(source,clock);
+        var result=await provider.GetAsync(clock.Now,0,UsTreasuryPublicationCalendar.Default2026,UsTreasuryCurve.ConversionPolicy,default);
+        Assert.True(result.Succeeded,result.Error);Assert.Equal(imported.ValueDate,result.Rate!.ValueDate);
+        Assert.Equal(2,handler.Calls);
+    }
+
+    [Fact]
+    public async Task Published_outage_keeps_real_monthly_data_but_pricing_still_rejects_its_stale_date()
+    {
+        var clock=new Clock { Now=new(2026,12,6,14,0,0,TimeSpan.Zero) };
+        using var handler=new Handler((r,_)=>Task.FromResult(r.RequestUri!.AbsoluteUri==UsTreasuryCurve.PublishedEndpoint
+            ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
+            : Response(Feed(Row(r.RequestUri.Query.EndsWith("202611")?"2026-11-30":"2026-12-03")))));
+        using var http=new HttpClient(handler);using var source=new UsTreasuryCurve(http,clock);
+        Assert.Equal(new DateOnly(2026,12,3),(await source.GetLatestAsync(new(2026,12,6)))!.ValueDate);
+        using var provider=new TreasuryPricingProvider(source,clock);
+        Assert.Equal("TreasuryStale",(await provider.GetAsync(clock.Now,0,UsTreasuryPublicationCalendar.Default2026,UsTreasuryCurve.ConversionPolicy,default)).Error);
+    }
+
+    [Fact]
+    public async Task Published_month_supports_exact_day_import_but_does_not_claim_other_months()
+    {
+        using var handler = new Handler((r, _) => Task.FromResult(r.RequestUri!.AbsoluteUri == UsTreasuryCurve.PublishedEndpoint
+            ? Response(Published()) : new HttpResponseMessage(HttpStatusCode.NotFound)));
+        using var client = new HttpClient(handler); using var source = new UsTreasuryCurve(client);
+        var row = Assert.Single(await source.GetRangeAsync(new(2026, 11, 30), new(2026, 11, 30)));
+        Assert.Equal(new DateOnly(2026, 11, 30), row.ValueDate);
+        Assert.Equal(4.28m, row.Rates[0].RatePercent);
+        Assert.Empty(await source.GetRangeAsync(new(2026, 11, 29), new(2026, 11, 29)));
+        await Assert.ThrowsAsync<HttpRequestException>(() => source.GetRangeAsync(new(2026, 10, 30), new(2026, 10, 30)));
+    }
+
+    [Fact]
+    public async Task Actual_published_month_preserves_real_curve_and_omits_explicit_federal_holidays()
+    {
+        var xml = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Fixtures", "published-treasury-2026-11.xml"));
+        using var handler = new Handler((r, _) =>
+        {
+            if (r.RequestUri!.AbsoluteUri != UsTreasuryCurve.PublishedEndpoint) return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+            Assert.Equal("TomasAI.IFM/1.0", r.Headers.UserAgent.ToString());
+            return Task.FromResult(Response(xml));
+        });
+        using var client = new HttpClient(handler); using var source = new UsTreasuryCurve(client, new Clock());
+        var latest = await source.GetLatestAsync(new(2026, 12, 1));
+        Assert.NotNull(latest); Assert.Equal(new DateOnly(2026, 11, 30), latest.ValueDate); Assert.Equal(12, latest.Rates.Count);
+        var holiday = await source.GetLatestAsync(new(2026, 11, 26));
+        Assert.Equal(new DateOnly(2026, 11, 25), holiday!.ValueDate);
+    }
+
+    [Fact]
+    public async Task Missing_monthly_endpoint_uses_official_published_curve_across_month_rollover_without_changing_date_or_cache_age()
+    {
+        var clock = new Clock { Now = new(2026, 12, 1, 17, 0, 0, TimeSpan.Zero) };
+        using var handler = new Handler((r, _) => Task.FromResult(r.RequestUri!.AbsoluteUri == UsTreasuryCurve.PublishedEndpoint
+            ? Response(Published()) : new HttpResponseMessage(HttpStatusCode.NotFound)));
+        using var client = new HttpClient(handler); using var source = new UsTreasuryCurve(client, clock);
+        var row = await source.GetLatestAsync(new(2026, 12, 1));
+        Assert.NotNull(row); Assert.Equal(new DateOnly(2026, 11, 30), row.ValueDate);
+        Assert.Equal("USTreasury", row.Source); Assert.Equal(4.28m, row.Rates[0].RatePercent);
+        Assert.False(row.TryGetRate(TreasuryTenor.TwoMonth, out _));
+        clock.Now = clock.Now.AddSeconds(20);
+        var cached = await source.GetLatestAsync(new(2026, 12, 1));
+        Assert.Equal(row.RetrievedAtUtc, cached!.RetrievedAtUtc); Assert.Equal(3, handler.Calls);
+        await Assert.ThrowsAsync<HttpRequestException>(() => source.GetRangeAsync(new(2026, 10, 1), new(2026, 10, 2)));
+        Assert.Equal(4, handler.Calls); // Published current data cannot pretend to cover a historical range.
+    }
+
+    [Theory]
+    [InlineData("12-02-2026", "2026-12-01")]
+    [InlineData("11-01-2026", "2026-12-01")]
+    public async Task Published_fallback_does_not_use_future_or_out_of_lookback_observations(string date, string asOf)
+    {
+        using var handler = new Handler((r, _) => Task.FromResult(r.RequestUri!.AbsoluteUri == UsTreasuryCurve.PublishedEndpoint
+            ? Response(Published(date)) : new HttpResponseMessage(HttpStatusCode.NotFound)));
+        using var client = new HttpClient(handler); using var source = new UsTreasuryCurve(client, new Clock());
+        Assert.Null(await source.GetLatestAsync(DateOnly.Parse(asOf)));
+    }
+
+    [Theory]
+    [InlineData("NaN")]
+    [InlineData("1001")]
+    public async Task Invalid_published_rates_fail_instead_of_returning_an_empty_or_zero_curve(string rate)
+    {
+        using var handler = new Handler((r, _) => Task.FromResult(r.RequestUri!.AbsoluteUri == UsTreasuryCurve.PublishedEndpoint
+            ? Response(Published(rate: rate)) : new HttpResponseMessage(HttpStatusCode.NotFound)));
+        using var client = new HttpClient(handler); using var source = new UsTreasuryCurve(client, new Clock());
+        await Assert.ThrowsAsync<InvalidDataException>(() => source.GetLatestAsync(new(2026, 12, 1)));
+    }
+
     [Fact]
     public async Task Official_fields_keep_units_source_date_and_cached_retrieval_time()
     {
@@ -129,7 +247,8 @@ public sealed class UsTreasuryCurveTests(ITestOutputHelper output)
         var clock = new Clock(); var unavailable = false;
         using var handler = new Handler((r, _) => unavailable
             ? throw new HttpRequestException("offline")
-            : Task.FromResult(Response(Feed(r.RequestUri!.Query.EndsWith("202608") ? Row("2026-08-31") : Row()))));
+            : Task.FromResult(Response(r.RequestUri!.AbsoluteUri==UsTreasuryCurve.PublishedEndpoint?Published("09-04-2026","3.85")
+                : Feed(r.RequestUri.Query.EndsWith("202608") ? Row("2026-08-31") : Row()))));
         using var client = new HttpClient(handler); using var source = new UsTreasuryCurve(client, clock);
         var pricing = new TreasuryPricingProvider(source, clock);
         var policy = UsTreasuryPublicationCalendar.Default2026;

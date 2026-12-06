@@ -6,6 +6,42 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.RealtimeDelivery;
 
 public sealed class DailyExitIntentRecoveryTests
 {
+    [Fact]
+    public async Task Queued_actor_business_message_is_held_until_Application_startup_releases_it()
+    {
+        await using var fixture = new FuturesPositionDeliveryFixture(false);
+        fixture.Bootstrap.RequireCoordinatedStartup();
+        await fixture.Start();
+        var delivery = fixture.Deliver(FuturesPositionDeliveryFixture.Input(1));
+        await Task.Delay(50);
+        Assert.False(delivery.IsCompleted);
+        Assert.Empty(fixture.Requests);
+        fixture.Bootstrap.Complete();
+        await Task.Delay(50);
+        Assert.False(delivery.IsCompleted);
+        Assert.Empty(fixture.Requests);
+        await fixture.Bootstrap.ActivateAsync(default);
+        Assert.True(await delivery.WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.Single(fixture.Requests);
+    }
+    [Fact]
+    public async Task Actor_startup_never_dispatches_pending_business_exit_before_bootstrap_and_Application_activation()
+    {
+        var path = DirectoryForTest();
+        var first = FuturesPositionDeliveryFixture.DailyInput("Clock", 1);
+        await using (var original = new FuturesPositionDeliveryFixture(false, intentDirectory: path) { Failure = "exit-send" })
+        { await original.Start(); Assert.False(await original.Deliver(first)); }
+        await using var next = new FuturesPositionDeliveryFixture(false, intentDirectory: path) { RecoveryPosition = first.PositionSnapshot };
+        next.Bootstrap.RequireCoordinatedStartup();
+        await next.Start();
+        Assert.Empty(next.ExitAttempts);
+        Assert.NotEmpty(next.Intents.Pending());
+        next.Bootstrap.Complete();
+        Assert.Empty(next.ExitAttempts);
+        await next.Bootstrap.ActivateAsync(default);
+        Assert.Single(next.ExitAttempts);
+        Assert.Empty(next.Intents.Pending());
+    }
     static string DirectoryForTest() => Path.Combine(Path.GetTempPath(), "ifm-daily-exit-tests", Guid.NewGuid().ToString("N"));
     [Theory]
     [InlineData("Position")] [InlineData("Clock")]

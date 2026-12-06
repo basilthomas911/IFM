@@ -15,6 +15,40 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime.Tra
 public sealed class CompositionDiscoveryHandoffTests
 {
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Missing_or_conflicting_preparation_cannot_complete_handoff_or_release_discovery(bool conflicting)
+    {
+        var at = DateTimeOffset.UtcNow.AddMinutes(-5);
+        var key = new CompositionPreparationKey(Guid.NewGuid(), 4, new('a', 64));
+        var request = new CompositionSnapshotRequest(Guid.NewGuid(), "scope", "Daily", Guid.NewGuid(), at, at.AddSeconds(2), true);
+        var snapshot = new MarketCompositionSnapshot(1, request.SnapshotId, "scope", "fixture", "Daily", request.GenerationId,
+            at, at.AddSeconds(1), [], "");
+        snapshot = snapshot with { Digest = PricingSemanticHash.Compute(snapshot) };
+        var prepared = new CompositionPreparation(2, key, "GLBX.MDP3", request, snapshot, at, "");
+        prepared = prepared with { Digest = PricingSemanticHash.Compute(prepared) };
+        var workflow = new WorkflowStrategyStateUpdatedEvent { WorkflowId = new(key.WorkflowId), State = new()
+        {
+            Status = WorkflowStrategyMachineStatus.Completed, Outcome = StrategyWorkflowOutcome.NoTrade,
+            CompositionDispatch = new() { MarketEvidence = CompositionPreparationAcceptance.Reference(prepared) }
+        }};
+        var journal = Substitute.For<ICommittedBusinessEventJournal>();
+        var intent = Substitute.For<IDurableSubscriptionIntentStore>();
+        intent.ReadAsync("IFM", "GLBX.MDP3", default).Returns(new DurableSubscriptionSnapshot(1, "IFM", "GLBX.MDP3", 1,
+            [new("IntrinsicTimeWorkflow:" + workflow.WorkflowId, 7, Guid.NewGuid(), new('c', 64),
+                new("IntrinsicTimeWorkflow", workflow.WorkflowId.ToString(), "SelectedContracts"), DurableAuthorityStatus.Terminal, "CommittedTerminal", [])]));
+        var preparations = Substitute.For<ICompositionPreparationStore>();
+        preparations.ReadAsync(key, default).Returns(conflicting ? prepared with { Digest = new('f', 64) } : null);
+        var market = Substitute.For<IMarketDataApi>();
+        market.ReconcileCommittedSubscriptionsAsync(default).Returns(new DurableRealization(1, Guid.NewGuid(), true));
+        await Assert.ThrowsAsync<InvalidDataException>(() => new CompositionDiscoveryHandoff(journal, intent, preparations, market)
+            .CompleteAsync(workflow, 99, 7, default));
+        await journal.DidNotReceiveWithAnyArgs().CompleteHandoffAsync(default, default);
+        await market.DidNotReceiveWithAnyArgs().ReleaseCompositionAsync(default!, default!, default);
+        await market.DidNotReceiveWithAnyArgs().CaptureCompositionAsync(default!, default!, default);
+    }
+
+    [Theory]
     [InlineData(2, false, false)]
     [InlineData(2, true, false)]
     [InlineData(4, true, false)]

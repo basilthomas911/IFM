@@ -27,11 +27,12 @@ internal static class TradeSelectionFixture
 {
     public static async Task<ExecuteTradeSelectionPipelineCommand> Command(string variantCode = "LongFuture", TimeFrameType horizon = TimeFrameType.Daily, DateTime? atUtc = null, string contractId = "ESZ6", int scopeId = 1, bool compositionReady = false, bool compositionIntegrationTiming = false,
         ExecuteMarketConditionAssessmentCommand? actualAssessmentCommand = null, StrategyStageResultEnvelope? actualAssessmentEnvelope = null,
-        TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RiskManagement.RiskParameterSet? riskPolicy = null, int compositionLifetimeMilliseconds = 5000, bool cacheDefaults = false, int policyId = 1, bool preserveAssessmentTime = false)
+        TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RiskManagement.RiskParameterSet? riskPolicy = null, int compositionLifetimeMilliseconds = 5000, bool cacheDefaults = false, int policyId = 1, bool preserveAssessmentTime = false, string? esDailyPolicy = null, bool uniqueCatalog = false, int fixtureProductId = 1)
     {
         var assessmentCommand = actualAssessmentCommand ?? AssessmentFixture.Command(horizon, atUtc, contractId);
         var at = actualAssessmentEnvelope is null || preserveAssessmentTime ? assessmentCommand.RequestedAtUtc : DateTime.UtcNow;
         var common = TradeSelectionDefaultProfiles.Create(atUtc.HasValue ? Guid.NewGuid() : Guid.Parse("11111111-1111-1111-1111-111111111111"), horizon) with { MaximumExecutionMilliseconds = atUtc.HasValue ? 60000 : 2000 };
+        if (esDailyPolicy is not null) common = EsDailySelectionProfiles.Bind(common, Guid.NewGuid(), 1, esDailyPolicy);
         var examples = StrategyCatalogExamples.Create(); var sourceVariant = examples.Single(x => x.Code == variantCode);
         var structure = examples.Single(x => x.Key == sourceVariant.Parent);
         var builder = structure.Capabilities.Single(x => x.Role == "builder");
@@ -119,7 +120,7 @@ internal static class TradeSelectionFixture
             Parent = strategy.Key,
             Horizon = horizon,
             Variants = [variant.Key],
-            Products = [new(1, "ES", "CME", "USD")],
+            Products = [new(fixtureProductId, "ES", "CME", "USD")],
             Capabilities = [new("validator", "StructureVariant", 1)],
             PipelineParameters = [new("selection-policy", CatalogPipelineParameterKind.TradeSelection, common.ParameterSetId, 1, selectionRef.PayloadSha256), new("composition-policy", CatalogPipelineParameterKind.OrderComposition, composition.ParameterSetId, 1, composition.Hash())]
         };
@@ -160,6 +161,19 @@ internal static class TradeSelectionFixture
                 new("risk-policy", CatalogPipelineParameterKind.RiskManagement, riskPolicy.ParameterSetId, riskPolicy.Version, riskPolicy.Hash())]
             };
             definitions[4] = deployment;
+        }
+        if (uniqueCatalog)
+        {
+            // Keep authored fixture graphs separate from the host's seeded drafts.
+            var renamed = definitions.ToDictionary(node => node.Key.Id, _ => Guid.NewGuid());
+            definitions = definitions.Select(node =>
+            {
+                var json = JsonSerializer.Serialize(node);
+                foreach (var pair in renamed) json = json.Replace(pair.Key.ToString(), pair.Value.ToString(), StringComparison.OrdinalIgnoreCase);
+                var changed = JsonSerializer.Deserialize<StrategyCatalogDefinition>(json)!;
+                return renamed.ContainsKey(node.Key.Id) ? changed with { Code = changed.Code + "-" + changed.Key.Id.ToString("N") } : changed;
+            }).ToList();
+            deployment = definitions.Single(node => node.Key.Kind == StrategyCatalogKind.Deployment);
         }
         var source = definitions.Select(x => new StoredStrategyCatalogDefinition(StrategyCatalogValidation.Freeze(x), StrategyCatalogValidation.ContentHash(x), CatalogLifecycleStatus.Published, at.AddDays(-2), "fixture", at.AddDays(-1), "fixture", null, null)).ToArray();
         var graph = new StrategyCatalogSnapshot(deployment.Key, at, source, SelectionCatalogTransport.GraphHash(deployment.Key, source));

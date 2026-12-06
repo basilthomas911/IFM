@@ -1,5 +1,6 @@
 using System.Globalization;
 using Npgsql;
+using TomasAI.IFM.Shared.Identity;
 using TomasAI.IFM.Framework.SequenceId;
 using TomasAI.IFM.Framework.Storage.Postgres;
 

@@ -394,9 +394,7 @@ public static class MarketDataDbContextExtensions
 
             return (await context.Database.Use(nameof(MarketDataDbSql.GetQualifiedIndicatorSeedBars), MarketDataDbSql.GetQualifiedIndicatorSeedBars)
             .SetParameters(preparedParameters10)
-            .ExecuteQueryAsync(row => row.IsNull(17) && seriesIdentity is { } series
-                ? MarketDataDbContext.MapToStoredTradeSessionBar(row, contractId, frame, valueDate) with { MarketSeriesIdentity = series }
-                : MarketDataDbContext.MapToReadQualifiedIndicatorSeedsCoreRow3(row, contractId, frame, valueDate), cancellationToken)
+            .ExecuteQueryAsync(row => MarketDataDbContext.MapToPersistenceRow1(row, contractId, frame, valueDate, seriesIdentity), cancellationToken)
             .ConfigureAwait(false)).ToArray();
         }
 
@@ -1820,4 +1818,15 @@ public static class MarketDataImportStreamFence
 
     /// <summary>Maps the selected database columns in their query ordinal order.</summary>
     private static (long Id, long Version) MapToLockRow1(global::System.Data.Common.DbDataReader row) => (Id: row.GetInt64(0), Version: row.GetInt64(1));
+}
+
+/// <summary>Generated diagnostics owned by MarketDataDb quote persistence.</summary>
+internal static partial class StorageDiagnosticLog
+{
+    /// <summary>Records successful quote projection persistence.</summary>
+    [LoggerMessage(EventId = 47814192, Level = LogLevel.Information, Message = "{Component}.{Method} completed; UnderlyingContractId={UnderlyingContractId}; ExpiryDate={ExpiryDate}; ValueDate={ValueDate}; RowCount={RowCount}; ElapsedMilliseconds={ElapsedMilliseconds}")]
+    internal static partial void QuoteCompleted(ILogger logger, string component, string method, string underlyingContractId, DateOnly expiryDate, DateOnly valueDate, int rowCount, double elapsedMilliseconds);
+    /// <summary>Records quote projection persistence failure.</summary>
+    [LoggerMessage(EventId = 1970001374, Level = LogLevel.Error, Message = "{Component}.{Method} failed; UnderlyingContractId={UnderlyingContractId}; ExpiryDate={ExpiryDate}; ValueDate={ValueDate}")]
+    internal static partial void QuoteFailed(ILogger logger, Exception exception, string component, string method, string underlyingContractId, DateOnly expiryDate, DateOnly valueDate);
 }

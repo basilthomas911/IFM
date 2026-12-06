@@ -22,7 +22,8 @@ public static class ReferenceSchemaSql
             exchange text,
             definition_json text,
             PRIMARY KEY (snapshot_id,dataset,bucket,record_index)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS reference.product_description (
             source text NOT NULL,
@@ -39,7 +40,8 @@ public static class ReferenceSchemaSql
             CHECK (family IN (1,2)),
             CHECK (length(source_sha256)=64),
             CHECK (NOT resolved OR length(trim(description))>0)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS reference.instrument_definition_product (
             snapshot_id uuid,
@@ -49,7 +51,8 @@ public static class ReferenceSchemaSql
             currency text,
             symbol_id int,
             PRIMARY KEY (snapshot_id,family,symbol,exchange,currency)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS reference.instrument_definition_snapshot (
             catalog text PRIMARY KEY,
@@ -57,7 +60,8 @@ public static class ReferenceSchemaSql
             completed_utc timestamptz,
             record_count bigint,
             datasets_json text
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS reference.instrument_definition_selection (
             snapshot_id uuid,
@@ -67,12 +71,14 @@ public static class ReferenceSchemaSql
             instrument_key text,
             payload bytea,
             PRIMARY KEY (snapshot_id,dataset,root,options,instrument_key)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS reference.instrument_definition_selection_status (
             snapshot_id uuid PRIMARY KEY,
             complete boolean
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS reference.trade_strategy_symbol (
             family int,
@@ -81,16 +87,15 @@ public static class ReferenceSchemaSql
             currency text,
             id int,
             PRIMARY KEY (family, exchange, symbol, currency)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS reference.trade_strategy_family_catalog (
             catalog text PRIMARY KEY,
             revision bigint,
             payload_json text
-        );
 
-
-
+            );
 
         CREATE TABLE IF NOT EXISTS reference.lookup_type (
             LookupTypeName text,
@@ -100,7 +105,8 @@ public static class ReferenceSchemaSql
             CreatedOn timestamptz,
             CreatedBy text,
             PRIMARY KEY (LookupTypeName, OrderId, ShortCode)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS reference.mdi_forward_loss_ratio (
             trendDirection text,
@@ -112,7 +118,8 @@ public static class ReferenceSchemaSql
             updatedBy text,
             updatedOn timestamptz,
             PRIMARY KEY (trendDirection, tradeType, mdi)
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS reference.scheduled_job_days (
             jobId int PRIMARY KEY,
@@ -123,7 +130,8 @@ public static class ReferenceSchemaSql
             friday boolean,
             saturday boolean,
             sunday boolean
-        );
+
+            );
 
         CREATE TABLE IF NOT EXISTS reference.scheduled_job (
             JobId int,
@@ -138,13 +146,12 @@ public static class ReferenceSchemaSql
             UpdatedOn timestamptz,
             UpdatedBy text,
             PRIMARY KEY (JobId, JobName)
-        );
+
+            );
 
         -- Fail migration on conflicting legacy facts rather than choosing a winner.
         CREATE UNIQUE INDEX IF NOT EXISTS scheduled_job_unique_id ON reference.scheduled_job(jobId);
         CREATE UNIQUE INDEX IF NOT EXISTS scheduled_job_unique_name ON reference.scheduled_job(jobName COLLATE "C");
-
-
 
         CREATE TABLE IF NOT EXISTS reference.trade_strategy_family (
             catalog text,
@@ -161,7 +168,8 @@ public static class ReferenceSchemaSql
             createdOnUtc timestamptz,
             createdBy text,
             PRIMARY KEY (catalog, systemKey, definitionVersion)
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS trade_strategy_family_ordered ON reference.trade_strategy_family (catalog, systemKey ASC, definitionVersion DESC);
         """;
@@ -171,4 +179,5 @@ public static class ReferenceSchemaSql
         """
         DROP SCHEMA IF EXISTS reference CASCADE;
         """;
+
 }

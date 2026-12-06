@@ -5,6 +5,36 @@ use rmpv::Value;
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
+fn is_default(kind: &str, value: &Value) -> bool {
+    if value.is_nil() { return true; }
+    if kind.starts_with("System.Nullable`1[") { return false; }
+    if kind == "System.Guid" {
+        return value.as_str().and_then(|text| uuid::Uuid::parse_str(text).ok())
+            .is_some_and(|id| id.is_nil());
+    }
+    value.as_i64() == Some(0) || value.as_f64() == Some(0.0) || value.as_bool() == Some(false)
+}
+
+#[cfg(test)]
+mod default_value_tests {
+    use super::is_default;
+    use rmpv::Value;
+
+    #[test]
+    fn managed_default_guid_is_omitted_but_an_assigned_identity_is_preserved() {
+        assert!(is_default("System.Guid", &"00000000-0000-0000-0000-000000000000".into()));
+        assert!(!is_default("System.Guid", &"11111111-1111-1111-1111-111111111111".into()));
+    }
+
+    #[test]
+    fn nullable_zero_is_a_value_while_null_is_the_nullable_default() {
+        assert!(!is_default("System.Nullable`1[System.Int32]", &0.into()));
+        assert!(is_default("System.Nullable`1[System.Int32]", &Value::Nil));
+        assert!(is_default("System.Int32", &0.into()));
+        assert!(is_default("System.Boolean", &false.into()));
+    }
+}
+
 /// Property used by the inspection json component.
 #[derive(Deserialize)]
 struct Property {
@@ -181,10 +211,7 @@ pub fn render(registry: &Registry, kind: &str, wire: &Value) -> Result<String, S
         for p in properties {
             let value = super::strategy_display::raw_property(registry, concrete, wire, &p.member)?;
             if (p.ignore_null && value.is_nil())
-                || (p.ignore_default
-                    && (value.is_nil()
-                        || value.as_i64() == Some(0)
-                        || value.as_bool() == Some(false)))
+                || (p.ignore_default && is_default(&p.kind, &value))
             {
                 continue;
             }

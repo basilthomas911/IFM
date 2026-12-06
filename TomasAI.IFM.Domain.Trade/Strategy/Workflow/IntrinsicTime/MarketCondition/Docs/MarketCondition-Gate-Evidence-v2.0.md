@@ -64,7 +64,7 @@ The first integration attempt exposed missing ConfigurationDb catalog service re
 Local logs: `.test-results/market-condition-function-test.log`, `market-condition-shared-function-test.log`, `market-condition-function-bdd.log` and `market-condition-function-integration.log` under the same directory. Documentation links and git diff --check passed. Historical evidence below remains unchanged.
 
 
-> **Strategy catalog direction (2026-09-06):** Reusable strategy-family/structure/variant definitions are planned in ConfigurationDb and are downstream TradeSelection concerns. Current MarketCondition remains market-only for the single ITI-triggering Daily, Weekly or Monthly horizon. Historical family hints and family-scoped rules in superseded designs do not return to the assessment path. Recorded gate evidence is unchanged and does not qualify the new catalog. TradeSelection implementation is on hold. See [ConfigurationDb strategy catalog design](../../../../../../TomasAI.IFM.Application.Storage/Docs/ConfigurationDb-Strategy-Catalog-Design-v1.0.md).
+> **Strategy catalog direction (2026-09-06):** Reusable strategy-family/structure/variant definitions are planned in ConfigurationDb and are downstream TradeSelection concerns. Current MarketCondition remains market-only for the single ITI-triggering Daily, Weekly or Monthly horizon. Historical family hints and family-scoped rules in superseded designs do not return to the assessment path. Recorded gate evidence is unchanged and does not qualify the new catalog. TradeSelection implementation is on hold. See [ConfigurationDb strategy catalog design](../../../../../../Documents/system/Storage/ConfigurationDb-Strategy-Catalog-Design-v1.0.md).
 
 
 ## Assessment-only revision - 2026-09-06

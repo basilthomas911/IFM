@@ -1,4 +1,5 @@
 using TomasAI.IFM.Application.Api.Server.Core.Startup.Application;
+using TomasAI.IFM.Application.Api.Server.Core.Startup.Actors;
 using TomasAI.IFM.Application.MarketData.Contracts;
 using TomasAI.IFM.Application.MarketData.Contracts.Historical;
 using TomasAI.IFM.Application.MarketData.Historical;
@@ -18,11 +19,14 @@ namespace TomasAI.IFM.Application.Api.Server.Core.HostedServices;
 /// <summary>Independent, retryable background EMA initialization; no workflow waits on another horizon's history.</summary>
 public sealed class EmaRegimeWarmupService(IDbContextFactory databases, IMarketDataApi market, IActorService actors,
     IMarketSessionCalendar calendar, TimeProvider clock, RegimeDiscoveryExecutionOptions options,
-    ILogger<EmaRegimeWarmupService> logger) : BackgroundService
+    ILogger<EmaRegimeWarmupService> logger, IActorRuntimeStartupSignal actorRuntimeStartup) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (options.CalculationPolicy != EmaStackRegimePolicy.Version) return;
+        // Hosted services start concurrently. SeedBatch needs the command consumers,
+        // not just an available market-data Host or database checkpoint.
+        await actorRuntimeStartup.WaitAsync(stoppingToken).ConfigureAwait(false);
         await Task.WhenAll(new[] { TimeFrameType.Daily, TimeFrameType.Weekly, TimeFrameType.Monthly }
             .Select(horizon => RunHorizonAsync(horizon, stoppingToken))).ConfigureAwait(false);
     }

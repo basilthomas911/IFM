@@ -24,6 +24,8 @@ public interface IActorThreadQueues
     int Count { get; }
     bool IsAccepting => true;
     void PauseAdmission() { }
+    /// <summary>Returns held deliveries without business execution; only used under the bootstrap activation gate.</summary>
+    ValueTask RejectPendingBeforeActivationAsync(CancellationToken cancellationToken = default) => ValueTask.CompletedTask;
     void PauseAdmission(ActorThreadId threadId) { }
     void ResumeAdmission() { }
     void ResumeAdmission(ActorThreadId threadId) { }

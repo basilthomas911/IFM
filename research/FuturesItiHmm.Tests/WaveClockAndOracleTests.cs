@@ -137,8 +137,8 @@ public sealed class WaveClockAndOracleTests
                 }
                 else
                 {
-                    if(next<=extreme-1.6||next<extreme&&Math.Abs(next-anchor)>=1.6){ex=next;rev=next;trigger=next+8;publish=true;extension=400-next>8;}
-                    else if(next>=reversal+1.6){rev=next;publish=true;}
+                    if(400-next>8&&next<=extreme-1.6){ex=next;rev=next;trigger=next+8;publish=true;extension=true;}
+                    else if(400-next>8&&next>=reversal+1.6){rev=next;publish=true;}
                     else if(Math.Abs(next-anchor)>=1.6)publish=true;
                 }
                 if(extension)return 1;if(publish)an=next;

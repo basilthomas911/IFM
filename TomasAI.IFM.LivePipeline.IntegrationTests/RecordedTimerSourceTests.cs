@@ -17,7 +17,7 @@ public sealed class RecordedTimerSourceTests
         Assert.True(clock.UsesRecordedSource("FuturesTradePositionRealtime","EvaluateFuturesExitClock"));
         Assert.True(clock.UsesRecordedSource("IronCondorTradePositionRealtime","IronCondorMonitoringInputsChanged"));
         Assert.False(clock.UsesRecordedSource("FuturesTradePositionRealtime","PriceChanged"));
-        var database=Substitute.For<IDbContextFactory>();var supervisor=Substitute.For<IActorSupervisor>();
+        var database=Substitute.For<TomasAI.IFM.Application.MarketData.Recovery.IOpenPositionEndOfDayStore>();var supervisor=Substitute.For<IActorSupervisor>();
         using var service=new DailyFuturesFlattenService(database,supervisor,clock,NullLogger<DailyFuturesFlattenService>.Instance);
         await service.StartAsync(CancellationToken.None);await service.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(2));await service.StopAsync(CancellationToken.None);
         Assert.Empty(database.ReceivedCalls());Assert.Empty(supervisor.ReceivedCalls());

@@ -596,7 +596,7 @@ This record is intentionally temporary and must be updated after the tranche is 
 - `TomasAI.IFM.Framework.Messaging.Nats/PERFORMANCE.md`
 - `TomasAI.IFM.Framework.Messaging.Nats.Benchmarks/RESULTS.md`
 - `TomasAI.IFM.Framework.Storage/Docs/Storage-Performance-Top-10.md`
-- `TomasAI.IFM.Application.Storage/Docs/Scylla-Allow-Filtering-Migration.md`
+- `Documents/system/Storage/Scylla-Allow-Filtering-Migration.md`
 - `TomasAI.IFM.Application.Storage.Benchmarks/RESULTS.md`
 - `TomasAI.IFM.Application.EventProjector/Docs/EventProjector-Recovery-Idempotency-Implementation-Plan.md`
 - `TomasAI.IFM.Framework.MarketData.DataBento/Docs/Databento_Market_Data_Specification_v1.1.md`

@@ -1,3 +1,4 @@
+using TomasAI.IFM.Domain.Trade.Futures.Position.Recovery;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -29,7 +30,7 @@ using Xunit;
 
 namespace TomasAI.IFM.Application.Storage.IntegrationTests.TradeDb;
 
-[Collection("PostgreSQL plan atomicity")]
+[Collection("PostgreSQL automatic EOD recovery")]
 public sealed partial class PostgresAutomaticPositionEndOfDayRecoveryTests(PostgresTradePlanFixture fixture)
 {
     static readonly DateOnly Date=new(2026,11,17);
@@ -137,29 +138,29 @@ public sealed partial class PostgresAutomaticPositionEndOfDayRecoveryTests(Postg
             });
         try
         {
-            var audit=await new OpenPositionEndOfDaySweep(db,commands.Object,new TomasAI.IFM.Application.MarketData.Databento.Historical.CmeFuturesMarketSessionCalendar(),clock,new(),db).RunAsync(default);
+            var audit=await new OpenPositionEndOfDaySweep(new TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(db),commands.Object,new TomasAI.IFM.Application.MarketData.Databento.Historical.CmeFuturesMarketSessionCalendar(),clock,new(),new global::TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(db)).RunAsync(default);
             Assert.Equal(missingSeal?"MissingSeal":"StaleCloseObservation",Assert.Single(audit.Issues).Code);
-            Assert.True(await new PositionEndOfDayRecovery(db,db,provider.Object,commands.Object,clock,new()).RunOneAsync(default));
-            Assert.Equal(2,acquired);Assert.NotNull(await db.ReadQuoteAsync(original.Legs[0].ContractId,42,Date,default));
-            var stillBlocked=await new OpenPositionEndOfDaySweep(db,commands.Object,new TomasAI.IFM.Application.MarketData.Databento.Historical.CmeFuturesMarketSessionCalendar(),clock,new(),db).RunAsync(default);
+            Assert.True(await new PositionEndOfDayRecovery(new PositionEndOfDayRecoveryRepository(db),new global::TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(db),provider.Object,commands.Object,clock,new()).RunOneAsync(default));
+            Assert.Equal(2,acquired);Assert.NotNull(await new PositionEndOfDayRecoveryRepository(db).ReadQuoteAsync(original.Legs[0].ContractId,42,Date,default));
+            var stillBlocked=await new OpenPositionEndOfDaySweep(new TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(db),commands.Object,new TomasAI.IFM.Application.MarketData.Databento.Historical.CmeFuturesMarketSessionCalendar(),clock,new(),new global::TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(db)).RunAsync(default);
             Assert.Equal(1,stillBlocked.FailedPositions);
-            Assert.Equal(1,await db.CountOutstandingAsync(clock.Now.AddDays(1),default));Assert.Equal(missingSeal?"MissingSeal":"StaleCloseObservation",Assert.Single(stillBlocked.Issues).Code);
-            Assert.False(await new PositionEndOfDayRecovery(db,db,provider.Object,commands.Object,clock,new()).RunOneAsync(default));
+            Assert.Equal(1,await new PositionEndOfDayRecoveryRepository(db).CountOutstandingAsync(clock.Now.AddDays(1),default));Assert.Equal(missingSeal?"MissingSeal":"StaleCloseObservation",Assert.Single(stillBlocked.Issues).Code);
+            Assert.False(await new PositionEndOfDayRecovery(new PositionEndOfDayRecoveryRepository(db),new global::TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(db),provider.Object,commands.Object,clock,new()).RunOneAsync(default));
             clock.Now=clock.Now.AddMinutes(1);var reopened=await Context();
-            Assert.True(await new PositionEndOfDayRecovery(reopened,reopened,provider.Object,commands.Object,clock,new()).RunOneAsync(default));
+            Assert.True(await new PositionEndOfDayRecovery(new global::TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(reopened),new global::TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(reopened),provider.Object,commands.Object,clock,new()).RunOneAsync(default));
             Assert.Equal(3,acquired);
             var diagnostic=await fixture.Transactions.ExecuteOnceAsync((tx,ct)=>tx.ScalarAsync("SELECT last_error FROM trade.position_eod_recovery WHERE position_id=$1 AND value_date=$2;",[original.Id.PositionId,Date],ct));
             Assert.True(await fixture.EventCountAsync(stream)==2,"Recovery failed: "+diagnostic);
-            var seal=await ((IOpenPositionEndOfDayStore)reopened).ReadSealAsync(original.Id,Date,Boundary.AddDays(-1),Boundary,default);
+            var seal=await ((IOpenPositionEndOfDayStore)new global::TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(reopened)).ReadSealAsync(original.Id,Date,Boundary.AddDays(-1),Boundary,default);
             Assert.True(PositionEndOfDayRecovery.IsQualified(seal,Date,Boundary,TimeSpan.FromMinutes(15)));
             var saved=(await reopened.GetStrategyPositionAsync(original.Id))!;Assert.True(saved.IsOpen);
             if(nextSession) {Assert.Equal(current.AsOfUtc,saved.AsOfUtc);Assert.Equal(current.Legs[0].LastPriceAtUtc,saved.Legs[0].LastPriceAtUtc);Assert.Equal(8,saved.DailyOpeningPnl);}
             // A crash after the correction but before job completion must recheck the seal, not resubmit the correction.
-            await reopened.ScheduleAsync(original.Id,Date,Boundary,default);
+            await new global::TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(reopened).ScheduleAsync(original.Id,Date,Boundary,default);
             clock.Now=clock.Now.AddMinutes(1);
-            Assert.True(await new PositionEndOfDayRecovery(reopened,reopened,provider.Object,commands.Object,clock,new()).RunOneAsync(default));
+            Assert.True(await new PositionEndOfDayRecovery(new global::TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(reopened),new global::TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(reopened),provider.Object,commands.Object,clock,new()).RunOneAsync(default));
             Assert.Equal(2,await fixture.EventCountAsync(stream));Assert.Equal(3,acquired);
-            Assert.Equal(0,await reopened.CountOutstandingAsync(clock.Now,default));
+            Assert.Equal(0,await new global::TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(reopened).CountOutstandingAsync(clock.Now,default));
             commands.Verify(c=>c.RepairEndOfDayAsync(It.IsAny<StrategyPositionSnapshot>(),It.IsAny<long>(),Date,Boundary,It.IsAny<StoredPositionClosingQuote[]>(),It.IsAny<CancellationToken>()),Times.Once);
         }
         finally {var saved=(await db.GetStrategyPositionAsync(original.Id))!;await db.UpsertStrategyPositionAsync(saved with {IsOpen=false,PositionSequence=saved.PositionSequence+1});}
@@ -176,11 +177,11 @@ public sealed partial class PostgresAutomaticPositionEndOfDayRecoveryTests(Postg
             var first=Fact(prior);await tx.AppendAsync(new EnlistedEventAppend(stream,first.CommandId,first,0),ct);await db.ProjectPositionAsync(tx,prior,ct);
             var second=Fact(original);await tx.AppendAsync(new EnlistedEventAppend(stream,second.CommandId,second,1),ct);await db.ProjectPositionAsync(tx,original,ct);return true;
         });
-        var exact=(await db.ReadSourceAsync(original.Id,Date,default))!;
-        var savedPrior=(await db.ReadPreviousSealAsync(original.Id,Date,default))!;
+        var exact=(await new PositionEndOfDayRecoveryRepository(db).ReadSourceAsync(original.Id,Date,default))!;
+        var savedPrior=(await new PositionEndOfDayRecoveryRepository(db).ReadPreviousSealAsync(original.Id,Date,default))!;
         Assert.Equal(prior.ValueDate,savedPrior.ValueDate);
         var quotes=new List<StoredPositionClosingQuote>();
-        foreach(var leg in original.Legs){var acquired=Quote(new(leg.ContractId,42,"GLBX.MDP3",true),true);await db.SaveQuoteAsync(acquired,default);quotes.Add(acquired.Quote);}
+        foreach(var leg in original.Legs){var acquired=Quote(new(leg.ContractId,42,"GLBX.MDP3",true),true);await new PositionEndOfDayRecoveryRepository(db).SaveQuoteAsync(acquired,default);quotes.Add(acquired.Quote);}
         var source=Mock.Of<IEventSourceActorDbContext>(x=>x.ProviderName=="System.Data.Postgres" && x.ConnectionString==fixture.Connection);
         async Task Commit(StrategyPositionSnapshot baseline, StoredPositionClosingQuote[]? selectedQuotes=null)
         {
@@ -206,7 +207,7 @@ public sealed partial class PostgresAutomaticPositionEndOfDayRecoveryTests(Postg
             await Assert.ThrowsAsync<InvalidDataException>(()=>Commit(savedPrior,[tampered,quotes[1]]));
             Assert.Equal(2,await fixture.EventCountAsync(stream));
             await Commit(savedPrior);Assert.Equal(3,await fixture.EventCountAsync(stream));
-            var seal=(await ((IOpenPositionEndOfDayStore)db).ReadSealAsync(original.Id,Date,Boundary.AddDays(-1),Boundary,default))!;
+            var seal=(await ((IOpenPositionEndOfDayStore)new TomasAI.IFM.Domain.Trade.Futures.Position.Recovery.PositionEndOfDayRecoveryRepository(db)).ReadSealAsync(original.Id,Date,Boundary.AddDays(-1),Boundary,default))!;
             Assert.True(PositionEndOfDayRecovery.IsQualified(seal,Date,Boundary,TimeSpan.FromMinutes(15)));
             Assert.Equal(4,seal.DailyOpeningPnl);Assert.Equal(4,seal.DailyPnlPoints);
         }
@@ -217,44 +218,44 @@ public sealed partial class PostgresAutomaticPositionEndOfDayRecoveryTests(Postg
     public async Task Closing_book_archive_must_replay_exactly_before_it_can_be_saved()
     {
         var db=await Context();var good=Quote(new("BOOK-FIXTURE",42,"GLBX.MDP3",true),true);
-        await db.SaveQuoteAsync(good,default);
-        var loaded=await db.ReadQuoteAsync(good.Quote.ContractId,42,Date,default);
+        await new PositionEndOfDayRecoveryRepository(db).SaveQuoteAsync(good,default);
+        var loaded=await new PositionEndOfDayRecoveryRepository(db).ReadQuoteAsync(good.Quote.ContractId,42,Date,default);
         Assert.Equal(good.Quote,loaded);
         var wrong=good.Quote with{Ask=16,EvidenceId=""};
         wrong=wrong with{EvidenceId=Convert.ToHexString(SHA256.HashData(MessagePackBinarySerializer.Shared.Serialize(wrong)))};
-        await Assert.ThrowsAsync<InvalidDataException>(()=>db.SaveQuoteAsync(new(wrong,good.OriginalRecord),default));
+        await Assert.ThrowsAsync<InvalidDataException>(()=>new PositionEndOfDayRecoveryRepository(db).SaveQuoteAsync(new(wrong,good.OriginalRecord),default));
         var truncated=good.OriginalRecord[..^2];
-        await Assert.ThrowsAsync<InvalidDataException>(()=>db.SaveQuoteAsync(new(good.Quote,truncated),default));
+        await Assert.ThrowsAsync<InvalidDataException>(()=>new PositionEndOfDayRecoveryRepository(db).SaveQuoteAsync(new(good.Quote,truncated),default));
     }
 
     [Fact]
     public async Task Later_sessions_wait_for_earlier_closing_book_gaps_on_the_same_position()
     {
         var db=await Context();var p=Position(TradeStrategyKind.IronCondor);var now=new DateTimeOffset(Boundary.AddDays(2));
-        await db.ScheduleAsync(p.Id,Date.AddDays(1),Boundary.AddDays(1),default);
-        await db.ScheduleAsync(p.Id,Date,Boundary,default);
-        var first=(await db.ClaimAsync(now,TimeSpan.FromSeconds(10),default))!;Assert.Equal(Date,first.ValueDate);
-        Assert.Null(await db.ClaimAsync(now,TimeSpan.FromSeconds(10),default));
-        await db.FinishAsync(first,now,"EOD.BOOK.GAP",default);
-        Assert.Null(await db.ClaimAsync(now,TimeSpan.FromSeconds(10),default));
-        var retry=(await db.ClaimAsync(now.AddMinutes(1),TimeSpan.FromSeconds(10),default))!;Assert.Equal(Date,retry.ValueDate);
-        await db.FinishAsync(retry,now.AddMinutes(1),null,default);
-        var next=(await db.ClaimAsync(now.AddMinutes(1),TimeSpan.FromSeconds(10),default))!;Assert.Equal(Date.AddDays(1),next.ValueDate);
-        await db.FinishAsync(next,now.AddMinutes(1),null,default);
+        await new PositionEndOfDayRecoveryRepository(db).ScheduleAsync(p.Id,Date.AddDays(1),Boundary.AddDays(1),default);
+        await new PositionEndOfDayRecoveryRepository(db).ScheduleAsync(p.Id,Date,Boundary,default);
+        var first=(await new PositionEndOfDayRecoveryRepository(db).ClaimAsync(now,TimeSpan.FromSeconds(10),default))!;Assert.Equal(Date,first.ValueDate);
+        Assert.Null(await new PositionEndOfDayRecoveryRepository(db).ClaimAsync(now,TimeSpan.FromSeconds(10),default));
+        await new PositionEndOfDayRecoveryRepository(db).FinishAsync(first,now,"EOD.BOOK.GAP",default);
+        Assert.Null(await new PositionEndOfDayRecoveryRepository(db).ClaimAsync(now,TimeSpan.FromSeconds(10),default));
+        var retry=(await new PositionEndOfDayRecoveryRepository(db).ClaimAsync(now.AddMinutes(1),TimeSpan.FromSeconds(10),default))!;Assert.Equal(Date,retry.ValueDate);
+        await new PositionEndOfDayRecoveryRepository(db).FinishAsync(retry,now.AddMinutes(1),null,default);
+        var next=(await new PositionEndOfDayRecoveryRepository(db).ClaimAsync(now.AddMinutes(1),TimeSpan.FromSeconds(10),default))!;Assert.Equal(Date.AddDays(1),next.ValueDate);
+        await new PositionEndOfDayRecoveryRepository(db).FinishAsync(next,now.AddMinutes(1),null,default);
     }
 
     [Fact]
     public async Task Claims_are_exclusive_expired_leases_recover_and_old_workers_cannot_finish_them()
     {
         var db=await Context();var p=Position(TradeStrategyKind.FuturesOutright);var now=new DateTimeOffset(Boundary.AddDays(2));
-        await db.ScheduleAsync(p.Id,Date,Boundary,default);
-        var claims=await Task.WhenAll(Enumerable.Range(0,4).Select(_=>db.ClaimAsync(now,TimeSpan.FromSeconds(10),default)));
+        await new PositionEndOfDayRecoveryRepository(db).ScheduleAsync(p.Id,Date,Boundary,default);
+        var claims=await Task.WhenAll(Enumerable.Range(0,4).Select(_=>new PositionEndOfDayRecoveryRepository(db).ClaimAsync(now,TimeSpan.FromSeconds(10),default)));
         var original=Assert.Single(claims,c=>c is not null)!;
-        Assert.Null(await db.ClaimAsync(now.AddSeconds(5),TimeSpan.FromSeconds(10),default));
-        var replacement=(await (await Context()).ClaimAsync(now.AddSeconds(11),TimeSpan.FromSeconds(10),default))!;
+        Assert.Null(await new PositionEndOfDayRecoveryRepository(db).ClaimAsync(now.AddSeconds(5),TimeSpan.FromSeconds(10),default));
+        var replacement=(await new PositionEndOfDayRecoveryRepository(await Context()).ClaimAsync(now.AddSeconds(11),TimeSpan.FromSeconds(10),default))!;
         Assert.NotEqual(original.LeaseId,replacement.LeaseId);Assert.Equal(original.Attempts+1,replacement.Attempts);
-        await Assert.ThrowsAsync<InvalidOperationException>(()=>db.FinishAsync(original,now.AddSeconds(12),null,default));
-        await db.FinishAsync(replacement,now.AddSeconds(12),null,default);
+        await Assert.ThrowsAsync<InvalidOperationException>(()=>new PositionEndOfDayRecoveryRepository(db).FinishAsync(original,now.AddSeconds(12),null,default));
+        await new PositionEndOfDayRecoveryRepository(db).FinishAsync(replacement,now.AddSeconds(12),null,default);
     }
 
     [Fact]

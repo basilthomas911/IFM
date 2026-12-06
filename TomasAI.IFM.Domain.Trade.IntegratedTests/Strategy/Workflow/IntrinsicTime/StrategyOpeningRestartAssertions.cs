@@ -55,7 +55,7 @@ public sealed partial class TradeSelectionRuntimeTests
     async Task VerifyOpeningRestartAsync(string broker, string ledgerPath, string accountAlias,
         IReadOnlyList<(IntrinsicTimeStrategyWorkflowView View, StrategyExecutionHandoffDefinition Handoff)> results)
     {
-        var disk = new FileEmulatorLedgerStore(ledgerPath);
+        using var disk = new FileEmulatorLedgerStore(ledgerPath);
         var before = disk.Load();
         if (results.Any(value => value.Handoff.Execution is not null))
             before.Should().NotBeNull("the real emulator ledger must persist its orders and fills before shutdown");
@@ -66,7 +66,7 @@ public sealed partial class TradeSelectionRuntimeTests
         {
             var container = (SimpleInjector.Container)services.Single(value => value.ServiceType == typeof(SimpleInjector.Container)).ImplementationInstance!;
             container.RegisterInstance(EmulatorScenario.Development(accountAlias));
-            container.RegisterInstance<IEmulatorLedgerStore>(new FileEmulatorLedgerStore(ledgerPath));
+            container.RegisterInstance<IEmulatorLedgerStore>(disk);
         }, broker, actualPortfolio: true, isolatedTransport: true).WithWebHostBuilder(builder => builder.ConfigureAppConfiguration((_, config) =>
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
@@ -74,6 +74,7 @@ public sealed partial class TradeSelectionRuntimeTests
                 ["TradeBroker:Emulator:AccountAlias"] = accountAlias
             })));
         _ = restarted.CreateClient();
+        await IsolatedApplicationStartup.StartAsync(restarted.Services);
         try
         {
             var actors = restarted.Services.GetRequiredService<IActorService>();

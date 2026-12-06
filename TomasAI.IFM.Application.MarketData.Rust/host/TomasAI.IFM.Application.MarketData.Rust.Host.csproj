@@ -5,4 +5,5 @@
   <ItemGroup>
     <ProjectReference Include="../../TomasAI.IFM.Application.Api.Nats.Client/TomasAI.IFM.Application.Api.Nats.Client.csproj" />
   </ItemGroup>
+  <ItemGroup><ProjectReference Include="../../TomasAI.IFM.Application.Storage.Composition/TomasAI.IFM.Application.Storage.Composition.csproj" /></ItemGroup>
 </Project>

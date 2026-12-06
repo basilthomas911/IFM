@@ -100,6 +100,8 @@ public sealed class SchedulerClientOptions
 
     public int ConnectTimeoutMilliseconds { get; set; } = 2_000;
 
+    public int RequestTimeoutMilliseconds { get; set; } = 30_000;
+
     public int RefreshIntervalSeconds { get; set; } = 5;
 
     public void Validate()
@@ -110,9 +112,9 @@ public sealed class SchedulerClientOptions
         }
 
         ArgumentException.ThrowIfNullOrWhiteSpace(PipeName);
-        if (ConnectTimeoutMilliseconds <= 0 || RefreshIntervalSeconds <= 0)
+        if (ConnectTimeoutMilliseconds <= 0 || RequestTimeoutMilliseconds <= 0 || RefreshIntervalSeconds <= 0)
         {
-            throw new InvalidOperationException("Scheduler client connection and refresh limits must be positive.");
+            throw new InvalidOperationException("Scheduler client connection, request and refresh limits must be positive.");
         }
     }
 }

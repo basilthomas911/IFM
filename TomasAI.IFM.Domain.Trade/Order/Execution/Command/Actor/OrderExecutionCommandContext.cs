@@ -39,6 +39,8 @@ public sealed class OrderExecutionCommandContext : CommandActorContext, IOrderEx
     public IDurableReplayQueue DurableReplayQueue => _replay.Value;
     public IActorService ActorService => _actors.Value;
     public IPortfolioTradeAccountingApi PortfolioAccounting => _accounting.Value;
+    public Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyCapacitySettlementService? EsDailySettlement
+        => Container.Resolve<Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyCapacitySettlementService>();
     public IEventProjector<OrderExecutionCommandActor> EventProjector => _projector.Value;
     public IEventSourceActorStateRepository<OrderExecutionCommandState> StateRepository => _repository.Value;
 

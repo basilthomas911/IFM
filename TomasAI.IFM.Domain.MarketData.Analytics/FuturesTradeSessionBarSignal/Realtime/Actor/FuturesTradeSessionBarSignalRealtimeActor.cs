@@ -108,8 +108,8 @@ public sealed class FuturesTradeSessionBarSignalRealtimeActor(
         };
 
     /// <summary>Registers the market-price route and starts the server-owned interval barrier.</summary>
-    protected override ValueTask OnStartup(
-        IEventActorContext<FuturesTradeSessionBarSignalRealtimeActor> context)
+    protected override ValueTask OnApplicationStartup(
+        IEventActorContext<FuturesTradeSessionBarSignalRealtimeActor> context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
         this.context.Accumulators.Restore();
@@ -175,11 +175,14 @@ public sealed class FuturesTradeSessionBarSignalRealtimeActor(
         CancellationToken cancellationToken)
     {
         await Task.Yield();
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), timeProvider);
         while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
         {
             if (!actorContext.IsReady)
-                return;
+                // Startup and generation replacement can temporarily suspend intake.
+                // Keep the clock alive: the final session bars have no next trade
+                // to close them once the market stops.
+                continue;
             var barrierUtc = timeProvider.GetUtcNow();
             foreach (var entityId in accumulators.ActivePartitions(barrierUtc))
                 await actorContext.SendAsync<

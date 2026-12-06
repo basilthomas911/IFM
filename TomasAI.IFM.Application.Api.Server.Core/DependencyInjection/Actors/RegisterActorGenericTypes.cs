@@ -146,10 +146,10 @@ public static partial class CoreServiceRegistration
         siContainer.RegisterSingleton<IDataCacheService, DataCacheService>();
         siContainer.RegisterInstance<TimeProvider>(businessClock);
         siContainer.RegisterInstance<TomasAI.IFM.Domain.SystemAdmin.Shared.ScheduledTask.Run.Contracts.IScheduledTaskOutputReader>(
-        new TomasAI.IFM.Application.Storage.FileSystem.ScheduledTaskOutputReader(
+        new TomasAI.IFM.Application.SystemAdmin.Artifacts.ScheduledTaskOutputReader(
         config["ScheduledTasks:OutputRoot"] ?? Path.Combine(Environment.GetEnvironmentVariable("IFM_REPOSITORY_ROOT") ?? Directory.GetCurrentDirectory(), ".artifacts", "scheduled-tasks", "development", "TaskRuns")));
         siContainer.RegisterInstance<TomasAI.IFM.Domain.SystemAdmin.Shared.DatabaseBackup.ReadModels.IDatabaseBackupOutputReader>(
-        new TomasAI.IFM.Application.Storage.DatabaseBackupOutputReader(
+        new TomasAI.IFM.Application.SystemAdmin.Artifacts.DatabaseBackupOutputReader(
         config["DatabaseBackup:OutputRoot"] ?? Path.Combine(Environment.GetEnvironmentVariable("IFM_REPOSITORY_ROOT") ?? Directory.GetCurrentDirectory(), ".artifacts", "database-backup", "output")));
         siContainer.RegisterSingleton<TomasAI.IFM.Application.Storage.ScheduledTaskDb.ScheduledTaskDbContext>();
         siContainer.RegisterSingleton<TomasAI.IFM.Application.Storage.ScheduledTaskDb.IScheduledTaskDbContext>(

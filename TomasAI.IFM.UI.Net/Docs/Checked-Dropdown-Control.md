@@ -10,4 +10,4 @@ Create Fund and Change Fund use this control for Underlyings, Asset Types, Direc
 
 The palette is black backgrounds, white enabled text, gray disabled command text, gray borders and native blue list selection, with Microsoft Sans Serif 10pt. Single-line labels share a vertical center with the controls.
 
-See [ConfigurationDb lookup definitions](../../TomasAI.IFM.Application.Storage/Docs/ConfigurationDb-Lookup-Definitions.md).
+See [ConfigurationDb lookup definitions](../../Documents/system/Storage/ConfigurationDb-Lookup-Definitions.md).

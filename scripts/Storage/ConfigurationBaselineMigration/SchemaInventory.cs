@@ -1,7 +1,7 @@
 using System.Text.Json;
 namespace TomasAI.IFM.Storage.Tools;
 using Microsoft.Extensions.Logging.Abstractions;
-using TomasAI.IFM.Application.Storage.SchemaDb;
+using TomasAI.IFM.Framework.Storage.SchemaDb;
 using TomasAI.IFM.Framework.Storage;
 using TomasAI.IFM.Shared.Storage;
 using TomasAI.IFM.Shared.Storage;

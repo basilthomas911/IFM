@@ -9,6 +9,10 @@ public static class ParameterComponentModelRegistry
     static readonly System.Collections.Frozen.FrozenDictionary<string, IParameterComponentDescriptor> Descriptors =
         new IParameterComponentDescriptor[]
         {
+            new EsDailyParameterModel(ParameterSchemaRegistry.EsDailyPortfolioComponent),
+            new EsDailyParameterModel(ParameterSchemaRegistry.EsDailyStrategyComponent),
+            new EsDailyParameterModel(ParameterSchemaRegistry.EsDailyFailureFilterComponent),
+            new EsDailyParameterModel(ParameterSchemaRegistry.EsDailyMorningGuardComponent),
             new RegimeDiscoveryParameterModel(),
             new FuturesItiSignalParameterModel(),
             new OptionVolatilitySeriesParameterModel(),

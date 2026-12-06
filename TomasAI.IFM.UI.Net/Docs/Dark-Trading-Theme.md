@@ -1,6 +1,6 @@
 # Dark Trading Theme
 
-> **Strategy catalog direction (2026-09-06):** The current Reference trade-family editor still manages existing product/timeframe family rows. A future Configuration editor will manage reusable strategies, structures, variants and deployments under the same Dark Trading Theme; Portfolio remains the Fund-assignment UI. No new catalog editor is implemented by this design update. See [ConfigurationDb strategy catalog design](../../TomasAI.IFM.Application.Storage/Docs/ConfigurationDb-Strategy-Catalog-Design-v1.0.md).
+> **Strategy catalog direction (2026-09-06):** The current Reference trade-family editor still manages existing product/timeframe family rows. A future Configuration editor will manage reusable strategies, structures, variants and deployments under the same Dark Trading Theme; Portfolio remains the Fund-assignment UI. No new catalog editor is implemented by this design update. See [ConfigurationDb strategy catalog design](../../Documents/system/Storage/ConfigurationDb-Strategy-Catalog-Design-v1.0.md).
 
 ## Scope and default
 

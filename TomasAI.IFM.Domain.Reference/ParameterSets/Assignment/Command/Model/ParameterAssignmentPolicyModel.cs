@@ -14,6 +14,7 @@ public static class ParameterAssignmentPolicyModel
         return scope.ComponentCode switch
     {
         RegimeDiscoveryParameterModel.ComponentCode => WorkflowParameterScopeModel.AssignmentId(scope),
+        ParameterSchemaRegistry.EsDailyPortfolioComponent => EsDailyParameterScopeModel.AssignmentId(scope),
         IronCondorMarketSelectionParameterModel.ComponentCode or VerticalSpreadMarketSelectionParameterModel.ComponentCode
             => OptionSpreadStrategyParameterScopeModel.AssignmentId(scope),
 #pragma warning disable MA0015 // The published rejection protocol requires an exact reason code in Exception.Message.
@@ -47,6 +48,13 @@ public static class ParameterAssignmentPolicyModel
 #pragma warning disable MA0015 // The published rejection protocol requires an exact reason code in Exception.Message.
             if (payload.TargetHorizon != horizon) throw new ArgumentException("PARAM.HORIZON_MISMATCH");
 #pragma warning restore MA0015
+        }
+        else if (scope.ComponentCode == ParameterSchemaRegistry.EsDailyPortfolioComponent)
+        {
+            var ownership = EsDailyParameterScopeModel.Validate(scope);
+            var portfolio = version.Values().Get<EsDailyPortfolioParameterSet>();
+            if (portfolio.AccountAlias != ownership.AccountAlias || portfolio.FundId != ownership.FundId || portfolio.PortfolioId != ownership.PortfolioId)
+                throw new ArgumentException("PARAM.ES_DAILY.OWNERSHIP_MISMATCH");
         }
         else OptionSpreadStrategyParameterScopeModel.Validate(scope);
     }

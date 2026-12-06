@@ -334,9 +334,16 @@ public sealed class IntrinsicTimeStrategyWorkflowCommandActor(ICommandActorConte
     }
     /// <inheritdoc/>
     protected override ValueTask OnValidateAsync(ICommandActorContext<IntrinsicTimeStrategyWorkflowCommandActor> context, ActorThreadId threadId, ICommand command)
+        => OnValidateAsync(context, threadId, command, default);
+
+    protected override async ValueTask OnValidateAsync(ICommandActorContext<IntrinsicTimeStrategyWorkflowCommandActor> context,
+        ActorThreadId threadId, ICommand command, CancellationToken cancellationToken)
     {
         ValidateMappedCommand(command, _validationMap);
-        return ValueTask.CompletedTask;
+        if (command is ExecuteIntrinsicTimeStrategyWorkflowCommand { EsDailyEntry: not null } start
+            && !await context.Container.Resolve<EsDaily.EsDailyDecisionSourceVerifier>()
+                .VerifyStartAsync(start, cancellationToken).ConfigureAwait(false))
+            throw new InvalidOperationException("WF.ES_DAILY.COMMITTED_DECISION_SOURCE_MISMATCH");
     }
 
     /// <inheritdoc/>

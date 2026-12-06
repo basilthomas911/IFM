@@ -99,18 +99,20 @@ public sealed class HistoricalDailyAnalyticsInitializationService(
                         throw new TimeoutException(
                             "Market Outlook did not apply the historical EMA/Bollinger initialization.");
 
-                    logger.LogInformation(
-                        "{Component}.{Method} "+"Daily EMA and Bollinger initialization completed from historical EOD data. Outcome={Outcome}; ValueDate={ValueDate}; ContractId={ContractId}; ValidSessions={ValidSessions}.",nameof(HistoricalDailyAnalyticsInitializationService),nameof(ExecuteAsync),                        result.Outcome,                        valueDate,                        contractId,                        result.ValidSessionCount);
                     // Provider availability may lag the completed indicator session.
                     // Keep retrying the same operational date until its tail is present.
                     var ready = warmup.BaselineValueDate >= refresh.Completed;
                     if (ready && indicators is not null)
                     {
                         ready = await indicators.WarmCompletedDailyAsync(contractId, refresh.Completed, stoppingToken).ConfigureAwait(false);
-                        if (!ready) logger.LogWarning("Completed Daily oscillator initialization remains pending for {ContractId} {ValueDate}; retrying in one minute.", contractId, refresh.Completed);
                     }
                     initialized = ready ? refresh : null;
-                    await PublishStatusAsync(valueDate, null, stoppingToken).ConfigureAwait(false);
+                    if (ready)
+                        logger.LogInformation("Daily EMA and Bollinger initialization completed from historical EOD data. Outcome={Outcome}; ValueDate={ValueDate}; ContractId={ContractId}; ValidSessions={ValidSessions}.",
+                            result.Outcome, valueDate, contractId, result.ValidSessionCount);
+                    else
+                        logger.LogInformation("Completed Daily indicator initialization is waiting for historical data for {ContractId} {ValueDate}; retained baseline is unchanged; retrying in one minute.", contractId, refresh.Completed);
+                    await PublishStatusAsync(valueDate, null, stoppingToken, pending: !ready).ConfigureAwait(false);
                     await Task.Delay(TimeSpan.FromMinutes(1), timeProvider, stoppingToken).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -135,10 +137,10 @@ public sealed class HistoricalDailyAnalyticsInitializationService(
     internal static (DateOnly Operational, DateOnly Completed) RefreshKey(DateOnly operational, DateTimeOffset now, IMarketSessionCalendar calendar)
         => (operational, RsiHistoricalSeedWindowModel.Create(TimeFrameType.Daily, 1, now, calendar)[0].ValueDate);
 
-    async Task PublishStatusAsync(DateOnly valueDate, Exception? error, CancellationToken token)
+    async Task PublishStatusAsync(DateOnly valueDate, Exception? error, CancellationToken token, bool pending = false)
     {
         var baseline = warmup.BaselineValueDate;
-        var key = $"{valueDate:O}|{baseline:O}|{error is not null}";
+        var key = $"{valueDate:O}|{baseline:O}|{error is not null}|{pending}";
         if (key != lastStatusKey)
         {
             var id = new MarketDataFeedId(valueDate);
@@ -152,7 +154,9 @@ public sealed class HistoricalDailyAnalyticsInitializationService(
                 RefreshFailed = error is not null, ErrorCode = error is null ? 0 : 503,
                 ErrorMessage = (baseline is { } date ? $"Daily EMA / Bollinger using {(warmup.BaselineIsStale ? "STALE " : "")}baseline dated {date:yyyy-MM-dd}. "
                     : "Daily EMA / Bollinger initialization unavailable; live previews have no initialized baseline. ")
-                    + (error is null ? "Historical initialization completed." : "Historical refresh failed and will retry: " + error.Message)
+                    + (error is not null ? "Historical refresh failed and will retry: " + error.Message
+                        : pending ? "Completed-session indicator initialization is waiting for historical data; will retry."
+                        : "Historical initialization completed.")
             };
             lastStatusKey = key;
         }

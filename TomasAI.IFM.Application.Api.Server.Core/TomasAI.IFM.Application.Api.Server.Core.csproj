@@ -59,4 +59,6 @@
   <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.ScheduledTask.Shared/TomasAI.IFM.Application.ScheduledTask.Shared.csproj" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.EventModelActor/TomasAI.IFM.Application.EventModelActor.csproj" /><Using Include="TomasAI.IFM.Application.EventModelActor" /></ItemGroup>
 <ItemGroup><Using Include="TomasAI.IFM.Application.EventSourcing" /></ItemGroup>
-<ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.Identity/TomasAI.IFM.Application.Identity.csproj" /></ItemGroup></Project>
+<ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.Identity/TomasAI.IFM.Application.Identity.csproj" /></ItemGroup><ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.SystemAdmin/TomasAI.IFM.Application.SystemAdmin.csproj" /></ItemGroup>  <ItemGroup><ProjectReference Include="../TomasAI.IFM.Framework.Storage/TomasAI.IFM.Framework.Storage.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.Storage.Composition/TomasAI.IFM.Application.Storage.Composition.csproj" /></ItemGroup>
+</Project>

@@ -136,11 +136,13 @@ impl<T: Send + Sync + 'static> Supervisor<T> {
             let mut rebuild=true;
             let mut final_reset=false;
             let mut retired_failure=None;
+            let mut retry_attempt=0u32;
             loop {
                 if root_stop.is_cancelled() || stopping.is_cancelled(){break;}
                 let desired=updates.borrow_and_update().clone();
                 health.plan_final_reset(!final_reset && desired.intent.is_some());
                 let status=health.status();
+                if status.phase==Phase::Running {retry_attempt=0;}
                 // Health rearms a later independent incident. An explicit retry
                 // after terminal cleanup also owns a fresh final-reset allowance;
                 // maintenance cannot reopen Failed and cannot rearm this flag.
@@ -192,7 +194,7 @@ impl<T: Send + Sync + 'static> Supervisor<T> {
                             let error=match joined{Ok(Ok(Err(e)))=>e,Ok(Err(_))=>"Native dataset retirement panicked".into(),_=>"Native dataset retirement did not finish within its original deadline".into()};
                             health.fault(health.status().ticket,&error,deadline);
                             if deadline.remaining().is_zero(){health.status();continue;}
-                            if !retry(deadline,&stopping,&root_stop).await{break;}
+                            if !retry(deadline,&stopping,&root_stop,&mut retry_attempt).await{break;}
                             continue;
                         }
                         resources.take();
@@ -209,7 +211,8 @@ impl<T: Send + Sync + 'static> Supervisor<T> {
                             Ok(resource)=>{resources=Some(resource);resource_ticket=ticket;health.audit_owner(factory.audit_identity());},
                             Err(error)=>{
                                 health.fault(health.status().ticket,&error,deadline);
-                                if !retry(deadline,&stopping,&root_stop).await{health.status();if stopping.is_cancelled()||root_stop.is_cancelled(){break;}}
+                                retry_attempt=retry_attempt.max(1);
+                                if !retry(deadline,&stopping,&root_stop,&mut retry_attempt).await{health.status();if stopping.is_cancelled()||root_stop.is_cancelled(){break;}}
                                 continue;
                             }
                         }
@@ -224,19 +227,18 @@ impl<T: Send + Sync + 'static> Supervisor<T> {
                     let connection=provider.as_mut().and_then(|events|events.borrow_and_update().clone());
                     if let Some(Err(error))=&connection {
                         health.provider_fault(resource_ticket,error);
+                        let budget=health.status().deadline.unwrap_or_else(Deadline::recovery);
+                        if !retry(budget,&stopping,&root_stop,&mut retry_attempt).await && (stopping.is_cancelled()||root_stop.is_cancelled()){break;}
                         rebuild=true;continue;
                     }
                     if let Some(error)=state.failure {
                         let failure_deadline=state.deadline.map_or(deadline,|d|d.earliest(deadline));
                         health.fault(resource_ticket,&error,failure_deadline);
-                        if error.starts_with(crate::messaging::raw_io::BROKER_UNAVAILABLE) {
-                            tokio::select! { biased;
-                                ()=root_stop.cancelled()=>break,
-                                result=failure_deadline.run(&stopping,tokio::time::sleep(Duration::from_secs(1)))=>{
-                                    if result.is_err() && stopping.is_cancelled(){break;}
-                                },
-                            }
-                        }
+                        // Intentional coverage replacement is immediate; failed setup is
+                        // paced across generations under the SAME original deadline.
+                        if !error.starts_with("Native background policy/coverage changed")
+                            && !retry(failure_deadline,&stopping,&root_stop,&mut retry_attempt).await
+                            && (stopping.is_cancelled()||root_stop.is_cancelled()) {break;}
                         rebuild=true;continue;
                     }
                     // A nested bootstrap reader can report provider activity.
@@ -450,6 +452,29 @@ async fn expires(deadline: Option<Deadline>) {
         None => std::future::pending().await,
     }
 }
-async fn retry(deadline: Deadline, stop: &CancellationToken, root: &CancellationToken) -> bool {
-    tokio::select! {biased;()=root.cancelled()=>false,result=deadline.run(stop,tokio::time::sleep(Duration::from_millis(200)))=>result.is_ok()}
+fn retry_delay(attempt:u32)->Duration {
+    if attempt==0 {Duration::ZERO} else {Duration::from_millis((100u64<<(attempt-1).min(6)).min(5000))}
+}
+async fn retry(deadline: Deadline, stop: &CancellationToken, root: &CancellationToken, attempt:&mut u32) -> bool {
+    let delay=retry_delay(*attempt);*attempt=attempt.saturating_add(1);
+    tokio::select! {biased;()=root.cancelled()=>false,result=deadline.run(stop,tokio::time::sleep(delay))=>result.is_ok()}
+}
+
+#[cfg(test)]
+mod retry_tests {
+    use super::*;
+    #[test]
+    fn failed_resources_are_bounded_to_thirty_attempts_per_two_minute_window(){
+        let mut elapsed=Duration::ZERO;let mut attempts=0;
+        while elapsed<Duration::from_secs(120){elapsed+=retry_delay(attempts);attempts+=1;}
+        assert!(attempts<=30);assert_eq!(retry_delay(100),Duration::from_secs(5));
+    }
+    #[tokio::test]
+    async fn retry_keeps_original_deadline_and_cancels_promptly(){
+        let stop=CancellationToken::new();let root=CancellationToken::new();let mut attempt=50;
+        let started=tokio::time::Instant::now();
+        assert!(!retry(Deadline::after(Duration::from_millis(20)),&stop,&root,&mut attempt).await);
+        assert!(started.elapsed()<Duration::from_secs(1));root.cancel();
+        assert!(!retry(Deadline::recovery(),&stop,&root,&mut attempt).await);
+    }
 }

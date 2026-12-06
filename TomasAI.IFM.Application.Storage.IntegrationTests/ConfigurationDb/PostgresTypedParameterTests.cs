@@ -31,7 +31,9 @@ public sealed class PostgresTypedParameterTests(PostgresTradePlanFixture fixture
     {
         var context=await ContextAsync();var factory=new Mock<IDbContextFactory>();factory.SetupGet(x=>x.ConfigurationDb).Returns(context);
         var originals=new List<ParameterSetVersion>();
-        foreach(var union in typeof(ParameterSetValue).GetCustomAttributes(typeof(UnionAttribute),false).Cast<UnionAttribute>())
+        // Only the original eight families ever had historical JSON facts.
+        // ES/Daily was introduced after the typed-only cutover.
+        foreach(var union in typeof(ParameterSetValue).GetCustomAttributes(typeof(UnionAttribute),false).Cast<UnionAttribute>().Where(value => value.Key < 8))
         {
             var concrete=Activator.CreateInstance(union.SubType.GetProperty("Value")!.PropertyType)!;
             var component=((ParameterSetValue)Activator.CreateInstance(union.SubType,concrete)!).ComponentCode;
@@ -112,5 +114,32 @@ public sealed class PostgresTypedParameterTests(PostgresTradePlanFixture fixture
         }));
         restored=await fixture.Transactions.ExecuteOnceAsync((tx,token)=>context.GetTypedParameterValueAsync(tx,value.SetId,1,token));
         Assert.Equal(ParameterValueCodec.Encode(value),ParameterValueCodec.Encode(restored!));
+    }
+
+    [Fact]
+    public async Task ES_Daily_strategy_workflow_and_portfolio_references_round_trip_through_fresh_nested_tables()
+    {
+        var context = await ContextAsync();
+        ParameterVersionRef Reference(string component) => new(Guid.NewGuid(), 1, component, new('a', 64));
+        ParameterSetValue[] values = [ParameterSetValue.From(new EsDailyPortfolioParameterSet
+        {
+            ParameterSetId = Guid.NewGuid(), Version = 1, AccountAlias = "Isolated-ES-Storage", FundId = 101, PortfolioId = 7,
+            Strategies = Enumerable.Range(0, 3).Select(_ => Reference(ParameterSchemaRegistry.EsDailyStrategyComponent)).ToArray(),
+            Filter = Reference(ParameterSchemaRegistry.EsDailyFailureFilterComponent), Guard = Reference(ParameterSchemaRegistry.EsDailyMorningGuardComponent)
+        }), ParameterSetValue.From(new EsDailyStrategyParameterSet
+        {
+            ParameterSetId = Guid.NewGuid(), Version = 1,
+            Workflow = new(Guid.NewGuid(), 1, new('b', 64), new(TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.StrategyCatalogKind.Deployment, Guid.NewGuid(), 1))
+        })];
+        foreach (var value in values)
+        {
+            await fixture.Transactions.ExecuteOnceAsync(async (transaction, token) =>
+            {
+                await context.InsertTypedParameterValueAsync(transaction, value, token);
+                return true;
+            });
+            var restored = await fixture.Transactions.ExecuteOnceAsync((transaction, token) => context.GetTypedParameterValueAsync(transaction, value.SetId, 1, token));
+            Assert.Equal(ParameterValueCodec.Encode(value), ParameterValueCodec.Encode(restored!));
+        }
     }
 }

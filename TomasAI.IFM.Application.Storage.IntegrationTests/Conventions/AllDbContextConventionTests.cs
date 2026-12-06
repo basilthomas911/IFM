@@ -2,7 +2,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using TomasAI.IFM.Application.Storage.MarketDataServiceDb;
-using TomasAI.IFM.Application.Storage.SchemaDb;
+using TomasAI.IFM.Framework.Storage.SchemaDb;
 using TomasAI.IFM.Framework.Storage;
 using Xunit;
 
@@ -10,6 +10,35 @@ namespace TomasAI.IFM.Application.Storage.IntegrationTests.Conventions;
 
 public sealed class AllDbContextConventionTests
 {
+    [Fact]
+    public void Storage_root_contains_only_the_factory_resolver_contracts_and_project_file()
+    {
+        var root = Path.Combine(DbContextConventionSource.RepositoryRoot, "TomasAI.IFM.Application.Storage");
+        var files = Directory.GetFiles(root).Select(path => Path.GetFileName(path)).ToArray();
+        Assert.Empty(StorageConventionAudit.InspectRootFiles(files));
+        Assert.Equal(StorageConventionAudit.RootFiles.Order(StringComparer.Ordinal), files.Order(StringComparer.Ordinal));
+        Assert.Equal(new[] { "DbContextFactory", "DbContextResolver", "IDbContextFactory", "IDbContextResolver" },
+            Directory.GetFiles(root, "*.cs").SelectMany(path => StorageSource.Parse(path, File.ReadAllText(path)).Root
+                .DescendantNodes().OfType<BaseTypeDeclarationSyntax>()).Select(type => type.Identifier.ValueText).Order(StringComparer.Ordinal));
+        Assert.DoesNotContain(typeof(DbContextFactory).Assembly.GetTypes(), type => type.Name is "PooledPostgresPayload" or "ApplicationStorageConnections");
+        Assert.Equal(typeof(ObjectDataRepository<>).Assembly, typeof(TomasAI.IFM.Framework.Storage.Postgres.PooledPostgresPayload).Assembly);
+        Assert.NotEqual(typeof(DbContextFactory).Assembly, typeof(TomasAI.IFM.Application.Storage.Composition.ApplicationStorageConnections).Assembly);
+    }
+
+    [Theory]
+    [InlineData("ApplicationStorageConnections.cs")]
+    [InlineData("PooledPostgresPayload.cs")]
+    [InlineData("StorageDiagnosticLog.cs")]
+    [InlineData("AnotherSharedHelper.cs")]
+    [InlineData("README.md")]
+    [InlineData("settings.json")]
+    public void Root_layout_rejects_shared_helpers_and_unowned_non_source_files(string misplaced)
+    {
+        Assert.Empty(StorageConventionAudit.InspectRootFiles(StorageConventionAudit.RootFiles));
+        var issue = Assert.Single(StorageConventionAudit.InspectRootFiles([.. StorageConventionAudit.RootFiles, misplaced]));
+        Assert.Contains(misplaced, issue, StringComparison.Ordinal);
+    }
+
     public static IEnumerable<object[]> Cases => StorageConventionAudit.Contexts.SelectMany(context => StorageConventionAudit.Rules.Select(rule => new object[] { context.Name, rule }));
 
     [Fact]
@@ -286,11 +315,25 @@ public sealed class AllDbContextConventionTests
     [InlineData("Documentation")]
     public void Shared_schema_infrastructure_follows_the_same_implementation_boundaries(string rule)
     {
-        var root = Path.Combine(DbContextConventionSource.RepositoryRoot, "TomasAI.IFM.Application.Storage", "SchemaDb");
+        var root = Path.Combine(DbContextConventionSource.RepositoryRoot, "TomasAI.IFM.Framework.Storage", "SchemaDb");
         var sources = Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories)
             .Select(path => StorageSource.Parse(path, File.ReadAllText(path))).ToArray();
         var issues = StorageConventionAudit.Inspect(new("SchemaDb", "SchemaDbContext"), rule, sources);
         Assert.True(issues.Count == 0, string.Join("\n", issues));
+    }
+
+    [Fact]
+    public void Shared_schema_infrastructure_is_owned_by_Framework_and_Storage_has_only_concrete_database_folders()
+    {
+        var storage = Path.Combine(DbContextConventionSource.RepositoryRoot, "TomasAI.IFM.Application.Storage");
+        Assert.Equal(StorageConventionAudit.Contexts.Select(context => context.Name).Order(StringComparer.Ordinal),
+            Directory.GetDirectories(storage).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        var framework = typeof(ObjectDataRepository<>).Assembly;
+        Assert.Equal(framework, typeof(SchemaObjectDefinition).Assembly);
+        Assert.Equal(framework, typeof(IDbSchemaContext).Assembly);
+        Assert.Equal(framework, typeof(SchemaDbContext<>).Assembly);
+        Assert.DoesNotContain(framework.GetReferencedAssemblies(), name => name.Name!.StartsWith("TomasAI.IFM.Application.", StringComparison.Ordinal));
+        Assert.DoesNotContain(typeof(DbContextFactory).Assembly.GetTypes(), type => type.Namespace == typeof(SchemaObjectDefinition).Namespace);
     }
 
     [Fact]

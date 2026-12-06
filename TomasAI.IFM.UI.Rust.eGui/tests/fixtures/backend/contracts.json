@@ -4779,6 +4779,37 @@
     "verb": null
   },
   {
+    "type": "TomasAI.IFM.Application.MarketData.Subscriptions.DurableRealization",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Revision",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "GenerationId",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "AllRoutesReady",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
     "type": "TomasAI.IFM.Application.MarketData.Subscriptions.Persistence.BusinessSubscriptionSourceKind",
     "isEnum": true,
     "errorId": null,
@@ -8993,6 +9024,18 @@
         "type": "System.Guid"
       },
       {
+        "name": "MorningObservation",
+        "index": 21,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.MarketData.Analytics.Shared.EsMorningFrozenObservation"
+      },
+      {
+        "name": "EsDailyInputs",
+        "index": 22,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.MarketData.Analytics.Shared.EsDailyFrozenInputs"
+      },
+      {
         "name": "CommandId",
         "index": 0,
         "mapKey": null,
@@ -11017,6 +11060,122 @@
         "index": 4,
         "mapKey": null,
         "type": "System.Int64"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.MarketData.Analytics.Shared.EsDailyFrozenInputs",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Observation",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.MarketData.Analytics.Shared.EsMorningFrozenObservation"
+      },
+      {
+        "name": "Atr",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.MarketData.Analytics.Shared.DailyItiAtrThreshold"
+      },
+      {
+        "name": "AtrValueDate",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.DateOnly"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.MarketData.Analytics.Shared.EsMorningFrozenObservation",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "SourceId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EventTimestampNanoseconds",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Size",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "EmaBarEndUtc",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.DateTime]"
+      },
+      {
+        "name": "EmaPublishedAtUtc",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.DateTime]"
+      },
+      {
+        "name": "Ema20",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Decimal]"
+      },
+      {
+        "name": "Ema50",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Decimal]"
+      },
+      {
+        "name": "Ema200",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Decimal]"
+      },
+      {
+        "name": "EmaObservationId",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "UnavailableReason",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ContractVerified",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "TradeUsable",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.Boolean"
       }
     ],
     "actor": null,
@@ -23266,6 +23425,27 @@
         "type": "System.DateOnly"
       }
     ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.MarketData.Analytics.Shared.Morning.EsMorningDetectorKind",
+    "isEnum": true,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": [
+      {
+        "name": "AtrFloor10",
+        "value": 0
+      },
+      {
+        "name": "Fixed15",
+        "value": 1
+      }
+    ],
+    "members": [],
     "actor": null,
     "verb": null
   },
@@ -67462,6 +67642,18 @@
         "index": 8,
         "mapKey": null,
         "type": "System.Boolean"
+      },
+      {
+        "name": "ClosedUnits",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "ClosingExecutionId",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Guid"
       }
     ],
     "actor": null,
@@ -84585,6 +84777,67 @@
     "verb": null
   },
   {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.AdvanceEsDailyDeploymentCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "PostEvents",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "EntityId",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentId"
+      },
+      {
+        "name": "ErrorCode",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "RouteTo",
+        "index": 5,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventSourcing.BoundedContextName"
+      },
+      {
+        "name": "ExpectedRevision",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Receipt",
+        "index": 7,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentReceipt"
+      }
+    ],
+    "actor": "EsDailyDeploymentCommand",
+    "verb": "AdvanceEsDailyDeployment"
+  },
+  {
     "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.AppliedParameterAssignment",
     "isEnum": false,
     "errorId": null,
@@ -84754,6 +85007,61 @@
     ],
     "actor": "ParameterAssignmentCommand",
     "verb": "AssignParameterVersion"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.BeginEsDailyDeploymentCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "PostEvents",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "EntityId",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentId"
+      },
+      {
+        "name": "ErrorCode",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "RouteTo",
+        "index": 5,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventSourcing.BoundedContextName"
+      },
+      {
+        "name": "Request",
+        "index": 6,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentRequest"
+      }
+    ],
+    "actor": "EsDailyDeploymentCommand",
+    "verb": "BeginEsDailyDeployment"
   },
   {
     "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.ClosedMarketEvidencePolicy",
@@ -85094,6 +85402,942 @@
     ],
     "actor": "ParameterAssignmentCommand",
     "verb": "DisableParameterAssignment"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentDefinition",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Id",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentId"
+      },
+      {
+        "name": "Revision",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Request",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentRequest"
+      },
+      {
+        "name": "Receipt",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentReceipt"
+      },
+      {
+        "name": "Operations",
+        "index": 4,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentOperation[]"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentId",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Value",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentOperation",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Hash",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.String"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentPhase",
+    "isEnum": true,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": [
+      {
+        "name": "Requested",
+        "value": 0
+      },
+      {
+        "name": "GuardCalculated",
+        "value": 1
+      },
+      {
+        "name": "ChildrenPublished",
+        "value": 2
+      },
+      {
+        "name": "PortfolioPublished",
+        "value": 3
+      },
+      {
+        "name": "Assigned",
+        "value": 4
+      },
+      {
+        "name": "Activated",
+        "value": 5
+      }
+    ],
+    "members": [],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentReceipt",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Phase",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentPhase"
+      },
+      {
+        "name": "Guard",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyGuardSnapshot"
+      },
+      {
+        "name": "Children",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.ParameterVersionRef[]"
+      },
+      {
+        "name": "Portfolio",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.ParameterVersionRef"
+      },
+      {
+        "name": "AssignmentId",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "AssignmentRevision",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "SessionRevision",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Activation",
+        "index": 7,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionActivation"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentRequest",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "SessionId",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId"
+      },
+      {
+        "name": "Portfolio",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPortfolioParameterSet"
+      },
+      {
+        "name": "Strategies",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyParameterSet[]"
+      },
+      {
+        "name": "Filter",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyFailureFilterParameterSet"
+      },
+      {
+        "name": "GuardSetId",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "GuardVersion",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "GuardCalculation",
+        "index": 6,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.CalculateEsDailyGuardCommand"
+      },
+      {
+        "name": "Activation",
+        "index": 7,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionActivation"
+      },
+      {
+        "name": "ExpectedAssignmentRevision",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Int64"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentStateSnapshottedEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentId"
+      },
+      {
+        "name": "EventId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Definition",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentDefinition"
+      }
+    ],
+    "actor": "EsDailyDeployment",
+    "verb": "StateSnapshotted"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyFailureFilterParameterSet",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "ParameterSetId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Version",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "SchemaVersion",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "Scope",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyScope"
+      },
+      {
+        "name": "Policy",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "PriorSessions",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "FailureCutoff",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "ActivityCutoff",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "ContinuationEfficiencyCutoff",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "FadeEfficiencyCutoff",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "WindowSeconds",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "BaselineSeconds",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "MinimumCoverageSeconds",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "GapSeconds",
+        "index": 13,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "MaximumGapVolumeShare",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "InsufficientHistoryKeepsBaseline",
+        "index": 15,
+        "mapKey": null,
+        "type": "System.Boolean"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyFailureFilterParameterValue",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Value",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyFailureFilterParameterSet"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyMorningGuardParameterSet",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "ParameterSetId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Version",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "SchemaVersion",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "Scope",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyScope"
+      },
+      {
+        "name": "Policy",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ForecastMonth",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.DateOnly"
+      },
+      {
+        "name": "HistoryStart",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.DateOnly"
+      },
+      {
+        "name": "HistoryEndExclusive",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateOnly"
+      },
+      {
+        "name": "HistoryFenceHash",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "CalculationEventId",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "SourceLineage",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "HistoryWaves",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "Signal15Samples",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "MaximumEvidenceNs",
+        "index": 13,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "AtrQ40",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "EfficiencyQ40",
+        "index": 15,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "VwapQ80",
+        "index": 16,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "RthReturnQ80",
+        "index": 17,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "DownsideQ60",
+        "index": 18,
+        "mapKey": null,
+        "type": "System.Double"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyMorningGuardParameterValue",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Value",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyMorningGuardParameterSet"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPortfolioParameterSet",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "ParameterSetId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Version",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "SchemaVersion",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "Scope",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyScope"
+      },
+      {
+        "name": "Enabled",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "AccountAlias",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "FundId",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "PortfolioId",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "MaximumContracts",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "Environment",
+        "index": 9,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.BrokerEnvironment"
+      },
+      {
+        "name": "Strategies",
+        "index": 10,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.ParameterVersionRef[]"
+      },
+      {
+        "name": "Filter",
+        "index": 11,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.ParameterVersionRef"
+      },
+      {
+        "name": "Guard",
+        "index": 12,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.ParameterVersionRef"
+      },
+      {
+        "name": "DetectorPolicy",
+        "index": 13,
+        "mapKey": null,
+        "type": "System.String"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPortfolioParameterValue",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Value",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPortfolioParameterSet"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyScope",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Root",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Horizon",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType"
+      },
+      {
+        "name": "Family",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Currency",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "TickSize",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "Multiplier",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Decimal"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind",
+    "isEnum": true,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": [
+      {
+        "name": "MorningBull",
+        "value": 0
+      },
+      {
+        "name": "AfternoonBullFade",
+        "value": 1
+      },
+      {
+        "name": "AfternoonBearExtension",
+        "value": 2
+      }
+    ],
+    "members": [],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyParameterSet",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "ParameterSetId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Version",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "SchemaVersion",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "Scope",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyScope"
+      },
+      {
+        "name": "Kind",
+        "index": 4,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind"
+      },
+      {
+        "name": "DetectorPolicy",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "BullishAtrFloor",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "BearishThreshold",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "EarlyEntryFraction",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "EntryFraction",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "TrailFraction",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "TargetFraction",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "EntryWindows",
+        "index": 12,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyWindow[]"
+      },
+      {
+        "name": "FlattenMinute",
+        "index": 13,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "ShortenedFlattenMinute",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "Workflow",
+        "index": 15,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyWorkflowPolicyReference"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyParameterValue",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Value",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyParameterSet"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyWindow",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "StartMinute",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "EndMinute",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int32"
+      }
+    ],
+    "actor": null,
+    "verb": null
   },
   {
     "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.FuturesItiSignalParameterValue",
@@ -88239,6 +89483,22 @@
       {
         "tag": 7,
         "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.StrategyOptionChainParameterValue"
+      },
+      {
+        "tag": 8,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPortfolioParameterValue"
+      },
+      {
+        "tag": 9,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyParameterValue"
+      },
+      {
+        "tag": 10,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyFailureFilterParameterValue"
+      },
+      {
+        "tag": 11,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyMorningGuardParameterValue"
       }
     ],
     "enumValues": null,
@@ -89961,6 +91221,61 @@
     ],
     "actor": "ParameterSetCommand",
     "verb": "RenameParameterSet"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.ResumeEsDailyDeploymentCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "PostEvents",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "EntityId",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentId"
+      },
+      {
+        "name": "ErrorCode",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "RouteTo",
+        "index": 5,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventSourcing.BoundedContextName"
+      },
+      {
+        "name": "ExpectedRevision",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Int64"
+      }
+    ],
+    "actor": "EsDailyDeploymentCommand",
+    "verb": "ResumeEsDailyDeployment"
   },
   {
     "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.RetentionBucket",
@@ -134297,6 +135612,308 @@
         "index": 11,
         "mapKey": null,
         "type": "System.Nullable\u00601[System.Guid]"
+      },
+      {
+        "name": "Morning",
+        "index": 12,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence"
+      },
+      {
+        "name": "EsDaily",
+        "index": 13,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "SchemaVersion",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "DetectorStreamId",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "CrossingId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "CrossingOrdinal",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CrossingEventNs",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CrossingPrice",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "ProjectedExtension",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "IndicatorBarEndUtc",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "IndicatorPublishedAtUtc",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Ema20",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "Ema50",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "Ema200",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "RawAtr",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Decimal]"
+      },
+      {
+        "name": "ModelId",
+        "index": 13,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ModelSha256",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "RiskScore",
+        "index": 15,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Double]"
+      },
+      {
+        "name": "RiskCutoff",
+        "index": 16,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Double]"
+      },
+      {
+        "name": "Features",
+        "index": 17,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Double][]"
+      },
+      {
+        "name": "FlattenAtUtc",
+        "index": 18,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "CalendarVersion",
+        "index": 19,
+        "mapKey": null,
+        "type": "System.String"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "PolicyId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "DetectorStreamId",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ContractId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "SessionDate",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.DateOnly"
+      },
+      {
+        "name": "Direction",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "FirstExecutionId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "FillEventNs",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "FirstFillPrice",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "TrailDistance",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "ExtremePrice",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "StopPrice",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "LastOrdinal",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "LastEventNs",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "LastSourceId",
+        "index": 13,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "LastSourcePrice",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "ExitReason",
+        "index": 15,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ExitOrdinal",
+        "index": 16,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Int64]"
+      },
+      {
+        "name": "ExitEventNs",
+        "index": 17,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Int64]"
+      },
+      {
+        "name": "FlattenAtUtc",
+        "index": 18,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "SourceVerified",
+        "index": 19,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "LastWasExtension",
+        "index": 20,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "LastExtensionDirection",
+        "index": 21,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "LastExtensionStreamId",
+        "index": 22,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "LastSourceSize",
+        "index": 23,
+        "mapKey": null,
+        "type": "System.Int64"
       }
     ],
     "actor": null,
@@ -146823,6 +148440,10 @@
       {
         "tag": 12,
         "type": "TomasAI.IFM.Domain.Trade.Shared.Futures.Option.Position.ReconcileIronCondorPositionCurrencyEvidenceCommand"
+      },
+      {
+        "tag": 13,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Futures.Option.Position.ReconcileHistoricalOptionPositionCommand"
       }
     ],
     "enumValues": null,
@@ -146924,6 +148545,55 @@
     ],
     "actor": null,
     "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Futures.Option.Position.ReconcileHistoricalOptionPositionCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "ExpectedStreamVersion",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "EvidenceHash",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "PostEvents",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "EntityId",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.StrategyPositionId"
+      }
+    ],
+    "actor": null,
+    "verb": "ReconcileHistoricalOptionPosition"
   },
   {
     "type": "TomasAI.IFM.Domain.Trade.Shared.Futures.Option.Position.ReconcileIronCondorPositionCurrencyEvidenceCommand",
@@ -147392,6 +149062,61 @@
     "verb": "StrategyPositionChanged"
   },
   {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Futures.Position.AdvanceEsDailyPositionMonitoringCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "SourceEventLogId",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "SourceStreamVersion",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "SourceEventId",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "PostEvents",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "EntityId",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.StrategyPositionId"
+      }
+    ],
+    "actor": null,
+    "verb": "AdvanceEsDailyPositionMonitoring"
+  },
+  {
     "type": "TomasAI.IFM.Domain.Trade.Shared.Futures.Position.CloseFuturesPositionCommand",
     "isEnum": false,
     "errorId": null,
@@ -147677,6 +149402,10 @@
       {
         "tag": 5,
         "type": "TomasAI.IFM.Domain.Trade.Shared.Futures.Position.SnapshotFuturesPositionCommand"
+      },
+      {
+        "tag": 6,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Futures.Position.AdvanceEsDailyPositionMonitoringCommand"
       }
     ],
     "enumValues": null,
@@ -147882,6 +149611,12 @@
         "index": 5,
         "mapKey": null,
         "type": "System.DateTime"
+      },
+      {
+        "name": "InitialEsDailyMonitoring",
+        "index": 6,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring"
       },
       {
         "name": "CommandId",
@@ -154539,6 +156274,12 @@
         "index": 20,
         "mapKey": null,
         "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Model.StrategyPipelineFailure"
+      },
+      {
+        "name": "EsDailyEntry",
+        "index": 21,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence"
       }
     ],
     "actor": "IntrinsicTimeStrategyWorkflowCommand",
@@ -155678,6 +157419,2549 @@
     ],
     "actor": "IntrinsicTimeStrategyWorkflowCommand",
     "verb": "TimeoutTradeSelection"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.AcceptEsDailyHistorySessionCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "PostEvents",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "EntityId",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryEntityId"
+      },
+      {
+        "name": "ErrorCode",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "RouteTo",
+        "index": 5,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventSourcing.BoundedContextName"
+      },
+      {
+        "name": "ExpectedRevision",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Session",
+        "index": 7,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistorySession"
+      }
+    ],
+    "actor": "EsDailyStrategyHistoryCommand",
+    "verb": "AcceptEsDailyHistorySession"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.ActivateEsDailySessionCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "PostEvents",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "EntityId",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId"
+      },
+      {
+        "name": "ErrorCode",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "RouteTo",
+        "index": 5,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventSourcing.BoundedContextName"
+      },
+      {
+        "name": "Activation",
+        "index": 6,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionActivation"
+      }
+    ],
+    "actor": "EsDailyStrategySessionCommand",
+    "verb": "ActivateEsDailySession"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.CalculateEsDailyGuardCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "PostEvents",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "EntityId",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryEntityId"
+      },
+      {
+        "name": "ErrorCode",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "RouteTo",
+        "index": 5,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventSourcing.BoundedContextName"
+      },
+      {
+        "name": "ExpectedRevision",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "ForecastMonth",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateOnly"
+      },
+      {
+        "name": "ExpectedSessions",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.DateOnly[]"
+      }
+    ],
+    "actor": "EsDailyStrategyHistoryCommand",
+    "verb": "CalculateEsDailyGuard"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyCapacitySettlement",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "DecisionId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "SourceEventLogId",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "SourceStreamVersion",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "SourceEventId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Guid"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Id",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Policy",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Clock",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryClock"
+      },
+      {
+        "name": "WaveDirection",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "TradeDirection",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "DcOrdinal",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "DcNs",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "DcPrice",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "Threshold",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "SignalOrdinal",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "SignalNs",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "SignalPrice",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "TrailDistance",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "SignalTarget",
+        "index": 13,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Decimal]"
+      },
+      {
+        "name": "EntryFraction",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Decimal]"
+      },
+      {
+        "name": "DcIndicators",
+        "index": 15,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence"
+      },
+      {
+        "name": "Pressure",
+        "index": 16,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPressureEvidence"
+      },
+      {
+        "name": "Accepted",
+        "index": 17,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "Reason",
+        "index": 18,
+        "mapKey": null,
+        "type": "System.String"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "DecisionEventLogId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "DecisionStreamVersion",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "DecisionSourceEventId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "SessionId",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId"
+      },
+      {
+        "name": "Decision",
+        "index": 4,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision"
+      },
+      {
+        "name": "EntryWindowEndUtc",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "FlattenAtUtc",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Portfolio",
+        "index": 7,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyParameterReference"
+      },
+      {
+        "name": "AssignmentId",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "AssignmentRevision",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CalendarVersion",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "DetectorPolicy",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "SourceEpoch",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.Guid"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyExitSourceFrame",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Ordinal",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "EventNs",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Price",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "Size",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "BullExtension",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "BullDirection",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "BearExtension",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "BearDirection",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "SourceUnqualified",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Boolean"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyFramesObservedEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId"
+      },
+      {
+        "name": "EventId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Frames",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyExitSourceFrame[]"
+      },
+      {
+        "name": "SessionRevision",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "PreviousOrdinal",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "PreviousNs",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "SourceEpoch",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "NativeCursor",
+        "index": 13,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyNativeSourceCursor"
+      }
+    ],
+    "actor": "EsDailyStrategySession",
+    "verb": "FramesObserved"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyGuardCalibratedEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryEntityId"
+      },
+      {
+        "name": "EventId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Calibration",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyGuardCalibration"
+      }
+    ],
+    "actor": "EsDailyStrategyHistory",
+    "verb": "GuardCalibrated"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyGuardCalibration",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Id",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "HistoryRevision",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "ExpectedSessions",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.DateOnly[]"
+      },
+      {
+        "name": "Guard",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyGuardSnapshot"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyGuardInput",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "AtrRatio",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "ReversalEfficiency",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "VwapDistanceT",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "RthReturnT",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Double"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyGuardSnapshot",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Reference",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyParameterReference"
+      },
+      {
+        "name": "ForecastMonth",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.DateOnly"
+      },
+      {
+        "name": "CalculationEventId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "HistoryFenceHash",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "AtrQ40",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "EfficiencyQ40",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "VwapQ80",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "RthReturnQ80",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "DownsideQ60",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "HistoryStart",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.DateOnly"
+      },
+      {
+        "name": "HistoryWaves",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "Signal15Samples",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "MaximumEvidenceNs",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CalculationEventLogId",
+        "index": 13,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CalculationCommandId",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.Guid"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoricalWave",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Clock",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryClock"
+      },
+      {
+        "name": "Direction",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "DcNs",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "EndNs",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "ReachedExtension",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "Resolved",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Boolean"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryClock",
+    "isEnum": true,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": [
+      {
+        "name": "Bull",
+        "value": 0
+      },
+      {
+        "name": "Bear",
+        "value": 1
+      }
+    ],
+    "members": [],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryDefinition",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Id",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryEntityId"
+      },
+      {
+        "name": "Revision",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Sessions",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistorySession[]"
+      },
+      {
+        "name": "Operations",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryOperation[]"
+      },
+      {
+        "name": "Calibrations",
+        "index": 4,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyGuardCalibration[]"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryEntityId",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "ScopeId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "SourceLineage",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.String"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryOperation",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "RequestHash",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "NativeSource",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistorySession",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Date",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.DateOnly"
+      },
+      {
+        "name": "Contract",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Eligible",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "EligibilityReason",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Root",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Horizon",
+        "index": 5,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType"
+      },
+      {
+        "name": "DetectorPolicy",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "SourceLineage",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "SourceOrdinal",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CompletedThroughNs",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CompletionEventId",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "CompletionStreamVersion",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Waves",
+        "index": 12,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoricalWave[]"
+      },
+      {
+        "name": "MorningRows",
+        "index": 13,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyMorningHistoryRow[]"
+      },
+      {
+        "name": "CompletionEventLogId",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "SourceResolution",
+        "index": 15,
+        "mapKey": null,
+        "type": "System.String"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryStateSnapshottedEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryEntityId"
+      },
+      {
+        "name": "EventId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Definition",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryDefinition"
+      }
+    ],
+    "actor": "EsDailyStrategyHistory",
+    "verb": "StateSnapshotted"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "EmaEventId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "AtrEventId",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "BarEndNs",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "PublishedNs",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Ema20",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "Ema50",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "Ema200",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "Atr14",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "EmaEventLogId",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "AtrEventLogId",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Int64"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyMorningHistoryRow",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "DcNs",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "AtrRatio",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "ReversalEfficiency",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "VwapDistanceT",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "RthReturnT",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "First15DownsideT",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Double]"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyNativeSourceCursor",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Dataset",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "PublisherId",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.UInt16"
+      },
+      {
+        "name": "InstrumentId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.UInt32"
+      },
+      {
+        "name": "Epoch",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "FirstOrdinal",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "LastOrdinal",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "SourceIds",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Guid[]"
+      },
+      {
+        "name": "EntryAllowed",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "IndicatorsUnavailable",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Boolean"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyParameterReference",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "SetId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Version",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "ComponentCode",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "PayloadSha256",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.String"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "DecisionId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Policy",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Contract",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Date",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.DateOnly"
+      },
+      {
+        "name": "Direction",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "ExecutionId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "FillNs",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "FillPrice",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "TrailDistance",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "Extreme",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "Stop",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "Target",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Decimal]"
+      },
+      {
+        "name": "LastOrdinal",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "LastNs",
+        "index": 13,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "LastPrice",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "LastFrameHash",
+        "index": 15,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ExitReason",
+        "index": 16,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ExitOrdinal",
+        "index": 17,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Int64]"
+      },
+      {
+        "name": "ExitNs",
+        "index": 18,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Int64]"
+      },
+      {
+        "name": "FlattenUtc",
+        "index": 19,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "SourceEpoch",
+        "index": 20,
+        "mapKey": null,
+        "type": "System.Guid"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPressureBar",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "EndNs",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Close",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "Volume",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "AbsoluteChange",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "GapVolume",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Double"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPressureEvidence",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Qualified",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "Activity",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Double]"
+      },
+      {
+        "name": "Efficiency",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "GapVolumeShare",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Double]"
+      },
+      {
+        "name": "CoverageSeconds",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "MaximumSourceNs",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "HistoryQualified",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "FailureSeverity",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Double]"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPriceVolumeState",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "FirstSourceEndNs",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Bars",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPressureBar[]"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionActivation",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "SourceEpoch",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Portfolio",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyParameterReference"
+      },
+      {
+        "name": "Guard",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyGuardSnapshot"
+      },
+      {
+        "name": "History",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryDefinition"
+      },
+      {
+        "name": "PriorEligibleSessions",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.DateOnly[]"
+      },
+      {
+        "name": "RthOpenUtc",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "FlattenUtc",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "CalendarVersion",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "CaptureOnly",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "AccountAlias",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "PortfolioId",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "FundId",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "HistorySnapshotEventLogId",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "HistorySnapshotStreamVersion",
+        "index": 13,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "SourceResolution",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "AssignmentId",
+        "index": 15,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "AssignmentRevision",
+        "index": 16,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "PressureHistoryOnly",
+        "index": 17,
+        "mapKey": null,
+        "type": "System.Boolean"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionDefinition",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Id",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId"
+      },
+      {
+        "name": "Revision",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Activation",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionActivation"
+      },
+      {
+        "name": "LastOrdinal",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "LastEventNs",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "LastPrice",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "BullNative",
+        "index": 6,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.MarketData.Analytics.Shared.ViewModels.FuturesItiSignalV2ReadModel"
+      },
+      {
+        "name": "BearNative",
+        "index": 7,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.MarketData.Analytics.Shared.ViewModels.FuturesItiSignalV2ReadModel"
+      },
+      {
+        "name": "BullWave",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyWaveCheckpoint"
+      },
+      {
+        "name": "BearWave",
+        "index": 9,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyWaveCheckpoint"
+      },
+      {
+        "name": "HasPrecedingDownDc",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "DownDcPathLow",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "VariationFromDownLow",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "RthFirstPrice",
+        "index": 13,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Decimal]"
+      },
+      {
+        "name": "RthPriceVolume",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "RthVolume",
+        "index": 15,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "PressureBars",
+        "index": 16,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPriceVolumeState"
+      },
+      {
+        "name": "UnfinishedSecondNs",
+        "index": 17,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "UnfinishedSecondClose",
+        "index": 18,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "UnfinishedSecondVolume",
+        "index": 19,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "HistoricalWaves",
+        "index": 20,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoricalWave[]"
+      },
+      {
+        "name": "MorningRows",
+        "index": 21,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyMorningHistoryRow[]"
+      },
+      {
+        "name": "Decisions",
+        "index": 22,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision[]"
+      },
+      {
+        "name": "CapacityDecisionId",
+        "index": 23,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Guid]"
+      },
+      {
+        "name": "Operations",
+        "index": 24,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryOperation[]"
+      },
+      {
+        "name": "Completed",
+        "index": 25,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "Settlements",
+        "index": 26,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyCapacitySettlement[]"
+      },
+      {
+        "name": "NativeCursor",
+        "index": 27,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyNativeSourceCursor"
+      },
+      {
+        "name": "SourceInputsIncomplete",
+        "index": 28,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "NativeOperationsPruned",
+        "index": 29,
+        "mapKey": null,
+        "type": "System.Int64"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "ScopeId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Date",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.DateOnly"
+      },
+      {
+        "name": "Contract",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "SourceLineage",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.String"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionHistoryCompletedEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId"
+      },
+      {
+        "name": "EventId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Summary",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistorySession"
+      }
+    ],
+    "actor": "EsDailyStrategySession",
+    "verb": "HistoryCompleted"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionStateSnapshottedEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId"
+      },
+      {
+        "name": "EventId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Definition",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionDefinition"
+      },
+      {
+        "name": "NewDecisionIds",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Guid[]"
+      }
+    ],
+    "actor": "EsDailyStrategySession",
+    "verb": "StateSnapshotted"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySourceFrame",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Ordinal",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "EventNs",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Price",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "Size",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Indicators",
+        "index": 4,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyWaveCheckpoint",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Direction",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "DcOrdinal",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "DcNs",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "DcPrice",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "Threshold",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Double"
+      },
+      {
+        "name": "Indicators",
+        "index": 5,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence"
+      },
+      {
+        "name": "StrongEmaAtDc",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "RthDc",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "FirstExtensionObserved",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "MorningConsumed",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "MinimumSinceDc",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "GuardInput",
+        "index": 11,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyGuardInput"
+      },
+      {
+        "name": "First15DownsideT",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Double]"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyWorkflowPolicyReference",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "ActivationId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "ActivationVersion",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "ActivationSha256",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Deployment",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.CatalogKey"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.GetEsDailyHistoryQuery",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EntityId",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.Contracts.IActorEntityId"
+      },
+      {
+        "name": "History",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryEntityId"
+      }
+    ],
+    "actor": "EsDailyStrategyQuery",
+    "verb": "GetEsDailyHistory"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.GetEsDailySessionQuery",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EntityId",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.Contracts.IActorEntityId"
+      },
+      {
+        "name": "Session",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId"
+      }
+    ],
+    "actor": "EsDailyStrategyQuery",
+    "verb": "GetEsDailySession"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.ObserveEsDailyFramesCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "PostEvents",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "EntityId",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId"
+      },
+      {
+        "name": "ErrorCode",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "RouteTo",
+        "index": 5,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventSourcing.BoundedContextName"
+      },
+      {
+        "name": "ExpectedRevision",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "SourceEpoch",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Frames",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySourceFrame[]"
+      },
+      {
+        "name": "NativeCursor",
+        "index": 9,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyNativeSourceCursor"
+      }
+    ],
+    "actor": "EsDailyStrategySessionCommand",
+    "verb": "ObserveEsDailyFrames"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.SettleEsDailyCapacityCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "PostEvents",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "EntityId",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId"
+      },
+      {
+        "name": "ErrorCode",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "RouteTo",
+        "index": 5,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventSourcing.BoundedContextName"
+      },
+      {
+        "name": "ExpectedRevision",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Settlement",
+        "index": 7,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyCapacitySettlement"
+      }
+    ],
+    "actor": "EsDailyStrategySessionCommand",
+    "verb": "SettleEsDailyCapacity"
   },
   {
     "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Events.IntrinsicTimeStrategySignalQueuedEvent",
@@ -163240,6 +167524,12 @@
         "index": 11,
         "mapKey": null,
         "type": "System.Int32"
+      },
+      {
+        "name": "EsDailyPolicy",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.String"
       }
     ],
     "actor": null,
@@ -179882,6 +184172,18 @@
         "index": 27,
         "mapKey": null,
         "type": "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote[]"
+      },
+      {
+        "name": "MorningMonitoring",
+        "index": 28,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring"
+      },
+      {
+        "name": "EsDailyMonitoring",
+        "index": 29,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring"
       }
     ],
     "actor": null,

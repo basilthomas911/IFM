@@ -28,6 +28,39 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb;
 public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSourceActorDbContext>,
       IEventSourceActorDbContext
 {
+    /// <inheritdoc/>
+    public Task<IEventSourceResidentSession> OpenResidentSessionAsync(long fence, CancellationToken token) => EventSourceResidentSession.OpenAsync(this, fence, token);
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<long>> AppendFuturesItiInputsAsync(EnlistedEventTransaction transaction, IReadOnlyList<FuturesItiJournalInput> inputs, CancellationToken token) => this.AppendJournalInputsAsync(transaction, inputs, token);
+    /// <inheritdoc/>
+    public Task CheckpointFuturesItiInputAsync(EnlistedEventTransaction transaction, string stream, long inputId, long version, CancellationToken token) => this.CheckpointJournalAsync(transaction, stream, inputId, version, token);
+    /// <inheritdoc/>
+    public Task<bool> BindFuturesItiJournalRootAsync(EnlistedEventTransaction transaction, Guid root, CancellationToken token) => this.BindJournalRootCoreAsync(transaction, root, token);
+    /// <inheritdoc/>
+    public Task<bool> BridgeFuturesItiEpochAsync(EnlistedEventTransaction transaction, string stream, Guid prior, long ordinal, long sequence, Guid next, CancellationToken token) => this.BridgeJournalEpochAsync(transaction, stream, prior, ordinal, sequence, next, token);
+    /// <inheritdoc/>
+    public Task<bool> SealFuturesItiEpochAsync(EnlistedEventTransaction transaction, string stream, Guid epoch, long ordinal, long sequence, long version, CancellationToken token) => this.SealJournalEpochAsync(transaction, stream, epoch, ordinal, sequence, version, token);
+    /// <inheritdoc/>
+    public Task<bool> TryAcquireResidentTransactionFenceAsync(EnlistedEventTransaction transaction, long fence, CancellationToken token) => this.TryAcquireResidentTransactionFenceCoreAsync(transaction, fence, token);
+    /// <inheritdoc/>
+    public IAsyncEnumerable<FuturesItiStoredInput> ReadPendingFuturesItiInputsAsync(CancellationToken token) => this.ReadPendingJournalAsync(token);
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<FuturesItiStoredInput>> ReadFuturesItiCheckpointInputsAsync(EnlistedEventTransaction transaction, CancellationToken token) => this.ReadJournalCheckpointInputsAsync(transaction, token);
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<FuturesItiStoredInput>> ReadOriginalFuturesItiSourceAsync(EnlistedEventTransaction transaction, string stream, Guid epoch, long ordinal, CancellationToken token) => this.ReadOriginalJournalSourceAsync(transaction, stream, epoch, ordinal, token);
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<FuturesItiRetiredEpoch>> ReadFuturesItiRetiredEpochsAsync(EnlistedEventTransaction transaction, CancellationToken token) => this.ReadRetiredJournalEpochsAsync(transaction, token);
+    /// <summary>Maps the selected journal columns by explicit ordinal.</summary>
+    internal static FuturesItiAdmissionRow MapToFuturesItiAdmission(System.Data.Common.DbDataReader reader)
+        => new(reader.GetGuid(0), reader.GetInt64(1), reader.GetBoolean(2));
+    /// <summary>Maps the selected journal columns by explicit ordinal.</summary>
+    internal static FuturesItiStoredInput MapToFuturesItiStoredInput(System.Data.Common.DbDataReader reader)
+        => new(reader.GetInt64(0), reader.GetString(1), (byte[])reader.GetValue(2));
+    /// <summary>Maps the selected journal columns by explicit ordinal.</summary>
+    internal static FuturesItiRetiredEpoch MapToFuturesItiRetiredEpoch(System.Data.Common.DbDataReader reader)
+        => new(reader.GetString(0), reader.GetGuid(1), reader.GetInt64(2));
+
+
     internal readonly TomasAI.IFM.Framework.Caching.BoundedAsyncCache<string, long> _streamIdentities = new();
     internal readonly Func<string, CancellationToken, Task<long>> _streamIdentityLoader;
     internal readonly IDbContextFactory _dbFactory;

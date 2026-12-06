@@ -5,6 +5,7 @@ namespace TomasAI.IFM.Domain.Trade.Shared;
 
 /// <summary>Durable per-assignment arming evidence, subsequently carried into the filled position.</summary>
 [MessagePackObject]
+[MessagePackFormatter(typeof(DailyFuturesEntryStateFormatter))]
 public sealed record DailyFuturesEntryState
 {
     public const string Version = "DailyFuturesAtr14.v1";
@@ -21,4 +22,7 @@ public sealed record DailyFuturesEntryState
     [Key(9), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] public int LifecycleVersion { get; init; }
     [Key(10), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public Guid? OpeningWorkflowId { get; init; }
     [Key(11), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public Guid? OpeningDcTriggerId { get; init; }
+    [Key(12), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public EsMorningEntryEvidence? Morning { get; init; }
+    [Key(13), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence? EsDaily { get; init; }
 }

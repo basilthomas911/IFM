@@ -21,7 +21,7 @@ public sealed partial class TradeSelectionRuntimeTests
     [Theory, InlineData("LongFuture"), InlineData("BullCallDebit"), InlineData("LongBullishIronCondor"), Trait("Gate", "OC-05"), Trait("Gate", "OC-07"), Trait("Gate", "OC-08")]
     public async Task OrderComposer_real_NATS_Postgres_completion_replay_conflict_and_queries(string variant)
     {
-        await using var factory = Host(); _ = factory.CreateClient();
+        await using var factory = Host(); await IsolatedApplicationStartup.StartHostAsync(factory);
         var supervisor = factory.Services.GetRequiredService<IActorSupervisor>();
         var producer = factory.Services.GetRequiredService<IActorProducer>();
         await producer.StartAsync(new(ActorType.Realtime, "OrderCompositionVerification"));
@@ -76,7 +76,7 @@ public sealed partial class TradeSelectionRuntimeTests
             var container = (SimpleInjector.Container)services.Single(x => x.ServiceType == typeof(SimpleInjector.Container)).ImplementationInstance!;
             container.Register<OrderCompositionFunctionStateRepository>(); recorder.Resolve = () => container.GetInstance<OrderCompositionFunctionStateRepository>();
             container.RegisterInstance<IEventSourceFunctionStateRepository<OrderCompositionFunctionState, ExecuteOrderCompositionPipelineCommand>>(recorder);
-        }); _ = factory.CreateClient(); var supervisor = factory.Services.GetRequiredService<IActorSupervisor>();
+        }); await IsolatedApplicationStartup.StartHostAsync(factory); var supervisor = factory.Services.GetRequiredService<IActorSupervisor>();
         var producer = factory.Services.GetRequiredService<IActorProducer>(); await producer.StartAsync(new(ActorType.Realtime, "SelectionCrashVerification"));
         try
         {

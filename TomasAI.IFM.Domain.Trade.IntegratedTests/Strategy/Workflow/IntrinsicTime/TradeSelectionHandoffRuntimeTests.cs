@@ -53,7 +53,7 @@ public sealed partial class TradeSelectionRuntimeTests
                 container.GetInstance<IDbContextFactory>().MarketDataDb);
             services.AddSingleton(_ => container.GetInstance<ICompositionPreparationStore>());
         });
-        _ = factory.CreateClient();
+        await IsolatedApplicationStartup.StartHostAsync(factory);
         var supervisor = factory.Services.GetRequiredService<IActorSupervisor>();
         var producer = factory.Services.GetRequiredService<IActorProducer>();
         await producer.StartAsync(new(ActorType.Realtime, "SelectionHandoffVerification"));

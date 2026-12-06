@@ -15,7 +15,8 @@ public sealed class FuturesTradePlanAlgorithm
         var forward = FuturesForwardTradePriceModel.Calculate(current, previous?.CurrentValue);
         var decision = FuturesExitConditionModel.Evaluate(position, pnl, forward - current, parameters, nowUtc);
         var trailingStop = FuturesTrailingStopModel.Calculate(position, parameters, previous, nowUtc);
-        if (trailingStop.Reached && decision.ReasonCode is not ("PLAN.MAX_LOSS" or "PLAN.DAILY.SESSION_FLATTEN"))
+        if (trailingStop.Reached && position.DailyFuturesEntry?.Morning is null && position.DailyFuturesEntry?.EsDaily is null
+            && decision.ReasonCode is not ("PLAN.MAX_LOSS" or "PLAN.DAILY.SESSION_FLATTEN"))
             decision = new(TradePlanState.ExitRequired, TradePlanAction.ExitAtMarket, true,
                 "PLAN.FUTURES.TRAILING_STOP", position.DailyFuturesEntry is { } entry
                     ? $"Frozen DC ATR(14)={entry.Threshold}; trail distance={entry.Threshold * (trailingStop.Tightened ? .5m : 1m)}; stop={trailingStop.StopPrice}; tightened={trailingStop.Tightened}."

@@ -282,6 +282,30 @@ public sealed class ActorThreadQueues(
                 _metrics.GetOrRegister(pair.Key, pair.Value).SetAdmission(false);
     }
 
+    public async ValueTask RejectPendingBeforeActivationAsync(CancellationToken cancellationToken = default)
+    {
+        PauseAdmission();
+        foreach (var pair in _threadQueues)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (pair.Value is not IScheduledActorThreadQueue queue || !queue.TryClaimProcessing()) continue;
+            try
+            {
+                while (queue.TryRead(out var message))
+                {
+                    try
+                    {
+                        if (message is IActorDeliveryCompletion delivery)
+                            await delivery.CompleteDeliveryAsync(false).ConfigureAwait(false);
+                    }
+                    finally { message!.Dispose(); }
+                }
+                queue.CompleteDrain();
+            }
+            finally { queue.ReleaseProcessing(); }
+        }
+    }
+
     public void PauseAdmission(ActorThreadId threadId)
     {
         _paused[threadId] = 0;

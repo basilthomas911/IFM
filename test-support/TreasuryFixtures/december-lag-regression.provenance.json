@@ -1,0 +1,19 @@
+{
+  "Purpose": "Real official responses reproducing a successful monthly feed lagging the current published report. No rate or value-date changes.",
+  "Fixtures": [
+    {
+      "File": "monthly-lagging-2026-12.xml",
+      "Source": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value_month=202612",
+      "HttpStatus": 200,
+      "CapturedDateUtc": "2026-12-06",
+      "Utf8ContentSha256": "6a58e46ffa4f4e6ebc9c7c2d1c93d7de32c8f29c8864857da2d88e25ad1e3cbf"
+    },
+    {
+      "File": "published-2026-12.xml",
+      "Source": "https://home.treasury.gov/sites/default/files/interest-rates/yield.xml",
+      "HttpStatus": 200,
+      "CapturedDateUtc": "2026-12-06",
+      "Utf8ContentSha256": "a9bcc69c8fcc0e406c79f9be028c32cd0d11417d4dd293c2375d6a2b64150d78"
+    }
+  ]
+}

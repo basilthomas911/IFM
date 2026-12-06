@@ -55,6 +55,7 @@ public static class AddOrderExecutionFill
         /// <returns>The private event applied and persisted through State.Update.</returns>
         internal OrderExecutionChangedEvent CreateOrderExecutionChangedEvent(OrderExecutionCompute executionChange) => new()
         {
+            Id = global::TomasAI.IFM.Domain.Trade.Model.TradeHandoffIdentity.Create("order-execution-source", command.EntityId.Format(), command.CommandId.ToString("N")),
             CommandId = command.CommandId,
             Subject = new(ActorType.Event, OrderExecutionChangedEvent.Actor, OrderExecutionChangedEvent.Verb, command.EntityId.Format()),
             EntityId = command.EntityId,

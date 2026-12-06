@@ -21,6 +21,7 @@ public interface IOrderExecutionCommandContext : ICommandActorContext<OrderExecu
     IActorService ActorService { get; }
 
     IPortfolioTradeAccountingApi PortfolioAccounting { get; }
+    Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyCapacitySettlementService? EsDailySettlement => null;
 
     IEventProjector<OrderExecutionCommandActor> EventProjector { get; }
 

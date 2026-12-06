@@ -1,0 +1,42 @@
+{
+  "Schema": "EsMorningFixtures/v1",
+  "ResearchOnly": true,
+  "Refitted": false,
+  "DownloadedData": false,
+  "Artifacts": [
+    {
+      "File": "2026-05-risk-model.json",
+      "Sha256": "fb590e01fd7f3b0001e88fb871356caa3518df300484684e318507f0c45ddc3d",
+      "ModelId": "2026-05-path-vwap-large-loss-logit"
+    },
+    {
+      "File": "2026-06-risk-model.json",
+      "Sha256": "7f9844124fa8acd0c62e29fbe687c741d79bee50cc3e0df00c5e388785d6ceae",
+      "ModelId": "2026-06-path-vwap-large-loss-logit"
+    },
+    {
+      "File": "2026-07-risk-model.json",
+      "Sha256": "136bdc3eb38d05663c37f1517b3d69df8a4e6a56713006cd94d1c343b7aeb29b",
+      "ModelId": "2026-07-path-vwap-large-loss-logit"
+    },
+    {
+      "File": "2026-08-risk-model.json",
+      "Sha256": "d35a17b51630296d1e79945f5736cdbb68b96893d9d0fe92b87908590d34122f",
+      "ModelId": "2026-08-path-vwap-large-loss-logit"
+    },
+    {
+      "File": "2026-09-risk-model.json",
+      "Sha256": "f4ee2d67a1d4f307c0417644dfc40d36a36374d275277772fdc2beb27ed19bbb",
+      "ModelId": "2026-09-path-vwap-large-loss-logit"
+    },
+    {
+      "File": "2026-10-risk-model.json",
+      "Sha256": "c1c7644416688da3fdc4148ff40fee62a2500973823da40fb9e0fdc753fca4e1",
+      "ModelId": "2026-10-path-vwap-large-loss-logit"
+    }
+  ],
+  "GoldenDecisions": 95,
+  "Rejected": 15,
+  "GoldenSha256": "52633d4d7956b2a053cfbd40c49ab9a12c958967d67f521286fcced0931c3532",
+  "SourceProtocolSha256": "8c3786cac36fb373905dc83cc6a4784d2089ca4d523a1b129494c80dba52501b"
+}

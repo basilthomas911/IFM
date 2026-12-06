@@ -1,3 +1,4 @@
+using TomasAI.IFM.Framework.Caching;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
@@ -116,7 +117,7 @@ public sealed partial class WorkflowDecisionBatchTests
             parameterRuntime.Resolve(Arg.Any<string>(), Arg.Any<TimeFrameType>()).Returns(new ParameterRuntimeResolution(false, false, null));
             preparedConfiguration.PublishRegime(TimeFrameType.Daily,
                 new(parameters, version.PayloadJson, reference.PayloadSha256, at.AddDays(-1)),
-                TomasAI.IFM.Application.Storage.ReadCacheInvalidation.Configuration, at);
+                TomasAI.IFM.Framework.Caching.ReadCacheInvalidation.Configuration, at);
         }
         context.ParameterRuntime.Returns(parameterRuntime); context.PreparedConfiguration.Returns(preparedConfiguration);
         context.RegimeDiscoverySnapshotProvider.Returns(new RegimeDiscoveryMarketSignalSnapshotProvider(clock));
@@ -134,7 +135,7 @@ public sealed partial class WorkflowDecisionBatchTests
         owner.Logger.Returns(NullLogger<IntrinsicTimeStrategyWorkflowCommandActor>.Instance); owner.DecisionRuntime.Returns(runtime);
         var logger = Substitute.For<Microsoft.Extensions.Logging.ILogger<WorkflowDecisionBatchRunner>>();
 
-        await new WorkflowDecisionBatchRunner(() => context, logger).RunAsync(owner, state);
+        var evidence = await new WorkflowDecisionBatchRunner(() => context, logger).RunAsync(owner, state);
 
         var result = state.CurrentView!;
         result.StopReasonCode.Should().Be("RM.PORTFOLIO.NO_TRADE_ORDERS", result.StopReasonCode + ":" + result.RegimeDiscovery.Failure?.ErrorMessage
@@ -159,5 +160,7 @@ public sealed partial class WorkflowDecisionBatchTests
         market.ReceivedCalls().Should().OnlyContain(call => call.GetMethodInfo().Name == "TryGetLastTickPrice" || call.GetMethodInfo().Name == "GetFuturesMarketHealth");
         context.ReceivedCalls().Should().NotContain(call => call.GetMethodInfo().Name.StartsWith("Request", StringComparison.Ordinal)
             || call.GetMethodInfo().Name.StartsWith("Send", StringComparison.Ordinal));
+        if (!assigned)
+            await CompositionPreparationPersistenceTests.VerifyResidentHandoffAsync(evidence, state.LatestSource!);
     }
 }

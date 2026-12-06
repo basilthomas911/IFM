@@ -28,10 +28,11 @@ public sealed class EconomicCalendarEventProjector(ICommandActorContext<Economic
     protected override bool ShouldDiscardProjection(IEvent domainEvent) =>
         domainEvent is IRequireDurableProjection { RequiresDurableProjection: false };
 
-    private static Task Apply<T>(IMarketDataDbContext db, T source,
+    private static async Task Apply<T>(IMarketDataDbContext db, T source,
         Func<IMarketDataDbContext, T, Task> apply, CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
-        return apply(db, source);
+        await apply(db, source).ConfigureAwait(false);
+        TomasAI.IFM.Framework.Caching.ReadCacheInvalidation.CalendarChanged();
     }
 }

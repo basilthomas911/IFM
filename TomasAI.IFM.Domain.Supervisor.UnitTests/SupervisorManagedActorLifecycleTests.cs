@@ -12,6 +12,38 @@ namespace TomasAI.IFM.Domain.Supervisor.UnitTests;
 public sealed class SupervisorManagedActorLifecycleTests
 {
     [Fact]
+    public async Task Shutdown_keeps_request_consumers_and_actors_available_until_accepted_work_drains()
+    {
+        var fixture = new Fixture();
+        Assert.True((await fixture.Lifecycle.StartupActorsAsync(CancellationToken.None)).Succeeded);
+        fixture.Events.Clear();
+        var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        fixture.ActorSupervisor.QuiesceAsync(Arg.Any<TimeSpan>(), Arg.Any<CancellationToken>()).Returns(_ =>
+        { entered.TrySetResult(); return new ValueTask<bool>(release.Task); });
+        var shutdown = fixture.Lifecycle.ShutdownActorsAsync(CancellationToken.None).AsTask();
+        await entered.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        Assert.DoesNotContain("intake:stop", fixture.Events);
+        Assert.DoesNotContain("stop:ManagedQuery", fixture.Events);
+        release.SetResult(true);
+        Assert.True((await shutdown).Succeeded);
+        Assert.Contains("intake:stop", fixture.Events); Assert.Contains("stop:ManagedQuery", fixture.Events);
+    }
+
+    [Fact]
+    public async Task Failed_global_drain_preserves_dependencies_for_recovery_instead_of_stopping_under_them()
+    {
+        var fixture = new Fixture();
+        Assert.True((await fixture.Lifecycle.StartupActorsAsync(CancellationToken.None)).Succeeded);
+        fixture.Events.Clear();
+        fixture.ActorSupervisor.QuiesceAsync(Arg.Any<TimeSpan>(), Arg.Any<CancellationToken>()).Returns(false);
+        var result = await fixture.Lifecycle.ShutdownActorsAsync(CancellationToken.None);
+        Assert.False(result.Succeeded); Assert.Equal("HostRecoveryRequired", result.Stage);
+        Assert.Equal(0, result.StoppedActors); Assert.False(fixture.Ready);
+        Assert.DoesNotContain("intake:stop", fixture.Events); Assert.DoesNotContain("stop:ManagedQuery", fixture.Events);
+    }
+
+    [Fact]
     public async Task Recovery_rejects_an_unbounded_deadline_without_touching_actors()
     {
         var fixture = new Fixture();
@@ -62,6 +94,7 @@ public sealed class SupervisorManagedActorLifecycleTests
         Assert.DoesNotContain("start:SupervisorQuery", fixture.Events);
         Assert.True(fixture.Events.IndexOf("start:ManagedQuery") < fixture.Events.IndexOf("intake:start"));
         Assert.True(fixture.Events.IndexOf("intake:start") < fixture.Events.IndexOf("poller:start"));
+        Assert.True(fixture.Events.IndexOf("poller:start") < fixture.Events.IndexOf("ready:true"));
         Assert.True(fixture.Ready);
     }
 
@@ -395,11 +428,12 @@ public sealed class SupervisorManagedActorLifecycleTests
             container.Resolve<IActorConsumer>().Returns(consumer);
 
             var actorSupervisor = ActorSupervisor = Substitute.For<IActorSupervisor>();
+            actorSupervisor.QuiesceAsync(Arg.Any<TimeSpan>(), Arg.Any<CancellationToken>()).Returns(true);
             actorSupervisor.Container.Returns(container);
             actorSupervisor.RuntimeContext.Returns(new SupervisorRuntimeContext());
             actorSupervisor.IsReady.Returns(_ => _ready);
             actorSupervisor.When(value => value.SetReadiness(Arg.Any<bool>()))
-                .Do(call => _ready = call.Arg<bool>());
+                .Do(call => { _ready = call.Arg<bool>(); Events.Add(_ready ? "ready:true" : "ready:false"); });
             actorSupervisor.When(value => value.AddActor(Arg.Any<IActor>()))
                 .Do(call => Events.Add("register:" + call.Arg<IActor>().Id.Name));
             actorSupervisor.When(value => value.RemoveActor(Arg.Any<IActor>()))

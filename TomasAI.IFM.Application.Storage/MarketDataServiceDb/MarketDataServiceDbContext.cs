@@ -377,7 +377,12 @@ public sealed class MarketDataServiceDbContext(
         IReadOnlyList<DurableCompactionRequest> sources, CancellationToken cancellationToken = default)
         => this.ReadDurableCompactionProofsAsync(scope, dataset, revision, sources, cancellationToken);
 
-    public Task<DurableSubscriptionSnapshot> ReadAsync(
+    /// <summary>ReadAsync typed persistence operation.</summary>
+/// <param name="scope">The supplied scope.</param>
+/// <param name="dataset">The supplied dataset.</param>
+/// <param name="cancellationToken">The supplied cancellationToken.</param>
+/// <returns>The persistence operation result.</returns>
+public Task<DurableSubscriptionSnapshot> ReadAsync(
         string scope,
         string dataset,
         CancellationToken cancellationToken = default)
@@ -501,4 +506,7 @@ public sealed class MarketDataServiceDbContext(
         result.Validate();
         return result;
     }
+
+    /// <summary>Maps persistence columns by explicit ordinal.</summary>
+    internal static global::TomasAI.IFM.Application.MarketData.Subscriptions.Persistence.DurableCompactionProof MapToPersistenceRow1(global::TomasAI.IFM.Shared.Storage.IObjectDataRecord row) => new DurableCompactionProof(row.GetString(0),row.GetLong(1),row.GetGuid(2),row.GetString(3));
 }

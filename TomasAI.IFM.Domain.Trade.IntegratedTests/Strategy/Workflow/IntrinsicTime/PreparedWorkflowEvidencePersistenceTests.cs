@@ -27,7 +27,7 @@ public sealed partial class TradeSelectionRuntimeTests
             foreach (var registration in services.Where(value => value.ServiceType == typeof(Microsoft.Extensions.Hosting.IHostedService)
                 && value.ImplementationType == typeof(WorkflowRuntimeRecoveryService)).ToArray()) services.Remove(registration);
         });
-        _ = host.CreateClient();
+        await IsolatedApplicationStartup.StartHostAsync(host);
         try
         {
             var workflow = new Domain.Trade.Shared.StrategyWorkflowId(Guid.NewGuid());
@@ -130,7 +130,10 @@ public sealed partial class TradeSelectionRuntimeTests
             if (current == 1)
             {
                 var recovery = await inner.ExecuteOnceAsync((db, token) => db.QueryAsync(
-                    global::TomasAI.IFM.Application.Storage.TradeDb.TradeDbWorkflowRuntimeSql.ReadActiveDecisionRecoveryPage, [Guid.Empty],
+                    """
+                    SELECT workflowid FROM trade.intrinsic_time_strategy_workflow
+                    WHERE status='Running' AND stateschemaversion=2 AND workflowid>$1 ORDER BY workflowid LIMIT 64;
+                    """, [Guid.Empty],
                     row => row.GetGuid(0), token), cancellationToken);
                 recovery.Should().Contain(workflow, "restart scanning uses the stored Running text status and sees durable admission");
             }

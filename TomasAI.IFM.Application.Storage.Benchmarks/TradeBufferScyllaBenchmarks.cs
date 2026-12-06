@@ -1,3 +1,4 @@
+using TomasAI.IFM.Application.Storage.TradeTickQuoteDb.Schema;
 using BenchmarkDotNet.Attributes;
 using Cassandra;
 using Cassandra.Serialization;
@@ -34,7 +35,7 @@ public class TradeBufferScyllaBenchmarks
         using (await session.ExecuteAsync(new SimpleStatement($"CREATE KEYSPACE {keyspace} WITH replication = {{'class':'SimpleStrategy','replication_factor':1}};")).ConfigureAwait(false)) { }
         session.ChangeKeyspace(keyspace);
         using (await session.ExecuteAsync(new SimpleStatement(TradeTickQuoteSchemaSql.CreateTickTradeDataTable)).ConfigureAwait(false)) { }
-        foreach (var sql in new[] { TradeBatchScyllaSchema.CreateItem, TradeBatchScyllaSchema.CreateManifest, TradeBatchScyllaSchema.CreateChunks })
+        foreach (var sql in new[] { TradeTickQuoteSchemaSql.CreateTradeBatchItem, TradeTickQuoteSchemaSql.CreateTradeBatchManifest, TradeTickQuoteSchemaSql.CreateTradeBatchChunks })
         { using var result = await session.ExecuteAsync(new SimpleStatement(sql)).ConfigureAwait(false); }
         insert = await session.PrepareAsync(TradeTickQuoteDbSql.InsertTickTradeData).ConfigureAwait(false);
         read = await session.PrepareAsync("SELECT source_sequence,source_event_timestamp_ns,source_receive_timestamp_ns,price,size FROM tick_trade_data WHERE asset_type_id=? AND contract_id=? AND value_date=? AND aggregation_time>=? AND aggregation_time<=?;").ConfigureAwait(false);

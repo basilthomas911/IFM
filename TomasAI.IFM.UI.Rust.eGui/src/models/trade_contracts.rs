@@ -32496,6 +32496,12 @@ pub struct DailyFuturesEntryState {
     /// C# OpeningDcTriggerId, wire slot 11.
     #[serde(default, rename = "openingDcTriggerId", alias = "OpeningDcTriggerId")]
     pub opening_dc_trigger_id: Option<String>,
+    /// C# Morning, wire slot 12.
+    #[serde(default, rename = "morning", alias = "Morning")]
+    pub morning: Option<EsMorningEntryEvidence>,
+    /// C# EsDaily, wire slot 13.
+    #[serde(default, rename = "esDaily", alias = "EsDaily")]
+    pub es_daily: Option<EsDailyEntryEvidence>,
 }
 impl FromBackend for DailyFuturesEntryState {
     const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState";
@@ -32533,6 +32539,10 @@ impl FromBackend for DailyFuturesEntryState {
             })?,
             opening_dc_trigger_id: FromBackend::from_backend(fields.get(11).unwrap_or(&Value::Nil))
                 .map_err(|error| format!("DailyFuturesEntryState.OpeningDcTriggerId: {error}"))?,
+            morning: FromBackend::from_backend(fields.get(12).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyFuturesEntryState.Morning: {error}"))?,
+            es_daily: FromBackend::from_backend(fields.get(13).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("DailyFuturesEntryState.EsDaily: {error}"))?,
         })
     }
 }
@@ -32633,6 +32643,20 @@ impl PresentationRecord for DailyFuturesEntryState {
                 mode: child_mode,
             },
         )?;
+        map.serialize_entry(
+            "morning",
+            &FieldValue {
+                value: &self.morning,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "esDaily",
+            &FieldValue {
+                value: &self.es_daily,
+                mode: child_mode,
+            },
+        )?;
         self.serialize_extras(&mut map)?;
         map.end()
     }
@@ -32685,6 +32709,8 @@ impl BackendRecord for DailyFuturesEntryState {
             "OpeningDcTriggerId",
             &BackendDocument(&self.opening_dc_trigger_id),
         )?;
+        map.serialize_entry("Morning", &BackendDocument(&self.morning))?;
+        map.serialize_entry("EsDaily", &BackendDocument(&self.es_daily))?;
         map.end()
     }
 }
@@ -32703,6 +32729,830 @@ impl Cells for DailyFuturesEntryState {
             "lifecycleVersion" | "LifecycleVersion" => self.lifecycle_version.scalar_cell(),
             "openingWorkflowId" | "OpeningWorkflowId" => self.opening_workflow_id.scalar_cell(),
             "openingDcTriggerId" | "OpeningDcTriggerId" => self.opening_dc_trigger_id.scalar_cell(),
+            _ => Cell::Missing,
+        }
+    }
+}
+
+/// Typed backend contract for `TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence`; preserves
+/// its pinned wire layout.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct EsMorningEntryEvidence {
+    /// C# SchemaVersion, wire slot 0.
+    #[serde(default, rename = "schemaVersion", alias = "SchemaVersion")]
+    pub schema_version: Option<i32>,
+    /// C# DetectorStreamId, wire slot 1.
+    #[serde(default, rename = "detectorStreamId", alias = "DetectorStreamId")]
+    pub detector_stream_id: Option<String>,
+    /// C# CrossingId, wire slot 2.
+    #[serde(default, rename = "crossingId", alias = "CrossingId")]
+    pub crossing_id: Option<String>,
+    /// C# CrossingOrdinal, wire slot 3.
+    #[serde(default, rename = "crossingOrdinal", alias = "CrossingOrdinal")]
+    pub crossing_ordinal: Option<i64>,
+    /// C# CrossingEventNs, wire slot 4.
+    #[serde(default, rename = "crossingEventNs", alias = "CrossingEventNs")]
+    pub crossing_event_ns: Option<i64>,
+    /// C# CrossingPrice, wire slot 5.
+    #[serde(default, rename = "crossingPrice", alias = "CrossingPrice")]
+    pub crossing_price: Option<DecimalText>,
+    /// C# ProjectedExtension, wire slot 6.
+    #[serde(default, rename = "projectedExtension", alias = "ProjectedExtension")]
+    pub projected_extension: Option<DecimalText>,
+    /// C# IndicatorBarEndUtc, wire slot 7.
+    #[serde(default, rename = "indicatorBarEndUtc", alias = "IndicatorBarEndUtc")]
+    pub indicator_bar_end_utc: Option<UtcText>,
+    /// C# IndicatorPublishedAtUtc, wire slot 8.
+    #[serde(
+        default,
+        rename = "indicatorPublishedAtUtc",
+        alias = "IndicatorPublishedAtUtc"
+    )]
+    pub indicator_published_at_utc: Option<UtcText>,
+    /// C# Ema20, wire slot 9.
+    #[serde(default, rename = "ema20", alias = "Ema20")]
+    pub ema20: Option<DecimalText>,
+    /// C# Ema50, wire slot 10.
+    #[serde(default, rename = "ema50", alias = "Ema50")]
+    pub ema50: Option<DecimalText>,
+    /// C# Ema200, wire slot 11.
+    #[serde(default, rename = "ema200", alias = "Ema200")]
+    pub ema200: Option<DecimalText>,
+    /// C# RawAtr, wire slot 12.
+    #[serde(default, rename = "rawAtr", alias = "RawAtr")]
+    pub raw_atr: Option<DecimalText>,
+    /// C# ModelId, wire slot 13.
+    #[serde(default, rename = "modelId", alias = "ModelId")]
+    pub model_id: Option<String>,
+    /// C# ModelSha256, wire slot 14.
+    #[serde(default, rename = "modelSha256", alias = "ModelSha256")]
+    pub model_sha256: Option<String>,
+    /// C# RiskScore, wire slot 15.
+    #[serde(default, rename = "riskScore", alias = "RiskScore")]
+    pub risk_score: Option<f64>,
+    /// C# RiskCutoff, wire slot 16.
+    #[serde(default, rename = "riskCutoff", alias = "RiskCutoff")]
+    pub risk_cutoff: Option<f64>,
+    /// C# Features, wire slot 17.
+    #[serde(default, rename = "features", alias = "Features")]
+    pub features: Option<Vec<Option<f64>>>,
+    /// C# FlattenAtUtc, wire slot 18.
+    #[serde(default, rename = "flattenAtUtc", alias = "FlattenAtUtc")]
+    pub flatten_at_utc: Option<UtcText>,
+    /// C# CalendarVersion, wire slot 19.
+    #[serde(default, rename = "calendarVersion", alias = "CalendarVersion")]
+    pub calendar_version: Option<String>,
+}
+impl FromBackend for EsMorningEntryEvidence {
+    const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        let fields = value
+            .as_array()
+            .ok_or("Expected positional contract record")?;
+        Ok(Self {
+            schema_version: FromBackend::from_backend(fields.get(0).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.SchemaVersion: {error}"))?,
+            detector_stream_id: FromBackend::from_backend(fields.get(1).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.DetectorStreamId: {error}"))?,
+            crossing_id: FromBackend::from_backend(fields.get(2).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.CrossingId: {error}"))?,
+            crossing_ordinal: FromBackend::from_backend(fields.get(3).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.CrossingOrdinal: {error}"))?,
+            crossing_event_ns: FromBackend::from_backend(fields.get(4).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.CrossingEventNs: {error}"))?,
+            crossing_price: FromBackend::from_backend(fields.get(5).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.CrossingPrice: {error}"))?,
+            projected_extension: FromBackend::from_backend(fields.get(6).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.ProjectedExtension: {error}"))?,
+            indicator_bar_end_utc: FromBackend::from_backend(fields.get(7).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.IndicatorBarEndUtc: {error}"))?,
+            indicator_published_at_utc: FromBackend::from_backend(
+                fields.get(8).unwrap_or(&Value::Nil),
+            )
+            .map_err(|error| format!("EsMorningEntryEvidence.IndicatorPublishedAtUtc: {error}"))?,
+            ema20: FromBackend::from_backend(fields.get(9).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.Ema20: {error}"))?,
+            ema50: FromBackend::from_backend(fields.get(10).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.Ema50: {error}"))?,
+            ema200: FromBackend::from_backend(fields.get(11).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.Ema200: {error}"))?,
+            raw_atr: FromBackend::from_backend(fields.get(12).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.RawAtr: {error}"))?,
+            model_id: FromBackend::from_backend(fields.get(13).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.ModelId: {error}"))?,
+            model_sha256: FromBackend::from_backend(fields.get(14).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.ModelSha256: {error}"))?,
+            risk_score: FromBackend::from_backend(fields.get(15).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.RiskScore: {error}"))?,
+            risk_cutoff: FromBackend::from_backend(fields.get(16).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.RiskCutoff: {error}"))?,
+            features: FromBackend::from_backend(fields.get(17).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.Features: {error}"))?,
+            flatten_at_utc: FromBackend::from_backend(fields.get(18).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.FlattenAtUtc: {error}"))?,
+            calendar_version: FromBackend::from_backend(fields.get(19).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningEntryEvidence.CalendarVersion: {error}"))?,
+        })
+    }
+}
+impl PresentationRecord for EsMorningEntryEvidence {
+    /// Writes the presentation fields, applying the requested history omission policy.
+    fn serialize_presentation<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        let child_mode = if mode == PresentationMode::History {
+            PresentationMode::Monitor
+        } else {
+            mode
+        };
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry(
+            "schemaVersion",
+            &FieldValue {
+                value: &self.schema_version,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "detectorStreamId",
+            &FieldValue {
+                value: &self.detector_stream_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "crossingId",
+            &FieldValue {
+                value: &self.crossing_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "crossingOrdinal",
+            &FieldValue {
+                value: &self.crossing_ordinal,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "crossingEventNs",
+            &FieldValue {
+                value: &self.crossing_event_ns,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "crossingPrice",
+            &FieldValue {
+                value: &self.crossing_price,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "projectedExtension",
+            &FieldValue {
+                value: &self.projected_extension,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "indicatorBarEndUtc",
+            &FieldValue {
+                value: &self.indicator_bar_end_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "indicatorPublishedAtUtc",
+            &FieldValue {
+                value: &self.indicator_published_at_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "ema20",
+            &FieldValue {
+                value: &self.ema20,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "ema50",
+            &FieldValue {
+                value: &self.ema50,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "ema200",
+            &FieldValue {
+                value: &self.ema200,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "rawAtr",
+            &FieldValue {
+                value: &self.raw_atr,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "modelId",
+            &FieldValue {
+                value: &self.model_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "modelSha256",
+            &FieldValue {
+                value: &self.model_sha256,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "riskScore",
+            &FieldValue {
+                value: &self.risk_score,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "riskCutoff",
+            &FieldValue {
+                value: &self.risk_cutoff,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "features",
+            &FieldValue {
+                value: &self.features,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "flattenAtUtc",
+            &FieldValue {
+                value: &self.flatten_at_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "calendarVersion",
+            &FieldValue {
+                value: &self.calendar_version,
+                mode: child_mode,
+            },
+        )?;
+        self.serialize_extras(&mut map)?;
+        map.end()
+    }
+}
+impl Serialize for EsMorningEntryEvidence {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, PresentationMode::Native)
+    }
+}
+impl PresentationValue for EsMorningEntryEvidence {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, mode)
+    }
+}
+impl PresentationExtras for EsMorningEntryEvidence {
+    /// Appends the computed presentation fields without changing backend values.
+    fn serialize_extras<M: SerializeMap>(&self, map: &mut M) -> Result<(), M::Error> {
+        let _ = map;
+        Ok(())
+    }
+}
+impl BackendRecord for EsMorningEntryEvidence {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry("SchemaVersion", &BackendDocument(&self.schema_version))?;
+        map.serialize_entry(
+            "DetectorStreamId",
+            &BackendDocument(&self.detector_stream_id),
+        )?;
+        map.serialize_entry("CrossingId", &BackendDocument(&self.crossing_id))?;
+        map.serialize_entry("CrossingOrdinal", &BackendDocument(&self.crossing_ordinal))?;
+        map.serialize_entry("CrossingEventNs", &BackendDocument(&self.crossing_event_ns))?;
+        map.serialize_entry("CrossingPrice", &BackendDocument(&self.crossing_price))?;
+        map.serialize_entry(
+            "ProjectedExtension",
+            &BackendDocument(&self.projected_extension),
+        )?;
+        map.serialize_entry(
+            "IndicatorBarEndUtc",
+            &BackendDocument(&self.indicator_bar_end_utc),
+        )?;
+        map.serialize_entry(
+            "IndicatorPublishedAtUtc",
+            &BackendDocument(&self.indicator_published_at_utc),
+        )?;
+        map.serialize_entry("Ema20", &BackendDocument(&self.ema20))?;
+        map.serialize_entry("Ema50", &BackendDocument(&self.ema50))?;
+        map.serialize_entry("Ema200", &BackendDocument(&self.ema200))?;
+        map.serialize_entry("RawAtr", &BackendDocument(&self.raw_atr))?;
+        map.serialize_entry("ModelId", &BackendDocument(&self.model_id))?;
+        map.serialize_entry("ModelSha256", &BackendDocument(&self.model_sha256))?;
+        map.serialize_entry("RiskScore", &BackendDocument(&self.risk_score))?;
+        map.serialize_entry("RiskCutoff", &BackendDocument(&self.risk_cutoff))?;
+        map.serialize_entry("Features", &BackendDocument(&self.features))?;
+        map.serialize_entry("FlattenAtUtc", &BackendDocument(&self.flatten_at_utc))?;
+        map.serialize_entry("CalendarVersion", &BackendDocument(&self.calendar_version))?;
+        map.end()
+    }
+}
+impl Cells for EsMorningEntryEvidence {
+    /// Resolves a named display cell; unsupported columns remain missing.
+    fn cell(&self, column: &str) -> Cell<'_> {
+        match column {
+            "schemaVersion" | "SchemaVersion" => self.schema_version.scalar_cell(),
+            "detectorStreamId" | "DetectorStreamId" => self.detector_stream_id.scalar_cell(),
+            "crossingId" | "CrossingId" => self.crossing_id.scalar_cell(),
+            "crossingOrdinal" | "CrossingOrdinal" => self.crossing_ordinal.scalar_cell(),
+            "crossingEventNs" | "CrossingEventNs" => self.crossing_event_ns.scalar_cell(),
+            "crossingPrice" | "CrossingPrice" => self.crossing_price.scalar_cell(),
+            "projectedExtension" | "ProjectedExtension" => self.projected_extension.scalar_cell(),
+            "indicatorBarEndUtc" | "IndicatorBarEndUtc" => self.indicator_bar_end_utc.scalar_cell(),
+            "indicatorPublishedAtUtc" | "IndicatorPublishedAtUtc" => {
+                self.indicator_published_at_utc.scalar_cell()
+            }
+            "ema20" | "Ema20" => self.ema20.scalar_cell(),
+            "ema50" | "Ema50" => self.ema50.scalar_cell(),
+            "ema200" | "Ema200" => self.ema200.scalar_cell(),
+            "rawAtr" | "RawAtr" => self.raw_atr.scalar_cell(),
+            "modelId" | "ModelId" => self.model_id.scalar_cell(),
+            "modelSha256" | "ModelSha256" => self.model_sha256.scalar_cell(),
+            "riskScore" | "RiskScore" => self.risk_score.scalar_cell(),
+            "riskCutoff" | "RiskCutoff" => self.risk_cutoff.scalar_cell(),
+            "flattenAtUtc" | "FlattenAtUtc" => self.flatten_at_utc.scalar_cell(),
+            "calendarVersion" | "CalendarVersion" => self.calendar_version.scalar_cell(),
+            _ => Cell::Missing,
+        }
+    }
+}
+
+/// Typed backend contract for `TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring`;
+/// preserves its pinned wire layout.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct EsMorningPositionMonitoring {
+    /// C# PolicyId, wire slot 0.
+    #[serde(default, rename = "policyId", alias = "PolicyId")]
+    pub policy_id: Option<String>,
+    /// C# DetectorStreamId, wire slot 1.
+    #[serde(default, rename = "detectorStreamId", alias = "DetectorStreamId")]
+    pub detector_stream_id: Option<String>,
+    /// C# ContractId, wire slot 2.
+    #[serde(default, rename = "contractId", alias = "ContractId")]
+    pub contract_id: Option<String>,
+    /// C# SessionDate, wire slot 3.
+    #[serde(default, rename = "sessionDate", alias = "SessionDate")]
+    pub session_date: Option<DateText>,
+    /// C# Direction, wire slot 4.
+    #[serde(default, rename = "direction", alias = "Direction")]
+    pub direction: Option<i32>,
+    /// C# FirstExecutionId, wire slot 5.
+    #[serde(default, rename = "firstExecutionId", alias = "FirstExecutionId")]
+    pub first_execution_id: Option<String>,
+    /// C# FillEventNs, wire slot 6.
+    #[serde(default, rename = "fillEventNs", alias = "FillEventNs")]
+    pub fill_event_ns: Option<i64>,
+    /// C# FirstFillPrice, wire slot 7.
+    #[serde(default, rename = "firstFillPrice", alias = "FirstFillPrice")]
+    pub first_fill_price: Option<DecimalText>,
+    /// C# TrailDistance, wire slot 8.
+    #[serde(default, rename = "trailDistance", alias = "TrailDistance")]
+    pub trail_distance: Option<DecimalText>,
+    /// C# ExtremePrice, wire slot 9.
+    #[serde(default, rename = "extremePrice", alias = "ExtremePrice")]
+    pub extreme_price: Option<DecimalText>,
+    /// C# StopPrice, wire slot 10.
+    #[serde(default, rename = "stopPrice", alias = "StopPrice")]
+    pub stop_price: Option<DecimalText>,
+    /// C# LastOrdinal, wire slot 11.
+    #[serde(default, rename = "lastOrdinal", alias = "LastOrdinal")]
+    pub last_ordinal: Option<i64>,
+    /// C# LastEventNs, wire slot 12.
+    #[serde(default, rename = "lastEventNs", alias = "LastEventNs")]
+    pub last_event_ns: Option<i64>,
+    /// C# LastSourceId, wire slot 13.
+    #[serde(default, rename = "lastSourceId", alias = "LastSourceId")]
+    pub last_source_id: Option<String>,
+    /// C# LastSourcePrice, wire slot 14.
+    #[serde(default, rename = "lastSourcePrice", alias = "LastSourcePrice")]
+    pub last_source_price: Option<DecimalText>,
+    /// C# ExitReason, wire slot 15.
+    #[serde(default, rename = "exitReason", alias = "ExitReason")]
+    pub exit_reason: Option<String>,
+    /// C# ExitOrdinal, wire slot 16.
+    #[serde(default, rename = "exitOrdinal", alias = "ExitOrdinal")]
+    pub exit_ordinal: Option<i64>,
+    /// C# ExitEventNs, wire slot 17.
+    #[serde(default, rename = "exitEventNs", alias = "ExitEventNs")]
+    pub exit_event_ns: Option<i64>,
+    /// C# FlattenAtUtc, wire slot 18.
+    #[serde(default, rename = "flattenAtUtc", alias = "FlattenAtUtc")]
+    pub flatten_at_utc: Option<UtcText>,
+    /// C# SourceVerified, wire slot 19.
+    #[serde(default, rename = "sourceVerified", alias = "SourceVerified")]
+    pub source_verified: Option<bool>,
+    /// C# LastWasExtension, wire slot 20.
+    #[serde(default, rename = "lastWasExtension", alias = "LastWasExtension")]
+    pub last_was_extension: Option<bool>,
+    /// C# LastExtensionDirection, wire slot 21.
+    #[serde(
+        default,
+        rename = "lastExtensionDirection",
+        alias = "LastExtensionDirection"
+    )]
+    pub last_extension_direction: Option<i32>,
+    /// C# LastExtensionStreamId, wire slot 22.
+    #[serde(
+        default,
+        rename = "lastExtensionStreamId",
+        alias = "LastExtensionStreamId"
+    )]
+    pub last_extension_stream_id: Option<String>,
+    /// C# LastSourceSize, wire slot 23.
+    #[serde(default, rename = "lastSourceSize", alias = "LastSourceSize")]
+    pub last_source_size: Option<i64>,
+}
+impl FromBackend for EsMorningPositionMonitoring {
+    const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        let fields = value
+            .as_array()
+            .ok_or("Expected positional contract record")?;
+        Ok(Self {
+            policy_id: FromBackend::from_backend(fields.get(0).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.PolicyId: {error}"))?,
+            detector_stream_id: FromBackend::from_backend(fields.get(1).unwrap_or(&Value::Nil))
+                .map_err(|error| {
+                    format!("EsMorningPositionMonitoring.DetectorStreamId: {error}")
+                })?,
+            contract_id: FromBackend::from_backend(fields.get(2).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.ContractId: {error}"))?,
+            session_date: FromBackend::from_backend(fields.get(3).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.SessionDate: {error}"))?,
+            direction: FromBackend::from_backend(fields.get(4).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.Direction: {error}"))?,
+            first_execution_id: FromBackend::from_backend(fields.get(5).unwrap_or(&Value::Nil))
+                .map_err(|error| {
+                    format!("EsMorningPositionMonitoring.FirstExecutionId: {error}")
+                })?,
+            fill_event_ns: FromBackend::from_backend(fields.get(6).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.FillEventNs: {error}"))?,
+            first_fill_price: FromBackend::from_backend(fields.get(7).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.FirstFillPrice: {error}"))?,
+            trail_distance: FromBackend::from_backend(fields.get(8).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.TrailDistance: {error}"))?,
+            extreme_price: FromBackend::from_backend(fields.get(9).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.ExtremePrice: {error}"))?,
+            stop_price: FromBackend::from_backend(fields.get(10).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.StopPrice: {error}"))?,
+            last_ordinal: FromBackend::from_backend(fields.get(11).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.LastOrdinal: {error}"))?,
+            last_event_ns: FromBackend::from_backend(fields.get(12).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.LastEventNs: {error}"))?,
+            last_source_id: FromBackend::from_backend(fields.get(13).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.LastSourceId: {error}"))?,
+            last_source_price: FromBackend::from_backend(fields.get(14).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.LastSourcePrice: {error}"))?,
+            exit_reason: FromBackend::from_backend(fields.get(15).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.ExitReason: {error}"))?,
+            exit_ordinal: FromBackend::from_backend(fields.get(16).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.ExitOrdinal: {error}"))?,
+            exit_event_ns: FromBackend::from_backend(fields.get(17).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.ExitEventNs: {error}"))?,
+            flatten_at_utc: FromBackend::from_backend(fields.get(18).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.FlattenAtUtc: {error}"))?,
+            source_verified: FromBackend::from_backend(fields.get(19).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.SourceVerified: {error}"))?,
+            last_was_extension: FromBackend::from_backend(fields.get(20).unwrap_or(&Value::Nil))
+                .map_err(|error| {
+                    format!("EsMorningPositionMonitoring.LastWasExtension: {error}")
+                })?,
+            last_extension_direction: FromBackend::from_backend(
+                fields.get(21).unwrap_or(&Value::Nil),
+            )
+            .map_err(|error| {
+                format!("EsMorningPositionMonitoring.LastExtensionDirection: {error}")
+            })?,
+            last_extension_stream_id: FromBackend::from_backend(
+                fields.get(22).unwrap_or(&Value::Nil),
+            )
+            .map_err(|error| {
+                format!("EsMorningPositionMonitoring.LastExtensionStreamId: {error}")
+            })?,
+            last_source_size: FromBackend::from_backend(fields.get(23).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsMorningPositionMonitoring.LastSourceSize: {error}"))?,
+        })
+    }
+}
+impl PresentationRecord for EsMorningPositionMonitoring {
+    /// Writes the presentation fields, applying the requested history omission policy.
+    fn serialize_presentation<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        let child_mode = if mode == PresentationMode::History {
+            PresentationMode::Monitor
+        } else {
+            mode
+        };
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry(
+            "policyId",
+            &FieldValue {
+                value: &self.policy_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "detectorStreamId",
+            &FieldValue {
+                value: &self.detector_stream_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "contractId",
+            &FieldValue {
+                value: &self.contract_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "sessionDate",
+            &FieldValue {
+                value: &self.session_date,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "direction",
+            &FieldValue {
+                value: &self.direction,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "firstExecutionId",
+            &FieldValue {
+                value: &self.first_execution_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "fillEventNs",
+            &FieldValue {
+                value: &self.fill_event_ns,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "firstFillPrice",
+            &FieldValue {
+                value: &self.first_fill_price,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "trailDistance",
+            &FieldValue {
+                value: &self.trail_distance,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "extremePrice",
+            &FieldValue {
+                value: &self.extreme_price,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "stopPrice",
+            &FieldValue {
+                value: &self.stop_price,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "lastOrdinal",
+            &FieldValue {
+                value: &self.last_ordinal,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "lastEventNs",
+            &FieldValue {
+                value: &self.last_event_ns,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "lastSourceId",
+            &FieldValue {
+                value: &self.last_source_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "lastSourcePrice",
+            &FieldValue {
+                value: &self.last_source_price,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "exitReason",
+            &FieldValue {
+                value: &self.exit_reason,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "exitOrdinal",
+            &FieldValue {
+                value: &self.exit_ordinal,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "exitEventNs",
+            &FieldValue {
+                value: &self.exit_event_ns,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "flattenAtUtc",
+            &FieldValue {
+                value: &self.flatten_at_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "sourceVerified",
+            &FieldValue {
+                value: &self.source_verified,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "lastWasExtension",
+            &FieldValue {
+                value: &self.last_was_extension,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "lastExtensionDirection",
+            &FieldValue {
+                value: &self.last_extension_direction,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "lastExtensionStreamId",
+            &FieldValue {
+                value: &self.last_extension_stream_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "lastSourceSize",
+            &FieldValue {
+                value: &self.last_source_size,
+                mode: child_mode,
+            },
+        )?;
+        self.serialize_extras(&mut map)?;
+        map.end()
+    }
+}
+impl Serialize for EsMorningPositionMonitoring {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, PresentationMode::Native)
+    }
+}
+impl PresentationValue for EsMorningPositionMonitoring {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, mode)
+    }
+}
+impl PresentationExtras for EsMorningPositionMonitoring {
+    /// Appends the computed presentation fields without changing backend values.
+    fn serialize_extras<M: SerializeMap>(&self, map: &mut M) -> Result<(), M::Error> {
+        let _ = map;
+        Ok(())
+    }
+}
+impl BackendRecord for EsMorningPositionMonitoring {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry("PolicyId", &BackendDocument(&self.policy_id))?;
+        map.serialize_entry(
+            "DetectorStreamId",
+            &BackendDocument(&self.detector_stream_id),
+        )?;
+        map.serialize_entry("ContractId", &BackendDocument(&self.contract_id))?;
+        map.serialize_entry("SessionDate", &BackendDocument(&self.session_date))?;
+        map.serialize_entry("Direction", &BackendDocument(&self.direction))?;
+        map.serialize_entry(
+            "FirstExecutionId",
+            &BackendDocument(&self.first_execution_id),
+        )?;
+        map.serialize_entry("FillEventNs", &BackendDocument(&self.fill_event_ns))?;
+        map.serialize_entry("FirstFillPrice", &BackendDocument(&self.first_fill_price))?;
+        map.serialize_entry("TrailDistance", &BackendDocument(&self.trail_distance))?;
+        map.serialize_entry("ExtremePrice", &BackendDocument(&self.extreme_price))?;
+        map.serialize_entry("StopPrice", &BackendDocument(&self.stop_price))?;
+        map.serialize_entry("LastOrdinal", &BackendDocument(&self.last_ordinal))?;
+        map.serialize_entry("LastEventNs", &BackendDocument(&self.last_event_ns))?;
+        map.serialize_entry("LastSourceId", &BackendDocument(&self.last_source_id))?;
+        map.serialize_entry("LastSourcePrice", &BackendDocument(&self.last_source_price))?;
+        map.serialize_entry("ExitReason", &BackendDocument(&self.exit_reason))?;
+        map.serialize_entry("ExitOrdinal", &BackendDocument(&self.exit_ordinal))?;
+        map.serialize_entry("ExitEventNs", &BackendDocument(&self.exit_event_ns))?;
+        map.serialize_entry("FlattenAtUtc", &BackendDocument(&self.flatten_at_utc))?;
+        map.serialize_entry("SourceVerified", &BackendDocument(&self.source_verified))?;
+        map.serialize_entry(
+            "LastWasExtension",
+            &BackendDocument(&self.last_was_extension),
+        )?;
+        map.serialize_entry(
+            "LastExtensionDirection",
+            &BackendDocument(&self.last_extension_direction),
+        )?;
+        map.serialize_entry(
+            "LastExtensionStreamId",
+            &BackendDocument(&self.last_extension_stream_id),
+        )?;
+        map.serialize_entry("LastSourceSize", &BackendDocument(&self.last_source_size))?;
+        map.end()
+    }
+}
+impl Cells for EsMorningPositionMonitoring {
+    /// Resolves a named display cell; unsupported columns remain missing.
+    fn cell(&self, column: &str) -> Cell<'_> {
+        match column {
+            "policyId" | "PolicyId" => self.policy_id.scalar_cell(),
+            "detectorStreamId" | "DetectorStreamId" => self.detector_stream_id.scalar_cell(),
+            "contractId" | "ContractId" => self.contract_id.scalar_cell(),
+            "sessionDate" | "SessionDate" => self.session_date.scalar_cell(),
+            "direction" | "Direction" => self.direction.scalar_cell(),
+            "firstExecutionId" | "FirstExecutionId" => self.first_execution_id.scalar_cell(),
+            "fillEventNs" | "FillEventNs" => self.fill_event_ns.scalar_cell(),
+            "firstFillPrice" | "FirstFillPrice" => self.first_fill_price.scalar_cell(),
+            "trailDistance" | "TrailDistance" => self.trail_distance.scalar_cell(),
+            "extremePrice" | "ExtremePrice" => self.extreme_price.scalar_cell(),
+            "stopPrice" | "StopPrice" => self.stop_price.scalar_cell(),
+            "lastOrdinal" | "LastOrdinal" => self.last_ordinal.scalar_cell(),
+            "lastEventNs" | "LastEventNs" => self.last_event_ns.scalar_cell(),
+            "lastSourceId" | "LastSourceId" => self.last_source_id.scalar_cell(),
+            "lastSourcePrice" | "LastSourcePrice" => self.last_source_price.scalar_cell(),
+            "exitReason" | "ExitReason" => self.exit_reason.scalar_cell(),
+            "exitOrdinal" | "ExitOrdinal" => self.exit_ordinal.scalar_cell(),
+            "exitEventNs" | "ExitEventNs" => self.exit_event_ns.scalar_cell(),
+            "flattenAtUtc" | "FlattenAtUtc" => self.flatten_at_utc.scalar_cell(),
+            "sourceVerified" | "SourceVerified" => self.source_verified.scalar_cell(),
+            "lastWasExtension" | "LastWasExtension" => self.last_was_extension.scalar_cell(),
+            "lastExtensionDirection" | "LastExtensionDirection" => {
+                self.last_extension_direction.scalar_cell()
+            }
+            "lastExtensionStreamId" | "LastExtensionStreamId" => {
+                self.last_extension_stream_id.scalar_cell()
+            }
+            "lastSourceSize" | "LastSourceSize" => self.last_source_size.scalar_cell(),
             _ => Cell::Missing,
         }
     }
@@ -38549,6 +39399,1792 @@ impl Cells for StrategyRiskParameterSet {
 }
 
 /// Typed backend contract for
+/// `TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision`;
+/// preserves its pinned wire layout.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct EsDailyEntryDecision {
+    /// C# Id, wire slot 0.
+    #[serde(default, rename = "id", alias = "Id")]
+    pub id: Option<String>,
+    /// C# Policy, wire slot 1.
+    #[serde(default, rename = "policy", alias = "Policy")]
+    pub policy: Option<String>,
+    /// C# Clock, wire slot 2.
+    #[serde(default, rename = "clock", alias = "Clock")]
+    pub clock: Option<EsDailyHistoryClock>,
+    /// C# WaveDirection, wire slot 3.
+    #[serde(default, rename = "waveDirection", alias = "WaveDirection")]
+    pub wave_direction: Option<i32>,
+    /// C# TradeDirection, wire slot 4.
+    #[serde(default, rename = "tradeDirection", alias = "TradeDirection")]
+    pub trade_direction: Option<i32>,
+    /// C# DcOrdinal, wire slot 5.
+    #[serde(default, rename = "dcOrdinal", alias = "DcOrdinal")]
+    pub dc_ordinal: Option<i64>,
+    /// C# DcNs, wire slot 6.
+    #[serde(default, rename = "dcNs", alias = "DcNs")]
+    pub dc_ns: Option<i64>,
+    /// C# DcPrice, wire slot 7.
+    #[serde(default, rename = "dcPrice", alias = "DcPrice")]
+    pub dc_price: Option<DecimalText>,
+    /// C# Threshold, wire slot 8.
+    #[serde(default, rename = "threshold", alias = "Threshold")]
+    pub threshold: Option<f64>,
+    /// C# SignalOrdinal, wire slot 9.
+    #[serde(default, rename = "signalOrdinal", alias = "SignalOrdinal")]
+    pub signal_ordinal: Option<i64>,
+    /// C# SignalNs, wire slot 10.
+    #[serde(default, rename = "signalNs", alias = "SignalNs")]
+    pub signal_ns: Option<i64>,
+    /// C# SignalPrice, wire slot 11.
+    #[serde(default, rename = "signalPrice", alias = "SignalPrice")]
+    pub signal_price: Option<DecimalText>,
+    /// C# TrailDistance, wire slot 12.
+    #[serde(default, rename = "trailDistance", alias = "TrailDistance")]
+    pub trail_distance: Option<DecimalText>,
+    /// C# SignalTarget, wire slot 13.
+    #[serde(default, rename = "signalTarget", alias = "SignalTarget")]
+    pub signal_target: Option<DecimalText>,
+    /// C# EntryFraction, wire slot 14.
+    #[serde(default, rename = "entryFraction", alias = "EntryFraction")]
+    pub entry_fraction: Option<DecimalText>,
+    /// C# DcIndicators, wire slot 15.
+    #[serde(default, rename = "dcIndicators", alias = "DcIndicators")]
+    pub dc_indicators: Option<EsDailyIndicatorEvidence>,
+    /// C# Pressure, wire slot 16.
+    #[serde(default, rename = "pressure", alias = "Pressure")]
+    pub pressure: Option<EsDailyPressureEvidence>,
+    /// C# Accepted, wire slot 17.
+    #[serde(default, rename = "accepted", alias = "Accepted")]
+    pub accepted: Option<bool>,
+    /// C# Reason, wire slot 18.
+    #[serde(default, rename = "reason", alias = "Reason")]
+    pub reason: Option<String>,
+}
+impl FromBackend for EsDailyEntryDecision {
+    const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        let fields = value
+            .as_array()
+            .ok_or("Expected positional contract record")?;
+        Ok(Self {
+            id: FromBackend::from_backend(fields.get(0).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.Id: {error}"))?,
+            policy: FromBackend::from_backend(fields.get(1).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.Policy: {error}"))?,
+            clock: FromBackend::from_backend(fields.get(2).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.Clock: {error}"))?,
+            wave_direction: FromBackend::from_backend(fields.get(3).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.WaveDirection: {error}"))?,
+            trade_direction: FromBackend::from_backend(fields.get(4).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.TradeDirection: {error}"))?,
+            dc_ordinal: FromBackend::from_backend(fields.get(5).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.DcOrdinal: {error}"))?,
+            dc_ns: FromBackend::from_backend(fields.get(6).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.DcNs: {error}"))?,
+            dc_price: FromBackend::from_backend(fields.get(7).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.DcPrice: {error}"))?,
+            threshold: FromBackend::from_backend(fields.get(8).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.Threshold: {error}"))?,
+            signal_ordinal: FromBackend::from_backend(fields.get(9).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.SignalOrdinal: {error}"))?,
+            signal_ns: FromBackend::from_backend(fields.get(10).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.SignalNs: {error}"))?,
+            signal_price: FromBackend::from_backend(fields.get(11).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.SignalPrice: {error}"))?,
+            trail_distance: FromBackend::from_backend(fields.get(12).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.TrailDistance: {error}"))?,
+            signal_target: FromBackend::from_backend(fields.get(13).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.SignalTarget: {error}"))?,
+            entry_fraction: FromBackend::from_backend(fields.get(14).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.EntryFraction: {error}"))?,
+            dc_indicators: FromBackend::from_backend(fields.get(15).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.DcIndicators: {error}"))?,
+            pressure: FromBackend::from_backend(fields.get(16).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.Pressure: {error}"))?,
+            accepted: FromBackend::from_backend(fields.get(17).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.Accepted: {error}"))?,
+            reason: FromBackend::from_backend(fields.get(18).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryDecision.Reason: {error}"))?,
+        })
+    }
+}
+impl PresentationRecord for EsDailyEntryDecision {
+    /// Writes the presentation fields, applying the requested history omission policy.
+    fn serialize_presentation<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        let child_mode = if mode == PresentationMode::History {
+            PresentationMode::Monitor
+        } else {
+            mode
+        };
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry(
+            "id",
+            &FieldValue {
+                value: &self.id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "policy",
+            &FieldValue {
+                value: &self.policy,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "clock",
+            &FieldValue {
+                value: &self.clock,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "waveDirection",
+            &FieldValue {
+                value: &self.wave_direction,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "tradeDirection",
+            &FieldValue {
+                value: &self.trade_direction,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "dcOrdinal",
+            &FieldValue {
+                value: &self.dc_ordinal,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "dcNs",
+            &FieldValue {
+                value: &self.dc_ns,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "dcPrice",
+            &FieldValue {
+                value: &self.dc_price,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "threshold",
+            &FieldValue {
+                value: &self.threshold,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "signalOrdinal",
+            &FieldValue {
+                value: &self.signal_ordinal,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "signalNs",
+            &FieldValue {
+                value: &self.signal_ns,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "signalPrice",
+            &FieldValue {
+                value: &self.signal_price,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "trailDistance",
+            &FieldValue {
+                value: &self.trail_distance,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "signalTarget",
+            &FieldValue {
+                value: &self.signal_target,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "entryFraction",
+            &FieldValue {
+                value: &self.entry_fraction,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "dcIndicators",
+            &FieldValue {
+                value: &self.dc_indicators,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "pressure",
+            &FieldValue {
+                value: &self.pressure,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "accepted",
+            &FieldValue {
+                value: &self.accepted,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "reason",
+            &FieldValue {
+                value: &self.reason,
+                mode: child_mode,
+            },
+        )?;
+        self.serialize_extras(&mut map)?;
+        map.end()
+    }
+}
+impl Serialize for EsDailyEntryDecision {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, PresentationMode::Native)
+    }
+}
+impl PresentationValue for EsDailyEntryDecision {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, mode)
+    }
+}
+impl PresentationExtras for EsDailyEntryDecision {
+    /// Appends the computed presentation fields without changing backend values.
+    fn serialize_extras<M: SerializeMap>(&self, map: &mut M) -> Result<(), M::Error> {
+        let _ = map;
+        Ok(())
+    }
+}
+impl BackendRecord for EsDailyEntryDecision {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry("Id", &BackendDocument(&self.id))?;
+        map.serialize_entry("Policy", &BackendDocument(&self.policy))?;
+        map.serialize_entry("Clock", &BackendDocument(&self.clock))?;
+        map.serialize_entry("WaveDirection", &BackendDocument(&self.wave_direction))?;
+        map.serialize_entry("TradeDirection", &BackendDocument(&self.trade_direction))?;
+        map.serialize_entry("DcOrdinal", &BackendDocument(&self.dc_ordinal))?;
+        map.serialize_entry("DcNs", &BackendDocument(&self.dc_ns))?;
+        map.serialize_entry("DcPrice", &BackendDocument(&self.dc_price))?;
+        map.serialize_entry("Threshold", &BackendDocument(&self.threshold))?;
+        map.serialize_entry("SignalOrdinal", &BackendDocument(&self.signal_ordinal))?;
+        map.serialize_entry("SignalNs", &BackendDocument(&self.signal_ns))?;
+        map.serialize_entry("SignalPrice", &BackendDocument(&self.signal_price))?;
+        map.serialize_entry("TrailDistance", &BackendDocument(&self.trail_distance))?;
+        map.serialize_entry("SignalTarget", &BackendDocument(&self.signal_target))?;
+        map.serialize_entry("EntryFraction", &BackendDocument(&self.entry_fraction))?;
+        map.serialize_entry("DcIndicators", &BackendDocument(&self.dc_indicators))?;
+        map.serialize_entry("Pressure", &BackendDocument(&self.pressure))?;
+        map.serialize_entry("Accepted", &BackendDocument(&self.accepted))?;
+        map.serialize_entry("Reason", &BackendDocument(&self.reason))?;
+        map.end()
+    }
+}
+impl Cells for EsDailyEntryDecision {
+    /// Resolves a named display cell; unsupported columns remain missing.
+    fn cell(&self, column: &str) -> Cell<'_> {
+        match column {
+            "id" | "Id" => self.id.scalar_cell(),
+            "policy" | "Policy" => self.policy.scalar_cell(),
+            "clock" | "Clock" => self.clock.scalar_cell(),
+            "waveDirection" | "WaveDirection" => self.wave_direction.scalar_cell(),
+            "tradeDirection" | "TradeDirection" => self.trade_direction.scalar_cell(),
+            "dcOrdinal" | "DcOrdinal" => self.dc_ordinal.scalar_cell(),
+            "dcNs" | "DcNs" => self.dc_ns.scalar_cell(),
+            "dcPrice" | "DcPrice" => self.dc_price.scalar_cell(),
+            "threshold" | "Threshold" => self.threshold.scalar_cell(),
+            "signalOrdinal" | "SignalOrdinal" => self.signal_ordinal.scalar_cell(),
+            "signalNs" | "SignalNs" => self.signal_ns.scalar_cell(),
+            "signalPrice" | "SignalPrice" => self.signal_price.scalar_cell(),
+            "trailDistance" | "TrailDistance" => self.trail_distance.scalar_cell(),
+            "signalTarget" | "SignalTarget" => self.signal_target.scalar_cell(),
+            "entryFraction" | "EntryFraction" => self.entry_fraction.scalar_cell(),
+            "accepted" | "Accepted" => self.accepted.scalar_cell(),
+            "reason" | "Reason" => self.reason.scalar_cell(),
+            _ => Cell::Missing,
+        }
+    }
+}
+
+/// Typed backend contract for
+/// `TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence`;
+/// preserves its pinned wire layout.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct EsDailyEntryEvidence {
+    /// C# DecisionEventLogId, wire slot 0.
+    #[serde(default, rename = "decisionEventLogId", alias = "DecisionEventLogId")]
+    pub decision_event_log_id: Option<i64>,
+    /// C# DecisionStreamVersion, wire slot 1.
+    #[serde(
+        default,
+        rename = "decisionStreamVersion",
+        alias = "DecisionStreamVersion"
+    )]
+    pub decision_stream_version: Option<i64>,
+    /// C# DecisionSourceEventId, wire slot 2.
+    #[serde(
+        default,
+        rename = "decisionSourceEventId",
+        alias = "DecisionSourceEventId"
+    )]
+    pub decision_source_event_id: Option<String>,
+    /// C# SessionId, wire slot 3.
+    #[serde(default, rename = "sessionId", alias = "SessionId")]
+    pub session_id: Option<EsDailySessionEntityId>,
+    /// C# Decision, wire slot 4.
+    #[serde(default, rename = "decision", alias = "Decision")]
+    pub decision: Option<EsDailyEntryDecision>,
+    /// C# EntryWindowEndUtc, wire slot 5.
+    #[serde(default, rename = "entryWindowEndUtc", alias = "EntryWindowEndUtc")]
+    pub entry_window_end_utc: Option<UtcText>,
+    /// C# FlattenAtUtc, wire slot 6.
+    #[serde(default, rename = "flattenAtUtc", alias = "FlattenAtUtc")]
+    pub flatten_at_utc: Option<UtcText>,
+    /// C# Portfolio, wire slot 7.
+    #[serde(default, rename = "portfolio", alias = "Portfolio")]
+    pub portfolio: Option<EsDailyParameterReference>,
+    /// C# AssignmentId, wire slot 8.
+    #[serde(default, rename = "assignmentId", alias = "AssignmentId")]
+    pub assignment_id: Option<String>,
+    /// C# AssignmentRevision, wire slot 9.
+    #[serde(default, rename = "assignmentRevision", alias = "AssignmentRevision")]
+    pub assignment_revision: Option<i64>,
+    /// C# CalendarVersion, wire slot 10.
+    #[serde(default, rename = "calendarVersion", alias = "CalendarVersion")]
+    pub calendar_version: Option<String>,
+    /// C# DetectorPolicy, wire slot 11.
+    #[serde(default, rename = "detectorPolicy", alias = "DetectorPolicy")]
+    pub detector_policy: Option<String>,
+    /// C# SourceEpoch, wire slot 12.
+    #[serde(default, rename = "sourceEpoch", alias = "SourceEpoch")]
+    pub source_epoch: Option<String>,
+}
+impl FromBackend for EsDailyEntryEvidence {
+    const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        let fields = value
+            .as_array()
+            .ok_or("Expected positional contract record")?;
+        Ok(Self {
+            decision_event_log_id: FromBackend::from_backend(fields.get(0).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryEvidence.DecisionEventLogId: {error}"))?,
+            decision_stream_version: FromBackend::from_backend(
+                fields.get(1).unwrap_or(&Value::Nil),
+            )
+            .map_err(|error| format!("EsDailyEntryEvidence.DecisionStreamVersion: {error}"))?,
+            decision_source_event_id: FromBackend::from_backend(
+                fields.get(2).unwrap_or(&Value::Nil),
+            )
+            .map_err(|error| format!("EsDailyEntryEvidence.DecisionSourceEventId: {error}"))?,
+            session_id: FromBackend::from_backend(fields.get(3).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryEvidence.SessionId: {error}"))?,
+            decision: FromBackend::from_backend(fields.get(4).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryEvidence.Decision: {error}"))?,
+            entry_window_end_utc: FromBackend::from_backend(fields.get(5).unwrap_or(&Value::Nil))
+                .map_err(|error| {
+                format!("EsDailyEntryEvidence.EntryWindowEndUtc: {error}")
+            })?,
+            flatten_at_utc: FromBackend::from_backend(fields.get(6).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryEvidence.FlattenAtUtc: {error}"))?,
+            portfolio: FromBackend::from_backend(fields.get(7).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryEvidence.Portfolio: {error}"))?,
+            assignment_id: FromBackend::from_backend(fields.get(8).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryEvidence.AssignmentId: {error}"))?,
+            assignment_revision: FromBackend::from_backend(fields.get(9).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryEvidence.AssignmentRevision: {error}"))?,
+            calendar_version: FromBackend::from_backend(fields.get(10).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryEvidence.CalendarVersion: {error}"))?,
+            detector_policy: FromBackend::from_backend(fields.get(11).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryEvidence.DetectorPolicy: {error}"))?,
+            source_epoch: FromBackend::from_backend(fields.get(12).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyEntryEvidence.SourceEpoch: {error}"))?,
+        })
+    }
+}
+impl PresentationRecord for EsDailyEntryEvidence {
+    /// Writes the presentation fields, applying the requested history omission policy.
+    fn serialize_presentation<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        let child_mode = if mode == PresentationMode::History {
+            PresentationMode::Monitor
+        } else {
+            mode
+        };
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry(
+            "decisionEventLogId",
+            &FieldValue {
+                value: &self.decision_event_log_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "decisionStreamVersion",
+            &FieldValue {
+                value: &self.decision_stream_version,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "decisionSourceEventId",
+            &FieldValue {
+                value: &self.decision_source_event_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "sessionId",
+            &FieldValue {
+                value: &self.session_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "decision",
+            &FieldValue {
+                value: &self.decision,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "entryWindowEndUtc",
+            &FieldValue {
+                value: &self.entry_window_end_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "flattenAtUtc",
+            &FieldValue {
+                value: &self.flatten_at_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "portfolio",
+            &FieldValue {
+                value: &self.portfolio,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "assignmentId",
+            &FieldValue {
+                value: &self.assignment_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "assignmentRevision",
+            &FieldValue {
+                value: &self.assignment_revision,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "calendarVersion",
+            &FieldValue {
+                value: &self.calendar_version,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "detectorPolicy",
+            &FieldValue {
+                value: &self.detector_policy,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "sourceEpoch",
+            &FieldValue {
+                value: &self.source_epoch,
+                mode: child_mode,
+            },
+        )?;
+        self.serialize_extras(&mut map)?;
+        map.end()
+    }
+}
+impl Serialize for EsDailyEntryEvidence {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, PresentationMode::Native)
+    }
+}
+impl PresentationValue for EsDailyEntryEvidence {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, mode)
+    }
+}
+impl PresentationExtras for EsDailyEntryEvidence {
+    /// Appends the computed presentation fields without changing backend values.
+    fn serialize_extras<M: SerializeMap>(&self, map: &mut M) -> Result<(), M::Error> {
+        let _ = map;
+        Ok(())
+    }
+}
+impl BackendRecord for EsDailyEntryEvidence {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry(
+            "DecisionEventLogId",
+            &BackendDocument(&self.decision_event_log_id),
+        )?;
+        map.serialize_entry(
+            "DecisionStreamVersion",
+            &BackendDocument(&self.decision_stream_version),
+        )?;
+        map.serialize_entry(
+            "DecisionSourceEventId",
+            &BackendDocument(&self.decision_source_event_id),
+        )?;
+        map.serialize_entry("SessionId", &BackendDocument(&self.session_id))?;
+        map.serialize_entry("Decision", &BackendDocument(&self.decision))?;
+        map.serialize_entry(
+            "EntryWindowEndUtc",
+            &BackendDocument(&self.entry_window_end_utc),
+        )?;
+        map.serialize_entry("FlattenAtUtc", &BackendDocument(&self.flatten_at_utc))?;
+        map.serialize_entry("Portfolio", &BackendDocument(&self.portfolio))?;
+        map.serialize_entry("AssignmentId", &BackendDocument(&self.assignment_id))?;
+        map.serialize_entry(
+            "AssignmentRevision",
+            &BackendDocument(&self.assignment_revision),
+        )?;
+        map.serialize_entry("CalendarVersion", &BackendDocument(&self.calendar_version))?;
+        map.serialize_entry("DetectorPolicy", &BackendDocument(&self.detector_policy))?;
+        map.serialize_entry("SourceEpoch", &BackendDocument(&self.source_epoch))?;
+        map.end()
+    }
+}
+impl Cells for EsDailyEntryEvidence {
+    /// Resolves a named display cell; unsupported columns remain missing.
+    fn cell(&self, column: &str) -> Cell<'_> {
+        match column {
+            "decisionEventLogId" | "DecisionEventLogId" => self.decision_event_log_id.scalar_cell(),
+            "decisionStreamVersion" | "DecisionStreamVersion" => {
+                self.decision_stream_version.scalar_cell()
+            }
+            "decisionSourceEventId" | "DecisionSourceEventId" => {
+                self.decision_source_event_id.scalar_cell()
+            }
+            "entryWindowEndUtc" | "EntryWindowEndUtc" => self.entry_window_end_utc.scalar_cell(),
+            "flattenAtUtc" | "FlattenAtUtc" => self.flatten_at_utc.scalar_cell(),
+            "assignmentId" | "AssignmentId" => self.assignment_id.scalar_cell(),
+            "assignmentRevision" | "AssignmentRevision" => self.assignment_revision.scalar_cell(),
+            "calendarVersion" | "CalendarVersion" => self.calendar_version.scalar_cell(),
+            "detectorPolicy" | "DetectorPolicy" => self.detector_policy.scalar_cell(),
+            "sourceEpoch" | "SourceEpoch" => self.source_epoch.scalar_cell(),
+            _ => Cell::Missing,
+        }
+    }
+}
+
+/// Typed backend contract for
+/// `TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryClock`;
+/// preserves its pinned wire layout.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum EsDailyHistoryClock {
+    Bull,
+    Bear,
+    Unrecognized(i64),
+}
+impl EsDailyHistoryClock {
+    /// Returns the user-facing label for this value.
+    pub fn label(&self) -> std::borrow::Cow<'static, str> {
+        match self {
+            Self::Bull => "Bull".into(),
+            Self::Bear => "Bear".into(),
+            Self::Unrecognized(value) => value.to_string().into(),
+        }
+    }
+}
+impl FromBackend for EsDailyHistoryClock {
+    const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryClock";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        Ok(
+            match value.as_i64().ok_or("Expected contract enum integer")? {
+                0 => Self::Bull,
+                1 => Self::Bear,
+                value => Self::Unrecognized(value),
+            },
+        )
+    }
+}
+impl Serialize for EsDailyHistoryClock {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Unrecognized(value) => serializer.serialize_i64(*value),
+            _ => serializer.serialize_str(&self.label()),
+        }
+    }
+}
+impl<'de> Deserialize<'de> for EsDailyHistoryClock {
+    /// Deserializes this value while preserving the declared field and scalar rules.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        /// Visitor used by the trade contracts component.
+        struct Visitor;
+        impl<'de> serde::de::Visitor<'de> for Visitor {
+            type Value = EsDailyHistoryClock;
+
+
+            /// Describes the accepted input shape in deserialization errors.
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("a declared enum name or integer")
+            }
+
+
+            /// Accepts a signed integer through this value's deserialization rules.
+            fn visit_i64<E: serde::de::Error>(self, value: i64) -> Result<EsDailyHistoryClock, E> {
+                EsDailyHistoryClock::from_backend(&Value::from(value)).map_err(E::custom)
+            }
+
+
+            /// Accepts an unsigned integer through this value's deserialization rules.
+            fn visit_u64<E: serde::de::Error>(self, value: u64) -> Result<EsDailyHistoryClock, E> {
+                self.visit_i64(i64::try_from(value).map_err(E::custom)?)
+            }
+
+
+            /// Accepts text through this value's deserialization rules.
+            fn visit_str<E: serde::de::Error>(self, value: &str) -> Result<EsDailyHistoryClock, E> {
+                Ok(match value {
+                    "Bull" => EsDailyHistoryClock::Bull,
+                    "Bear" => EsDailyHistoryClock::Bear,
+                    value => EsDailyHistoryClock::Unrecognized(value.parse().map_err(E::custom)?),
+                })
+            }
+        }
+        deserializer.deserialize_any(Visitor)
+    }
+}
+impl ScalarCell for EsDailyHistoryClock {
+    /// Exposes this scalar as a typed display cell without a generic value tree.
+    fn scalar_cell(&self) -> Cell<'_> {
+        match self {
+            Self::Unrecognized(value) => Cell::Signed(*value),
+            _ => Cell::Text(self.label()),
+        }
+    }
+}
+impl PresentationValue for EsDailyHistoryClock {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        if mode == PresentationMode::Native {
+            self.serialize(serializer)
+        } else {
+            serializer.serialize_str(&self.label())
+        }
+    }
+}
+impl BackendRecord for EsDailyHistoryClock {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::Unrecognized(value) => serializer.serialize_i64(*value),
+            _ => serializer.serialize_str(&self.label()),
+        }
+    }
+}
+impl PublishedEnum for EsDailyHistoryClock {
+    /// Returns the published label while preserving unrecognized backend values.
+    fn published_label(&self) -> Label {
+        match self {
+            Self::Unrecognized(value) => Label::Number(*value),
+            _ => Label::Text(self.label().into_owned()),
+        }
+    }
+}
+
+/// Typed backend contract for
+/// `TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence`;
+/// preserves its pinned wire layout.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct EsDailyIndicatorEvidence {
+    /// C# EmaEventId, wire slot 0.
+    #[serde(default, rename = "emaEventId", alias = "EmaEventId")]
+    pub ema_event_id: Option<String>,
+    /// C# AtrEventId, wire slot 1.
+    #[serde(default, rename = "atrEventId", alias = "AtrEventId")]
+    pub atr_event_id: Option<String>,
+    /// C# BarEndNs, wire slot 2.
+    #[serde(default, rename = "barEndNs", alias = "BarEndNs")]
+    pub bar_end_ns: Option<i64>,
+    /// C# PublishedNs, wire slot 3.
+    #[serde(default, rename = "publishedNs", alias = "PublishedNs")]
+    pub published_ns: Option<i64>,
+    /// C# Ema20, wire slot 4.
+    #[serde(default, rename = "ema20", alias = "Ema20")]
+    pub ema20: Option<f64>,
+    /// C# Ema50, wire slot 5.
+    #[serde(default, rename = "ema50", alias = "Ema50")]
+    pub ema50: Option<f64>,
+    /// C# Ema200, wire slot 6.
+    #[serde(default, rename = "ema200", alias = "Ema200")]
+    pub ema200: Option<f64>,
+    /// C# Atr14, wire slot 7.
+    #[serde(default, rename = "atr14", alias = "Atr14")]
+    pub atr14: Option<f64>,
+    /// C# EmaEventLogId, wire slot 8.
+    #[serde(default, rename = "emaEventLogId", alias = "EmaEventLogId")]
+    pub ema_event_log_id: Option<i64>,
+    /// C# AtrEventLogId, wire slot 9.
+    #[serde(default, rename = "atrEventLogId", alias = "AtrEventLogId")]
+    pub atr_event_log_id: Option<i64>,
+}
+impl FromBackend for EsDailyIndicatorEvidence {
+    const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        let fields = value
+            .as_array()
+            .ok_or("Expected positional contract record")?;
+        Ok(Self {
+            ema_event_id: FromBackend::from_backend(fields.get(0).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyIndicatorEvidence.EmaEventId: {error}"))?,
+            atr_event_id: FromBackend::from_backend(fields.get(1).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyIndicatorEvidence.AtrEventId: {error}"))?,
+            bar_end_ns: FromBackend::from_backend(fields.get(2).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyIndicatorEvidence.BarEndNs: {error}"))?,
+            published_ns: FromBackend::from_backend(fields.get(3).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyIndicatorEvidence.PublishedNs: {error}"))?,
+            ema20: FromBackend::from_backend(fields.get(4).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyIndicatorEvidence.Ema20: {error}"))?,
+            ema50: FromBackend::from_backend(fields.get(5).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyIndicatorEvidence.Ema50: {error}"))?,
+            ema200: FromBackend::from_backend(fields.get(6).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyIndicatorEvidence.Ema200: {error}"))?,
+            atr14: FromBackend::from_backend(fields.get(7).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyIndicatorEvidence.Atr14: {error}"))?,
+            ema_event_log_id: FromBackend::from_backend(fields.get(8).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyIndicatorEvidence.EmaEventLogId: {error}"))?,
+            atr_event_log_id: FromBackend::from_backend(fields.get(9).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyIndicatorEvidence.AtrEventLogId: {error}"))?,
+        })
+    }
+}
+impl PresentationRecord for EsDailyIndicatorEvidence {
+    /// Writes the presentation fields, applying the requested history omission policy.
+    fn serialize_presentation<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        let child_mode = if mode == PresentationMode::History {
+            PresentationMode::Monitor
+        } else {
+            mode
+        };
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry(
+            "emaEventId",
+            &FieldValue {
+                value: &self.ema_event_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "atrEventId",
+            &FieldValue {
+                value: &self.atr_event_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "barEndNs",
+            &FieldValue {
+                value: &self.bar_end_ns,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "publishedNs",
+            &FieldValue {
+                value: &self.published_ns,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "ema20",
+            &FieldValue {
+                value: &self.ema20,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "ema50",
+            &FieldValue {
+                value: &self.ema50,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "ema200",
+            &FieldValue {
+                value: &self.ema200,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "atr14",
+            &FieldValue {
+                value: &self.atr14,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "emaEventLogId",
+            &FieldValue {
+                value: &self.ema_event_log_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "atrEventLogId",
+            &FieldValue {
+                value: &self.atr_event_log_id,
+                mode: child_mode,
+            },
+        )?;
+        self.serialize_extras(&mut map)?;
+        map.end()
+    }
+}
+impl Serialize for EsDailyIndicatorEvidence {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, PresentationMode::Native)
+    }
+}
+impl PresentationValue for EsDailyIndicatorEvidence {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, mode)
+    }
+}
+impl PresentationExtras for EsDailyIndicatorEvidence {
+    /// Appends the computed presentation fields without changing backend values.
+    fn serialize_extras<M: SerializeMap>(&self, map: &mut M) -> Result<(), M::Error> {
+        let _ = map;
+        Ok(())
+    }
+}
+impl BackendRecord for EsDailyIndicatorEvidence {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry("EmaEventId", &BackendDocument(&self.ema_event_id))?;
+        map.serialize_entry("AtrEventId", &BackendDocument(&self.atr_event_id))?;
+        map.serialize_entry("BarEndNs", &BackendDocument(&self.bar_end_ns))?;
+        map.serialize_entry("PublishedNs", &BackendDocument(&self.published_ns))?;
+        map.serialize_entry("Ema20", &BackendDocument(&self.ema20))?;
+        map.serialize_entry("Ema50", &BackendDocument(&self.ema50))?;
+        map.serialize_entry("Ema200", &BackendDocument(&self.ema200))?;
+        map.serialize_entry("Atr14", &BackendDocument(&self.atr14))?;
+        map.serialize_entry("EmaEventLogId", &BackendDocument(&self.ema_event_log_id))?;
+        map.serialize_entry("AtrEventLogId", &BackendDocument(&self.atr_event_log_id))?;
+        map.end()
+    }
+}
+impl Cells for EsDailyIndicatorEvidence {
+    /// Resolves a named display cell; unsupported columns remain missing.
+    fn cell(&self, column: &str) -> Cell<'_> {
+        match column {
+            "emaEventId" | "EmaEventId" => self.ema_event_id.scalar_cell(),
+            "atrEventId" | "AtrEventId" => self.atr_event_id.scalar_cell(),
+            "barEndNs" | "BarEndNs" => self.bar_end_ns.scalar_cell(),
+            "publishedNs" | "PublishedNs" => self.published_ns.scalar_cell(),
+            "ema20" | "Ema20" => self.ema20.scalar_cell(),
+            "ema50" | "Ema50" => self.ema50.scalar_cell(),
+            "ema200" | "Ema200" => self.ema200.scalar_cell(),
+            "atr14" | "Atr14" => self.atr14.scalar_cell(),
+            "emaEventLogId" | "EmaEventLogId" => self.ema_event_log_id.scalar_cell(),
+            "atrEventLogId" | "AtrEventLogId" => self.atr_event_log_id.scalar_cell(),
+            _ => Cell::Missing,
+        }
+    }
+}
+
+/// Typed backend contract for
+/// `TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyParameterReference`;
+/// preserves its pinned wire layout.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct EsDailyParameterReference {
+    /// C# SetId, wire slot 0.
+    #[serde(default, rename = "setId", alias = "SetId")]
+    pub set_id: Option<String>,
+    /// C# Version, wire slot 1.
+    #[serde(default, rename = "version", alias = "Version")]
+    pub version: Option<i32>,
+    /// C# ComponentCode, wire slot 2.
+    #[serde(default, rename = "componentCode", alias = "ComponentCode")]
+    pub component_code: Option<String>,
+    /// C# PayloadSha256, wire slot 3.
+    #[serde(default, rename = "payloadSha256", alias = "PayloadSha256")]
+    pub payload_sha256: Option<String>,
+}
+impl FromBackend for EsDailyParameterReference {
+    const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyParameterReference";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        let fields = value
+            .as_array()
+            .ok_or("Expected positional contract record")?;
+        Ok(Self {
+            set_id: FromBackend::from_backend(fields.get(0).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyParameterReference.SetId: {error}"))?,
+            version: FromBackend::from_backend(fields.get(1).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyParameterReference.Version: {error}"))?,
+            component_code: FromBackend::from_backend(fields.get(2).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyParameterReference.ComponentCode: {error}"))?,
+            payload_sha256: FromBackend::from_backend(fields.get(3).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyParameterReference.PayloadSha256: {error}"))?,
+        })
+    }
+}
+impl PresentationRecord for EsDailyParameterReference {
+    /// Writes the presentation fields, applying the requested history omission policy.
+    fn serialize_presentation<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        let child_mode = if mode == PresentationMode::History {
+            PresentationMode::Monitor
+        } else {
+            mode
+        };
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry(
+            "setId",
+            &FieldValue {
+                value: &self.set_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "version",
+            &FieldValue {
+                value: &self.version,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "componentCode",
+            &FieldValue {
+                value: &self.component_code,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "payloadSha256",
+            &FieldValue {
+                value: &self.payload_sha256,
+                mode: child_mode,
+            },
+        )?;
+        self.serialize_extras(&mut map)?;
+        map.end()
+    }
+}
+impl Serialize for EsDailyParameterReference {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, PresentationMode::Native)
+    }
+}
+impl PresentationValue for EsDailyParameterReference {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, mode)
+    }
+}
+impl PresentationExtras for EsDailyParameterReference {
+    /// Appends the computed presentation fields without changing backend values.
+    fn serialize_extras<M: SerializeMap>(&self, map: &mut M) -> Result<(), M::Error> {
+        let _ = map;
+        Ok(())
+    }
+}
+impl BackendRecord for EsDailyParameterReference {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry("SetId", &BackendDocument(&self.set_id))?;
+        map.serialize_entry("Version", &BackendDocument(&self.version))?;
+        map.serialize_entry("ComponentCode", &BackendDocument(&self.component_code))?;
+        map.serialize_entry("PayloadSha256", &BackendDocument(&self.payload_sha256))?;
+        map.end()
+    }
+}
+impl Cells for EsDailyParameterReference {
+    /// Resolves a named display cell; unsupported columns remain missing.
+    fn cell(&self, column: &str) -> Cell<'_> {
+        match column {
+            "setId" | "SetId" => self.set_id.scalar_cell(),
+            "version" | "Version" => self.version.scalar_cell(),
+            "componentCode" | "ComponentCode" => self.component_code.scalar_cell(),
+            "payloadSha256" | "PayloadSha256" => self.payload_sha256.scalar_cell(),
+            _ => Cell::Missing,
+        }
+    }
+}
+
+/// Typed backend contract for
+/// `TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring`;
+/// preserves its pinned wire layout.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct EsDailyPositionMonitoring {
+    /// C# DecisionId, wire slot 0.
+    #[serde(default, rename = "decisionId", alias = "DecisionId")]
+    pub decision_id: Option<String>,
+    /// C# Policy, wire slot 1.
+    #[serde(default, rename = "policy", alias = "Policy")]
+    pub policy: Option<String>,
+    /// C# Contract, wire slot 2.
+    #[serde(default, rename = "contract", alias = "Contract")]
+    pub contract: Option<String>,
+    /// C# Date, wire slot 3.
+    #[serde(default, rename = "date", alias = "Date")]
+    pub date: Option<DateText>,
+    /// C# Direction, wire slot 4.
+    #[serde(default, rename = "direction", alias = "Direction")]
+    pub direction: Option<i32>,
+    /// C# ExecutionId, wire slot 5.
+    #[serde(default, rename = "executionId", alias = "ExecutionId")]
+    pub execution_id: Option<String>,
+    /// C# FillNs, wire slot 6.
+    #[serde(default, rename = "fillNs", alias = "FillNs")]
+    pub fill_ns: Option<i64>,
+    /// C# FillPrice, wire slot 7.
+    #[serde(default, rename = "fillPrice", alias = "FillPrice")]
+    pub fill_price: Option<DecimalText>,
+    /// C# TrailDistance, wire slot 8.
+    #[serde(default, rename = "trailDistance", alias = "TrailDistance")]
+    pub trail_distance: Option<DecimalText>,
+    /// C# Extreme, wire slot 9.
+    #[serde(default, rename = "extreme", alias = "Extreme")]
+    pub extreme: Option<DecimalText>,
+    /// C# Stop, wire slot 10.
+    #[serde(default, rename = "stop", alias = "Stop")]
+    pub stop: Option<DecimalText>,
+    /// C# Target, wire slot 11.
+    #[serde(default, rename = "target", alias = "Target")]
+    pub target: Option<DecimalText>,
+    /// C# LastOrdinal, wire slot 12.
+    #[serde(default, rename = "lastOrdinal", alias = "LastOrdinal")]
+    pub last_ordinal: Option<i64>,
+    /// C# LastNs, wire slot 13.
+    #[serde(default, rename = "lastNs", alias = "LastNs")]
+    pub last_ns: Option<i64>,
+    /// C# LastPrice, wire slot 14.
+    #[serde(default, rename = "lastPrice", alias = "LastPrice")]
+    pub last_price: Option<DecimalText>,
+    /// C# LastFrameHash, wire slot 15.
+    #[serde(default, rename = "lastFrameHash", alias = "LastFrameHash")]
+    pub last_frame_hash: Option<String>,
+    /// C# ExitReason, wire slot 16.
+    #[serde(default, rename = "exitReason", alias = "ExitReason")]
+    pub exit_reason: Option<String>,
+    /// C# ExitOrdinal, wire slot 17.
+    #[serde(default, rename = "exitOrdinal", alias = "ExitOrdinal")]
+    pub exit_ordinal: Option<i64>,
+    /// C# ExitNs, wire slot 18.
+    #[serde(default, rename = "exitNs", alias = "ExitNs")]
+    pub exit_ns: Option<i64>,
+    /// C# FlattenUtc, wire slot 19.
+    #[serde(default, rename = "flattenUtc", alias = "FlattenUtc")]
+    pub flatten_utc: Option<UtcText>,
+    /// C# SourceEpoch, wire slot 20.
+    #[serde(default, rename = "sourceEpoch", alias = "SourceEpoch")]
+    pub source_epoch: Option<String>,
+}
+impl FromBackend for EsDailyPositionMonitoring {
+    const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        let fields = value
+            .as_array()
+            .ok_or("Expected positional contract record")?;
+        Ok(Self {
+            decision_id: FromBackend::from_backend(fields.get(0).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.DecisionId: {error}"))?,
+            policy: FromBackend::from_backend(fields.get(1).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.Policy: {error}"))?,
+            contract: FromBackend::from_backend(fields.get(2).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.Contract: {error}"))?,
+            date: FromBackend::from_backend(fields.get(3).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.Date: {error}"))?,
+            direction: FromBackend::from_backend(fields.get(4).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.Direction: {error}"))?,
+            execution_id: FromBackend::from_backend(fields.get(5).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.ExecutionId: {error}"))?,
+            fill_ns: FromBackend::from_backend(fields.get(6).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.FillNs: {error}"))?,
+            fill_price: FromBackend::from_backend(fields.get(7).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.FillPrice: {error}"))?,
+            trail_distance: FromBackend::from_backend(fields.get(8).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.TrailDistance: {error}"))?,
+            extreme: FromBackend::from_backend(fields.get(9).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.Extreme: {error}"))?,
+            stop: FromBackend::from_backend(fields.get(10).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.Stop: {error}"))?,
+            target: FromBackend::from_backend(fields.get(11).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.Target: {error}"))?,
+            last_ordinal: FromBackend::from_backend(fields.get(12).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.LastOrdinal: {error}"))?,
+            last_ns: FromBackend::from_backend(fields.get(13).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.LastNs: {error}"))?,
+            last_price: FromBackend::from_backend(fields.get(14).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.LastPrice: {error}"))?,
+            last_frame_hash: FromBackend::from_backend(fields.get(15).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.LastFrameHash: {error}"))?,
+            exit_reason: FromBackend::from_backend(fields.get(16).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.ExitReason: {error}"))?,
+            exit_ordinal: FromBackend::from_backend(fields.get(17).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.ExitOrdinal: {error}"))?,
+            exit_ns: FromBackend::from_backend(fields.get(18).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.ExitNs: {error}"))?,
+            flatten_utc: FromBackend::from_backend(fields.get(19).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.FlattenUtc: {error}"))?,
+            source_epoch: FromBackend::from_backend(fields.get(20).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPositionMonitoring.SourceEpoch: {error}"))?,
+        })
+    }
+}
+impl PresentationRecord for EsDailyPositionMonitoring {
+    /// Writes the presentation fields, applying the requested history omission policy.
+    fn serialize_presentation<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        let child_mode = if mode == PresentationMode::History {
+            PresentationMode::Monitor
+        } else {
+            mode
+        };
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry(
+            "decisionId",
+            &FieldValue {
+                value: &self.decision_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "policy",
+            &FieldValue {
+                value: &self.policy,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "contract",
+            &FieldValue {
+                value: &self.contract,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "date",
+            &FieldValue {
+                value: &self.date,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "direction",
+            &FieldValue {
+                value: &self.direction,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "executionId",
+            &FieldValue {
+                value: &self.execution_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "fillNs",
+            &FieldValue {
+                value: &self.fill_ns,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "fillPrice",
+            &FieldValue {
+                value: &self.fill_price,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "trailDistance",
+            &FieldValue {
+                value: &self.trail_distance,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "extreme",
+            &FieldValue {
+                value: &self.extreme,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "stop",
+            &FieldValue {
+                value: &self.stop,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "target",
+            &FieldValue {
+                value: &self.target,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "lastOrdinal",
+            &FieldValue {
+                value: &self.last_ordinal,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "lastNs",
+            &FieldValue {
+                value: &self.last_ns,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "lastPrice",
+            &FieldValue {
+                value: &self.last_price,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "lastFrameHash",
+            &FieldValue {
+                value: &self.last_frame_hash,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "exitReason",
+            &FieldValue {
+                value: &self.exit_reason,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "exitOrdinal",
+            &FieldValue {
+                value: &self.exit_ordinal,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "exitNs",
+            &FieldValue {
+                value: &self.exit_ns,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "flattenUtc",
+            &FieldValue {
+                value: &self.flatten_utc,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "sourceEpoch",
+            &FieldValue {
+                value: &self.source_epoch,
+                mode: child_mode,
+            },
+        )?;
+        self.serialize_extras(&mut map)?;
+        map.end()
+    }
+}
+impl Serialize for EsDailyPositionMonitoring {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, PresentationMode::Native)
+    }
+}
+impl PresentationValue for EsDailyPositionMonitoring {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, mode)
+    }
+}
+impl PresentationExtras for EsDailyPositionMonitoring {
+    /// Appends the computed presentation fields without changing backend values.
+    fn serialize_extras<M: SerializeMap>(&self, map: &mut M) -> Result<(), M::Error> {
+        let _ = map;
+        Ok(())
+    }
+}
+impl BackendRecord for EsDailyPositionMonitoring {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry("DecisionId", &BackendDocument(&self.decision_id))?;
+        map.serialize_entry("Policy", &BackendDocument(&self.policy))?;
+        map.serialize_entry("Contract", &BackendDocument(&self.contract))?;
+        map.serialize_entry("Date", &BackendDocument(&self.date))?;
+        map.serialize_entry("Direction", &BackendDocument(&self.direction))?;
+        map.serialize_entry("ExecutionId", &BackendDocument(&self.execution_id))?;
+        map.serialize_entry("FillNs", &BackendDocument(&self.fill_ns))?;
+        map.serialize_entry("FillPrice", &BackendDocument(&self.fill_price))?;
+        map.serialize_entry("TrailDistance", &BackendDocument(&self.trail_distance))?;
+        map.serialize_entry("Extreme", &BackendDocument(&self.extreme))?;
+        map.serialize_entry("Stop", &BackendDocument(&self.stop))?;
+        map.serialize_entry("Target", &BackendDocument(&self.target))?;
+        map.serialize_entry("LastOrdinal", &BackendDocument(&self.last_ordinal))?;
+        map.serialize_entry("LastNs", &BackendDocument(&self.last_ns))?;
+        map.serialize_entry("LastPrice", &BackendDocument(&self.last_price))?;
+        map.serialize_entry("LastFrameHash", &BackendDocument(&self.last_frame_hash))?;
+        map.serialize_entry("ExitReason", &BackendDocument(&self.exit_reason))?;
+        map.serialize_entry("ExitOrdinal", &BackendDocument(&self.exit_ordinal))?;
+        map.serialize_entry("ExitNs", &BackendDocument(&self.exit_ns))?;
+        map.serialize_entry("FlattenUtc", &BackendDocument(&self.flatten_utc))?;
+        map.serialize_entry("SourceEpoch", &BackendDocument(&self.source_epoch))?;
+        map.end()
+    }
+}
+impl Cells for EsDailyPositionMonitoring {
+    /// Resolves a named display cell; unsupported columns remain missing.
+    fn cell(&self, column: &str) -> Cell<'_> {
+        match column {
+            "decisionId" | "DecisionId" => self.decision_id.scalar_cell(),
+            "policy" | "Policy" => self.policy.scalar_cell(),
+            "contract" | "Contract" => self.contract.scalar_cell(),
+            "date" | "Date" => self.date.scalar_cell(),
+            "direction" | "Direction" => self.direction.scalar_cell(),
+            "executionId" | "ExecutionId" => self.execution_id.scalar_cell(),
+            "fillNs" | "FillNs" => self.fill_ns.scalar_cell(),
+            "fillPrice" | "FillPrice" => self.fill_price.scalar_cell(),
+            "trailDistance" | "TrailDistance" => self.trail_distance.scalar_cell(),
+            "extreme" | "Extreme" => self.extreme.scalar_cell(),
+            "stop" | "Stop" => self.stop.scalar_cell(),
+            "target" | "Target" => self.target.scalar_cell(),
+            "lastOrdinal" | "LastOrdinal" => self.last_ordinal.scalar_cell(),
+            "lastNs" | "LastNs" => self.last_ns.scalar_cell(),
+            "lastPrice" | "LastPrice" => self.last_price.scalar_cell(),
+            "lastFrameHash" | "LastFrameHash" => self.last_frame_hash.scalar_cell(),
+            "exitReason" | "ExitReason" => self.exit_reason.scalar_cell(),
+            "exitOrdinal" | "ExitOrdinal" => self.exit_ordinal.scalar_cell(),
+            "exitNs" | "ExitNs" => self.exit_ns.scalar_cell(),
+            "flattenUtc" | "FlattenUtc" => self.flatten_utc.scalar_cell(),
+            "sourceEpoch" | "SourceEpoch" => self.source_epoch.scalar_cell(),
+            _ => Cell::Missing,
+        }
+    }
+}
+
+/// Typed backend contract for
+/// `TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPressureEvidence`;
+/// preserves its pinned wire layout.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct EsDailyPressureEvidence {
+    /// C# Qualified, wire slot 0.
+    #[serde(default, rename = "qualified", alias = "Qualified")]
+    pub qualified: Option<bool>,
+    /// C# Activity, wire slot 1.
+    #[serde(default, rename = "activity", alias = "Activity")]
+    pub activity: Option<f64>,
+    /// C# Efficiency, wire slot 2.
+    #[serde(default, rename = "efficiency", alias = "Efficiency")]
+    pub efficiency: Option<f64>,
+    /// C# GapVolumeShare, wire slot 3.
+    #[serde(default, rename = "gapVolumeShare", alias = "GapVolumeShare")]
+    pub gap_volume_share: Option<f64>,
+    /// C# CoverageSeconds, wire slot 4.
+    #[serde(default, rename = "coverageSeconds", alias = "CoverageSeconds")]
+    pub coverage_seconds: Option<f64>,
+    /// C# MaximumSourceNs, wire slot 5.
+    #[serde(default, rename = "maximumSourceNs", alias = "MaximumSourceNs")]
+    pub maximum_source_ns: Option<i64>,
+    /// C# HistoryQualified, wire slot 6.
+    #[serde(default, rename = "historyQualified", alias = "HistoryQualified")]
+    pub history_qualified: Option<bool>,
+    /// C# FailureSeverity, wire slot 7.
+    #[serde(default, rename = "failureSeverity", alias = "FailureSeverity")]
+    pub failure_severity: Option<f64>,
+}
+impl FromBackend for EsDailyPressureEvidence {
+    const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPressureEvidence";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        let fields = value
+            .as_array()
+            .ok_or("Expected positional contract record")?;
+        Ok(Self {
+            qualified: FromBackend::from_backend(fields.get(0).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPressureEvidence.Qualified: {error}"))?,
+            activity: FromBackend::from_backend(fields.get(1).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPressureEvidence.Activity: {error}"))?,
+            efficiency: FromBackend::from_backend(fields.get(2).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPressureEvidence.Efficiency: {error}"))?,
+            gap_volume_share: FromBackend::from_backend(fields.get(3).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPressureEvidence.GapVolumeShare: {error}"))?,
+            coverage_seconds: FromBackend::from_backend(fields.get(4).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPressureEvidence.CoverageSeconds: {error}"))?,
+            maximum_source_ns: FromBackend::from_backend(fields.get(5).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPressureEvidence.MaximumSourceNs: {error}"))?,
+            history_qualified: FromBackend::from_backend(fields.get(6).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPressureEvidence.HistoryQualified: {error}"))?,
+            failure_severity: FromBackend::from_backend(fields.get(7).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailyPressureEvidence.FailureSeverity: {error}"))?,
+        })
+    }
+}
+impl PresentationRecord for EsDailyPressureEvidence {
+    /// Writes the presentation fields, applying the requested history omission policy.
+    fn serialize_presentation<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        let child_mode = if mode == PresentationMode::History {
+            PresentationMode::Monitor
+        } else {
+            mode
+        };
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry(
+            "qualified",
+            &FieldValue {
+                value: &self.qualified,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "activity",
+            &FieldValue {
+                value: &self.activity,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "efficiency",
+            &FieldValue {
+                value: &self.efficiency,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "gapVolumeShare",
+            &FieldValue {
+                value: &self.gap_volume_share,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "coverageSeconds",
+            &FieldValue {
+                value: &self.coverage_seconds,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "maximumSourceNs",
+            &FieldValue {
+                value: &self.maximum_source_ns,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "historyQualified",
+            &FieldValue {
+                value: &self.history_qualified,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "failureSeverity",
+            &FieldValue {
+                value: &self.failure_severity,
+                mode: child_mode,
+            },
+        )?;
+        self.serialize_extras(&mut map)?;
+        map.end()
+    }
+}
+impl Serialize for EsDailyPressureEvidence {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, PresentationMode::Native)
+    }
+}
+impl PresentationValue for EsDailyPressureEvidence {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, mode)
+    }
+}
+impl PresentationExtras for EsDailyPressureEvidence {
+    /// Appends the computed presentation fields without changing backend values.
+    fn serialize_extras<M: SerializeMap>(&self, map: &mut M) -> Result<(), M::Error> {
+        let _ = map;
+        Ok(())
+    }
+}
+impl BackendRecord for EsDailyPressureEvidence {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry("Qualified", &BackendDocument(&self.qualified))?;
+        map.serialize_entry("Activity", &BackendDocument(&self.activity))?;
+        map.serialize_entry("Efficiency", &BackendDocument(&self.efficiency))?;
+        map.serialize_entry("GapVolumeShare", &BackendDocument(&self.gap_volume_share))?;
+        map.serialize_entry("CoverageSeconds", &BackendDocument(&self.coverage_seconds))?;
+        map.serialize_entry("MaximumSourceNs", &BackendDocument(&self.maximum_source_ns))?;
+        map.serialize_entry(
+            "HistoryQualified",
+            &BackendDocument(&self.history_qualified),
+        )?;
+        map.serialize_entry("FailureSeverity", &BackendDocument(&self.failure_severity))?;
+        map.end()
+    }
+}
+impl Cells for EsDailyPressureEvidence {
+    /// Resolves a named display cell; unsupported columns remain missing.
+    fn cell(&self, column: &str) -> Cell<'_> {
+        match column {
+            "qualified" | "Qualified" => self.qualified.scalar_cell(),
+            "activity" | "Activity" => self.activity.scalar_cell(),
+            "efficiency" | "Efficiency" => self.efficiency.scalar_cell(),
+            "gapVolumeShare" | "GapVolumeShare" => self.gap_volume_share.scalar_cell(),
+            "coverageSeconds" | "CoverageSeconds" => self.coverage_seconds.scalar_cell(),
+            "maximumSourceNs" | "MaximumSourceNs" => self.maximum_source_ns.scalar_cell(),
+            "historyQualified" | "HistoryQualified" => self.history_qualified.scalar_cell(),
+            "failureSeverity" | "FailureSeverity" => self.failure_severity.scalar_cell(),
+            _ => Cell::Missing,
+        }
+    }
+}
+
+/// Typed backend contract for
+/// `TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId`;
+/// preserves its pinned wire layout.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct EsDailySessionEntityId {
+    /// C# ScopeId, wire slot 0.
+    #[serde(default, rename = "scopeId", alias = "ScopeId")]
+    pub scope_id: Option<String>,
+    /// C# Date, wire slot 1.
+    #[serde(default, rename = "date", alias = "Date")]
+    pub date: Option<DateText>,
+    /// C# Contract, wire slot 2.
+    #[serde(default, rename = "contract", alias = "Contract")]
+    pub contract: Option<String>,
+    /// C# SourceLineage, wire slot 3.
+    #[serde(default, rename = "sourceLineage", alias = "SourceLineage")]
+    pub source_lineage: Option<String>,
+}
+impl FromBackend for EsDailySessionEntityId {
+    const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId";
+
+
+    /// Reads the pinned backend representation and validates its scalar values.
+    fn from_backend(value: &Value) -> Result<Self, String> {
+        let fields = value
+            .as_array()
+            .ok_or("Expected positional contract record")?;
+        Ok(Self {
+            scope_id: FromBackend::from_backend(fields.get(0).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailySessionEntityId.ScopeId: {error}"))?,
+            date: FromBackend::from_backend(fields.get(1).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailySessionEntityId.Date: {error}"))?,
+            contract: FromBackend::from_backend(fields.get(2).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailySessionEntityId.Contract: {error}"))?,
+            source_lineage: FromBackend::from_backend(fields.get(3).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("EsDailySessionEntityId.SourceLineage: {error}"))?,
+        })
+    }
+}
+impl PresentationRecord for EsDailySessionEntityId {
+    /// Writes the presentation fields, applying the requested history omission policy.
+    fn serialize_presentation<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        let child_mode = if mode == PresentationMode::History {
+            PresentationMode::Monitor
+        } else {
+            mode
+        };
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry(
+            "scopeId",
+            &FieldValue {
+                value: &self.scope_id,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "date",
+            &FieldValue {
+                value: &self.date,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "contract",
+            &FieldValue {
+                value: &self.contract,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "sourceLineage",
+            &FieldValue {
+                value: &self.source_lineage,
+                mode: child_mode,
+            },
+        )?;
+        self.serialize_extras(&mut map)?;
+        map.end()
+    }
+}
+impl Serialize for EsDailySessionEntityId {
+    /// Serializes this value through the supplied serializer.
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, PresentationMode::Native)
+    }
+}
+impl PresentationValue for EsDailySessionEntityId {
+    /// Serializes this value using the requested presentation mode.
+    fn serialize_value<S: serde::Serializer>(
+        &self,
+        serializer: S,
+        mode: PresentationMode,
+    ) -> Result<S::Ok, S::Error> {
+        self.serialize_presentation(serializer, mode)
+    }
+}
+impl PresentationExtras for EsDailySessionEntityId {
+    /// Appends the computed presentation fields without changing backend values.
+    fn serialize_extras<M: SerializeMap>(&self, map: &mut M) -> Result<(), M::Error> {
+        let _ = map;
+        Ok(())
+    }
+}
+impl BackendRecord for EsDailySessionEntityId {
+    /// Writes the backend representation using the declared wire layout.
+    fn serialize_backend<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let mut map = serializer.serialize_map(None)?;
+        map.serialize_entry("ScopeId", &BackendDocument(&self.scope_id))?;
+        map.serialize_entry("Date", &BackendDocument(&self.date))?;
+        map.serialize_entry("Contract", &BackendDocument(&self.contract))?;
+        map.serialize_entry("SourceLineage", &BackendDocument(&self.source_lineage))?;
+        map.end()
+    }
+}
+impl Cells for EsDailySessionEntityId {
+    /// Resolves a named display cell; unsupported columns remain missing.
+    fn cell(&self, column: &str) -> Cell<'_> {
+        match column {
+            "scopeId" | "ScopeId" => self.scope_id.scalar_cell(),
+            "date" | "Date" => self.date.scalar_cell(),
+            "contract" | "Contract" => self.contract.scalar_cell(),
+            "sourceLineage" | "SourceLineage" => self.source_lineage.scalar_cell(),
+            _ => Cell::Missing,
+        }
+    }
+}
+
+/// Typed backend contract for
 /// `TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Model.CompositionContractSelection`;
 /// preserves its pinned wire layout.
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
@@ -39539,6 +42175,12 @@ pub struct StrategyPositionSnapshot {
         alias = "EndOfDayClosingQuotes"
     )]
     pub end_of_day_closing_quotes: Option<Vec<StoredPositionClosingQuote>>,
+    /// C# MorningMonitoring, wire slot 28.
+    #[serde(default, rename = "morningMonitoring", alias = "MorningMonitoring")]
+    pub morning_monitoring: Option<EsMorningPositionMonitoring>,
+    /// C# EsDailyMonitoring, wire slot 29.
+    #[serde(default, rename = "esDailyMonitoring", alias = "EsDailyMonitoring")]
+    pub es_daily_monitoring: Option<EsDailyPositionMonitoring>,
 }
 impl FromBackend for StrategyPositionSnapshot {
     const KIND: &'static str = "TomasAI.IFM.Domain.Trade.Shared.StrategyPositionSnapshot";
@@ -39622,6 +42264,12 @@ impl FromBackend for StrategyPositionSnapshot {
                 fields.get(27).unwrap_or(&Value::Nil),
             )
             .map_err(|error| format!("StrategyPositionSnapshot.EndOfDayClosingQuotes: {error}"))?,
+            morning_monitoring: FromBackend::from_backend(fields.get(28).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("StrategyPositionSnapshot.MorningMonitoring: {error}"))?,
+            es_daily_monitoring: FromBackend::from_backend(fields.get(29).unwrap_or(&Value::Nil))
+                .map_err(|error| {
+                format!("StrategyPositionSnapshot.EsDailyMonitoring: {error}")
+            })?,
         })
     }
 }
@@ -39834,6 +42482,20 @@ impl PresentationRecord for StrategyPositionSnapshot {
                 mode: child_mode,
             },
         )?;
+        map.serialize_entry(
+            "morningMonitoring",
+            &FieldValue {
+                value: &self.morning_monitoring,
+                mode: child_mode,
+            },
+        )?;
+        map.serialize_entry(
+            "esDailyMonitoring",
+            &FieldValue {
+                value: &self.es_daily_monitoring,
+                mode: child_mode,
+            },
+        )?;
         self.serialize_extras(&mut map)?;
         map.end()
     }
@@ -39925,6 +42587,14 @@ impl BackendRecord for StrategyPositionSnapshot {
         map.serialize_entry(
             "EndOfDayClosingQuotes",
             &BackendDocument(&self.end_of_day_closing_quotes),
+        )?;
+        map.serialize_entry(
+            "MorningMonitoring",
+            &BackendDocument(&self.morning_monitoring),
+        )?;
+        map.serialize_entry(
+            "EsDailyMonitoring",
+            &BackendDocument(&self.es_daily_monitoring),
         )?;
         map.end()
     }
@@ -57916,6 +60586,282 @@ pub const CONTRACT_FIELDS: &[(&str, &str, usize, &str)] = &[
         "System.Nullable`1[System.Guid]",
     ),
     (
+        "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState",
+        "Morning",
+        12,
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.DailyFuturesEntryState",
+        "EsDaily",
+        13,
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "SchemaVersion",
+        0,
+        "System.Int32",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "DetectorStreamId",
+        1,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "CrossingId",
+        2,
+        "System.Guid",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "CrossingOrdinal",
+        3,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "CrossingEventNs",
+        4,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "CrossingPrice",
+        5,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "ProjectedExtension",
+        6,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "IndicatorBarEndUtc",
+        7,
+        "System.DateTime",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "IndicatorPublishedAtUtc",
+        8,
+        "System.DateTime",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "Ema20",
+        9,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "Ema50",
+        10,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "Ema200",
+        11,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "RawAtr",
+        12,
+        "System.Nullable`1[System.Decimal]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "ModelId",
+        13,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "ModelSha256",
+        14,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "RiskScore",
+        15,
+        "System.Nullable`1[System.Double]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "RiskCutoff",
+        16,
+        "System.Nullable`1[System.Double]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "Features",
+        17,
+        "System.Nullable`1[System.Double][]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "FlattenAtUtc",
+        18,
+        "System.DateTime",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningEntryEvidence",
+        "CalendarVersion",
+        19,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "PolicyId",
+        0,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "DetectorStreamId",
+        1,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "ContractId",
+        2,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "SessionDate",
+        3,
+        "System.DateOnly",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "Direction",
+        4,
+        "System.Int32",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "FirstExecutionId",
+        5,
+        "System.Guid",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "FillEventNs",
+        6,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "FirstFillPrice",
+        7,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "TrailDistance",
+        8,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "ExtremePrice",
+        9,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "StopPrice",
+        10,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "LastOrdinal",
+        11,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "LastEventNs",
+        12,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "LastSourceId",
+        13,
+        "System.Guid",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "LastSourcePrice",
+        14,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "ExitReason",
+        15,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "ExitOrdinal",
+        16,
+        "System.Nullable`1[System.Int64]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "ExitEventNs",
+        17,
+        "System.Nullable`1[System.Int64]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "FlattenAtUtc",
+        18,
+        "System.DateTime",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "SourceVerified",
+        19,
+        "System.Boolean",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "LastWasExtension",
+        20,
+        "System.Boolean",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "LastExtensionDirection",
+        21,
+        "System.Int32",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "LastExtensionStreamId",
+        22,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+        "LastSourceSize",
+        23,
+        "System.Int64",
+    ),
+    (
         "TomasAI.IFM.Domain.Trade.Shared.EstablishedTradeDefinition",
         "SchemaVersion",
         0,
@@ -59164,6 +62110,480 @@ pub const CONTRACT_FIELDS: &[(&str, &str, usize, &str)] = &[
         "TomasAI.IFM.Domain.Trade.Shared.Strategy.Risk.IronCondorRiskParameters",
     ),
     (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "Id",
+        0,
+        "System.Guid",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "Policy",
+        1,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "Clock",
+        2,
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyHistoryClock",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "WaveDirection",
+        3,
+        "System.Int32",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "TradeDirection",
+        4,
+        "System.Int32",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "DcOrdinal",
+        5,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "DcNs",
+        6,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "DcPrice",
+        7,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "Threshold",
+        8,
+        "System.Double",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "SignalOrdinal",
+        9,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "SignalNs",
+        10,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "SignalPrice",
+        11,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "TrailDistance",
+        12,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "SignalTarget",
+        13,
+        "System.Nullable`1[System.Decimal]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "EntryFraction",
+        14,
+        "System.Nullable`1[System.Decimal]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "DcIndicators",
+        15,
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "Pressure",
+        16,
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPressureEvidence",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "Accepted",
+        17,
+        "System.Boolean",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+        "Reason",
+        18,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence",
+        "DecisionEventLogId",
+        0,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence",
+        "DecisionStreamVersion",
+        1,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence",
+        "DecisionSourceEventId",
+        2,
+        "System.Guid",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence",
+        "SessionId",
+        3,
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence",
+        "Decision",
+        4,
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryDecision",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence",
+        "EntryWindowEndUtc",
+        5,
+        "System.DateTime",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence",
+        "FlattenAtUtc",
+        6,
+        "System.DateTime",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence",
+        "Portfolio",
+        7,
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyParameterReference",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence",
+        "AssignmentId",
+        8,
+        "System.Guid",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence",
+        "AssignmentRevision",
+        9,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence",
+        "CalendarVersion",
+        10,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence",
+        "DetectorPolicy",
+        11,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence",
+        "SourceEpoch",
+        12,
+        "System.Guid",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence",
+        "EmaEventId",
+        0,
+        "System.Guid",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence",
+        "AtrEventId",
+        1,
+        "System.Guid",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence",
+        "BarEndNs",
+        2,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence",
+        "PublishedNs",
+        3,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence",
+        "Ema20",
+        4,
+        "System.Double",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence",
+        "Ema50",
+        5,
+        "System.Double",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence",
+        "Ema200",
+        6,
+        "System.Double",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence",
+        "Atr14",
+        7,
+        "System.Double",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence",
+        "EmaEventLogId",
+        8,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence",
+        "AtrEventLogId",
+        9,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyParameterReference",
+        "SetId",
+        0,
+        "System.Guid",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyParameterReference",
+        "Version",
+        1,
+        "System.Int32",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyParameterReference",
+        "ComponentCode",
+        2,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyParameterReference",
+        "PayloadSha256",
+        3,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "DecisionId",
+        0,
+        "System.Guid",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "Policy",
+        1,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "Contract",
+        2,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "Date",
+        3,
+        "System.DateOnly",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "Direction",
+        4,
+        "System.Int32",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "ExecutionId",
+        5,
+        "System.Guid",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "FillNs",
+        6,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "FillPrice",
+        7,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "TrailDistance",
+        8,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "Extreme",
+        9,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "Stop",
+        10,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "Target",
+        11,
+        "System.Nullable`1[System.Decimal]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "LastOrdinal",
+        12,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "LastNs",
+        13,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "LastPrice",
+        14,
+        "System.Decimal",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "LastFrameHash",
+        15,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "ExitReason",
+        16,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "ExitOrdinal",
+        17,
+        "System.Nullable`1[System.Int64]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "ExitNs",
+        18,
+        "System.Nullable`1[System.Int64]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "FlattenUtc",
+        19,
+        "System.DateTime",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
+        "SourceEpoch",
+        20,
+        "System.Guid",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPressureEvidence",
+        "Qualified",
+        0,
+        "System.Boolean",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPressureEvidence",
+        "Activity",
+        1,
+        "System.Nullable`1[System.Double]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPressureEvidence",
+        "Efficiency",
+        2,
+        "System.Double",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPressureEvidence",
+        "GapVolumeShare",
+        3,
+        "System.Nullable`1[System.Double]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPressureEvidence",
+        "CoverageSeconds",
+        4,
+        "System.Double",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPressureEvidence",
+        "MaximumSourceNs",
+        5,
+        "System.Int64",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPressureEvidence",
+        "HistoryQualified",
+        6,
+        "System.Boolean",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPressureEvidence",
+        "FailureSeverity",
+        7,
+        "System.Nullable`1[System.Double]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId",
+        "ScopeId",
+        0,
+        "System.Guid",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId",
+        "Date",
+        1,
+        "System.DateOnly",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId",
+        "Contract",
+        2,
+        "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId",
+        "SourceLineage",
+        3,
+        "System.String",
+    ),
+    (
         "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Model.CompositionContractSelection",
         "PricingPlanId",
         0,
@@ -59510,6 +62930,18 @@ pub const CONTRACT_FIELDS: &[(&str, &str, usize, &str)] = &[
         "EndOfDayClosingQuotes",
         27,
         "TomasAI.IFM.Domain.Trade.Shared.StoredPositionClosingQuote[]",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StrategyPositionSnapshot",
+        "MorningMonitoring",
+        28,
+        "TomasAI.IFM.Domain.Trade.Shared.EsMorningPositionMonitoring",
+    ),
+    (
+        "TomasAI.IFM.Domain.Trade.Shared.StrategyPositionSnapshot",
+        "EsDailyMonitoring",
+        29,
+        "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyPositionMonitoring",
     ),
     (
         "TomasAI.IFM.Domain.Trade.Shared.Trade.Position.Plan.IronCondorTradePlanId",

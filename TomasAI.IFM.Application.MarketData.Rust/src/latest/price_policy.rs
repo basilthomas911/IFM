@@ -46,12 +46,18 @@ pub fn calculate(
     now: i64,
     maximum_age: i64,
 ) -> Result<Option<Decimal>, &'static str> {
-    if maximum_age <= 0 {
+    calculate_with_lead(raw,options,now,maximum_age,0)
+}
+/// Uses only the deployment-reviewed source-clock allowance; stale prices remain rejected.
+/// # Errors
+/// Invalid timing policy, crossed option quote or impossible decimal arithmetic.
+pub fn calculate_with_lead(raw:RawPrices,options:bool,now:i64,maximum_age:i64,maximum_lead:i32)->Result<Option<Decimal>,&'static str>{
+    if maximum_age <= 0 || !(0..=2000).contains(&maximum_lead) {
         return Err("InvalidPriceFreshnessPolicy");
     }
     let fresh = |at| {
         now.checked_sub(at)
-            .is_some_and(|age| age >= 0 && age <= maximum_age)
+            .is_some_and(|age| age >= -(i64::from(maximum_lead)*10_000) && age <= maximum_age)
     };
     if !options && let Some(trade) = raw.trade.filter(|t| fresh(t.event_ticks)) {
         return exact(trade.value.price)

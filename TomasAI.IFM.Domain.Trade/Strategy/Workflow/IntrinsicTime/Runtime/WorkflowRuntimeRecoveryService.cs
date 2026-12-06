@@ -35,7 +35,7 @@ public sealed partial class WorkflowRuntimeRecoveryService(IPostgresEventTransac
                     continue;
                 }
                 var page = await transactions.ExecuteOnceAsync((db, token) => db.QueryAsync(
-                    TradeDbWorkflowRuntimeSql.ReadActiveDecisionRecoveryPage, [after],
+                    TradeDbSql.ReadActiveDecisionRecoveryPage, [after],
                     row => (Id: row.GetGuid(0), Payload: row.GetFieldValue<byte[]>(1)), token), stoppingToken).ConfigureAwait(false);
                 foreach (var row in page)
                 {
@@ -60,8 +60,8 @@ public sealed partial class WorkflowRuntimeRecoveryService(IPostgresEventTransac
             {
                 var rows = await transactions.ExecuteOnceAsync(async (db, ct) =>
                 {
-                    await db.ExecuteAsync(TradeDbWorkflowRuntimeSql.LockDecisionStream, [unconfirmed.Stream], ct).ConfigureAwait(false);
-                    return await db.QueryAsync(TradeDbWorkflowRuntimeSql.ReadDecisionOutcome, [unconfirmed.View.WorkflowId.Value],
+                    await db.ExecuteAsync(TradeDbSql.LockDecisionStream, [unconfirmed.Stream], ct).ConfigureAwait(false);
+                    return await db.QueryAsync(TradeDbSql.ReadDecisionOutcome, [unconfirmed.View.WorkflowId.Value],
                         row => row.GetFieldValue<byte[]>(0), ct).ConfigureAwait(false);
                 }, deadline.Token).ConfigureAwait(false);
                 if (rows.Count == 0) { resident.ConfirmOutcome(unconfirmed.View.WorkflowId.Value); return; }

@@ -128,7 +128,10 @@ public sealed class MarketDataDbContextConventionTests
             "TomasAI.IFM.Application.Storage",
             "MarketDataDb",
             "MarketDataDbContextExtensions.cs");
-        var lines = File.ReadAllLines(sourcePath);
+        var extensionClass = TomasAI.IFM.Application.Storage.IntegrationTests.Conventions.StorageSource.Parse(sourcePath, File.ReadAllText(sourcePath))
+            .Root.DescendantNodes().OfType<Microsoft.CodeAnalysis.CSharp.Syntax.ClassDeclarationSyntax>()
+            .Single(type => type.Identifier.ValueText == "MarketDataDbContextExtensions");
+        var lines = extensionClass.ToFullString().Split('\n');
         var extensionBlocks = lines
             .Where(line => line.StartsWith("    extension", StringComparison.Ordinal))
             .ToArray();

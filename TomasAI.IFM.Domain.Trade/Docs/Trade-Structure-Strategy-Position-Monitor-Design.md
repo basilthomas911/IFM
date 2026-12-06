@@ -1,6 +1,6 @@
 # Trade Structure, Strategy, Position, and Monitor Design
 
-> **Strategy catalog direction (2026-09-06):** Reusable strategy logic, payoff structures, variants and management-policy references are planned in ConfigurationDb. The durable executed trade/position/monitor facts described here remain Trade-domain responsibilities. Future trades must retain exact selected strategy/structure/variant/deployment versions rather than infer behavior from a legacy family enum or display label. New parameter metadata does not implement a new position, risk or exit evaluator. TradeSelection implementation is on hold. See [ConfigurationDb strategy catalog design](../../TomasAI.IFM.Application.Storage/Docs/ConfigurationDb-Strategy-Catalog-Design-v1.0.md).
+> **Strategy catalog direction (2026-09-06):** Reusable strategy logic, payoff structures, variants and management-policy references are planned in ConfigurationDb. The durable executed trade/position/monitor facts described here remain Trade-domain responsibilities. Future trades must retain exact selected strategy/structure/variant/deployment versions rather than infer behavior from a legacy family enum or display label. New parameter metadata does not implement a new position, risk or exit evaluator. TradeSelection implementation is on hold. See [ConfigurationDb strategy catalog design](../../Documents/system/Storage/ConfigurationDb-Strategy-Catalog-Design-v1.0.md).
 
 Date: 2026-08-17  
 Status: Initial authoritative design baseline  

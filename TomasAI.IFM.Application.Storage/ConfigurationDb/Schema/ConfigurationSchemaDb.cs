@@ -1,7 +1,7 @@
 using System.Globalization;
 using Microsoft.Extensions.Logging;
 using TomasAI.IFM.Domain.Reference.Shared.ParameterSets;
-using TomasAI.IFM.Application.Storage.SchemaDb;
+using TomasAI.IFM.Framework.Storage.SchemaDb;
 using TomasAI.IFM.Framework.Storage;
 using TomasAI.IFM.Shared.Storage;
 using static TomasAI.IFM.Application.Storage.ConfigurationDb.Schema.ConfigurationSchemaSql;
@@ -107,6 +107,7 @@ public sealed class ConfigurationSchemaDb : SchemaDbContext<ConfigurationSchemaD
             new("parameter_strategy_option_chain_bias_rows_call_delta", CreateParameterStrategyOptionChainBiasRowsCallDelta, DropParameterStrategyOptionChainBiasRowsCallDelta),
             new("parameter_strategy_option_chain_bias_rows_put_wing_widths", CreateParameterStrategyOptionChainBiasRowsPutWingWidths, DropParameterStrategyOptionChainBiasRowsPutWingWidths),
             new("parameter_strategy_option_chain_bias_rows_call_wing_widths", CreateParameterStrategyOptionChainBiasRowsCallWingWidths, DropParameterStrategyOptionChainBiasRowsCallWingWidths),
+            .. EsDailyParameterDefinitions(),
             new("parameter_revision_fence", CreateParameterRevisionFence, DropParameterRevisionFence),
             new("parameter_projection_pending", CreateParameterProjectionPending, DropParameterProjectionPending),
             new("parameter_projection_record", CreateParameterProjectionRecord, DropParameterProjectionRecord),
@@ -145,6 +146,20 @@ public sealed class ConfigurationSchemaDb : SchemaDbContext<ConfigurationSchemaD
             new("parameter_catalog_startup_report_outcomes_key", CreateParameterCatalogStartupReportOutcomesKey, DropParameterCatalogStartupReportOutcomesKey),
             new("configuration_baseline_application", CreateConfigurationBaselineApplication, DropConfigurationBaselineApplication),
         ];
+
+    static IEnumerable<SchemaObjectDefinition> EsDailyParameterDefinitions()
+    {
+        // Use the same typed column map as persistence, including nested references
+        // and collection rows. New contracts must not silently lack their child tables.
+        foreach (var table in ParameterValueMapping.Tables.Where(value => value.Name.StartsWith("parameter_es_daily_", StringComparison.Ordinal)))
+        {
+            var columns = string.Join(",\n", table.Columns.Select(column => $"{column.Name} {ParameterValueMapping.SqlType(column.Type)}"));
+            var create = string.Format(CultureInfo.InvariantCulture,
+                table.Parent is null ? CreateEsDailyRootTableTemplate : CreateEsDailyChildTableTemplate,
+                table.Name, columns, table.Parent?.Name);
+            yield return new(table.Name, create, string.Format(CultureInfo.InvariantCulture, DropEsDailyTableTemplate, table.Name));
+        }
+    }
 
     static string RegisteredParameterSchemaSeeds()
         => string.Join("\n", ParameterSchemaRegistry.Default.Definitions.Select(schema =>

@@ -105,6 +105,7 @@ public sealed class NativeOptionsRecoveryLiveIntegrationTests(ITestOutputHelper 
         var injectedAt = DateTimeOffset.UtcNow;
         var watch = Stopwatch.StartNew();
         var observedRecovering = false;
+        var observedRequestedErrorInHealth = false;
         TimeSpan? recoveredAt = null;
         Guid? incident = null;
         RecoveryRecord[] persisted = [];
@@ -130,7 +131,7 @@ public sealed class NativeOptionsRecoveryLiveIntegrationTests(ITestOutputHelper 
                 if (!next.Healthy && next.Lifecycle == "Recovering")
                 {
                     Assert.False(string.IsNullOrWhiteSpace(next.Error));
-                    observedRecovering |= next.Error == RequestedReason;
+                    observedRequestedErrorInHealth |= next.Error == RequestedReason;
                 }
                 if (next.Healthy && next.Lifecycle == "Healthy" && next.WorkerInstanceId != old.WorkerInstanceId && next.GenerationId != old.GenerationId)
                     recoveredAt ??= watch.Elapsed;
@@ -144,6 +145,16 @@ public sealed class NativeOptionsRecoveryLiveIntegrationTests(ITestOutputHelper 
                     && x.Kind == "Started" && x.LatestError == RequestedReason && x.OccurredAtUtc >= injectedAt.AddSeconds(-1)).ToArray();
                 Assert.True(candidates.Length <= 1, "Another controlled recovery raced this test; audit correlation is ambiguous.");
                 if (candidates.Length == 1) incident ??= candidates[0].OperationId;
+                // An idle dataset can recover before the first HTTP/NATS health
+                // read. The pre-installed audit subscription retains the exact
+                // requested error even then. A later coverage change must not
+                // masquerade as our controlled recovery.
+                if (candidates.Length == 1)
+                {
+                    Assert.Equal(RequestedReason, candidates[0].OriginalError);
+                    Assert.False(candidates[0].MonitoringReady);
+                    observedRecovering = true;
+                }
                 if (incident is { } id && (lastHistoryRead == TimeSpan.MinValue || watch.Elapsed - lastHistoryRead >= TimeSpan.FromSeconds(1)))
                 {
                     persisted = await History(date, id);
@@ -161,7 +172,7 @@ public sealed class NativeOptionsRecoveryLiveIntegrationTests(ITestOutputHelper 
                 }
                 await Task.Delay(100, token);
             }
-            Assert.True(observedRecovering, "Never observed the controlled Recovering error.");
+            Assert.True(observedRecovering, "Never observed the correlated native recovery start and requested error.");
             var started = Assert.Single(persisted, x => x.Kind == "Started");
             Assert.Equal(RequestedReason, started.LatestError);
             Assert.False(string.IsNullOrWhiteSpace(started.OriginalError));
@@ -201,6 +212,7 @@ public sealed class NativeOptionsRecoveryLiveIntegrationTests(ITestOutputHelper 
             Save("verification-summary.json", new { Passed = true, RequestOperation = operation, AuditOperation = incident,
                 RecoverySeconds = recoveredAt!.Value.TotalSeconds, ObservationSeconds = watch.Elapsed.TotalSeconds, Samples = samples,
                 ObservedRecoveringWithError = observedRecovering, HealthyError = (string?)null, HistoryKinds = persisted.Select(x => x.Kind),
+                ObservedRequestedErrorInHealth = observedRequestedErrorInHealth, RecoveryErrorEvidence = "Correlated native Started audit and persisted history",
                 PriorHistoryRecordsPreserved = prior.Length, SameHostProcess = true, FuturesUnchangedAndHealthy = true, FuturesTraffic = traffic });
             output.WriteLine($"PASS: error cleared after {recoveredAt.Value.TotalSeconds:F2}s; audit={incident}; {samples} futures samples; prior facts retained={prior.Length}.");
         }

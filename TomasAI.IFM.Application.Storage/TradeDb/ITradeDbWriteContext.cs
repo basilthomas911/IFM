@@ -1,3 +1,13 @@
+using System.Security.Cryptography;
+using TomasAI.IFM.Application.MarketData.Recovery;
+using TomasAI.IFM.Application.EventSourcing;
+using TomasAI.IFM.Domain.Reference.Shared.ViewModels;
+using TomasAI.IFM.Domain.Trade.Shared;
+using TomasAI.IFM.Domain.Trade.Shared.Trade.Position;
+using TomasAI.IFM.Framework.Serialization;
+using TomasAI.IFM.Shared.EventSourcing.ViewModels;
+using TomasAI.IFM.Domain.MarketData.Shared;
+
 using TomasAI.IFM.Domain.BrokerAccount.Query.Model;
 using TomasAI.IFM.Domain.Trade.Shared;
 using TomasAI.IFM.Domain.Trade.Shared.ViewModels;
@@ -14,6 +24,35 @@ namespace TomasAI.IFM.Application.Storage.TradeDb;
 /// <summary>Typed trade mutations and caller-owned transaction projection writes.</summary>
 public interface ITradeDbWriteContext : IEnlistedTradeDbWriter, IBrokerAccountProjectionWriter
 {
+    /// <summary>ScheduleEodRecoveryAsync typed persistence operation.</summary>
+/// <param name="id">The supplied id.</param>
+/// <param name="date">The supplied date.</param>
+/// <param name="boundaryUtc">The supplied boundaryUtc.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+Task ScheduleEodRecoveryAsync(StrategyPositionId id, DateOnly date, DateTime boundaryUtc, CancellationToken token);
+    /// <summary>ClaimEodRecoveryAsync typed persistence operation.</summary>
+/// <param name="now">The supplied now.</param>
+/// <param name="leaseUntil">The supplied leaseUntil.</param>
+/// <param name="leaseId">The supplied leaseId.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+Task<PositionEndOfDayJob?> ClaimEodRecoveryAsync(DateTimeOffset now, DateTimeOffset leaseUntil, Guid leaseId, CancellationToken token);
+    /// <summary>FinishEodRecoveryAsync typed persistence operation.</summary>
+/// <param name="job">The supplied job.</param>
+/// <param name="now">The supplied now.</param>
+/// <param name="nextAttemptAt">The supplied nextAttemptAt.</param>
+/// <param name="state">The supplied state.</param>
+/// <param name="error">The supplied error.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+Task FinishEodRecoveryAsync(PositionEndOfDayJob job, DateTimeOffset now, DateTimeOffset nextAttemptAt, string state, string error, CancellationToken token);
+    /// <summary>SaveEodQuoteAsync typed persistence operation.</summary>
+/// <param name="acquired">The supplied acquired.</param>
+/// <param name="token">The supplied token.</param>
+/// <returns>The persistence operation result.</returns>
+Task SaveEodQuoteAsync(AcquiredPositionClosingQuote acquired, CancellationToken token);
+
     /// <summary>Upsert Order Composition through the typed trade persistence boundary.</summary>
     /// <param name="completed">The completed supplied by the caller.</param>
     /// <param name="token">Cancels the database operation.</param>

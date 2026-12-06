@@ -1,3 +1,4 @@
+using TomasAI.IFM.Framework.Caching;
 using System.Collections.Concurrent;
 using TomasAI.IFM.Application.Storage;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared;

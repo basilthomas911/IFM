@@ -47,7 +47,9 @@ public static class DatabentoServiceCollectionExtensions
             services.TryAddSingleton(options);
             services.TryAddSingleton<DatabentoHistoricalProvider>();
             services.TryAddSingleton<IMarketDataHistoricalProvider>(provider =>
-                provider.GetRequiredService<DatabentoHistoricalProvider>());
+                options.MaximumCostUsd is { } ceiling
+                    ? new HistoricalCostCeilingProvider(provider.GetRequiredService<DatabentoHistoricalProvider>(), ceiling)
+                    : provider.GetRequiredService<DatabentoHistoricalProvider>());
             return services;
         }
     }

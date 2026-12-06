@@ -84,7 +84,10 @@ public abstract class BaseEventSourceCommandActor<TActor>(
                 ?? throw new InvalidOperationException(
                     $"{nameof(ICommandAuditLogger)} must be registered before command actors start.");
             cancellationToken.ThrowIfCancellationRequested();
-            await OnStartup(_context, cancellationToken).ConfigureAwait(false);
+            await ActorSystemBootstrap.For(supervisor).InitializeAsync(
+                () => OnStartup(_context, cancellationToken)).ConfigureAwait(false);
+            await ActorSystemBootstrap.For(supervisor).RegisterActorAsync(this, Id, 1,
+                token => OnApplicationStartup(_context, token), cancellationToken).ConfigureAwait(false);
             Volatile.Write(ref _lifecycle, 2);
         }
         catch (Exception startupFailure)
@@ -511,6 +514,7 @@ public abstract class BaseEventSourceCommandActor<TActor>(
     protected virtual ValueTask OnCommandFinishedAsync(ICommandActorContext<TActor> context, ICommand? command)
         => ValueTask.CompletedTask;
 
+    protected virtual ValueTask OnApplicationStartup(ICommandActorContext<TActor> context, CancellationToken cancellationToken) => ValueTask.CompletedTask;
     protected virtual ValueTask OnStartup(ICommandActorContext<TActor> context) => ValueTask.CompletedTask;
     protected virtual ValueTask OnStartup(
         ICommandActorContext<TActor> context,

@@ -127,7 +127,7 @@ public sealed class IndicatorDeliveryFixture : IAsyncDisposable
                 var api = Substitute.For<IMarketDataApi>(); context.MarketDataApi.Returns(api);
                 api.TryGetFuturesTermStructureContracts("VX", out Arg.Any<FuturesTermStructureContracts>())
                     .Returns(call => { call[1] = new FuturesTermStructureContracts(
-                        ContractModel(Contract, "VX", new(2026, 9, 16)), ContractModel("VXV6", "VX", new(2026, 10, 21))); return CatalogAvailable; });
+                        ContractModel("VXU6", "VX", new(2026, 9, 16)), ContractModel("VXV6", "VX", new(2026, 10, 21))); return CatalogAvailable; });
                 Bind<UpdateFuturesVxTermStructureSignalCommand, FuturesVxTermStructureSignalEntityId>(context, command => command.Observation.SourceSequence);
                 Actor = factory?.Invoke(kind, context) ?? new FuturesVxTermStructureSignalRealtimeActor(context); break;
             }
@@ -149,6 +149,8 @@ public sealed class IndicatorDeliveryFixture : IAsyncDisposable
         if (Kind is "Vwap" or "VxTermStructure")
         {
             var trade = RealtimeMailboxSafetyFixture.Trade(sequence);
+            if (Kind == "VxTermStructure")
+                trade = trade with { EntityId = trade.EntityId with { ContractId = "VXU6" }, Price = trade.Price with { ContractId = "VXU6" } };
             source = trade with { VwapCheckpoint = new()
             {
                 StreamEpochId = trade.Price.Trade!.Value.StreamEpochId, RecoveryGenerationId = Guid.Empty,

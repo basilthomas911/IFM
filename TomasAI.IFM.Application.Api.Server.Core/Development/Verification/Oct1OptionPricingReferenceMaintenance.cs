@@ -1,3 +1,4 @@
+using TomasAI.IFM.Application.Storage.Composition;
 using TomasAI.IFM.Domain.MarketData.Shared.QueryParameters;
 using TomasAI.IFM.Domain.MarketData.Securities.Persistence;
 using Microsoft.Extensions.Logging;
@@ -27,7 +28,7 @@ internal static class Oct1OptionPricingReferenceMaintenance
             throw new InvalidOperationException("Oct 1 reference publication requires Development and explicit live-qualification opt-in.");
 
         using var logs = LoggerFactory.Create(_ => { });
-        var settings = TomasAI.IFM.Application.Storage.ApplicationStorageConnections.CreatePostgres(
+        var settings = TomasAI.IFM.Application.Storage.Composition.ApplicationStorageConnections.CreatePostgres(
             config["IFM_TEST_POSTGRES_CONNECTION"] ?? config["Storage:PostgresConnection"]
                 ?? config.GetConnectionString("EventSourceActorDbConnection")
                 ?? throw new InvalidOperationException("The shared PostgreSQL application connection is required."));

@@ -41,7 +41,7 @@ public sealed class WorkflowPublicationOwner(IPostgresEventTransaction transacti
     }
     public Task<IntrinsicTimeStrategyWorkflowView?> ReadCurrentAsync(Guid workflowId,CancellationToken token)=>transactions.ExecuteOnceAsync(async(db,ct)=>
     {
-        var rows=await db.QueryAsync(TradeDbWorkflowRuntimeSql.ReadDecisionOutcome,[workflowId],row=>row.GetFieldValue<byte[]>(0),ct).ConfigureAwait(false);
+        var rows=await db.QueryAsync(TradeDbSql.ReadDecisionOutcome,[workflowId],row=>row.GetFieldValue<byte[]>(0),ct).ConfigureAwait(false);
         return rows.Count==1?MessagePackSerializer.Deserialize<IntrinsicTimeStrategyWorkflowView>(rows[0]):null;
     },token);
     public async Task<WorkflowPublicationDisposition?> ReconcileAsync(WorkflowPublication item,IIntrinsicTimeStrategyWorkflowRealtimeContext context,CancellationToken token)
@@ -49,7 +49,7 @@ public sealed class WorkflowPublicationOwner(IPostgresEventTransaction transacti
         var expected=new CommandAuditMessagePackCodec().Serialize(item.Command);
         var observed=await transactions.ExecuteOnceAsync(async(db,ct)=>
         {
-            await db.ExecuteAsync(TradeDbWorkflowRuntimeSql.LockDecisionStream,[item.Command.StreamId],ct).ConfigureAwait(false);
+            await db.ExecuteAsync(TradeDbSql.LockDecisionStream,[item.Command.StreamId],ct).ConfigureAwait(false);
             var audited=await db.QueryAsync("SELECT commandpayloadsha256,commandpayload,commandpayloadformat,commandpayloadversion FROM command_log WHERE commandid=$1 AND streamid=$2;",[item.Command.CommandId,item.Command.StreamId],row=>(Hash:row.GetFieldValue<byte[]>(0),Payload:row.GetFieldValue<byte[]>(1),Format:row.GetInt16(2),Version:row.GetInt32(3)),ct).ConfigureAwait(false);
             if(audited.Count>0)
             {
@@ -58,7 +58,7 @@ public sealed class WorkflowPublicationOwner(IPostgresEventTransaction transacti
                 if(!CryptographicOperations.FixedTimeEquals(expected.Sha256,row.Hash)&&!LegacyReservationPresentationMatches(item,row.Payload,row.Format,row.Version))throw new InvalidDataException("Authoritative workflow command hash conflicts with captured output.");
                 return (Accepted:true,View:(IntrinsicTimeStrategyWorkflowView?)null);
             }
-            var rows=await db.QueryAsync(TradeDbWorkflowRuntimeSql.ReadDecisionOutcome,[item.Intent.WorkflowId.Value],row=>row.GetFieldValue<byte[]>(0),ct).ConfigureAwait(false);
+            var rows=await db.QueryAsync(TradeDbSql.ReadDecisionOutcome,[item.Intent.WorkflowId.Value],row=>row.GetFieldValue<byte[]>(0),ct).ConfigureAwait(false);
             return (Accepted:false,View:rows.Count==1?MessagePackSerializer.Deserialize<IntrinsicTimeStrategyWorkflowView>(rows[0]):null);
         },token).ConfigureAwait(false);
         if(observed.Accepted)return WorkflowPublicationDisposition.Accepted;
@@ -86,7 +86,7 @@ public sealed class WorkflowPublicationOwner(IPostgresEventTransaction transacti
             var stopped=new CommandAuditMessagePackCodec().Serialize(stop);
             var confirmed=await transactions.ExecuteOnceAsync(async(db,ct)=>
             {
-                await db.ExecuteAsync(TradeDbWorkflowRuntimeSql.LockDecisionStream,[stop.StreamId],ct).ConfigureAwait(false);
+                await db.ExecuteAsync(TradeDbSql.LockDecisionStream,[stop.StreamId],ct).ConfigureAwait(false);
                 var rows=await db.QueryAsync("SELECT commandpayloadsha256 FROM command_log WHERE commandid=$1 AND streamid=$2;",[stop.CommandId,stop.StreamId],row=>row.GetFieldValue<byte[]>(0),ct).ConfigureAwait(false);
                 if(rows.Count!=1)return false;
                 if(!CryptographicOperations.FixedTimeEquals(stopped.Sha256,rows[0]))throw new InvalidDataException("Workflow interruption receipt conflicts with captured intent.");

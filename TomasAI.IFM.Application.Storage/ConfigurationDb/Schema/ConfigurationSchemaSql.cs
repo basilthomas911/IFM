@@ -10,6 +10,39 @@ public static class ConfigurationSchemaSql
             baseline_id uuid PRIMARY KEY,
             source_event_id bigint NOT NULL UNIQUE,
             source_cut bigint NOT NULL
+
+            );
+        """;
+
+    /// <summary>Creates the generated ES/Daily parameter table with its ownership constraints.</summary>
+    internal const string CreateEsDailyChildTableTemplate =
+        """
+        CREATE TABLE IF NOT EXISTS reference_configuration.{0} (
+            owner_set_id uuid NOT NULL,
+            owner_version integer NOT NULL,
+            row_path text NOT NULL,
+            parent_path text NULL,
+            ordinal integer NOT NULL CHECK(ordinal>=0),
+            {1},
+            PRIMARY KEY(owner_set_id,owner_version,row_path),
+            FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
+            FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.{2}(owner_set_id,owner_version,row_path), CHECK(parent_path IS NOT NULL), UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
+        );
+        """;
+
+    /// <summary>Creates the generated ES/Daily parameter table with its ownership constraints.</summary>
+    internal const string CreateEsDailyRootTableTemplate =
+        """
+        CREATE TABLE IF NOT EXISTS reference_configuration.{0} (
+            owner_set_id uuid NOT NULL,
+            owner_version integer NOT NULL,
+            row_path text NOT NULL,
+            parent_path text NULL,
+            ordinal integer NOT NULL CHECK(ordinal>=0),
+            {1},
+            PRIMARY KEY(owner_set_id,owner_version,row_path),
+            FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
+            CHECK(row_path='$' AND parent_path IS NULL AND ordinal=0)
         );
         """;
 
@@ -32,7 +65,8 @@ public static class ConfigurationSchemaSql
             CONSTRAINT ck_intrinsic_time_strategy_workflow_parameter_set_version CHECK (version > 0),
             CONSTRAINT ck_intrinsic_time_strategy_workflow_parameter_set_schema_version CHECK (schema_version > 0),
             CONSTRAINT ck_intrinsic_time_strategy_workflow_parameter_set_hash CHECK (length(payload_sha256) = 64)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_intrinsic_time_strategy_workflow_parameter_set_effective
         ON reference_configuration.intrinsic_time_strategy_workflow_parameter_set (status, effective_from_utc DESC);
         CREATE INDEX IF NOT EXISTS ix_intrinsic_time_strategy_workflow_parameter_set_target_horizon_effective
@@ -136,7 +170,8 @@ public static class ConfigurationSchemaSql
             created_utc timestamptz NOT NULL DEFAULT now(),
             updated_utc timestamptz NOT NULL DEFAULT now(),
             UNIQUE(group_name,internal_value)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_lookup_definition_group_order
             ON reference_configuration.lookup_definition(group_name,display_order,id);
         CREATE OR REPLACE FUNCTION reference_configuration.guard_lookup_definition() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -170,7 +205,8 @@ public static class ConfigurationSchemaSql
             created_by text NOT NULL,
             PRIMARY KEY (parameter_set_id, version),
             CHECK ((status=0 AND effective_from_utc IS NULL AND retired_at_utc IS NULL) OR (status=1 AND effective_from_utc IS NOT NULL AND retired_at_utc IS NULL) OR (status=2 AND effective_from_utc IS NOT NULL AND retired_at_utc IS NOT NULL AND retired_at_utc >= effective_from_utc))
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_market_condition_assessment_effective
         ON reference_configuration.market_condition_assessment_parameter_set
         (market_profile_id,instrument_root,target_horizon,status,effective_from_utc DESC);CREATE OR REPLACE FUNCTION reference_configuration.guard_market_condition_assessment_parameter_set()
@@ -240,7 +276,8 @@ public static class ConfigurationSchemaSql
             CONSTRAINT ck_market_condition_parameter_set_version CHECK (version > 0),
             CONSTRAINT ck_market_condition_parameter_set_schema_version CHECK (schema_version > 0),
             CONSTRAINT ck_market_condition_parameter_set_hash CHECK (length(payload_sha256) = 64)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_market_condition_parameter_set_effective
         ON reference_configuration.market_condition_parameter_set (status, effective_from_utc DESC);
         CREATE INDEX IF NOT EXISTS ix_market_condition_parameter_set_target_horizon_effective
@@ -346,7 +383,8 @@ public static class ConfigurationSchemaSql
             CONSTRAINT ck_order_composition_parameter_set_version CHECK (version > 0),
             CONSTRAINT ck_order_composition_parameter_set_schema_version CHECK (schema_version > 0),
             CONSTRAINT ck_order_composition_parameter_set_hash CHECK (length(payload_sha256) = 64)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_order_composition_parameter_set_effective
         ON reference_configuration.order_composition_parameter_set (status, effective_from_utc DESC);
         CREATE INDEX IF NOT EXISTS ix_order_composition_parameter_set_target_horizon_effective
@@ -448,7 +486,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_set_id,owner_version,row_path),
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             CHECK(row_path='$' AND parent_path IS NULL AND ordinal=0)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog assignment reference schema objects.</summary>
@@ -469,7 +508,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_assignment(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog assignment scope schema objects.</summary>
@@ -495,7 +535,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_assignment(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog audit schema objects.</summary>
@@ -521,7 +562,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_set_id,owner_version,row_path),
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             CHECK(row_path='$' AND parent_path IS NULL AND ordinal=0)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog audit after schema objects.</summary>
@@ -544,7 +586,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_audit(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog audit after assignment schema objects.</summary>
@@ -569,7 +612,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_audit_after(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog audit after assignment reference schema objects.</summary>
@@ -590,7 +634,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_audit_after_assignment(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog audit after assignment scope schema objects.</summary>
@@ -616,7 +661,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_audit_after_assignment(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog audit after reference schema objects.</summary>
@@ -637,7 +683,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_audit_after(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog audit before schema objects.</summary>
@@ -660,7 +707,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_audit(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog audit before assignment schema objects.</summary>
@@ -685,7 +733,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_audit_before(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog audit before assignment reference schema objects.</summary>
@@ -706,7 +755,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_audit_before_assignment(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog audit before assignment scope schema objects.</summary>
@@ -732,7 +782,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_audit_before_assignment(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog audit before reference schema objects.</summary>
@@ -753,7 +804,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_audit_before(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog startup schema objects.</summary>
@@ -775,7 +827,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_set_id,owner_version,row_path),
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             CHECK(row_path='$' AND parent_path IS NULL AND ordinal=0)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog startup plan schema objects.</summary>
@@ -797,7 +850,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_startup(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog startup plan issues schema objects.</summary>
@@ -815,7 +869,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_startup_plan(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog startup plan steps schema objects.</summary>
@@ -836,7 +891,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_startup_plan(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog startup plan steps consumers schema objects.</summary>
@@ -859,7 +915,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_startup_plan_steps(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog startup plan steps consumers key schema objects.</summary>
@@ -879,7 +936,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_startup_plan_steps_consumers(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog startup plan steps key schema objects.</summary>
@@ -899,7 +957,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_startup_plan_steps(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog startup report schema objects.</summary>
@@ -921,7 +980,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_set_id,owner_version,row_path),
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             CHECK(row_path='$' AND parent_path IS NULL AND ordinal=0)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog startup report outcomes schema objects.</summary>
@@ -941,7 +1001,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_startup_report(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog startup report outcomes key schema objects.</summary>
@@ -961,7 +1022,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_startup_report_outcomes(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog startup scopes schema objects.</summary>
@@ -986,7 +1048,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_startup(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog startup scopes reference schema objects.</summary>
@@ -1007,7 +1070,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_startup_scopes(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog startup scopes scope schema objects.</summary>
@@ -1033,7 +1097,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_startup_scopes(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog startup versions schema objects.</summary>
@@ -1062,7 +1127,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_startup(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog startup versions legacy source schema objects.</summary>
@@ -1084,7 +1150,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_startup_versions(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog startup versions reference schema objects.</summary>
@@ -1105,7 +1172,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_startup_versions(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog version schema objects.</summary>
@@ -1133,7 +1201,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_set_id,owner_version,row_path),
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             CHECK(row_path='$' AND parent_path IS NULL AND ordinal=0)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog version legacy source schema objects.</summary>
@@ -1155,7 +1224,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_version(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter catalog version reference schema objects.</summary>
@@ -1176,7 +1246,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_set_id,owner_version) REFERENCES reference_configuration.parameter_projection_record(kind,owner_id,owner_version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_catalog_version(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter futures iti signal schema objects.</summary>
@@ -1195,7 +1266,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_set_id,owner_version,row_path),
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             CHECK(row_path='$' AND parent_path IS NULL AND ordinal=0)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter futures iti signal default trading days schema objects.</summary>
@@ -1214,7 +1286,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_futures_iti_signal(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter iron condor market selection schema objects.</summary>
@@ -1234,7 +1307,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_set_id,owner_version,row_path),
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             CHECK(row_path='$' AND parent_path IS NULL AND ordinal=0)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter iron condor market selection symbols schema objects.</summary>
@@ -1255,7 +1329,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_iron_condor_market_selection(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter option volatility consumer rules schema objects.</summary>
@@ -1290,7 +1365,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_set_id,owner_version,row_path),
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             CHECK(row_path='$' AND parent_path IS NULL AND ordinal=0)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter option volatility consumer rules numerical rules schema objects.</summary>
@@ -1313,7 +1389,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_option_volatility_consumer_rules(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter option volatility retention schema objects.</summary>
@@ -1348,7 +1425,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_set_id,owner_version,row_path),
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             CHECK(row_path='$' AND parent_path IS NULL AND ordinal=0)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter option volatility retention historical sources schema objects.</summary>
@@ -1365,7 +1443,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_option_volatility_retention(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter option volatility retention isolated environments schema objects.</summary>
@@ -1382,7 +1461,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_option_volatility_retention(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter option volatility series schema objects.</summary>
@@ -1437,7 +1517,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_set_id,owner_version,row_path),
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             CHECK(row_path='$' AND parent_path IS NULL AND ordinal=0)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter option volatility series eligible product families schema objects.</summary>
@@ -1454,7 +1535,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_option_volatility_series(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter option volatility series pricers schema objects.</summary>
@@ -1472,7 +1554,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_option_volatility_series(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter option volatility series pricers pricer versions schema objects.</summary>
@@ -1489,7 +1572,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_option_volatility_series_pricers(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter projection pending schema objects.</summary>
@@ -1497,7 +1581,8 @@ public static class ConfigurationSchemaSql
         """
         CREATE TABLE IF NOT EXISTS reference_configuration.parameter_projection_pending (
             event_id bigint PRIMARY KEY CHECK(event_id > 0)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter projection record schema objects.</summary>
@@ -1510,7 +1595,8 @@ public static class ConfigurationSchemaSql
             content_sha256 text NOT NULL,
             PRIMARY KEY(kind,owner_id,owner_version),
             CHECK(length(content_sha256)=64)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS reference_configuration.parameter_catalog_operation (
             operation_id uuid PRIMARY KEY,
             entity_id uuid NOT NULL,
@@ -1521,16 +1607,19 @@ public static class ConfigurationSchemaSql
             committed_at_ticks bigint NOT NULL,
             fact_sha256 text NOT NULL,
             UNIQUE(kind,entity_id,revision)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS reference_configuration.parameter_catalog_migration (
             migration_id smallint PRIMARY KEY,
             source_cut bigint NOT NULL
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS reference_configuration.parameter_catalog_startup_state (
             run_id uuid PRIMARY KEY,
             revision bigint NOT NULL,
             active boolean NOT NULL
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter regime discovery schema objects.</summary>
@@ -1561,7 +1650,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_set_id,owner_version,row_path),
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             CHECK(row_path='$' AND parent_path IS NULL AND ordinal=0)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter regime discovery data quality schema objects.</summary>
@@ -1580,7 +1670,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_regime_discovery(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter regime discovery data quality approved c 65f3d75001b7 schema objects.</summary>
@@ -1597,7 +1688,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_regime_discovery_data_quality(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter regime discovery data quality supported  450c80e543a1 schema objects.</summary>
@@ -1614,7 +1706,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_regime_discovery_data_quality(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter regime discovery freshness schema objects.</summary>
@@ -1631,7 +1724,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_regime_discovery(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter regime discovery fusion schema objects.</summary>
@@ -1657,7 +1751,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_regime_discovery(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter regime discovery horizon schema objects.</summary>
@@ -1675,7 +1770,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_regime_discovery(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter regime discovery horizon time frames schema objects.</summary>
@@ -1695,7 +1791,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_regime_discovery_horizon(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter regime discovery market structure schema objects.</summary>
@@ -1724,7 +1821,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_regime_discovery(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter regime discovery observation metrics schema objects.</summary>
@@ -1746,7 +1844,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_regime_discovery(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter regime discovery signal metrics schema objects.</summary>
@@ -1770,7 +1869,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_regime_discovery(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter regime discovery signal requirements schema objects.</summary>
@@ -1795,7 +1895,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_regime_discovery(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter regime discovery trend schema objects.</summary>
@@ -1826,7 +1927,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_regime_discovery(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter regime discovery volatility schema objects.</summary>
@@ -1852,7 +1954,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_regime_discovery(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter registry schema objects.</summary>
@@ -1863,7 +1966,8 @@ public static class ConfigurationSchemaSql
             code text NOT NULL UNIQUE,
             name text NOT NULL,
             enabled boolean NOT NULL DEFAULT true
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS reference_configuration.parameter_component (
             component_id uuid PRIMARY KEY,
             code text NOT NULL UNIQUE,
@@ -1871,7 +1975,8 @@ public static class ConfigurationSchemaSql
             name text NOT NULL,
             editor_code text NOT NULL,
             enabled boolean NOT NULL DEFAULT true
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS reference_configuration.parameter_schema_version (
             component_code text NOT NULL REFERENCES reference_configuration.parameter_component(code),
             schema_version integer NOT NULL CHECK(schema_version>0),
@@ -1879,7 +1984,8 @@ public static class ConfigurationSchemaSql
             schema_sha256 text NOT NULL CHECK(schema_sha256 ~ '^[0-9a-f]{64}$'),
             schema_json jsonb NOT NULL CHECK(jsonb_typeof(schema_json)='object'),
             PRIMARY KEY(component_code,schema_version)
-        );
+
+            );
         INSERT INTO reference_configuration.parameter_area(area_id,code,name)
         VALUES(md5('parameter-area:strategy-workflow')::uuid,'strategy-workflow','Strategy Workflow') ON CONFLICT DO NOTHING;
         INSERT INTO reference_configuration.parameter_area(area_id,code,name)
@@ -1890,6 +1996,14 @@ public static class ConfigurationSchemaSql
         VALUES(md5('parameter-area:option-spread-strategy')::uuid,'option-spread-strategy','Option Spread Strategy Defaults') ON CONFLICT DO NOTHING;
         INSERT INTO reference_configuration.parameter_component(component_id,code,area_id,name,editor_code)
         VALUES(md5('parameter-component:strategy-workflow.regime-discovery')::uuid,'strategy-workflow.regime-discovery',md5('parameter-area:strategy-workflow')::uuid,'Regime Discovery','regime-discovery') ON CONFLICT DO NOTHING;
+        INSERT INTO reference_configuration.parameter_component(component_id,code,area_id,name,editor_code)
+        VALUES(md5('parameter-component:strategy-workflow.es-daily-portfolio')::uuid,'strategy-workflow.es-daily-portfolio',md5('parameter-area:strategy-workflow')::uuid,'ES Daily Portfolio','scalar-properties') ON CONFLICT DO NOTHING;
+        INSERT INTO reference_configuration.parameter_component(component_id,code,area_id,name,editor_code)
+        VALUES(md5('parameter-component:strategy-workflow.es-daily-strategy')::uuid,'strategy-workflow.es-daily-strategy',md5('parameter-area:strategy-workflow')::uuid,'ES Daily Strategy','scalar-properties') ON CONFLICT DO NOTHING;
+        INSERT INTO reference_configuration.parameter_component(component_id,code,area_id,name,editor_code)
+        VALUES(md5('parameter-component:strategy-workflow.es-daily-failure-filter')::uuid,'strategy-workflow.es-daily-failure-filter',md5('parameter-area:strategy-workflow')::uuid,'ES Daily Failure Filter','scalar-properties') ON CONFLICT DO NOTHING;
+        INSERT INTO reference_configuration.parameter_component(component_id,code,area_id,name,editor_code)
+        VALUES(md5('parameter-component:strategy-workflow.es-daily-morning-guard')::uuid,'strategy-workflow.es-daily-morning-guard',md5('parameter-area:strategy-workflow')::uuid,'ES Daily Morning Guard','scalar-properties') ON CONFLICT DO NOTHING;
         INSERT INTO reference_configuration.parameter_component(component_id,code,area_id,name,editor_code)
         VALUES(md5('parameter-component:market-data-analytics.futures-iti-signal')::uuid,'market-data-analytics.futures-iti-signal',md5('parameter-area:market-data-analytics')::uuid,'Future ITI Signal','scalar-properties') ON CONFLICT DO NOTHING;
         INSERT INTO reference_configuration.parameter_component(component_id,code,area_id,name,editor_code)
@@ -1919,7 +2033,8 @@ public static class ConfigurationSchemaSql
         CREATE TABLE IF NOT EXISTS reference_configuration.parameter_revision_fence (
             singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),
             revision bigint NOT NULL CHECK(revision>=0)
-        );
+
+            );
         INSERT INTO reference_configuration.parameter_revision_fence(singleton,revision) VALUES(true,0) ON CONFLICT(singleton) DO NOTHING;
         """;
 
@@ -1935,32 +2050,37 @@ public static class ConfigurationSchemaSql
             legacy_sha256 text NOT NULL,
             legacy_codec text NOT NULL,
             PRIMARY KEY(legacy_kind,legacy_set_id,legacy_version)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS reference_configuration.parameter_startup_report (
             run_id uuid NOT NULL,
             revision bigint NOT NULL CHECK(revision>0),
             body jsonb NOT NULL CHECK(jsonb_typeof(body)='object'),
             PRIMARY KEY(run_id,revision)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS reference_configuration.parameter_startup_run (
             run_id uuid PRIMARY KEY,
             body jsonb NOT NULL CHECK(jsonb_typeof(body)='object'),
             active boolean NOT NULL DEFAULT true
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS reference_configuration.parameter_set_audit (
             operation_id uuid PRIMARY KEY,
             entity_id uuid NOT NULL,
             revision bigint NOT NULL CHECK(revision>0),
             body jsonb NOT NULL CHECK(jsonb_typeof(body)='object'),
             UNIQUE(entity_id,revision)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS reference_configuration.parameter_set (
             set_id uuid PRIMARY KEY,
             component_code text NOT NULL,
             name text NOT NULL,
             description text NOT NULL,
             revision bigint NOT NULL CHECK(revision>0)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS reference_configuration.parameter_set_version (
             set_id uuid NOT NULL REFERENCES reference_configuration.parameter_set(set_id),
             version integer NOT NULL CHECK(version>0),
@@ -1968,7 +2088,8 @@ public static class ConfigurationSchemaSql
             status smallint NOT NULL CHECK(status IN(0,1,2)),
             body jsonb NOT NULL CHECK(jsonb_typeof(body)='object'),
             PRIMARY KEY(set_id,version)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS reference_configuration.parameter_operation (
             operation_id uuid PRIMARY KEY,
             set_id uuid NOT NULL REFERENCES reference_configuration.parameter_set(set_id),
@@ -1977,12 +2098,14 @@ public static class ConfigurationSchemaSql
             version integer NOT NULL,
             committed_at_utc timestamptz NOT NULL DEFAULT now(),
             UNIQUE(set_id,revision)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS reference_configuration.parameter_assignment (
             assignment_id uuid PRIMARY KEY,
             revision bigint NOT NULL CHECK(revision>0),
             body jsonb NOT NULL CHECK(jsonb_typeof(body)='object')
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS reference_configuration.parameter_assignment_revision (
             assignment_id uuid NOT NULL REFERENCES reference_configuration.parameter_assignment(assignment_id),
             revision bigint NOT NULL CHECK(revision>0),
@@ -1990,7 +2113,8 @@ public static class ConfigurationSchemaSql
             request_sha256 text NOT NULL CHECK(request_sha256 ~ '^[0-9a-f]{64}$'),
             body jsonb NOT NULL CHECK(jsonb_typeof(body)='object'),
             PRIMARY KEY(assignment_id,revision)
-        );
+
+            );
         CREATE OR REPLACE FUNCTION reference_configuration.guard_parameter_version() RETURNS trigger
         LANGUAGE plpgsql AS $$
         BEGIN
@@ -2083,7 +2207,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_set_id,owner_version,row_path),
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             CHECK(row_path='$' AND parent_path IS NULL AND ordinal=0)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter strategy option chain bias rows schema objects.</summary>
@@ -2117,7 +2242,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_strategy_option_chain(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter strategy option chain bias rows call delta schema objects.</summary>
@@ -2136,7 +2262,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_strategy_option_chain_bias_rows(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter strategy option chain bias rows call wing widths schema objects.</summary>
@@ -2153,7 +2280,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_strategy_option_chain_bias_rows(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter strategy option chain bias rows put delta schema objects.</summary>
@@ -2172,7 +2300,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_strategy_option_chain_bias_rows(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter strategy option chain bias rows put wing widths schema objects.</summary>
@@ -2189,7 +2318,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_strategy_option_chain_bias_rows(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter value version schema objects.</summary>
@@ -2203,7 +2333,8 @@ public static class ConfigurationSchemaSql
             content_sha256 text NOT NULL CHECK(length(content_sha256)=64),
             codec text NOT NULL,
             PRIMARY KEY(set_id,version)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter vertical spread market selection schema objects.</summary>
@@ -2223,7 +2354,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_set_id,owner_version,row_path),
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             CHECK(row_path='$' AND parent_path IS NULL AND ordinal=0)
-        );
+
+            );
         """;
 
     /// <summary>Creates the parameter vertical spread market selection symbols schema objects.</summary>
@@ -2242,7 +2374,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.parameter_vertical_spread_market_selection(owner_set_id,owner_version,row_path),
             UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
-        );
+
+            );
         """;
 
     /// <summary>Creates the reference configuration schema objects.</summary>
@@ -2270,7 +2403,8 @@ public static class ConfigurationSchemaSql
             CONSTRAINT ck_regime_discovery_parameter_set_version CHECK (version > 0),
             CONSTRAINT ck_regime_discovery_parameter_set_schema_version CHECK (schema_version > 0),
             CONSTRAINT ck_regime_discovery_parameter_set_hash CHECK (length(payload_sha256) = 64)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_regime_discovery_parameter_set_effective
         ON reference_configuration.regime_discovery_parameter_set (status, effective_from_utc DESC);
         CREATE INDEX IF NOT EXISTS ix_regime_discovery_parameter_set_target_horizon_effective
@@ -2297,7 +2431,8 @@ public static class ConfigurationSchemaSql
             CONSTRAINT ck_risk_management_parameter_set_version CHECK (version > 0),
             CONSTRAINT ck_risk_management_parameter_set_schema_version CHECK (schema_version > 0),
             CONSTRAINT ck_risk_management_parameter_set_hash CHECK (length(payload_sha256) = 64)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_risk_management_parameter_set_effective
         ON reference_configuration.risk_management_parameter_set (status, effective_from_utc DESC);
         CREATE INDEX IF NOT EXISTS ix_risk_management_parameter_set_target_horizon_effective
@@ -2316,7 +2451,8 @@ public static class ConfigurationSchemaSql
             created_by text NOT NULL CHECK(length(trim(created_by))>0),
             PRIMARY KEY(kind,id),
             UNIQUE(kind,code)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS reference_configuration.strategy_catalog_version (
             kind smallint NOT NULL,
             id uuid NOT NULL,
@@ -2349,7 +2485,8 @@ public static class ConfigurationSchemaSql
             CHECK((kind=7 AND horizon IN (1,2,3)) OR (kind<>7 AND horizon=0)),
             CHECK((kind=4 AND side<>'' AND bias<>'' AND premium_mode<>'') OR (kind<>4 AND side='' AND bias='' AND premium_mode='')),
             CHECK(((status=0 AND effective_from_utc IS NULL AND published_by IS NULL AND retired_at_utc IS NULL AND retired_by IS NULL) OR (status=1 AND effective_from_utc IS NOT NULL AND length(trim(published_by))>0 AND retired_at_utc IS NULL AND retired_by IS NULL) OR (status=2 AND effective_from_utc IS NOT NULL AND length(trim(published_by))>0 AND retired_at_utc>=effective_from_utc AND length(trim(retired_by))>0)) IS TRUE)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_strategy_catalog_effective ON reference_configuration.strategy_catalog_version(kind,status,horizon,effective_from_utc);
 
         CREATE OR REPLACE FUNCTION reference_configuration.guard_strategy_catalog_identity() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -2398,7 +2535,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_kind,owner_id,owner_version,target_kind,target_id,target_version),
             FOREIGN KEY(owner_kind,owner_id,owner_version) REFERENCES reference_configuration.strategy_catalog_version(kind,id,version),
             FOREIGN KEY(target_kind,target_id,target_version) REFERENCES reference_configuration.strategy_catalog_version(kind,id,version)
-        );
+
+            );
         CREATE OR REPLACE TRIGGER guard_strategy_family_membership BEFORE INSERT OR UPDATE OR DELETE ON reference_configuration.strategy_family_membership
         FOR EACH ROW EXECUTE FUNCTION reference_configuration.guard_strategy_catalog_child();
 
@@ -2412,7 +2550,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_kind,owner_id,owner_version,target_kind,target_id,target_version),
             FOREIGN KEY(owner_kind,owner_id,owner_version) REFERENCES reference_configuration.strategy_catalog_version(kind,id,version),
             FOREIGN KEY(target_kind,target_id,target_version) REFERENCES reference_configuration.strategy_catalog_version(kind,id,version)
-        );
+
+            );
         CREATE OR REPLACE TRIGGER guard_strategy_structure_assignment BEFORE INSERT OR UPDATE OR DELETE ON reference_configuration.strategy_structure_assignment
         FOR EACH ROW EXECUTE FUNCTION reference_configuration.guard_strategy_catalog_child();
 
@@ -2426,7 +2565,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_kind,owner_id,owner_version,target_kind,target_id,target_version),
             FOREIGN KEY(owner_kind,owner_id,owner_version) REFERENCES reference_configuration.strategy_catalog_version(kind,id,version),
             FOREIGN KEY(target_kind,target_id,target_version) REFERENCES reference_configuration.strategy_catalog_version(kind,id,version)
-        );
+
+            );
         CREATE OR REPLACE TRIGGER guard_strategy_deployment_structure_variant BEFORE INSERT OR UPDATE OR DELETE ON reference_configuration.strategy_deployment_structure_variant
         FOR EACH ROW EXECUTE FUNCTION reference_configuration.guard_strategy_catalog_child();
 
@@ -2439,7 +2579,8 @@ public static class ConfigurationSchemaSql
             capability_version integer NOT NULL CHECK(capability_version>0),
             PRIMARY KEY(owner_kind,owner_id,owner_version,role,code,capability_version),
             FOREIGN KEY(owner_kind,owner_id,owner_version) REFERENCES reference_configuration.strategy_catalog_version(kind,id,version)
-        );
+
+            );
         CREATE OR REPLACE TRIGGER guard_strategy_capability_requirement BEFORE INSERT OR UPDATE OR DELETE ON reference_configuration.strategy_capability_requirement
         FOR EACH ROW EXECUTE FUNCTION reference_configuration.guard_strategy_catalog_child();
 
@@ -2452,7 +2593,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_kind,owner_id,owner_version,group_key),
             FOREIGN KEY(owner_kind,owner_id,owner_version) REFERENCES reference_configuration.strategy_catalog_version(kind,id,version),
             FOREIGN KEY(owner_kind,owner_id,owner_version,after_group) REFERENCES reference_configuration.structure_expiry_group(owner_kind,owner_id,owner_version,group_key) DEFERRABLE INITIALLY DEFERRED
-        );
+
+            );
         CREATE OR REPLACE TRIGGER guard_structure_expiry_group BEFORE INSERT OR UPDATE OR DELETE ON reference_configuration.structure_expiry_group
         FOR EACH ROW EXECUTE FUNCTION reference_configuration.guard_strategy_catalog_child();
 
@@ -2470,7 +2612,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_id,owner_version) REFERENCES reference_configuration.strategy_catalog_version(kind,id,version),
             CHECK((instrument_class='Futures' AND option_right='None') OR (instrument_class='FuturesOption' AND option_right IN ('Call','Put'))),
             FOREIGN KEY(owner_kind,owner_id,owner_version,expiry_group) REFERENCES reference_configuration.structure_expiry_group(owner_kind,owner_id,owner_version,group_key)
-        );
+
+            );
         CREATE OR REPLACE TRIGGER guard_structure_leg_definition BEFORE INSERT OR UPDATE OR DELETE ON reference_configuration.structure_leg_definition
         FOR EACH ROW EXECUTE FUNCTION reference_configuration.guard_strategy_catalog_child();
 
@@ -2488,7 +2631,8 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_kind,owner_id,owner_version) REFERENCES reference_configuration.strategy_catalog_version(kind,id,version),
             FOREIGN KEY(structure_kind,structure_id,structure_version,leg_key) REFERENCES reference_configuration.structure_leg_definition(owner_kind,owner_id,owner_version,leg_key),
             FOREIGN KEY(owner_kind,owner_id,owner_version,structure_kind,structure_id,structure_version) REFERENCES reference_configuration.strategy_catalog_version(kind,id,version,parent_kind,parent_id,parent_version)
-        );
+
+            );
         CREATE OR REPLACE TRIGGER guard_structure_variant_leg_rule BEFORE INSERT OR UPDATE OR DELETE ON reference_configuration.structure_variant_leg_rule
         FOR EACH ROW EXECUTE FUNCTION reference_configuration.guard_strategy_catalog_child();
 
@@ -2502,7 +2646,8 @@ public static class ConfigurationSchemaSql
             currency text NOT NULL,
             PRIMARY KEY(owner_kind,owner_id,owner_version,product_id),
             FOREIGN KEY(owner_kind,owner_id,owner_version) REFERENCES reference_configuration.strategy_catalog_version(kind,id,version)
-        );
+
+            );
         CREATE OR REPLACE TRIGGER guard_strategy_deployment_product BEFORE INSERT OR UPDATE OR DELETE ON reference_configuration.strategy_deployment_product
         FOR EACH ROW EXECUTE FUNCTION reference_configuration.guard_strategy_catalog_child();
 
@@ -2517,7 +2662,8 @@ public static class ConfigurationSchemaSql
             payload_sha256 text NOT NULL CHECK(payload_sha256 ~ '^[0-9a-f]{64}$'),
             PRIMARY KEY(owner_kind,owner_id,owner_version,role),
             FOREIGN KEY(owner_kind,owner_id,owner_version) REFERENCES reference_configuration.strategy_catalog_version(kind,id,version)
-        );
+
+            );
         CREATE OR REPLACE TRIGGER guard_strategy_deployment_parameter_binding BEFORE INSERT OR UPDATE OR DELETE ON reference_configuration.strategy_deployment_parameter_binding
         FOR EACH ROW EXECUTE FUNCTION reference_configuration.guard_strategy_catalog_child();
 
@@ -2532,7 +2678,8 @@ public static class ConfigurationSchemaSql
             PRIMARY KEY(owner_kind,owner_id,owner_version,role),
             FOREIGN KEY(owner_kind,owner_id,owner_version) REFERENCES reference_configuration.strategy_catalog_version(kind,id,version),
             FOREIGN KEY(parameter_kind,parameter_id,parameter_version) REFERENCES reference_configuration.strategy_catalog_version(kind,id,version)
-        );
+
+            );
         CREATE OR REPLACE TRIGGER guard_strategy_deployment_catalog_parameter_binding BEFORE INSERT OR UPDATE OR DELETE ON reference_configuration.strategy_deployment_catalog_parameter_binding
         FOR EACH ROW EXECUTE FUNCTION reference_configuration.guard_strategy_catalog_child();
 
@@ -2544,7 +2691,8 @@ public static class ConfigurationSchemaSql
             legacy_version bigint NOT NULL CHECK(legacy_version>0),
             PRIMARY KEY(owner_kind,owner_id,owner_version,legacy_id,legacy_version),
             FOREIGN KEY(owner_kind,owner_id,owner_version) REFERENCES reference_configuration.strategy_catalog_version(kind,id,version)
-        );
+
+            );
         CREATE OR REPLACE TRIGGER guard_legacy_trade_strategy_family_mapping BEFORE INSERT OR UPDATE OR DELETE ON reference_configuration.legacy_trade_strategy_family_mapping
         FOR EACH ROW EXECUTE FUNCTION reference_configuration.guard_strategy_catalog_child();
         CREATE OR REPLACE FUNCTION reference_configuration.require_strategy_catalog_sealed() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -2580,7 +2728,8 @@ public static class ConfigurationSchemaSql
             CONSTRAINT ck_strategy_position_risk_parameter_set_version CHECK (version > 0),
             CONSTRAINT ck_strategy_position_risk_parameter_set_schema_version CHECK (schema_version > 0),
             CONSTRAINT ck_strategy_position_risk_parameter_set_hash CHECK (length(payload_sha256) = 64)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_strategy_position_risk_parameter_set_effective
         ON reference_configuration.strategy_position_risk_parameter_set (status, effective_from_utc DESC);
         CREATE INDEX IF NOT EXISTS ix_strategy_position_risk_parameter_set_target_horizon_effective
@@ -2680,7 +2829,8 @@ public static class ConfigurationSchemaSql
             CONSTRAINT ck_trade_selection_parameter_set_version CHECK (version > 0),
             CONSTRAINT ck_trade_selection_parameter_set_schema_version CHECK (schema_version > 0),
             CONSTRAINT ck_trade_selection_parameter_set_hash CHECK (length(payload_sha256) = 64)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_trade_selection_parameter_set_effective
         ON reference_configuration.trade_selection_parameter_set (status, effective_from_utc DESC);
         CREATE INDEX IF NOT EXISTS ix_trade_selection_parameter_set_target_horizon_effective
@@ -2778,7 +2928,8 @@ public static class ConfigurationSchemaSql
             created_utc timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY(series_id,methodology_version),
             CHECK(effective_until_utc IS NULL OR effective_until_utc > effective_from_utc)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_volatility_series_definition_effective
         ON reference_configuration.volatility_series_definition(environment,series_id,effective_from_utc DESC);
         CREATE OR REPLACE FUNCTION reference_configuration.guard_volatility_series_definition()
@@ -2797,6 +2948,12 @@ public static class ConfigurationSchemaSql
     internal const string DropConfigurationBaselineApplication =
         """
         DROP TABLE IF EXISTS reference_configuration.configuration_baseline_application;
+        """;
+
+    /// <summary>Drops the supplied generated ES/Daily parameter table.</summary>
+    internal const string DropEsDailyTableTemplate =
+        """
+        DROP TABLE IF EXISTS reference_configuration.{0};
         """;
 
     /// <summary>Drops the intrinsic time strategy workflow parameter set schema objects.</summary>
@@ -3420,4 +3577,5 @@ public static class ConfigurationSchemaSql
         VALUES ('{0}',{1},'{2}','{3}','{4}'::jsonb)
         ON CONFLICT(component_code,schema_version) DO NOTHING;
         """;
+
 }

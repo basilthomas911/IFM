@@ -7,7 +7,7 @@ namespace TomasAI.IFM.Framework.Storage.ScyllaDb;
 public sealed class ScyllaRawTradeUdtSerializer : UdtSerializer
 {
     static bool IsRawTrade(IColumnInfo info) => info is UdtColumnInfo udt
-        && udt.Name.EndsWith(".tick_trade_item_v1", StringComparison.Ordinal);
+        && udt.Name.EndsWith(".tick_trade_item", StringComparison.Ordinal);
 
     public override object Deserialize(ushort protocolVersion, byte[] buffer, int offset, int length, IColumnInfo typeInfo)
         => IsRawTrade(typeInfo)

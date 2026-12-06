@@ -65,7 +65,7 @@ fn selections_match_unchanged_hybrid_decimal_and_delta_rules() {
 }
 
 
-/// Verifies that retained display matches hybrid without changing raw eligibility.
+/// Retains hybrid non-quote display values while enforcing the native complete-book guard.
 #[test]
 fn retained_display_matches_hybrid_without_changing_raw_eligibility() {
     use ifm_ui_egui::{
@@ -88,13 +88,21 @@ fn retained_display_matches_hybrid_without_changing_raw_eligibility() {
     let previous = read("previous");
     let incoming = read("incoming");
     let original = incoming.clone();
+    let mut expected = read("merged");
+    // The frozen hybrid oracle predates the complete-book rule. Its C2 input
+    // has only a bid and no previous book; native display must not promote it.
+    let c2 = expected["Contracts"].as_array_mut().unwrap().iter_mut()
+        .find(|row| row["ContractId"] == "C2").unwrap();
+    c2["Bid"] = serde_json::Value::Null;
+    c2["IsStale"] = true.into();
+    c2["SelectionValid"] = false.into();
     assert_eq!(
         j(merge_display(
             Some(&serde_json::from_value(previous.clone()).unwrap()),
             &serde_json::from_value(incoming.clone()).unwrap()
         )
         .unwrap()),
-        read("merged")
+        expected
     );
     assert_eq!(incoming, original);
     let frozen = read("frozen");

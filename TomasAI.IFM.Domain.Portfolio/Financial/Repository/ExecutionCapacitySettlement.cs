@@ -8,6 +8,7 @@ using TomasAI.IFM.Domain.Trade.Shared.Order;
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution;
 using TomasAI.IFM.Shared.EventSourcing;
 using TomasAI.IFM.Shared.EventSourcing.ViewModels;
+using TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model;
 using static TomasAI.IFM.Domain.Portfolio.Financial.Repository.FinancialRepositorySupport;
 
 namespace TomasAI.IFM.Domain.Portfolio.Financial.Repository;
@@ -22,6 +23,9 @@ internal static class ExecutionCapacitySettlement
             row => new EventLogReadModel(row.GetInt64(0), row.GetString(1), row.GetString(2), row.GetInt64(3),
                 row.GetFieldValue<byte[]>(4), row.GetGuid(5), row.GetString(6), row.GetInt64(7)), token).ConfigureAwait(false);
         var events = sources.Select(row => row.ToDomainEvent()).ToArray();
+        if (outcome.ClosedUnits != 0)
+            return await PrepareClosureAsync(db, portfolioId, outcome, financialRevision, events.OfType<OrderExecutionChangedEvent>().SingleOrDefault(), token).ConfigureAwait(false);
+        Require(outcome.ClosingExecutionId == Guid.Empty, FinancialReasons.InvalidContract, "Closing identity requires an exact full-closure outcome.");
         TradeOrderDefinition order;
         long sourceVersion;
         if (outcome.UnsubmittedExpiry)
@@ -70,6 +74,10 @@ internal static class ExecutionCapacitySettlement
             return new() { Outcome = prior.Outcome, SourceEventVersion = prior.SourceEventVersion };
         Require(prior is null || outcome.FilledUnits >= prior.Outcome.FilledUnits,
             FinancialReasons.SourceConflict, "Confirmed cumulative fills cannot regress.");
+        // A later opening commission/source update cannot recreate exposure
+        // after its accepted position has already fully closed.
+        if (prior?.Outcome.ClosedUnits > 0)
+            outcome = outcome with { ClosedUnits = prior.Outcome.ClosedUnits, ClosingExecutionId = prior.Outcome.ClosingExecutionId };
         var exposures = await db.QueryAsync(PortfolioDbSql.ReadExecutionCapacityExposures, [outcome.OrderId, portfolioId, outcome.FundId],
             row => new CapacityExposure { ScopeKind = (CapacityScopeKind)row.GetInt32(0), ScopeKey = row.GetString(1),
                 Measure = (CapacityMeasure)row.GetInt32(2), Unit = (CapacityUnit)row.GetInt32(3), Amount = row.GetDecimal(4), MethodVersion = row.GetInt32(5) }, token).ConfigureAwait(false);
@@ -85,8 +93,42 @@ internal static class ExecutionCapacitySettlement
         {
             if (value is null) return (0, 1, 0);
             return (0, (decimal)(value.ApprovedUnits - value.FilledUnits - value.CancelledUnits) / value.ApprovedUnits,
-                (decimal)value.FilledUnits / value.ApprovedUnits);
+                (decimal)(value.FilledUnits - value.ClosedUnits) / value.ApprovedUnits);
         }
+    }
+
+    static async Task<AcceptedExecutionCapacityFacts> PrepareClosureAsync(EnlistedEventTransaction db, int portfolioId,
+        ExecutionCapacityAdjustment outcome, long financialRevision, OrderExecutionChangedEvent? source, CancellationToken token)
+    {
+        var closing = source?.OrderExecutionDefinition;
+        Require(source is { EventId: > 0 } && closing is not null
+            && closing.TradeOrderId.PortfolioId == portfolioId && closing.TradeOrderId.FundId == outcome.FundId
+            && closing.PositionType == TradeOrderPositionType.Closing && closing.Status == OrderExecutionStatus.Filled
+            && closing.ExecutionAttemptId == outcome.ClosingExecutionId && outcome.ClosedUnits == 1
+            && outcome.ApprovedUnits == 1 && outcome.FilledUnits == 1 && outcome.CancelledUnits == 0 && !outcome.UnsubmittedExpiry
+            && closing.TargetPositionId is { IsValid: true } target && target.Trade.OrderId == outcome.OrderId
+            && source.ClosedPositions.Count(position => position.PositionId == target && position.StrategyKind == TradeStrategyKind.FuturesOutright) == 1
+            && FinancialCanonicalHash.Compute(closing) == outcome.ExecutionHash,
+            FinancialReasons.AuthorityDenied, "An exact committed full futures close is required to release position capacity.");
+        var stored = await db.ScalarAsync(PortfolioDbSql.LockAcceptedExecutionCapacity, [outcome.OrderId], token).ConfigureAwait(false);
+        var prior = stored is byte[] bytes ? MessagePackBinarySerializer.Shared.Deserialize<AcceptedExecutionCapacityFacts>(bytes) : null;
+        Require(prior is not null, FinancialReasons.AuthorityDenied, "Accepted opening capacity must precede its close.");
+        if (prior!.Outcome.ClosedUnits == 0)
+        {
+            var original = await db.QueryAsync(PortfolioDbSql.ReadExecutionCapacitySource, [prior.Outcome.SourceCommandId],
+                row => new EventLogReadModel(row.GetInt64(0), row.GetString(1), row.GetString(2), row.GetInt64(3),
+                    row.GetFieldValue<byte[]>(4), row.GetGuid(5), row.GetString(6), row.GetInt64(7)), token).ConfigureAwait(false);
+            var opening = original.Select(row => row.ToDomainEvent()).OfType<OrderExecutionChangedEvent>().SingleOrDefault()?.OrderExecutionDefinition;
+            Require(opening is not null && ExecutionCapacityClosure.Create(closing!, opening, outcome.SourceCommandId) is { } expected
+                && FinancialCanonicalHash.Compute(expected) == FinancialCanonicalHash.Compute(outcome),
+                FinancialReasons.AuthorityDenied, "Closing evidence must exactly offset the original accepted opening position.");
+        }
+        var exposures = await db.QueryAsync(PortfolioDbSql.ReadExecutionCapacityExposures, [outcome.OrderId, portfolioId, outcome.FundId],
+            row => new CapacityExposure { ScopeKind = (CapacityScopeKind)row.GetInt32(0), ScopeKey = row.GetString(1),
+                Measure = (CapacityMeasure)row.GetInt32(2), Unit = (CapacityUnit)row.GetInt32(3), Amount = row.GetDecimal(4), MethodVersion = row.GetInt32(5) }, token).ConfigureAwait(false);
+        var facts = ExecutionCapacityClosure.Complete(prior, outcome, source!.EventId, exposures);
+        await ApplyAsync(db, portfolioId, financialRevision, facts, token).ConfigureAwait(false);
+        return facts;
     }
 
     /// <summary>Replays recorded deltas without rereading broker state or running admission calculations.</summary>

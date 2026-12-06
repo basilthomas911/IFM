@@ -49,7 +49,9 @@ public static class StartRegimeDiscoveryPipeline
                 if (!string.Equals(expectedHash, resolved.PayloadSha256, StringComparison.OrdinalIgnoreCase))
                     return PipelineStartResult<ExecuteRegimeDiscoveryPipelineCommand>.Failed("RD.INIT.CONFIGURATION_HASH", "ConfigurationInvalid", "The effective Regime Discovery parameter hash does not match its payload.").WithParameterSet(resolved.ParameterSet.ParameterSetId, resolved.ParameterSet.Version, resolved.PayloadSha256);
                 }
-                var policy = command.CalculationPolicy ?? context.RegimeDiscoveryExecutionOptions.CalculationPolicy;
+                var policy = command.WorkflowView.DailyFuturesEntry?.EsDaily is not null
+                    ? Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RegimeDiscovery.Model.EmaStackRegimePolicy.Version
+                    : command.CalculationPolicy ?? context.RegimeDiscoveryExecutionOptions.CalculationPolicy;
                 var series = MarketSeriesIdentity.ForContract(command.TriggerEvent.EntityId.ContractId);
                 var request = policy == Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RegimeDiscovery.Model.EmaStackRegimePolicy.Version
                     ? RegimeDiscoverySnapshotRequestFactory.CreateEmaStack(series, resolved.ParameterSet)
@@ -62,7 +64,10 @@ public static class StartRegimeDiscoveryPipeline
                 RegimeDiscoveryMarketSignalSnapshotResult captured;
                 try
                 {
-                    captured = await context.RegimeDiscoverySnapshotProvider.CaptureAsync(request, deadline.Token).ConfigureAwait(false);
+                    captured = command.WorkflowView.DailyFuturesEntry?.EsDaily is { } frozen
+                        ? new RegimeDiscoveryMarketSignalSnapshotResult { IsSuccess = true,
+                            Snapshot = EsDaily.EsDailyFrozenRegime.Snapshot(frozen, context.TimeProvider.GetUtcNow().UtcDateTime) }
+                        : await context.RegimeDiscoverySnapshotProvider.CaptureAsync(request, deadline.Token).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (deadline.IsCancellationRequested)
                 {

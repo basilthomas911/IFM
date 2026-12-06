@@ -283,27 +283,28 @@ public static class SecuritiesDbSql
         WHERE symbol = $1 ORDER BY contractmonth, optiontype, strikeprice, contractid;
         """;
 
-    const string NativeOptionPageSelect =
+    /// <summary>Reads a page strictly after the last key returned to the caller.</summary>
+    internal const string GetNativeOptionContractsContinuationPage =
         """
         SELECT contractid AS "ContractId", description AS "Description", symbol AS "Symbol",
             localsymbol AS "LocalSymbol", securitytype AS "SecurityType", currency AS "Currency", exchange AS "Exchange",
             multiplier AS "Multiplier", contractmonth AS "ContractMonth", strikeprice AS "StrikePrice",
             optiontype AS "OptionType", referencepayload AS "ReferencePayload"
         FROM securities.futures_option_contract_by_symbol WHERE symbol = $1
+        AND (contractmonth,optiontype COLLATE "C",strikeprice,contractid COLLATE "C") > ($2,$3,$4,$5)
+        ORDER BY contractmonth,optiontype COLLATE "C",strikeprice,contractid COLLATE "C" LIMIT $6;
         """;
-
-    const string NativeOptionPageOrder =
-        """ORDER BY contractmonth,optiontype COLLATE "C",strikeprice,contractid COLLATE "C" """;
 
     /// <summary>Reads the first option catalog page in cursor order.</summary>
     internal const string GetNativeOptionContractsFirstPage =
-        NativeOptionPageSelect + "\n" + NativeOptionPageOrder + "LIMIT $2;";
-
-    /// <summary>Reads a page strictly after the last key returned to the caller.</summary>
-    internal const string GetNativeOptionContractsContinuationPage =
-        NativeOptionPageSelect + "\n" +
-        """AND (contractmonth,optiontype COLLATE "C",strikeprice,contractid COLLATE "C") > ($2,$3,$4,$5)""" +
-        "\n" + NativeOptionPageOrder + "LIMIT $6;";
+        """
+        SELECT contractid AS "ContractId", description AS "Description", symbol AS "Symbol",
+            localsymbol AS "LocalSymbol", securitytype AS "SecurityType", currency AS "Currency", exchange AS "Exchange",
+            multiplier AS "Multiplier", contractmonth AS "ContractMonth", strikeprice AS "StrikePrice",
+            optiontype AS "OptionType", referencepayload AS "ReferencePayload"
+        FROM securities.futures_option_contract_by_symbol WHERE symbol = $1
+        ORDER BY contractmonth,optiontype COLLATE "C",strikeprice,contractid COLLATE "C" LIMIT $2;
+        """;
 
     /// <summary>Native PostgreSQL securities persistence.</summary>
     internal const string GetOnTheRunFuturesContract =
@@ -522,4 +523,5 @@ public static class SecuritiesDbSql
         UPDATE securities.futures_contract_rollover
         SET contractid = $1, nextrolloverdate = $2, updatedon = $3, updatedby = $4 WHERE symbol = $5;
         """;
+
 }

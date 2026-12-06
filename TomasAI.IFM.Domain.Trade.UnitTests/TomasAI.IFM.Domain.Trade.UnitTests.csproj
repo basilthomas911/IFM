@@ -10,6 +10,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Include="../test-support/es-morning-strategies/*.json" Link="Fixtures/EsMorning/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../test-support/es-daily-three-strategies/*.json" Link="Fixtures/EsDaily/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="coverlet.collector" Version="10.0.1" />
     <PackageReference Include="FluentAssertions" Version="8.10.0" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.8.1" />

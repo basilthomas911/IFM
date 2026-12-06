@@ -27,7 +27,8 @@ public static class MarketDataServiceSchemaSql
             CONSTRAINT ck_market_data_assignment_role_root CHECK( (contract_role='EsQuarterly' AND root_symbol='ES') OR (contract_role IN ('VxFrontMonth','VxSecondMonth') AND root_symbol='VX')),
             CONSTRAINT ck_market_data_assignment_identifiers CHECK(length(contract_id)>0 AND length(local_symbol)>0),
             CONSTRAINT ck_market_data_assignment_hash CHECK(length(source_contract_hash)=64)
-        );
+
+            );
         """;
 
     /// <summary>Creates the composition route plan.</summary>
@@ -36,7 +37,8 @@ public static class MarketDataServiceSchemaSql
         CREATE TABLE IF NOT EXISTS market_data_service.composition_route_plan (
             plan_id text PRIMARY KEY CHECK(length(plan_id)=64),
             payload jsonb NOT NULL CHECK(octet_length(payload::text)<=1048576)
-        );
+
+            );
         """;
 
     /// <summary>Creates the dataset incidents.</summary>
@@ -52,7 +54,8 @@ public static class MarketDataServiceSchemaSql
             is_open boolean NOT NULL,
             snapshot jsonb NOT NULL,
             row_version bigint NOT NULL CHECK(row_version>0)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_dataset_incident_current_open
           ON market_data_service.dataset_incident_current(is_open,value_date);
         CREATE TABLE IF NOT EXISTS market_data_service.dataset_incident_transition (
@@ -64,7 +67,8 @@ public static class MarketDataServiceSchemaSql
             observed_on_utc timestamptz NOT NULL,
             is_open boolean NOT NULL,
             snapshot jsonb NOT NULL
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_dataset_incident_transition_dataset
           ON market_data_service.dataset_incident_transition(dataset,value_date,observed_on_utc DESC);
         CREATE INDEX IF NOT EXISTS ix_dataset_incident_transition_correlation
@@ -81,7 +85,8 @@ public static class MarketDataServiceSchemaSql
             revision bigint NOT NULL CHECK(revision>=0),
             snapshot jsonb NOT NULL CHECK(octet_length(snapshot::text)<=16777216),
             PRIMARY KEY(scope,dataset)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS market_data_service.stage4_intent_operation (
             scope text NOT NULL,
             dataset text NOT NULL,
@@ -91,7 +96,8 @@ public static class MarketDataServiceSchemaSql
             created_at_utc timestamptz NOT NULL,
             PRIMARY KEY(scope,dataset,operation_id),
             FOREIGN KEY(scope,dataset) REFERENCES market_data_service.stage4_intent_current(scope,dataset)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS market_data_service.stage4_intent_outbox (
             scope text NOT NULL,
             dataset text NOT NULL,
@@ -104,7 +110,8 @@ public static class MarketDataServiceSchemaSql
             PRIMARY KEY(scope,dataset,transition_id),
             UNIQUE(scope,dataset,revision),
             FOREIGN KEY(scope,dataset,operation_id) REFERENCES market_data_service.stage4_intent_operation(scope,dataset,operation_id)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_stage4_intent_outbox_pending
           ON market_data_service.stage4_intent_outbox(scope,dataset,revision) WHERE delivered_at_utc IS NULL;
         CREATE TABLE IF NOT EXISTS market_data_service.stage4_authority_watermark (
@@ -118,7 +125,8 @@ public static class MarketDataServiceSchemaSql
             PRIMARY KEY(scope,dataset,source_id),
             UNIQUE(scope,dataset,owner_digest),
             FOREIGN KEY(scope,dataset) REFERENCES market_data_service.stage4_intent_current(scope,dataset)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS market_data_service.stage4_lease_identity (
             scope text NOT NULL,
             dataset text NOT NULL,
@@ -130,7 +138,8 @@ public static class MarketDataServiceSchemaSql
             released_revision bigint NULL CHECK(released_revision>created_revision),
             PRIMARY KEY(scope,dataset,lease_id),
             FOREIGN KEY(scope,dataset) REFERENCES market_data_service.stage4_intent_current(scope,dataset)
-        );
+
+            );
         """;
 
     /// <summary>Append-only recovery facts; conflicts never overwrite history.</summary>
@@ -151,7 +160,8 @@ public static class MarketDataServiceSchemaSql
             payload text NOT NULL CHECK(octet_length(payload)<=262144),
             source_event_id bigint NOT NULL,
             UNIQUE(operation_id,sequence)
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_marketdata_recovery_date
           ON market_data_service.marketdata_recovery_log(value_date,role,dataset,occurred_at_utc);
         CREATE INDEX IF NOT EXISTS ix_marketdata_recovery_date_order
@@ -191,7 +201,8 @@ public static class MarketDataServiceSchemaSql
             created_by text NOT NULL,
             updated_on_utc timestamptz NOT NULL,
             updated_by text NOT NULL
-        );
+
+            );
         CREATE INDEX IF NOT EXISTS ix_watchdog_status_log_observed ON market_data_service.watchdog_status_log(observed_on_utc DESC);
         CREATE INDEX IF NOT EXISTS ix_watchdog_status_log_value_date ON market_data_service.watchdog_status_log(value_date,observed_on_utc DESC);
         CREATE INDEX IF NOT EXISTS ix_watchdog_status_log_major ON market_data_service.watchdog_status_log(major_status,observed_on_utc DESC);
@@ -239,4 +250,5 @@ public static class MarketDataServiceSchemaSql
         """
         DROP TABLE IF EXISTS market_data_service.watchdog_status_log;
         """;
+
 }

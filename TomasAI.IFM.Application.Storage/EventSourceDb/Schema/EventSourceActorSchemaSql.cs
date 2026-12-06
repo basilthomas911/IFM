@@ -40,7 +40,8 @@ public static class EventSourceActorSchemaSql
             checkpoint_event_version bigint NOT NULL REFERENCES public.event_log(EventVersion) ON DELETE CASCADE,
             PRIMARY KEY (source_stream_id, source_revision),
             UNIQUE (checkpoint_event_version)
-        );
+
+            );
         """;
 
     /// <summary>Creates the business subscription journal.</summary>
@@ -49,7 +50,8 @@ public static class EventSourceActorSchemaSql
         CREATE TABLE IF NOT EXISTS business_subscription_projection_receipt (
             event_id bigint PRIMARY KEY REFERENCES event_log(eventVersion) ON DELETE CASCADE,
             projected_at_utc timestamptz NOT NULL DEFAULT now()
-        );
+
+            );
         ALTER TABLE business_subscription_projection_receipt ADD COLUMN IF NOT EXISTS handoff_completed boolean NOT NULL DEFAULT false;
         CREATE INDEX IF NOT EXISTS business_subscription_receipt_pending_handoff
             ON business_subscription_projection_receipt (event_id) WHERE NOT handoff_completed;
@@ -58,7 +60,8 @@ public static class EventSourceActorSchemaSql
             reason_code text NOT NULL,
             detail text NOT NULL,
             rejected_at_utc timestamptz NOT NULL DEFAULT now()
-        );
+
+            );
         """;
 
     /// <summary>Creates the command log.</summary>
@@ -72,7 +75,8 @@ public static class EventSourceActorSchemaSql
             CommandTimestamp text not null,
             CommandStatus varchar(50) not null,
             CommandData text not null
-        );
+
+            );
         """;
 
     /// <summary>Creates the authoritative event log.</summary>
@@ -88,7 +92,8 @@ public static class EventSourceActorSchemaSql
             EventTimestamp text NOT NULL,
             MessageOriginJson text,
             CONSTRAINT event_log_pkey PRIMARY KEY (EventStreamId, StreamVersion)
-        );
+
+            );
 
         CREATE UNIQUE INDEX IF NOT EXISTS ux_event_log_event_version
         ON public.event_log (EventVersion);
@@ -115,7 +120,8 @@ public static class EventSourceActorSchemaSql
             EventTypeName varchar(512) NOT NULL,
             CONSTRAINT event_name_id_pkey PRIMARY KEY (EventNameId),
             CONSTRAINT event_name_id_eventname_fulleventname_key UNIQUE (EventName, EventTypeName)
-        );
+
+            );
         """;
 
     /// <summary>Creates the event projector outbox v2.</summary>
@@ -139,7 +145,8 @@ public static class EventSourceActorSchemaSql
             CONSTRAINT pk_event_projector_outbox PRIMARY KEY (ProjectorName, EventId, EffectKind),
             CONSTRAINT fk_event_projector_outbox_state FOREIGN KEY (EventId, ProjectorName) REFERENCES event_projector_state(EventId, ProjectorName) ON DELETE CASCADE,
             CONSTRAINT ux_event_projector_outbox_message_id UNIQUE (MessageId)
-        );
+
+            );
 
         ALTER TABLE event_projector_outbox
             ADD COLUMN IF NOT EXISTS DispatchToken uuid,
@@ -178,7 +185,8 @@ public static class EventSourceActorSchemaSql
             UpdatedTimestamp text NOT NULL,
             CONSTRAINT pk_event_projector_state PRIMARY KEY (EventId, ProjectorName),
             CONSTRAINT fk_event_projector_state_event_log FOREIGN KEY (EventId) REFERENCES event_log(EventVersion) ON DELETE CASCADE
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS ix_event_projector_state_projector_outcome
         ON event_projector_state (ProjectorName, Outcome);
@@ -236,7 +244,8 @@ public static class EventSourceActorSchemaSql
             CurrentVersion bigint NOT NULL DEFAULT 0,
             CONSTRAINT entity_type_id_pkey PRIMARY KEY (EventStreamId),
             CONSTRAINT entity_type_id_entitytype_key UNIQUE (EventStream)
-        );
+
+            );
         """;
 
     /// <summary>Adds stream versions and projector checkpoints.</summary>
@@ -258,7 +267,6 @@ public static class EventSourceActorSchemaSql
 
         ALTER TABLE event_log
             ALTER COLUMN StreamVersion SET NOT NULL;
-
 
         ALTER TABLE event_stream_id
             ADD COLUMN IF NOT EXISTS CurrentVersion bigint NOT NULL DEFAULT 0;
@@ -294,7 +302,8 @@ public static class EventSourceActorSchemaSql
             UpdatedAtUtc timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
             CONSTRAINT pk_event_projector_stream_checkpoint PRIMARY KEY (ProjectorName, EventStreamId),
             CONSTRAINT fk_event_projector_stream_checkpoint_stream FOREIGN KEY (EventStreamId) REFERENCES event_stream_id(EventStreamId) ON DELETE CASCADE
-        );
+
+            );
 
         CREATE INDEX IF NOT EXISTS ix_event_projector_checkpoint_event_v3
             ON event_projector_stream_checkpoint (ProjectorName, LastAppliedEventId);
@@ -309,19 +318,71 @@ public static class EventSourceActorSchemaSql
         CREATE SEQUENCE IF NOT EXISTS public.event_log_eventversion_seq;
         """;
 
+    /// <summary>CreateFuturesItiJournal persistence statement.</summary>
+    internal const string CreateFuturesItiJournal =
+        """
+        CREATE TABLE IF NOT EXISTS futures_iti_input_journal (
+            input_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+            command_id uuid NOT NULL UNIQUE,
+            stream text NOT NULL,
+            dataset text NOT NULL,
+            publisher_id integer NOT NULL,
+            instrument_id bigint NOT NULL,
+            stream_epoch uuid NOT NULL,
+            trade_ordinal bigint NOT NULL CHECK (trade_ordinal > 0),
+            market_ticks bigint NOT NULL,
+            payload bytea NOT NULL,
+            UNIQUE (stream, dataset, publisher_id, instrument_id, stream_epoch, trade_ordinal)
+
+            );
+        CREATE INDEX IF NOT EXISTS ix_futures_iti_input_stream ON futures_iti_input_journal (stream, input_id);
+        CREATE TABLE IF NOT EXISTS futures_iti_input_checkpoint (
+            stream text PRIMARY KEY,
+            input_id bigint NOT NULL REFERENCES futures_iti_input_journal(input_id),
+            stream_version bigint NOT NULL,
+            updated_at timestamp with time zone NOT NULL DEFAULT now()
+
+            );
+        CREATE TABLE IF NOT EXISTS futures_iti_journal_root (
+            singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),
+            journal_root uuid NOT NULL
+
+            );
+        CREATE TABLE IF NOT EXISTS futures_iti_epoch_seal (
+            stream text NOT NULL,
+            epoch uuid NOT NULL,
+            last_ordinal bigint NOT NULL,
+            input_id bigint NOT NULL REFERENCES futures_iti_input_journal(input_id),
+            PRIMARY KEY(stream,epoch)
+
+            );
+        CREATE TABLE IF NOT EXISTS futures_iti_epoch_bridge (
+            stream text NOT NULL,
+            from_epoch uuid NOT NULL,
+            to_epoch uuid NOT NULL,
+            last_ordinal bigint NOT NULL,
+            input_id bigint NOT NULL,
+            PRIMARY KEY(stream,from_epoch),
+            UNIQUE(stream,to_epoch)
+
+            );
+        """;
+
     /// <summary>Creates the risk history journal.</summary>
     internal const string CreateRiskHistoryJournal =
         """
         CREATE TABLE IF NOT EXISTS risk_history_projection_progress (
             projection_name text PRIMARY KEY,
             after_event_version bigint NOT NULL CHECK(after_event_version>=0)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS risk_history_projection_receipt (
             projection_name text NOT NULL,
             event_id bigint NOT NULL,
             projected_at_utc timestamptz NOT NULL DEFAULT now(),
             PRIMARY KEY(projection_name,event_id)
-        );
+
+            );
         CREATE TABLE IF NOT EXISTS risk_history_projection_issue (
             projection_name text NOT NULL,
             event_id bigint NOT NULL,
@@ -333,7 +394,8 @@ public static class EventSourceActorSchemaSql
             incoming_hash text NOT NULL,
             detected_at_utc timestamptz NOT NULL DEFAULT now(),
             PRIMARY KEY(projection_name,event_id)
-        );
+
+            );
         """;
 
     /// <summary>Covering lookup for compatible snapshot types in one stream; avoids reading unrelated event types or payload pages.</summary>
@@ -452,6 +514,12 @@ public static class EventSourceActorSchemaSql
         DROP SEQUENCE IF EXISTS public.event_log_eventversion_seq;
         """;
 
+    /// <summary>DropFuturesItiJournal persistence statement.</summary>
+    internal const string DropFuturesItiJournal =
+        """
+        DROP TABLE IF EXISTS futures_iti_epoch_bridge; DROP TABLE IF EXISTS futures_iti_epoch_seal; DROP TABLE IF EXISTS futures_iti_input_checkpoint; DROP TABLE IF EXISTS futures_iti_input_journal; DROP TABLE IF EXISTS futures_iti_journal_root;
+        """;
+
     /// <summary>Drops the message origin metadata.</summary>
     internal const string DropMessageOriginMetadata =
         """
@@ -471,4 +539,5 @@ public static class EventSourceActorSchemaSql
         """
         DROP INDEX IF EXISTS public.ix_event_log_stream_name_version;
         """;
+
 }

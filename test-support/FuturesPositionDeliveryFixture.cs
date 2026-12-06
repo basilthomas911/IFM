@@ -126,6 +126,7 @@ public sealed class FuturesPositionDeliveryFixture : IAsyncDisposable
             : source with { PositionSnapshot = position };
     }
     public ValueTask Start() => Actor.StartAsync(supervisor);
+    public ActorSystemBootstrap Bootstrap => ActorSystemBootstrap.For(supervisor);
     public async Task<bool> Deliver(PositionChangedEvent source)
     {
         var message = new Delivery(source);

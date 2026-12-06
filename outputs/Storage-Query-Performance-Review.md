@@ -1557,7 +1557,7 @@ PostgreSQL SQL and ScyllaDB CQL. 1 definition and 0 schema or migration statemen
 
 | Definition | SQL shape | Assessment | Performance finding |
 | --- | --- | --- | --- |
-| [ReadOneRow](<C:/repos/IFM/TomasAI.IFM.Application.Storage/SchemaDb/SchemaDbSql.cs:7>) | SELECT `{managedTable}` · limit | Maintenance | One row per managed table as a provider readability gate. Compare a smaller projection only after confirming the gate is allowed to stop checking full-row readability. |
+| [ReadOneRow](<C:/repos/IFM/TomasAI.IFM.Framework.Storage/SchemaDb/SchemaDbSql.cs:7>) | SELECT `{managedTable}` · limit | Maintenance | One row per managed table as a provider readability gate. Compare a smaller projection only after confirming the gate is allowed to stop checking full-row readability. |
 
 ## SecuritiesDb
 

@@ -15,7 +15,7 @@ internal sealed class EventProjectorOutboxDispatcher(
     EventProjectorReliabilityOptions options,
     string projectorName,
     Func<IEvent, CancellationToken, ValueTask> publishAsync,
-    ILogger logger) : IAsyncDisposable
+    ILogger logger, Func<CancellationToken, Task>? processingAdmission = null) : IAsyncDisposable
 {
     readonly IEventSourceActorDbContext _eventSource = eventSource ?? throw new ArgumentNullException(nameof(eventSource));
     readonly EventProjectorReliabilityOptions _options = (options ?? throw new ArgumentNullException(nameof(options))).Validate();
@@ -80,6 +80,8 @@ internal sealed class EventProjectorOutboxDispatcher(
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Projector boundary records an isolated projection failure or cleanup error; failures must not silently stop unrelated projection processing.")]
     async Task RunAsync(CancellationToken cancellationToken)
     {
+        if (processingAdmission is not null)
+            await processingAdmission(cancellationToken).ConfigureAwait(false);
         while (!cancellationToken.IsCancellationRequested)
         {
             try

@@ -8,6 +8,7 @@ using NpgsqlTypes;
 using TomasAI.IFM.Application.Storage.EventSourceDb;
 using TomasAI.IFM.Framework.Storage;
 using TomasAI.IFM.Shared.Storage;
+using TomasAI.IFM.Shared.EventSourcing.ViewModels;
 using Xunit;
 
 namespace TomasAI.IFM.Application.Storage.IntegrationTests.FrameworkStorage.Postgres;
@@ -27,7 +28,16 @@ public sealed class PostgresPositionalParameterCatalogTests
             ["MaintenanceSourceStream"] = "HasCommittedMaintenanceStream",
             ["MaintenanceSourceStreams"] = "ReadMaintenanceSourceEvents",
             ["RetryEventProjectorExecution"] = "TryRetryEventProjectorExecution",
-            ["SkipEventProjectorExecution"] = "TrySkipEventProjectorExecution"
+            ["SkipEventProjectorExecution"] = "TrySkipEventProjectorExecution",
+            ["AppendFuturesItiInputs"] = "AppendFuturesItiJournalInputs",
+            ["InvalidateFuturesItiSeals"] = "InvalidateFuturesItiEpochSeals",
+            ["ReadFuturesItiSource"] = "ReadOriginalFuturesItiJournalInput",
+            ["CheckpointFuturesItiInput"] = "UpsertFuturesItiInputCheckpoint",
+            ["BindFuturesItiRoot"] = "BindFuturesItiJournalRoot",
+            ["ReadFuturesItiBridge"] = "ReadFuturesItiEpochBridge",
+            ["BridgeFuturesItiEpoch"] = "InsertFuturesItiEpochBridge",
+            ["SealFuturesItiEpoch"] = "UpsertFuturesItiEpochSeal",
+            ["ResidentFenceValues"] = "ResidentAcquireFence"
         };
 
     [Theory]
@@ -102,6 +112,20 @@ public sealed class PostgresPositionalParameterCatalogTests
     static IEnumerable<ExpectedParameter> ExpandExpectedParameters(Type type, object value)
     {
         type = Nullable.GetUnderlyingType(type) ?? type;
+        if (type == typeof(IReadOnlyList<FuturesItiJournalInput>))
+        {
+            var inputs = (IReadOnlyList<FuturesItiJournalInput>)value;
+            yield return new(typeof(Guid[]), inputs.Select(input => input.CommandId).ToArray(), null);
+            yield return new(typeof(string[]), inputs.Select(input => input.Stream).ToArray(), null);
+            yield return new(typeof(string[]), inputs.Select(input => input.Dataset).ToArray(), null);
+            yield return new(typeof(int[]), inputs.Select(input => input.PublisherId).ToArray(), null);
+            yield return new(typeof(long[]), inputs.Select(input => input.InstrumentId).ToArray(), null);
+            yield return new(typeof(Guid[]), inputs.Select(input => input.Epoch).ToArray(), null);
+            yield return new(typeof(long[]), inputs.Select(input => input.Ordinal).ToArray(), null);
+            yield return new(typeof(long[]), inputs.Select(input => input.MarketTicks).ToArray(), null);
+            yield return new(typeof(byte[][]), inputs.Select(input => input.Payload).ToArray(), null);
+            yield break;
+        }
         if (!typeof(IBindValue).IsAssignableFrom(type))
         {
             yield return new ExpectedParameter(type, value, null);
@@ -125,6 +149,9 @@ public sealed class PostgresPositionalParameterCatalogTests
         }
 
         var value = index + 1;
+        if (type == typeof(IReadOnlyList<FuturesItiJournalInput>))
+            return new FuturesItiJournalInput[] { new(new Guid(value, 0, 0, new byte[8]), "stream-2", "dataset-3", 4,
+                5, new Guid(value + 5, 0, 0, new byte[8]), 7, 8, [9]) };
         if (type == typeof(string)) return $"value-{value}";
         if (type == typeof(int)) return value;
         if (type == typeof(long)) return (long)value;
@@ -134,6 +161,9 @@ public sealed class PostgresPositionalParameterCatalogTests
         if (type == typeof(byte[])) return new byte[] { (byte)value };
         if (type == typeof(int[])) return new[] { value };
         if (type == typeof(string[])) return new[] { $"value-{value}" };
+        if (type == typeof(Guid[])) return new[] { new Guid(value, 0, 0, new byte[8]) };
+        if (type == typeof(long[])) return new[] { (long)value };
+        if (type == typeof(byte[][])) return new[] { new byte[] { (byte)value } };
         throw new InvalidOperationException($"No PostgreSQL test sentinel exists for {type}.");
     }
 
@@ -148,6 +178,9 @@ public sealed class PostgresPositionalParameterCatalogTests
         if (type == typeof(byte[])) return NpgsqlDbType.Bytea;
         if (type == typeof(int[])) return NpgsqlDbType.Array | NpgsqlDbType.Integer;
         if (type == typeof(string[])) return NpgsqlDbType.Array | NpgsqlDbType.Text;
+        if (type == typeof(Guid[])) return NpgsqlDbType.Array | NpgsqlDbType.Uuid;
+        if (type == typeof(long[])) return NpgsqlDbType.Array | NpgsqlDbType.Bigint;
+        if (type == typeof(byte[][])) return NpgsqlDbType.Array | NpgsqlDbType.Bytea;
         throw new InvalidOperationException($"No PostgreSQL type expectation exists for {type}.");
     }
 

@@ -42,6 +42,7 @@ public static class RiskPreparation
         RiskUnitModel.Require(expiry > now, "RM.TIME.EXPIRED");
         var fundLoss = financial.Limits.SingleOrDefault(x => x.ScopeKind == CapacityScopeKind.Fund && string.Equals(x.ScopeKey, FinancialScopeKeys.Fund(candidate.FundId), StringComparison.Ordinal) && x.Measure == CapacityMeasure.LossCharge && x.Unit == CapacityUnit.Usd);
         RiskUnitModel.Require(fundLoss is { Enabled: true } && financial.MaximumRiskPerTrade > 0, "RM.AUTHORITY.LIMIT_MISSING");
+        ValidateEsDailyCapacity(view, financial, candidate.FundId);
         // This version explicitly uses available settled cash as its conservative capital basis, not unverified NAV.
         var authority = new RiskSizingAuthority(candidate.PortfolioId, candidate.FundId, candidate.DeploymentKey, FinancialScopeKeys.Underlying(candidate.Product.Symbol, candidate.Product.Exchange, candidate.Product.Currency), financial.AvailableCash, Math.Max(0, financial.AvailableCash), Math.Min(fundLoss!.Maximum, financial.MaximumRiskPerTrade), financial.Limits.ToImmutableArray(), financial.Usage.ToImmutableArray(), now, expiry, financial.Environment);
         var policy = parameters.Sizing();
@@ -80,5 +81,16 @@ public static class RiskPreparation
         var validation = new List<ValidationError>().ValidateRiskFields(request);
         RiskUnitModel.Require(validation.Count == 0, validation.Count == 0 ? "RM.PREPARATION.INVALID" : $"RM.PREPARATION.INVALID:{string.Join(',', validation.Select(x => x.ErrorMessage))}");
         return request;
+    }
+
+    internal static void ValidateEsDailyCapacity(IntrinsicTimeStrategyWorkflowView view, FinancialAdmissionSnapshot financial, int fundId)
+    {
+        if (view.DailyFuturesEntry?.EsDaily is null) return;
+        // The three policies use one fund. Its existing financial owner serializes
+        // held, working and filled gross exposure across sessions and contract rolls.
+        var limit = financial.Limits.SingleOrDefault(value => value.ScopeKind == CapacityScopeKind.Fund
+            && value.ScopeKey == FinancialScopeKeys.Fund(fundId) && value.Measure == CapacityMeasure.GrossContracts
+            && value.Unit == CapacityUnit.Contracts);
+        RiskUnitModel.Require(limit is { Enabled: true, Maximum: 1 }, "RM.ES_DAILY.ONE_CONTRACT_AUTHORITY_REQUIRED");
     }
 }

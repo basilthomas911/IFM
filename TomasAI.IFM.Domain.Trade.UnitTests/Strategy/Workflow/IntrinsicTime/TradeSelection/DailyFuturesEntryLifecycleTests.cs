@@ -20,6 +20,9 @@ using S=TomasAI.IFM.Tests.Support.DailyAtrFuturesScenario;
 
 namespace TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime.TradeSelection;
 
+// The disposable PostgreSQL fixture owns process-wide credential settings.
+// Keep it outside parallel tests that install and restore those same settings.
+[Collection(TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime.Runtime.WorkflowDecisionQualificationCollection.Name)]
 public sealed class DailyFuturesEntryLifecycleTests
 {
     static async Task<TradeSelectionHandoffTests.Fixture> Selected()

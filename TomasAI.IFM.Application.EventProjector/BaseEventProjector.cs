@@ -40,6 +40,9 @@ public abstract class BaseEventProjector<TActor>(
     FrozenDictionary<Type, EventProjectionDescriptor>? _descriptorMap;
     EventProjectorExecutionEngine? _executionEngine;
     EventProjectorOutboxDispatcher? _outboxDispatcher;
+    ActorSystemBootstrap? processingBootstrap;
+    string processingOwner = string.Empty;
+    CancellationTokenSource? processingStop;
     EventProjectorMetricsObserver? _metricsObserver;
     EventProjectorTransientQueue? _transientQueue;
     static readonly ConcurrentDictionary<Type, Func<ICommandActorContext, IEvent, CancellationToken, ValueTask>>
@@ -176,11 +179,30 @@ public abstract class BaseEventProjector<TActor>(
     /// <exception cref="ArgumentNullException"><paramref name="context"/> is <see langword="null"/>.</exception>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Projector boundary records an isolated projection failure or cleanup error; failures must not silently stop unrelated projection processing.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0051", Justification = "Keep the stage transition, claim fencing and cleanup together so the transaction and error boundary remain reviewable as one operation.")]
-    public async ValueTask StartAsync(
+    public ValueTask StartAsync(
         ICommandActorContext context,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(context);
+        // Initialize the descriptor map now; replay, publication and projection
+        // workers belong to Application startup, after every actor is initialized.
+        _ = GetDescriptorMap();
+        _context = context;
+        context.SupervisorRuntime?.RegisterProjector(this);
+        processingBootstrap = TomasAI.IFM.Shared.EventModelActor.ActorSystemBootstrap.Initializing;
+        processingOwner = context.ActorId.Name;
+        return TomasAI.IFM.Shared.EventModelActor.ActorSystemBootstrap.Initializing is { } bootstrap
+            ? bootstrap.RegisterAsync(this, processingOwner == "ApplicationCommand" ? -1 : 0, token => StartWorkersAsync(context, token), cancellationToken, processingOwner)
+            : StartWorkersAsync(context, cancellationToken);
+    }
+
+    async ValueTask StartWorkersAsync(
+        ICommandActorContext context,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        processingStop?.Dispose();
+        processingStop = new CancellationTokenSource();
         ArgumentException.ThrowIfNullOrWhiteSpace(ProjectorName);
         _context = IsArgumentNull.Set(context);
         context.SupervisorRuntime?.RegisterProjector(this);
@@ -316,6 +338,7 @@ public abstract class BaseEventProjector<TActor>(
     /// </remarks>
     public async ValueTask StopAsync(CancellationToken cancellationToken = default)
     {
+        if (processingStop is not null) await processingStop.CancelAsync().ConfigureAwait(false);
         SetReadiness(false, Readiness.RecoveryEventsDiscovered, Readiness.RecoveryEventsQueued);
         var descriptors = GetDescriptorMap().Values;
         var hasDurableDescriptors = descriptors.Any(static descriptor => descriptor.UseDurableReplay);
@@ -445,6 +468,7 @@ public abstract class BaseEventProjector<TActor>(
 
     async Task<EventProjectorDeliveryResult> ProcessQueuedDomainEventAsync(IEvent domainEvent)
     {
+        if (processingBootstrap is not null) await processingBootstrap.WaitForBusinessAsync(processingOwner, processingStop?.Token ?? CancellationToken.None).ConfigureAwait(false);
         // A retired disposable payload is acknowledged without applying history or publishing live effects.
         if (ShouldDiscardProjection(domainEvent)) return EventProjectorDeliveryResult.Completed;
         if (GetDescriptorMap().TryGetValue(domainEvent.GetType(), out var descriptor)
@@ -476,6 +500,7 @@ public abstract class BaseEventProjector<TActor>(
         IEvent domainEvent,
         CancellationToken cancellationToken)
     {
+        if (processingBootstrap is not null) await processingBootstrap.WaitForBusinessAsync(processingOwner, cancellationToken).ConfigureAwait(false);
         if (!GetDescriptorMap().TryGetValue(domainEvent.GetType(), out var descriptor))
         {
             EventProjectorMetrics.RecordEvent(ProjectorName, "unregistered", "transient");
@@ -977,7 +1002,8 @@ public abstract class BaseEventProjector<TActor>(
                 _reliabilityOptions,
                 ProjectorName,
                 PublishProjectionEventAsync,
-                Logger);
+                Logger,
+                token => processingBootstrap?.WaitForBusinessAsync(processingOwner, token) ?? Task.CompletedTask);
             return Interlocked.CompareExchange(ref _outboxDispatcher, created, null) ?? created;
         }
     }
