@@ -18,7 +18,7 @@ public sealed class OptionPipelineRecoveryHostedService(OptionPipelineRecoveryCo
             {
                 // Capability comes from the already-received backend snapshot.
                 // Native lifecycle supervision must not depend on API polling.
-                if (market?.DatasetRecoveryOwnership == MarketDataRecoveryOwnership.TokioDatasetOwner) return;
+                if (market?.DatasetRecoveryOwnership is MarketDataRecoveryOwnership.TokioDatasetOwner or MarketDataRecoveryOwnership.FileReplay) return;
                 try { recovery.Observe(stoppingToken); }
                 catch (Exception error) { logger.LogError(error, "Option recovery supervision observation failed; observation will retry."); }
             } while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));

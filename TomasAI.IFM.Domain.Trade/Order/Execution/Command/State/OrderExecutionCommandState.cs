@@ -1,4 +1,5 @@
 using TomasAI.IFM.Domain.Trade.Shared;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution;
 using TomasAI.IFM.Domain.Trade.Shared.Order.Execution;
 using TomasAI.IFM.Shared.EventModelActor;
 using TomasAI.IFM.Shared.EventSourcing;
@@ -18,6 +19,8 @@ public sealed class OrderExecutionCommandState : BaseEventSourceActorState<Order
     {
         switch (domainEvent)
         {
+            case OrderSubscriptionOwnershipTransferredEvent transferred:
+                return OrderExecutionDefinition?.Id == transferred.EntityId && transferred.EntityId == transferred.Proof.ExecutionId;
             case OrderExecutionChangedEvent changed:
                 if (!changed.EntityId.IsValid || changed.OrderExecutionDefinition.Id != changed.EntityId ||
                     !changed.OrderExecutionDefinition.TradeOrderId.IsValid) return false;

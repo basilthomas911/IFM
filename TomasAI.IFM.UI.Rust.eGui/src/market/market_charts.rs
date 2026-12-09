@@ -2,11 +2,11 @@
 
 use crate::presentation::TradingLabelUi as _;
 use eframe::egui;
-use serde::Deserialize;
+use serde::{Deserialize,Serialize};
 use std::collections::BTreeMap;
 
 /// Backend chart window, optional price bounds, status, and named price series.
-#[derive(Clone, Default, Deserialize)]
+#[derive(Clone, Default, Deserialize, Serialize)]
 #[serde(default)]
 pub struct ChartSnapshot {
     /// Display-ready status supplied by the managed projection or current view state.
@@ -24,7 +24,7 @@ pub struct ChartSnapshot {
 }
 
 /// One published market series with its display name, color role, and x/y points.
-#[derive(Clone, Default, Deserialize)]
+#[derive(Clone, Default, Deserialize, Serialize)]
 #[serde(default)]
 pub struct ChartSeries {
     /// Published or edited display name.
@@ -38,6 +38,9 @@ pub struct ChartSeries {
 
 /// Map a published series color name (for example Yellow or Fuchsia) to its native chart color, defaulting to white.
 pub fn series_color(name: &str) -> egui::Color32 {
+    if let Some(hex)=name.strip_prefix('#').filter(|hex|hex.len()==6) {
+        if let Ok(rgb)=u32::from_str_radix(hex,16){return egui::Color32::from_rgb((rgb>>16)as u8,(rgb>>8)as u8,rgb as u8);}
+    }
     match name {
         "Yellow" => egui::Color32::YELLOW,
         "Lime" => egui::Color32::GREEN,

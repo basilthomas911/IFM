@@ -15,6 +15,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="TomasAI.IFM.Domain.Application.Benchmarks" />
     <InternalsVisibleTo Include="TomasAI.IFM.LivePipeline.IntegrationTests" />
+    <InternalsVisibleTo Include="TomasAI.IFM.Application.Backtesting.UnitTests" />
   </ItemGroup>
 
   <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.EventSourcing.Persistence/TomasAI.IFM.Application.EventSourcing.Persistence.csproj" /></ItemGroup>

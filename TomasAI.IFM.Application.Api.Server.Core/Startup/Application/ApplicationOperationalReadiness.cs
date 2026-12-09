@@ -2,6 +2,7 @@ using TomasAI.IFM.Application.MarketData.Contracts;
 using TomasAI.IFM.Domain.MarketData.Shared;
 using TomasAI.IFM.Shared.MarketData.Contracts.TickAggregation;
 using TomasAI.IFM.Application.Api.Server.Core.HostedServices;
+using TomasAI.IFM.Application.MarketData.Databento.Resiliency;
 
 namespace TomasAI.IFM.Application.Api.Server.Core.Startup.Application;
 
@@ -13,8 +14,17 @@ public interface IApplicationOperationalReadiness
 /// <summary>Positive qualification of actual feed generations, every required indicator and causal ITI input before releasing business execution.</summary>
 public sealed class ApplicationOperationalReadiness(IMarketDataApi market, IIndicatorHealthReader indicators,
     IFuturesMarketSessionAuthority sessions, ApplicationStartupOptions options, TimeProvider clock,
-    ILogger<ApplicationOperationalReadiness> logger, TradeFeedRecoveryStartupService? tradeFeeds = null) : IApplicationOperationalReadiness
+    ILogger<ApplicationOperationalReadiness> logger, TradeFeedRecoveryStartupService? tradeFeeds = null,
+    RequiredFuturesContractSet? requiredContracts = null, TomasAI.IFM.Shared.Time.PhysicalTime? physicalTime = null) : IApplicationOperationalReadiness
 {
+    readonly TimeProvider physicalClock = PhysicalClock(physicalTime);
+    static TimeProvider PhysicalClock(TomasAI.IFM.Shared.Time.PhysicalTime? time)
+    {
+        var result = time?.Provider ?? TimeProvider.System;
+        if (result is TomasAI.IFM.Shared.Time.IMessageClockIdentity)
+            throw new ArgumentException("Operational readiness supervision requires an independent physical clock.", nameof(time));
+        return result;
+    }
     public async Task WaitAsync(CancellationToken token)
     {
         var session = sessions.Current;
@@ -33,7 +43,9 @@ public sealed class ApplicationOperationalReadiness(IMarketDataApi market, IIndi
                 deadline.Token.ThrowIfCancellationRequested();
                 var backend = await market.GetBackendStatusAsync(deadline.Token).ConfigureAwait(false);
                 var rows = await indicators.ReadAsync(session.ActiveValueDate.Value, deadline.Token).ConfigureAwait(false);
-                missing = Missing(backend, rows, session.ActiveValueDate.Value, FuturesItiOrderedIngress.AllowsEntries);
+                if (requiredContracts?.IsReplayEsDaily == true && clock is not TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)
+                    throw new InvalidOperationException("REPLAY.CONTRACT_SCOPE.REQUIRES_FRAME_CLOCK");
+                missing = Missing(backend, rows, session.ActiveValueDate.Value, FuturesItiOrderedIngress.AllowsEntries, requiredContracts);
                 var restored = tradeFeeds?.Current;
                 if (tradeFeeds is not null && (restored is null || !restored.Restored || restored.ValueDate != session.ActiveValueDate.Value))
                     missing = [.. missing, "Saved trade feed subscriptions not restored"];
@@ -46,7 +58,7 @@ public sealed class ApplicationOperationalReadiness(IMarketDataApi market, IIndi
                     return;
                 }
                 logger.LogInformation("Operational startup waiting for prerequisites; business processing remains blocked: {Missing}", missing);
-                await Task.Delay(TimeSpan.FromSeconds(1), clock, deadline.Token).ConfigureAwait(false);
+                await Task.Delay(TimeSpan.FromSeconds(1), physicalClock, deadline.Token).ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested)
@@ -55,11 +67,17 @@ public sealed class ApplicationOperationalReadiness(IMarketDataApi market, IIndi
         }
     }
 
-    internal static string[] Missing(MarketDataBackendStatus backend, IndicatorHealthEntry[] indicators, DateOnly date, bool orderedReady)
+    internal static string[] Missing(MarketDataBackendStatus backend, IndicatorHealthEntry[] indicators, DateOnly date, bool orderedReady,
+        RequiredFuturesContractSet? requiredContracts = null)
     {
         var missing = new List<string>();
         if (!backend.Ready || backend.ValueDate != date) missing.Add("MarketData Host/session");
-        foreach (var (role, dataset) in new[] { ("Futures", "GLBX.MDP3"), ("Futures", "XCBF.PITCH"), ("Options", "GLBX.MDP3") })
+        var esOnly = requiredContracts?.IsReplayEsDaily == true;
+        if (esOnly && backend.RecoveryOwnership != MarketDataRecoveryOwnership.FileReplay)
+            missing.Add("ES/Daily historical scope requires FileReplay ownership");
+        var datasets = esOnly ? new[] { ("Futures", "GLBX.MDP3") }
+            : new[] { ("Futures", "GLBX.MDP3"), ("Futures", "XCBF.PITCH"), ("Options", "GLBX.MDP3") };
+        foreach (var (role, dataset) in datasets)
             if (!backend.Datasets.Any(item => item.Role == role && item.Dataset == dataset && item.Running && item.Healthy && item.ValueDate == date))
                 missing.Add(role + "/" + dataset);
         foreach (var dataset in backend.Datasets.Where(item => (item.Role == "Futures" || item.Running) && !item.Healthy))

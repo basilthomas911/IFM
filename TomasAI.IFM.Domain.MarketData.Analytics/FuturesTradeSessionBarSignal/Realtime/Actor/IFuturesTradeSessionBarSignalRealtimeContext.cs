@@ -16,6 +16,8 @@ public interface IFuturesTradeSessionBarSignalRealtimeContext
     FuturesTradeSessionBarAccumulatorRegistry Accumulators { get; }
     /// <summary>Gets the server clock.</summary>
     TimeProvider TimeProvider { get; }
+    /// <summary>Joined logical callbacks for an explicitly replay-bound clock.</summary>
+    IReplayBusinessScheduler? ReplayScheduler => null;
     /// <summary>Gets the typed logger.</summary>
     ILogger<FuturesTradeSessionBarSignalRealtimeActor> Logger { get; }
 }

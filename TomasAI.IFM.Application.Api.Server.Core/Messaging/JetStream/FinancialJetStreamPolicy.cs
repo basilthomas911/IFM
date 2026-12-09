@@ -5,12 +5,16 @@ internal static class FinancialJetStreamPolicy
 {
     internal static readonly string[] DurableProjectors =
     [
+        "BrokerAccountEventProjector",
         "BrokerOrderEventProjector",
         "CapacityLifecycleProjector",
+        "DownloadLogEventProjector",
         "EmulatorExecutionProjector",
         "FundEventProjector",
         "FundTransactionEventProjector",
+        "FuturesContractEventProjector",
         "FuturesExitPositionWorkflowEventProjector",
+        "FuturesItiSignalEventProjector",
         "FuturesOptionTradeEventProjector",
         "FuturesPositionEventProjector",
         "FuturesTradeEventProjector",
@@ -29,6 +33,7 @@ internal static class FinancialJetStreamPolicy
         "PortfolioFundEventProjector",
         "RegimeDiscoveryConfigurationEventProjector",
         "StrategyCatalogEventProjector",
+        "StrategyExecutionHandoffEventProjector",
         "TradeOrderEventProjector",
         "VerticalSpreadExitPositionWorkflowEventProjector",
         "VerticalSpreadPositionEventProjector"

@@ -71,7 +71,8 @@ public class ActorSupervisor : IActorSupervisor, IAsyncDisposable
         ActorAdmissionOptions admissionOptions,
         ActorAdmissionController admissionController,
         ActorInformationLoggingPolicy? informationLoggingPolicy = null,
-        IRealtimeSourceAdmission? realtimeSourceAdmission = null)
+        IRealtimeSourceAdmission? realtimeSourceAdmission = null,
+        IActorMessageOriginScope? messageOriginScope = null)
     {
         _container = IsArgumentNull.Set(container);
         _logger = logger ?? NullLogger<ActorSupervisor>.Instance;
@@ -90,7 +91,7 @@ public class ActorSupervisor : IActorSupervisor, IAsyncDisposable
         _realtimeRouters = new RealtimeRouteRegistry();
 
         // Initialize thread pool with one thread per logical processor.
-        var pool = new ActorThreadPoolV2(this, _logger, informationLoggingPolicy, realtimeSourceAdmission);
+        var pool = new ActorThreadPoolV2(this, _logger, informationLoggingPolicy, realtimeSourceAdmission, messageOriginScope: messageOriginScope);
         pool.Initialize(Environment.ProcessorCount * 2);
         _threadPool = pool;
     }

@@ -150,7 +150,7 @@ public static partial class CoreServiceRegistration
         provider.GetRequiredService<IActorProducer>()));
         services.AddSingleton<IMarketDataFeedCommandApi>(provider =>
         new TomasAI.IFM.Application.Api.Nats.Client.MarketDataFeedCommandApi(
-        provider.GetRequiredService<IActorProducer>()));
+        provider.GetRequiredService<IActorProducer>(), provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<IMarketDataAnalyticsCommandApi>(provider =>
         new TomasAI.IFM.Application.Api.Nats.Client.MarketDataAnalyticsCommandApi(
         provider.GetRequiredService<IActorProducer>()));
@@ -164,16 +164,16 @@ public static partial class CoreServiceRegistration
         new TomasAI.IFM.Application.Api.Nats.Client.TradePlacementCommandApi(
         provider.GetRequiredService<IActorProducer>()));
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Shared.ServiceApi.IPortfolioCommandApi>(provider =>
-        new TomasAI.IFM.Application.Api.Nats.Client.PortfolioCommandApi(provider.GetRequiredService<IActorProducer>()));
+        new TomasAI.IFM.Application.Api.Nats.Client.PortfolioCommandApi(provider.GetRequiredService<IActorProducer>(), provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Shared.ServiceApi.IPortfolioFinancialPolicyCommandApi>(provider =>
         new TomasAI.IFM.Application.Api.Nats.Client.PortfolioFinancialPolicyCommandApi(
             provider.GetRequiredService<IActorProducer>(),
-            provider.GetRequiredService<TomasAI.IFM.Domain.Portfolio.Shared.ServiceApi.IPortfolioQueryApi>()));
+            provider.GetRequiredService<TomasAI.IFM.Domain.Portfolio.Shared.ServiceApi.IPortfolioQueryApi>(), provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<IStrategyPositionCommandApi>(provider =>
         new TomasAI.IFM.Application.Api.Nats.Client.StrategyPositionCommandApi(
         provider.GetRequiredService<IActorProducer>()));
         services.AddSingleton<ITradeOrderLifecycleApi>(provider =>
         new TomasAI.IFM.Application.Api.Nats.Client.TradeOrderLifecycleApi(
-        provider.GetRequiredService<IActorProducer>()));
+        provider.GetRequiredService<IActorProducer>(), timeProvider: provider.GetRequiredService<TimeProvider>()));
     }
 }

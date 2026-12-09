@@ -9,7 +9,8 @@ namespace TomasAI.IFM.Domain.Portfolio.Financial.Repository;
 
 /// <summary>Single and bounded batch posting share the same financial fence and event transaction.</summary>
 public sealed class GeneralLedgerStore(IPostgresEventTransaction transactions,
-    FinancialDevelopmentPolicy? developmentPolicy = null, TimeProvider? timeProvider = null) : IGeneralLedgerStore
+    FinancialDevelopmentPolicy? developmentPolicy = null, TimeProvider? timeProvider = null,
+    IBacktestingOpeningCapitalAuthority? backtestingOpening = null) : IGeneralLedgerStore
 {
     readonly TimeProvider businessClock = timeProvider ?? TimeProvider.System;
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Retain the existing bounded persistence failure boundary: complete cleanup or report failure while preserving ambiguous commit/recovery evidence and the original cause.")]
@@ -102,12 +103,13 @@ public sealed class GeneralLedgerStore(IPostgresEventTransaction transactions,
                     FinancialReasons.InvalidContract, "Reservation and funding component must be supplied together.");
                 if (item.TransactionKind == LedgerTransactionKind.OpeningBalance)
                 {
-                    Require(developmentPolicy?.IsDevelopmentEnvironment == true && string.Equals(authority.Book.Environment,"Emulator",StringComparison.Ordinal),
-                        FinancialReasons.AuthorityDenied, "Opening capital is allowed only on a Development host for an Emulator book.");
+                    var developmentOpening = developmentPolicy?.IsDevelopmentEnvironment == true
+                        && string.Equals(item.Source.System,"DevelopmentOpeningCapital",StringComparison.Ordinal);
+                    Require(string.Equals(authority.Book.Environment,"Emulator",StringComparison.Ordinal)
+                        && (developmentOpening || backtestingOpening?.Allows(request, authority.Book, item) == true),
+                        FinancialReasons.AuthorityDenied, "Opening capital requires trusted Development or exact Backtesting run authority for an Emulator book.");
                     Require(string.Equals(authority.State,"Importing",StringComparison.Ordinal) && !authority.Book.MigrationQualified, FinancialReasons.AuthorityDenied,
                         "Opening balances are restricted to an unqualified book's explicit import phase.");
-                    Require(string.Equals(item.Source.System,"DevelopmentOpeningCapital",StringComparison.Ordinal), FinancialReasons.AuthorityDenied,
-                        "Opening capital must be explicitly identified as DevelopmentOpeningCapital, never as a confirmed external deposit.");
                 }
                 var discretionary = plan.IsDiscretionarySpending;
                 if (discretionary)

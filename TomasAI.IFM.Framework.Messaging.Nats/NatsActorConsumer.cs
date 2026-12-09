@@ -34,9 +34,9 @@ public class NatsActorConsumer(
     readonly INatsSerializer<byte[]> _deserializer = new NatsByteArrayMessageSerializer();
     readonly ILogger _logger = IsArgumentNull.Set(logger);
     readonly string _serviceId = "NatsActorConsumer";
-    readonly NatsConnectionManager _connectionManager = connectionManager ?? new NatsConnectionManager();
-    readonly bool _ownsConnectionManager = connectionManager is null;
-    readonly TimeProvider _clock = timeProvider ?? TimeProvider.System;
+    readonly NatsConnectionManager _connectionManager = NatsRuntimeBinding.Connection(options, connectionManager);
+    readonly bool _ownsConnectionManager = NatsRuntimeBinding.OwnsConnection(options, connectionManager);
+    readonly TimeProvider _clock = NatsRuntimeBinding.Clock(options, timeProvider);
     readonly ActorAdmissionOptions _admissionOptions = admissionOptions ?? new ActorAdmissionOptions();
     int _disposeStarted;
 
@@ -482,6 +482,7 @@ public class NatsActorConsumer(
                 }
 
                 NatsMessagingMetrics.Received.Add(1);
+                var replayArrival = ReplayTransportAdmission.Admit(options, msg.Headers, msg.Data.Memory.Span, source, destinations);
                 foreach (var destination in destinations)
                 {
                     NatsOwnedEventMessage? branch = null;
@@ -503,6 +504,7 @@ public class NatsActorConsumer(
                             branch?.Dispose();
                     }
                 }
+                replayArrival?.ConfirmAdmitted();
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
             {
@@ -560,6 +562,7 @@ public class NatsActorConsumer(
                         continue;
                     }
 
+                    var replayArrival = ReplayTransportAdmission.Admit(options, msg.Headers, msg.Data, msgSubject, destinations);
                     foreach (var destination in destinations)
                     {
                         var dispatch = _protectedStripeChannels is { Length: > 0 } protectedChannels
@@ -577,6 +580,7 @@ public class NatsActorConsumer(
                             pendingMessage?.Dispose();
                         }
                     }
+                    replayArrival?.ConfirmAdmitted();
                 }
                 catch (OperationCanceledException ex)
                 {
@@ -635,6 +639,7 @@ public class NatsActorConsumer(
                 msg.EnsureSuccess();
                 var subject = msg.Subject.ToSubject();
                 actorMessage = new NatsOwnedCommandMessage(msg, subject, _clock);
+                var replayArrival = ReplayTransportAdmission.Admit(options, msg.Headers, msg.Data.Memory.Span, subject, [subject]);
                 var stripe = (subject.ThreadId.GetHashCode() & 0x7FFF_FFFF) % stripeCount;
 
                 await stripes[stripe].Writer.WriteAsync(
@@ -642,6 +647,7 @@ public class NatsActorConsumer(
                     cancellationToken).ConfigureAwait(false);
 
                 queued = true;
+                replayArrival?.ConfirmAdmitted();
                 NatsMessagingMetrics.Received.Add(1);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -698,10 +704,12 @@ public class NatsActorConsumer(
                     var msgSubject = msg.Subject.ToSubject();
                     var stripe = (msgSubject.ThreadId.GetHashCode() & 0x7FFF_FFFF) % stripeCount;
                     NatsActorMessage? pendingMessage = new(msg);
+                    var replayArrival = ReplayTransportAdmission.Admit(options, msg.Headers, msg.Data, msgSubject, [msgSubject]);
                     try
                     {
                         await stripes[stripe].Writer.WriteAsync((pendingMessage, msgSubject), ctsRequestToken).ConfigureAwait(false);
                         pendingMessage = null; // The dispatch stripe owns the admitted message.
+                        replayArrival?.ConfirmAdmitted();
                     }
                     finally
                     {
@@ -803,6 +811,7 @@ public class NatsActorConsumer(
                 msg.EnsureSuccess();
                 var subject = msg.Subject.ToSubject();
                 actorMessage = new NatsOwnedQueryMessage(msg, subject, _clock);
+                var replayArrival = ReplayTransportAdmission.Admit(options, msg.Headers, msg.Data.Memory.Span, subject, [subject]);
                 var stripe = (subject.ThreadId.GetHashCode() & 0x7FFF_FFFF) % stripeCount;
 
                 await stripes[stripe].Writer.WriteAsync(
@@ -810,6 +819,7 @@ public class NatsActorConsumer(
                     cancellationToken).ConfigureAwait(false);
 
                 queued = true;
+                replayArrival?.ConfirmAdmitted();
                 NatsMessagingMetrics.Received.Add(1);
             }
             catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

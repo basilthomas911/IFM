@@ -1,5 +1,6 @@
 using TomasAI.IFM.Domain.Trade.Shared;
 using System.Collections.Concurrent;
+using TomasAI.IFM.Shared.EventModelActor;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
@@ -21,6 +22,34 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime;
 
 public sealed class WorkflowProjectionOrderingTests
 {
+    [Fact]
+    public async Task Persisted_snapshot_to_realtime_is_a_distinct_stable_replay_publication()
+    {
+        using var fixture = new Fixture(); var snapshot = Snapshot();
+        var origin = new MessageOrigin(new(2026, 11, 4, 14, 30, 0, TimeSpan.Zero), "controlled-replay", Guid.NewGuid(), Guid.NewGuid(),
+            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        MessageOrigins.Restore(snapshot, origin);
+        await fixture.ApplyAsync(snapshot); await fixture.ApplyAsync(snapshot);
+        var first = fixture.Notifications.First(); var second = fixture.Notifications.Last();
+        Assert.Equal(ActorType.Realtime, first.Subject.ActorType);
+        Assert.NotEqual(origin.ReplayMessageId, MessageOrigins.Get(first)!.ReplayMessageId);
+        Assert.Equal(origin.ReplayMessageId, MessageOrigins.Get(first)!.CausationId);
+        Assert.Equal(origin.ReplayFrameId, MessageOrigins.Get(first)!.ReplayFrameId);
+        Assert.Equal(origin.OriginatedAtUtc, MessageOrigins.Get(first)!.OriginatedAtUtc);
+        Assert.Equal(MessageOrigins.Get(first), MessageOrigins.Get(second));
+        Assert.Equal(MessagePack.MessagePackSerializer.Serialize(first), MessagePack.MessagePackSerializer.Serialize(second));
+        Assert.Equal(origin, MessageOrigins.Get(snapshot));
+    }
+
+    [Fact]
+    public async Task Ordinary_live_snapshot_forwarding_keeps_its_original_origin()
+    {
+        using var fixture = new Fixture(); var snapshot = Snapshot();
+        var origin = new MessageOrigin(new(2026, 11, 4, 14, 30, 0, TimeSpan.Zero), "system");
+        MessageOrigins.Restore(snapshot, origin); await fixture.ApplyAsync(snapshot);
+        Assert.Equal(origin, MessageOrigins.Get(fixture.Notifications.Single()));
+    }
+
     [Fact]
     public async Task Source_rebuild_materializes_workflow_without_dispatch_cache_or_notifications()
     {
@@ -337,7 +366,7 @@ public sealed class WorkflowProjectionOrderingTests
                 });
             projector = new IntrinsicTimeStrategyWorkflowEventProjector(context,
                 RiskProjection, SubscriptionProjection);
-            descriptor = projector.ProjectionDescriptors.Single();
+            descriptor = projector.ProjectionDescriptors.Single(x => x.SourceEventType == typeof(WorkflowStrategyStateUpdatedEvent));
         }
 
         public WriteGate Hold(string kind, long revision)

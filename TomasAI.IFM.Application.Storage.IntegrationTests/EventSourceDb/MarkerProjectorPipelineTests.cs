@@ -26,7 +26,7 @@ namespace TomasAI.IFM.Application.Storage.IntegrationTests.EventSourceDb;
 
 public sealed class MarkerProjectorFixture : IAsyncLifetime
 {
-    readonly TomasAI.IFM.IntegrationTesting.IsolatedIntegrationInfrastructure infrastructure = new("eventlogbenchmarker");
+    readonly TomasAI.IFM.IntegrationTesting.IsolatedIntegrationInfrastructure infrastructure = new("eventlogbenchmarker", includeCql: false);
     readonly string? previousPostgres = Environment.GetEnvironmentVariable("IFM_POSTGRES_EVENTSOURCE_TEST_CONNECTION");
     readonly string? previousNats = Environment.GetEnvironmentVariable("IFM_MARKER_TEST_NATS_URL");
     public string Direct { get; private set; } = string.Empty;
@@ -332,10 +332,11 @@ public sealed partial class MarkerProjectorPipelineTests(MarkerProjectorFixture 
         public int AlreadyApplied { get; private set; }
         public ProbeProjector(MarkerProjectorFixture fixture, string name, bool before, bool after,
             TaskCompletionSource? entered, TaskCompletionSource? release, bool publication = false,
-            IDurableReplayQueue? replayQueue = null)
+            IDurableReplayQueue? replayQueue = null, string[]? durableAllowlist = null)
             : base(replayQueue ?? Substitute.For<IDurableReplayQueue>(), fixture.Storage.ActorEventDb,
                 NullLogger.Instance, Options with
-                { TransactionalOutboxEnabled = publication, OutboxPollingInterval = TimeSpan.FromMilliseconds(25) })
+                { TransactionalOutboxEnabled = publication, OutboxPollingInterval = TimeSpan.FromMilliseconds(25),
+                    DurableProjectorAllowlist = durableAllowlist })
         {
             _fixture = fixture; _name = name; _before = before; _after = after; _entered = entered; _release = release;
             ProjectionDescriptors = [new(typeof(ProbeEvent), EventProjectionIdempotencyStrategy.TargetReceipt,

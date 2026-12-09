@@ -15,7 +15,7 @@ using TomasAI.IFM.Shared.EventSourcing;
 namespace TomasAI.IFM.Application.Api.Nats.Client;
 
 public sealed class PortfolioFundCommandApi(IActorProducer actorProducer, IPortfolioQueryApi? queries = null,
-    IPortfolioIdentityApi? identity = null) : NatsClientApi(actorProducer), IPortfolioFundCommandApi
+    IPortfolioIdentityApi? identity = null, TimeProvider? timeProvider = null) : NatsClientApi(actorProducer, timeProvider), IPortfolioFundCommandApi
 {
     readonly IPortfolioIdentityApi _identity = identity ?? new PortfolioIdentityApi(actorProducer);
     static PortfolioAccessContext AdministratorAccess => PortfolioAccessScope.Current
@@ -162,7 +162,7 @@ public sealed class PortfolioFundCommandApi(IActorProducer actorProducer, IPortf
                     Order = order.Value,
                     Trades = trades.Value.Items,
                     AggregateVersion = order.Value.AggregateVersion,
-                    CommittedOnUtc = DateTime.UtcNow,
+                    CommittedOnUtc = BusinessTimeProvider.GetUtcNow().UtcDateTime,
                     Disposition = ReservationDisposition.Committed,
                     CanonicalRequestSha256 = order.Value.CanonicalRequestHash,
                 });
@@ -260,7 +260,7 @@ public sealed class PortfolioFundCommandApi(IActorProducer actorProducer, IPortf
                     Order = order.Value,
                     Trades = trades.Value.Items,
                     AggregateVersion = order.Value.AggregateVersion,
-                    CommittedOnUtc = DateTime.UtcNow,
+                    CommittedOnUtc = BusinessTimeProvider.GetUtcNow().UtcDateTime,
                     Disposition = ReservationDisposition.Committed,
                     CanonicalRequestSha256 = order.Value.CanonicalRequestHash,
                 });
@@ -383,7 +383,7 @@ public sealed class PortfolioFundCommandApi(IActorProducer actorProducer, IPortf
         var subject = new ActorSubject(ActorType.Command, CreateFundMandateCommand.Actor, verb, id.Format());
         var actualCommandId = commandId ?? Guid.NewGuid();
         var correlationId = PortfolioRequestCorrelation.CurrentOrNew();
-        var requestedOnUtc = DateTime.UtcNow;
+        var requestedOnUtc = BusinessTimeProvider.GetUtcNow().UtcDateTime;
         var actualAccess = access ?? AdministratorAccess;
         object command = message switch
         {

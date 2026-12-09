@@ -58,9 +58,24 @@ public sealed class ApiApplicationStartupActivities(
     ConfigurationSchemaDb? configurationSchema = null,
     FourHourDatabentoSeedReplay? liveSeedReplay = null,
     StoredSessionIndicatorWarmup? storedIndicatorWarmup = null,
-    ApplicationBusinessServices? businessServices = null) : IApplicationStartupActivities, TomasAI.IFM.Application.MarketData.IMarketSessionAnalyticsInitializer
+    ApplicationBusinessServices? businessServices = null,
+    TomasAI.IFM.Shared.Time.PhysicalTime? physicalTime = null,
+    RequiredFuturesContractSet? requiredContracts = null,
+    IEnumerable<IApplicationStartupPreparation>? preparations = null,
+    ApplicationAnalyticsScope? analyticsScope = null,
+    TomasAI.IFM.Application.Api.Server.Core.HostedServices.EmaRegimeWarmupService? emaWarmup = null,
+    IEnumerable<IApplicationOperationalPreparation>? operationalPreparations = null) : IApplicationStartupActivities, TomasAI.IFM.Application.MarketData.IMarketSessionAnalyticsInitializer
 {
+    readonly TimeProvider physicalClock = PhysicalClock(physicalTime);
+    static TimeProvider PhysicalClock(TomasAI.IFM.Shared.Time.PhysicalTime? time)
+    {
+        var provider = time?.Provider ?? TimeProvider.System;
+        if (provider is TomasAI.IFM.Shared.Time.IMessageClockIdentity)
+            throw new ArgumentException("Startup readiness supervision requires an independent physical clock.", nameof(time));
+        return provider;
+    }
     readonly ConcurrentDictionary<DateOnly, FuturesContractV3ReadModel[]> contractsByValueDate = new();
+    readonly ConcurrentDictionary<DateOnly, Lazy<Task<ApplicationStartupActivityOutcome>>> replayWarmups = new();
     readonly SemaphoreSlim sessionAnalyticsGate = new(1, 1);
     DateOnly? initializedAnalyticsDate;
 
@@ -71,8 +86,12 @@ public sealed class ApiApplicationStartupActivities(
         if (configurationSchema is not null)
             await configurationSchema.CreateAsync(["parameter_registry"], deadline.Token).ConfigureAwait(false);
         await ParameterSets.FuturesItiSignalDefaultParameterSet.EnsureAsync(parameterSetsApi, deadline.Token);
-        await ParameterSets.OptionVolatilityDefaultParameterSets.EnsureAsync(parameterSetsApi, deadline.Token);
-        await ParameterSets.OptionSpreadStrategyDefaultParameterSets.EnsureAsync(parameterSetsApi, deadline.Token);
+        if (analyticsScope is null)
+        {
+            await ParameterSets.OptionVolatilityDefaultParameterSets.EnsureAsync(parameterSetsApi, deadline.Token);
+            await ParameterSets.OptionSpreadStrategyDefaultParameterSets.EnsureAsync(parameterSetsApi, deadline.Token);
+        }
+        else analyticsScope.RequireClock(timeProvider);
         if (parameterRuntime is not { Enabled: true }) return ApplicationStartupActivityOutcome.AlreadySatisfied;
         var applied = await parameterSetsApi.ApplyStartupAsync(new() { CommandId = context.ProcessBootId, RunId = context.ProcessBootId }, deadline.Token);
         if (!applied.Success) throw new InvalidOperationException(applied.ErrorMessage);
@@ -96,6 +115,8 @@ public sealed class ApiApplicationStartupActivities(
             throw new InvalidOperationException(
                 $"Startup value date {context.ValueDate:yyyy-MM-dd} does not match authority {session.OperationalValueDate:yyyy-MM-dd}.");
         if (businessServices is not null) await businessServices.PrepareAsync(cancellationToken).ConfigureAwait(false);
+        foreach (var preparation in preparations ?? [])
+            await preparation.PrepareAsync(context, cancellationToken).ConfigureAwait(false);
         return ApplicationStartupActivityOutcome.AlreadySatisfied;
     }
 
@@ -128,10 +149,7 @@ public sealed class ApiApplicationStartupActivities(
     async Task CaptureCurrentContractsAsync(DateOnly valueDate, CancellationToken cancellationToken)
     {
         var contracts = await marketDataApi.PrepareSessionAsync(valueDate, cancellationToken).ConfigureAwait(false);
-        if (contracts.Count(contract => StringComparer.OrdinalIgnoreCase.Equals(contract.Symbol, "ES")) != 1
-            || contracts.Count(contract => StringComparer.OrdinalIgnoreCase.Equals(contract.Symbol, "VX")) != 2)
-            throw new InvalidOperationException(
-                "The current-contract set must contain exactly one quarterly ES plus current-month and next-month VX.");
+        (requiredContracts ?? RequiredFuturesContractSet.EsAndVx).Require(contracts, timeProvider);
 
         contractsByValueDate[valueDate] = contracts;
     }
@@ -212,6 +230,32 @@ public sealed class ApiApplicationStartupActivities(
     {
         cancellationToken.ThrowIfCancellationRequested();
         var es = RequiredEsContract(context.ValueDate);
+        if (analyticsScope is not null)
+        {
+            analyticsScope.RequireClock(timeProvider);
+            return await replayWarmups.GetOrAdd(context.ValueDate, _ => new(() => WarmReplayHistoricalAsync(context, cancellationToken)))
+                .Value.ConfigureAwait(false);
+        }
+        return await WarmLiveHistoricalAsync(context, es, cancellationToken).ConfigureAwait(false);
+    }
+
+    async Task<ApplicationStartupActivityOutcome> WarmReplayHistoricalAsync(ApplicationStartupContext context, CancellationToken cancellationToken)
+    {
+            var es = RequiredEsContract(context.ValueDate);
+            if (storedIndicatorWarmup is null) throw new InvalidOperationException("BACKTEST.INDICATOR_PREPARATION_REQUIRED");
+            await WaitForMarketDataStateAsync(true, context.ValueDate, "historical indicator preparation", cancellationToken).ConfigureAwait(false);
+            if (emaWarmup is null) throw new InvalidOperationException("BACKTEST.EMA_PREPARATION_REQUIRED");
+            foreach (var horizon in analyticsScope!.Horizons)
+                if (!await emaWarmup.RestoreOrSeedAsync(es.ContractId, horizon, cancellationToken).ConfigureAwait(false))
+                    throw new InvalidOperationException("BACKTEST.REQUIRED_EMA_SEED_NOT_READY");
+            if (!await storedIndicatorWarmup.WarmAsync(context.ValueDate, cancellationToken).ConfigureAwait(false))
+                throw new InvalidOperationException("BACKTEST.REQUIRED_INDICATOR_SEEDS_NOT_READY");
+            return ApplicationStartupActivityOutcome.Started;
+    }
+
+    async Task<ApplicationStartupActivityOutcome> WarmLiveHistoricalAsync(ApplicationStartupContext context,
+        FuturesContractV3ReadModel es, CancellationToken cancellationToken)
+    {
         var warmupRequired = HistoricalWarmupRequired();
         if (warmupRequired)
             await HydrateCurrentMarketOutlookAsync(
@@ -271,7 +315,15 @@ public sealed class ApiApplicationStartupActivities(
         if (marketSessionAuthority.Current.ActiveValueDate is null)
             return ApplicationStartupActivityOutcome.ScheduledStopped;
 
+        // The normal plan allows historical and realtime preparation to overlap.
+        // File replay must finish its shared seed work before releasing the
+        // retained genuine initialization tick; otherwise that tick can freeze
+        // a missing ATR/EMA into its durable source journal.
+        if (analyticsScope is not null)
+            await WarmHistoricalAnalyticsAsync(context, cancellationToken).ConfigureAwait(false);
         await InitializeAsync(context.ValueDate, cancellationToken).ConfigureAwait(false);
+        foreach (var preparation in operationalPreparations ?? [])
+            await preparation.PrepareAsync(context, cancellationToken).ConfigureAwait(false);
         await WaitForInitializedIndicatorsAsync(RequiredEsContract(context.ValueDate).ContractId,
             context.ValueDate, cancellationToken).ConfigureAwait(false);
         return ApplicationStartupActivityOutcome.Started;
@@ -682,7 +734,7 @@ public sealed class ApiApplicationStartupActivities(
                     exception,                    "{Component}.{Method} "+"Historical accumulator replay transport failed for {CommandType}; retrying attempt {NextAttempt} of {AttemptCount}.",nameof(ApiApplicationStartupActivities),nameof(SubmitHistoricalSeedAsync),                    typeof(TCommand).Name,                    attempt + 1,                    maximumAttempts);
             }
 
-            await Task.Delay(TimeSpan.FromMilliseconds(100 * attempt), timeProvider, cancellationToken)
+            await Task.Delay(TimeSpan.FromMilliseconds(100 * attempt), physicalClock, cancellationToken)
                 .ConfigureAwait(false);
         }
         return false;
@@ -765,8 +817,8 @@ public sealed class ApiApplicationStartupActivities(
         string operation,
         CancellationToken cancellationToken)
     {
-        var startedAt = timeProvider.GetTimestamp();
-        while (timeProvider.GetElapsedTime(startedAt) < options.ParticipantTimeout)
+        var startedAt = physicalClock.GetTimestamp();
+        while (physicalClock.GetElapsedTime(startedAt) < options.ParticipantTimeout)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var status = await marketDataFeedQueryApi.GetRuntimeStatusAsync().ConfigureAwait(false);
@@ -776,7 +828,7 @@ public sealed class ApiApplicationStartupActivities(
                 && current.ActiveValueDate == expectedValueDate
                 && marketDataApi.IsDatabentoFeedUp() == expectedRunning)
                 return;
-            await Task.Delay(TimeSpan.FromMilliseconds(250), timeProvider, cancellationToken)
+            await Task.Delay(TimeSpan.FromMilliseconds(250), physicalClock, cancellationToken)
                 .ConfigureAwait(false);
         }
         throw new TimeoutException(
@@ -787,8 +839,8 @@ public sealed class ApiApplicationStartupActivities(
         Guid attemptId,
         CancellationToken cancellationToken)
     {
-        var startedAt = timeProvider.GetTimestamp();
-        while (timeProvider.GetElapsedTime(startedAt) < options.ParticipantTimeout)
+        var startedAt = physicalClock.GetTimestamp();
+        while (physicalClock.GetElapsedTime(startedAt) < options.ParticipantTimeout)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var state = await historicalDataLoaderStore.GetAsync(attemptId, cancellationToken)
@@ -798,7 +850,7 @@ public sealed class ApiApplicationStartupActivities(
             if (state?.Status == HistoricalDataLoaderStatus.Failed)
                 throw new InvalidOperationException(
                     $"Historical Analytics warm-up {attemptId} failed: {state.ErrorMessage}");
-            await Task.Delay(TimeSpan.FromMilliseconds(250), timeProvider, cancellationToken)
+            await Task.Delay(TimeSpan.FromMilliseconds(250), physicalClock, cancellationToken)
                 .ConfigureAwait(false);
         }
         throw new TimeoutException(
@@ -808,13 +860,13 @@ public sealed class ApiApplicationStartupActivities(
     async Task WaitForInitializedIndicatorsAsync(string contractId, DateOnly valueDate, CancellationToken cancellationToken)
     {
         var entityId = new MarketOutlookEntityId(contractId, valueDate);
-        var startedAt = timeProvider.GetTimestamp();
-        while (timeProvider.GetElapsedTime(startedAt) < options.ParticipantTimeout)
+        var startedAt = physicalClock.GetTimestamp();
+        while (physicalClock.GetElapsedTime(startedAt) < options.ParticipantTimeout)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (marketOutlookCache.TryGetInputs(entityId, out var inputs)
                 && SessionIndicatorReadiness.IsReady(inputs, contractId, valueDate)) return;
-            await Task.Delay(TimeSpan.FromMilliseconds(250), timeProvider, cancellationToken).ConfigureAwait(false);
+            await Task.Delay(TimeSpan.FromMilliseconds(250), physicalClock, cancellationToken).ConfigureAwait(false);
         }
         throw new TimeoutException($"ADX, ATR, MACD, RSI and TDI initialization did not produce current-session five-minute values for {contractId} on {valueDate:yyyy-MM-dd}.");
     }
@@ -827,9 +879,9 @@ public sealed class ApiApplicationStartupActivities(
         var expectedAtr = activations.Select(value => value.Atr).ToHashSet();
         var expectedAdx = activations.Select(value => value.Adx).ToHashSet();
         var expectedMacd = activations.Select(value => value.Macd).ToHashSet();
-        var startedAt = timeProvider.GetTimestamp();
+        var startedAt = physicalClock.GetTimestamp();
 
-        while (timeProvider.GetElapsedTime(startedAt) < options.ParticipantTimeout)
+        while (physicalClock.GetElapsedTime(startedAt) < options.ParticipantTimeout)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (expectedRsi.IsSubsetOf(
@@ -841,7 +893,7 @@ public sealed class ApiApplicationStartupActivities(
                 && expectedMacd.IsSubsetOf(
                     FuturesTradeSessionBarAttachmentRegistry<FuturesMacdSignalEntityId>.Snapshot()))
                 return;
-            await Task.Delay(TimeSpan.FromMilliseconds(250), timeProvider, cancellationToken)
+            await Task.Delay(TimeSpan.FromMilliseconds(250), physicalClock, cancellationToken)
                 .ConfigureAwait(false);
         }
         throw new TimeoutException(

@@ -183,7 +183,8 @@ public static partial class CoreServiceRegistration
         services.AddSingleton(_ => (new DbContextResolver(type => GetContainerInstance(siContainer, type)!).Resolve<EventSourceActorDbContext>() as IEventSourceActorDbContext)!);
         services.AddSingleton<TomasAI.IFM.Application.Contracts.Portfolio.IPortfolioFundOrderReader>(provider => provider.GetRequiredService<IPortfolioEventStore>());
         services.AddSingleton<IPortfolioEventStore>(provider => new PortfolioEventStore(provider.GetRequiredService<IEventSourceActorDbContext>(),
-        provider.GetRequiredService<TomasAI.IFM.Domain.Portfolio.Financial.Repository.IPortfolioAuthorityFence>()));
+        provider.GetRequiredService<TomasAI.IFM.Domain.Portfolio.Financial.Repository.IPortfolioAuthorityFence>(),
+        provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<IPortfolioProjectionRebuilder>(provider =>
         new PortfolioProjectionRebuilder(
         provider.GetRequiredService<IPortfolioEventStore>(),

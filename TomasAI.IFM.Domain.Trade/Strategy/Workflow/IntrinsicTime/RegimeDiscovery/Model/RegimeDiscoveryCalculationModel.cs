@@ -17,7 +17,7 @@ public sealed class RegimeDiscoveryCalculationModel(TrendRegimeCalculationModel?
     {
         ArgumentNullException.ThrowIfNull(input);
         cancellationToken.ThrowIfCancellationRequested();
-        if (input.CalculationPolicy == EmaStackRegimePolicy.Version)
+        if (input.CalculationPolicy is EmaStackRegimePolicy.Version or EsDaily.EsDailyFrozenRegime.StagePolicy)
             return EmaStackRegimeCalculationModel.Calculate(input);
         TrendRegimeResult trendResult;
         VolatilityRegimeResult volatilityResult;

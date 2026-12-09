@@ -9,6 +9,23 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime.Tra
 
 public sealed class TradeSelectionEvaluationTests
 {
+    [Fact]
+    public async Task Analysis_only_workflow_cannot_select_an_otherwise_eligible_trade_and_survives_wire_replay()
+    {
+        var original = await TradeSelectionFixture.Command("LongBalancedIronCondor");
+        TradeSelectionEvaluator.Evaluate(original).Outcome.Should().Be(SelectionOutcome.Selected);
+        var analysis = original with { WorkflowView = original.WorkflowView with { AnalysisOnly = true } };
+        var replay = MessagePackSerializer.Deserialize<Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Commands.ExecuteTradeSelectionPipelineCommand>(MessagePackSerializer.Serialize(analysis));
+        replay.WorkflowView.AnalysisOnly.Should().BeTrue();
+        var result = TradeSelectionEvaluator.Evaluate(replay);
+        result.Outcome.Should().Be(SelectionOutcome.NoTrade);
+        result.SelectedCandidate.Should().BeNull();
+        result.PrimaryReasonCode.Should().Be("TS.WORKFLOW.ANALYSIS_ONLY");
+        result.GlobalEvidence.Should().Contain(x => x.RuleId == "G24" && x.Status == SelectionRuleStatus.Rejected);
+        var validated = TradeSelectionContracts.ReadResult(Shared.Strategy.Workflow.IntrinsicTime.Model.StrategyStageResultEnvelope.CreateSelection(result));
+        validated.Outcome.Should().Be(SelectionOutcome.NoTrade);
+    }
+
     [Theory]
     [InlineData("LongFuture", TimeFrameType.Daily)]
     [InlineData("LongBalancedIronCondor", TimeFrameType.Monthly)]

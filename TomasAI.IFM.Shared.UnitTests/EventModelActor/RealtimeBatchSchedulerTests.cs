@@ -15,6 +15,65 @@ namespace TomasAI.IFM.Shared.UnitTests.EventModelActor;
 
 public sealed class RealtimeBatchSchedulerTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Batch_causal_completion_waits_for_handler_delivery_and_cleanup(bool fail)
+    {
+        var scope = new CompletionScope();
+        var runtime = Create(originScope: scope); await using var pool = runtime.Pool;
+        runtime.Actor.Fail = fail;
+        var message = new Message(1);
+        Assert.True(await runtime.Mailbox.ThreadQueues.WriteAsync(message));
+        await runtime.Actor.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Empty(scope.Completed);
+        runtime.Actor.Release.TrySetResult();
+        Assert.True(await pool.WaitForIdleAsync(TimeSpan.FromMilliseconds(1), TimeSpan.FromSeconds(5)));
+        var receipt = Assert.Single(scope.Completed);
+        Assert.Equal(!fail, receipt.Success); Assert.Equal(1, receipt.Disposals);
+        Assert.Equal(new[] { !fail }, message.Outcomes);
+    }
+
+    sealed class CompletionScope : IActorMessageOriginScope, IActorMessageCompletionObserver
+    {
+        internal readonly ConcurrentQueue<(bool Success, int Disposals)> Completed = new();
+        public IDisposable? Enter(IActorMessage message) => null;
+        public IDisposable? EnterBatch(IReadOnlyList<IActorMessage> messages) => null;
+        public void CompleteProcessing(IActorMessage message, bool succeeded) => Completed.Enqueue((succeeded, ((Message)message).Disposals));
+    }
+
+    [Fact]
+    public async Task Origin_scope_lifetime_follows_the_actual_retired_batch_handler_instead_of_the_cancelled_waiter()
+    {
+        RealtimeActorResetPolicy.Register(typeof(BatchActor));
+        var scope = new RecordingOriginScope();
+        var runtime = Create(originScope: scope); await using var pool = runtime.Pool;
+        runtime.Actor.ObserveProcessing = () => Assert.True(scope.InScope.Value);
+        var message = new Message(1);
+        Assert.True(await runtime.Mailbox.ThreadQueues.WriteAsync(message));
+        await runtime.Actor.Entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        try
+        {
+            runtime.Actor.RetireRealtimeGeneration();
+            Assert.True(await pool.WaitForIdleAsync(TimeSpan.FromMilliseconds(1), TimeSpan.FromSeconds(5)));
+            Assert.Equal(0, scope.Disposed);
+        }
+        finally { runtime.Actor.Release.TrySetResult(); }
+        await message.Disposed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(1, scope.Disposed); Assert.False(scope.InScope.Value);
+    }
+
+    sealed class RecordingOriginScope : IActorMessageOriginScope
+    {
+        internal readonly AsyncLocal<bool> InScope = new();
+        internal int Disposed;
+        public IDisposable Enter(IActorMessage message) => throw new InvalidOperationException("Batch path required.");
+        public IDisposable EnterBatch(IReadOnlyList<IActorMessage> messages)
+        { InScope.Value = true; return new Scope(this); }
+        sealed class Scope(RecordingOriginScope owner) : IDisposable
+        { public void Dispose() { owner.InScope.Value = false; Interlocked.Increment(ref owner.Disposed); } }
+    }
+
     [Fact]
     public async Task Scheduler_batches_existing_backlog_without_early_ACK_and_preserves_FIFO()
     {
@@ -166,14 +225,14 @@ public sealed class RealtimeBatchSchedulerTests
         Assert.Equal(2,evidence.Capture().Completed);Assert.Equal(2,guard.Released);Assert.All(children,child=>Assert.Equal(1,child.Disposals));
     }
 
-    static (ActorThreadPoolV2 Pool, ActorMailbox Mailbox, BatchActor Actor) Create(IRealtimeSourceAdmission? guard = null, RealtimeActorCompletionEvidence? evidence = null, Func<BatchActor,IActor>? wrapper=null)
+    static (ActorThreadPoolV2 Pool, ActorMailbox Mailbox, BatchActor Actor) Create(IRealtimeSourceAdmission? guard = null, RealtimeActorCompletionEvidence? evidence = null, Func<BatchActor,IActor>? wrapper=null, IActorMessageOriginScope? originScope=null)
     {
         var id = new ActorMailboxId(ActorType.Realtime, "BatchSchedulerTest");
         var container = new Mock<IContainerInstance>();
         container.Setup(value => value.Resolve<IActorThreadQueue>()).Returns(() => new ActorThreadQueueV2(128));
         var supervisor = new Mock<IActorSupervisor>();
         supervisor.SetupGet(value => value.Container).Returns(container.Object);
-        var pool = new ActorThreadPoolV2(supervisor.Object, NullLogger.Instance, realtimeSourceAdmission: guard, realtimeCompletionEvidence: evidence); pool.Initialize(4);
+        var pool = new ActorThreadPoolV2(supervisor.Object, NullLogger.Instance, realtimeSourceAdmission: guard, realtimeCompletionEvidence: evidence, messageOriginScope: originScope); pool.Initialize(4);
         supervisor.SetupGet(value => value.ThreadPool).Returns(pool);
         supervisor.Setup(value => value.GetThread(It.IsAny<ActorThreadId>())).Returns((ActorThreadId thread) => pool.GetThread(thread));
         supervisor.Setup(value => value.GetThreadAsync(It.IsAny<ActorThreadId>(), It.IsAny<CancellationToken>()))
@@ -191,6 +250,7 @@ public sealed class RealtimeBatchSchedulerTests
         public bool IsRunning => true;
         public bool Fail;
         public int SingleCalls;
+        internal Action? ObserveProcessing;
         public RealtimeActorGeneration RealtimeGeneration { get; } = new();
         public void RetireRealtimeGeneration() => RealtimeGeneration.Retire();
         public readonly TaskCompletionSource Entered = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -202,8 +262,10 @@ public sealed class RealtimeBatchSchedulerTests
         public ValueTask HandleMessageAsync(IActorMessage message) { SingleCalls++; throw new InvalidOperationException("Batch path was bypassed."); }
         public async ValueTask HandleBatchAsync(IReadOnlyList<IActorMessage> messages, ActorThreadId thread, CancellationToken token)
         {
+            ObserveProcessing?.Invoke();
             Sizes.Enqueue(messages.Count); Entered.TrySetResult();
             await Release.Task;
+            ObserveProcessing?.Invoke();
             token.ThrowIfCancellationRequested();
             if (Fail) throw new InvalidOperationException("Injected batch commit failure.");
             foreach (var message in messages) Committed.Enqueue(((Message)message).Sequence);

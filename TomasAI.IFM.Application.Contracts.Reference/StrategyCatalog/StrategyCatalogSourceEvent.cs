@@ -5,11 +5,11 @@ using TomasAI.IFM.Shared.EventSourcing;
 namespace TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog;
 
 /// <summary>Records a catalog transition together with its replayable version state.</summary>
-[MessagePackObject]
+[MessagePackObject(AllowPrivate = true)]
 public sealed record StrategyCatalogSourceEvent : IEvent<ActorEntityId>, IRequireDurableProjection
 {
-    bool IRequireDurableProjection.RequiresDurableProjection => !IsBaseline;
-    DurableProjectionRequirement IRequireDurableProjection.RequiredProjection =>
+    [IgnoreMember] bool IRequireDurableProjection.RequiresDurableProjection => !IsBaseline;
+    [IgnoreMember] DurableProjectionRequirement IRequireDurableProjection.RequiredProjection =>
         new("StrategyCatalogCommandActor", "StrategyCatalogEventProjector",
             TomasAI.IFM.Shared.EventProjector.EventProjectorStageType.ApplyProjection);
     [Key(0)] public ActorSubject Subject { get; init; }

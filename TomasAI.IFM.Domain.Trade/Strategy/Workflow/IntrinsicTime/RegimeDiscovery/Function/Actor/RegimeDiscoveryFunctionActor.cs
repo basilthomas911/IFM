@@ -60,7 +60,7 @@ public sealed class RegimeDiscoveryFunctionActor(
                     .ValidateRegimeDiscoveryTraceId(request.CausationId, nameof(request.CausationId))
                     .ValidateRegimeDiscoveryTimestamp(request.RequestedAtUtc, nameof(request.RequestedAtUtc))
                     .ValidateRegimeDiscoveryTimestamp(request.ExpiresAtUtc, nameof(request.ExpiresAtUtc))
-                    .ValidateRegimeDiscoveryParameterSet(request.ParameterSet)
+                    .ValidateRegimeDiscoveryExecutionParameters(request)
                     .ValidateRegimeDiscoveryParameterHash(request.ParameterPayloadSha256)
                     .ValidateRegimeDiscoveryTargetHorizon(request.TargetHorizon)
                     .ValidateRegimeDiscoveryConsistency(request);
@@ -128,7 +128,7 @@ public sealed class RegimeDiscoveryFunctionActor(
             ? VerifyFrozenCohortAsync(context, request, cancellationToken) : ValueTask.CompletedTask;
     }
 
-    static async ValueTask VerifyFrozenCohortAsync(IFunctionActorContext<RegimeDiscoveryFunctionActor> context,
+    internal static async ValueTask VerifyFrozenCohortAsync(IFunctionActorContext<RegimeDiscoveryFunctionActor> context,
         ExecuteRegimeDiscoveryPipelineCommand request, CancellationToken cancellationToken)
     {
         if (request.WorkflowView.DailyFuturesEntry?.EsDaily is { } evidence)
@@ -136,7 +136,10 @@ public sealed class RegimeDiscoveryFunctionActor(
             if (!await context.Container.Resolve<EsDaily.EsDailyDecisionSourceVerifier>().VerifyAsync(evidence, cancellationToken).ConfigureAwait(false))
                 throw new InvalidOperationException("RD.ES_DAILY.COMMITTED_DECISION_SOURCE_MISMATCH");
             var expected = EsDaily.EsDailyFrozenRegime.Snapshot(evidence, request.Snapshot.CapturedAtUtc);
-            if (request.CalculationPolicy != Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RegimeDiscovery.Model.EmaStackRegimePolicy.Version
+            if (request.CalculationPolicy == EsDaily.EsDailyFrozenRegime.StagePolicy
+                && !EsDaily.EsDailyFrozenRegime.ConfigurationMatches(evidence, request.ParameterSet, request.ParameterPayloadSha256))
+                throw new InvalidOperationException("RD.ES_DAILY.FROZEN_POLICY_MISMATCH");
+            if (request.CalculationPolicy is not (Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RegimeDiscovery.Model.EmaStackRegimePolicy.Version or EsDaily.EsDailyFrozenRegime.StagePolicy)
                 || !MessagePack.MessagePackSerializer.Serialize(expected).SequenceEqual(MessagePack.MessagePackSerializer.Serialize(request.Snapshot)))
                 throw new InvalidOperationException("RD.ES_DAILY.FROZEN_COHORT_MISMATCH");
         }

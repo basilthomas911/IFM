@@ -219,6 +219,8 @@ Future LossCharge = max(PlannedFutureLoss, ComposerFutureStressLoss, ScenarioLos
 
 Futures require positive planned and Composer stress losses and return `MaximumLoss=null`. Scenario count remains 36 even where futures ignore volatility/time dimensions. The finite charge is an admission convention, not a bound on futures loss or a probability-based VaR estimate.
 
+An explicitly published configuration schema/version 2 may select `ES.Daily.EntryStop.v1` for the three ES/Daily emulator policies. Its admission charge is the frozen, executable, actual-fill-anchored initial trailing distance times ES multiplier 50, plus explicit once-only round-trip commission, explicit total execution/slippage allowance in ES ticks and incremental reserve. It retains the complete `ScenarioLoss` above as separate disclosed stress evidence and still returns `MaximumLoss=null`. Normal cash, margin, exposure, market-condition multipliers and financial capacity limits remain enforced; maximum quantity is one. Missing basis means the original formula above, never an implicit stop-risk fallback. Exact authoring, persistence, provenance and qualification requirements are in [ES/Daily entry-stop risk policy](../../../../../../Documents/system/ES-Daily-Entry-Stop-Risk-Policy-v0.1.md). No new numeric product defaults are defined.
+
 ### 8.5 Unit funding and exposure
 
 | Measure | Calculation |
@@ -368,12 +370,12 @@ MessagePack numeric keys must remain stable; additions must not renumber existin
 
 | Contract | Key mapping |
 |---|---|
-| ExecuteRiskManagementPipelineCommand | 0 SchemaVersion; 1 CommandId; 2 Subject; 3 PostEvents; 4 EntityId; 5 ErrorCode; 6 RouteTo; 7 InputWorkflowRevision; 8 CorrelationId; 9 CausationId; 10 RequestedAtUtc; 11 ExpiresAtUtc; 12 EvaluatedAtUtc; 13 RegimeResult; 14 MarketConditionResult; 15 SelectionResult; 16 CompositionResult; 17 MarketSnapshot; 18 Policy; 19 PolicyId; 20 PolicyVersion; 21 PolicyHash; 22 SizingAuthority; 23 Authority; 24 Funding; 25 IncrementalLossReserve; 26 InputSha256; 27 ConfigurationPayloadSha256 |
+| ExecuteRiskManagementPipelineCommand | 0 SchemaVersion; 1 CommandId; 2 Subject; 3 PostEvents; 4 EntityId; 5 ErrorCode; 6 RouteTo; 7 InputWorkflowRevision; 8 CorrelationId; 9 CausationId; 10 RequestedAtUtc; 11 ExpiresAtUtc; 12 EvaluatedAtUtc; 13 RegimeResult; 14 MarketConditionResult; 15 SelectionResult; 16 CompositionResult; 17 MarketSnapshot; 18 Policy; 19 PolicyId; 20 PolicyVersion; 21 PolicyHash; 22 SizingAuthority; 23 Authority; 24 Funding; 25 IncrementalLossReserve; 26 InputSha256; 27 ConfigurationPayloadSha256; 28 EsDailyStopEvidence (optional; required for explicit stop-risk policy) |
 | RiskAssessmentResult | 0 SchemaVersion; 1 ResultId; 2 WorkflowId; 3 EntityId; 4 InvocationId; 5 InputWorkflowRevision; 6 CompositionResultId; 7 CompositionResultHash; 8 UnitCandidateHash; 9 SizedOrderHash; 10 OrderId; 11 EvaluatedAtUtc; 12 ProducedAtUtc; 13 ValidUntilUtc; 14 Outcome; 15 StrategyUnits; 16 UnitRisk; 17 Requirements; 18 Authority; 19 MarginEvidence; 20 Environment; 21 PortfolioId; 22 FundId; 23 TargetHorizon; 24 Legs; 25 Reasons; 26 InputHash; 27 PolicyHash |
-| RiskUnitResult | 0 MaximumLoss; 1 ScenarioLoss; 2 LossCharge; 3 SettlementCash; 4 GrossNotional; 5 GrossContracts; 6 Delta; 7 Gamma; 8 VegaPerPoint; 9 ThetaPerDay; 10 Scenarios; 11 ComposerFeeReserve |
+| RiskUnitResult | 0 MaximumLoss; 1 ScenarioLoss; 2 LossCharge; 3 SettlementCash; 4 GrossNotional; 5 GrossContracts; 6 Delta; 7 Gamma; 8 VegaPerPoint; 9 ThetaPerDay; 10 Scenarios; 11 ComposerFeeReserve; 12 LossBasis; 13 InitialTrailingStopDistance; 14 RoundTripCommissionUsd; 15 ExecutionAllowanceUsd (12–15 optional for explicit stop-risk policy) |
 | RiskSizedLeg | 0 InstrumentId; 1 Side; 2 Contracts; 3 TradeId |
 | RiskQuantityFunding | 0 StrategyUnits; 1 MarginRequirement; 2 MarginFunding; 3 EntryFees; 4 VariationReserve; 5 Evidence |
-| RiskSizingPolicy | 0 Horizon; 1 MaximumUnits; 2 PerTradeRiskFraction |
+| RiskSizingPolicy | 0 Horizon; 1 MaximumUnits; 2 PerTradeRiskFraction; 3 FuturesLossBasis; 4 FuturesRoundTripCommissionUsd; 5 FuturesExecutionAllowanceTicks (3–5 optional for explicit stop-risk policy) |
 | RiskSizingAuthority | 0 PortfolioId; 1 FundId; 2 DeploymentKey; 3 UnderlyingId; 4 AvailableCash; 5 RiskCapital; 6 PerTradeLossBudget; 7 Limits; 8 Usage; 9 EvaluatedAtUtc; 10 ValidUntilUtc; 11 Environment |
 | RiskSizingResult | 0 StrategyUnits; 1 Requirements; 2 MarginEvidence; 3 Reasons |
 | RiskFinancialHandoffState | 0 Phase; 1 ReservationRequest; 2 Reservation; 3 FundCommandId; 4 FundOrderVersion; 5 Authorization; 6 FundAcceptance; 7 ExecutionAcceptance; 8 ConsumptionRequest; 9 Consumption; 10 Order; 11 SubmissionRequest; 12 Submission |

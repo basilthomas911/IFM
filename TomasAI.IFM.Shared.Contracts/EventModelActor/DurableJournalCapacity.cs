@@ -39,7 +39,15 @@ public sealed class DurableJournalCapacity
         return full;
     }
     long Reserve(string path,long length)=>Pending(path)?Math.Max(0,2*maximumFrame-length):0;
-    static long Length(string path){try{return new FileInfo(path).Length;}catch(FileNotFoundException){return 0;}catch(DirectoryNotFoundException){return 0;}}
+    static long Length(string path)
+    {
+        // Refresh caches one metadata observation. Attributes represents only
+        // file/path-not-found as -1; access and other IO errors still propagate.
+        // FileInfo.Length throws for a directory, which historically counted as
+        // zero here. Neither normal absence nor a directory needs an exception.
+        var info=new FileInfo(path);info.Refresh();var attributes=info.Attributes;
+        return attributes==(FileAttributes)(-1)||(attributes&FileAttributes.Directory)!=0?0:info.Length;
+    }
     long KnownLength(string path)=>files.TryGetValue(path,out var length)?length:Length(path);
     void Refresh(string path,long before)
     {

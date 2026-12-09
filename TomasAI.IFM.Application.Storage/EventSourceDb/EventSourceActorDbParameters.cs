@@ -640,3 +640,21 @@ internal readonly record struct ResidentFenceValues(long Fence) : IBindValue
     internal object?[] Values => [Fence];
     public object Bind() => Values;
 }
+
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
+internal readonly record struct ReadEventTypePage(string EventName, long AfterEventId, int Limit) : IBindValue
+{
+    public object Bind() => Values(Text(EventName), Bigint(AfterEventId), Integer(Limit));
+}
+
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
+internal readonly record struct ReadRequiredProjectionAuditPage(long afterEventId, long throughEventId, int limit) : IBindValue
+{
+    public object Bind() => Values(Bigint(afterEventId), Bigint(throughEventId), Integer(limit));
+}
+
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
+internal readonly record struct ReadEventLogOwnershipPair(long firstEventId, long secondEventId) : IBindValue
+{
+    public object Bind() => Values(Bigint(firstEventId), Bigint(secondEventId));
+}

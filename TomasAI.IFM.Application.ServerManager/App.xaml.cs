@@ -18,6 +18,7 @@ public partial class App : System.Windows.Application
 {
     private ServiceProvider? _serviceProvider;
     private ServerLauncherContext? _launcherContext;
+    private TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackSessionLease? _stackLease;
 
     public IServiceProvider ServiceProvider => _serviceProvider
         ?? throw new InvalidOperationException("The application service provider has not been initialized.");
@@ -35,6 +36,20 @@ public partial class App : System.Windows.Application
         {
             var environment = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT") ?? "Development";
             ConfigureDevelopmentRepositoryRoot(environment);
+            if (string.Equals(environment, "Development", StringComparison.OrdinalIgnoreCase))
+            {
+                var workspace = Environment.GetEnvironmentVariable("IFM_REPOSITORY_ROOT")
+                    ?? throw new InvalidOperationException("Development stack ownership requires an explicit repository root.");
+                var state = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TomasAI", "IFM", "StackOwnership");
+                _stackLease = TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackSessionLease.AcquireForLaunchAsync(workspace,
+                    TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackMode.Development, state,
+                    TomasAI.IFM.Application.HostLifecycle.StackOwnership.LegacyDevelopmentOwnership.Read(workspace, DevelopmentProcessSession.SessionFilePath),
+                    Environment.GetEnvironmentVariable, System.Threading.CancellationToken.None).GetAwaiter().GetResult();
+                // A one-use physical handoff must not reach API/UI/native children.
+                Environment.SetEnvironmentVariable(TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackSessionLease.HandoffPipeVariable, null);
+                Environment.SetEnvironmentVariable(TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackSessionLease.HandoffNonceVariable, null);
+                Environment.SetEnvironmentVariable(TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackSessionLease.HandoffParentVariable, null);
+            }
             Configuration = new ConfigurationBuilder()
                 .SetBasePath(AppContext.BaseDirectory)
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
@@ -64,7 +79,7 @@ public partial class App : System.Windows.Application
                 ServiceProvider.GetRequiredService<IMainWindowViewModel>(),
                 ServiceProvider.GetRequiredService<MainWindow>(),
                 options.DevelopmentProcessOwnershipEnabled
-                    && string.Equals(environment, "Development", StringComparison.OrdinalIgnoreCase));
+                    && string.Equals(environment, "Development", StringComparison.OrdinalIgnoreCase), _stackLease);
         }
         catch (Exception exception)
         {
@@ -90,6 +105,7 @@ public partial class App : System.Windows.Application
         }
         finally
         {
+            _stackLease?.Dispose();
             Log.CloseAndFlush();
             base.OnExit(e);
         }

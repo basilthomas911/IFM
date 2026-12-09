@@ -17,7 +17,8 @@ internal sealed class EventProjectorExecutionEngine(
     string projectorName,
     Func<IEvent, CancellationToken, ValueTask> publishAsync,
     Action signalOutbox,
-    ILogger logger, TimeProvider? timeProvider = null)
+    ILogger logger, TimeProvider? timeProvider = null,
+    TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayDurableEffectTracker? replayEffects = null)
 {
     readonly IEventSourceActorDbContext _eventSource = eventSource ?? throw new ArgumentNullException(nameof(eventSource));
     readonly EventProjectorReliabilityOptions _options = (options ?? throw new ArgumentNullException(nameof(options))).Validate();
@@ -525,8 +526,12 @@ internal sealed class EventProjectorExecutionEngine(
         var message = EventProjectorOutboxSerializer.Serialize(
             publication,
             new EventProjectorEffectIdentity(_projectorName, state.EventId, effectKind));
+        var staged = replayEffects?.PrepareEffect(message.Origin, "projector-outbox/" + message.MessageId,
+            EventProjectorOutboxSerializer.ReplayPayloadHash(message.EventTypeName, message.EventPayload));
         var result = await _eventSource.TransitionQualifiedExecutionWithOutboxAsync(
-            transition, message, nowUtc, cancellationToken).ConfigureAwait(false) ?? throw LostFence(state);
+            transition, message, nowUtc, cancellationToken).ConfigureAwait(false);
+        if (result is null) { staged?.ConfirmRolledBack(); throw LostFence(state); }
+        staged?.ConfirmCommitted();
         _signalOutbox();
         return result;
     }
@@ -560,8 +565,12 @@ internal sealed class EventProjectorExecutionEngine(
         var message = EventProjectorOutboxSerializer.Serialize(
             publication,
             new EventProjectorEffectIdentity(_projectorName, state.EventId, effectKind));
+        var staged = replayEffects?.PrepareEffect(message.Origin, "projector-outbox/" + message.MessageId,
+            EventProjectorOutboxSerializer.ReplayPayloadHash(message.EventTypeName, message.EventPayload));
         var result = await _eventSource.TerminalizeQualifiedExecutionWithOutboxAsync(
-            transition, message, nowUtc, cancellationToken).ConfigureAwait(false) ?? throw LostFence(state);
+            transition, message, nowUtc, cancellationToken).ConfigureAwait(false);
+        if (result is null) { staged?.ConfirmRolledBack(); throw LostFence(state); }
+        staged?.ConfirmCommitted();
         _signalOutbox();
         RecordTerminalOutcome(outcome, blockedReason);
         return result;

@@ -1,5 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.HostLifecycle/TomasAI.IFM.Application.HostLifecycle.csproj" /></ItemGroup>
   <PropertyGroup>
     <NeutralLanguage>en</NeutralLanguage>
     <OutputType>WinExe</OutputType>

@@ -5,7 +5,7 @@ using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily;
 
 namespace TomasAI.IFM.Domain.Application.UnitTests;
 
-public sealed class EsDailyNativeInputQueueTests : IAsyncLifetime
+public sealed partial class EsDailyNativeInputQueueTests : IAsyncLifetime
 {
     readonly string directory = Path.Combine(Path.GetTempPath(), "ifm-esdaily-input-" + Guid.NewGuid().ToString("N"));
     static readonly Guid Epoch = Guid.Parse("9fa4f3af-0e1d-4b39-bf87-1c66a2428bfc");

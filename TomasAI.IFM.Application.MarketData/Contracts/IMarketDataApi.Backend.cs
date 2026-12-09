@@ -148,7 +148,11 @@ public enum MarketDataRecoveryOwnership
     /// <summary>Local client has not received its backend ownership snapshot.</summary>
     Unknown = -1,
     Process = 0,
-    TokioDatasetOwner = 1
+    TokioDatasetOwner = 1,
+    /// <summary>Immutable local-file replay. Only the Backtesting controller may
+    /// replace its run; live reconnect, dataset recovery and provider fallback
+    /// are unavailable.</summary>
+    FileReplay = 2
 }
 [MessagePackObject]
 public sealed record MarketDataDatasetStatus([property: Key(0)] string Role, [property: Key(1)] string Dataset,

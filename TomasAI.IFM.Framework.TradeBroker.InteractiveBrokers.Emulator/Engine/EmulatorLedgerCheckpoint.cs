@@ -15,4 +15,9 @@ public sealed record EmulatorLedgerCheckpoint(decimal Cash, long Sequence, long 
     [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] EmulatorOwnerCheckpointReceipt[]? OwnerCheckpoints = null,
     string? IsolationScope = null, string? AccountAlias = null, EmulatorScenarioQuarantineReceipt[]? Quarantines = null,
     [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] EmulatorHistoricalCashReceipt[]? HistoricalCashReconciliations = null,
-    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] EmulatorPositionRecoveryReceipt[]? PositionRecoveries = null);
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] EmulatorPositionRecoveryReceipt[]? PositionRecoveries = null,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] string? FuturesCashPolicy = null,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] decimal? IntradayFuturesMarginPerContractUsd = null,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] int? ReplaySlippageTicks = null,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] long? ReplayBrokerResponseLatencyTicks = null,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] EmulatorPendingBrokerOperation[]? PendingReplayOperations = null);

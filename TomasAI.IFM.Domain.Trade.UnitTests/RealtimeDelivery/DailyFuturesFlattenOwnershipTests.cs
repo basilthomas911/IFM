@@ -12,6 +12,51 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.RealtimeDelivery;
 
 public sealed class DailyFuturesFlattenOwnershipTests
 {
+    sealed class ReplayClock : TimeProvider, TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity
+    {
+        public string ClockDomainId => "controlled-flatten-test";
+        public Guid? RunId { get; } = Guid.NewGuid(); public Guid? Generation { get; } = Guid.NewGuid();
+        public Guid? ReplayFrameId { get; set; }
+        public override DateTimeOffset GetUtcNow() => new(2026, 8, 25, 20, 0, 0, TimeSpan.Zero);
+        public IDisposable EnterReplayFrame(Guid runId, Guid generation, Guid frameId) => throw new NotSupportedException();
+    }
+    sealed class Registration(Action dispose) : IDisposable { public void Dispose() => dispose(); }
+
+    [Fact]
+    public async Task BacktestingClockOnlyReadsPositionsWhenItsAdmittedLogicalActivityRuns()
+    {
+        var clock = new ReplayClock(); var positions = Substitute.For<IOpenPositionEndOfDayStore>();
+        positions.ReadOpenAsync(null, 64, Arg.Any<CancellationToken>()).Returns([]);
+        var supervisor = Substitute.For<IActorSupervisor>(); supervisor.IsReady.Returns(true);
+        var scheduler = Substitute.For<IReplayBusinessScheduler>(); scheduler.BusinessClock.Returns(clock);
+        var registered = new TaskCompletionSource<Func<CancellationToken, ValueTask>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var retired = false;
+        scheduler.Schedule(Arg.Any<string>(), TimeSpan.Zero, TimeSpan.FromSeconds(1), Arg.Any<Func<CancellationToken, ValueTask>>())
+            .Returns(c => { registered.SetResult(c.Arg<Func<CancellationToken, ValueTask>>()); return new Registration(() => retired = true); });
+        using var service = new DailyFuturesFlattenService(positions, supervisor, clock, NullLogger<DailyFuturesFlattenService>.Instance, replayScheduler: scheduler);
+        await service.StartAsync(default);
+        var due = await registered.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        await positions.DidNotReceive().ReadOpenAsync(null, 64, Arg.Any<CancellationToken>());
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.RunOnceAsync(default));
+        clock.ReplayFrameId = Guid.NewGuid(); await due(default);
+        await positions.Received(1).ReadOpenAsync(null, 64, Arg.Any<CancellationToken>());
+        await service.StopAsync(default); Assert.True(retired);
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public async Task BacktestingFlattenRefusesMissingOrForeignSchedulerWithoutStartingPhysicalBusinessPolling(bool foreign)
+    {
+        var clock = new ReplayClock(); var positions = Substitute.For<IOpenPositionEndOfDayStore>();
+        var scheduler = foreign ? Substitute.For<IReplayBusinessScheduler>() : null;
+        scheduler?.BusinessClock.Returns(TimeProvider.System);
+        using var service = new DailyFuturesFlattenService(positions, Substitute.For<IActorSupervisor>(), clock,
+            NullLogger<DailyFuturesFlattenService>.Instance, replayScheduler: scheduler);
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        { await service.StartAsync(default); await service.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(2)); });
+        Assert.Equal("REPLAY.FLATTEN_SCHEDULER_NOT_BOUND", error.Message);
+        await positions.DidNotReceive().ReadOpenAsync(null, 64, Arg.Any<CancellationToken>());
+    }
     sealed class Clock(DateTimeOffset now) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => now;

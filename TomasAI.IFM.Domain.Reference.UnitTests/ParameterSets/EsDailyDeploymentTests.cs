@@ -77,6 +77,71 @@ public sealed class EsDailyDeploymentTests
         Assert.Throws<InvalidOperationException>(() => (resume with { CommandId = Guid.NewGuid() }).Execute(state));
     }
 
+    [Theory]
+    [InlineData(EsDailyDeploymentPhase.PortfolioPublished)]
+    [InlineData(EsDailyDeploymentPhase.Activated)]
+    public void Explicit_profile_repair_commits_intent_then_same_phase_proof_without_reinterpreting_history(EsDailyDeploymentPhase phase)
+    {
+        var begin = Begin(); var original = new EsDailyDeploymentState(); begin.Execute(original);
+        var before = original.Definition! with { Receipt = new() { Phase = phase, Guard = new() { CalculationEventLogId = 91 },
+            Children = Enumerable.Range(0, 5).Select(_ => new ParameterVersionRef(Guid.NewGuid(), 1, "fixture", new('a', 64))).ToArray(),
+            Portfolio = new(begin.Request.Portfolio.ParameterSetId, 1, ParameterSchemaRegistry.EsDailyPortfolioComponent, new('b', 64)),
+            AssignmentId = Guid.NewGuid(), AssignmentRevision = 4, SessionRevision = 7, Activation = begin.Request.Activation } };
+        var state = new EsDailyDeploymentState();
+        Assert.True(state.Update(new EsDailyDeploymentStateSnapshottedEvent { EntityId = before.Id, Definition = before }, begin));
+        var resume = new ResumeEsDailyDeploymentCommand { EntityId = before.Id, ExpectedRevision = before.Revision,
+            CommandId = Guid.NewGuid(), PrepareMarketPermissions = true,
+            Subject = new(ActorType.Command, ResumeEsDailyDeploymentCommand.Actor, ResumeEsDailyDeploymentCommand.Verb, before.Id.Format()) };
+        Assert.True(resume.Execute(state).Success);
+        Assert.True(state.Definition!.Receipt.MarketPermissionPreparationRequested);
+        Assert.Equal(0, state.Definition.Receipt.MarketPermissionVersion);
+        var pending = state.Definition;
+        Assert.True(resume.Execute(state).Success); Assert.Equal(pending.Revision, state.Definition.Revision);
+        var proof = pending.Receipt with { MarketPermissionPreparationRequested = false, MarketPermissionVersion = 1 };
+        Assert.Throws<ArgumentException>(() => Advance(state, proof with { AssignmentRevision = 99 }).Execute(state));
+        Assert.Throws<ArgumentException>(() => Advance(state, proof with { SessionRevision = 99 }).Execute(state));
+        Assert.Throws<ArgumentException>(() => Advance(state, proof with { Phase = EsDailyDeploymentPhase.Assigned }).Execute(state));
+        var complete = Advance(state, proof); Assert.True(complete.Execute(state).Success);
+        Assert.Equal(phase, state.Definition!.Receipt.Phase);
+        Assert.Equal(MessagePackSerializer.Serialize(before.Receipt), MessagePackSerializer.Serialize(
+            state.Definition.Receipt with { MarketPermissionVersion = 0 }));
+        Assert.True(state.Events.OfType<EsDailyDeploymentStateSnapshottedEvent>().Last().MarketPermissionPreparationOnly);
+        var count = state.Events.Count; Assert.True(complete.Execute(state).Success); Assert.Equal(count, state.Events.Count);
+    }
+
+    [Fact]
+    public void Historical_eight_slot_receipts_and_resume_hashes_remain_compatible_and_do_not_request_effects()
+    {
+        var legacy = new EsDailyDeploymentCommands.LegacyReceipt(EsDailyDeploymentPhase.Activated, new(), [], null, Guid.NewGuid(), 1, 2, null);
+        var bytes = MessagePackSerializer.Serialize(legacy);
+        var current = MessagePackSerializer.Deserialize<EsDailyDeploymentReceipt>(bytes);
+        Assert.False(current.MarketPermissionPreparationRequested); Assert.Equal(0, current.MarketPermissionVersion);
+        Assert.Equal(EsDailyDeploymentCommands.Hash((5L, legacy)), EsDailyDeploymentCommands.AdvanceHash(5, current));
+        var begin = Begin(); var state = new EsDailyDeploymentState(); begin.Execute(state);
+        var resume = new ResumeEsDailyDeploymentCommand { EntityId = begin.EntityId, ExpectedRevision = 1, CommandId = Guid.NewGuid(),
+            Subject = new(ActorType.Command, ResumeEsDailyDeploymentCommand.Actor, ResumeEsDailyDeploymentCommand.Verb, begin.EntityId.Format()) };
+        var oldCommandBytes = MessagePackSerializer.Serialize(resume);
+        Assert.Equal(0x98, oldCommandBytes[0]); Assert.Equal(0xc2, oldCommandBytes[^1]);
+        oldCommandBytes[0] = 0x97;
+        var oldCommand = MessagePackSerializer.Deserialize<ResumeEsDailyDeploymentCommand>(oldCommandBytes[..^1]);
+        Assert.False(oldCommand.PrepareMarketPermissions);
+        Assert.True(oldCommand.Execute(state).Success);
+        Assert.Equal(EsDailyDeploymentCommands.Hash(("resume", begin.EntityId, 1L)), state.Definition!.Operations[^1].Hash);
+        Assert.False(state.Definition.Receipt.MarketPermissionPreparationRequested);
+        Assert.Throws<InvalidOperationException>(() => (resume with { PrepareMarketPermissions = true }).Execute(state));
+    }
+
+    [Fact]
+    public void Profile_preparation_requires_committed_root_and_cannot_be_forged_by_phase_advance()
+    {
+        var begin = Begin(); var state = new EsDailyDeploymentState(); begin.Execute(state);
+        var resume = new ResumeEsDailyDeploymentCommand { EntityId = begin.EntityId, ExpectedRevision = 1, CommandId = Guid.NewGuid(), PrepareMarketPermissions = true,
+            Subject = new(ActorType.Command, ResumeEsDailyDeploymentCommand.Actor, ResumeEsDailyDeploymentCommand.Verb, begin.EntityId.Format()) };
+        Assert.Throws<InvalidOperationException>(() => resume.Execute(state));
+        Assert.Throws<ArgumentException>(() => Advance(state, new() { Phase = EsDailyDeploymentPhase.GuardCalculated,
+            Guard = new(), MarketPermissionPreparationRequested = true }).Execute(state));
+    }
+
     static AdvanceEsDailyDeploymentCommand Advance(EsDailyDeploymentState state, EsDailyDeploymentReceipt receipt) => new()
     {
         CommandId = Guid.NewGuid(), EntityId = state.Definition!.Id, ExpectedRevision = state.Definition.Revision, Receipt = receipt,

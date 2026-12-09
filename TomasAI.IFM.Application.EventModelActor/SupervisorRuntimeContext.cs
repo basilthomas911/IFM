@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Collections.Immutable;
 using TomasAI.IFM.Shared.EventModelActor.Contracts;
 
 using TomasAI.IFM.Shared.EventModelActor;
@@ -37,6 +38,21 @@ public sealed class SupervisorRuntimeContext : ISupervisorRuntimeContext
 
     public void RegisterWorker(ISupervisorWorkerMetricsSource worker)
         => _workers[worker.SupervisorWorkerId] = worker;
+
+    /// <summary>Reads actual registered owner capabilities; no actor requests or state mutations occur.</summary>
+    public SupervisorProjectionContractPlan CaptureProjectionContractPlan()
+    {
+        var contracts = ImmutableArray.CreateBuilder<SupervisorProjectionContract>();
+        var unavailable = ImmutableArray.CreateBuilder<string>();
+        foreach (var entry in _projectors.OrderBy(static entry => entry.Key, StringComparer.Ordinal))
+        {
+            if (entry.Value is ISupervisorProjectionContractSource source)
+                contracts.AddRange(source.CaptureProjectionContracts());
+            else
+                unavailable.Add(entry.Key);
+        }
+        return new(contracts.ToImmutable(), unavailable.ToImmutable());
+    }
 
     public void RemoveWorker(ISupervisorWorkerMetricsSource worker)
         => ((ICollection<KeyValuePair<int, ISupervisorWorkerMetricsSource>>)_workers)

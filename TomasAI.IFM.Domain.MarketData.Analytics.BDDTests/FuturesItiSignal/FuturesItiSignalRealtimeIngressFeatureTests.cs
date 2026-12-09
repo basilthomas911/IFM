@@ -63,6 +63,7 @@ public sealed class FuturesItiSignalRealtimeIngressFeatureTests
         out FuturesItiSignalRuntimeTelemetry telemetry)
     {
         var context = Substitute.For<IFuturesItiSignalRealtimeContext>();
+        context.BusinessClock.Returns(TimeProvider.System);
         var market = Substitute.For<IMarketDataApi>();
         telemetry = new(TimeProvider.System);
         context.MarketDataApi.Returns(market);

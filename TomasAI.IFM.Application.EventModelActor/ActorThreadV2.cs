@@ -23,7 +23,8 @@ sealed class ActorThreadV2(
     int workerId,
     ActorInformationLoggingPolicy informationLoggingPolicy,
     IRealtimeSourceAdmission? realtimeSourceAdmission,
-    RealtimeActorCompletionEvidence? realtimeCompletionEvidence) : IActorThread, IAsyncDisposable, ISupervisorWorkerMetricsSource
+    RealtimeActorCompletionEvidence? realtimeCompletionEvidence,
+    IActorMessageOriginScope? messageOriginScope = null) : IActorThread, IAsyncDisposable, ISupervisorWorkerMetricsSource
 {
     const int MaxBatchSize = 64;
     readonly ILogger _logger = IsArgumentNull.Set(logger);
@@ -33,6 +34,8 @@ sealed class ActorThreadV2(
     readonly ActorInformationLoggingPolicy _informationLoggingPolicy = IsArgumentNull.Set(informationLoggingPolicy);
     readonly IRealtimeSourceAdmission? _realtimeSourceAdmission = realtimeSourceAdmission;
     readonly RealtimeActorCompletionEvidence? _realtimeCompletionEvidence = realtimeCompletionEvidence;
+    readonly IActorMessageOriginScope? _messageOriginScope = messageOriginScope;
+    readonly IActorMessageCompletionObserver? _messageCompletion = messageOriginScope as IActorMessageCompletionObserver;
     readonly CancellationTokenSource _cts = new();
     volatile ActorThreadState _state = ActorThreadState.Ready;
     Task? _processingTask;
@@ -300,7 +303,9 @@ sealed class ActorThreadV2(
                             if (admitted)
                             {
                                 if(message is IRealtimeBrokerBatch)throw new InvalidOperationException("Broker batches require an opted-in realtime batch actor.");
-                                var handling = actor.HandleMessageAsync(message!, threadId, handlerToken).AsTask();
+                                var handling = _messageOriginScope is null
+                                    ? actor.HandleMessageAsync(message!, threadId, handlerToken).AsTask()
+                                    : HandleScopedMessageAsync(actor, message!, threadId, handlerToken);
                                 try
                                 {
                                     if (generation is null) await handling.ConfigureAwait(false);
@@ -404,6 +409,8 @@ sealed class ActorThreadV2(
                                 "Actor message disposal failed after processing completed.");
                         }
                         // Observe only after handler, delivery acknowledgement, and cleanup have succeeded.
+                        if (!deferredCleanup)
+                            ObserveCompletion(message!, string.Equals(outcome, "Succeeded", StringComparison.Ordinal), threadId);
                         if (string.Equals(outcome, "Succeeded", StringComparison.Ordinal) && threadId.ActorType == ActorType.Realtime)
                             _realtimeCompletionEvidence?.Record(message?.SourceDataset,
                                 message?.SourceGenerationId ?? Guid.Empty, message!.Subject);
@@ -531,7 +538,11 @@ sealed class ActorThreadV2(
                     if (lease is not null) leases.Add(lease);
                 }
             }
-            if (admitted.Count != 0) await batched.HandleBatchAsync(admitted, threadId, token).ConfigureAwait(false);
+            if (admitted.Count != 0)
+            {
+                if (_messageOriginScope is null) await batched.HandleBatchAsync(admitted, threadId, token).ConfigureAwait(false);
+                else await HandleScopedBatchAsync(batched, admitted, threadId, token).ConfigureAwait(false);
+            }
             token.ThrowIfCancellationRequested();
             succeeded = true;
         }
@@ -575,6 +586,7 @@ sealed class ActorThreadV2(
                 }
                 if (complete && !wasFenced && settled)
                     _realtimeCompletionEvidence?.Record(message.SourceDataset, message.SourceGenerationId, message.Subject);
+                ObserveCompletion(message, complete && !wasFenced && settled, threadId);
             }
             foreach (var lease in leases)
             {
@@ -590,6 +602,33 @@ sealed class ActorThreadV2(
         try { await handling.ConfigureAwait(false); }
         catch (Exception error) { SharedActorDiagnosticLog.Write25(_logger, error, nameof(ObserveRetiredBatchAsync), default); }
         finally { cancellation?.Dispose(); }
+    }
+
+    void ObserveCompletion(IActorMessage message, bool succeeded, ActorThreadId threadId)
+    {
+        if (_messageCompletion is null) return;
+        try { _messageCompletion.CompleteProcessing(message, succeeded); }
+        catch (Exception error)
+        {
+            _supervisor.RuntimeContext?.RecordFailure(threadId.MailboxId, threadId, message.Subject.Verb,
+                ActorFailureStage.Publication, error);
+            _logger.LogErrorEvent(threadId.ToString(), error, "Actor causal completion acknowledgement failed.");
+        }
+    }
+
+    async Task HandleScopedMessageAsync(IActor actor, IActorMessage message, ActorThreadId threadId, CancellationToken token)
+    {
+        using var scope = _messageOriginScope?.Enter(message);
+        if (scope is IActorCompletedDeliveryScope) return;
+        await actor.HandleMessageAsync(message, threadId, token).ConfigureAwait(false);
+    }
+
+    async Task HandleScopedBatchAsync(IBatchedRealtimeActor actor, IReadOnlyList<IActorMessage> messages, ActorThreadId threadId, CancellationToken token)
+    {
+        using var scope = _messageOriginScope?.EnterBatch(messages);
+        if (scope is IActorCompletedDeliveryScope) return;
+        await actor.HandleBatchAsync(scope is IActorPendingDeliveryBatchScope pending ? pending.PendingMessages : messages,
+            threadId, token).ConfigureAwait(false);
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "This actor/channel boundary isolates arbitrary handler failures, records the failed outcome, and keeps processing other messages.")]

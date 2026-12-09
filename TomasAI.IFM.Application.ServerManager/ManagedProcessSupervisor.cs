@@ -22,6 +22,7 @@ public sealed partial class ManagedProcessSupervisor : IAsyncDisposable
     private readonly Action<ManagedProcessLogEntry> _writeLog;
     private readonly Action<IReadOnlyCollection<ManagedProcessIdentity>>? _runningProcessesChanged;
     private readonly WindowsKillOnCloseJob? _developmentJob;
+    private readonly TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackSessionLease? _stackLease;
     private readonly Dictionary<string, OwnedProcess> _running = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Task> _lastCompletions = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, ManagedProcessIdentity> _lastIdentities = new(StringComparer.OrdinalIgnoreCase);
@@ -32,7 +33,8 @@ public sealed partial class ManagedProcessSupervisor : IAsyncDisposable
         TimeSpan shutdownTimeout,
         Action<ManagedProcessLogEntry> writeLog,
         bool useDevelopmentKillOnCloseJob = false,
-        Action<IReadOnlyCollection<ManagedProcessIdentity>>? runningProcessesChanged = null)
+        Action<IReadOnlyCollection<ManagedProcessIdentity>>? runningProcessesChanged = null,
+        TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackSessionLease? stackLease = null)
     {
         ArgumentNullException.ThrowIfNull(definitions);
         ArgumentNullException.ThrowIfNull(writeLog);
@@ -42,6 +44,7 @@ public sealed partial class ManagedProcessSupervisor : IAsyncDisposable
         _shutdownTimeout = shutdownTimeout;
         _writeLog = writeLog;
         _runningProcessesChanged = runningProcessesChanged;
+        _stackLease = stackLease;
         _developmentJob = useDevelopmentKillOnCloseJob ? new WindowsKillOnCloseJob() : null;
     }
 
@@ -265,6 +268,7 @@ public sealed partial class ManagedProcessSupervisor : IAsyncDisposable
 
         try
         {
+            _stackLease?.AssertOwned();
             var workingDirectory = definition.ResolveWorkingDirectory();
             if (!Directory.Exists(workingDirectory))
             {
@@ -284,6 +288,10 @@ public sealed partial class ManagedProcessSupervisor : IAsyncDisposable
             }
 
             _developmentJob?.Assign(process);
+            // Required ownership evidence must persist before startup succeeds.
+            // Failure remains inside the existing exact-child cleanup boundary.
+            if (_stackLease is not null && !process.HasExited)
+                _stackLease.TrackChild(TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackProcessIdentity.Capture(process));
 
             var owned = new OwnedProcess(
                 definition,

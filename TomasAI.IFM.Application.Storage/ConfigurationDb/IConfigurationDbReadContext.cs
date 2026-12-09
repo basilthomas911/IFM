@@ -200,6 +200,24 @@ public interface IConfigurationDbReadContext
     /// <returns>The selected rows in the query's defined order.</returns>
     Task<ParameterSetSnapshot> GetParameterSetSnapshotAsync(Guid setId, CancellationToken cancellationToken = default);
 
+    /// <summary>Reads only the requested version and its current committed metadata in one snapshot.</summary>
+    /// <param name="setId">The owning set identifier, validated by the caller.</param>
+    /// <param name="version">The exact version number, validated by the caller.</param>
+    /// <param name="cancellationToken">Cancels the database operation.</param>
+    /// <returns>The exact version, or null when no row matches.</returns>
+    Task<ParameterSetVersion?> GetParameterSetVersionAsync(Guid setId, int version, CancellationToken cancellationToken = default);
+    /// <summary>Reads only the latest assignment relationship and its exact enabled root; no history or audit.</summary>
+    /// <param name="identity">The caller-validated assignment identity.</param>
+    /// <param name="scope">The caller-validated canonical consumer scope.</param>
+    /// <param name="cancellationToken">Cancels the database reads.</param>
+    /// <returns>The current relationship and exact enabled root, with root availability explicit.</returns>
+    Task<AssignedParameterRootRead> GetAssignedParameterRootAsync(ParameterAssignmentEntityId identity,ParameterAssignmentScope scope,CancellationToken cancellationToken=default);
+    /// <summary>Hydrates at most five exact requested versions in order; missing ends hydration before later values.</summary>
+    /// <param name="references">The bounded caller-validated ordered exact references.</param>
+    /// <param name="cancellationToken">Cancels the database reads.</param>
+    /// <returns>Ordered versions; first missing and later slots remain null.</returns>
+    Task<ParameterSetVersion?[]> GetExactParameterVersionsAsync(ParameterVersionRef[] references,CancellationToken cancellationToken=default);
+
     /// <summary>Reads parameter assignment snapshot from the committed projection.</summary>
     /// <param name="identity">The identity supplied by the caller.</param>
     /// <param name="scope">The exact owning application scope.</param>

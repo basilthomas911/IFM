@@ -4,13 +4,16 @@ using TomasAI.IFM.Domain.Trade.Futures.Option.Realtime;
 using TomasAI.IFM.Domain.Trade.Shared;
 using TomasAI.IFM.Domain.Trade.Shared.Trade.Realtime;
 using TomasAI.IFM.Shared.EventModelActor.Contracts;
+using TomasAI.IFM.Shared.EventModelActor;
 
 namespace TomasAI.IFM.Application.Api.Server.Core.HostedServices;
 
 /// <summary>Publishes ordered expiry transitions independently per trade, with bounded admission and stable retry identities.</summary>
 public sealed class TradeRealtimeCacheExpiryService(TradeRealtimeCacheRegistry cache, IActorProducer producer,
-    ILogger<TradeRealtimeCacheExpiryService> logger) : BackgroundService
+    ILogger<TradeRealtimeCacheExpiryService> logger, TimeProvider? timeProvider = null,
+    IReplayBusinessScheduler? replayScheduler = null) : BackgroundService
 {
+    readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
     sealed class Pending(TradeRealtimeSnapshot snapshot)
     {
         public TradeRealtimeSnapshot Snapshot { get; } = snapshot;
@@ -21,6 +24,20 @@ public sealed class TradeRealtimeCacheExpiryService(TradeRealtimeCacheRegistry c
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)
+        {
+            if (replayScheduler is null || !ReferenceEquals(replayScheduler.BusinessClock, clock))
+                throw new InvalidOperationException("BACKTEST.TRADE_EXPIRY.SCHEDULER_NOT_BOUND");
+            using var registration = replayScheduler.Schedule(nameof(TradeRealtimeCacheExpiryService), TimeSpan.Zero,
+                TimeSpan.FromMilliseconds(250), async token =>
+                {
+                    using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, stoppingToken);
+                    await ExpireReplayOnceAsync(linked.Token).ConfigureAwait(false);
+                });
+            try { await Task.Delay(Timeout.InfiniteTimeSpan, stoppingToken).ConfigureAwait(false); }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
+            return;
+        }
         using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(250));
         // At most one transition is queued for each of the registry's 4,096 trades.
         // Busy trades retain their next deadline in the registry; other trades can
@@ -103,6 +120,27 @@ public sealed class TradeRealtimeCacheExpiryService(TradeRealtimeCacheRegistry c
         {
             pending.Remove(item.Snapshot.TradeId);
             blocked.Remove(item.Snapshot.TradeId);
+        }
+    }
+
+    async Task ExpireReplayOnceAsync(CancellationToken token)
+    {
+        if (clock is not TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity { ReplayFrameId: not null })
+            throw new InvalidOperationException("BACKTEST.TRADE_EXPIRY.FRAME_REQUIRED");
+        foreach (var batch in cache.Expire().Chunk(4))
+        {
+            // The actual producer sends remain in this frame. A failed send
+            // cannot be deferred to a later logical frame with its old origin
+            // while the current frame is incorrectly called complete.
+            await Task.WhenAll(batch.Select(async snapshot =>
+            {
+                if (cache.Find(snapshot.TradeId)?.Read().MonitoringGeneration != snapshot.MonitoringGeneration) return;
+                var changed = TradeRealtimeSnapshotChangedEvent.From(snapshot);
+                MessageOrigins.ForPublication(changed, clock);
+                using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
+                deadline.CancelAfter(TimeSpan.FromSeconds(3));
+                await producer.SendAsync<TradeRealtimeSnapshotChangedEvent, TradeEntityId>(changed.Subject, changed, deadline.Token).ConfigureAwait(false);
+            })).ConfigureAwait(false);
         }
     }
 

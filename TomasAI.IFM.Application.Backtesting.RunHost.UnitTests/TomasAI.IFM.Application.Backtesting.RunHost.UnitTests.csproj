@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../test-support/RealtimeMailboxSafetyFixture.cs" Link="TestSupport/RealtimeMailboxSafetyFixture.cs" />
+    <Compile Include="../test-support/TdiReceiptFixture.cs" Link="TestSupport/TdiReceiptFixture.cs" />
+    <None Include="../test-support/backtesting/genuine-esz6-definition-20261103.json" Link="genuine-esz6-definition-20261103.json" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.8.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageReference Include="NSubstitute" Version="6.0.0" />
+    <Using Include="Xunit" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../TomasAI.IFM.Application.Backtesting.RunHost/TomasAI.IFM.Application.Backtesting.RunHost.csproj" />
+    <ProjectReference Include="../tools/BacktestingControlPipeProbe/BacktestingControlPipeProbe.csproj" />
+  </ItemGroup>
+</Project>

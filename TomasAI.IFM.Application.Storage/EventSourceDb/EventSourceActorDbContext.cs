@@ -29,6 +29,9 @@ public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSource
       IEventSourceActorDbContext
 {
     /// <inheritdoc/>
+    public Task<Guid?> ReadFuturesItiEpochSuccessorAsync(EnlistedEventTransaction transaction, string stream, Guid prior, long ordinal, long sequence, CancellationToken token)
+        => this.ReadJournalEpochSuccessorAsync(transaction, stream, prior, ordinal, sequence, token);
+    /// <inheritdoc/>
     public Task<IEventSourceResidentSession> OpenResidentSessionAsync(long fence, CancellationToken token) => EventSourceResidentSession.OpenAsync(this, fence, token);
     /// <inheritdoc/>
     public Task<IReadOnlyList<long>> AppendFuturesItiInputsAsync(EnlistedEventTransaction transaction, IReadOnlyList<FuturesItiJournalInput> inputs, CancellationToken token) => this.AppendJournalInputsAsync(transaction, inputs, token);
@@ -414,6 +417,12 @@ public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSource
     internal static EventLogReadModel MapToJournalEvent(System.Data.Common.DbDataReader row)
         => MapToJournalEvent(row, row.GetFieldValue<byte[]>(4));
 
+    /// <summary>Maps the owning rejected-source query's fixed ordinal columns.</summary>
+    /// <param name="row">The provider row with source identity and rejection evidence.</param>
+    /// <returns>The retained source issue.</returns>
+    internal static TomasAI.IFM.Application.MarketData.Subscriptions.Persistence.CommittedBusinessProjectionIssue MapToBusinessProjectionIssue(System.Data.Common.DbDataReader row)
+        => new(row.GetInt64(0), row.GetInt64(1), row.GetInt64(2), row.GetString(3), row.GetGuid(4), row.GetString(5), row.GetString(6));
+
     /// <summary>Maps selected event-store columns to the typed result.</summary>
     /// <param name="e">The e used by this operation.</param>
     /// <typeparam name="TDataRecord">The event, snapshot, state or record type used by the operation.</typeparam>
@@ -705,10 +714,69 @@ public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSource
             .ConfigureAwait(false);
     }
 
-    /// <summary>Get Event Log By Event Id using the event-source persistence services.</summary>
-    /// <param name="eventId">The source event identifier.</param>
-    /// <param name="cancellationToken">The token used to cancel the operation.</param>
-    /// <returns>The typed result of the event-source operation.</returns>
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<RequiredProjectionAuditRow>> ReadRequiredProjectionAuditPageAsync(long afterEventId, long throughEventId, int limit, CancellationToken token)
+    {
+        var parameters = new ReadRequiredProjectionAuditPage(afterEventId, throughEventId, limit);
+        var rows = await _dbFactory.ActorEventSourceDb
+            .Use($"{nameof(EventSourceActorDbSql)}.{nameof(EventSourceActorDbSql.ReadRequiredProjectionAuditPage)}", this.EventLogSql(EventSourceActorDbSql.ReadRequiredProjectionAuditPage))
+            .SetParameters(parameters)
+            .ExecuteQueryAsync<RequiredProjectionAuditRow>(MapToRequiredProjectionAudit, token)
+            .ConfigureAwait(false);
+        return rows.ToArray();
+    }
+
+    /// <summary>Maps original source columns and the exact nullable owner disposition by ordinal.</summary>
+    internal static RequiredProjectionAuditRow MapToRequiredProjectionAudit(IObjectDataRecord row)
+        => new(MapToEventLog(row), row.GetLong(9),
+            row.IsNull(10) ? null : row.GetString(10), row.IsNull(11) ? null : row.GetString(11),
+            row.IsNull(12) ? null : row.GetString(12), row.IsNull(13) ? null : row.GetString(13),
+            row.IsNull(14) ? null : row.GetLong(14), row.IsNull(15) ? null : row.GetLong(15),
+            row.IsNull(16) ? null : row.GetString(16), row.IsNull(17) ? null : row.GetLong(17),
+            row.IsNull(18) ? null : row.GetString(18), row.IsNull(19) ? null : row.GetString(19), row.GetLong(20));
+
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<EventLogReadModel>> ReadEventTypePageAsync(string eventName, long afterEventId, int limit, CancellationToken token)
+    {
+        var parameters = new ReadEventTypePage(eventName, afterEventId, limit);
+        var rows = await _dbFactory.ActorEventSourceDb
+            .Use($"{nameof(EventSourceActorDbSql)}.{nameof(EventSourceActorDbSql.ReadEventTypePage)}", this.EventLogSql(EventSourceActorDbSql.ReadEventTypePage))
+            .SetParameters(parameters)
+            .ExecuteQueryAsync<EventLogReadModel>(MapToEventLog, token)
+            .ConfigureAwait(false);
+        return rows.ToArray();
+    }
+
+    /// <inheritdoc/>
+    public async Task<IReadOnlyList<EventLogOwnershipReadModel>> ReadEventLogOwnershipPairAsync(long firstEventId, long secondEventId, CancellationToken token)
+    {
+        var parameters = new ReadEventLogOwnershipPair(firstEventId, secondEventId);
+        var repository = _dbFactory.ActorEventSourceDb;
+        var sql = this.EventLogSql(EventSourceActorDbSql.ReadEventLogOwnershipPair);
+        // The existing single-row provider honors this legacy transaction.
+        // ExecuteQueryAsync does not; preserve its visibility with one command
+        // while borrowing (never disposing) the transaction's connection.
+        if (repository.InTransaction() is Npgsql.NpgsqlCommand ambient)
+        {
+            return await this.ReadAmbientOwnershipPairAsync(ambient, sql, parameters, token)
+                .ConfigureAwait(false);
+        }
+        var rows = await repository
+            .Use($"{nameof(EventSourceActorDbSql)}.{nameof(EventSourceActorDbSql.ReadEventLogOwnershipPair)}", sql)
+            .SetParameters(parameters)
+            .ExecuteQueryAsync(MapToEventLogOwnership, token)
+            .ConfigureAwait(false);
+        return rows.ToArray();
+    }
+
+    /// <summary>Maps original event columns and the nullable stream identity by explicit ordinal.</summary>
+    internal static EventLogOwnershipReadModel MapToEventLogOwnership(IObjectDataRecord row)
+        => new(MapToEventLog(row), row.IsNull(9) ? null : row.GetLong(9), row.IsNull(10) ? null : row.GetString(10));
+
+    /// <summary>Reads one original event by its global identity.</summary>
+    /// <param name="eventId">The original event identity.</param>
+    /// <param name="cancellationToken">Cancels the database read.</param>
+    /// <returns>The original source row, or null.</returns>
     public async Task<EventLogReadModel?> GetEventLogByEventIdAsync(
         long eventId,
         CancellationToken cancellationToken = default)

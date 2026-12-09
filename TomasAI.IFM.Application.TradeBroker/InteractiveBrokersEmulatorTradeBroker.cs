@@ -15,17 +15,27 @@ public sealed class InteractiveBrokersEmulatorTradeBroker : ITradeBroker
     readonly ILogger logger;
     readonly TimeProvider clock;
 
-    public InteractiveBrokersEmulatorTradeBroker(IFrameworkOrderExecutionBroker orders, IFrameworkBrokerAccount account, ILogger? logger = null, TimeProvider? timeProvider = null)
+    public InteractiveBrokersEmulatorTradeBroker(IFrameworkOrderExecutionBroker orders, IFrameworkBrokerAccount account, ILogger? logger = null,
+        TimeProvider? timeProvider = null, IBrokerObservationReplayContext? replayObservationContext = null,
+        BrokerQuoteIngressOwner quoteIngressOwner = BrokerQuoteIngressOwner.DomainRealtime)
     {
         ArgumentNullException.ThrowIfNull(account);
         ArgumentNullException.ThrowIfNull(orders);
+        if (!Enum.IsDefined(quoteIngressOwner) || quoteIngressOwner == BrokerQuoteIngressOwner.NativeReplay &&
+            (replayObservationContext is null || timeProvider is not TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity))
+            throw new ArgumentException("Native replay quote ingress requires explicit replay observation and frame-clock ownership.", nameof(quoteIngressOwner));
         if (!string.Equals(orders.AccountAlias,account.AccountAlias,StringComparison.Ordinal) || orders.Generation != account.Generation)
             throw new ArgumentException("Emulator order and account ports are not aligned.", nameof(orders));
         _orders = orders;
         _account = account;
         clock = timeProvider ?? TimeProvider.System;
         this.logger = logger ?? NullLogger.Instance;
+        ReplayObservationContext = replayObservationContext;
+        QuoteIngressOwner = quoteIngressOwner;
     }
+
+    public IBrokerObservationReplayContext? ReplayObservationContext { get; }
+    public BrokerQuoteIngressOwner QuoteIngressOwner { get; }
 
     public BrokerEnvironment Environment => BrokerEnvironment.Emulator;
     public string AccountAlias => _orders.AccountAlias;
@@ -112,7 +122,9 @@ public sealed class InteractiveBrokersEmulatorTradeBroker : ITradeBroker
     public async ValueTask<BrokerAccountSnapshot> ResynchronizeAccountAsync(CancellationToken cancellationToken = default) =>
         TradeBrokerMapper.ToApplication(await (_account.ResynchronizeAsync(cancellationToken)).ConfigureAwait(false));
     public ValueTask<int> PublishMarketQuoteAsync(BrokerMarketQuote quote, CancellationToken cancellationToken = default) =>
-        _orders.PublishMarketQuoteAsync(TradeBrokerMapper.ToFramework(quote), cancellationToken);
+        QuoteIngressOwner == BrokerQuoteIngressOwner.NativeReplay
+            ? ValueTask.FromException<int>(new InvalidOperationException("BACKTEST.BROKER.DOMAIN_QUOTE_INGRESS_FORBIDDEN"))
+            : _orders.PublishMarketQuoteAsync(TradeBrokerMapper.ToFramework(quote), cancellationToken);
     public async IAsyncEnumerable<BrokerObservation> ObserveOrdersAsync([System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         await foreach (var fact in _orders.ObserveAsync(cancellationToken).ConfigureAwait(false)) yield return TradeBrokerMapper.ToApplication(fact);

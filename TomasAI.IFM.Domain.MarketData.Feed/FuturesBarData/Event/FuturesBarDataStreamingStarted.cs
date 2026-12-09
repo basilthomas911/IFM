@@ -92,7 +92,7 @@ public static class FuturesBarDataStreamingStarted
                             contractId: o.ContractId,
                             symbol: o.Symbol,
                             valueDate: e.ValueDate,
-                            barDate: DateTime.UtcNow,
+                            barDate: p.BusinessClock.GetUtcNow().UtcDateTime,
                             barRateType: BarRateType.FifteenSeconds,
                             barValue: barPrice,
                             upTrendTrigger: 0,

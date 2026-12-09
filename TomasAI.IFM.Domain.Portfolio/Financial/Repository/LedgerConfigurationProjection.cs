@@ -69,6 +69,7 @@ public sealed class LedgerConfigurationProjection(IPostgresEventTransaction tran
                     break;
                 case LedgerConfigurationAction.CreateBook:
                 case LedgerConfigurationAction.QualifyDevelopmentBook:
+                case LedgerConfigurationAction.QualifyBacktestingBook:
                 case LedgerConfigurationAction.RefreshAuthority: break;
                 default: throw new InvalidDataException("Unsupported accepted configuration action.");
             }

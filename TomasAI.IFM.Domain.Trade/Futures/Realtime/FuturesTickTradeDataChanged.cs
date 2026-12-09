@@ -44,7 +44,10 @@ public static partial class FuturesTickTradeDataChanged
                             Price = tick.Price, SourceSequence = tick.SourceSequence, RouteGeneration = route.Generation,
                             EffectiveAtUtc = tick.OccurredAtUtc, TradeType = route.TradeType
                         };
-                        MessageOrigins.Capture(command, TimeProvider.System, causationId: changed.Id);
+                        var clock = context.TimeProvider ?? TimeProvider.System;
+                        if (MessageOrigins.Get(changed)?.RunId is not null && clock is not TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)
+                            throw new InvalidOperationException("REPLAY.FUTURES_ROUTING_CLOCK_NOT_BOUND");
+                        MessageOrigins.Capture(command, clock, causationId: changed.Id);
                         return command;
                     }).ToArray();
                     receipt = context.RoutingReceipts.Prepare(changed, commands);

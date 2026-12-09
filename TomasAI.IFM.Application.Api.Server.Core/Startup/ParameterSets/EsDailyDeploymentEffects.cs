@@ -15,12 +15,23 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 /// <summary>Idempotent owner operations for the committed deployment saga. No constructor/startup side effects.</summary>
 public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActorService actors,
     IEventSourceActorDbContext source, EsDailySourceReadStore sessions, IMarketSessionCalendar calendar, IEsDailySessionAdmission admission,
-    EsDailyExecutionCatalogPublisher? executionCatalog = null)
+    EsDailyExecutionCatalogPublisher? executionCatalog = null, ILogger<EsDailyDeploymentEffects>? logger = null)
     : IEsDailyDeploymentEffects
 {
     public async Task<EsDailyDeploymentReceipt> StepAsync(EsDailyDeploymentDefinition current, CancellationToken token)
     {
         var r = current.Request; var receipt = current.Receipt;
+        if (receipt.MarketPermissionPreparationRequested)
+        {
+            if (receipt.Phase < EsDailyDeploymentPhase.PortfolioPublished || receipt.Portfolio is null
+                || !await PublishedAsync(receipt.Portfolio, ParameterSetValue.From(Root(r, receipt.Children)), token).ConfigureAwait(false))
+                throw new InvalidOperationException("ES_DAILY.MARKET_PERMISSION_PREPARATION_ROOT_MISMATCH");
+            await (executionCatalog ?? throw new InvalidOperationException("ES_DAILY.EXECUTION_PUBLISHER_REQUIRED"))
+                .PublishMarketPermissionsAsync(current, receipt.Portfolio, token).ConfigureAwait(false);
+            if (!await VerifyMarketPermissionPreparationAsync(current, token).ConfigureAwait(false))
+                throw new InvalidOperationException("ES_DAILY.MARKET_PERMISSION_PREPARATION_NOT_VERIFIED");
+            return receipt with { MarketPermissionPreparationRequested = false, MarketPermissionVersion = 1 };
+        }
         switch (receipt.Phase)
         {
             case EsDailyDeploymentPhase.Requested:
@@ -41,8 +52,12 @@ public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActo
                 return receipt with { Phase = EsDailyDeploymentPhase.ChildrenPublished, Children = children.ToArray() };
             case EsDailyDeploymentPhase.ChildrenPublished:
                 var portfolio = Root(r, receipt.Children);
+                var publishedPortfolio = await PublishAsync(current.Id, ParameterSetValue.From(portfolio), token).ConfigureAwait(false);
+                if (r.Strategies.Any(strategy => strategy.Workflow is not null))
+                    await (executionCatalog ?? throw new InvalidOperationException("ES_DAILY.EXECUTION_PUBLISHER_REQUIRED"))
+                        .PublishMarketPermissionsAsync(current, publishedPortfolio, token).ConfigureAwait(false);
                 return receipt with { Phase = EsDailyDeploymentPhase.PortfolioPublished,
-                    Portfolio = await PublishAsync(current.Id, ParameterSetValue.From(portfolio), token).ConfigureAwait(false) };
+                    Portfolio = publishedPortfolio, MarketPermissionVersion = 1 };
             case EsDailyDeploymentPhase.PortfolioPublished:
                 var scope = Scope(r);
                 var assignment = await parameters.AssignmentAsync(scope, token).ConfigureAwait(false);
@@ -78,6 +93,17 @@ public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActo
         }
     }
 
+    /// <summary>Read-only check of exact root/profile publication; historical activation freshness is deliberately not reinterpreted.</summary>
+    public async Task<bool> VerifyMarketPermissionPreparationAsync(EsDailyDeploymentDefinition current, CancellationToken token)
+    {
+        var receipt = current.Receipt;
+        return receipt.Phase >= EsDailyDeploymentPhase.PortfolioPublished && receipt.Portfolio is not null
+            && receipt.Children.Length == 5
+            && await PublishedAsync(receipt.Portfolio, ParameterSetValue.From(Root(current.Request, receipt.Children)), token).ConfigureAwait(false)
+            && executionCatalog is not null
+            && await executionCatalog.VerifyMarketPermissionsAsync(current, receipt.Portfolio, token).ConfigureAwait(false);
+    }
+
     public async Task<bool> VerifyAsync(EsDailyDeploymentDefinition current, EsDailyDeploymentReceipt receipt, CancellationToken token)
     {
         if (receipt.Guard is null || !Equal(receipt.Guard, await GuardAsync(current.Request, token).ConfigureAwait(false))) return false;
@@ -91,13 +117,21 @@ public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActo
         }
         if (receipt.Phase >= EsDailyDeploymentPhase.PortfolioPublished
             && (receipt.Portfolio is null || !await PublishedAsync(receipt.Portfolio, ParameterSetValue.From(Root(current.Request, receipt.Children)), token).ConfigureAwait(false))) return false;
+        if (receipt.Phase >= EsDailyDeploymentPhase.PortfolioPublished && current.Request.Strategies.Any(strategy => strategy.Workflow is not null)
+            && (executionCatalog is null || !await executionCatalog.VerifyMarketPermissionsAsync(current, receipt.Portfolio!, token).ConfigureAwait(false))) return false;
         if (receipt.Phase >= EsDailyDeploymentPhase.Assigned)
         {
             var assigned = await parameters.AssignmentAsync(Scope(current.Request), token).ConfigureAwait(false);
             if (assigned.Value?.Assignment is not { Enabled: true } value || value.AssignmentId != receipt.AssignmentId
                 || value.Revision != receipt.AssignmentRevision || value.Reference != receipt.Portfolio) return false;
-            if (receipt.Activation is null || await admission.ActivationRejectionAsync(
-                await ActivationAsync(current with { Receipt = receipt }, token).ConfigureAwait(false), token).ConfigureAwait(false) is not null) return false;
+            if (receipt.Activation is null) return false;
+            var rejection = await admission.ActivationRejectionAsync(
+                await ActivationAsync(current with { Receipt = receipt }, token).ConfigureAwait(false), token).ConfigureAwait(false);
+            if (rejection is not null)
+            {
+                logger?.LogWarning("ES/Daily deployment {Deployment} owner receipt rejected at {Phase}: {Reason}", current.Id, receipt.Phase, rejection);
+                return false;
+            }
         }
         if (receipt.Phase == EsDailyDeploymentPhase.Activated)
         {

@@ -1,3 +1,4 @@
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution;
 using TomasAI.IFM.Application.EventSourcing.Persistence.Command;
 using TomasAI.IFM.Domain.Trade.Shared;
 using TomasAI.IFM.Domain.Trade.Shared.Futures.Position;
@@ -35,6 +36,9 @@ internal static class TradeAtomicPersistence
                     case TradeOrderChangedEvent order:
                         ArgumentNullException.ThrowIfNull(order.TradeOrderDefinition);
                         await writer.ProjectOrderAsync(transaction, order.TradeOrderDefinition, order.ReceivedOn, ct).ConfigureAwait(false);
+                        break;
+                    case OrderSubscriptionOwnershipTransferredEvent:
+                        // Ownership marker advances the genuine execution stream; financial execution rows remain unchanged.
                         break;
                     case OrderExecutionChangedEvent execution:
                         ArgumentNullException.ThrowIfNull(execution.OrderExecutionDefinition);

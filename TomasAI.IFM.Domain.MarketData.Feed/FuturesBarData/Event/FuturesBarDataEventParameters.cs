@@ -11,16 +11,18 @@ public record FuturesBarDataEventParameters
     public ApplicationMarketDataApi MarketDataApi { get; init; }
     public IStatusConsoleWriter StatusConsoleWriter { get; init; }
     public ILogger Logger { get; init; }
+    public TimeProvider BusinessClock { get; init; }
 
     public FuturesBarDataEventParameters(
         IFuturesBarDataTimer futuresBarDataTimer,
         ApplicationMarketDataApi marketDataApi,
         IStatusConsoleWriter statusConsoleWriter,
-         ILogger logger)
+         ILogger logger, TimeProvider? timeProvider = null)
     {
         FuturesBarDataTimer = futuresBarDataTimer;
         MarketDataApi = marketDataApi;
         StatusConsoleWriter = statusConsoleWriter;
         Logger = logger;
+        BusinessClock = timeProvider ?? TimeProvider.System;
     }
 }

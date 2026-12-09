@@ -10,7 +10,8 @@ namespace TomasAI.IFM.Domain.Portfolio.Financial.Repository;
 /// <summary>Configuration, period control, and independent reconciliation share canonical Portfolio authority.</summary>
 /// <param name="transactions">The transactional event-store boundary.</param>
 /// <param name="developmentPolicy">The optional development-only qualification policy.</param>
-public sealed class LedgerConfigurationStore(IPostgresEventTransaction transactions, FinancialDevelopmentPolicy? developmentPolicy = null, TimeProvider? timeProvider = null) : ILedgerConfigurationStore
+public sealed class LedgerConfigurationStore(IPostgresEventTransaction transactions, FinancialDevelopmentPolicy? developmentPolicy = null, TimeProvider? timeProvider = null,
+    IBacktestingOpeningCapitalAuthority? backtestingOpening = null) : ILedgerConfigurationStore
 {
     readonly TimeProvider businessClock = timeProvider ?? TimeProvider.System;
     /// <inheritdoc />
@@ -55,9 +56,20 @@ public sealed class LedgerConfigurationStore(IPostgresEventTransaction transacti
             {
                 case LedgerConfigurationAction.CreateBook: break;
                 case LedgerConfigurationAction.QualifyDevelopmentBook:
-                    Require(developmentPolicy?.IsDevelopmentEnvironment == true && string.Equals(current.Book.Environment,"Emulator",StringComparison.Ordinal) && !current.Book.MigrationQualified &&
+                case LedgerConfigurationAction.QualifyBacktestingBook:
+                    if (body.Action == LedgerConfigurationAction.QualifyBacktestingBook)
+                    {
+                        Require(backtestingOpening is { OpeningOperationId: var openingId } && openingId != Guid.Empty,
+                            FinancialReasons.AuthorityDenied, "Backtesting qualification requires exact trusted run authority.");
+                        var opening = await ReadOperationAsync<LedgerPostingCompletedEvent>(db, request.PortfolioId,
+                            backtestingOpening!.OpeningOperationId, null, ct).ConfigureAwait(false);
+                        Require(opening is not null && backtestingOpening.AllowsQualification(request, current.Book, opening),
+                            FinancialReasons.AuthorityDenied, "Backtesting qualification requires its exact committed opening source.");
+                    }
+                    Require((body.Action == LedgerConfigurationAction.QualifyBacktestingBook || developmentPolicy?.IsDevelopmentEnvironment == true)
+                        && string.Equals(current.Book.Environment,"Emulator",StringComparison.Ordinal) && !current.Book.MigrationQualified &&
                         string.Equals(current.State,"Importing",StringComparison.Ordinal) && current.Book.Funds.All(x => !x.CanSpend) && body.Book is not null &&
-                        string.Equals(FinancialCanonicalHash.Compute(body.Book),FinancialCanonicalHash.Compute(current.Book),StringComparison.Ordinal), FinancialReasons.AuthorityDenied, "Only the exact unqualified development book can be qualified.");
+                        string.Equals(FinancialCanonicalHash.Compute(body.Book),FinancialCanonicalHash.Compute(current.Book),StringComparison.Ordinal), FinancialReasons.AuthorityDenied, "Only the exact unqualified non-spending simulated book can be qualified.");
                     await (RequireReconciled(db, body, ct)).ConfigureAwait(false);
                     foreach (var fund in current.Book.Funds.OrderBy(x => x.FundId))
                     {

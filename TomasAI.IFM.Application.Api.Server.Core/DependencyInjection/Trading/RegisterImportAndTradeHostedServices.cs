@@ -143,7 +143,9 @@ public static partial class CoreServiceRegistration
         services.AddHostedService<FmpMarketDataImportHostedService>();
 
         //services.AddSingleton<IMarketDataFeedEventConsumer, MarketDataFeedEventConsumer>();
-        services.AddSingleton<IFuturesBarDataTimer, FuturesBarDataTimer>();
+        services.AddSingleton<IFuturesBarDataTimer>(provider => new FuturesBarDataTimer(
+            FuturesBarDataTimer.DefaultPeriod, provider.GetService<TimeProvider>() ?? TimeProvider.System,
+            provider.GetService<IReplayBusinessScheduler>()));
         //services.AddHostedService<MarketDataFeedHostedService>();
 
         // trade placement hosted service...

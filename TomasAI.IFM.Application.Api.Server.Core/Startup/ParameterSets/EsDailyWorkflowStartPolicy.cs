@@ -11,7 +11,9 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 public sealed class EsDailyWorkflowStartPolicy(IntrinsicTimeStrategyWorkflowOptions options, IParameterSetsApi parameters,
     Func<string?> emulatorAccountAlias, bool esDailyOnly = false) : IIntrinsicTimeWorkflowStartPolicy, IEsDailyLegacyTriggerSuppression
 {
-    public bool Enabled => options.Enabled;
+    // This policy controls only the legacy Generate-completion bridge. The resident
+    // ES/Daily intake and explicitly prepared opening commands retain options.Enabled.
+    public bool Enabled => options.Enabled && !esDailyOnly;
     public bool RequiresAssignment => options.RequiresAssignment;
     public IntrinsicTimeFundAssignment? ResolveAssignment(FuturesItiSignalEntityId signal, DateTime now) => options.ResolveAssignment(signal, now);
 

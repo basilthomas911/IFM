@@ -315,7 +315,8 @@ public static partial class CoreServiceRegistration
             provider.GetRequiredService<LatestMarketOutlookSnapshotPublisher>(),
             provider.GetRequiredService<TomasAI.IFM.Shared.StatusConsole.ServiceApi.IStatusConsoleEventProducer>(),
             provider.GetRequiredService<TimeProvider>(),
-            provider.GetRequiredService<ILogger<MarketOutlookConsolePublisher>>()));
+            provider.GetRequiredService<ILogger<MarketOutlookConsolePublisher>>(),
+            provider.GetService<TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayClockBinding>()));
         services.AddSingleton<IMarketOutlookSnapshotPublisher>(provider =>
         provider.GetRequiredService<MarketOutlookConsolePublisher>());
         services.AddHostedService(provider => provider.GetRequiredService<MarketOutlookConsolePublisher>());

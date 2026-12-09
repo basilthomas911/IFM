@@ -9,6 +9,56 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime.EsD
 
 public sealed class EsDailySessionTests
 {
+    [Theory]
+    [InlineData(true, 1, 123, true)]
+    [InlineData(false, 1, 123, false)]
+    [InlineData(true, 2, 123, false)]
+    [InlineData(true, 1, 124, false)]
+    public void Native_restart_preserves_session_state_only_at_a_verified_same_instrument_epoch_start(bool verified, long ordinal, uint instrument, bool accepted)
+    {
+        var state = Start(); var detector = new EsDailyOriginalAsymmetricDetector();
+        EsDailySourceFrame Current(EsDailySourceFrame frame) => frame with { Indicators = frame.Indicators with {
+            BarEndNs = frame.EventNs / 300_000_000_000 * 300_000_000_000,
+            PublishedNs = frame.EventNs / 300_000_000_000 * 300_000_000_000 } };
+        var first = Batch(state, Current(Frame(7, 9, 30, 6000))) with { ExpectedRevision = 0,
+            NativeCursor = new("GLBX.MDP3", 1, 123, Guid.NewGuid(), 7, 7, [Guid.NewGuid()]) { EntryAllowed = false } };
+        Assert.True(first.Execute(state, detector).Success);
+        var before = state.Definition!;
+        var next = Batch(state, Current(Frame(ordinal, 9, 31, 6001))) with { ExpectedRevision = 0, VerifiedEpochStart = verified,
+            NativeCursor = first.NativeCursor! with { Epoch = Guid.NewGuid(), InstrumentId = instrument,
+                FirstOrdinal = ordinal, LastOrdinal = ordinal, SourceIds = [Guid.NewGuid()] } };
+        if (!accepted) { Assert.Throws<InvalidOperationException>(() => next.Execute(state, detector));
+            Assert.Equal(MessagePackSerializer.Serialize(before), MessagePackSerializer.Serialize(state.Definition)); return; }
+        var transported = MessagePackSerializer.Deserialize<ObserveEsDailyFramesCommand>(MessagePackSerializer.Serialize(next));
+        Assert.True(transported.VerifiedEpochStart);
+        Assert.True(transported.Execute(state, detector).Success);
+        Assert.Equal(before.LastOrdinal + 1, state.Definition!.LastOrdinal);
+        Assert.Equal(before.Revision + 1, state.Definition.Revision);
+        Assert.Equal(next.NativeCursor.Epoch, state.Definition.NativeCursor!.Epoch);
+        Assert.Null(state.Definition.CapacityDecisionId);
+        Assert.Equal(EsDailySessionCommands.SourceFingerprint(next), EsDailySessionCommands.SourceFingerprint(next with { VerifiedEpochStart = false }));
+    }
+    [Fact]
+    public void Business_cursor_can_start_after_calibration_but_subsequent_omissions_remain_rejected()
+    {
+        var state = Start(); var detector = new EsDailyOriginalAsymmetricDetector(); var epoch = Guid.NewGuid();
+        ObserveEsDailyFramesCommand Input(long ordinal)
+        {
+            var frame = Frame(ordinal, 9, 30, 6000);
+            var end = frame.EventNs / 300_000_000_000 * 300_000_000_000;
+            frame = frame with { Indicators = frame.Indicators with { BarEndNs = end, PublishedNs = end } };
+            return Batch(state, frame) with { ExpectedRevision = 0,
+                NativeCursor = new("GLBX.MDP3", 1, 123, epoch, ordinal, ordinal, [Guid.NewGuid()]) };
+        }
+        Assert.True(Input(3).Execute(state, detector).Success);
+        Assert.Equal(3, state.Definition!.NativeCursor!.LastOrdinal);
+        Assert.False(state.Definition.SourceInputsIncomplete);
+        Assert.True(Input(4).Execute(state, detector).Success);
+        var before = MessagePackSerializer.Serialize(state.Definition);
+        Assert.Throws<InvalidOperationException>(() => Input(6).Execute(state, detector));
+        Assert.Equal(before, MessagePackSerializer.Serialize(state.Definition));
+    }
+
     [Fact]
     public void Unavailable_original_indicators_preserve_ordered_price_protection_but_block_entries_and_history_eligibility()
     {

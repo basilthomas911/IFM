@@ -7,6 +7,7 @@ using TomasAI.IFM.Shared.EventModelActor.Contracts;
 namespace TomasAI.IFM.Domain.Trade.Futures.Realtime.Actor;
 public interface IFuturesRealtimeContext : IRealtimeActorContext<FuturesRealtimeActor>
 {
+    TimeProvider TimeProvider => TimeProvider.System;
     FuturesRoutingReceipts RoutingReceipts { get; }
 
     IDbContextFactory DbFactory { get; }

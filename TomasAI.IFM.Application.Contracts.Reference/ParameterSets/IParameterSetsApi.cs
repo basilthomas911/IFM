@@ -29,6 +29,10 @@ public interface IParameterSetsApi
     Task<ServiceResult<GuidResult>> CreateAsync(CreateParameterSetCommand command, CancellationToken token = default);
     Task<ServiceResult<GuidResult>> SaveAsync(SaveParameterDraftCommand command, CancellationToken token = default);
     Task<ServiceResult<ParameterSetSnapshot>> StateAsync(Guid setId, CancellationToken token = default);
+    /// <summary>Reads one exact version with its current committed lifecycle metadata; no history or cache.</summary>
+    /// <summary>Reads the current assigned ES root and its ordered exact children without history or cache.</summary>
+    Task<ServiceResult<AssignedEsDailyPublicationBundle>> AssignedEsDailyBundleAsync(ParameterAssignmentScope scope,CancellationToken token=default);
+    Task<ServiceResult<ParameterSetVersion?>> VersionAsync(ParameterVersionRef reference, CancellationToken token = default);
     Task<ServiceResult<GuidResult>> RetireAsync(RetireParameterVersionCommand command, CancellationToken token = default);
     Task<ServiceResult<GuidResult>> RenameAsync(RenameParameterSetCommand command, CancellationToken token = default);
     Task<ServiceResult<GuidResult>> PublishAsync(PublishParameterVersionCommand command, CancellationToken token = default);

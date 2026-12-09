@@ -23,5 +23,7 @@ public interface IFuturesBarDataEventContext : IEventActorContext<FuturesBarData
     ApplicationMarketDataApi MarketDataApi { get; }
     /// <summary>Gets the StatusConsoleWriter service.</summary>
     IStatusConsoleWriter StatusConsoleWriter { get; }
+    /// <summary>Gets the owning live or replay business clock.</summary>
+    TimeProvider BusinessClock => TimeProvider.System;
 }
 

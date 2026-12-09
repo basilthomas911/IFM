@@ -37,6 +37,7 @@ public sealed class ItiDeliveryFixture : IAsyncDisposable
     {
         Service = effects ?? new(); SeedAtr(8);
         Context = Substitute.For<IFuturesItiSignalRealtimeContext>();
+        Context.BusinessClock.Returns(TimeProvider.System);
         Context.IngressRecovery.Returns(recovery);
         Context.Logger.Returns(NullLogger<FuturesItiSignalRealtimeActor>.Instance);
         Context.Telemetry.Returns(new FuturesItiSignalRuntimeTelemetry(TimeProvider.System));

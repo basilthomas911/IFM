@@ -387,6 +387,10 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
 
         Task<T> ExecuteAsync<T>(Func<EnlistedEventTransaction, CancellationToken, Task<T>> operation,
             CancellationToken cancellationToken = default);
+
+        /// <summary>One nonlocking repeatable-read, read-only observation; never a business authorization.</summary>
+        Task<T> ExecuteReadOnlySnapshotAsync<T>(Func<EnlistedEventTransaction, CancellationToken, Task<T>> operation,
+            CancellationToken cancellationToken = default) => throw new NotSupportedException("Read-only snapshots are unavailable.");
     }
 }
 

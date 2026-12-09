@@ -21,11 +21,13 @@ namespace TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal;
 public sealed class FuturesItiSignalGeneratedCompleteTests
 {
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task Explicit_new_policy_ownership_controls_the_legacy_completion_route(bool suppress)
+    [InlineData(true, TimeFrameType.Daily)]
+    [InlineData(true, TimeFrameType.Weekly)]
+    [InlineData(true, TimeFrameType.Monthly)]
+    [InlineData(false, TimeFrameType.Daily)]
+    public async Task Explicit_new_policy_ownership_preserves_analysis_without_legacy_execution(bool suppress, TimeFrameType period)
     {
-        var source = CreateCompletion(TimeFrameType.Daily);
+        var source = CreateCompletion(period);
         var context = Substitute.For<IFuturesItiSignalEventContext>();
         var policy = Substitute.For<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.IIntrinsicTimeWorkflowStartPolicy,
             TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.IEsDailyLegacyTriggerSuppression>();
@@ -35,8 +37,9 @@ public sealed class FuturesItiSignalGeneratedCompleteTests
             .Returns(ValueTask.FromResult(suppress));
         context.WorkflowStartPolicy.Returns(policy);
         await FuturesItiSignalGeneratedComplete.StartStrategyWorkflowAsync(source, context);
-        Assert.Equal(suppress ? 0 : 1, context.ReceivedCalls().SelectMany(call => call.GetArguments())
-            .OfType<ExecuteIntrinsicTimeStrategyWorkflowCommand>().Count());
+        var request = Assert.Single(context.ReceivedCalls().SelectMany(call => call.GetArguments())
+            .OfType<ExecuteIntrinsicTimeStrategyWorkflowCommand>());
+        Assert.Equal(suppress, request.AnalysisOnly);
     }
 
     [Theory]

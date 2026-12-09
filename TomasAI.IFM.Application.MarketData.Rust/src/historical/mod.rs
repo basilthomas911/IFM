@@ -22,6 +22,9 @@ use tokio_util::sync::CancellationToken;
 pub mod batch;
 pub mod file;
 pub mod record;
+/// Source-exact offline replay input normalization, separate from live sockets.
+pub mod replay;
+pub mod replay_definitions;
 /// Historical ownership/transport failures.
 #[derive(Debug)]
 pub enum Failure {

@@ -2,6 +2,7 @@ param(
     [string] $ResultsDirectory = '.test-results/es-daily-three-strategy-implementation/on-demand'
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'Get-EsDailyExecutionCaseSummary.ps1')
 $workspace = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $resultRoot = [IO.Path]::GetFullPath((Join-Path $workspace $ResultsDirectory))
 $results = Join-Path $resultRoot ([DateTime]::UtcNow.ToString('yyyyMMddTHHmmssfffZ') + '-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
@@ -42,7 +43,9 @@ try {
         '--filter', 'FullyQualifiedName~EsDaily_|FullyQualifiedName~Production_Function_over_NATS_projects_and_appends_Postgres_with_idempotent_replay', '--logger', 'trx;LogFileName=es-daily-full-host.trx', '--results-directory', $results)
     [xml] $roundTrips = Get-Content -LiteralPath (Join-Path $results 'es-daily-full-host.trx') -Raw
     $cases = @($roundTrips.TestRun.Results.UnitTestResult | Where-Object { $_.testName -like '*EsDaily_committed_strategy_automatically_opens_and_closes_one_emulator_contract*' })
-    $normal = @($cases | Where-Object testName -NotMatch 'Pressure|ShortCutoff|SourceUnavailable|Entry15|DownsideFallback|MonthRollover')
+    $coverage = Get-EsDailyExecutionCaseSummary -Cases $cases
+    $normal = @($coverage.Normal)
+    $ownershipFaults = @($coverage.OwnershipRecoveryFaults)
     if ($normal.Count -ne 12 -or @($cases | Where-Object outcome -ne 'Passed').Count -ne 0) {
         throw 'Automatic opening/closing qualification requires all twelve normal strategy/exit/window cases to pass.'
     }
@@ -62,7 +65,7 @@ try {
             Failed = $trx.TestRun.ResultSummary.Counters.failed; NotExecuted = $trx.TestRun.ResultSummary.Counters.notExecuted }
     }
     [pscustomobject]@{ CompletedUtc = [DateTime]::UtcNow; Checks = $checks; TestCounts = @($counts);
-        AutomaticRoundTrips = $normal.Count; AdditionalLifecycleAndRejectionCases = $cases.Count - $normal.Count; LiveOrders = $false; PaidMarketData = $false;
+        AutomaticRoundTrips = $normal.Count; OwnershipRecoveryFaultCases = $ownershipFaults.Count; AdditionalLifecycleAndRejectionCases = $cases.Count - $normal.Count; LiveOrders = $false; PaidMarketData = $false;
         Qualifications = 'Existing ignored/fixture-dependent checks remain visible in TRX and Rust logs; they are not passing tests.' } |
         ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $results 'qualification.json')
     Write-Host "Qualification completed. Exact counts and qualifications: $results"

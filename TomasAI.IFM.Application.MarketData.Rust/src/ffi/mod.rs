@@ -17,6 +17,7 @@ pub mod market_owner;
 pub mod pricing;
 pub mod publication;
 pub mod reference;
+pub mod replay;
 mod retained;
 mod reviewed;
 pub mod runtime;

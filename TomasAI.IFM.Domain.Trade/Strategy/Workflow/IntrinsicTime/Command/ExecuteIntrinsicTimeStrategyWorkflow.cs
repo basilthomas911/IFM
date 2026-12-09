@@ -122,11 +122,11 @@ public static class ExecuteIntrinsicTimeStrategyWorkflow
             started = started with { DecisionRuntimeVersion = 1, DecisionRuntimeSessionId = local.DecisionRuntime.SessionId,
                 ExpiresAtUtc = new[] { started.ExpiresAtUtc, now.AddSeconds(10) }.Min() };
         var stale = RegimeDiscoveryTriggerFreshness.StopIfStale(started, context.ExecutionOptions, now);
-        started = started with { DailyFuturesEntry = command.EsDailyEntry is { } opportunity
+        started = started with { DailyFuturesEntry = command.AnalysisOnly ? null : command.EsDailyEntry is { } opportunity
             ? EsDaily.EsDailyWorkflowEntry.Create(opportunity, command.ProposedWorkflowId.Value)
             : TradeSelection.Model.DailyFuturesEntryRules.Advance(state.CurrentView?.DailyFuturesEntry, started, stale is not null) };
         if (stale is not null) stale = stale with { DailyFuturesEntry = started.DailyFuturesEntry };
-        if (stale is null && context is IntrinsicTimeStrategyWorkflowCommandContext
+        if (stale is null && !started.AnalysisOnly && context is IntrinsicTimeStrategyWorkflowCommandContext
             { WorkflowStartsEnabled: true, OpeningExecutionsEnabled: true } openingContext)
         {
             var broker = openingContext.Container.Resolve<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>();
@@ -187,6 +187,7 @@ public static class ExecuteIntrinsicTimeStrategyWorkflow
             CorrelationId = command.CorrelationId,
             CausationId = command.CausationId,
             WorkflowDefinitionVersion = command.WorkflowDefinitionVersion,
+            AnalysisOnly = command.AnalysisOnly,
             Status = WorkflowStrategyMachineStatus.Started,
             CurrentStage = StrategyWorkflowStage.RegimeDiscovery,
             WorkflowRevision = 1,
@@ -205,6 +206,7 @@ public static class ExecuteIntrinsicTimeStrategyWorkflow
             // Explicitly pinned starts retain their frozen selection authority. The
             // Trade Selection boundary validates it before any Function dispatch.
             SelectionBinding = command.SelectionBinding,
+            AssessmentBinding = command.AssessmentBinding,
             SelectionInitializationFailure = command.SelectionInitializationFailure
         };
     }

@@ -3,6 +3,9 @@ namespace TomasAI.IFM.Application.MarketData.Subscriptions.Persistence;
 /// <summary>Qualifies durable subscription requests before invoking the persistence adapter.</summary>
 public sealed class DurableSubscriptionIntentStore(IDurableSubscriptionPersistence persistence) : IDurableSubscriptionIntentStore
 {
+    /// <summary>Checks ownership without exposing or replacing the persistence adapter.</summary>
+    public bool UsesPersistence(IDurableSubscriptionPersistence candidate) => ReferenceEquals(persistence, candidate);
+
     /// <inheritdoc/>
     public Task<IReadOnlyList<DurableCompactionProof>> ReadCompactionProofsAsync(string scope, string dataset, long revision,
         IReadOnlyList<DurableCompactionRequest> sources, CancellationToken cancellationToken = default)

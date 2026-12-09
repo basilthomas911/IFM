@@ -181,16 +181,7 @@ public sealed class FinancialQueryStore(IPostgresEventTransaction transactions, 
         
     {
         ArgumentNullException.ThrowIfNull(scope);
-        return Read(scope, async (db, book, revision, ct) =>
-    {
-        var accounts = await (Accounts(db, book.BookId, scope.FundId, ct)).ConfigureAwait(false);
-        var pending = Convert.ToDecimal(await (db.ScalarAsync(PortfolioDbSql.Financial_FinancialQueryStore_Select14, [book.BookId, scope.FundId], ct)).ConfigureAwait(false),System.Globalization.CultureInfo.InvariantCulture);
-        var state = (string)(await (db.ScalarAsync(PortfolioDbSql.Financial_FinancialQueryStore_Select15, [scope.PortfolioId], ct)).ConfigureAwait(false))!;
-        decimal available = 0;
-        foreach (var fund in book.Funds.Where(x => scope.FundId is null || x.FundId == scope.FundId))
-            available += await (GeneralLedgerStore.AvailableCash(db, book.BookId, fund.FundId, ct)).ConfigureAwait(false);
-        return new FinancialBalanceSnapshot(book.BookId, state, accounts, pending, available, book.MigrationQualified);
-    }, token);
+        return Read(scope, (db, book, revision, ct) => ObserverBalances(db, book, revision, scope, new GetFundPerformanceMetricsRequest(default, default), ct), token);
     }
 
     public Task<FinancialRead<FinancialTrialBalance>> ReadAsync(FinancialReadScope scope, GetTrialBalanceRequest request, CancellationToken token = default)
@@ -220,15 +211,7 @@ public sealed class FinancialQueryStore(IPostgresEventTransaction transactions, 
         
     {
         ArgumentNullException.ThrowIfNull(scope);
-        return Read(scope, async (db, book, revision, ct) =>
-    {
-        var rows = await (db.QueryAsync(PortfolioDbSql.Financial_FinancialQueryStore_Select16, [scope.PortfolioId, scope.FundId?.ToString(System.Globalization.CultureInfo.InvariantCulture)], r => new CapacityUsed(
-                (CapacityScopeKind)r.GetInt32(0), r.GetString(1), (CapacityMeasure)r.GetInt32(2), (CapacityUnit)r.GetInt32(3), r.GetDecimal(4), r.GetDecimal(5), r.GetDecimal(6)), ct)).ConfigureAwait(false);
-        Require(rows.Count <= 4096, FinancialReasons.InvalidContract, "Usage exceeds the bounded supported scope count.");
-        return new FinancialCapacityUsage(rows.ToArray()) { ReservedFundLossCapital = scope.FundId is { } fund
-            ? rows.Where(x => x.ScopeKind == CapacityScopeKind.Fund && x.ScopeKey == FinancialScopeKeys.Fund(fund)
-                && x.Unit == CapacityUnit.Usd && x.Measure == CapacityMeasure.LossCharge).Sum(x => x.Held + x.Working) : null };
-    }, token);
+        return Read(scope, (db, book, revision, ct) => ObserverCapacity(db, book, revision, scope, new GetFundPerformanceMetricsRequest(default, default), ct), token);
     }
 
     public Task<FinancialRead<FundPerformanceMetrics>> ReadAsync(FinancialReadScope scope, GetFundPerformanceMetricsRequest request, CancellationToken token = default)
@@ -237,16 +220,7 @@ public sealed class FinancialQueryStore(IPostgresEventTransaction transactions, 
         ArgumentNullException.ThrowIfNull(request);
         Require(scope.FundId is > 0 && request.From != default && request.Through >= request.From,
             FinancialReasons.InvalidContract, "Fund and inclusive accounting date range are required.");
-        return Read(scope, async (db, book, revision, ct) =>
-        {
-            var rows = await db.QueryAsync(PortfolioDbSql.Financial_FinancialQueryStore_SelectFundPerformance,
-                [scope.PortfolioId, scope.FundId, revision, request.From, request.Through], r => (
-                    Row: new FinancialTransactionRow(r.GetInt64(0), r.GetGuid(1), r.GetInt64(2), r.GetInt32(3),
-                        Decode<LedgerPostingRequest>(r.GetString(4)), r.IsDBNull(5) ? null : r.GetInt64(5)),
-                    DebitTotal: r.GetDecimal(6)), ct).ConfigureAwait(false);
-            return GeneralLedger.Query.Model.FundPerformanceMetricsCalculator.Calculate(rows.Select(x => x.Row).ToArray(), request,
-                rows.Where(x => x.Row.JournalId is not null).ToDictionary(x => x.Row.JournalId!.Value, x => x.DebitTotal)) with { Currency = book.Currency };
-        }, token);
+        return Read(scope, (db, book, revision, ct) => ObserverMetrics(db, book, revision, scope, request, ct), token);
     }
 
     public Task<FinancialRead<FinancialPage<FinancialTransactionRow>>> ReadAsync(FinancialReadScope scope, GetFundTransactionsPageRequest request, CancellationToken token = default)
@@ -286,22 +260,74 @@ public sealed class FinancialQueryStore(IPostgresEventTransaction transactions, 
         (await (db.QueryAsync(PortfolioDbSql.Financial_FinancialQueryStore_Select18, [scope.PortfolioId, request.ReconciliationId, scope.FundId], r => new FinancialReconciliationView(r.GetGuid(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4)), ct)).ConfigureAwait(false)).SingleOrDefault(), token);
     }
 
+    /// <inheritdoc />
+    public Task<FinancialRead<FinancialObserverSnapshot>> ReadObserverSnapshotAsync(FinancialReadScope scope,
+        GetFundPerformanceMetricsRequest request, CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+        ArgumentNullException.ThrowIfNull(request);
+        Require(scope.FundId is > 0 && request.From != default && request.Through >= request.From,
+            FinancialReasons.InvalidContract, "Fund and inclusive accounting date range are required.");
+        return Read(scope, async (db, book, revision, ct) => new FinancialObserverSnapshot(
+            await ObserverBalances(db, book, revision, scope, request, ct).ConfigureAwait(false),
+            await ObserverMetrics(db, book, revision, scope, request, ct).ConfigureAwait(false),
+            await ObserverCapacity(db, book, revision, scope, request, ct).ConfigureAwait(false)), token, observer: true);
+    }
+
+    static async Task<FinancialBalanceSnapshot> ObserverBalances(EnlistedEventTransaction db, FinancialBookConfiguration book,
+        long revision, FinancialReadScope scope, GetFundPerformanceMetricsRequest request, CancellationToken ct)
+    {
+        var accounts = await (Accounts(db, book.BookId, scope.FundId, ct)).ConfigureAwait(false);
+        var pending = Convert.ToDecimal(await (db.ScalarAsync(PortfolioDbSql.Financial_FinancialQueryStore_Select14, [book.BookId, scope.FundId], ct)).ConfigureAwait(false),System.Globalization.CultureInfo.InvariantCulture);
+        var state = (string)(await (db.ScalarAsync(PortfolioDbSql.Financial_FinancialQueryStore_Select15, [scope.PortfolioId], ct)).ConfigureAwait(false))!;
+        decimal available = 0;
+        foreach (var fund in book.Funds.Where(x => scope.FundId is null || x.FundId == scope.FundId))
+            available += await (GeneralLedgerStore.AvailableCash(db, book.BookId, fund.FundId, ct)).ConfigureAwait(false);
+        return new FinancialBalanceSnapshot(book.BookId, state, accounts, pending, available, book.MigrationQualified);
+    }
+
+    static async Task<FinancialCapacityUsage> ObserverCapacity(EnlistedEventTransaction db, FinancialBookConfiguration book,
+        long revision, FinancialReadScope scope, GetFundPerformanceMetricsRequest request, CancellationToken ct)
+    {
+        var rows = await (db.QueryAsync(PortfolioDbSql.Financial_FinancialQueryStore_Select16, [scope.PortfolioId, scope.FundId?.ToString(System.Globalization.CultureInfo.InvariantCulture)], r => new CapacityUsed(
+                (CapacityScopeKind)r.GetInt32(0), r.GetString(1), (CapacityMeasure)r.GetInt32(2), (CapacityUnit)r.GetInt32(3), r.GetDecimal(4), r.GetDecimal(5), r.GetDecimal(6)), ct)).ConfigureAwait(false);
+        Require(rows.Count <= 4096, FinancialReasons.InvalidContract, "Usage exceeds the bounded supported scope count.");
+        return new FinancialCapacityUsage(rows.ToArray()) { ReservedFundLossCapital = scope.FundId is { } fund
+            ? rows.Where(x => x.ScopeKind == CapacityScopeKind.Fund && x.ScopeKey == FinancialScopeKeys.Fund(fund)
+                && x.Unit == CapacityUnit.Usd && x.Measure == CapacityMeasure.LossCharge).Sum(x => x.Held + x.Working) : null };
+    }
+
+    static async Task<FundPerformanceMetrics> ObserverMetrics(EnlistedEventTransaction db, FinancialBookConfiguration book,
+        long revision, FinancialReadScope scope, GetFundPerformanceMetricsRequest request, CancellationToken ct)
+    {
+        var rows = await db.QueryAsync(PortfolioDbSql.Financial_FinancialQueryStore_SelectFundPerformance,
+                [scope.PortfolioId, scope.FundId, revision, request.From, request.Through], r => (
+                    Row: new FinancialTransactionRow(r.GetInt64(0), r.GetGuid(1), r.GetInt64(2), r.GetInt32(3),
+                        Decode<LedgerPostingRequest>(r.GetString(4)), r.IsDBNull(5) ? null : r.GetInt64(5)),
+                    DebitTotal: r.GetDecimal(6)), ct).ConfigureAwait(false);
+            return GeneralLedger.Query.Model.FundPerformanceMetricsCalculator.Calculate(rows.Select(x => x.Row).ToArray(), request,
+                rows.Where(x => x.Row.JournalId is not null).ToDictionary(x => x.Row.JournalId!.Value, x => x.DebitTotal)) with { Currency = book.Currency };
+    }
+
     async Task<FinancialRead<T>> Read<T>(FinancialReadScope scope, Func<EnlistedEventTransaction, FinancialBookConfiguration, long, CancellationToken, Task<T?>> query,
-        CancellationToken token) where T : class
+        CancellationToken token, bool observer = false) where T : class
     {
         Require(scope.PortfolioId > 0 && (scope.FundId is null or > 0), FinancialReasons.InvalidContract, "Portfolio/Fund scope is invalid.");
         var access = scope.Access; var admin = access.Roles?.Contains("PortfolioAdministrator", StringComparer.Ordinal) == true;
         Require(!string.IsNullOrWhiteSpace(access.Principal) && (admin || access.Roles?.Contains("LedgerRead", StringComparer.Ordinal) == true &&
             access.PortfolioIds?.Contains(scope.PortfolioId) == true), FinancialReasons.AuthorityDenied, "Caller cannot read this Portfolio's financial data.");
-        return await (transactions.ExecuteAsync(async (db, ct) =>
+        async Task<FinancialRead<T>> Query(EnlistedEventTransaction db, CancellationToken ct)
         {
-            var rows = await (db.QueryAsync(PortfolioDbSql.Financial_FinancialQueryStore_Select19, [scope.PortfolioId], r => (Book: Decode<FinancialBookConfiguration>(r.GetString(0)), Revision: r.GetInt64(1)), ct)).ConfigureAwait(false);
+            var rows = await (db.QueryAsync(observer ? PortfolioDbSql.Financial_FinancialObserver_SelectAuthority : PortfolioDbSql.Financial_FinancialQueryStore_Select19, [scope.PortfolioId], r => (Book: Decode<FinancialBookConfiguration>(r.GetString(0)), Revision: r.GetInt64(1)), ct)).ConfigureAwait(false);
             if (rows.Count == 0) return new FinancialRead<T>(FinancialReadStatus.NotFound, null, 0, businessClock.GetUtcNow().UtcDateTime);
             var (book, revision) = rows[0];
             if (scope.FundId is { } fund) Require(book.Funds.Any(x => x.FundId == fund), FinancialReasons.AuthorityDenied, "Fund does not belong to this financial book.");
             var result = await (query(db, book, revision, ct)).ConfigureAwait(false);
             return new FinancialRead<T>(result is null ? FinancialReadStatus.NotFound : FinancialReadStatus.Found, result, revision, businessClock.GetUtcNow().UtcDateTime);
-        }, token)).ConfigureAwait(false);
+        }
+        return observer
+            ? await transactions.ExecuteReadOnlySnapshotAsync(Query, token).ConfigureAwait(false)
+            : await transactions.ExecuteAsync(Query, token).ConfigureAwait(false);
     }
 
     static async Task<FinancialAccountBalance[]> Accounts(EnlistedEventTransaction db, int book, int? fund, CancellationToken token)

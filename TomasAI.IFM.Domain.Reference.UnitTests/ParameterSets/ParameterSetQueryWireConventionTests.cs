@@ -17,6 +17,7 @@ public sealed class ParameterSetQueryWireConventionTests
         typeof(ListParameterComponentsQuery),
         typeof(ListParameterVersionsQuery),
         typeof(GetParameterSetStateQuery),
+        typeof(GetParameterSetVersionQuery),
         typeof(GetParameterAssignmentQuery),
         typeof(GetParameterSchemaQuery),
         typeof(PreviewSignalStartupPlanQuery),

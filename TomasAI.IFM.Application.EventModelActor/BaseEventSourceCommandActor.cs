@@ -32,6 +32,7 @@ public abstract class BaseEventSourceCommandActor<TActor>(
 
     ICommandAuditLogger? _commandAuditLogger;
     IActorProducer? _startedProducer;
+    ActorSystemBootstrap? _bootstrap;
     int _lifecycle;
 
     // IActor properties
@@ -84,9 +85,10 @@ public abstract class BaseEventSourceCommandActor<TActor>(
                 ?? throw new InvalidOperationException(
                     $"{nameof(ICommandAuditLogger)} must be registered before command actors start.");
             cancellationToken.ThrowIfCancellationRequested();
-            await ActorSystemBootstrap.For(supervisor).InitializeAsync(
+            _bootstrap = ActorSystemBootstrap.For(supervisor);
+            await _bootstrap.InitializeAsync(
                 () => OnStartup(_context, cancellationToken)).ConfigureAwait(false);
-            await ActorSystemBootstrap.For(supervisor).RegisterActorAsync(this, Id, 1,
+            await _bootstrap.RegisterActorAsync(this, Id, 1,
                 token => OnApplicationStartup(_context, token), cancellationToken).ConfigureAwait(false);
             Volatile.Write(ref _lifecycle, 2);
         }
@@ -210,6 +212,8 @@ public abstract class BaseEventSourceCommandActor<TActor>(
 
             /// get any existing error code from the message info...
             errorCode = command.ErrorCode;
+            activeStage = ActorRuntimeMetrics.ValidationStage;
+            _bootstrap?.DemandPreparationCommand(_actorId.Name, message.Subject.Verb);
 
             // CommandId is the audit reservation key. Reject an invalid envelope before
             // the audit boundary; derived validation maps retain the same visible rule

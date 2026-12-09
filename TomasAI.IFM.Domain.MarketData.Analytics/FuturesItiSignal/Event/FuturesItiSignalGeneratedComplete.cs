@@ -192,8 +192,8 @@ public static class FuturesItiSignalGeneratedComplete
         var assignment = policy?.ResolveAssignment(completed.EntityId, requestedAtUtc);
         if (policy?.RequiresAssignment == true && assignment is null)
             return;
-        if (policy is TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.IEsDailyLegacyTriggerSuppression suppression
-            && await suppression.SuppressLegacyTriggerAsync(completed.EntityId, requestedAtUtc).ConfigureAwait(false)) return;
+        var analysisOnly = policy is TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.IEsDailyLegacyTriggerSuppression suppression
+            && await suppression.SuppressLegacyTriggerAsync(completed.EntityId, requestedAtUtc).ConfigureAwait(false);
         var workflowEntityId = IntrinsicTimeStrategyWorkflowEntityId.Create(completed.EntityId) with { Assignment = assignment };
         var command = new ExecuteIntrinsicTimeStrategyWorkflowCommand
         {
@@ -207,7 +207,8 @@ public static class FuturesItiSignalGeneratedComplete
             CorrelationId = completed.CommandId == Guid.Empty ? triggerId : completed.CommandId,
             CausationId = triggerId,
             RequestedAtUtc = requestedAtUtc,
-            WorkflowDefinitionVersion = 1
+            WorkflowDefinitionVersion = 1,
+            AnalysisOnly = analysisOnly
         };
         MessageOrigins.Capture(command, clock, causationId: triggerId);
         telemetry?.RecordWorkflowRequested();

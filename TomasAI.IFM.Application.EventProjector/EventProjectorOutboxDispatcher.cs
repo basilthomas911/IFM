@@ -15,7 +15,8 @@ internal sealed class EventProjectorOutboxDispatcher(
     EventProjectorReliabilityOptions options,
     string projectorName,
     Func<IEvent, CancellationToken, ValueTask> publishAsync,
-    ILogger logger, Func<CancellationToken, Task>? processingAdmission = null) : IAsyncDisposable
+    ILogger logger, Func<CancellationToken, Task>? processingAdmission = null,
+    TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayDurableEffectTracker? replayEffects = null) : IAsyncDisposable
 {
     readonly IEventSourceActorDbContext _eventSource = eventSource ?? throw new ArgumentNullException(nameof(eventSource));
     readonly EventProjectorReliabilityOptions _options = (options ?? throw new ArgumentNullException(nameof(options))).Validate();
@@ -130,6 +131,9 @@ internal sealed class EventProjectorOutboxDispatcher(
         EventProjectorMetrics.WorkerBusy(_projectorName);
         try
         {
+            var staged = replayEffects?.ClaimCommittedEffect(message.Origin, "projector-outbox/" + message.MessageId,
+                EventProjectorOutboxSerializer.ReplayPayloadHash(message.EventTypeName, message.EventPayload));
+            using var replayContext = staged?.EnterDispatchContext();
             var domainEvent = TomasAI.IFM.Shared.EventModelActor.MessageOrigins.Restore(
                 EventProjectorOutboxSerializer.Deserialize(message.EventTypeName, message.EventPayload), message.Origin);
             await _publishAsync(domainEvent, cancellationToken).ConfigureAwait(false);
@@ -143,7 +147,10 @@ internal sealed class EventProjectorOutboxDispatcher(
                 EventProjectorMetrics.RecordOutboxPublish(_projectorName, "marker-conflict", startedTimestamp);
             }
             else
+            {
+                staged?.ConfirmDispatched();
                 EventProjectorMetrics.RecordOutboxPublish(_projectorName, "published", startedTimestamp);
+            }
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {

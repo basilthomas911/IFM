@@ -29,10 +29,17 @@ public static class ApplicationStartup
             ArgumentNullException.ThrowIfNull(context);
 
             var existing = context.StartupStatusStore.Current;
+            // A delivery retry of a completed command is an observation, not a
+            // fresh startup attempt. In particular, a failed command must not
+            // replay preparation or create new effects under a settled delivery.
+            if (@event.CommandId != Guid.Empty && existing.CommandId == @event.CommandId
+                && existing.ValueDate == @event.EntityId.ValueDate
+                && existing.State is ApplicationLifecycleState.Running or ApplicationLifecycleState.Degraded
+                    or ApplicationLifecycleState.Failed or ApplicationLifecycleState.ScheduledStopped)
+                return;
             if (existing.ValueDate == @event.EntityId.ValueDate
-                && existing.State is ApplicationLifecycleState.Running
-                    or ApplicationLifecycleState.Degraded
-                    or ApplicationLifecycleState.ScheduledStopped)
+                && (existing.State is ApplicationLifecycleState.Running or ApplicationLifecycleState.Degraded
+                    || existing.State == ApplicationLifecycleState.ScheduledStopped && existing.CommandId == @event.CommandId))
             {
                 await ReportAsync(
                     context.StatusConsoleWriter,

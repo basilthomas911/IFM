@@ -274,20 +274,32 @@ fn outlook_models(c: &mut Criterion) {
         now,
     )
     .unwrap();
-    let after = outlook::project(
-        &MarketOutlookReadModel::from_backend(&codec::decode(bytes).unwrap()).unwrap(),
-        true,
-        now,
-    )
-    .unwrap();
+    let current_source=MarketOutlookReadModel::from_backend(&codec::decode(bytes).unwrap()).unwrap();
+    let after = outlook::project(&current_source,true,now).unwrap();
+    // This fixture explicitly publishes Unavailable for backend-owned five-
+    // minute EMA authority. The frozen old implementation ignores that field
+    // and falls back to EOD "Down". Preserve that baseline rather
+    // than restoring the removed fallback or pretending every output is equal.
+    assert_eq!(current_source.five_minute_ema_state.as_deref(),Some("Unavailable"));
+    assert_eq!(before.cells["marketDirection"].value,"Down");
+    let contracts:serde_json::Value=serde_json::from_slice(include_bytes!("../tests/fixtures/backend/outlook-display.json")).unwrap();
+    let expected=&contracts.as_array().unwrap().iter().find(|case|case["name"]=="outlook-0-True").unwrap()["expected"];
     assert_eq!(before.status, after.status);
+    assert_eq!(after.status,expected["status"]);
     assert_eq!(before.cells.len(), after.cells.len());
     for (key, value) in &before.cells {
         let actual = &after.cells[key];
-        assert_eq!(value.value, actual.value);
-        assert_eq!(value.foreground, actual.foreground);
-        assert_eq!(value.background, actual.background);
+        let contract=&expected["cells"][key];
+        assert_eq!(actual.value,contract["value"],"current contract: {key}");
+        assert_eq!(actual.foreground,contract["foreground"],"current contract: {key}");
+        assert_eq!(actual.background,contract["background"],"current contract: {key}");
+        if key!="marketDirection"{
+            assert_eq!(value.value, actual.value,"unchanged baseline: {key}");
+            assert_eq!(value.foreground, actual.foreground,"unchanged baseline: {key}");
+            assert_eq!(value.background, actual.background,"unchanged baseline: {key}");
+        }
     }
+    println!("OUTLOOK_BENCHMARK_SCOPE legacy EOD direction versus current backend five-minute EMA authority; intentional marketDirection semantics differ; not an equivalent-output speedup claim.");
     let mut group = c.benchmark_group("ui_models/outlook");
     group.throughput(Throughput::Elements(1));
     group.bench_function("before_json", |b| {
@@ -413,10 +425,60 @@ fn strategy_models(c: &mut Criterion) {
         serde_json::to_value(strategy_display::row(&registry, &raw, 1000).unwrap()).unwrap();
     let after_detail =
         serde_json::to_value(strategy_display::details(&registry, &raw).unwrap()).unwrap();
-    assert_eq!(before_row, after_row);
-    for key in ["workflowId", "revision", "roots", "header"] {
-        assert_eq!(before_detail[key], after_detail[key], "{key}");
+    // This frozen fixture predates server-authored reason sentences. The legacy
+    // baseline invented status prose; the current projection preserves the
+    // absent backend reason. Verify that intentional difference explicitly and
+    // keep exact parity for every remaining row field and immutable detail.
+    let header = ifm_ui_egui::models::strategy::WorkflowHeader::from_backend(&registry, &raw).unwrap();
+    assert!(header.stages.iter().all(|stage| stage.reason_sentence.is_empty()));
+    let mut comparable_before = before_row.clone();
+    let mut comparable_after = after_row.clone();
+    assert_eq!(after_row["actors"].as_array().unwrap().len(), 2);
+    for (before, after) in comparable_before["actors"].as_array_mut().unwrap().iter_mut()
+        .zip(comparable_after["actors"].as_array_mut().unwrap()) {
+        assert!(!before["value"].as_str().unwrap().is_empty());
+        assert_eq!(after["value"], "");
+        before.as_object_mut().unwrap().remove("value");
+        after.as_object_mut().unwrap().remove("value");
     }
+    assert_eq!(comparable_before, comparable_after);
+    let golden_detail: serde_json::Value = serde_json::from_slice(include_bytes!(
+        "../tests/fixtures/backend/strategy-details-display.json")).unwrap();
+    let mut comparable_detail = before_detail.clone();
+    // The current generated shape also exposes the durable projection metadata
+    // that the frozen implementation reported as an unavailable display getter.
+    let old_signal = &mut comparable_detail["roots"][1];
+    let new_signal = &after_detail["roots"][1];
+    let projection = new_signal["children"].as_array().unwrap().iter()
+        .find(|node| node["label"] == "RequiredProjection").unwrap();
+    assert!(!old_signal["children"].as_array().unwrap().iter()
+        .any(|node| node["label"] == "RequiredProjection"));
+    old_signal["children"].as_array_mut().unwrap().push(projection.clone());
+    let old_property = old_signal["properties"].as_array_mut().unwrap().iter_mut()
+        .find(|property| property["name"] == "RequiredProjection").unwrap();
+    assert_eq!(old_property["value"], "Unavailable: No native display getter for TomasAI.IFM.Domain.MarketData.Analytics.Shared.Events.FuturesItiSignalGeneratedEvent.RequiredProjection");
+    old_property["value"] = serde_json::json!("DurableProjectionRequirement");
+    for key in ["workflowId", "revision", "roots", "header"] {
+        assert_eq!(after_detail[key], golden_detail[key], "current golden contract: {key}");
+        fn differences(path: String, a: &serde_json::Value, b: &serde_json::Value, out: &mut Vec<String>) {
+            match (a, b) {
+                (serde_json::Value::Object(a), serde_json::Value::Object(b)) => {
+                    for key in a.keys().chain(b.keys()).collect::<std::collections::BTreeSet<_>>() {
+                        differences(format!("{path}/{key}"), &a.get(key).unwrap_or(&serde_json::Value::Null), &b.get(key).unwrap_or(&serde_json::Value::Null), out);
+                    }
+                }
+                (serde_json::Value::Array(a), serde_json::Value::Array(b)) if a.len() == b.len() => {
+                    for (i, (a, b)) in a.iter().zip(b).enumerate() { differences(format!("{path}/{i}"), a, b, out); }
+                }
+                _ if a != b => out.push(format!("{path}: {a} -> {b}")),
+                _ => {}
+            }
+        }
+        let mut mismatches = Vec::new();
+        differences(key.into(), &comparable_detail[key], &after_detail[key], &mut mismatches);
+        assert!(mismatches.is_empty(), "{}", mismatches.join("\n"));
+    }
+    println!("STRATEGY_BENCHMARK_SCOPE legacy synthesized tooltips/unavailable durable projection getter versus current backend-authored reasons/complete projection evidence; intentional semantics differ; not an equivalent-output speedup claim.");
     let mut group = c.benchmark_group("ui_models/strategy");
     group.throughput(Throughput::Elements(1));
     group.bench_function("before_json", |b| {
@@ -691,7 +753,24 @@ fn remaining_models(c: &mut Criterion) {
             let merged = option_chain::merge_display(Some(&previous_typed), &next).unwrap();
             broker_market_display::market(&merged).unwrap()
         };
-        assert_eq!(before(&bytes), serde_json::to_value(after(&bytes)).unwrap());
+        let previous_document = before(&bytes);
+        let current_document = serde_json::to_value(after(&bytes)).unwrap();
+        let mut expected = previous_document.clone();
+        assert_eq!(previous_document["contracts"].as_array().unwrap().iter()
+            .filter(|row| row["isStale"] == false).count(), count - count / 4);
+        assert!(previous_typed.contracts.as_ref().unwrap().iter()
+            .all(|row| row.bid.is_none() && row.ask.is_none() && row.cash_multiplier.is_none()));
+        for row in expected["contracts"].as_array_mut().unwrap() {
+            assert!(row["bid"].is_null() && row["ask"].is_null());
+            assert!(!row.as_object().unwrap().contains_key("cashMultiplier"));
+            row["isStale"] = serde_json::json!(true);
+            row["cashMultiplier"] = serde_json::Value::Null;
+        }
+        let differences: Vec<_> = expected.as_object().unwrap().keys().chain(current_document.as_object().unwrap().keys())
+            .collect::<std::collections::BTreeSet<_>>().into_iter()
+            .filter(|key| expected[*key] != current_document[*key]).collect();
+        assert!(differences.is_empty(), "remaining option-chain field differences: {differences:?}");
+        println!("OPTION_CHAIN_BENCHMARK_SCOPE legacy fresh flags for incomplete incoming books versus current stale/ineligible display and nullable cashMultiplier; not an equivalent-output speedup claim.");
         group.throughput(Throughput::Elements(count as u64));
         group.bench_with_input(
             BenchmarkId::new("before_json", count),
@@ -707,6 +786,8 @@ fn remaining_models(c: &mut Criterion) {
     group.finish();
     let bytes = include_bytes!("../tests/fixtures/backend/scheduled-run.wire.msgpack");
     let wire = codec::decode(bytes).unwrap();
+    assert_eq!(serde_json::to_value(scheduled_tasks::run_document(&registry, &wire).unwrap()).unwrap(),
+        serde_json::from_slice::<serde_json::Value>(include_bytes!("../tests/fixtures/backend/scheduled-run-display.json")).unwrap());
     assert_eq!(
         scheduled_baseline::run_document(&registry, &wire).unwrap(),
         serde_json::to_value(scheduled_tasks::run_document(&registry, &wire).unwrap()).unwrap()

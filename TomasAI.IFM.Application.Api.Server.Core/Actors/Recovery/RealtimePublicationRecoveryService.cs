@@ -4,6 +4,7 @@ using TomasAI.IFM.Application.MarketData.Databento.Resiliency;
 using TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation;
 using TomasAI.IFM.Domain.MarketData.Shared;
 using TomasAI.IFM.Shared.MarketData.Contracts.TickAggregation;
+using TomasAI.IFM.Shared.EventModelActor.Contracts;
 
 namespace TomasAI.IFM.Application.Api.Server.Core.Actors.Recovery;
 
@@ -17,7 +18,7 @@ public sealed class RealtimePublicationRecoveryService(
     DatabentoMarketDataWatchdogService watchdog,
     TimeProvider time,
     ILogger<RealtimePublicationRecoveryService> logger,
-    IDatabentoRecoveryRequester? recoveryRequester = null) : BackgroundService
+    IDatabentoRecoveryRequester? recoveryRequester = null, IReplayBusinessScheduler? replayScheduler = null) : BackgroundService
 {
     static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(250);
     static readonly TimeSpan FailedResetRetryDelay = TimeSpan.FromSeconds(5);
@@ -29,6 +30,20 @@ public sealed class RealtimePublicationRecoveryService(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (time is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)
+        {
+            if (replayScheduler is null || !ReferenceEquals(time, replayScheduler.BusinessClock))
+                throw new InvalidOperationException("BACKTEST.PUBLICATION_RECOVERY.SCHEDULER_NOT_BOUND");
+            using var registration = replayScheduler.Schedule(nameof(RealtimePublicationRecoveryService), TimeSpan.Zero, PollInterval,
+                async token =>
+                {
+                    using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, stoppingToken);
+                    await ObserveAsync(linked.Token).ConfigureAwait(false);
+                });
+            try { await Task.Delay(Timeout.InfiniteTimeSpan, TimeProvider.System, stoppingToken).ConfigureAwait(false); }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
+            return;
+        }
         while (!stoppingToken.IsCancellationRequested)
         {
             try
@@ -49,6 +64,8 @@ public sealed class RealtimePublicationRecoveryService(
 
     async Task ObserveAsync(CancellationToken stoppingToken)
     {
+        if (time is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity { ReplayFrameId: null })
+            throw new InvalidOperationException("BACKTEST.PUBLICATION_RECOVERY.FRAME_REQUIRED");
         if (terminalEpisode) return;
         if (publisher is not ITickAggregationPublisherDiagnostics diagnostics)
             return;
@@ -105,6 +122,7 @@ public sealed class RealtimePublicationRecoveryService(
         catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
         {
             logger.LogCritical(exception,                "{Component}.{Method} "+"Complete Databento dataset reset failed after the downstream publication stall. CorrelationId={CorrelationId}; ValueDate={ValueDate}",nameof(RealtimePublicationRecoveryService),nameof(ObserveAsync),                correlationId,valueDate);
+            if (replayScheduler is not null) throw;
         }
     }
 }

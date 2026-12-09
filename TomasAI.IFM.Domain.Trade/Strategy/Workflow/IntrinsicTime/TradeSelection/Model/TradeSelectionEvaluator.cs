@@ -119,6 +119,11 @@ public sealed class TradeSelectionEvaluator : ITradeSelectionCalculator
                 "Strong EMA; armed DC; subsequent Trending beyond 0.25 ATR in the EMA direction; RTH", entryReason ?? "");
             blocker ??= entryReason;
         }
+        if (command.WorkflowView.AnalysisOnly)
+        {
+            Add(globals, "G24", "Workflow.ExecutionPermission", false, "AnalysisOnly", "ExecutionAuthorized", "TS.WORKFLOW.ANALYSIS_ONLY");
+            blocker ??= "TS.WORKFLOW.ANALYSIS_ONLY";
+        }
         var nodes = prepared?.Nodes ?? binding.CatalogDefinitions.ToDictionary(x => x.Key);
         List<SelectionCandidateDecision> decisions = [];
         var candidates = binding.Candidates.OrderBy(CandidateIdentity, StringComparer.Ordinal).ToArray();

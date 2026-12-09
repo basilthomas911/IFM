@@ -19,6 +19,24 @@ public static class FuturesPositionChanged
         {
             ArgumentNullException.ThrowIfNull(changed);
             ArgumentNullException.ThrowIfNull(context);
+            // Close/EOD facts are already published by the owning position lifecycle.
+            // They retire older decisions; they never become new open-position plans.
+            if (!PositionPlanRouting.TryGetValueDate(changed.State, out var valueDate))
+            {
+                if (!changed.State.IsOpen)
+                {
+                    if (context.PositionIntents is { } closedIntents)
+                        await closedIntents.RetireClosedAsync(changed.State, changed.Id).ConfigureAwait(false);
+                    foreach (var pending in context.ExitIntents.Pending().Where(value =>
+                        value.Command.ExitPlan.Plan.Position.Id == changed.State.Id
+                        && value.Command.ExitPlan.Plan.Position.RouteGeneration <= changed.State.RouteGeneration
+                        && (value.Command.ExitPlan.Plan.Position.RouteGeneration < changed.State.RouteGeneration
+                            || value.Command.ExitPlan.Plan.Position.PositionSequence <= changed.State.PositionSequence)))
+                        context.ExitIntents.Finish(pending, DailyExitIntentStage.Retired, "position-closed");
+                }
+                return;
+            }
+            if (context.PositionIntents?.IsRetired(changed.State) == true) return;
             if (changed.State.IsOpen && changed.State.DailyFuturesEntry is not null
                 && context.ExitIntents.Find(changed.State) is { } intent)
             {
@@ -31,7 +49,6 @@ public static class FuturesPositionChanged
                 }
                 return;
             }
-            var valueDate = DateOnly.FromDateTime(changed.State.AsOfUtc);
             var id = new FuturesTradePlanId(changed.State.Id, valueDate);
             var commandId = TradePlanContractIdentity.DeterministicId($"{changed.Id:N}|{changed.State.PositionSequence}|{UpdateFuturesTradePlanCommand.Verb}");
             var command = new UpdateFuturesTradePlanCommand
@@ -44,7 +61,9 @@ public static class FuturesPositionChanged
                 SourceEventId = changed.Id,
                 RequestedAtUtc = context.TimeProvider.GetUtcNow().UtcDateTime
             };
-            if(MessageOrigins.Get(changed) is {} sourceOrigin)
+            if (MessageOrigins.Get(changed) is { ReplayFrameId: not null })
+                MessageOrigins.DerivePublication(changed, command, "FuturesPosition.UpdatePlan.v1");
+            else if(MessageOrigins.Get(changed) is {} sourceOrigin)
                 MessageOrigins.Restore(command,new MessageOrigin(sourceOrigin.OriginatedAtUtc,sourceOrigin.ClockDomainId,sourceOrigin.RunId,sourceOrigin.Generation,changed.Id));
             else MessageOrigins.Capture(command,context.TimeProvider);
             PositionRealtimeIntent? captured=null;
@@ -89,7 +108,10 @@ public static class FuturesPositionChanged
                 ExitPlan = completed
             };
             var requestOrigin=MessageOrigins.Get(command);
-            MessageOrigins.Restore(start,requestOrigin is null ? null : new MessageOrigin(requestOrigin.OriginatedAtUtc,requestOrigin.ClockDomainId,requestOrigin.RunId,requestOrigin.Generation,command.CommandId));
+            if (requestOrigin is { ReplayFrameId: not null })
+                MessageOrigins.DerivePublication(command, start, "FuturesPosition.StartExitWorkflow.v1");
+            else
+                MessageOrigins.Restore(start,requestOrigin is null ? null : new MessageOrigin(requestOrigin.OriginatedAtUtc,requestOrigin.ClockDomainId,requestOrigin.RunId,requestOrigin.Generation,command.CommandId));
             if(context.PositionIntents is {} outputStore)
                 await outputStore.AdvanceAsync(commandId,PositionIntentFlags.OutputCaptured,MessagePackSerializer.Serialize(start),outputOrigin:MessageOrigins.Get(start) is {} startOrigin ? MessageOriginBinary.Serialize(startOrigin):null).ConfigureAwait(false);
             if (changed.State.DailyFuturesEntry is not null)

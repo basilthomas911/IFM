@@ -55,6 +55,7 @@ artifacts/
 /.artifacts/
 /TomasAI.IFM.Application.Api.Server/.artifacts/indicator-health/
 /.verification/
+/Logs/
 /TomasAI.IFM.Application.Api.Server/Logs/
 
 *_i.c

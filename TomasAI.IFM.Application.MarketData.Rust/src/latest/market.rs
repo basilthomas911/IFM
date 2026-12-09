@@ -47,7 +47,10 @@ impl Market {
     }
     /// Accepts newer source quote and returns whether a new snapshot was written.
     pub fn quote(&mut self, date: Date, quote: Tick<QuoteValue>) -> bool {
-        if self
+        self.quote_source_ordered(date, quote, false)
+    }
+    pub(crate) fn quote_source_ordered(&mut self, date: Date, quote: Tick<QuoteValue>, source_ordered: bool) -> bool {
+        if !source_ordered && self
             .current
             .is_some_and(|s| s.date == date && s.quote.is_some_and(|q| order(&quote) <= order(&q)))
         {
@@ -67,7 +70,10 @@ impl Market {
     /// Returns (source accepted, publication price changed). A same-price accepted
     /// trade deliberately preserves the previous published timestamp/ordinal.
     pub fn trade(&mut self, date: Date, trade: Tick<Trade>) -> (bool, bool) {
-        if self.current.is_some_and(|s| s.date == date)
+        self.trade_source_ordered(date, trade, false)
+    }
+    pub(crate) fn trade_source_ordered(&mut self, date: Date, trade: Tick<Trade>, source_ordered: bool) -> (bool, bool) {
+        if !source_ordered && self.current.is_some_and(|s| s.date == date)
             && self
                 .last_accepted
                 .is_some_and(|old| order(&trade) <= order(&old))

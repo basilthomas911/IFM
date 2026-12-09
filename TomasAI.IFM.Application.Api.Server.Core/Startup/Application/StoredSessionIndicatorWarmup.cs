@@ -18,7 +18,7 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.Application;
 /// <summary>Restores the Daily, Weekly and Monthly strategy inputs through normal indicator actors and qualified original history.</summary>
 public sealed class StoredSessionIndicatorWarmup(StoredSessionIndicatorSeedReader reader, IActorService actors,
     IMarketDataApi market, IDbContextFactory databases, IMarketSessionCalendar calendar, TimeProvider clock,
-    ILogger<StoredSessionIndicatorWarmup> logger, IHostApplicationLifetime? lifetime = null)
+    ILogger<StoredSessionIndicatorWarmup> logger, IHostApplicationLifetime? lifetime = null, ApplicationAnalyticsScope? scope = null)
 {
     readonly System.Collections.Concurrent.ConcurrentDictionary<(DateOnly Date, string ContractId, TimeFrameType Frame), DateTimeOffset> completed = new();
     readonly System.Collections.Concurrent.ConcurrentDictionary<(DateOnly Date, string ContractId, TimeFrameType Frame), byte> shortSeeds = new();
@@ -97,11 +97,12 @@ public sealed class StoredSessionIndicatorWarmup(StoredSessionIndicatorSeedReade
     /// <summary>Restores session baselines and reconciles each newly closed interval.</summary>
     public async Task<bool> WarmAsync(DateOnly date, CancellationToken token)
     {
+        scope?.RequireClock(clock);
         TrimRetainedState(date);
         if (!market.TryGetOnTheRunFuturesContract("ES", out var contract)) return false;
         // At most four independent timeframe attempts run at once. Each attempt
         // still sends its own indicator commands in order.
-        TimeFrameType[] frames = [TimeFrameType.FiveMinutes, TimeFrameType.FifteenMinutes, TimeFrameType.OneHour, TimeFrameType.Daily, TimeFrameType.FourHours];
+        IReadOnlyList<TimeFrameType> frames = scope?.StoredFrames ?? [TimeFrameType.FiveMinutes, TimeFrameType.FifteenMinutes, TimeFrameType.OneHour, TimeFrameType.Daily, TimeFrameType.FourHours];
         var cutoff = clock.GetUtcNow().AddSeconds(-30);
         var pending = frames.Select(frame => (Frame: frame,
                 Through: RsiHistoricalSeedWindowModel.Create(frame, 1, cutoff, calendar)[0].EndUtc))
@@ -110,7 +111,7 @@ public sealed class StoredSessionIndicatorWarmup(StoredSessionIndicatorSeedReade
         var fastFrames = Task.WhenAll(
             WarmShortFrameAsync(contract.ContractId, date, TimeFrameType.FifteenSeconds, token),
             WarmShortFrameAsync(contract.ContractId, date, TimeFrameType.OneMinute, token));
-        var curveBands = WarmCurveBandsAsync(date, token);
+        var curveBands = scope?.IncludesVx == false ? Task.FromResult(true) : WarmCurveBandsAsync(date, token);
         var results = await Task.WhenAll(pending.Select(target => TryWarmFrameAsync(target.Frame))).ConfigureAwait(false);
         for (var index = 0; index < pending.Length; index++)
             if (results[index]) completed[(date, contract.ContractId, pending[index].Frame)] = pending[index].Through;

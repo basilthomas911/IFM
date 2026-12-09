@@ -9,7 +9,7 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.Application;
 /// <summary>The Application command is the only owner of business-service activation.</summary>
 public sealed class ApplicationBusinessServices(IServiceProvider provider, IActorSupervisor supervisor,
     IActorRuntimeStartupSignal actors, IApplicationBootstrapReadiness readiness,
-    ILogger<ApplicationBusinessServices> logger)
+    ILogger<ApplicationBusinessServices> logger, ApplicationAnalyticsScope? scope = null)
 {
     readonly SemaphoreSlim activation = new(1, 1);
     bool started;
@@ -25,6 +25,12 @@ public sealed class ApplicationBusinessServices(IServiceProvider provider, IActo
         {
             if (prepared) return;
             var bootstrap = ActorSystemBootstrap.For(supervisor);
+            if (scope is not null)
+            {
+                scope.RequireClock(provider.GetRequiredService<TimeProvider>());
+                bootstrap.ConfigurePreparationCommands(scope.PreparationCommands);
+                bootstrap.ConfigureStartupActors(scope.PreparationReadActors);
+            }
             bootstrap.ConfigureStartupActors(provider.GetRequiredService<IActorRegistry>().ActorTypes
                 .Select(type => type.IsGenericType ? type.GetGenericArguments()[0] : type)
                 .Where(IsInitializationActor).Select(type => type.GetField("ActorName")?.GetValue(null) as string
@@ -32,7 +38,8 @@ public sealed class ApplicationBusinessServices(IServiceProvider provider, IActo
             await bootstrap.ActivateStartupAsync(token).ConfigureAwait(false);
             if (provider.GetService<ApplicationBusinessPreparation>() is { } preparation)
                 await preparation.RunAsync(token).ConfigureAwait(false);
-            foreach (var service in provider.GetServices<IHostedService>().OfType<DeferredBusinessService>().Where(service => IsInitializationService(service.Inner.GetType())))
+            foreach (var service in provider.GetServices<IHostedService>().OfType<DeferredBusinessService>()
+                .Where(service => scope?.Initializes(service.Inner.GetType()) ?? IsInitializationService(service.Inner.GetType())))
                 await service.ActivateAsync(token).ConfigureAwait(false);
             prepared = true;
             logger.LogInformation("Startup feed and indicator initialization activated; ordinary business processing remains blocked.");
@@ -54,7 +61,8 @@ public sealed class ApplicationBusinessServices(IServiceProvider provider, IActo
             await ActorSystemBootstrap.For(supervisor).ActivateAsync(token).ConfigureAwait(false);
             await provider.GetRequiredService<DevelopmentApplicationStartup>().RunAsync(token).ConfigureAwait(false);
             foreach (var service in provider.GetServices<IHostedService>().OfType<DeferredBusinessService>())
-                await service.ActivateAsync(token).ConfigureAwait(false);
+                if (scope?.Runs(service.Inner.GetType()) != false)
+                    await service.ActivateAsync(token).ConfigureAwait(false);
             started = true;
             logger.LogInformation("Application command activated all business startup services.");
         }

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../TomasAI.IFM.Application.Contracts.SystemAdmin/TomasAI.IFM.Application.Contracts.SystemAdmin.csproj" />
+    <ProjectReference Include="../TomasAI.IFM.Application.Storage/TomasAI.IFM.Application.Storage.csproj" />
+    <ProjectReference Include="../TomasAI.IFM.Application.EventProjector/TomasAI.IFM.Application.EventProjector.csproj" />
+    <ProjectReference Include="../TomasAI.IFM.Application.CommandPipeline/TomasAI.IFM.Application.CommandPipeline.csproj" />
+    <ProjectReference Include="../TomasAI.IFM.Application.EventSourcing.Persistence/TomasAI.IFM.Application.EventSourcing.Persistence.csproj" />
+    <ProjectReference Include="../TomasAI.IFM.Application.EventModelActor/TomasAI.IFM.Application.EventModelActor.csproj" />
+    <ProjectReference Include="../TomasAI.IFM.Application.EventSourcing/TomasAI.IFM.Application.EventSourcing.csproj" />
+    <Using Include="TomasAI.IFM.Application.EventModelActor" />
+    <Using Include="TomasAI.IFM.Application.EventSourcing" />
+    <InternalsVisibleTo Include="TomasAI.IFM.Domain.SystemAdmin.UnitTests" />
+  </ItemGroup>
+</Project>

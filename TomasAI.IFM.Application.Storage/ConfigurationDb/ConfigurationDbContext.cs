@@ -1246,10 +1246,86 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
         return ids.ToArray();
     }
 
-        /// <returns>The persisted projection result or completion of the caller-owned transaction.</returns>
-    /// <param name="setId">The setId supplied for this transaction or query.</param>
-    /// <param name="cancellationToken">The cancellationToken supplied for this transaction or query.</param>
+    /// <summary>Reads one parameter version with its current metadata and immutable typed values.</summary>
+    /// <param name="setId">The owning set identifier, validated by the caller.</param>
+    /// <param name="version">The exact version number, validated by the caller.</param>
+    /// <param name="cancellationToken">Cancels the database operation.</param>
+    /// <returns>The exact version, or null when no row matches.</returns>
+    public async Task<ParameterSetVersion?> GetParameterSetVersionAsync(Guid setId, int version, CancellationToken cancellationToken = default)
+    {
+        await using var connection = await this.OpenCatalogAsync(cancellationToken)
+            .ConfigureAwait(false);
+        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken)
+            .ConfigureAwait(false);
+        var session = new ConfigurationDbSession(connection, transaction);
+        return await this.ReadExactParameterVersionCoreAsync(session,setId,version,cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <summary>Reads the latest assignment without audit history and follows only its exact enabled relationship.</summary>
+    /// <param name="identity">The caller-validated assignment identity.</param>
+    /// <param name="scope">The caller-validated canonical consumer scope.</param>
+    /// <param name="cancellationToken">Cancels database reads and hydration.</param>
+    /// <returns>The current relationship and exact enabled root, including explicit unavailable root data.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design","CA1031",Justification="Root read failure is explicit unavailable data; the owning query retains phase-specific fail-closed protocol and cancellation.")]
+    public async Task<AssignedParameterRootRead> GetAssignedParameterRootAsync(ParameterAssignmentEntityId identity,ParameterAssignmentScope scope,CancellationToken cancellationToken=default)
+    {
+        await using var connection=await this.OpenCatalogAsync(cancellationToken)
+            .ConfigureAwait(false);
+        await using var transaction=await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead,cancellationToken)
+            .ConfigureAwait(false);
+        var session=new ConfigurationDbSession(connection,transaction);
+        var revisions=await session.QueryAsync(ConfigurationDbSql.LatestAssignmentRevision,[identity.AssignmentId],MapToAssignmentHeadRevision,cancellationToken)
+            .ConfigureAwait(false);
+        if(revisions.Count==0)return new(null,null);
+        var assignment=await GetParameterAssignmentProjectionAsync(session,identity.AssignmentId,revisions.Single(),cancellationToken)
+            .ConfigureAwait(false)
+            ??throw new InvalidDataException("PARAM.ASSIGNMENT_PROJECTION_MISSING");
+        // Disabled relationships do not require unrelated target payload hydration.
+        if(!assignment.Enabled)return new(assignment,null);
+        try
+        {
+            return new(assignment,await this.ReadExactParameterVersionCoreAsync(session,assignment.Reference.SetId,assignment.Reference.Version,cancellationToken)
+            .ConfigureAwait(false));
+        }
+        catch(OperationCanceledException){throw;}
+        catch(Exception){return new(assignment,null,true);}
+    }
+
+    /// <summary>Reads up to five exact versions with current metadata in a fresh snapshot and original request order.</summary>
+    /// <param name="references">The bounded caller-validated ordered exact references.</param>
+    /// <param name="cancellationToken">Cancels database reads and hydration.</param>
+    /// <returns>Ordered exact versions; the first missing reference and remaining slots are null.</returns>
+    public async Task<ParameterSetVersion?[]> GetExactParameterVersionsAsync(ParameterVersionRef[] references,CancellationToken cancellationToken=default)
+    {
+        await using var connection=await this.OpenCatalogAsync(cancellationToken)
+            .ConfigureAwait(false);
+        await using var transaction=await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead,cancellationToken)
+            .ConfigureAwait(false);
+        return await this.ReadExactParameterVersionsCoreAsync(new ConfigurationDbSession(connection,transaction),references,cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    internal sealed record ExactParameterBatchHead(Guid Id,long Version,string Name,string Description,long Revision,string? MetadataHash,string? Component,int? Schema,string? ValueHash,string? Codec);
+    internal sealed record OwnedParameterProjectionRow(Guid Id,long Version,ParameterValueMapping.Row Row);
+    private static long MapToAssignmentHeadRevision(System.Data.Common.DbDataReader reader)=>reader.GetInt64(0);
+    internal static ExactParameterBatchHead MapToExactParameterBatchHead(System.Data.Common.DbDataReader reader)=>new(reader.GetGuid(0),reader.GetInt64(1),reader.GetString(2),reader.GetString(3),reader.GetInt64(4),
+        reader.IsDBNull(5)?null:reader.GetString(5),reader.IsDBNull(6)?null:reader.GetString(6),reader.IsDBNull(7)?null:reader.GetInt32(7),reader.IsDBNull(8)?null:reader.GetString(8),reader.IsDBNull(9)?null:reader.GetString(9));
+    internal static OwnedParameterProjectionRow MapToOwnedParameterProjectionRow(System.Data.Common.DbDataReader reader,ParameterValueMapping.Table table)=>
+        new(reader.GetGuid(0),reader.GetInt64(1),new ParameterValueMapping.Row(table,reader.GetString(2),reader.IsDBNull(3)?null:reader.GetString(3),reader.GetInt32(4),
+            Enumerable.Range(0,table.Columns.Count).Select(index=>reader.IsDBNull(index+5)?null:reader.GetValue(index+5)).ToArray()));
+
+    internal sealed record ExactParameterSetVersionRow(long Version, string Name, string Description, long Revision);
+    /// <summary>Maps the exact-version identity columns in their query ordinal order.</summary>
+    /// <param name="reader">The current database row.</param>
+    /// <returns>The mapped version identity and current set metadata.</returns>
+    internal static ExactParameterSetVersionRow MapToExactParameterSetVersionRow(System.Data.Common.DbDataReader reader)
+        => new(reader.GetInt64(0), reader.GetString(1), reader.GetString(2), reader.GetInt64(3));
+
     /// <summary>Reads parameter set snapshot from the committed projection.</summary>
+    /// <param name="setId">The set identifier.</param>
+    /// <param name="cancellationToken">Cancels the database operation.</param>
+    /// <returns>The selected versions and complete operation and audit history.</returns>
     public async Task<ParameterSetSnapshot> GetParameterSetSnapshotAsync(Guid setId, CancellationToken cancellationToken = default)
     {
         await using var connection = await this.OpenCatalogAsync(cancellationToken)

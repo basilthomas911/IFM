@@ -61,15 +61,39 @@ public static class WorkflowReservationRecovery
     }
 }
 
-public sealed class WorkflowPublicationRecoveryService(Func<IIntrinsicTimeStrategyWorkflowRealtimeContext> contextFactory,ILogger<WorkflowPublicationRecoveryService> logger):BackgroundService
+public sealed class WorkflowPublicationRecoveryService(Func<IIntrinsicTimeStrategyWorkflowRealtimeContext> contextFactory,ILogger<WorkflowPublicationRecoveryService> logger,
+    TimeProvider? timeProvider = null, TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayBusinessScheduler? replayScheduler = null):BackgroundService
 {
     int legacyCursor;
+    readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
     protected override async Task ExecuteAsync(CancellationToken token)
     {
-        var context=contextFactory();using var timer=new PeriodicTimer(TimeSpan.FromSeconds(1));
+        var context=contextFactory();
+        if (clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)
+        {
+            if (replayScheduler is null || !ReferenceEquals(clock, replayScheduler.BusinessClock))
+                throw new InvalidOperationException("BACKTEST.WORKFLOW_PUBLICATIONS.SCHEDULER_NOT_BOUND");
+            using var registration = replayScheduler.Schedule(nameof(WorkflowPublicationRecoveryService), TimeSpan.Zero, TimeSpan.FromSeconds(1),
+                async frameToken =>
+                {
+                    using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, frameToken);
+                    await RunOnceAsync(context, linked.Token).ConfigureAwait(false);
+                });
+            try { await Task.Delay(Timeout.InfiniteTimeSpan, TimeProvider.System, token).ConfigureAwait(false); }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+            return;
+        }
+        using var timer=new PeriodicTimer(TimeSpan.FromSeconds(1));
         do
         {
-            if(!context.IsReady)continue;
+            await RunOnceAsync(context, token).ConfigureAwait(false);
+        }while(await timer.WaitForNextTickAsync(token).ConfigureAwait(false));
+    }
+    async Task RunOnceAsync(IIntrinsicTimeStrategyWorkflowRealtimeContext context, CancellationToken token)
+    {
+            if (clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity { ReplayFrameId: null })
+                throw new InvalidOperationException("BACKTEST.WORKFLOW_PUBLICATIONS.FRAME_REQUIRED");
+            if(!context.IsReady)return;
             using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);deadline.CancelAfter(TimeSpan.FromSeconds(10));
             try{await WorkflowPublicationDelivery.RecoverPendingAsync(context,deadline.Token).ConfigureAwait(false);}
             catch(Exception error)when(!token.IsCancellationRequested){logger.LogWarning(error,"Workflow publication or reservation recovery remains pending.");}
@@ -80,6 +104,5 @@ public sealed class WorkflowPublicationRecoveryService(Func<IIntrinsicTimeStrate
             try{await IntrinsicTimeStrategyWorkflowRealtimeActor.RecoverLegacyPendingAsync(context,migration.Token,legacyCursor).ConfigureAwait(false);}
             catch(Exception error)when(!token.IsCancellationRequested){logger.LogWarning(error,"Legacy workflow migration remains pending.");}
             legacyCursor=(legacyCursor+64)%4096;
-        }while(await timer.WaitForNextTickAsync(token).ConfigureAwait(false));
     }
 }

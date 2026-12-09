@@ -199,11 +199,60 @@ struct App {
     fallback: Catalog,
     /// Owned intake thread handle joined during application shutdown.
     worker: Option<std::thread::JoinHandle<()>>,
+    backtesting: ifm_ui_egui::backtesting::Workspace,
+    backtesting_mode: bool,
+    backtesting_selected: bool,
+    backtesting_tx: Option<mpsc::SyncSender<ifm_ui_egui::backtesting::Command>>,
+    backtesting_rx: Option<mpsc::Receiver<ifm_ui_egui::backtesting::Publication>>,
+    backtesting_worker: Option<std::thread::JoinHandle<()>>,
+    backtesting_observed_run: Option<(String,i64)>,
+    backtesting_observation_sequence: u64,
+    backtesting_endpoint_live: bool,
 }
 impl eframe::App for App {
     /// Drain worker messages, update cached publications and view state, draw the main window/dialogs, and enqueue user intents without blocking on backend work.
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         let frame_started = std::time::Instant::now();
+        let mut backtesting_charts_changed=false;
+        if let Some(receiver)=&self.backtesting_rx {while let Ok(publication)=receiver.try_recv(){
+            backtesting_charts_changed|=matches!(&publication,ifm_ui_egui::backtesting::Publication::Charts(..));
+            self.backtesting.apply(publication);
+        }}
+        if self.backtesting_mode {
+            self.status=self.backtesting.shell_status();
+            let endpoint_live=self.backtesting.status.worker.is_some();
+            if self.backtesting_endpoint_live&&!endpoint_live {
+                self.shell.dashboard.feed_running=None;self.shell.dashboard.feed_health="Unknown".into();
+                self.shell.dashboard.feed_health_reason="The run worker is no longer available; retained observations are historical.".into();
+                self.shell.sidebar_snapshot.feed_control.active=false;self.shell.sidebar_snapshot.status_rows.clear();
+            }
+            self.backtesting_endpoint_live=endpoint_live;
+            let identity=self.backtesting.status.current_run.as_ref().map(|run|(run.run_id.clone(),run.generation));
+            if self.backtesting_observed_run!=identity {
+                self.backtesting_observed_run=identity;self.backtesting_observation_sequence=0;
+                self.snapshot=None;self.shell.dashboard=Default::default();self.shell.sidebar_snapshot=Default::default();
+                self.shell.dashboard.status="Waiting for this run's read-only publications.".into();
+            }
+            if self.backtesting.readonly_sequence>self.backtesting_observation_sequence {
+                if let Some(observed)=&self.backtesting.readonly {
+                    match ifm_ui_egui::backtesting::observation::decode_shell_publication(observed) {
+                        Ok((snapshot,dashboard,sidebar))=>{self.snapshot=Some(snapshot);self.shell.dashboard=dashboard;self.shell.sidebar_snapshot=sidebar;}
+                        Err(error)=>self.backtesting.projection_error=error,
+                    }
+                }
+                self.backtesting_observation_sequence=self.backtesting.readonly_sequence;
+                backtesting_charts_changed=true;
+            }
+            if let Some(page)=self.backtesting.charts.page.as_ref().filter(|_|backtesting_charts_changed) {
+                for key in ["ES","ES-BB","VX"] {if let Some(chart)=page.charts.get(key){self.shell.dashboard.market_charts.insert(key.into(),chart.clone());}}
+                for(key,tab)in[("price","ES"),("bollinger","ES-BB"),("vx","VX")]{if let Some(chart)=page.charts.get(key){self.shell.dashboard.market_charts.insert(tab.into(),chart.clone());}}
+            }
+        }
+        if self.backtesting.active()&&ctx.input(|input|input.viewport().close_requested()) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            self.backtesting.error="Stop the active Backtesting run before closing the application.".into();
+            self.backtesting_selected=true;
+        }
         let mut rendered_views = Vec::new();
         let mut stamps = [None; 9];
         let mut intake = ifm_ui_egui::ui::dispatch::IntakeBudget::new(Duration::from_millis(2), 32);
@@ -464,6 +513,7 @@ impl eframe::App for App {
             .show(ctx, |ui| {
                 egui::MenuBar::new().ui(ui, |ui| {
                     if ui.button("Trade Orders").clicked() {
+                        self.backtesting_selected=false;
                         self.trade_workspace.open = true;
                         let payload = self.trade_workspace.request("load", &self.trade_snapshot);
                         if self.editor_tx.try_send(payload.clone()).is_err() {
@@ -487,6 +537,7 @@ impl eframe::App for App {
                         self.scheduled_tab = false;
                     }
                     if ui.button("Market Data").clicked() {
+                        self.backtesting_selected=false;
                         self.market_data.open();
                         self.shell.workspace = "Market Data".into();
                         self.lookup_tab = false;
@@ -507,6 +558,7 @@ impl eframe::App for App {
                     }
                     // WinForms Reference opens one manager; its Selection dropdown owns navigation.
                     if ui.button("Reference").clicked() {
+                        self.backtesting_selected=false;
                         self.lookup_tab = true;
                         self.catalog_tab = false;
                         self.parameter_tab = false;
@@ -523,6 +575,10 @@ impl eframe::App for App {
                     if ui.button("System").clicked() {
                         self.system_open=true;self.system_load_pending=true;
 
+                    }
+                    if ui.add_enabled(self.backtesting_tx.is_some(),egui::Button::new("Backtesting")).clicked() {
+                        self.backtesting_selected=true;self.backtesting.visible=true;
+                        self.trade_workspace.open=false;
                     }
                     // The WinForms toolbar separator sits above the Operations splitter.
                     let left_width = egui::containers::panel::PanelState::load(
@@ -632,7 +688,14 @@ impl eframe::App for App {
             }
         }
         if let Some(action) = shell_action {
-            if self.tx.try_send(action).is_err() {
+            let observer_command=if self.backtesting_tx.is_some()&&action==13 {Some(ifm_ui_egui::backtesting::Command::MoreStrategy)}
+                else if self.backtesting_tx.is_some()&&action>=ifm_ui_egui::backtesting::observation::SELECT_ACTION_BASE {
+                    self.backtesting.readonly.as_ref().and_then(|value|value["snapshot"]["rows"].get((action-ifm_ui_egui::backtesting::observation::SELECT_ACTION_BASE)as usize)).and_then(|row|row["id"].as_str().map(|id|ifm_ui_egui::backtesting::Command::Workflow(id.into(),row["revision"].as_i64().unwrap_or(0))))
+                }else{None};
+            if let Some(command)=observer_command {
+                self.view.selected=None;
+                if self.backtesting_tx.as_ref().unwrap().try_send(command).is_err(){self.backtesting.projection_error="Read-only workflow request queue is unavailable.".into();}
+            }else if self.tx.try_send(action).is_err() {
                 self.error_dialog.report(
                     "shell:queue-full".into(),
                     "Action queue is unavailable; command was not submitted.".into(),
@@ -675,7 +738,19 @@ impl eframe::App for App {
                 self.catalog_tab = false;
                 self.parameter_tab = false;
             }
-            if self.catalog_tab {
+            if self.backtesting_selected {
+                egui::CentralPanel::default().show(ctx,|ui|{
+                    ui.horizontal(|ui|{
+                        ui.strong("Backtesting");
+                        if ui.add_enabled(!self.backtesting.active(),egui::Button::new("×")).on_hover_text("Close the Backtesting tab").clicked(){self.backtesting_selected=false;self.backtesting.visible=false;}
+                    });
+                    if let Some(command)=self.backtesting.draw(ui) {
+                        if self.backtesting_tx.as_ref().is_none_or(|sender|sender.try_send(command).is_err()) {
+                            self.backtesting.pending=None;self.backtesting.error="Backtesting control queue is unavailable; operation was not submitted.".into();
+                        }
+                    }
+                });
+            } else if self.catalog_tab {
                 rendered_views.push("strategy-catalog");
                 if let Some(payload) = self.strategy_catalog.draw_reference(
                     ctx,
@@ -1015,6 +1090,10 @@ impl eframe::App for App {
 impl Drop for App {
     /// Signal worker shutdown, join the intake thread, and finish any optional profiling output.
     fn drop(&mut self) {
+        // Release a full publication queue before joining its producer.
+        self.backtesting_rx.take();
+        if let Some(sender)=self.backtesting_tx.take(){let _=sender.send(ifm_ui_egui::backtesting::Command::Shutdown);}
+        if let Some(worker)=self.backtesting_worker.take(){let _=worker.join();}
         if let Ok(path) = std::env::var("IFM_RUST_UI_METRICS") {
             let mut warm = self
                 .frame_times
@@ -1044,6 +1123,7 @@ impl Drop for App {
 
 /// Create bounded channels and the managed-intake worker, configure the display GPU/window, and run eframe. Returns startup/render-loop errors through eframe.
 fn main() -> eframe::Result {
+    let backtesting_mode=std::env::var("IFM_RUST_UI_MODE").is_ok_and(|mode|mode=="backtesting");
     // Retain the adapted calendar's MIT notice in the one-file executable.
     let _ = std::hint::black_box(ifm_ui_egui::date_picker::LICENSE);
     let (updates, rx) = mpsc::sync_channel(4);
@@ -1070,10 +1150,33 @@ fn main() -> eframe::Result {
         Box::new(move |cc| {
             ifm_ui_egui::apply_winforms_typography(&cc.egui_ctx)?;
             let ctx = cc.egui_ctx.clone();
+            let mut backtesting=ifm_ui_egui::backtesting::Workspace::default();
+            backtesting.visible=backtesting_mode;
+            let mut backtesting_tx=None;let mut backtesting_rx=None;let mut backtesting_worker=None;
+            if backtesting_mode {
+                match ifm_ui_egui::backtesting::ControlClient::from_environment() {
+                    Ok(client)=>{
+                        let (send,receive)=mpsc::sync_channel(8);let (publish,updates)=mpsc::sync_channel(ifm_ui_egui::backtesting::delivery::DISPLAY_QUEUE_CAPACITY);
+                        let repaint=cc.egui_ctx.clone();
+                        backtesting_worker=Some(std::thread::spawn(move||ifm_ui_egui::backtesting::run_control_worker(client,receive,publish,||repaint.request_repaint())));
+                        backtesting_tx=Some(send);backtesting_rx=Some(updates);
+                    }
+                    Err(error)=>backtesting.error=error,
+                }
+            }
             let stopping = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
             let worker_stopping = stopping.clone();
             let worker_wake = dispatch_wake.clone();
             let worker = std::thread::spawn(move || {
+                if backtesting_mode {
+                    // A controller can exist without any run API. Never connect
+                    // to the Development API or NATS as a startup fallback.
+                    while !worker_stopping.load(std::sync::atomic::Ordering::Acquire) {
+                        if matches!(actions.try_recv(),Ok(u32::MAX)){break;}
+                        std::thread::sleep(Duration::from_millis(20));
+                    }
+                    return;
+                }
                 runtime::run(
                     updates,
                     actions,
@@ -1150,11 +1253,14 @@ fn main() -> eframe::Result {
                 } else {
                     None
                 },
-                status: serde_json::from_str::<Catalog>(include_str!("../catalog/strings.en.json"))
+                status: if backtesting_mode {backtesting.shell_status()} else {serde_json::from_str::<Catalog>(include_str!("../catalog/strings.en.json"))
                     .unwrap()
                     .text(strings::STARTING)
-                    .into(),
+                    .into()},
                 worker: Some(worker),
+                backtesting,backtesting_mode,backtesting_selected:backtesting_mode,backtesting_tx,backtesting_rx,backtesting_worker,
+                backtesting_observed_run:None,backtesting_observation_sequence:0,
+                backtesting_endpoint_live:false,
                 fallback: serde_json::from_str(include_str!("../catalog/strings.en.json")).unwrap(),
             }))
         }),

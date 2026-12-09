@@ -12,6 +12,7 @@ using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.C
 using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.MarketCondition.Model;
 using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Realtime.Actor;
 using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.TradeSelection;
+using TomasAI.IFM.Shared.EventModelActor.Contracts;
 
 namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Runtime;
 
@@ -21,14 +22,33 @@ public sealed partial class WorkflowInputPreparationService(IntrinsicTimeStrateg
     WorkflowSelectionConfigurationCache selection, WorkflowPreparedConfigurationCache prepared,
     MarketConditionEventRiskAdapter calendar, WorkflowCompositionInputCache composition, ILogger<WorkflowInputPreparationService> logger,
     TomasAI.IFM.Domain.Reference.Shared.ParameterSets.IParameterRuntimeSnapshot parameterRuntime,
-    TimeProvider? timeProvider = null) : BackgroundService
+    TimeProvider? timeProvider = null, IReplayBusinessScheduler? replayScheduler = null) : BackgroundService
 {
     readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
     readonly System.Collections.Concurrent.ConcurrentDictionary<TimeFrameType, (string Failure, DateTime LastLogged)> failures = new();
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-        => await Task.WhenAll(new[] { TimeFrameType.Daily, TimeFrameType.Weekly, TimeFrameType.Monthly }
+    {
+        if (options.EsDailyOnly) return; // Explicitly unselected legacy workload; no synthetic readiness registration.
+        if (clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)
+        {
+            if (replayScheduler is null || !ReferenceEquals(replayScheduler.BusinessClock, clock))
+                throw new InvalidOperationException("BACKTEST.WORKFLOW_INPUTS.SCHEDULER_NOT_BOUND");
+            using var registration = replayScheduler.Schedule(nameof(WorkflowInputPreparationService), TimeSpan.Zero,
+                TimeSpan.FromSeconds(1), async token =>
+                {
+                    using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, stoppingToken);
+                    if (options.Enabled)
+                        foreach (var horizon in new[] { TimeFrameType.Daily, TimeFrameType.Weekly, TimeFrameType.Monthly })
+                            await PrepareAsync(horizon, linked.Token).ConfigureAwait(false);
+                });
+            try { await Task.Delay(Timeout.InfiniteTimeSpan, stoppingToken).ConfigureAwait(false); }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
+            return;
+        }
+        await Task.WhenAll(new[] { TimeFrameType.Daily, TimeFrameType.Weekly, TimeFrameType.Monthly }
             .Select(horizon => RunHorizonAsync(horizon, stoppingToken))).ConfigureAwait(false);
+    }
 
     async Task RunHorizonAsync(TimeFrameType horizon, CancellationToken stoppingToken)
     {
@@ -41,6 +61,9 @@ public sealed partial class WorkflowInputPreparationService(IntrinsicTimeStrateg
 
     internal async Task PrepareAsync(TimeFrameType horizon, CancellationToken token)
     {
+        if (options.EsDailyOnly) return;
+        if (clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity { ReplayFrameId: null })
+            throw new InvalidOperationException("BACKTEST.WORKFLOW_INPUTS.FRAME_REQUIRED");
         if (parameterRuntime is { Enabled: true, RunId: null }
             || options.RequiresAssignment && !options.Assignments.Any(value => value.Timeframe == horizon)) return;
         try

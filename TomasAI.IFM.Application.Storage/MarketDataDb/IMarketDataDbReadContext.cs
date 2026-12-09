@@ -25,6 +25,18 @@ namespace TomasAI.IFM.Application.Storage.MarketDataDb;
 public interface IMarketDataDbReadContext : TomasAI.IFM.Application.MarketData.Contracts.IOptionChainStatisticsStore,
     TomasAI.IFM.Application.MarketData.Contracts.IStrategyOptionChainParameterReadStore
 {
+    /// <summary>Reads a bounded page of original committed chart observations,
+    /// fenced by exact contract, value date and source time. No writer or actor is invoked.</summary>
+    /// <param name="contractId">The exact contract identity qualified by the caller.</param>
+    /// <param name="valueDate">The operational value date to read.</param>
+    /// <param name="throughUtc">The caller-captured inclusive UTC source-time cutoff.</param>
+    /// <param name="after">The exclusive stable source-time/kind/identity cursor, or null for the first page.</param>
+    /// <param name="limit">The caller-qualified maximum number of observations.</param>
+    /// <param name="cancellationToken">Cancellation for the owning database operation.</param>
+    /// <returns>Original committed observations ordered by their stable total key.</returns>
+    Task<ICollection<CommittedMarketChartObservation>> ReadCommittedMarketChartPageAsync(string contractId,
+        DateOnly valueDate, DateTimeOffset throughUtc, CommittedMarketChartCursor? after, int limit,
+        CancellationToken cancellationToken = default);
     /// <summary>Reads canonical observations and compatible persisted Native replay coverage in one bounded request.</summary>
     /// <param name="contractId">The exact canonical contract identity.</param>
     /// <param name="frame">The frame supplied by the caller.</param>

@@ -4,11 +4,11 @@ using TomasAI.IFM.Shared.EventModelActor.Contracts;
 using TomasAI.IFM.Shared.EventSourcing;
 namespace TomasAI.IFM.Domain.Reference.Shared.ParameterSets;
 
-[MessagePackObject]
+[MessagePackObject(AllowPrivate = true)]
 public record ParameterAssignmentChangedEvent : IEvent<ParameterAssignmentEntityId>, IRequireDurableProjection
 {
     public const string Actor = "ParameterAssignment"; public const string Verb = "ParameterAssignmentChanged";
-    DurableProjectionRequirement IRequireDurableProjection.RequiredProjection =>
+    [IgnoreMember] DurableProjectionRequirement IRequireDurableProjection.RequiredProjection =>
         new("ParameterAssignmentCommandActor", "ParameterAssignmentEventProjector", TomasAI.IFM.Shared.EventProjector.EventProjectorStageType.ApplyProjection);
 
     [Key(0)] public ActorSubject Subject { get; init; }

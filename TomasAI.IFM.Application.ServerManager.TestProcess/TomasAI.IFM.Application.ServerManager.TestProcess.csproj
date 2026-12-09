@@ -8,4 +8,5 @@
   </PropertyGroup>
 
 <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.ServerManager.SchedulerHost/TomasAI.IFM.Application.ServerManager.SchedulerHost.csproj" /></ItemGroup>
+<ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.HostLifecycle/TomasAI.IFM.Application.HostLifecycle.csproj" /></ItemGroup>
 </Project>

@@ -68,7 +68,7 @@ public sealed class FinancialBookPreparation(IPortfolioEventStore sources, IPort
         FinancialRead<FinancialBookSetup> Result(FinancialBookSetup setup) => new(FinancialReadStatus.Found, setup, 0, businessClock.GetUtcNow().UtcDateTime);
     }
     /// <summary>Builds explicit Development posting rules from exact chart versions; each rule retains its canonical content hash.</summary>
-    static List<LedgerPostingRule> CreateDefaultPostingRules(List<LedgerAccountDefinition> chart)
+    public static List<LedgerPostingRule> CreateDefaultPostingRules(List<LedgerAccountDefinition> chart)
     {
         LedgerAccountBinding Account(string category) => new(chart.Single(x => string.Equals(x.Category,category,StringComparison.Ordinal)).AccountId, 1);
         var rules = new List<LedgerPostingRule>();

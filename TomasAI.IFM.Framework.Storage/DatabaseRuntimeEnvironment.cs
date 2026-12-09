@@ -14,5 +14,6 @@ internal enum DatabaseRuntimeEnvironment
     Development,
     Test,
     Staging,
-    Production
+    Production,
+    Backtesting
 }

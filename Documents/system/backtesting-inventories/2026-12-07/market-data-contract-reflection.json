@@ -1,0 +1,1647 @@
+{
+  "Contract": "TomasAI.IFM.Application.MarketData.Contracts.IMarketDataApi",
+  "ModuleVersionId": "9a96ac6c-2d5b-4e69-b4ff-cae5d225ade6",
+  "AssemblySha256": "7f6cb43f1315dc2d8b0f964005ac00ce7e85b5e116279d85735ac56f6c2308d5",
+  "MethodCount": 74,
+  "PropertyCount": 3,
+  "Members": [
+    {
+      "Kind": "Method",
+      "Name": "AcquireMonitoredOptionAsync",
+      "ReturnType": "System.Threading.Tasks.Task<System.Boolean>",
+      "Signature": "AcquireMonitoredOptionAsync(TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner,TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionContractReadModel,System.DateOnly,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "owner",
+          "Type": "TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner",
+          "IsOptional": false
+        },
+        {
+          "Name": "contract",
+          "Type": "TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionContractReadModel",
+          "IsOptional": false
+        },
+        {
+          "Name": "valueDate",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "AcquireOptionScopeAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Pricing.CompositionDiscoveryResult>",
+      "Signature": "AcquireOptionScopeAsync(TomasAI.IFM.Application.MarketData.Pricing.CompositionDiscoveryRequest,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Pricing.CompositionDiscoveryRequest",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "AcquireSelectedSubscriptionLeasesAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Contracts.SubscriptionLeaseResult>",
+      "Signature": "AcquireSelectedSubscriptionLeasesAsync(TomasAI.IFM.Application.MarketData.Contracts.SubscriptionAcquireBatchRequest,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Contracts.SubscriptionAcquireBatchRequest",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "CaptureCompositionAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Pricing.CompositionSnapshotResult>",
+      "Signature": "CaptureCompositionAsync(System.String,TomasAI.IFM.Application.MarketData.Pricing.CompositionSnapshotRequest,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "dataset",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Pricing.CompositionSnapshotRequest",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "CaptureOptionRiskAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Pricing.MarketCompositionSnapshot>",
+      "Signature": "CaptureOptionRiskAsync(System.String,System.DateOnly,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "contractId",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "valueDate",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "CloseTradeFeedRecoveryAsync",
+      "ReturnType": "System.Threading.Tasks.Task<System.Boolean>",
+      "Signature": "CloseTradeFeedRecoveryAsync(System.DateOnly,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "date",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "DisableTradeFeedRecoveryAsync",
+      "ReturnType": "System.Threading.Tasks.Task<System.Boolean>",
+      "Signature": "DisableTradeFeedRecoveryAsync(System.String,System.DateOnly,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "tradeId",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "date",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "DiscoverOptionContractExpiriesAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.OptionContractExpiryReadModel[]>",
+      "Signature": "DiscoverOptionContractExpiriesAsync(System.String,System.DateOnly,System.DateOnly,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "underlyingSymbol",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "fromExpiry",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "throughExpiry",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "EnableTradeFeedRecoveryAsync",
+      "ReturnType": "System.Threading.Tasks.Task<System.Boolean>",
+      "Signature": "EnableTradeFeedRecoveryAsync(System.String,System.DateOnly,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "tradeId",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "date",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "EstimateHistoricalAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Contracts.Historical.MarketDataHistoricalEstimate>",
+      "Signature": "EstimateHistoricalAsync(TomasAI.IFM.Application.MarketData.Contracts.Historical.MarketDataHistoricalRequest,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Contracts.Historical.MarketDataHistoricalRequest",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "EvaluateOptionChainAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Shared.EventSourcing.ServiceResult<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.EvaluatedOptionChainReadModel>>",
+      "Signature": "EvaluateOptionChainAsync(TomasAI.IFM.Domain.MarketData.Shared.Queries.GetEvaluatedOptionChainQuery,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "query",
+          "Type": "TomasAI.IFM.Domain.MarketData.Shared.Queries.GetEvaluatedOptionChainQuery",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetBackendReadSnapshotAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Contracts.MarketDataReadSnapshot>",
+      "Signature": "GetBackendReadSnapshotAsync(System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetBackendStatusAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Contracts.MarketDataBackendStatus>",
+      "Signature": "GetBackendStatusAsync(System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetFuturesContractAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel>",
+      "Signature": "GetFuturesContractAsync(System.String)",
+      "Parameters": [
+        {
+          "Name": "futuresContractId",
+          "Type": "System.String",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetFuturesContractsAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel[]>",
+      "Signature": "GetFuturesContractsAsync(System.String[])",
+      "Parameters": [
+        {
+          "Name": "futuresContractIds",
+          "Type": "System.String[]",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetFuturesLastPriceReader",
+      "ReturnType": "TomasAI.IFM.Shared.MarketData.Contracts.LastPrice.IFuturesLastPriceReader",
+      "Signature": "GetFuturesLastPriceReader(System.String)",
+      "Parameters": [
+        {
+          "Name": "futuresContractId",
+          "Type": "System.String",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetFuturesMarketHealth",
+      "ReturnType": "TomasAI.IFM.Application.MarketData.Contracts.FuturesMarketHealthSnapshot",
+      "Signature": "GetFuturesMarketHealth(System.String)",
+      "Parameters": [
+        {
+          "Name": "contractId",
+          "Type": "System.String",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetFuturesOptionChainContractsAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionContractReadModel[]>",
+      "Signature": "GetFuturesOptionChainContractsAsync(System.String,System.DateOnly)",
+      "Parameters": [
+        {
+          "Name": "futuresContractId",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "maturityDate",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetFuturesOptionChainContractsByRootAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionContractReadModel[]>",
+      "Signature": "GetFuturesOptionChainContractsByRootAsync(System.String,System.String,System.DateOnly)",
+      "Parameters": [
+        {
+          "Name": "underlyingSymbol",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "providerRoot",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "maturityDate",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetFuturesOptionChainContractsByRootAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionContractReadModel[]>",
+      "Signature": "GetFuturesOptionChainContractsByRootAsync(System.String,System.String,System.DateOnly,System.DateOnly,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "underlyingSymbol",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "providerRoot",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "fromMaturityDate",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "throughMaturityDate",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetFuturesOptionChainContractsBySymbolAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionContractReadModel[]>",
+      "Signature": "GetFuturesOptionChainContractsBySymbolAsync(System.String,System.DateOnly,System.DateOnly)",
+      "Parameters": [
+        {
+          "Name": "underlyingSymbol",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "fromMaturityDate",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "throughMaturityDate",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetFuturesOptionContractAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionContractReadModel>",
+      "Signature": "GetFuturesOptionContractAsync(System.String)",
+      "Parameters": [
+        {
+          "Name": "futuresOptionContractId",
+          "Type": "System.String",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetFuturesOptionContractsAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionContractReadModel[]>",
+      "Signature": "GetFuturesOptionContractsAsync(System.String[])",
+      "Parameters": [
+        {
+          "Name": "futuresOptionContractIds",
+          "Type": "System.String[]",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetFuturesOptionLastPriceReader",
+      "ReturnType": "TomasAI.IFM.Shared.MarketData.Contracts.LastPrice.IFuturesOptionLastPriceReader",
+      "Signature": "GetFuturesOptionLastPriceReader(System.String)",
+      "Parameters": [
+        {
+          "Name": "futuresOptionContractId",
+          "Type": "System.String",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetFuturesOptionPriceAsync",
+      "ReturnType": "System.Threading.Tasks.Task<System.Nullable<System.Decimal>>",
+      "Signature": "GetFuturesOptionPriceAsync(System.String)",
+      "Parameters": [
+        {
+          "Name": "futuresOptionContractId",
+          "Type": "System.String",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetFuturesPriceAsync",
+      "ReturnType": "System.Threading.Tasks.Task<System.Nullable<System.Decimal>>",
+      "Signature": "GetFuturesPriceAsync(System.String)",
+      "Parameters": [
+        {
+          "Name": "futuresContractId",
+          "Type": "System.String",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetHistoricalAvailableEndAsync",
+      "ReturnType": "System.Threading.Tasks.Task<System.Nullable<System.DateTimeOffset>>",
+      "Signature": "GetHistoricalAvailableEndAsync(TomasAI.IFM.Application.MarketData.Contracts.Historical.MarketDataHistoricalRequest,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Contracts.Historical.MarketDataHistoricalRequest",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetRuntimeStatus",
+      "ReturnType": "TomasAI.IFM.Domain.MarketData.Feed.Shared.ViewModels.MarketDataFeedRuntimeStatusReadModel",
+      "Signature": "GetRuntimeStatus()",
+      "Parameters": [],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetSubscriptionLeasesAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Contracts.SubscriptionLeaseResult>",
+      "Signature": "GetSubscriptionLeasesAsync(TomasAI.IFM.Application.MarketData.Contracts.SubscriptionOwnerQuery,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Contracts.SubscriptionOwnerQuery",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "GetTradeStrategySymbolsAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Shared.EventSourcing.ServiceResult<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.TradeStrategySymbolReadModel[]>>",
+      "Signature": "GetTradeStrategySymbolsAsync(TomasAI.IFM.Domain.Reference.Shared.ViewModels.TradeStrategyFamilyType,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "family",
+          "Type": "TomasAI.IFM.Domain.Reference.Shared.ViewModels.TradeStrategyFamilyType",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "InjectDevelopmentOptionWorkerFaultAsync",
+      "ReturnType": "System.Threading.Tasks.Task<System.Boolean>",
+      "Signature": "InjectDevelopmentOptionWorkerFaultAsync(TomasAI.IFM.Application.MarketData.Contracts.MarketDataDevelopmentFaultRequest,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Contracts.MarketDataDevelopmentFaultRequest",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "IsDatabentoFeedUp",
+      "ReturnType": "System.Boolean",
+      "Signature": "IsDatabentoFeedUp(System.Nullable<System.TimeSpan>)",
+      "Parameters": [
+        {
+          "Name": "timeout",
+          "Type": "System.Nullable<System.TimeSpan>",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "IsTickDataStreamActive",
+      "ReturnType": "System.Boolean",
+      "Signature": "IsTickDataStreamActive(System.String)",
+      "Parameters": [
+        {
+          "Name": "contractId",
+          "Type": "System.String",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "LoadHistoricalAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Contracts.Historical.HistoricalDataLoaderState>",
+      "Signature": "LoadHistoricalAsync(TomasAI.IFM.Application.MarketData.Contracts.Historical.MarketDataHistoricalRequest,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Contracts.Historical.MarketDataHistoricalRequest",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "LoadTradeFeedRecoveryAsync",
+      "ReturnType": "System.Threading.Tasks.Task<System.Boolean>",
+      "Signature": "LoadTradeFeedRecoveryAsync(System.String,System.DateOnly,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "tradeId",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "date",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "PrepareCachedCompositionAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Pricing.CompositionPreparationResult>",
+      "Signature": "PrepareCachedCompositionAsync(TomasAI.IFM.Application.MarketData.Pricing.CompositionPreparationKey,TomasAI.IFM.Application.MarketData.Contracts.OptionChainSnapshotRequest,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "key",
+          "Type": "TomasAI.IFM.Application.MarketData.Pricing.CompositionPreparationKey",
+          "IsOptional": false
+        },
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Contracts.OptionChainSnapshotRequest",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "PrepareCompositionAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Pricing.CompositionPreparationResult>",
+      "Signature": "PrepareCompositionAsync(TomasAI.IFM.Application.MarketData.Pricing.CompositionPreparationKey,TomasAI.IFM.Application.MarketData.Pricing.CompositionMarketDataPlan,System.String,System.DateTimeOffset,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "key",
+          "Type": "TomasAI.IFM.Application.MarketData.Pricing.CompositionPreparationKey",
+          "IsOptional": false
+        },
+        {
+          "Name": "plan",
+          "Type": "TomasAI.IFM.Application.MarketData.Pricing.CompositionMarketDataPlan",
+          "IsOptional": false
+        },
+        {
+          "Name": "horizon",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "deadline",
+          "Type": "System.DateTimeOffset",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "PrepareSessionAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel[]>",
+      "Signature": "PrepareSessionAsync(System.DateOnly,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "valueDate",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "ReadEconomicCalendarAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Shared.MarketData.Contracts.EconomicCalendarEntry[]>",
+      "Signature": "ReadEconomicCalendarAsync(System.DateOnly,System.DateOnly,System.String[],System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "fromInclusive",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "toInclusive",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "countryCodes",
+          "Type": "System.String[]",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "ReadEmaSeedBarsAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSignal.FuturesTradeSessionBarReadModel[]>",
+      "Signature": "ReadEmaSeedBarsAsync(System.String,TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType,System.Int32,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "contractId",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "timeFrame",
+          "Type": "TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType",
+          "IsOptional": false
+        },
+        {
+          "Name": "count",
+          "Type": "System.Int32",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "ReadFiveMinuteSeedBarsAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSignal.FuturesTradeSessionBarReadModel[]>",
+      "Signature": "ReadFiveMinuteSeedBarsAsync(System.String,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "contractId",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "ReadIndicatorSeedBarsAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSignal.FuturesTradeSessionBarReadModel[]>",
+      "Signature": "ReadIndicatorSeedBarsAsync(System.String,TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "contractId",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "timeFrame",
+          "Type": "TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "ReadTradeFeedRecoveryAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Domain.Trade.Shared.Recovery.TradeFeedRecoveryRegistration[]>",
+      "Signature": "ReadTradeFeedRecoveryAsync(System.DateOnly,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "date",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "ReadTreasuryCurveAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Shared.MarketData.Contracts.TreasuryCurveSnapshot>",
+      "Signature": "ReadTreasuryCurveAsync(System.DateOnly,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "asOfDate",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "ReadTreasuryCurvesAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Shared.MarketData.Contracts.TreasuryCurveSnapshot[]>",
+      "Signature": "ReadTreasuryCurvesAsync(System.DateOnly,System.DateOnly,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "fromInclusive",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "toInclusive",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "ReconcileCommittedSubscriptionsAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Subscriptions.DurableRealization>",
+      "Signature": "ReconcileCommittedSubscriptionsAsync(System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "RecoverMarketDataAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Contracts.MarketDataRecoveryResult>",
+      "Signature": "RecoverMarketDataAsync(TomasAI.IFM.Application.MarketData.Contracts.MarketDataRecoveryRequest,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Contracts.MarketDataRecoveryRequest",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "RefreshInstrumentDefinitionsAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Contracts.InstrumentDefinitionSnapshot>",
+      "Signature": "RefreshInstrumentDefinitionsAsync(System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "RefreshOptionCalendarAsync",
+      "ReturnType": "System.Threading.Tasks.Task<System.Int32>",
+      "Signature": "RefreshOptionCalendarAsync(System.String,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "symbol",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "ReleaseCompositionAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Pricing.WorkerOptionChainResult>",
+      "Signature": "ReleaseCompositionAsync(System.String,TomasAI.IFM.Application.MarketData.Pricing.WorkerOptionChainRelease,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "dataset",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Pricing.WorkerOptionChainRelease",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "ReleaseMonitoredOptionAsync",
+      "ReturnType": "System.Threading.Tasks.Task<System.Boolean>",
+      "Signature": "ReleaseMonitoredOptionAsync(TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner,System.String,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "owner",
+          "Type": "TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner",
+          "IsOptional": false
+        },
+        {
+          "Name": "contractId",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "ReleaseOptionScopeAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Pricing.WorkerOptionChainResult>",
+      "Signature": "ReleaseOptionScopeAsync(TomasAI.IFM.Application.MarketData.Pricing.WorkerOptionChainRequest,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Pricing.WorkerOptionChainRequest",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "ReleaseSubscriptionLeaseAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Contracts.SubscriptionLeaseResult>",
+      "Signature": "ReleaseSubscriptionLeaseAsync(TomasAI.IFM.Application.MarketData.Contracts.SubscriptionReleaseRequest,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Contracts.SubscriptionReleaseRequest",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "RenewSubscriptionLeaseAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Contracts.SubscriptionLeaseResult>",
+      "Signature": "RenewSubscriptionLeaseAsync(TomasAI.IFM.Application.MarketData.Contracts.SubscriptionRenewRequest,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Contracts.SubscriptionRenewRequest",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "RepairOptionObservationsAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Contracts.OptionObservationRepairResult>",
+      "Signature": "RepairOptionObservationsAsync(TomasAI.IFM.Application.MarketData.Contracts.OptionObservationRepairRequest,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Contracts.OptionObservationRepairRequest",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "ResetMarketDataAsync",
+      "ReturnType": "System.Threading.Tasks.Task",
+      "Signature": "ResetMarketDataAsync(System.DateOnly,System.Guid,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "valueDate",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "operationId",
+          "Type": "System.Guid",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "StartAsync",
+      "ReturnType": "System.Threading.Tasks.Task",
+      "Signature": "StartAsync(System.DateOnly,System.Func<System.Guid,System.Int32,System.String,System.Threading.Tasks.Task>,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "valueDate",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "errorMessageHandler",
+          "Type": "System.Func<System.Guid,System.Int32,System.String,System.Threading.Tasks.Task>",
+          "IsOptional": true
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "StartStreamingFuturesOptionChainDataAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Contracts.SubscriptionLeaseResult>",
+      "Signature": "StartStreamingFuturesOptionChainDataAsync(TomasAI.IFM.Application.MarketData.Contracts.SubscriptionAcquireRequest,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Contracts.SubscriptionAcquireRequest",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "StartStreamingFuturesOptionTickDataAsync",
+      "ReturnType": "System.Threading.Tasks.Task<System.Boolean>",
+      "Signature": "StartStreamingFuturesOptionTickDataAsync(System.String,System.Nullable<TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner>)",
+      "Parameters": [
+        {
+          "Name": "futuresOptionContractId",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "owner",
+          "Type": "System.Nullable<TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner>",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "StartStreamingFuturesOptionTickDataAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Contracts.SubscriptionLeaseResult>",
+      "Signature": "StartStreamingFuturesOptionTickDataAsync(TomasAI.IFM.Application.MarketData.Contracts.SubscriptionAcquireRequest,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Contracts.SubscriptionAcquireRequest",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "StartStreamingFuturesTickDataAsync",
+      "ReturnType": "System.Threading.Tasks.Task<System.Boolean>",
+      "Signature": "StartStreamingFuturesTickDataAsync(System.String,System.Nullable<TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner>)",
+      "Parameters": [
+        {
+          "Name": "futuresContractId",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "owner",
+          "Type": "System.Nullable<TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner>",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "StartStreamingFuturesTickDataAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Contracts.SubscriptionLeaseResult>",
+      "Signature": "StartStreamingFuturesTickDataAsync(TomasAI.IFM.Application.MarketData.Contracts.SubscriptionAcquireRequest,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "request",
+          "Type": "TomasAI.IFM.Application.MarketData.Contracts.SubscriptionAcquireRequest",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "StopAsync",
+      "ReturnType": "System.Threading.Tasks.Task",
+      "Signature": "StopAsync(System.DateOnly)",
+      "Parameters": [
+        {
+          "Name": "valueDate",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "StopStreamingFuturesOptionTickDataAsync",
+      "ReturnType": "System.Threading.Tasks.Task<System.Boolean>",
+      "Signature": "StopStreamingFuturesOptionTickDataAsync(System.String,System.Nullable<TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner>)",
+      "Parameters": [
+        {
+          "Name": "futuresOptionContractId",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "owner",
+          "Type": "System.Nullable<TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner>",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "StopStreamingFuturesTickDataAsync",
+      "ReturnType": "System.Threading.Tasks.Task<System.Boolean>",
+      "Signature": "StopStreamingFuturesTickDataAsync(System.String,System.Nullable<TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner>)",
+      "Parameters": [
+        {
+          "Name": "futuresContractId",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "owner",
+          "Type": "System.Nullable<TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner>",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "TryGetFuturesSessionStatistics",
+      "ReturnType": "System.Boolean",
+      "Signature": "TryGetFuturesSessionStatistics(System.String,TomasAI.IFM.Domain.MarketData.Feed.Shared.ViewModels.FuturesSessionStatisticsSnapshot&)",
+      "Parameters": [
+        {
+          "Name": "contractId",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "snapshot",
+          "Type": "TomasAI.IFM.Domain.MarketData.Feed.Shared.ViewModels.FuturesSessionStatisticsSnapshot&",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "TryGetFuturesTermStructureContracts",
+      "ReturnType": "System.Boolean",
+      "Signature": "TryGetFuturesTermStructureContracts(System.String,TomasAI.IFM.Application.MarketData.Contracts.FuturesTermStructureContracts&)",
+      "Parameters": [
+        {
+          "Name": "symbol",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "contracts",
+          "Type": "TomasAI.IFM.Application.MarketData.Contracts.FuturesTermStructureContracts&",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "TryGetLastOptionTickPrice",
+      "ReturnType": "System.Boolean",
+      "Signature": "TryGetLastOptionTickPrice(System.String,TomasAI.IFM.Shared.MarketData.Contracts.Ticker.OptionTickerPriceSnapshot&)",
+      "Parameters": [
+        {
+          "Name": "contractId",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "snapshot",
+          "Type": "TomasAI.IFM.Shared.MarketData.Contracts.Ticker.OptionTickerPriceSnapshot&",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "TryGetLastTickPrice",
+      "ReturnType": "System.Boolean",
+      "Signature": "TryGetLastTickPrice(System.String,TomasAI.IFM.Domain.MarketData.Feed.Shared.FuturesMarketPrice.Events.FuturesMarketPriceSnapshot&)",
+      "Parameters": [
+        {
+          "Name": "contractId",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "snapshot",
+          "Type": "TomasAI.IFM.Domain.MarketData.Feed.Shared.FuturesMarketPrice.Events.FuturesMarketPriceSnapshot&",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "TryGetMarketInstrumentId",
+      "ReturnType": "System.Boolean",
+      "Signature": "TryGetMarketInstrumentId(System.String,System.UInt32&)",
+      "Parameters": [
+        {
+          "Name": "contractId",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "marketInstrumentId",
+          "Type": "System.UInt32&",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "TryGetOnTheRunFuturesContract",
+      "ReturnType": "System.Boolean",
+      "Signature": "TryGetOnTheRunFuturesContract(System.String,TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel&)",
+      "Parameters": [
+        {
+          "Name": "symbol",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "contract",
+          "Type": "TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel&",
+          "IsOptional": false
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "UpdateFuturesTermStructureContractsAsync",
+      "ReturnType": "System.Threading.Tasks.Task<System.Boolean>",
+      "Signature": "UpdateFuturesTermStructureContractsAsync(System.String,System.DateOnly,System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "symbol",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "valueDate",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "UpdateOnTheRunFuturesContractAsync",
+      "ReturnType": "System.Threading.Tasks.Task<System.Boolean>",
+      "Signature": "UpdateOnTheRunFuturesContractAsync(System.String,System.DateOnly,System.Threading.CancellationToken,System.Boolean)",
+      "Parameters": [
+        {
+          "Name": "symbol",
+          "Type": "System.String",
+          "IsOptional": false
+        },
+        {
+          "Name": "valueDate",
+          "Type": "System.DateOnly",
+          "IsOptional": false
+        },
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        },
+        {
+          "Name": "forceProviderRefresh",
+          "Type": "System.Boolean",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": false,
+      "HostOwned": false,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Method",
+      "Name": "WarmTreasuryPricingAsync",
+      "ReturnType": "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Pricing.TreasuryPricingResult>",
+      "Signature": "WarmTreasuryPricingAsync(System.Threading.CancellationToken)",
+      "Parameters": [
+        {
+          "Name": "cancellationToken",
+          "Type": "System.Threading.CancellationToken",
+          "IsOptional": true
+        }
+      ],
+      "HasDefaultBody": true,
+      "HostOwned": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    }
+  ],
+  "Properties": [
+    {
+      "Kind": "Property",
+      "Name": "CoreFuturesRoutesAreRuntimeOwned",
+      "Type": "System.Boolean",
+      "HasDefaultBody": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Property",
+      "Name": "DatasetRecoveryOwnership",
+      "Type": "TomasAI.IFM.Application.MarketData.Contracts.MarketDataRecoveryOwnership",
+      "HasDefaultBody": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    },
+    {
+      "Kind": "Property",
+      "Name": "OptionChainCache",
+      "Type": "TomasAI.IFM.Application.MarketData.Contracts.IOptionChainCache",
+      "HasDefaultBody": true,
+      "ReplayDisposition": "PendingBehaviorAndReachabilityQualification"
+    }
+  ],
+  "RuntimeServicesStarted": false,
+  "CompleteCapabilityQualification": false
+}

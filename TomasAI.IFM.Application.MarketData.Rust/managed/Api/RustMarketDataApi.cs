@@ -16,7 +16,8 @@ namespace TomasAI.IFM.Application.MarketData.Rust.Api;
 public sealed partial class RustMarketDataApi : IMarketDataApi, IAsyncDisposable
 {
     /// <summary>Dataset detection and recovery are native-owned.</summary>
-    public MarketDataRecoveryOwnership DatasetRecoveryOwnership => datasetOwner ? MarketDataRecoveryOwnership.TokioDatasetOwner : MarketDataRecoveryOwnership.Process;
+    public MarketDataRecoveryOwnership DatasetRecoveryOwnership => recoveryOwnership;
+    readonly MarketDataRecoveryOwnership recoveryOwnership = MarketDataRecoveryOwnership.Process;
     readonly DatabentoMarketDataApi? policy;
     readonly IRustMarketDataEpochFactory? epochs;
     readonly SemaphoreSlim apiLifecycle=new(1);
@@ -44,9 +45,28 @@ public sealed partial class RustMarketDataApi : IMarketDataApi, IAsyncDisposable
     /// command/query and Host adapters. This path constructs no managed provider
     /// epoch, discovery coordinator, renewal loop, or DatabentoMarketDataApi.</summary>
     public RustMarketDataApi(IRustMarketDataApplicationServices application,IRustMarketDataHostServices host)
+        : this(application, host, MarketDataRecoveryOwnership.TokioDatasetOwner) { }
+
+    /// <summary>Explicit provider-free replay ownership requires both adapters
+    /// to share the exact controlled run clock. Existing live constructors keep
+    /// their original recovery authority and binary signatures.</summary>
+    public RustMarketDataApi(IRustMarketDataApplicationServices application,IRustMarketDataHostServices host,
+        MarketDataRecoveryOwnership recoveryOwnership)
     {
         ArgumentNullException.ThrowIfNull(application);ArgumentNullException.ThrowIfNull(host);
+        var replayApplication = application as TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayClockBinding;
+        var replayHost = host as TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayClockBinding;
+        if (recoveryOwnership == MarketDataRecoveryOwnership.FileReplay)
+        {
+            if (replayApplication is null || replayHost is null || !ReferenceEquals(replayApplication.BusinessClock, replayHost.BusinessClock)
+                || replayApplication.BusinessClock is not TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity { RunId: { } run, Generation: { } generation }
+                || run == Guid.Empty || generation == Guid.Empty)
+                throw new ArgumentException("File replay requires application/Host adapters bound to the exact run frame clock.", nameof(recoveryOwnership));
+        }
+        else if (recoveryOwnership != MarketDataRecoveryOwnership.TokioDatasetOwner || replayApplication is not null || replayHost is not null)
+            throw new ArgumentException("Dataset ownership must be explicitly compatible with its typed adapters.", nameof(recoveryOwnership));
         this.application=application;this.host=host;datasetOwner=true;
+        this.recoveryOwnership = recoveryOwnership;
     }
     /// <inheritdoc/>
     public IOptionChainCache OptionChainCache => host.OptionChainCache;

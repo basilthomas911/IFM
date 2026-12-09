@@ -7,6 +7,30 @@ namespace TomasAI.IFM.Domain.Portfolio.UnitTests.Financial;
 
 public sealed class BrokerExecutionAccountingModelTests
 {
+    [Theory]
+    [InlineData(TradeOrderPositionType.Opening, 1, 100, 0)]
+    [InlineData(TradeOrderPositionType.Closing, -1, 120, 1000)]
+    public void Explicit_intraday_variation_policy_omits_principal_and_realizes_actual_close_basis_in_cash(
+        TradeOrderPositionType type, int quantity, decimal price, decimal expectedRealized)
+    {
+        var fixture = Fixture(type, quantity, price, 2.5m);
+        var component = fixture.Input.Order.Components[0];
+        var input = fixture.Input with { IntradayFuturesVariationMargin = true,
+            OpeningSignedSettlementByLeg = type == TradeOrderPositionType.Closing ? new Dictionary<Guid, decimal> { [fixture.LegId] = 5000 } : null,
+            Order = fixture.Input.Order with { BrokerEnvironment = BrokerEnvironment.Emulator,
+                Components = [component with { Legs = component.Legs.Select(leg => leg with { AssetFamily = TradeAssetFamily.Futures }).ToArray() }] },
+            Configuration = fixture.Input.Configuration with { Rules = [.. fixture.Input.Configuration.Rules,
+                Rule(LedgerTransactionKind.OpeningBalance, 2, 4, false)] } };
+        var batch = BrokerExecutionAccountingModel.Create(input);
+        batch.Items.Should().NotContain(item => item.TransactionKind == LedgerTransactionKind.TradeSettlement);
+        batch.Items.Single(item => item.TransactionKind == LedgerTransactionKind.Commission).Amount.Should().Be(2.5m);
+        if (type == TradeOrderPositionType.Closing)
+            batch.Items.Single(item => item.TransactionKind == LedgerTransactionKind.RealizedPnl).Amount.Should().Be(expectedRealized);
+        else batch.Items.Should().HaveCount(1);
+        var legacy = BrokerExecutionAccountingModel.Create(input with { IntradayFuturesVariationMargin = false });
+        legacy.Items.Should().Contain(item => item.TransactionKind == LedgerTransactionKind.TradeSettlement);
+    }
+
     [Fact]
     public void Later_commission_does_not_change_the_automatic_fill_settlement_identity()
     {

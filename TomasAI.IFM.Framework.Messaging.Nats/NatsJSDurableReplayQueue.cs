@@ -54,6 +54,8 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
     readonly ConcurrentDictionary<string, ProjectorQueueState> _states = new(StringComparer.Ordinal);
     readonly INatsJSDurableQueueTransport _transport;
     readonly TimeSpan _idleTimeout;
+    readonly TimeProvider _businessClock = TimeProvider.System;
+    public IReplayDurableEffectTracker? ReplayDurableEffects { get; }
     int _disposed;
 
     /// <summary>
@@ -68,6 +70,11 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
         NatsConnectionManager? connectionManager = null)
         : this(new NatsJSDurableQueueTransport(options, connectionManager), DefaultIdleTimeout)
     {
+        _businessClock = NatsRuntimeBinding.Clock(options, null);
+        var replay = (options as INatsRuntimeBinding)?.ReplayWork;
+        ReplayDurableEffects = replay as IReplayDurableEffectTracker;
+        if (replay is not null && ReplayDurableEffects is null)
+            throw new InvalidOperationException("REPLAY.DURABLE_EFFECT_TRACKER_REQUIRED");
     }
 
     /// <summary>
@@ -81,11 +88,14 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
     /// <exception cref="ArgumentOutOfRangeException">
     /// <paramref name="idleTimeout"/> is less than or equal to <see cref="TimeSpan.Zero"/>.
     /// </exception>
-    internal NatsJSDurableReplayQueue(INatsJSDurableQueueTransport transport, TimeSpan idleTimeout)
+    internal NatsJSDurableReplayQueue(INatsJSDurableQueueTransport transport, TimeSpan idleTimeout,
+        IReplayDurableEffectTracker? replayEffects = null, TimeProvider? businessClock = null)
     {
         _transport = transport ?? throw new ArgumentNullException(nameof(transport));
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(idleTimeout, TimeSpan.Zero);
         _idleTimeout = idleTimeout;
+        ReplayDurableEffects = replayEffects;
+        _businessClock = businessClock ?? TimeProvider.System;
     }
 
     /// <summary>
@@ -260,10 +270,14 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
 
         var state = GetState(eventProjectorName);
         await EnsurePreparedAsync(eventProjectorName, state, cancellationToken).ConfigureAwait(false);
+        if (ReplayDurableEffects is not null) MessageOrigins.ForPublication(domainEvent, _businessClock);
         var payload = Serialize(domainEvent, eventProjectorName);
         var messageId = CreateProcessMessageId(eventProjectorName, domainEvent);
+        var staged = ReplayDurableEffects?.PrepareEffect(MessageOrigins.Get(domainEvent),
+            ReplayEffectId(eventProjectorName, domainEvent), ReplayPayloadHash(payload));
         await _transport.PublishProcessAsync(eventProjectorName, payload, messageId, cancellationToken)
             .ConfigureAwait(false);
+        staged?.ConfirmCommitted();
         if (Volatile.Read(ref state.WorkersEnabled))
             await EnsureWorkersStartedAsync(eventProjectorName, state, cancellationToken).ConfigureAwait(false);
     }
@@ -473,9 +487,12 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
                 using var trace = message.TraceContext != default
                     ? ActorTrace.Source.StartActivity("projector.process", ActivityKind.Consumer, message.TraceContext)
                     : null;
+                IReplayStagedEffect? staged = null;
                 try
                 {
                     var domainEvent = Deserialize(message.Data);
+                    staged = ClaimReplayEffect(eventProjectorName, domainEvent, message.Data);
+                    using var replayContext = staged?.EnterDispatchContext();
                     var handler = state.ProcessMessage
                         ?? throw new InvalidOperationException($"No process handler is registered for projector '{eventProjectorName}'.");
                     var result = await handler(domainEvent).ConfigureAwait(false);
@@ -504,8 +521,8 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
                     continue;
                 }
 
-                await AcknowledgeOrRequestRedeliveryAsync(message, state.ReplayInterval, idleCancellation.Token)
-                    .ConfigureAwait(false);
+                if (await AcknowledgeOrRequestRedeliveryAsync(message, state.ReplayInterval, idleCancellation.Token)
+                    .ConfigureAwait(false)) staged?.ConfirmDispatched();
                 ResetIdleTimeout(idleCancellation);
             }
         }
@@ -575,7 +592,7 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "The transport boundary records delivery failures or requests redelivery; one failed delivery or shutdown cleanup must not terminate unrelated messaging.")]
-    static async Task AcknowledgeOrRequestRedeliveryAsync(
+    static async Task<bool> AcknowledgeOrRequestRedeliveryAsync(
         INatsJSDurableMessage message,
         TimeSpan redeliveryDelay,
         CancellationToken cancellationToken)
@@ -583,6 +600,7 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
         try
         {
             await message.AckAsync(cancellationToken).ConfigureAwait(false);
+            return true;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -591,6 +609,7 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
         catch
         {
             await RequestRedeliveryAsync(message, redeliveryDelay, cancellationToken).ConfigureAwait(false);
+            return false;
         }
     }
 
@@ -632,9 +651,11 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
                     ? ActorTrace.Source.StartActivity("projector.replay", ActivityKind.Consumer, message.TraceContext)
                     : null;
                 IEvent domainEvent;
+                IReplayStagedEffect? staged = null;
                 try
                 {
                     domainEvent = Deserialize(message.Data);
+                    staged = ClaimReplayEffect(eventProjectorName, domainEvent, message.Data);
                 }
                 catch (OperationCanceledException) when (idleCancellation.IsCancellationRequested)
                 {
@@ -650,6 +671,7 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
                 }
                 try
                 {
+                    using var replayContext = staged?.EnterDispatchContext();
                     var handler = state.ProcessMessage
                         ?? throw new InvalidOperationException($"No replay handler is registered for projector '{eventProjectorName}'.");
                     var result = await handler(domainEvent).ConfigureAwait(false);
@@ -662,6 +684,7 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
                     else
                     {
                         await message.AckAsync(idleCancellation.Token).ConfigureAwait(false);
+                        staged?.ConfirmDispatched();
                     }
                 }
                 catch (OperationCanceledException) when (idleCancellation.IsCancellationRequested)
@@ -682,6 +705,7 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
                         }
                         try
                         {
+                            using var replayContext = staged?.EnterDispatchContext();
                             var result = await maxAttemptsReached(domainEvent).ConfigureAwait(false);
                             if (result.IsDeferred)
                             {
@@ -692,6 +716,7 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
                             else
                             {
                                 await message.AckAsync(idleCancellation.Token).ConfigureAwait(false);
+                                staged?.ConfirmDispatched();
                             }
                         }
                         catch
@@ -786,6 +811,18 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
 
     static string CreateReplayMessageId(string eventProjectorName, byte[] processPayload) =>
         $"{eventProjectorName}:replay:{Convert.ToHexString(SHA256.HashData(processPayload))}";
+
+    static string ReplayEffectId(string projector, IEvent value) => "projector-queue/" + CreateProcessMessageId(projector, value);
+    IReplayStagedEffect? ClaimReplayEffect(string projector, IEvent value, byte[] payload) =>
+        ReplayDurableEffects?.ClaimCommittedEffect(MessageOrigins.Get(value), ReplayEffectId(projector, value), ReplayPayloadHash(payload));
+    static string ReplayPayloadHash(byte[] payload)
+    {
+        var envelope = DeserializeEnvelope(payload);
+        using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        hash.AppendData(Encoding.UTF8.GetBytes(envelope.EventType + "\0" + (byte)envelope.PayloadFormat + "\0"));
+        hash.AppendData(envelope.EventPayload);
+        return Convert.ToHexStringLower(hash.GetHashAndReset());
+    }
 
     // Reuse successful type resolution across process/replay deliveries. Invalid types are never cached.
     static readonly ConcurrentDictionary<string, Type> EventTypes = new(StringComparer.Ordinal);

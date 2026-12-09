@@ -21,6 +21,12 @@ public sealed class NatsConnectionManager : IAsyncDisposable
         if(!Enum.IsDefined(requestReplyMode))throw new ArgumentOutOfRangeException(nameof(requestReplyMode));
         RequestReplyMode=requestReplyMode;
     }
+    /// <summary>Supplies authentication separately from the logged server URL for isolated application modes.</summary>
+    public NatsConnectionManager(NatsRequestReplyMode requestReplyMode, NatsAuthOpts authOptions) : this(requestReplyMode)
+    {
+        _authOptions = authOptions ?? throw new ArgumentNullException(nameof(authOptions));
+    }
+    readonly NatsAuthOpts? _authOptions;
     public NatsRequestReplyMode RequestReplyMode{get;}
     readonly SemaphoreSlim _gate = new(1, 1);
     NatsClient? _client;
@@ -61,6 +67,7 @@ public sealed class NatsConnectionManager : IAsyncDisposable
             var options = new NatsOpts
             {
                 Url = url,
+                AuthOpts = _authOptions ?? new NatsAuthOpts(),
                 Name = "TomasAI.IFM",
                 RequestReplyMode = RequestReplyMode,
                 RequestTimeout = TimeSpan.FromMinutes(2),

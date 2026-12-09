@@ -72,6 +72,8 @@ public static class RiskPreparation
             SizingAuthority = authority,
             Authority = financial.Authority,
             IncrementalLossReserve = parameters.IncrementalLossReserve,
+            EsDailyStopEvidence = parameters.FuturesLossBasis == EsDailyStopRiskPolicy.Basis
+                ? view.DailyFuturesEntry?.EsDaily ?? throw new RiskCalculationException("RM.ES_DAILY.STOP_EVIDENCE_REQUIRED") : null,
             Funding = EmulatorMarginModel.Quote(parameters, candidate, financial.ExecutionAccountReference, financial.Environment, now, expiry)
         };
         request = global::TomasAI.IFM.Shared.EventModelActor.MessageOrigins.Copy(request, request with

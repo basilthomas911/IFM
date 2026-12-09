@@ -1,0 +1,80 @@
+{
+  "Version": 1,
+  "Scope": "Selected ES/Daily three-family frozen financial recipe; startup, normal actor composition, dated session transitions and read-only Backtesting endpoints. Source review only; genuine public round trips remain unqualified.",
+  "FixedActiveGap": {
+    "Member": "CloseTradeFeedRecoveryAsync(System.DateOnly,System.Threading.CancellationToken)",
+    "Path": [
+      "ReplayEsSessionApplicationLifecycle.CloseAsync",
+      "MarketCloseCoordinator.CloseMarketAsync",
+      "MarketCloseOperations.StopFeedsAsync",
+      "ReplaySeedHostServices.CloseTradeFeedRecoveryAsync",
+      "ITradeFeedRecoveryStore.CloseAsync"
+    ],
+    "Evidence": "replay-eod-recovery-close-tests-v1.trx7/7; three new direct lifecycle regression cases, no historical EOD claim",
+    "Guards": "Exact bound replay frame, current running/stopped dated market, actual session bounds,256-registration bound, original timestamp/date validation, no unsupported option-owner deletion, actual owner write and post-write verification, propagated cancellation/storage failure."
+  },
+  "AdditionalActiveCompositionGap": {
+    "Path": "Core/MarketData/Sessions/MarketCloseOperations constructor",
+    "Finding": "Reads Nats:Url for completion listener and JetStream maintenance; root replay host originally only set MarketDataHost:NatsUrl. NatsJetStreamMaintenanceTransport uses that URL for real operations.",
+    "Action": "FIXED by parent: BacktestingNatsEndpointConfiguration.Apply/Require binds all three URLs to dedicated14222 before Core composition; four configuration regressions delegated to control checkpoint. Auth remains actual borrowed run-owned NatsConnectionManager."
+  },
+  "ActiveImplementedPaths": [
+    {
+      "Activity": "Startup references/calendar",
+      "Source": "Core/Startup/Application/ApiApplicationStartupActivities.ReconcileReferenceDataAsync + RunHost/ReplayApplicationHost bindings",
+      "Calls": "ReplayCalendarPreparation actual archived import coordinator with IncludeTreasury:false; does not call unsupported ReadEconomicCalendarAsync/WarmTreasuryPricingAsync. PrepareSessionAsync implemented by ReplaySeedHostServices owning preparation."
+    },
+    {
+      "Activity": "Feed/bootstrap/indicators",
+      "Source": "ApplicationOperationalReadiness; ReplayInitialMarketPreparation; ReplaySeedHostServices",
+      "Calls": "GetBackendStatusAsync, IsDatabentoFeedUp, GetRuntimeStatus, completed ReadEma/Indicator/FiveMinuteSeedBars implemented. CoreFuturesRoutesAreRuntimeOwned requires previously admitted core route; no selected SubscriptionAcquireRequest overload."
+    },
+    {
+      "Activity": "ES financial recipe/opening composition",
+      "Source": "EsDailyExecutionCatalog + ReplayPortfolioFinancialPreparation + ReplayEsCompositionPreparation",
+      "Calls": "Actual normal financial actors; future-only ES single leg. PrepareCompositionAsync delegates prepared owner. Plan rejects options/calendar/publication/conversion; reads actual native future BBO/health. No Treasury/option pricing acquisition API needed for this selected future-only graph."
+    },
+    {
+      "Activity": "Current health/chart/UI",
+      "Source": "ApplicationOperationalReadiness; MarketDataBackendHealthObserver; ReplayWorkerRun.ConfigureEndpoints; BacktestingReadonlyPublications/Charts",
+      "Calls": "Status uses implemented GetBackendStatusAsync; chart reads owning stores. Public Backtesting host maps run-specific endpoints plus actor endpoints, not generic ApiOperationalEndpoints/options-health snapshot route."
+    },
+    {
+      "Activity": "Next session recovery",
+      "Source": "ReplayEsSessionApplicationLifecycle.OpenAsync -> TradeFeedRecoveryStartupService.RestoreSessionAsync",
+      "Calls": "Implemented actual run-owned ReadTradeFeedRecoveryAsync and status. LoadTradeFeedRecoveryAsync remains unsupported if retained option intent exists; selected futures-only profile cannot legitimately produce option intent. Such unexpected intent must fail closed, not be silently restored or deleted."
+    }
+  ],
+  "UnselectedOrExplicitlyUnsupported": [
+    {
+      "Members": "GetBackendReadSnapshotAsync",
+      "Reachability": "Generic options-health endpoint/OptionPipelineRecoveryRuntime/remote client receiver require it. The Backtesting host does not map generic operational endpoints; ApplicationAnalyticsScope does not release option recovery or MarketDataClientReceiver. Do not enable those consumers without implementing snapshot."
+    },
+    {
+      "Members": "WarmTreasuryPricingAsync, ReadTreasuryCurveAsync, ReadTreasuryCurvesAsync, ReadEconomicCalendarAsync",
+      "Reachability": "Treasury refresh service excluded by scope; archive calendar import uses owning coordinator. RemoteReferenceDataApi exists in DI but selected ES future-only composition does not call its Treasury/calendar API methods. Not qualified for other options/macroeconomic graphs."
+    },
+    {
+      "Members": "EstimateHistoricalAsync, GetHistoricalAvailableEndAsync, LoadHistoricalAsync",
+      "Reachability": "Online acquisition/historical refresh services excluded. Recorded initial/continuation source and warmup use verified local archives, no provider acquisition fallback."
+    },
+    {
+      "Members": "StartStreamingFuturesTickDataAsync(SubscriptionAcquireRequest,...), AcquireSelectedSubscriptionLeasesAsync, GetSubscriptionLeasesAsync, RenewSubscriptionLeaseAsync, ReleaseSubscriptionLeaseAsync",
+      "Reachability": "Selected committed ES subscriptions use ReplayEsCommittedSubscriptions and direct owned future routes/string-owner adapter. These public lease overloads remain unsupported for arbitrary external subscription requests."
+    },
+    {
+      "Members": "GetTradeStrategySymbolsAsync, UpdateFuturesTermStructureContractsAsync, RefreshInstrumentDefinitionsAsync",
+      "Reachability": "Actual replay instrument catalog preparation publishes genuine definitions through owning stores; future-only selection uses runtime published ES product. Optional VX absent and required contract scope selects ES only. Generic UI fund-selection/provider refresh surfaces are not Backtesting observer routes."
+    },
+    {
+      "Members": "Option discovery/contracts/quotes/pricing/cache/acquisition/release/fault/recovery/reset APIs; trade-feed enable/disable/load option-intent APIs",
+      "Reachability": "Unselected option services and Development UI operations. Selected ES/Daily catalog future-only one leg and explicit no-options profile do not admit them. Unexpected persisted option intent remains visible typed failure; no fake success."
+    }
+  ],
+  "Limits": [
+    "Static/source reachability review is not a whole-program call-graph proof.",
+    "47 typed NoCoverage methods remain after implementing required EOD close; API surface completeness is not P0-P9 completion.",
+    "Normal market-close maintenance still requires genuine qualified run-account stream drainage and actual historical completion evidence.",
+    "A future selected graph, endpoint or service-scope change must re-review these dispositions."
+  ]
+}

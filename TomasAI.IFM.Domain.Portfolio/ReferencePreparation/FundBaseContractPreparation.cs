@@ -120,7 +120,10 @@ public sealed class FundBaseContractPreparation(IDbContextFactory database, IAct
             {
                 var row = await database.SecuritiesDb.GetFuturesContractAsync(contract.ContractId, token).ConfigureAwait(false);
                 if (row == contract) { observed = true; break; }
-                await Task.Delay(TimeSpan.FromMilliseconds(50), clock, token).ConfigureAwait(false);
+                // Projection visibility is physical I/O progress inside this
+                // admitted function. Waiting for future business time would
+                // prevent the current replay frame from ever draining.
+                await Task.Delay(TimeSpan.FromMilliseconds(50), TimeProvider.System, token).ConfigureAwait(false);
             }
             if (!observed) throw new InvalidOperationException($"{contract.ContractId}: securities initialization is not yet projected. Retry Save; Fund defaults were not saved.");
         }

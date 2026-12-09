@@ -78,7 +78,15 @@ public static class WorkflowPublicationDelivery
         var remaining=Runtime.WorkflowCalculationRuntime.EffectiveDeadline(item.Intent)-context.TimeProvider.GetUtcNow().UtcDateTime;
         var wait=financial?TimeSpan.FromSeconds(5):remaining>TimeSpan.Zero&&remaining<TimeSpan.FromSeconds(2)?remaining:TimeSpan.FromSeconds(2);
         var sending=SendAsync(context,item.Command).AsTask();
-        try{await sending.WaitAsync(wait,deadline.Token).ConfigureAwait(false);}
+        try
+        {
+            // Replay admission cannot advance until the actual send finishes.
+            // Its physical owner may terminate a stalled worker; a timeout here
+            // must never detach an unresolved writer from the causal frame.
+            if(context.TimeProvider is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)
+                await sending.ConfigureAwait(false);
+            else await sending.WaitAsync(wait,deadline.Token).ConfigureAwait(false);
+        }
         catch(TimeoutException){_=ObserveUncertainAsync(sending);throw new IOException("Workflow owner reply exceeded the delivery budget; captured output remains pending.");}
         catch(OperationCanceledException){_=ObserveUncertainAsync(sending);throw;}
         if(context.PublicationOwner is{} confirmation)

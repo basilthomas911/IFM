@@ -9,6 +9,8 @@ public static class MessageOriginHeaders
     /// <summary>Versioned header shared by actor and non-actor transports.</summary>
     public const string Header = "Ifm-Message-Origin-V1";
     public const string BinaryHeader = "Ifm-Message-Origin-V2";
+    /// <summary>Optional replay-frame encoding; ordinary messages retain V2.</summary>
+    public const string ReplayHeader = "Ifm-Message-Origin-V3";
 
     /// <summary>Adds known metadata without allocating headers for an unknown legacy origin.</summary>
     public static NatsHeaders? Add(NatsHeaders? headers, MessageOrigin? origin)
@@ -16,7 +18,9 @@ public static class MessageOriginHeaders
         if (origin is null) return headers;
         headers ??= new NatsHeaders();
         headers.Remove(Header);
-        headers[BinaryHeader] = MessageOriginBinary.Serialize(origin);
+        headers.Remove(BinaryHeader);
+        headers.Remove(ReplayHeader);
+        headers[origin.ReplayFrameId.HasValue ? ReplayHeader : BinaryHeader] = MessageOriginBinary.Serialize(origin);
         return headers;
     }
 
@@ -24,10 +28,19 @@ public static class MessageOriginHeaders
     public static MessageOrigin? Read(NatsHeaders? headers)
     {
         if (headers is null) return null;
+        if (headers.TryGetValue(ReplayHeader, out var replay))
+        {
+            if (replay.Count != 1 || headers.ContainsKey(BinaryHeader) || headers.ContainsKey(Header))
+                throw new InvalidDataException("Duplicate or conflicting replay origin metadata.");
+            var origin = MessageOriginBinary.Deserialize(replay.ToString());
+            if (origin.ReplayFrameId is null || origin.ReplayMessageId is null) throw new InvalidDataException("Missing causal identity in V3 origin metadata.");
+            return origin;
+        }
         if (headers.TryGetValue(BinaryHeader, out var binary))
         {
             if (binary.Count != 1) throw new InvalidDataException("Duplicate V2 origin metadata.");
             var origin = MessageOriginBinary.Deserialize(binary.ToString());
+            if (origin.ReplayFrameId.HasValue) throw new InvalidDataException("Replay origin requires the V3 header.");
             if (headers.TryGetValue(Header, out var legacy)
                 && (legacy.Count != 1 || MessageOriginJson.Deserialize(legacy.ToString()) != origin))
                 throw new InvalidDataException("Conflicting origin metadata versions.");

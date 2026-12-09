@@ -14,6 +14,10 @@ namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.Pro
 /// <summary>Reads projected handoff state and verifies command-ingress source references without replaying an aggregate.</summary>
 public sealed class StrategyExecutionHandoffReadStore(IPostgresEventTransaction transactions)
 {
+    /// <summary>Reloads the original committed authorization row, including its durable event-log identity.</summary>
+    public Task<EventLogReadModel?> ReadAuthorizationAsync(StrategyOpeningAuthorization authorization, CancellationToken token = default)
+        => transactions.ExecuteOnceAsync((db, ct) => db.ReadStrategyHandoffAuthorizationAsync(authorization.EventId, authorization.CommandId, ct), token);
+
     /// <summary>Validates ingress against the committed authorization, rather than trusting caller-supplied event metadata.</summary>
     public Task<bool> VerifyAuthorizationAsync(StrategyExecutionHandoffDefinition proposed, CancellationToken token = default)
         => transactions.ExecuteOnceAsync(async (db, ct) =>

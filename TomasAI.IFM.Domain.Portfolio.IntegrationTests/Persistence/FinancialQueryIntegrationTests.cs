@@ -33,6 +33,91 @@ public sealed class FinancialQueryIntegrationTests(PortfolioEventStoreFixture fi
     });
 
     [Fact]
+    public async Task Observer_transaction_keeps_explicit_physical_query_budget_and_forbids_writes()
+    {
+        var settings = new TomasAI.IFM.Shared.Storage.DbConnectionSettings().Add(
+            TomasAI.IFM.Application.Storage.EventSourceDb.EventSourceActorDbContext.EventSourceActorDbConnection,
+            Environment.GetEnvironmentVariable("IFM_POSTGRES_EVENTSOURCE_TEST_CONNECTION")!, "System.Data.Postgres");
+        var transactions = new TomasAI.IFM.Application.Storage.EventSourceDb.PostgresEventTransaction(settings,
+            defaultQueryTimeout: new(TimeSpan.FromMilliseconds(1500), TimeSpan.FromMilliseconds(1500)));
+        await transactions.ExecuteReadOnlySnapshotAsync(async (db, ct) =>
+        {
+            (await db.ScalarAsync("SHOW transaction_isolation;", [], ct)).Should().Be("repeatable read");
+            (await db.ScalarAsync("SHOW transaction_read_only;", [], ct)).Should().Be("on");
+            (await db.ScalarAsync("SHOW statement_timeout;", [], ct)).Should().Be("1500ms");
+            (await db.ScalarAsync("SHOW lock_timeout;", [], ct)).Should().Be("1500ms");
+            return true;
+        });
+        var elapsed = System.Diagnostics.Stopwatch.StartNew();
+        var timeout = await FluentActions.Awaiting(() => transactions.ExecuteReadOnlySnapshotAsync(
+            (db, ct) => db.ScalarAsync("SELECT pg_sleep(10);", [], ct))).Should().ThrowAsync<Npgsql.PostgresException>();
+        timeout.Which.SqlState.Should().Be("57014");
+        elapsed.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(8));
+        var write = await FluentActions.Awaiting(() => transactions.ExecuteReadOnlySnapshotAsync(
+            (db, ct) => db.ExecuteAsync("CREATE TEMP TABLE observer_must_not_write(id int);", [], ct))).Should().ThrowAsync<Npgsql.PostgresException>();
+        write.Which.SqlState.Should().Be("25006");
+    }
+
+    [Fact]
+    public async Task Observer_snapshot_runs_read_only_while_business_authority_lock_is_preserved()
+    {
+        var book = await CreateBook(); var date = DateOnly.FromDateTime(DateTime.UtcNow);
+        await Post(Request(book, LedgerTransactionKind.DepositConfirmed, 1000, 0));
+        var connection = new Npgsql.NpgsqlConnectionStringBuilder(Environment.GetEnvironmentVariable("IFM_POSTGRES_EVENTSOURCE_TEST_CONNECTION"))
+            { Options = "-c default_transaction_read_only=on" };
+        var settings = new TomasAI.IFM.Shared.Storage.DbConnectionSettings().Add(
+            TomasAI.IFM.Application.Storage.EventSourceDb.EventSourceActorDbContext.EventSourceActorDbConnection,
+            connection.ConnectionString, "System.Data.Postgres");
+        var store = new FinancialQueryStore(new TomasAI.IFM.Application.Storage.EventSourceDb.PostgresEventTransaction(settings));
+        var observed = await store.ReadObserverSnapshotAsync(Scope(book), new(date, date));
+        observed.Status.Should().Be(FinancialReadStatus.Found); observed.FinancialRevision.Should().Be(1);
+        observed.Value!.Balances.Accounts.Single(x => x.AccountId == 101).Balance.Should().Be(1000);
+        observed.Value.Metrics.PnlAmount.Should().Be(0); observed.Value.Metrics.TradeCommission.Should().Be(0);
+        observed.Value.Capacity.Scopes.Should().BeEmpty();
+        var failure = await FluentActions.Awaiting(() => store.ReadAsync(Scope(book), new GetAccountBalancesRequest()))
+            .Should().ThrowAsync<Npgsql.PostgresException>();
+        failure.Which.SqlState.Should().Be("25006", "business reads must retain FOR SHARE, not inherit observer semantics");
+        var denied = Scope(book) with { Access = new("outsider", ["LedgerRead"], [book.PortfolioId + 1]) };
+        await FluentActions.Awaiting(() => store.ReadObserverSnapshotAsync(denied, new(date, date)))
+            .Should().ThrowAsync<FinancialOperationException>();
+    }
+
+    [Fact]
+    public async Task Observer_snapshot_does_not_block_writer_and_keeps_one_revision_then_refreshes()
+    {
+        var book = await CreateBook(); var date = DateOnly.FromDateTime(DateTime.UtcNow);
+        await Post(Request(book, LedgerTransactionKind.DepositConfirmed, 1000, 0));
+        var transaction = new ConcurrentObserverTransactions(Transactions(), async () =>
+            await Post(Request(book, LedgerTransactionKind.Commission, 25, 1)).WaitAsync(TimeSpan.FromSeconds(10)));
+        var observed = await new FinancialQueryStore(transaction).ReadObserverSnapshotAsync(Scope(book), new(date, date));
+        observed.FinancialRevision.Should().Be(1);
+        observed.Value!.Balances.Accounts.Single(x => x.AccountId == 101).Balance.Should().Be(1000);
+        observed.Value.Metrics.TradeCommission.Should().Be(0);
+        var fresh = await Store().ReadObserverSnapshotAsync(Scope(book), new(date, date));
+        fresh.FinancialRevision.Should().Be(2);
+        fresh.Value!.Balances.Accounts.Single(x => x.AccountId == 101).Balance.Should().Be(975);
+        fresh.Value.Metrics.TradeCommission.Should().Be(25);
+    }
+
+    sealed class ConcurrentObserverTransactions(TomasAI.IFM.Application.Storage.EventSourceDb.IPostgresEventTransaction inner,
+        Func<Task> concurrentWrite) : TomasAI.IFM.Application.Storage.EventSourceDb.IPostgresEventTransaction
+    {
+        public Task<T> ExecuteAsync<T>(Func<TomasAI.IFM.Application.Storage.EventSourceDb.EnlistedEventTransaction, CancellationToken, Task<T>> operation,
+            CancellationToken token = default) => inner.ExecuteAsync(operation, token);
+        public Task<T> ExecuteOnceAsync<T>(Func<TomasAI.IFM.Application.Storage.EventSourceDb.EnlistedEventTransaction, CancellationToken, Task<T>> operation,
+            CancellationToken token = default) => inner.ExecuteOnceAsync(operation, token);
+        public Task<T> ExecuteReadOnlySnapshotAsync<T>(Func<TomasAI.IFM.Application.Storage.EventSourceDb.EnlistedEventTransaction, CancellationToken, Task<T>> operation,
+            CancellationToken token = default) => inner.ExecuteReadOnlySnapshotAsync(async (db, ct) =>
+        {
+            // Pin the real PostgreSQL MVCC snapshot, then let a real normal writer
+            // commit while this observer transaction stays open. No wall-clock race.
+            await db.ScalarAsync("SELECT count(*) FROM portfolio_financial.financial_authority;", [], ct);
+            await concurrentWrite();
+            return await operation(db, ct);
+        }, token);
+    }
+
+    [Fact]
     public async Task Metrics_query_uses_scoped_accounting_range_and_committed_revision()
     {
         var book = await CreateBook(); var date = DateOnly.FromDateTime(DateTime.UtcNow);

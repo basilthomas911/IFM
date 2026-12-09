@@ -25,6 +25,16 @@ public sealed class EsDailyNativeSessionIngress(IActorSupervisor supervisor, IAc
         // retry of an accepted original batch never re-evaluates its decisions.
         if (unavailable || !entriesEnabled || sources.Any(source => clock.GetUtcNow().UtcDateTime - source.Timestamp > TimeSpan.FromSeconds(15)))
             command = command with { NativeCursor = command.NativeCursor! with { EntryAllowed = false, IndicatorsUnavailable = unavailable } };
+        if (MessageOrigins.Get(sources[0]) is { ReplayFrameId: not null } origin)
+        {
+            if (sources.Any(source => MessageOrigins.Get(source) is not { } other || other.RunId != origin.RunId
+                || other.Generation != origin.Generation || other.ReplayFrameId != origin.ReplayFrameId
+                || other.OriginatedAtUtc != origin.OriginatedAtUtc || other.ClockDomainId != origin.ClockDomainId
+                || other.CausationId != origin.CausationId))
+                throw new InvalidDataException("REPLAY.ES_DAILY_MIXED_SOURCE_ORIGINS");
+            MessageOrigins.Restore(command, new MessageOrigin(origin.OriginatedAtUtc, origin.ClockDomainId,
+                origin.RunId, origin.Generation, origin.CausationId, origin.ReplayFrameId, command.CommandId));
+        }
         var result = await actors.RequestAsync<ObserveEsDailyFramesCommand, EsDailySessionEntityId>(command, token).ConfigureAwait(false);
         if (!result.Success) throw new InvalidOperationException($"ES_DAILY.NATIVE_HANDOFF_REJECTED: {result.ErrorMessage}");
         return command;

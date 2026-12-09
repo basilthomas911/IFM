@@ -170,12 +170,12 @@ public static partial class CoreServiceRegistration
         new TomasAI.IFM.Application.Api.Nats.Client.ReferenceQueryApi(
         provider.GetRequiredService<IActorProducer>()));
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Shared.ServiceApi.IPortfolioQueryApi>(provider =>
-        new TomasAI.IFM.Application.Api.Nats.Client.PortfolioQueryApi(provider.GetRequiredService<IActorProducer>()));
+        new TomasAI.IFM.Application.Api.Nats.Client.PortfolioQueryApi(provider.GetRequiredService<IActorProducer>(), provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Shared.ServiceApi.IPortfolioFundCommandApi>(provider =>
         new TomasAI.IFM.Application.Api.Nats.Client.PortfolioFundCommandApi(
         provider.GetRequiredService<IActorProducer>(),
         provider.GetRequiredService<TomasAI.IFM.Domain.Portfolio.Shared.ServiceApi.IPortfolioQueryApi>(),
-        new TomasAI.IFM.Application.Api.Nats.Client.PortfolioIdentityApi(provider.GetRequiredService<IActorProducer>())));
+        new TomasAI.IFM.Application.Api.Nats.Client.PortfolioIdentityApi(provider.GetRequiredService<IActorProducer>()), provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<IStrategyPositionQueryApi>(provider =>
         new TomasAI.IFM.Application.Api.Nats.Client.StrategyPositionQueryApi(
         provider.GetRequiredService<IActorProducer>()));

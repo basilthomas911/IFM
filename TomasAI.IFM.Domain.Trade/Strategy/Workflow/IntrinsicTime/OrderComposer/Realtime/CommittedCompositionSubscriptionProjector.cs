@@ -1,3 +1,6 @@
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution;
+using TomasAI.IFM.Domain.Trade.Shared.Order.Execution;
+using TomasAI.IFM.Domain.Trade.Shared.Futures.Position;
 using Microsoft.Extensions.Logging;
 using TomasAI.IFM.Application.MarketData.Subscriptions.Persistence;
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Events;
@@ -34,6 +37,11 @@ public sealed class CommittedCompositionSubscriptionProjector(ICommittedBusiness
             {
                 await ApplyAsync(committedEvent, sourceVersion, eventStreamId, eventId, cancellationToken).ConfigureAwait(false);
                 await journal.AcknowledgeAsync(eventId, cancellationToken).ConfigureAwait(false);
+                if (handoffs is not null && committedEvent is WorkflowSubscriptionOwnershipTransferredEvent or OrderSubscriptionOwnershipTransferredEvent or FuturesPositionChangedEvent)
+                {
+                    await handoffs.ReconcileCurrentAsync(cancellationToken).ConfigureAwait(false);
+                    await handoffs.CompletePendingAsync(cancellationToken).ConfigureAwait(false);
+                }
                 if (committedEvent is WorkflowStrategyStateUpdatedEvent workflow && handoffs is not null)
                     await handoffs.CompleteAsync(workflow, eventId, sourceVersion, cancellationToken).ConfigureAwait(false);
             }
@@ -85,12 +93,22 @@ public sealed class CommittedCompositionSubscriptionProjector(ICommittedBusiness
     async Task ApplyAsync(IEvent committedEvent, long sourceVersion, long eventStreamId, long eventLogId, CancellationToken cancellationToken)
     {
         // Acquire the position before relinquishing its working order, including after a partial/crashed retry.
-        if (committedEvent is WorkflowStrategyStateUpdatedEvent)
+        if (committedEvent is WorkflowStrategyStateUpdatedEvent or WorkflowSubscriptionOwnershipTransferredEvent)
         {
             await ApplyKindAsync(committedEvent, BusinessSubscriptionSourceKind.IntrinsicTimeWorkflow, sourceVersion, eventStreamId, eventLogId, cancellationToken).ConfigureAwait(false);
             return;
         }
 
+        if (committedEvent is OrderExecutionChangedEvent or OrderSubscriptionOwnershipTransferredEvent)
+        {
+            await ApplyKindAsync(committedEvent, BusinessSubscriptionSourceKind.TradeOrder, sourceVersion, eventStreamId, eventLogId, cancellationToken).ConfigureAwait(false);
+            return;
+        }
+        if (committedEvent is FuturesPositionChangedEvent)
+        {
+            await ApplyKindAsync(committedEvent, BusinessSubscriptionSourceKind.TradePosition, sourceVersion, eventStreamId, eventLogId, cancellationToken).ConfigureAwait(false);
+            return;
+        }
         await ApplyKindAsync(committedEvent, BusinessSubscriptionSourceKind.TradePosition, sourceVersion, eventStreamId, eventLogId, cancellationToken).ConfigureAwait(false);
         await ApplyKindAsync(committedEvent, BusinessSubscriptionSourceKind.TradeOrder, sourceVersion, eventStreamId, eventLogId, cancellationToken).ConfigureAwait(false);
     }
@@ -99,7 +117,9 @@ public sealed class CommittedCompositionSubscriptionProjector(ICommittedBusiness
     {
         for (var attempt = 0; attempt <= 3; attempt++)
         {
-            var fact = await source.ReadCommittedAsync(committedEvent, kind, sourceVersion, eventStreamId, eventLogId, cancellationToken).ConfigureAwait(false) ?? throw new InvalidDataException("Committed source is unavailable.");
+            var fact = await source.ReadCommittedAsync(committedEvent, kind, sourceVersion, eventStreamId, eventLogId, cancellationToken).ConfigureAwait(false);
+            if (fact is null && committedEvent is OrderExecutionChangedEvent or FuturesPositionChangedEvent) return;
+            if (fact is null) throw new InvalidDataException("Committed source is unavailable.");
             // Old workflows/trades without composition ownership must not exhaust the bounded authority store.
             if (fact.Status == DurableAuthorityStatus.Unknown && !(await store.ReadAsync(fact.Scope, fact.Dataset, cancellationToken).ConfigureAwait(false)).Authorities.Any(x => string.Equals(x.SourceId, fact.SourceId, StringComparison.Ordinal)))
                 return;

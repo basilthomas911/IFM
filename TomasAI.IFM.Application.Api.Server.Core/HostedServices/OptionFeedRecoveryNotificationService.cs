@@ -44,7 +44,7 @@ public sealed class OptionFeedRecoveryNotificationService(IMarketDataApi market,
         {
             do
             {
-                if (market.DatasetRecoveryOwnership == MarketDataRecoveryOwnership.TokioDatasetOwner) return;
+                if (market.DatasetRecoveryOwnership is MarketDataRecoveryOwnership.TokioDatasetOwner or MarketDataRecoveryOwnership.FileReplay) return;
                 try
                 {
                     if (recovery.Failure is not { } terminal || terminal.CommandId == sentOperation && DateTime.UtcNow - sentAt < TimeSpan.FromSeconds(10)) continue;
@@ -70,7 +70,7 @@ public sealed class OptionFeedRecoveryNotificationService(IMarketDataApi market,
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
         while (!stoppingToken.IsCancellationRequested)
         {
-            if (market.DatasetRecoveryOwnership == MarketDataRecoveryOwnership.TokioDatasetOwner) return;
+            if (market.DatasetRecoveryOwnership is MarketDataRecoveryOwnership.TokioDatasetOwner or MarketDataRecoveryOwnership.FileReplay) return;
             try
             {
                 using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
@@ -78,7 +78,7 @@ public sealed class OptionFeedRecoveryNotificationService(IMarketDataApi market,
                 var status = await market.GetBackendStatusAsync(deadline.Token).WaitAsync(deadline.Token).ConfigureAwait(false);
                 // Rust publishes its retained terminal events directly. No polling,
                 // duplicate failure publication or API-restart escalation for native datasets.
-                if (status.RecoveryOwnership == MarketDataRecoveryOwnership.TokioDatasetOwner) return;
+                if (status.RecoveryOwnership is MarketDataRecoveryOwnership.TokioDatasetOwner or MarketDataRecoveryOwnership.FileReplay) return;
                 await EnsureProducerStartedAsync(deadline.Token).ConfigureAwait(false);
                 // Observe API actors before Host RPC: a healthy worker or an unavailable Host must not hide API quarantine.
                 if (recovery is null && supervisor is not null && sessions is not null)

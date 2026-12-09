@@ -1090,6 +1090,8 @@ public static class MarketDataSchemaSql
 
             );
         ALTER TABLE market_data.futures_adx_signal ADD COLUMN IF NOT EXISTS isWarm BOOLEAN;
+        ALTER TABLE market_data.futures_adx_signal ADD COLUMN IF NOT EXISTS calculatedAt timestamptz;
+        ALTER TABLE market_data.futures_adx_signal ADD COLUMN IF NOT EXISTS calculatedAtUtcTicks bigint;
         CREATE INDEX IF NOT EXISTS futures_adx_signal_ordered ON market_data.futures_adx_signal (contractId, timePeriod, periodLength, timestamp, valueDate DESC, timestamp DESC);
 
         CREATE TABLE IF NOT EXISTS market_data.futures_atr_signal (
@@ -1119,6 +1121,8 @@ public static class MarketDataSchemaSql
 
             );
         CREATE INDEX IF NOT EXISTS futures_atr_signal_ordered ON market_data.futures_atr_signal (contractId, timePeriod, periodLength, timestamp, valueDate DESC, timestamp DESC);
+        ALTER TABLE market_data.futures_atr_signal ADD COLUMN IF NOT EXISTS calculatedAt timestamptz;
+        ALTER TABLE market_data.futures_atr_signal ADD COLUMN IF NOT EXISTS calculatedAtUtcTicks bigint;
 
         CREATE TABLE IF NOT EXISTS market_data.market_holiday (
             currencyType TEXT,

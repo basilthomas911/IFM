@@ -3,6 +3,7 @@ using TomasAI.IFM.Shared.EventModelActor;
 using Microsoft.Extensions.Logging;
 using System.Threading.Channels;
 using TomasAI.IFM.Shared.EventSourcing;
+using TomasAI.IFM.Shared.EventModelActor.Contracts;
 
 namespace TomasAI.IFM.Application.EventProjector;
 
@@ -12,7 +13,8 @@ namespace TomasAI.IFM.Application.EventProjector;
 internal sealed class EventProjectorTransientQueue(
     string projectorName,
     int capacity,
-    ILogger logger) : IEventProjectorTransientQueue, IAsyncDisposable
+    ILogger logger, IReplayDeferredWorkTracker? replayWork = null,
+    TimeProvider? businessClock = null) : IEventProjectorTransientQueue, IAsyncDisposable
 {
     readonly string _projectorName = string.IsNullOrWhiteSpace(projectorName)
         ? throw new ArgumentException("The projector name is required.", nameof(projectorName))
@@ -23,7 +25,7 @@ internal sealed class EventProjectorTransientQueue(
     readonly ILogger _logger = logger
         ?? throw new ArgumentNullException(nameof(logger));
     readonly SemaphoreSlim _lifecycleGate = new(1, 1);
-    readonly record struct Pending(IEvent Event, ActivityContext Context);
+    readonly record struct Pending(IEvent Event, ActivityContext Context, IReplayDeferredWork? Work);
     Channel<Pending>? _channel;
     CancellationTokenSource? _workerCancellation;
     Task? _worker;
@@ -65,15 +67,19 @@ internal sealed class EventProjectorTransientQueue(
         var channel = Volatile.Read(ref _channel)
             ?? throw new InvalidOperationException(
                 $"The non-durable queue for projector '{_projectorName}' has not been started.");
+        var pending = Prepare(domainEvent);
+        var admitted = false;
         try
         {
-            await channel.Writer.WriteAsync(new Pending(domainEvent, Activity.Current?.Context ?? default), cancellationToken).ConfigureAwait(false);
+            await channel.Writer.WriteAsync(pending, cancellationToken).ConfigureAwait(false);
+            admitted = true; pending.Work?.ConfirmAdmitted();
         }
         catch (ChannelClosedException ex)
         {
             throw new InvalidOperationException(
                 $"The non-durable queue for projector '{_projectorName}' is not accepting events.", ex);
         }
+        finally { if (!admitted) pending.Work?.RejectBeforeAdmission(); }
     }
 
     /// <inheritdoc />
@@ -81,7 +87,16 @@ internal sealed class EventProjectorTransientQueue(
     {
         ArgumentNullException.ThrowIfNull(domainEvent);
         var channel = Volatile.Read(ref _channel);
-        return channel is not null && channel.Writer.TryWrite(new Pending(domainEvent, Activity.Current?.Context ?? default));
+        if (channel is null) return false;
+        var pending = Prepare(domainEvent);
+        if (channel.Writer.TryWrite(pending)) { pending.Work?.ConfirmAdmitted(); return true; }
+        pending.Work?.RejectBeforeAdmission(); return false;
+    }
+
+    Pending Prepare(IEvent value)
+    {
+        var origin = replayWork is null ? null : MessageOrigins.ForPublication(value, businessClock ?? TimeProvider.System);
+        return new(value, Activity.Current?.Context ?? default, replayWork?.RegisterDeferredWork(origin, "transient-projector/" + _projectorName));
     }
 
     public async ValueTask StopAsync(CancellationToken cancellationToken = default)
@@ -144,7 +159,9 @@ internal sealed class EventProjectorTransientQueue(
                     ? ActorTrace.Source.StartActivity("projector.process", ActivityKind.Internal, pending.Context) : null;
                 try
                 {
-                    await handler(domainEvent, cancellationToken).ConfigureAwait(false);
+                    using (pending.Work?.EnterProcessingContext())
+                        await handler(domainEvent, cancellationToken).ConfigureAwait(false);
+                    pending.Work?.ConfirmCompleted();
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {

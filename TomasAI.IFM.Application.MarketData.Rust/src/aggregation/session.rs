@@ -148,14 +148,17 @@ impl Sessions {
         record: &Trade,
         replay: bool,
     ) -> Result<(bool, Snapshot), Failure> {
+        self.trade_source_ordered(date, record, replay, false)
+    }
+    pub(crate) fn trade_source_ordered(&mut self, date: Date, record: &Trade, replay: bool, source_ordered: bool) -> Result<(bool, Snapshot), Failure> {
         let state = self.state(date)?;
         if state.quality == VolumeQuality::OfficialFinal
-            || state.trade.is_some_and(|seq| record.header.sequence <= seq)
+            || (!source_ordered && state.trade.is_some_and(|seq| record.header.sequence <= seq))
         {
             return Ok((false, state.snapshot(date)));
         }
         // Preserve baseline mutation order even when checked volume addition fails.
-        state.trade = Some(record.header.sequence);
+        state.trade = Some(if source_ordered { state.trade.unwrap_or(0).max(record.header.sequence) } else { record.header.sequence });
         state.volume = state
             .volume
             .checked_add(i64::from(record.size))

@@ -20,14 +20,14 @@ public sealed class ScheduledProcessRunnerTests
         var options = new SchedulerHostOptions
         {
             Environment = "Development",
-            DeploymentRoot = Path.GetPathRoot(dotnet)!,
+            DeploymentRoot = Path.GetDirectoryName(dotnet)!,
             TaskRunRoot = runRoot
         };
         var task = new ScheduledTaskCatalogDefinition
         {
             TaskKey = "helper",
             DisplayName = "Helper",
-            WorkingDirectory = Path.GetDirectoryName(helper)!,
+            WorkingDirectory = Path.GetDirectoryName(dotnet)!,
             ExecutablePath = dotnet,
             DefaultArguments = [helper, "--stdout-count", "25", "--stderr-count", "25"],
             MaximumRuntimeSeconds = 10,
@@ -71,7 +71,7 @@ public sealed class ScheduledProcessRunnerTests
         var options = new SchedulerHostOptions
         {
             Environment = "Development",
-            DeploymentRoot = Path.GetPathRoot(dotnet)!,
+            DeploymentRoot = Path.GetDirectoryName(dotnet)!,
             TaskRunRoot = root,
             MaximumOutputLineCharacters = 12,
             MaximumOutputBytesPerStream = 300
@@ -99,7 +99,7 @@ public sealed class ScheduledProcessRunnerTests
         var options = new SchedulerHostOptions
         {
             Environment = "Development",
-            DeploymentRoot = Path.GetPathRoot(dotnet)!,
+            DeploymentRoot = Path.GetDirectoryName(dotnet)!,
             TaskRunRoot = root
         };
         var task = CreateTask(dotnet, helper, [helper, "--wait-for-control-pipe", "true"]);
@@ -135,7 +135,9 @@ public sealed class ScheduledProcessRunnerTests
         {
             TaskKey = "helper",
             DisplayName = "Helper",
-            WorkingDirectory = Path.GetDirectoryName(helper)!,
+            // The helper DLL may be on an isolated artifacts drive. Its absolute
+            // argument does not require the host process to work outside its root.
+            WorkingDirectory = Path.GetDirectoryName(dotnet)!,
             ExecutablePath = dotnet,
             DefaultArguments = arguments,
             MaximumRuntimeSeconds = 10,

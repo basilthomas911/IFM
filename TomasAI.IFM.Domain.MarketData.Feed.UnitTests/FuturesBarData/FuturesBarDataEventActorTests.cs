@@ -33,7 +33,7 @@ public class FuturesBarDataEventActorTests : IClassFixture<MarketDataFeedTestFix
         IStatusConsoleWriter statusConsoleWriter,
         ILogger<FuturesBarDataEventActor> logger)
             : this(TypedActorContextFactory.Event(supervisor, futuresBarTimer, marketDataApi, statusConsoleWriter, logger)) { }
-        TestableFuturesBarDataEventActor(IFuturesBarDataEventContext context) : base(context) => Context = context;
+        public TestableFuturesBarDataEventActor(IFuturesBarDataEventContext context) : base(context) => Context = context;
         public IEvent InvokeParseMessage(IEventActorContext<FuturesBarDataEventActor> context, NatsMsg<byte[]> message)
             => ParseMessage(context, new global::TomasAI.IFM.Framework.Messaging.NatsJetStream.NatsActorMessage(message));
 
@@ -225,6 +225,32 @@ public class FuturesBarDataEventActorTests : IClassFixture<MarketDataFeedTestFix
                 && command.FuturesBarData.Symbol == "VX"
                 && command.FuturesBarData.BarRateType == BarRateType.FifteenSeconds
                 && command.FuturesBarData.BarValue == 19.85m));
+    }
+
+    sealed class FixedBusinessClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
+    [Fact]
+    public async Task ReceiveAsync_TimerSampleUsesTheOwningBusinessClockForTheInsertedBar()
+    {
+        var contract = SampleData.FuturesContracts.First(value => value.Symbol == "ES");
+        var value = CreateStreamingStartedEvent() with { Contracts = [contract] };
+        Func<ValueTask>? callback = null;
+        var timer = Substitute.For<IFuturesBarDataTimer>();
+        timer.Start(value.EntityId, Arg.Any<Func<ValueTask>>()).Returns(call => { callback = call.ArgAt<Func<ValueTask>>(1); return true; });
+        var market = Substitute.For<ApplicationMarketDataApi>(); ConfigurePrice(market, contract.ContractId, 6475.25m, 101);
+        var context = TypedActorContextFactory.Event(Substitute.For<IActorSupervisor>(), timer, market,
+            Substitute.For<IStatusConsoleWriter>(), Substitute.For<ILogger<FuturesBarDataEventActor>>());
+        var logicalUtc = new DateTimeOffset(SampleData.ValueDate.ToDateTime(new TimeOnly(14, 30, 15), DateTimeKind.Utc));
+        context.BusinessClock.Returns(new FixedBusinessClock(logicalUtc));
+        context.RequestAsync<InsertFuturesBarDataCommand, FuturesBarDataId>(Arg.Any<InsertFuturesBarDataCommand>())
+            .Returns(new ServiceOk<GuidResult>(new GuidResult(Guid.NewGuid())));
+        var actor = new TestableFuturesBarDataEventActor(context);
+        await actor.InvokeReceiveAsync(context, value); Assert.NotNull(callback); await callback!();
+        await context.Received(1).RequestAsync<InsertFuturesBarDataCommand, FuturesBarDataId>(
+            Arg.Is<InsertFuturesBarDataCommand>(command => command.FuturesBarData.BarDate == logicalUtc.UtcDateTime));
     }
 
     [Fact]

@@ -25,8 +25,8 @@ namespace TomasAI.IFM.Application.Api.Nats.Client;
 /// </summary>
 /// <param name="commandSvc"></param>
 /// <exception cref="ArgumentNullException"></exception>
-public class MarketDataFeedCommandApi(IActorProducer actorProducer)
-    : NatsClientApi(actorProducer), IMarketDataFeedCommandApi
+public class MarketDataFeedCommandApi(IActorProducer actorProducer, TimeProvider? timeProvider = null)
+    : NatsClientApi(actorProducer, timeProvider), IMarketDataFeedCommandApi
 {
     /// <summary>
     /// Starts the API-owned current market session using its prepared subscriptions.
@@ -420,7 +420,7 @@ public class MarketDataFeedCommandApi(IActorProducer actorProducer)
         ServiceResult<Guid> serviceResult;
         try
         {
-            var valueDateLocal = DateOnly.FromDateTime(DateTime.UtcNow);
+            var valueDateLocal = DateOnly.FromDateTime(BusinessTimeProvider.GetUtcNow().UtcDateTime);
             var cmd = new TurnTradeLiveFeedOnCommand(tradeId, valueDateLocal)
             {
                 CommandId = cmdId,
@@ -448,7 +448,7 @@ public class MarketDataFeedCommandApi(IActorProducer actorProducer)
         ServiceResult<Guid> serviceResult;
         try
         {
-            var valueDateLocalOff = DateOnly.FromDateTime(DateTime.UtcNow);
+            var valueDateLocalOff = DateOnly.FromDateTime(BusinessTimeProvider.GetUtcNow().UtcDateTime);
             var cmd = new TurnTradeLiveFeedOffCommand(tradeId, valueDateLocalOff)
             {
                 CommandId = cmdId,

@@ -1,3 +1,7 @@
+using TomasAI.IFM.Domain.Trade.Shared.Order.Execution;
+using TomasAI.IFM.Domain.Trade.Shared.Futures.Position;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution;
+using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution;
 using System.Security.Cryptography;
 using System.Text;
 using TomasAI.IFM.Application.MarketData.Contracts;
@@ -14,10 +18,10 @@ using TomasAI.IFM.Shared.EventSourcing.ViewModels;
 
 namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.OrderComposer.Model;
 /// <summary>Reloads genuine committed domain events; callers cannot supply ownership claims or selected legs.</summary>
-public sealed class CommittedCompositionSubscriptionSource(IEventSourceActorDbContext events, ICommittedBusinessEventJournal journal, IDurableSubscriptionIntentStore intent, ICompositionRoutePlanStore plans, string authorityScope = "IFM") : ICommittedBusinessSubscriptionSource
+public sealed class CommittedCompositionSubscriptionSource(IEventSourceActorDbContext events, ICommittedBusinessEventJournal journal, IDurableSubscriptionIntentStore intent, ICompositionRoutePlanStore plans, string authorityScope = "IFM", ICanonicalSubscriptionOwnershipVerifier? canonical = null) : ICommittedBusinessSubscriptionSource
 {
     public static readonly string[] TradeSnapshotNames = [nameof(OptionTradeOrderPlacedEvent), nameof(OptionTradeToOpenEvent), nameof(OptionTradeToCloseEvent), nameof(OptionTradeSnapshotEvent)];
-    public static readonly string[] EventNames = [nameof(WorkflowStrategyStateUpdatedEvent), ..TradeSnapshotNames, nameof(OptionTradePositionOpenedEvent), nameof(OptionTradePositionClosedEvent), nameof(OptionTradeDeletedEvent)];
+    public static readonly string[] EventNames = [nameof(WorkflowStrategyStateUpdatedEvent), nameof(WorkflowSubscriptionOwnershipTransferredEvent), nameof(OrderSubscriptionOwnershipTransferredEvent), nameof(OrderExecutionChangedEvent), nameof(FuturesPositionChangedEvent), ..TradeSnapshotNames, nameof(OptionTradePositionOpenedEvent), nameof(OptionTradePositionClosedEvent), nameof(OptionTradeDeletedEvent)];
     public async Task<DurableAuthorityMutation?> ReadAsync(BusinessSubscriptionSourceReference source, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(source);
@@ -42,7 +46,49 @@ public sealed class CommittedCompositionSubscriptionSource(IEventSourceActorDbCo
         CompositionContractSelection? selected = null;
         DurableAuthorityStatus status;
         string entity;
-        if (source is WorkflowStrategyStateUpdatedEvent workflow)
+        if (source is WorkflowSubscriptionOwnershipTransferredEvent workflowTransfer)
+        {
+            if (kind != BusinessSubscriptionSourceKind.IntrinsicTimeWorkflow) throw new InvalidDataException("Workflow transfer kind differs.");
+            var approved = await Canonical.VerifyAsync(workflowTransfer.Proof, true, cancellationToken).ConfigureAwait(false);
+            if (workflowTransfer.WorkflowId != approved.WorkflowId || workflowTransfer.EntityId != approved.EntityId)
+                throw new InvalidDataException("Workflow transfer is not owned by the original workflow.");
+            entity = workflowTransfer.WorkflowId.ToString();
+            status = DurableAuthorityStatus.Terminal;
+        }
+        else if (source is OrderSubscriptionOwnershipTransferredEvent orderTransfer)
+        {
+            if (kind != BusinessSubscriptionSourceKind.TradeOrder || orderTransfer.EntityId != orderTransfer.Proof.ExecutionId || orderTransfer.Proof.PositionId == Guid.Empty)
+                throw new InvalidDataException("Order transfer kind or execution differs.");
+            await Canonical.VerifyAsync(orderTransfer.Proof, true, cancellationToken).ConfigureAwait(false);
+            entity = orderTransfer.EntityId.Format();
+            status = DurableAuthorityStatus.Terminal;
+        }
+        else if (source is OrderExecutionChangedEvent execution)
+        {
+            if (kind != BusinessSubscriptionSourceKind.TradeOrder) return null;
+            if (await Canonical.VerifyExecutionDispositionAsync(execution, eventLogId, cancellationToken).ConfigureAwait(false)) return null;
+            var proof = await Canonical.CreateProofAsync(source, eventLogId, cancellationToken).ConfigureAwait(false);
+            if (proof is null) return null;
+            // Filled execution is not position-acquisition evidence. Its earlier working authority remains until the position marker.
+            if (execution.OrderExecutionDefinition.Fills.Length > 0 && execution.OrderExecutionDefinition.Status is OrderExecutionStatus.Filled or OrderExecutionStatus.Cancelled)
+                return null;
+            var approved = await Canonical.VerifyAsync(proof, false, cancellationToken).ConfigureAwait(false);
+            entity = execution.EntityId.Format();
+            selected = approved.State.CompositionContracts;
+            status = execution.OrderExecutionDefinition.Status is OrderExecutionStatus.Cancelled or OrderExecutionStatus.Rejected
+                ? DurableAuthorityStatus.Terminal : DurableAuthorityStatus.Active;
+        }
+        else if (source is FuturesPositionChangedEvent position)
+        {
+            if (kind != BusinessSubscriptionSourceKind.TradePosition) return null;
+            var proof = await Canonical.CreateProofAsync(source, eventLogId, cancellationToken).ConfigureAwait(false);
+            if (proof is null) return null;
+            var approved = await Canonical.VerifyAsync(proof, false, cancellationToken).ConfigureAwait(false);
+            entity = position.EntityId.Format();
+            selected = approved.State.CompositionContracts;
+            status = position.State.IsOpen ? DurableAuthorityStatus.Active : DurableAuthorityStatus.Terminal;
+        }
+        else if (source is WorkflowStrategyStateUpdatedEvent workflow)
         {
             if (workflow.State.WorkflowId != workflow.WorkflowId || workflow.State.WorkflowRevision != workflow.WorkflowRevision || workflow.State.EntityId != workflow.EntityId || workflow.WorkflowId.Value == Guid.Empty)
                 throw new InvalidDataException("Committed workflow snapshot identity is inconsistent.");
@@ -103,6 +149,20 @@ public sealed class CommittedCompositionSubscriptionSource(IEventSourceActorDbCo
         var owner = new DurableSubscriptionOwner(kind.ToString(), entity, "SelectedContracts");
         var current = await intent.ReadAsync(authorityScope, "GLBX.MDP3", cancellationToken).ConfigureAwait(false);
         var old = current.Authorities.SingleOrDefault(x => string.Equals(x.SourceId, sourceId, StringComparison.Ordinal));
+        if (source is WorkflowStrategyStateUpdatedEvent later && status == DurableAuthorityStatus.Unknown && selected is not null && canonical is not null)
+        {
+            var markerRow = await canonical.ReadWorkflowMarkerAsync(later.EntityId, later.WorkflowId, cancellationToken).ConfigureAwait(false);
+            if (markerRow is not null && markerRow.EventVersion < eventLogId && markerRow.ToDomainEvent() is WorkflowSubscriptionOwnershipTransferredEvent marker)
+            {
+                var authorized = await canonical.VerifyAsync(marker.Proof, true, cancellationToken).ConfigureAwait(false);
+                if (authorized.EntityId != later.EntityId || authorized.WorkflowId != later.WorkflowId ||
+                    authorized.State.CompositionContracts is not { } original || original.PricingPlanId != selected.PricingPlanId ||
+                    !original.ContractIds.SequenceEqual(selected.ContractIds, StringComparer.Ordinal))
+                    throw new InvalidDataException("Later workflow snapshot differs from its authenticated transferred contract set.");
+                status = DurableAuthorityStatus.Terminal;
+            }
+        }
+
         if (kind == BusinessSubscriptionSourceKind.TradeOrder && source is OptionTradePositionOpenedEvent && (selected is null || !current.Authorities.Where(x => string.Equals(x.Owner.WorkflowType, BusinessSubscriptionSourceKind.TradePosition.ToString(), StringComparison.Ordinal) && string.Equals(x.Owner.WorkflowId, entity, StringComparison.Ordinal) && x.Status == DurableAuthorityStatus.Active).SelectMany(x => x.Leases).Select(x => x.Ticker.ContractId).ToHashSet(StringComparer.Ordinal).IsSupersetOf(selected.ContractIds)))
             status = DurableAuthorityStatus.Unknown;
         var adds = new List<DurableSubscriptionLease>();
@@ -125,11 +185,13 @@ public sealed class CommittedCompositionSubscriptionSource(IEventSourceActorDbCo
         return DurableSubscriptionContract.Freeze(new DurableAuthorityMutation(authorityScope, "GLBX.MDP3", Identity(sourceId + ":" + source.Id + ":" + current.Revision), source.Id, current.Revision, sourceId, sourceVersion, source.Id, owner, status, "Committed" + status, adds, [], CompleteSourceSnapshot: true));
     }
 
+    ICanonicalSubscriptionOwnershipVerifier Canonical => canonical ?? throw new InvalidOperationException("Canonical subscription ownership verifier is required.");
+
     public static BusinessSubscriptionSourceReference Reference(EventLogReadModel row, BusinessSubscriptionSourceKind kind)
     {
         ArgumentNullException.ThrowIfNull(row);
         var value = row.ToDomainEvent();
-        return new(kind, value is WorkflowStrategyStateUpdatedEvent workflow ? workflow.WorkflowId.ToString() : value.Subject.EntityId, row.StreamVersion > 0 ? row.StreamVersion : row.EventVersion, value.Id, row.EventVersion);
+        return new(kind, value is WorkflowStrategyStateUpdatedEvent workflow ? workflow.WorkflowId.ToString() : value is WorkflowSubscriptionOwnershipTransferredEvent transferred ? transferred.WorkflowId.ToString() : value.Subject.EntityId, row.StreamVersion > 0 ? row.StreamVersion : row.EventVersion, value.Id, row.EventVersion);
     }
 
     static OptionTradeReadModel? TradeSnapshot(IEvent value) => value switch

@@ -63,10 +63,44 @@ public sealed class FuturesItiSourceCaptureProtocolTests:IDisposable
     static IFuturesItiSignalRealtimeContext Context(out IMarketDataApi market)
         {
             var context=NSubstitute.Substitute.For<IFuturesItiSignalRealtimeContext>();market=NSubstitute.Substitute.For<IMarketDataApi>();
+            context.BusinessClock.Returns(TimeProvider.System);
             context.MarketDataApi.Returns(market);context.Telemetry.Returns(new FuturesItiSignalRuntimeTelemetry(TimeProvider.System));context.HealthEvidence.Returns(new LivePipelineEvidence(TimeProvider.System));return context;
         }
     static FuturesItiOrderedRuntime Runtime(IFuturesItiSignalRealtimeContext context,FuturesItiInputWal wal,string root)
             =>(FuturesItiOrderedRuntime)Activator.CreateInstance(typeof(FuturesItiOrderedRuntime),BindingFlags.NonPublic|BindingFlags.Instance,null,new object[]{context,wal,root},null)!;
+    sealed class FrameClock(DateTimeOffset at) : TimeProvider, TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity
+    {
+        public override DateTimeOffset GetUtcNow() => at;
+        public string ClockDomainId => "backtesting/iti-clock-regression";
+        public Guid? RunId { get; } = Guid.NewGuid();
+        public Guid? Generation { get; } = Guid.NewGuid();
+        public Guid? ReplayFrameId { get; } = Guid.NewGuid();
+        public IDisposable EnterReplayFrame(Guid runId, Guid generation, Guid frameId)
+            => throw new NotSupportedException("This clock only models an already entered test frame.");
+    }
+    [Fact]
+    public async Task HistoricalSourceUsesTheBusinessClockAndItsDerivedCommandKeepsTheReplayFrame()
+    {
+        var source = BatchSources(1)[0]; var at = source.Price.Trade!.Value.EventTimestamp.AddSeconds(1);
+        var clock = new FrameClock(at); var context = Context(out _); context.BusinessClock.Returns(clock);
+        Assert.True(FuturesItiOrderedRuntime.IsCurrentInput(clock, at.AddSeconds(-2).UtcDateTime));
+        Assert.False(FuturesItiOrderedRuntime.IsCurrentInput(clock, at.AddSeconds(-3).UtcDateTime));
+        Assert.False(FuturesItiOrderedRuntime.IsCurrentInput(clock, at.AddTicks(1).UtcDateTime));
+        var root = Root();
+        try
+        {
+            await using var wal = new FuturesItiInputWal(root); await using var runtime = Runtime(context, wal, root);
+            var freeze = typeof(FuturesItiOrderedRuntime).GetMethod("FreezeTrade", BindingFlags.NonPublic | BindingFlags.Instance)!;
+            var command = (GenerateFuturesItiSignalCommand)freeze.Invoke(runtime, [source, true])!;
+            var origin = MessageOrigins.Get(command)!;
+            Assert.Equal(at, origin.OriginatedAtUtc); Assert.Equal(clock.ClockDomainId, origin.ClockDomainId);
+            Assert.Equal(clock.RunId, origin.RunId); Assert.Equal(clock.Generation, origin.Generation);
+            Assert.Equal(clock.ReplayFrameId, origin.ReplayFrameId); Assert.Equal(source.Id, origin.CausationId);
+            var recovered = FuturesItiJournalEnvelope.Decode(FuturesItiJournalEnvelope.Encode(command), 0);
+            Assert.Equal(origin, MessageOrigins.Get(recovered));
+        }
+        finally { Directory.Delete(root, true); }
+    }
     static async ValueTask Invoke(FuturesItiOrderedRuntime runtime,string method,FuturesMarketPriceUpdatedRealtimeEvent source)
             =>await (ValueTask)typeof(FuturesItiOrderedRuntime).GetMethod(method,BindingFlags.NonPublic|BindingFlags.Instance)!.Invoke(runtime,new object[]{source,CancellationToken.None})!;
 

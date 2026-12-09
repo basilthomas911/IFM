@@ -17,12 +17,14 @@ internal sealed class EventFanoutDelivery
     int _remaining;
     int _failures;
     int _finalized;
+    readonly TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayArrivalWork? _replayArrival;
 
     internal EventFanoutDelivery(
         int destinationCount,
         Func<ValueTask> acknowledge,
         Func<ValueTask> negativeAcknowledge,
-        TimeSpan negativeAcknowledgeDelay = default)
+        TimeSpan negativeAcknowledgeDelay = default,
+        TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayArrivalWork? replayArrival = null)
     {
         if (destinationCount <= 0)
             throw new ArgumentOutOfRangeException(
@@ -32,6 +34,7 @@ internal sealed class EventFanoutDelivery
         _acknowledge = acknowledge;
         _negativeAcknowledge = negativeAcknowledge;
         NegativeAcknowledgeDelay = negativeAcknowledgeDelay;
+        _replayArrival = replayArrival;
     }
 
     internal static EventFanoutDelivery Create<T>(
@@ -39,12 +42,13 @@ internal sealed class EventFanoutDelivery
         int destinationCount,
         TimeSpan negativeAcknowledgeDelay,
         ActorType actorType,
-        ILogger? logger = null)
+        ILogger? logger = null,
+        TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayArrivalWork? replayArrival = null)
         => new(
             destinationCount,
             () => SettleAsync(message, false, negativeAcknowledgeDelay, actorType, logger),
             () => SettleAsync(message, true, negativeAcknowledgeDelay, actorType, logger),
-            negativeAcknowledgeDelay);
+            negativeAcknowledgeDelay, replayArrival);
 
     static async ValueTask SettleAsync<T>(INatsJSMsg<T> message, bool negative, TimeSpan delay, ActorType actorType, ILogger? logger)
     {
@@ -112,7 +116,10 @@ internal sealed class EventFanoutDelivery
         var acknowledge = Interlocked.Exchange(ref _acknowledge, null);
         var negativeAcknowledge = Interlocked.Exchange(ref _negativeAcknowledge, null);
         if (Volatile.Read(ref _failures) == 0)
+        {
             await acknowledge!().ConfigureAwait(false);
+            _replayArrival?.ConfirmAdmitted();
+        }
         else
             await negativeAcknowledge!().ConfigureAwait(false);
     }

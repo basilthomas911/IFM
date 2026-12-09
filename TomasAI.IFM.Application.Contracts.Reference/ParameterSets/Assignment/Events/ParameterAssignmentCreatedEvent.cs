@@ -7,7 +7,7 @@ namespace TomasAI.IFM.Domain.Reference.Shared.ParameterSets;
 /// Inherited keys retain the assignment, request fingerprint and audit contract.
 /// Later changes remain separate events and are replayed after this event.
 /// </summary>
-[MessagePackObject]
+[MessagePackObject(AllowPrivate = true)]
 public sealed record ParameterAssignmentCreatedEvent : ParameterAssignmentChangedEvent
 {
     public new const string Actor = "ParameterAssignment";

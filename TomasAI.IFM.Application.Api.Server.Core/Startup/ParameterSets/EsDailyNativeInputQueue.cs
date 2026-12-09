@@ -1,5 +1,10 @@
 using System.Text.Json;
+using System.Buffers;
+using System.Threading.Channels;
 using MessagePack;
+using TomasAI.IFM.Shared.EventModelActor;
+using TomasAI.IFM.Shared.EventModelActor.Contracts;
+using TomasAI.IFM.Shared.Time;
 using TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.State;
 using TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Realtime;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.Commands;
@@ -8,16 +13,100 @@ using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily;
 namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 
 /// <summary>Infrastructure-only outbox of original frozen inputs. Business authority remains in actor event streams.</summary>
-public sealed class EsDailyNativeInputQueue(string directory) : IAsyncDisposable
+public sealed class EsDailyNativeInputQueue(string directory, IReplayDurableEffectTracker? replayEffects = null,
+    TimeProvider? businessClock = null) : IAsyncDisposable
 {
-    public sealed record Lease(FuturesItiInputWal.Position Position, GenerateFuturesItiSignalCommand[] Sources);
+    public sealed record Lease(FuturesItiInputWal.Position Position, GenerateFuturesItiSignalCommand[] Sources,
+        IReplayStagedEffect? ReplayEffect = null);
     public sealed record Capture(long Ordinal, Guid Identity, string PayloadHash);
+    sealed record ReplayWalEnvelope(string Format, byte[] Source, string Origin, string Effect, string Sha256);
+    const string ReplayFormat = "IFM.EsDaily.NativeInput.Replay.v1";
+    readonly TimeProvider? replayClock = ValidateReplay(directory, replayEffects, businessClock);
+    readonly Channel<byte> available = Channel.CreateBounded<byte>(new BoundedChannelOptions(1)
+        { FullMode = BoundedChannelFullMode.DropWrite, AllowSynchronousContinuations = false });
     readonly SemaphoreSlim serial = new(1, 1);
     readonly Dictionary<string, Capture> captured = new(StringComparer.Ordinal);
     FuturesItiInputWal? wal;
     FuturesItiInputWal.Position acknowledged;
     bool disposed;
     Lease? pendingLease;
+
+    static TimeProvider? ValidateReplay(string directory, IReplayDurableEffectTracker? effects, TimeProvider? clock)
+    {
+        if (effects is null && clock is null) return null;
+        if (effects is not IReplayClockBinding binding || !ReferenceEquals(binding.BusinessClock, clock)
+            || clock is not IMessageFrameClockIdentity || !Path.IsPathFullyQualified(directory))
+            throw new ArgumentException("Replay ES input capture requires its exact bound clock/tracker and a run-owned absolute path.");
+        return clock;
+    }
+    (byte[][] Sources, IReplayStagedEffect? Effect, MessageOrigin? Origin) DecodeWal(byte[] bytes, bool claim)
+    {
+        var reader = new MessagePackReader(new ReadOnlySequence<byte>(bytes));
+        if (reader.NextMessagePackType != MessagePackType.Map)
+        {
+            if (replayEffects is not null) throw new InvalidDataException("REPLAY.ES_DAILY_UNFRAMED_WAL");
+            return (ReadSources(bytes), null, null);
+        }
+        if (replayEffects is null) throw new InvalidDataException("REPLAY.ES_DAILY_WAL_REQUIRES_REPLAY_OWNER");
+        var record = ReadReplay(ref reader);
+        if (record.Format != ReplayFormat || record.Source.Length == 0 || Hash(record.Source) != record.Sha256
+            || string.IsNullOrWhiteSpace(record.Effect) || record.Effect.Length > 256)
+            throw new InvalidDataException("REPLAY.ES_DAILY_WAL_IDENTITY_CHANGED");
+        var origin = MessageOriginBinary.Deserialize(record.Origin);
+        var clockIdentity = (IMessageClockIdentity)replayClock!;
+        if (origin.RunId != clockIdentity.RunId || origin.Generation != clockIdentity.Generation || origin.ReplayFrameId is null
+            || origin.ReplayMessageId is null || origin.ClockDomainId != clockIdentity.ClockDomainId)
+            throw new InvalidDataException("REPLAY.ES_DAILY_WAL_GENERATION_FENCED");
+        var effect = claim ? replayEffects.ClaimCommittedEffect(origin, record.Effect, record.Sha256)
+            ?? throw new InvalidOperationException("REPLAY.ES_DAILY_WAL_EFFECT_MISSING") : null;
+        return (ReadSources(record.Source), effect, origin);
+    }
+    static byte[][] ReadSources(byte[] bytes)
+    {
+        var reader = new MessagePackReader(new ReadOnlySequence<byte>(bytes)); var count = reader.ReadArrayHeader();
+        if (count is < 1 or > 64) throw new InvalidDataException("ES_DAILY.NATIVE_WAL_BATCH_CAPACITY");
+        var result = new byte[count][];
+        for (var i = 0; i < count; i++)
+        {
+            var source = reader.ReadBytes();
+            if (source is null || source.Value.Length is < 1 or > 60 * 1024) throw new InvalidDataException("ES_DAILY.NATIVE_WAL_SOURCE_INVALID");
+            result[i] = source.Value.ToArray();
+        }
+        if (!reader.End) throw new InvalidDataException("ES_DAILY.NATIVE_WAL_TRAILING_BYTES");
+        return result;
+    }
+    static byte[] WriteReplay(byte[] source, string origin, string effect, string hash)
+    {
+        var buffer = new ArrayBufferWriter<byte>(); var writer = new MessagePackWriter(buffer);
+        writer.WriteMapHeader(5);
+        writer.Write("format"); writer.Write(ReplayFormat); writer.Write("source"); writer.Write(source.AsSpan());
+        writer.Write("origin"); writer.Write(origin); writer.Write("effect"); writer.Write(effect);
+        writer.Write("sha256"); writer.Write(hash); writer.Flush(); return buffer.WrittenSpan.ToArray();
+    }
+    static ReplayWalEnvelope ReadReplay(ref MessagePackReader reader)
+    {
+        if (reader.ReadMapHeader() != 5) throw new InvalidDataException("REPLAY.ES_DAILY_WAL_SHAPE_INVALID");
+        string format = "", origin = "", effect = "", hash = ""; byte[] source = []; int seen = 0;
+        for (var i = 0; i < 5; i++)
+        {
+            var key = reader.ReadString();
+            var bit = key switch { "format" => 1, "source" => 2, "origin" => 4, "effect" => 8, "sha256" => 16, _ => 0 };
+            if (bit == 0 || (seen & bit) != 0) throw new InvalidDataException("REPLAY.ES_DAILY_WAL_FIELDS_INVALID");
+            seen |= bit;
+            if (key == "source")
+            {
+                var bytes = reader.ReadBytes();
+                if (bytes is null || bytes.Value.Length is < 1 or > 60 * 1024) throw new InvalidDataException("REPLAY.ES_DAILY_WAL_SOURCE_CAPACITY");
+                source = bytes.Value.ToArray(); continue;
+            }
+            var value = reader.ReadString() ?? throw new InvalidDataException("REPLAY.ES_DAILY_WAL_FIELD_MISSING");
+            if (value.Length > 1024) throw new InvalidDataException("REPLAY.ES_DAILY_WAL_FIELD_CAPACITY");
+            switch (key) { case "format": format = value; break; case "origin": origin = value; break;
+                case "effect": effect = value; break; case "sha256": hash = value; break; }
+        }
+        if (!reader.End) throw new InvalidDataException("REPLAY.ES_DAILY_WAL_TRAILING_BYTES");
+        return new(format, source, origin, effect, hash);
+    }
 
     async Task OpenAsync(CancellationToken token)
     {
@@ -36,7 +125,7 @@ public sealed class EsDailyNativeInputQueue(string directory) : IAsyncDisposable
             // An append can commit immediately before a crash interrupts the capture
             // checkpoint. Reconstruct that infrastructure cursor from authentic WAL.
             await foreach (var row in opening.ReplayAsync(token).ConfigureAwait(false))
-                foreach (var payload in MessagePackSerializer.Deserialize<byte[][]>(row.Payload))
+                foreach (var payload in DecodeWal(row.Payload, claim: false).Sources)
                 {
                     var command = FuturesItiJournalEnvelope.Decode(payload, 0); var owner = Owner(command);
                     if (!restored.TryGetValue(owner, out var prior) || command.SourceCursor!.Ordinal > prior.Ordinal)
@@ -86,7 +175,22 @@ public sealed class EsDailyNativeInputQueue(string directory) : IAsyncDisposable
             if (fresh.Count == 0) return;
             // The original batch boundary survives consumer/process restart; a
             // lost actor reply cannot cause different retry command identities.
-            await wal!.AppendAsync(MessagePackSerializer.Serialize(fresh.Select(FuturesItiJournalEnvelope.Encode).ToArray()), token).ConfigureAwait(false);
+            var payload = MessagePackSerializer.Serialize(fresh.Select(FuturesItiJournalEnvelope.Encode).ToArray());
+            IReplayStagedEffect? effect = null;
+            if (replayEffects is not null)
+            {
+                var origin = MessageOrigins.Capture(new object(), replayClock!);
+                if (origin.ReplayFrameId is null) throw new InvalidOperationException("REPLAY.ES_DAILY_INPUT_FRAME_REQUIRED");
+                var identity = $"es-daily-input/{fresh[0].CommandId:N}/{fresh[^1].CommandId:N}";
+                var hash = Hash(payload);
+                effect = replayEffects.PrepareEffect(origin, identity, hash)
+                    ?? throw new InvalidOperationException("REPLAY.ES_DAILY_INPUT_EFFECT_MISSING");
+                try { payload = WriteReplay(payload, MessageOriginBinary.Serialize(origin), identity, hash); }
+                catch { effect.ConfirmRolledBack(); throw; }
+            }
+            await wal!.AppendAsync(payload, token).ConfigureAwait(false);
+            effect?.ConfirmCommitted();
+            available.Writer.TryWrite(1);
             Save("capture-checkpoint.json", captured);
         }
         catch
@@ -107,10 +211,16 @@ public sealed class EsDailyNativeInputQueue(string directory) : IAsyncDisposable
         try
         {
             await OpenAsync(token).ConfigureAwait(false);
+            if (pendingLease is not null) return pendingLease;
             await foreach (var row in wal!.ReplayAsync(token).ConfigureAwait(false))
                 if (After(row.Position, acknowledged))
-                    return pendingLease = new(row.Position, MessagePackSerializer.Deserialize<byte[][]>(row.Payload)
-                        .Select(payload => FuturesItiJournalEnvelope.Decode(payload, 0)).ToArray());
+                {
+                    var decoded = DecodeWal(row.Payload, claim: true);
+                    var commands = decoded.Sources.Select(payload => decoded.Origin is { } origin
+                        ? FuturesItiJournalEnvelope.DecodeCapturedReplayInput(payload, 0, origin)
+                        : FuturesItiJournalEnvelope.Decode(payload, 0)).ToArray();
+                    return pendingLease = new(row.Position, commands, decoded.Effect);
+                }
             return null;
         }
         finally { serial.Release(); }
@@ -122,17 +232,33 @@ public sealed class EsDailyNativeInputQueue(string directory) : IAsyncDisposable
         try
         {
             await OpenAsync(token).ConfigureAwait(false);
-            if (!After(lease.Position, acknowledged)) return;
+            if (!After(lease.Position, acknowledged))
+            {
+                // The consumer checkpoint can commit before WAL reclamation
+                // fails. Retry that exact pending lease through the real ACK.
+                if (ReferenceEquals(lease, pendingLease))
+                {
+                    await wal!.AcknowledgeAsync(lease.Position).ConfigureAwait(false);
+                    pendingLease = null; lease.ReplayEffect?.ConfirmDispatched();
+                }
+                return;
+            }
             if (!ReferenceEquals(lease, pendingLease)) throw new InvalidOperationException("ES_DAILY.QUEUE_LEASE_NOT_OWNED");
             Save("consumer-checkpoint.json", lease.Position);
             acknowledged = lease.Position;
             await wal!.AcknowledgeAsync(lease.Position).ConfigureAwait(false);
             pendingLease = null;
+            lease.ReplayEffect?.ConfirmDispatched();
         }
         finally { serial.Release(); }
     }
 
     static string Hash(byte[] value) => Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(value));
+
+    /// <summary>Coalesced physical wakeup only; the durable WAL remains the
+    /// authority. Recheck Peek after waking, including spurious/stale pulses.</summary>
+    public async ValueTask WaitForAvailableAsync(CancellationToken token)
+        => _ = await available.Reader.ReadAsync(token).ConfigureAwait(false);
 
     void Save<T>(string name, T value)
     {
@@ -145,7 +271,7 @@ public sealed class EsDailyNativeInputQueue(string directory) : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await serial.WaitAsync().ConfigureAwait(false);
-        try { if (disposed) return; disposed = true; if (wal is not null) await wal.DisposeAsync().ConfigureAwait(false); }
+        try { if (disposed) return; disposed = true; available.Writer.TryComplete(); if (wal is not null) await wal.DisposeAsync().ConfigureAwait(false); }
         finally { serial.Release(); }
     }
 }

@@ -1,3 +1,4 @@
+using TomasAI.IFM.Application.Storage.EventSourceDb;
 using TomasAI.IFM.Framework.Storage.Postgres;
 using System.Security.Cryptography;
 using TomasAI.IFM.Application.MarketData.Recovery;
@@ -64,6 +65,7 @@ namespace TomasAI.IFM.Application.Storage.TradeDb;
 /// <param name="timeProvider">The business clock used for caller-visible timestamps.</param>
 public sealed class TradeDbContext(IDbConnectionSettings connectionSettings, IDbContextFactory dbFactory, ISequenceIdGenerator sequenceIdGenerator, ILogger<DbProvider> logger, TimeProvider? timeProvider = null) : ObjectDataRepository<TradeDbContext>(connectionSettings[TradeDbConnection], logger), ITradeDbContext
 {
+    internal PostgresQueryTimeout? ObserverQueryTimeout { get; init; }
     internal static EventLogReadModel MapToStrategyHandoffAuthorization(System.Data.Common.DbDataReader row)
         => new(row.GetInt64(0), row.GetString(1), row.GetString(2), row.GetInt64(3),
             row.GetFieldValue<byte[]>(4), row.GetGuid(5), row.GetString(6), row.GetInt64(7));

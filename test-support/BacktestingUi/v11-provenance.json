@@ -1,0 +1,21 @@
+{
+  "Version": 1,
+  "Scope": "OriginalReadOnlyPublicRunResponses",
+  "RunId": "64c44c2b-4d12-bd77-f934-c63a5148b27c",
+  "Generation": 1,
+  "Synthetic": false,
+  "Filtered": false,
+  "Files": [
+    {
+      "File": "genuine-64c4-original-live-publications-v1.json",
+      "Bytes": 4378,
+      "Sha256": "dd60e4b6305d1ed09846f306a0df90ba031ee7a2d1f5ce9cfe51b02a5bb30030"
+    },
+    {
+      "File": "genuine-64c4-original-live-charts-v1.json",
+      "Bytes": 41795,
+      "Sha256": "1a6011fb7c4ec190fce1700b00fef5f3f0ea5d51e420cf8085935c2bfdd43525"
+    }
+  ],
+  "Notes": "Original complete HTTP JSON bodies retained unchanged. Initial RD PipelineFailed is genuine and must not be hidden. No capabilities, credentials or provider requests."
+}

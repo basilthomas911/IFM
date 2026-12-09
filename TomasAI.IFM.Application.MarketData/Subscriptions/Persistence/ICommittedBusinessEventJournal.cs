@@ -6,6 +6,9 @@ namespace TomasAI.IFM.Application.MarketData.Subscriptions.Persistence;
 public interface ICommittedBusinessEventJournal
 {
     Task<IReadOnlyList<EventLogReadModel>> ReadPendingAsync(IReadOnlyList<string> eventNames, CancellationToken cancellationToken);
+    /// <summary>Reads retained rejections in the owning database for the supplied source-event catalog.</summary>
+    Task<IReadOnlyList<CommittedBusinessProjectionIssue>> ReadIssuesAsync(IReadOnlyList<string> eventNames, CancellationToken cancellationToken)
+        => throw new NotSupportedException("Committed source rejection evidence is unavailable.");
     Task<EventLogReadModel?> ReadPriorAsync(long streamId, long throughEventId, IReadOnlyList<string> eventNames, CancellationToken cancellationToken);
     Task AcknowledgeAsync(long eventId, CancellationToken cancellationToken);
     Task RejectAsync(long eventId, string reasonCode, string detail, CancellationToken cancellationToken);

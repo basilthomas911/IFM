@@ -14,24 +14,23 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IActorService actors, EsDailySourceReadStore sessions,
     IMarketSessionCalendar calendar, TimeProvider clock, IActorSupervisor supervisor, EsDailyDeploymentStore deployments)
 {
+    readonly System.Collections.Concurrent.ConcurrentDictionary<ParameterVersionRef, byte> preparedPermissions = new();
     static readonly TimeZoneInfo Eastern = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
     public async Task<EsDailySessionDefinition?> ResolveAsync(string account, int fund, int portfolio, string contract,
         DateOnly date, CancellationToken token)
     {
         if (!ActorSystemBootstrap.For(supervisor).BusinessIsActive)
             throw new InvalidOperationException("ES_DAILY.APPLICATION_NOT_ACTIVE");
-        var assigned = await parameters.AssignmentAsync(EsDailyParameterScopeModel.Create(account, fund, portfolio), token).ConfigureAwait(false);
-        if (!assigned.Success) throw new InvalidOperationException("ES_DAILY.ASSIGNMENT_OWNER_UNAVAILABLE");
-        if (assigned.Value?.Assignment is not { Enabled: true } assignment) return null;
-        var root = await VersionAsync(assignment.Reference, token).ConfigureAwait(false);
+        var bundle=await ReadAssignedBundleAsync(EsDailyParameterScopeModel.Create(account,fund,portfolio),token).ConfigureAwait(false);
+        if (bundle.Assignment is not { Enabled: true } assignment) return null;
+        var root = bundle.Root;
+        if(root is null||root.Reference!=assignment.Reference)throw new InvalidOperationException("ES_DAILY.EXACT_PUBLICATION_MISSING");
         if (root.Parameters is not EsDailyPortfolioParameterValue value) return null;
         var p = value.Value;
         if (!p.Enabled) return null;
         if (p.AccountAlias != account || p.FundId != fund || p.PortfolioId != portfolio)
             throw new InvalidOperationException("ES_DAILY.ASSIGNED_OWNERSHIP_MISMATCH");
-        var children = new List<ParameterSetVersion>();
-        foreach (var reference in p.Strategies.Concat([p.Filter!, p.Guard!]))
-            children.Add(await VersionAsync(reference, token).ConfigureAwait(false));
+        var children = bundle.Children.ToList();
         var guardParameters = ((EsDailyMorningGuardParameterValue)children[^1].Parameters!).Value;
         if (guardParameters.ForecastMonth < new DateOnly(date.Year, date.Month, 1))
         {
@@ -43,16 +42,8 @@ public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IAct
         var id = new EsDailySessionEntityId(root.Reference.SetId, date, contract, guardParameters.SourceLineage);
         var existing = await sessions.SessionAsync(id, token).ConfigureAwait(false);
         if (existing is not null)
-        {
-            // Historical archive capture is completed evidence, never a competing
-            // active assignment. A durable old input can be acknowledged without
-            // reactivating that date or blocking the next live session.
-            if (existing is { ArchiveImport: not null, Completed: true }) return existing;
-            if (existing.Activation.AssignmentId != assignment.AssignmentId || existing.Activation.AssignmentRevision != assignment.Revision
-                || existing.Activation.Portfolio != Neutral(root.Reference))
-                throw new InvalidOperationException("ES_DAILY.ACTIVE_SESSION_ASSIGNMENT_CHANGED");
-            return existing;
-        }
+            return await ResolveExistingSessionAsync(existing, assignment, root.Reference, token).ConfigureAwait(false);
+        await PrepareCurrentMarketPermissionsAsync(root.Reference, token).ConfigureAwait(false);
         var history = await sessions.HistorySnapshotAsync(id.HistoryId, token).ConfigureAwait(false)
             ?? throw new InvalidOperationException("ES_DAILY.ACTIVATION_HISTORY_MISSING");
         var guard = await sessions.GuardSnapshotAsync(id.HistoryId, guardParameters.CalculationEventId, token).ConfigureAwait(false)
@@ -87,6 +78,48 @@ public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IAct
         if (!reply.Success) throw new InvalidOperationException($"ES_DAILY.DAILY_ACTIVATION_REJECTED: {reply.ErrorMessage}");
         return await sessions.SessionAsync(id, token).ConfigureAwait(false)
             ?? throw new InvalidOperationException("ES_DAILY.DAILY_ACTIVATION_RECEIPT_MISSING");
+    }
+
+    async Task<EsDailySessionDefinition> ResolveExistingSessionAsync(EsDailySessionDefinition existing,
+        ParameterAssignmentRevision assignment, ParameterVersionRef portfolio, CancellationToken token)
+    {
+        // Historical archive capture is completed evidence, never a competing
+        // active assignment. A durable old input cannot publish profiles or reactivate.
+        if (existing is { ArchiveImport: not null, Completed: true }) return existing;
+        if (existing.Activation.AssignmentId != assignment.AssignmentId || existing.Activation.AssignmentRevision != assignment.Revision
+            || existing.Activation.Portfolio != Neutral(portfolio))
+            throw new InvalidOperationException("ES_DAILY.ACTIVE_SESSION_ASSIGNMENT_CHANGED");
+        await PrepareCurrentMarketPermissionsAsync(portfolio, token).ConfigureAwait(false);
+        return existing;
+    }
+
+    // This is business admission, after StartApplication: an explicit actor command
+    // commits compatibility intent. Read-only verification and construction never publish.
+    async Task PrepareCurrentMarketPermissionsAsync(ParameterVersionRef portfolio, CancellationToken token)
+    {
+        if (preparedPermissions.ContainsKey(portfolio)) return;
+        var current = await deployments.FindByPortfolioAsync(portfolio, token).ConfigureAwait(false)
+            ?? throw new InvalidOperationException("ES_DAILY.ASSIGNED_DEPLOYMENT_MISSING");
+        if (current.Receipt.MarketPermissionVersion == 1 && !current.Receipt.MarketPermissionPreparationRequested)
+        { preparedPermissions.TryAdd(portfolio, 0); return; }
+        var command = new ResumeEsDailyDeploymentCommand
+        {
+            EntityId = current.Id, ExpectedRevision = current.Revision, PrepareMarketPermissions = true,
+            CommandId = Identity($"market-permission-prepare-v1|{current.Id.Format()}|{current.Revision}"),
+            Subject = new(ActorType.Command, ResumeEsDailyDeploymentCommand.Actor, ResumeEsDailyDeploymentCommand.Verb, current.Id.Format())
+        };
+        var reply = await actors.RequestAsync<ResumeEsDailyDeploymentCommand, EsDailyDeploymentId>(command, token).ConfigureAwait(false);
+        if (!reply.Success) throw new InvalidOperationException($"ES_DAILY.MARKET_PERMISSION_PREPARATION_REJECTED: {reply.ErrorMessage}");
+        var wait = System.Diagnostics.Stopwatch.StartNew();
+        while (true)
+        {
+            var observed = await deployments.ReadAsync(current.Id, token).ConfigureAwait(false);
+            if (observed?.Receipt.Portfolio != portfolio) throw new InvalidOperationException("ES_DAILY.MARKET_PERMISSION_PREPARATION_OWNER_CHANGED");
+            if (observed.Receipt.MarketPermissionVersion == 1 && !observed.Receipt.MarketPermissionPreparationRequested)
+            { preparedPermissions.TryAdd(portfolio, 0); return; }
+            if (wait.Elapsed >= TimeSpan.FromSeconds(30)) throw new InvalidOperationException("ES_DAILY.MARKET_PERMISSION_PREPARATION_PENDING");
+            await Task.Delay(100, token).ConfigureAwait(false);
+        }
     }
 
     async Task RenewMonthAsync(EsDailyPortfolioParameterSet portfolio, IReadOnlyList<ParameterSetVersion> children,
@@ -143,12 +176,23 @@ public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IAct
         }
     }
 
-    async Task<ParameterSetVersion> VersionAsync(ParameterVersionRef reference, CancellationToken token)
+    /// <summary>Fresh owning query on every input; the existing business bundle validator retains lifecycle/month decisions.</summary>
+    internal async Task<AssignedEsDailyPublicationBundle> ReadAssignedBundleAsync(ParameterAssignmentScope scope,CancellationToken token)
     {
-        var result = await parameters.StateAsync(reference.SetId, token).ConfigureAwait(false);
-        return result.Success ? result.Value?.Versions.SingleOrDefault(row => row.Reference == reference)
-            ?? throw new InvalidOperationException("ES_DAILY.EXACT_PUBLICATION_MISSING")
-            : throw new InvalidOperationException("ES_DAILY.PARAMETER_OWNER_UNAVAILABLE");
+        var resolved = await parameters.AssignedEsDailyBundleAsync(scope, token).ConfigureAwait(false);
+        if (!resolved.Success || resolved.Value is not { } bundle) throw new InvalidOperationException("ES_DAILY.ASSIGNMENT_OWNER_UNAVAILABLE");
+        if(bundle.Failure!=AssignedEsDailyBundleFailure.None)
+            throw new InvalidOperationException(bundle.Failure switch
+            {
+                AssignedEsDailyBundleFailure.AssignmentOwnerUnavailable=>"ES_DAILY.ASSIGNMENT_OWNER_UNAVAILABLE",
+                AssignedEsDailyBundleFailure.ExactPublicationMissing=>"ES_DAILY.EXACT_PUBLICATION_MISSING",
+                AssignedEsDailyBundleFailure.AssignedOwnershipMismatch=>"ES_DAILY.ASSIGNED_OWNERSHIP_MISMATCH",
+                _=>"ES_DAILY.PARAMETER_OWNER_UNAVAILABLE"
+            });
+        if(bundle.Assignment is { } assigned&&assigned.Scope!=scope)throw new InvalidOperationException("ES_DAILY.ASSIGNED_OWNERSHIP_MISMATCH");
+        if(bundle.Assignment is {Enabled:true} assignment&&(bundle.Root is null||bundle.Root.Reference!=assignment.Reference))
+            throw new InvalidOperationException("ES_DAILY.EXACT_PUBLICATION_MISSING");
+        return bundle;
     }
     static EsDailyParameterReference Neutral(ParameterVersionRef reference) => new(reference.SetId, reference.Version, reference.ComponentCode, reference.PayloadSha256);
     static Guid Identity(string value) => new(System.Security.Cryptography.SHA256.HashData(

@@ -46,6 +46,7 @@ public static class EsDailyNativeCommandFactory
         return new()
         {
             CommandId = identity, EntityId = id, SourceEpoch = sourceEpoch, ExpectedRevision = 0, Frames = frames,
+            VerifiedEpochStart = sources[0].VerifiedEpochStart,
             Subject = new(ActorType.Command, ObserveEsDailyFramesCommand.Actor, ObserveEsDailyFramesCommand.Verb, id.Format()),
             NativeCursor = new(first.Dataset, checked((ushort)first.PublisherId), checked((uint)first.InstrumentId),
                 first.Epoch, first.Ordinal, last.Ordinal, sources.Select(value => value.CommandId).ToArray())

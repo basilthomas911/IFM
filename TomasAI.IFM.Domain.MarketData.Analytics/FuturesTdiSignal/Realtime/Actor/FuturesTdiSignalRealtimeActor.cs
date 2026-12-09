@@ -22,9 +22,15 @@ public class FuturesTdiSignalRealtimeActor(
         IsArgumentNull.Named(actorContext as IFuturesTdiSignalRealtimeContext, nameof(actorContext))!;
 
     public const string ActorName = "FuturesTdiSignal";
-    readonly FuturesTdiSignalRealtimeState _state = new((actorContext as IFuturesTdiSignalRealtimeContext)?.Receipts);
+    readonly FuturesTdiSignalRealtimeState _state = new((actorContext as IFuturesTdiSignalRealtimeContext)?.Receipts,
+        (actorContext as IFuturesTdiSignalRealtimeContext)?.TimeProvider);
     CancellationTokenSource? recovering;
     Task recoveryLoop = Task.CompletedTask;
+    IDisposable? replayRecovery;
+    readonly object recoveryGate = new();
+    bool recoveryStopped;
+    int recoveryCallbacks;
+    TaskCompletionSource? recoveryJoined;
     /// <inheritdoc/>
     protected override bool PropagateHandlerFailures => true;
     static readonly ActorTypeId RsiSignalsRoute = new(
@@ -72,6 +78,37 @@ public class FuturesTdiSignalRealtimeActor(
     protected override ValueTask OnApplicationStartup(IEventActorContext<FuturesTdiSignalRealtimeActor> context, CancellationToken cancellationToken)
     {
         recovering = new();
+        if (ActorContext.TimeProvider is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)
+        {
+            var scheduler = ActorContext.ReplayScheduler;
+            if (scheduler is null || !ReferenceEquals(scheduler.BusinessClock, ActorContext.TimeProvider))
+                throw new InvalidOperationException("REPLAY.TDI_RECOVERY.SCHEDULER_NOT_BOUND");
+            var stopping = recovering;
+            lock (recoveryGate) recoveryStopped = false;
+            replayRecovery = scheduler.Schedule(nameof(FuturesTdiSignalRealtimeActor), TimeSpan.FromSeconds(1),
+                TimeSpan.FromSeconds(1), async frameToken =>
+                {
+                    lock (recoveryGate)
+                    {
+                        if (recoveryStopped) return;
+                        if (++recoveryCallbacks == 1) recoveryJoined = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                    }
+                    try
+                    {
+                        using var generation = RealtimeGeneration.Enter();
+                        using var linked = CancellationTokenSource.CreateLinkedTokenSource(frameToken, stopping.Token, RealtimeGeneration.Token);
+                        linked.Token.ThrowIfCancellationRequested();
+                        if (IsRunning && !await _state.RecoverAsync(ActorContext.Projector, linked.Token).ConfigureAwait(false))
+                            throw new IOException("TDI result recovery remains pending in the admitted replay frame.");
+                    }
+                    finally
+                    {
+                        lock (recoveryGate)
+                            if (--recoveryCallbacks == 0) recoveryJoined!.TrySetResult();
+                    }
+                });
+            return ValueTask.CompletedTask;
+        }
         recoveryLoop = RecoverPendingAsync(recovering.Token);
         return ValueTask.CompletedTask;
     }
@@ -82,8 +119,15 @@ public class FuturesTdiSignalRealtimeActor(
         context.RemoveRealtimeRouter(RsiSignalsRoute, Id);
         if (recovering is { } stopping)
         {
+            Task joined;
+            lock (recoveryGate)
+            {
+                recoveryStopped = true;
+                joined = recoveryCallbacks == 0 ? Task.CompletedTask : recoveryJoined!.Task;
+            }
+            replayRecovery?.Dispose(); replayRecovery = null;
             await stopping.CancelAsync().ConfigureAwait(false);
-            try { await recoveryLoop.ConfigureAwait(false); }
+            try { await recoveryLoop.ConfigureAwait(false); await joined.ConfigureAwait(false); }
             catch (OperationCanceledException) when (stopping.IsCancellationRequested) { }
             finally { stopping.Dispose(); recovering = null; recoveryLoop = Task.CompletedTask; }
         }

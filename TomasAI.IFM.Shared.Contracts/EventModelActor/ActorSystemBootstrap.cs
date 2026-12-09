@@ -13,6 +13,7 @@ public sealed class ActorSystemBootstrap
     readonly TaskCompletionSource business = new(TaskCreationOptions.RunContinuationsAsynchronously);
     readonly TaskCompletionSource startup = new(TaskCreationOptions.RunContinuationsAsynchronously);
     readonly HashSet<string> startupActors = new(StringComparer.Ordinal);
+    readonly Dictionary<string, HashSet<string>> preparationCommands = new(StringComparer.Ordinal);
     readonly Dictionary<object, (int Order, Func<CancellationToken, ValueTask> Start, string? Actor)> participants = new();
     readonly Dictionary<ActorMailboxId, TaskCompletionSource> actorActivation = new();
     readonly HashSet<ActorMailboxId> stoppedBeforeActivation = new();
@@ -24,6 +25,32 @@ public sealed class ActorSystemBootstrap
     public void ConfigureStartupActors(IEnumerable<string> names)
     {
         lock (participants) foreach (var name in names) startupActors.Add(name);
+    }
+    /// <summary>Allows only named preparation commands on mixed actors while
+    /// trading remains blocked. Configuration is frozen before startup activation.</summary>
+    public void ConfigurePreparationCommands(IReadOnlyDictionary<string, IReadOnlyCollection<string>> commands)
+    {
+        ArgumentNullException.ThrowIfNull(commands);
+        if (commands.Count > 16 || commands.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || pair.Value is null
+            || pair.Value.Count is < 1 or > 16 || pair.Value.Any(string.IsNullOrWhiteSpace)))
+            throw new ArgumentException("Bounded actor names and explicit preparation verbs are required.", nameof(commands));
+        var copied = commands.ToDictionary(pair => pair.Key, pair => pair.Value.ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
+        lock (participants)
+        {
+            if (startupActive || active) throw new InvalidOperationException("Preparation commands must be configured before activation.");
+            foreach (var (actor, verbs) in copied)
+            { preparationCommands[actor] = verbs; startupActors.Add(actor); }
+        }
+    }
+    public void DemandPreparationCommand(string actorName, string verb)
+    {
+        if (!enabled || BusinessIsActive) return;
+        lock (participants)
+        {
+            if (preparationCommands.TryGetValue(actorName, out var verbs)
+                && (!IsComplete || !startup.Task.IsCompletedSuccessfully || !verbs.Contains(verb)))
+                throw new InvalidOperationException("BOOTSTRAP.PREPARATION_COMMAND_ONLY: " + actorName + "/" + verb);
+        }
     }
     bool IsStartupActor(string? name) => name is not null && startupActors.Contains(name);
 

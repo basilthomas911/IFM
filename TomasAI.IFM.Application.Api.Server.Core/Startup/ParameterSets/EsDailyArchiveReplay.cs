@@ -75,8 +75,12 @@ public static class EsDailyArchiveReplay
         FuturesAtrAccumulatorCheckpoint? atr;
         decimal? atrValue;
         long end;
+        EsDailyIndicatorEvidence? readyEvidence;
         public void Apply(EsDailyArchiveBar bar)
         {
+            // Evidence contains only immutable scalar fields. It belongs to this
+            // instance's applied bar and cannot survive an apply/reset/gap.
+            readyEvidence = null;
             if (bar.EndNs - bar.StartNs != 300 * Second || bar.High < bar.Low || bar.Close > bar.High || bar.Close < bar.Low
                 || bar.LastTradeNs < bar.StartNs || bar.LastTradeNs >= bar.EndNs || bar.StartNs < end)
                 throw new InvalidDataException("ES_DAILY.ARCHIVE_BAR_INVALID");
@@ -93,7 +97,7 @@ public static class EsDailyArchiveReplay
         {
             var expected = (ns - Second) / (300 * Second) * (300 * Second);
             return end == expected && atrValue > 0 && ema?.Ema20 is { } e20 && ema.Ema50 is { } e50 && ema.Ema200 is { } e200
-                ? new() { BarEndNs = end, PublishedNs = end + Second, Ema20 = (double)e20, Ema50 = (double)e50, Ema200 = (double)e200,
+                ? readyEvidence ??= new() { BarEndNs = end, PublishedNs = end + Second, Ema20 = (double)e20, Ema50 = (double)e50, Ema200 = (double)e200,
                     Atr14 = (double)atrValue.Value, EmaEventId = Identity($"archive-ema|{contract}|{end}"), AtrEventId = Identity($"archive-atr|{contract}|{end}") }
                 : null;
         }

@@ -38,8 +38,6 @@ public sealed class ApplicationSchemaInitializer(
             services.GetRequiredService<PortfolioSchemaDb>().CreateAllAsync,
             services.GetRequiredService<ReferenceSchemaDb>().CreateAllAsync,
             services.GetRequiredService<SequenceIdSchemaDb>().CreateAllAsync,
-            () => services.GetRequiredService<PortfolioFinancialSchema>()
-                .InitializeAsync(cancellationToken),
             services.GetRequiredService<MarketDataSchemaDb>().CreateAllAsync,
             services.GetRequiredService<TradeTickQuoteSchemaDb>().CreateAllAsync,
             services.GetRequiredService<MarketDataServiceSchemaDb>().CreateAllAsync,
@@ -59,6 +57,11 @@ public sealed class ApplicationSchemaInitializer(
                 token.ThrowIfCancellationRequested();
                 await initialize().ConfigureAwait(false);
             }).ConfigureAwait(false);
+        // PortfolioSchemaDb creates the same financial namespace/tables used
+        // by this transactional registration. IF NOT EXISTS is not concurrency
+        // control for fresh PostgreSQL namespaces or relation types.
+        await services.GetRequiredService<PortfolioFinancialSchema>()
+            .InitializeAsync(cancellationToken).ConfigureAwait(false);
         await services.GetRequiredService<TradeStrategyFamilyBootstrapper>().EnsureV1Async();
         await services.GetRequiredService<StrategyCatalogMigration>().EnsureAsync();
     }

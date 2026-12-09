@@ -7,7 +7,7 @@ using TomasAI.IFM.Shared.EventSourcing;
 namespace TomasAI.IFM.Application.Api.Nats.Client;
 
 /// <summary>Uses standard typed NATS transport without nested serialization or replacement operation identities.</summary>
-public sealed class PortfolioFinancialApi(IActorProducer producer) : NatsClientApi(producer), IPortfolioFinancialApi, IPortfolioOrderCompositionApi
+public sealed class PortfolioFinancialApi(IActorProducer producer, TimeProvider? timeProvider = null) : NatsClientApi(producer, timeProvider), IPortfolioFinancialApi, IPortfolioOrderCompositionApi
 {
     public ValueTask<ServiceResult<FunctionResult<PortfolioOrderCompositionCompletedEvent, PortfolioOrderCompositionFailedEvent>>> EvaluateAsync(
         EvaluatePortfolioOrderCompositionCommand request, CancellationToken cancellationToken = default)
@@ -185,7 +185,7 @@ public sealed class PortfolioFinancialApi(IActorProducer producer) : NatsClientA
         var entity = new LedgerPortfolioId(scope.PortfolioId);
         var subject = new ActorSubject(ActorType.Query, actor, verb, entity.Format());
         var correlationId = PortfolioRequestCorrelation.CurrentOrNew();
-        var requestedAtUtc = DateTime.UtcNow;
+        var requestedAtUtc = BusinessTimeProvider.GetUtcNow().UtcDateTime;
         object query = parameters switch
         {
             GetFinancialLedgerConfigurationRequest value => new GetFinancialLedgerConfigurationQuery(value) { Subject = subject, EntityId = entity, Scope = scope, CorrelationId = correlationId, RequestedAtUtc = requestedAtUtc },

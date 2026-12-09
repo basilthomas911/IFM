@@ -138,6 +138,22 @@ public static class PortfolioOrderCompositionModel
             throw new ArgumentException("Portfolio order composition input is incomplete or invalid.", nameof(request));
         if (book.PortfolioId != request.PortfolioId || !book.MigrationQualified)
             throw new InvalidOperationException("Portfolio financial authority is unavailable.");
+        if (candidate.FuturesFunding is not null && candidate.FuturesStopRisk is null)
+            throw new ArgumentException("Published ES funding requires its exact stop policy evidence.",nameof(request));
+        if (candidate.FuturesStopRisk is { } stop && (!stop.IsValid || candidate.FuturesFunding is not {IsValid:true} funding
+            || funding.PolicyId!=stop.PolicyId||funding.PolicyVersion!=stop.PolicyVersion||funding.PolicyHash!=stop.PolicyHash
+            || funding.CompositionHash!=candidate.EvidenceHash||funding.ExecutionAccount!=candidate.BrokerAccountAlias
+            || funding.Evidence.ObservedAtUtc>request.RequestedAtUtc||funding.Evidence.ValidUntilUtc<candidate.ValidUntilUtc
+            || funding.Evidence.ValidUntilUtc<=request.RequestedAtUtc||candidate.RequiredCapital!=funding.TotalCashFundingUsd
+            || candidate.DecisionHorizon != "Daily"
+            || candidate.ProductSymbol != "ES" || candidate.ProductCurrency != "USD"
+            || book.Environment != "Emulator" || candidate.ProductExchange is not ("CME" or "XCME")
+            || candidate.BrokerEnvironment != PortfolioBrokerEnvironment.Emulator
+            || candidate.Components.Length != 1 || candidate.Components[0].Legs.Length != 1
+            || candidate.Components[0].Legs[0].AssetFamily != PortfolioExecutionAssetFamily.Futures
+            || candidate.Components[0].Legs[0].CashMultiplier != 50
+            || Math.Abs(candidate.Components[0].Legs[0].SignedQuantity) != 1))
+            throw new ArgumentException("Explicit ES/Daily stop admission evidence is invalid.", nameof(request));
 
     }
 
@@ -164,7 +180,7 @@ public static class PortfolioOrderCompositionModel
                 return false;
             }
             if (deployment.MaximumRiskPerTrade > 0
-                && Math.Max(candidate.MaximumLoss, candidate.StressLoss) > deployment.MaximumRiskPerTrade)
+                && AdmissionLossCharge(candidate) > deployment.MaximumRiskPerTrade)
             {
                 reason = "MaximumRiskPerTradeExceeded";
                 return false;
@@ -292,8 +308,8 @@ public static class PortfolioOrderCompositionModel
         return measure switch
         {
             CapacityMeasure.SettlementCash => candidate.RequiredCapital,
-            CapacityMeasure.LossCharge => Math.Max(candidate.MaximumLoss, candidate.StressLoss),
-            CapacityMeasure.Margin => candidate.RequiredCapital,
+            CapacityMeasure.LossCharge => AdmissionLossCharge(candidate),
+            CapacityMeasure.Margin => candidate.FuturesFunding?.MarginRequirementUsd ?? candidate.RequiredCapital,
             CapacityMeasure.GrossNotional => candidate.Notional,
             CapacityMeasure.GrossContracts => grossContracts,
             CapacityMeasure.PositionSlots => 1,
@@ -303,6 +319,9 @@ public static class PortfolioOrderCompositionModel
             _ => throw new InvalidOperationException($"Unsupported accepted capacity measure {measure}.")
         };
     }
+
+    static decimal AdmissionLossCharge(PortfolioOrderCandidate candidate) => candidate.FuturesStopRisk?.LossCharge
+        ?? Math.Max(candidate.MaximumLoss, candidate.StressLoss);
 
     static (CapacityScopeKind, string, CapacityMeasure, CapacityUnit) Key(CapacityExposure value)
         => (value.ScopeKind, value.ScopeKey, value.Measure, value.Unit);

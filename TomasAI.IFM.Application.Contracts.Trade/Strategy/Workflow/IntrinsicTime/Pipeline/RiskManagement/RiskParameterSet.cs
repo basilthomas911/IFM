@@ -23,6 +23,9 @@ public sealed record RiskParameterSet
     [JsonRequired] public decimal FeePerGrossContract { get; init; } = 5m;
     [JsonRequired] public decimal VariationReservePerGrossContract { get; init; } = 1000m;
     [JsonRequired] public decimal IncrementalLossReserve { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? FuturesLossBasis { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public decimal? FuturesRoundTripCommissionUsd { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public int? FuturesExecutionAllowanceTicks { get; init; }
 
     static readonly JsonSerializerOptions Options = new()
     {
@@ -30,7 +33,8 @@ public sealed record RiskParameterSet
         Converters = { new TradeSelectionPolicy.CanonicalDecimalConverter() }
     };
 
-    public RiskSizingPolicy Sizing() => new(TargetHorizon, MaximumUnits, PerTradeRiskFraction);
+    public RiskSizingPolicy Sizing() => new(TargetHorizon, MaximumUnits, PerTradeRiskFraction,
+        FuturesLossBasis, FuturesRoundTripCommissionUsd, FuturesExecutionAllowanceTicks);
     public string Serialize() { Validate(); return JsonSerializer.Serialize(this, Options); }
     public string Hash() => TradeSelectionPolicy.HashJson(Serialize());
     public static RiskParameterSet Read(string json)
@@ -42,13 +46,20 @@ public sealed record RiskParameterSet
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0015", Justification = "This parameterless model validation reports malformed persisted instance content, not a caller argument.")]
     public void Validate()
     {
-        if (SchemaVersion != 1 || ParameterSetId == Guid.Empty || Version <= 0
+        if (SchemaVersion is not (1 or 2) || ParameterSetId == Guid.Empty || Version <= 0
             || TargetHorizon is not (TimeFrameType.Daily or TimeFrameType.Weekly or TimeFrameType.Monthly)
             || !string.Equals(Root,"ES",StringComparison.Ordinal) || !string.Equals(Currency,"USD",StringComparison.Ordinal) || !string.Equals(Environment,"Emulator",StringComparison.Ordinal) || !string.Equals(RiskCapitalBasis,"AvailableSettledCash",StringComparison.Ordinal)
             || MaximumUnits is <= 0 or > 100 || PerTradeRiskFraction is <= 0 or > 1 || MarginMethodVersion != 1
             || MarginPerGrossContract is <= 0 or > 1000000 || FeePerGrossContract is < 0 or > 1000
             || VariationReservePerGrossContract is < 0 or > 1000000 || IncrementalLossReserve is < 0 or > 1000000)
             throw new ArgumentException("RM.CONFIG.INVALID");
+        if (SchemaVersion == 1
+            ? FuturesLossBasis is not null || FuturesRoundTripCommissionUsd is not null || FuturesExecutionAllowanceTicks is not null
+            : Version < 2 || TargetHorizon != TimeFrameType.Daily || MaximumUnits != 1
+                || FuturesLossBasis != EsDailyStopRiskPolicy.Basis || FuturesRoundTripCommissionUsd is null
+                || FuturesExecutionAllowanceTicks is null || FuturesRoundTripCommissionUsd < FeePerGrossContract
+                || FuturesRoundTripCommissionUsd is < 0 or > 2000 || FuturesExecutionAllowanceTicks is < 0 or > 10000)
+            throw new ArgumentException("RM.CONFIG.ES_DAILY_STOP_RISK_INVALID");
     }
     /// <summary>Three stable draft identities, one per horizon. Creation does not publish, assign or activate them.</summary>
     public static RiskParameterSet Default(TimeFrameType horizon) => new()

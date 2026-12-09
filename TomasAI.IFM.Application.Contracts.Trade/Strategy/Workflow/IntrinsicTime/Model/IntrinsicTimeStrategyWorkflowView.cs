@@ -100,5 +100,9 @@ public sealed record IntrinsicTimeStrategyWorkflowView
     [Key(44)] [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     [Newtonsoft.Json.JsonProperty(DefaultValueHandling = Newtonsoft.Json.DefaultValueHandling.Ignore)]
     public Guid DecisionRuntimeSessionId { get; init; }
+    /// <summary>Analysis remains visible while execution belongs exclusively to another strategy owner.</summary>
+    [Key(45), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    [Newtonsoft.Json.JsonProperty(DefaultValueHandling = Newtonsoft.Json.DefaultValueHandling.Ignore)]
+    public bool AnalysisOnly { get; init; }
 
 }

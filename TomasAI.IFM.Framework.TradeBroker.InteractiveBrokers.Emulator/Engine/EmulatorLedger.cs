@@ -35,7 +35,9 @@ public sealed partial class EmulatorLedger
     public EmulatorLedger(EmulatorScenario scenario, IEmulatorClock clock)
         : this(scenario, clock, new InMemoryEmulatorLedgerStore()) { }
 
-    public EmulatorLedger(EmulatorScenario scenario, IEmulatorClock clock, IEmulatorLedgerStore store)
+    readonly IEmulatorObservationCommitTracker? observationCommitTracker;
+    public EmulatorLedger(EmulatorScenario scenario, IEmulatorClock clock, IEmulatorLedgerStore store,
+        IEmulatorObservationCommitTracker? observationCommitTracker = null)
     {
         ArgumentNullException.ThrowIfNull(scenario);
         ArgumentNullException.ThrowIfNull(store);
@@ -45,7 +47,29 @@ public sealed partial class EmulatorLedger
         if (scenario.StartingCash < 0 || scenario.PerLegCommission < 0 ||
             scenario.MaximumQuoteAge <= TimeSpan.Zero || scenario.MaximumStrategyUnitsPerFill <= 0)
             throw new ArgumentOutOfRangeException(nameof(scenario));
-        if (scenario.RequirePublishedMarketQuotes && (scenario.Faults is not null || clock is not SystemEmulatorClock))
+        var historical = clock as IBacktestingEmulatorClock;
+        if (scenario.ReplaySlippageTicks is < 0 or > 1000 || scenario.ReplayBrokerResponseLatency < TimeSpan.Zero
+            || scenario.ReplayBrokerResponseLatency > TimeSpan.FromMinutes(1)
+            || (scenario.ReplaySlippageTicks != 0 || scenario.ReplayBrokerResponseLatency > TimeSpan.Zero) && historical is null
+            || scenario.ReplayBrokerResponseLatency > TimeSpan.Zero && clock is not IBacktestingBrokerResponseScheduler)
+            throw new ArgumentException("Explicit replay execution settings require the owned historical broker scheduler.", nameof(scenario));
+        if (scenario.FuturesCashPolicy is not (EmulatorFuturesCashPolicies.LegacyPrincipal or EmulatorFuturesCashPolicies.IntradayEsVariationMargin)
+            || scenario.FuturesCashPolicy == EmulatorFuturesCashPolicies.IntradayEsVariationMargin
+                && (historical is null || scenario.IntradayFuturesMarginPerContractUsd is not > 0)
+            || scenario.FuturesCashPolicy == EmulatorFuturesCashPolicies.LegacyPrincipal && scenario.IntradayFuturesMarginPerContractUsd is not null)
+            throw new ArgumentException("Explicit run-owned intraday ES cash policy and positive margin are required; legacy ledgers keep their original economics.", nameof(scenario));
+        if (observationCommitTracker is not null && historical is null)
+            throw new ArgumentException("Replay observation tracking requires a Backtesting clock.", nameof(observationCommitTracker));
+        if (observationCommitTracker is not null) observationCommitTracker.VerifyOwner(historical!, scenario.AccountAlias);
+        this.observationCommitTracker = observationCommitTracker;
+        var historicalScope = historical is { RunId: var run, RunGeneration: > 0 } && run != Guid.Empty
+            ? "backtesting/" + run.ToString("N") + "/" + historical.RunGeneration.ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
+        if (historical is not null && (historicalScope is null || historical.IsolationScope != historicalScope ||
+            scenario.IsolationScope != historicalScope || !scenario.RequirePublishedMarketQuotes || scenario.Faults is not null))
+            throw new ArgumentException("Backtesting requires its matching run ledger scope, original published quotes and no fault injection.", nameof(scenario));
+        if (scenario.IsolationScope.StartsWith("backtesting/", StringComparison.Ordinal) && historical is null)
+            throw new ArgumentException("Backtesting requires an explicitly identified historical clock.", nameof(clock));
+        if (scenario.RequirePublishedMarketQuotes && (scenario.Faults is not null || clock is not SystemEmulatorClock && historical is null))
             throw new ArgumentException("Development trading requires the system clock and disables fault injection.", nameof(scenario));
         _scenario = scenario;
         _clock = clock;
@@ -56,12 +80,29 @@ public sealed partial class EmulatorLedger
         {
             if (checkpoint.IsolationScope != scenario.IsolationScope || checkpoint.AccountAlias != scenario.AccountAlias)
                 throw new InvalidDataException("Emulator checkpoint scope/account mismatch. Legacy checkpoints require an explicit audited migration; test ledgers cannot open development trading data.");
+            if ((checkpoint.FuturesCashPolicy ?? EmulatorFuturesCashPolicies.LegacyPrincipal) != scenario.FuturesCashPolicy
+                || checkpoint.IntradayFuturesMarginPerContractUsd != scenario.IntradayFuturesMarginPerContractUsd)
+                throw new InvalidDataException("Emulator checkpoint futures cash policy/margin differs; economic history cannot be reinterpreted.");
+            if ((checkpoint.ReplaySlippageTicks ?? 0) != scenario.ReplaySlippageTicks
+                || (checkpoint.ReplayBrokerResponseLatencyTicks ?? 0) != (scenario.ReplayBrokerResponseLatency ?? TimeSpan.Zero).Ticks)
+                throw new InvalidDataException("Emulator checkpoint execution cost/latency profile differs.");
             RestoreCheckpoint(checkpoint);
         }
         _committed = CreateCheckpoint();
+        // Whole-run resumption is unsupported. A retained future operation may
+        // only be reconstructed before its due instant under the same clock.
+        if (pendingReplayOperations.Count != 0)
+            throw new InvalidDataException("Retained pending replay dispatches require failed-run reconciliation; automatic run resumption is unsupported.");
     }
 
     public string AccountAlias => _scenario.AccountAlias;
+    /// <summary>Rejects binding a replay quote owner to another ledger clock.
+    /// This checks object ownership without changing the clock or ledger mode.</summary>
+    public void VerifyBacktestingClock(IBacktestingEmulatorClock expected)
+    {
+        ArgumentNullException.ThrowIfNull(expected);
+        if (!ReferenceEquals(_clock, expected)) throw new InvalidOperationException("EM.BACKTEST.CLOCK_OWNER_MISMATCH");
+    }
     public long Generation { get { lock (_sync) { RequireCommitted(); return _generation; } } }
     public ImmutableArray<EmulatorJournalEntry> Journal { get { lock (_sync) { RequireCommitted(); return [.. _journal]; } } }
     public string LedgerHash
@@ -82,16 +123,22 @@ public sealed partial class EmulatorLedger
         ArgumentNullException.ThrowIfNull(request);
         lock (_sync)
         {
-            return Transact(() =>
+            var result = Transact(() =>
             {
                 var hash = Fingerprint(request);
-                if (_operations.TryGetValue(request.OperationId, out var prior))
+                if (executingReplayOperation != request.OperationId && _operations.TryGetValue(request.OperationId, out var prior))
                     return string.Equals(prior.Hash,hash,StringComparison.Ordinal) ? prior.Receipt : Receipt(request.OperationId, request.BrokerOrderId, FrameworkDispatchOutcome.RejectedLocally, "EM.OPERATION.CONFLICT", "Operation ID was reused with different content.");
                 var failure = Validate(request);
                 if (failure is not null)
                     return StoreAndPersist(request.OperationId, hash, Receipt(request.OperationId, request.BrokerOrderId, FrameworkDispatchOutcome.RejectedLocally, failure.Value.Code, failure.Value.Detail));
                 if (_orders.TryGetValue(request.BrokerOrderId, out var existing))
                     return StoreAndPersist(request.OperationId, hash, Receipt(request.OperationId, request.BrokerOrderId, FrameworkDispatchOutcome.RejectedLocally, "EM.ORDER.EXISTS", $"Order already exists at revision {existing.Revision}."));
+                if (DelayReplay(request.OperationId))
+                {
+                    if (ReplayTarget(request.BrokerOrderId) is not null)
+                        return StoreAndPersist(request.OperationId, hash, Receipt(request.OperationId, request.BrokerOrderId, FrameworkDispatchOutcome.RejectedLocally, "EM.ORDER.EXISTS", "An order with this identity is already queued."));
+                    return QueueReplay(hash, place: request);
+                }
                 _orders.Add(request.BrokerOrderId, new OrderState(request));
                 Append("Place", request.BrokerOrderId, request.OperationId);
                 var receipt = Faults.PlaceDispatchOutcomeUnknown
@@ -107,6 +154,8 @@ public sealed partial class EmulatorLedger
                     CommitAndPublish(new FrameworkBrokerObservation { Kind = FrameworkObservationKind.Acknowledged, ObservationId = ObservationId("ack", request.BrokerOrderId, _sequence), AccountAlias = AccountAlias, BrokerOrderId = request.BrokerOrderId, OperationId = request.OperationId, ComponentId = request.ComponentId, OrderRevision = 1, SourceEpoch = _generation, SourceSequence = _sequence, OccurredAtUtc = _clock.UtcNow });
                 return receipt;
             });
+            ScheduleOrderExpiry(request.BrokerOrderId);
+            return result;
         }
     }
 
@@ -118,12 +167,14 @@ public sealed partial class EmulatorLedger
             return Transact(() =>
             {
                 var hash = Fingerprint(request);
-                if (_operations.TryGetValue(request.OperationId, out var prior))
+                if (executingReplayOperation != request.OperationId && _operations.TryGetValue(request.OperationId, out var prior))
                     return string.Equals(prior.Hash,hash,StringComparison.Ordinal) ? prior.Receipt : Receipt(request.OperationId, request.BrokerOrderId, FrameworkDispatchOutcome.RejectedLocally, "EM.OPERATION.CONFLICT", "Operation ID was reused with different content.");
-                if (!string.Equals(request.AccountAlias,AccountAlias,StringComparison.Ordinal) || !_orders.TryGetValue(request.BrokerOrderId, out var order) || order.Cancelled || order.Filled)
+                var order = DelayReplay(request.OperationId) ? ReplayTarget(request.BrokerOrderId) : _orders.GetValueOrDefault(request.BrokerOrderId);
+                if (!string.Equals(request.AccountAlias,AccountAlias,StringComparison.Ordinal) || order is null || order.Cancelled || order.Filled)
                     return StoreAndPersist(request.OperationId, hash, Receipt(request.OperationId, request.BrokerOrderId, FrameworkDispatchOutcome.RejectedLocally, "EM.ORDER.UNAVAILABLE", "Working order/account was not found."));
                 if (request.ExpectedRevision != order.Revision || !ValidLimit(request.NewSignedNetDebitLimit, order.Request))
                     return StoreAndPersist(request.OperationId, hash, Receipt(request.OperationId, request.BrokerOrderId, FrameworkDispatchOutcome.RejectedLocally, "EM.LIMIT.INVALID", "Expected revision or approved price envelope is invalid."));
+                if (DelayReplay(request.OperationId)) return QueueReplay(hash, modify: request);
                 order.Revision++;
                 order.Limit = request.NewSignedNetDebitLimit;
                 // Later authoritative fills belong to the most recently accepted mutation. Keeping
@@ -162,10 +213,12 @@ public sealed partial class EmulatorLedger
             return Transact(() =>
             {
                 var hash = Fingerprint(request);
-                if (_operations.TryGetValue(request.OperationId, out var prior))
+                if (executingReplayOperation != request.OperationId && _operations.TryGetValue(request.OperationId, out var prior))
                     return string.Equals(prior.Hash,hash,StringComparison.Ordinal) ? prior.Receipt : Receipt(request.OperationId, request.BrokerOrderId, FrameworkDispatchOutcome.RejectedLocally, "EM.OPERATION.CONFLICT", "Operation ID was reused with different content.");
-                if (!string.Equals(request.AccountAlias,AccountAlias,StringComparison.Ordinal) || !_orders.TryGetValue(request.BrokerOrderId, out var order) || request.ExpectedRevision != order.Revision)
+                var order = DelayReplay(request.OperationId) ? ReplayTarget(request.BrokerOrderId) : _orders.GetValueOrDefault(request.BrokerOrderId);
+                if (!string.Equals(request.AccountAlias,AccountAlias,StringComparison.Ordinal) || order is null || request.ExpectedRevision != order.Revision)
                     return StoreAndPersist(request.OperationId, hash, Receipt(request.OperationId, request.BrokerOrderId, FrameworkDispatchOutcome.RejectedLocally, "EM.CANCEL.INVALID", "Order/account or revision is invalid."));
+                if (DelayReplay(request.OperationId)) return QueueReplay(hash, cancel: request);
                 if (!order.Filled && !order.Cancelled)
                 {
                     order.Cancelled = true;
@@ -178,7 +231,19 @@ public sealed partial class EmulatorLedger
     }
 
     /// <summary>Updates one transient top-of-book quote and evaluates only working orders that use its contract.</summary>
-    public int PublishQuote(EmulatorQuote quote)
+    public int PublishQuote(EmulatorQuote quote) => PublishQuoteCore(quote, retainUnmatchedReceipt: true);
+
+    /// <summary>Replay has a single ordered source owner and cannot resume a
+    /// failed worker. Retain its latest real book in memory; persist accepted
+    /// matches and financial facts through the normal atomic transaction. Idle
+    /// quotes do not grow the financial checkpoint or manufacture revisions.</summary>
+    public int PublishBacktestingQuote(IBacktestingEmulatorClock owner, EmulatorQuote quote)
+    {
+        VerifyBacktestingClock(owner);
+        return PublishQuoteCore(quote, retainUnmatchedReceipt: false);
+    }
+
+    int PublishQuoteCore(EmulatorQuote quote, bool retainUnmatchedReceipt)
     {
         ArgumentNullException.ThrowIfNull(quote);
         lock (_sync)
@@ -197,9 +262,13 @@ public sealed partial class EmulatorLedger
                     if (completed.Quote != quote) throw new InvalidDataException("Emulator quote identity reused with another book.");
                     return 0;
                 }
-                if (_latestQuotes.TryGetValue(quote.ContractId, out var previous) &&
-                    (quote.MarketTimeUtc < previous.MarketTimeUtc ||
-                     quote.SourceEpoch == previous.SourceEpoch && quote.SourceSequence <= previous.SourceSequence)) return 0;
+                if (_latestQuotes.TryGetValue(quote.ContractId, out var previous))
+                {
+                    if (!retainUnmatchedReceipt && QuoteIdentity(previous) == identity && previous != quote)
+                        throw new InvalidDataException("Emulator replay quote identity reused with another book.");
+                    if (quote.MarketTimeUtc < previous.MarketTimeUtc ||
+                        quote.SourceEpoch == previous.SourceEpoch && quote.SourceSequence <= previous.SourceSequence) return 0;
+                }
                 _latestQuotes[quote.ContractId] = quote;
                 var candidates = _orders.Values
                     .Where(order => (!order.Cancelled || Faults.AllowFillsAfterCancel) && !order.Filled &&
@@ -223,9 +292,59 @@ public sealed partial class EmulatorLedger
                     }
                     if (complete && TryMatch(brokerOrderId, quotes)) matched++;
                 }
-                _quoteReceipts.Add(identity, new(quote, matched));
-                Persist();
+                if (retainUnmatchedReceipt || matched != 0)
+                {
+                    _quoteReceipts.Add(identity, new(quote, matched));
+                    Persist();
+                }
                 return matched;
+            });
+        }
+    }
+
+    /// <summary>Records an explicitly unavailable book without a fill. The zero
+    /// marker replaces the executable cache and retains ordering/deduplication
+    /// evidence, so a delayed prior quote cannot revive the withdrawn book.</summary>
+    public bool WithdrawQuote(string contractId, DateTime marketTimeUtc, long sourceEpoch, long sourceSequence, string? marketDataSource)
+        => WithdrawQuoteCore(contractId, marketTimeUtc, sourceEpoch, sourceSequence, marketDataSource, true);
+
+    public bool WithdrawBacktestingQuote(IBacktestingEmulatorClock owner, string contractId, DateTime marketTimeUtc,
+        long sourceEpoch, long sourceSequence, string? marketDataSource)
+    {
+        VerifyBacktestingClock(owner);
+        return WithdrawQuoteCore(contractId, marketTimeUtc, sourceEpoch, sourceSequence, marketDataSource, false);
+    }
+
+    bool WithdrawQuoteCore(string contractId, DateTime marketTimeUtc, long sourceEpoch, long sourceSequence,
+        string? marketDataSource, bool retainRepeatedWithdrawal)
+    {
+        var marker = new EmulatorQuote(contractId, 0, 0, 0, 0, marketTimeUtc, sourceEpoch, sourceSequence, marketDataSource);
+        lock (_sync)
+        {
+            return Transact(() =>
+            {
+                if (string.IsNullOrWhiteSpace(contractId) || marketTimeUtc.Kind != DateTimeKind.Utc ||
+                    sourceEpoch <= 0 || sourceSequence <= 0 || marketTimeUtc > _clock.UtcNow ||
+                    _clock.UtcNow - marketTimeUtc > _scenario.MaximumQuoteAge ||
+                    (_scenario.RequirePublishedMarketQuotes && !HasMarketProvenance(marker))) return false;
+                var identity = QuoteIdentity(marker);
+                if (_quoteReceipts.TryGetValue(identity, out var prior))
+                {
+                    if (prior.Quote != marker) throw new InvalidDataException("Emulator quote identity reused for a withdrawal.");
+                    return false;
+                }
+                if (_latestQuotes.TryGetValue(contractId, out var previous) &&
+                    (marketTimeUtc < previous.MarketTimeUtc || sourceEpoch == previous.SourceEpoch && sourceSequence <= previous.SourceSequence)) return false;
+                _latestQuotes[contractId] = marker;
+                // The first unavailable marker must survive recovery. Once the
+                // durable book is already unavailable, advancing its source
+                // high-water mark does not require another checkpoint.
+                if (retainRepeatedWithdrawal || previous is null || previous.Bid != 0 || previous.Ask != 0)
+                {
+                    _quoteReceipts.Add(identity, new(marker, 0));
+                    Persist();
+                }
+                return true;
             });
         }
     }
@@ -241,8 +360,12 @@ public sealed partial class EmulatorLedger
             {
                 if (_quarantines.Values.Any(q => q.BrokerOrderIds.Contains(brokerOrderId, StringComparer.Ordinal)) || Faults.DisconnectMarketMatching ||
                     !_orders.TryGetValue(brokerOrderId, out var order) ||
-                    order.Cancelled && !Faults.AllowFillsAfterCancel || order.Filled ||
-                    _clock.UtcNow > order.Request.ValidUntilUtc) return false;
+                    order.Cancelled && !Faults.AllowFillsAfterCancel || order.Filled) return false;
+                if (_clock.UtcNow >= order.Request.ValidUntilUtc)
+                {
+                    ExpireOrder(order);
+                    return false;
+                }
                 var matchKey = MatchIdentity(brokerOrderId, order.Revision, quotes);
                 if (_matchReceipts.TryGetValue(matchKey, out var completedMatch))
                 {
@@ -278,7 +401,9 @@ public sealed partial class EmulatorLedger
                         executableSize -= ConsumedLiquidity(quote, leg.SignedQuantity > 0);
                     if (executableSize <= 0) return false;
                     availableStrategyUnits = Math.Min(availableStrategyUnits, executableSize);
-                    netDebit += (leg.SignedQuantity > 0 ? quote.Ask : -quote.Bid) * Math.Abs(leg.SignedQuantity);
+                    var executablePrice = ReplayFillPrice(leg, quote, order.Request.TickIncrement);
+                    if (executablePrice <= 0 || ReplayExecutionConfigured && (quote.Bid % order.Request.TickIncrement != 0 || quote.Ask % order.Request.TickIncrement != 0)) return false;
+                    netDebit += executablePrice * leg.SignedQuantity;
                 }
                 // Combo limits are quoted per balanced strategy unit, not per total order quantity.
                 var totalUnits = Math.Abs(legs[0].SignedQuantity);
@@ -289,7 +414,24 @@ public sealed partial class EmulatorLedger
                 var netDebitPerUnit = netDebit / totalUnits;
                 if (order.Request.OrderType == FrameworkOrderType.Limit && netDebitPerUnit > order.Limit) return false;
                 var fee = _scenario.PerLegCommission * legs.Length * fillUnits;
+                var variationMargin = UsesFuturesVariation(order.Request);
                 var cashMovement = netDebitPerUnit * fillUnits * legs[0].CashMultiplier;
+                if (variationMargin)
+                {
+                    var leg = legs[0]; var previous = _positions.GetValueOrDefault(leg.ContractId);
+                    if (order.Request.IsClosing)
+                    {
+                        if (previous is null || Math.Sign(previous.SignedQuantity) == Math.Sign(leg.SignedQuantity)
+                            || fillUnits > Math.Abs(previous.SignedQuantity)) return false;
+                        var fillPrice = ReplayFillPrice(leg, quotes[0], order.Request.TickIncrement);
+                        cashMovement = -(fillPrice - previous.AveragePrice) * fillUnits * Math.Sign(previous.SignedQuantity) * leg.CashMultiplier;
+                    }
+                    else
+                    {
+                        if (_positions.Values.Any(position => position.SignedQuantity != 0)) return false;
+                        cashMovement = 0; // Futures principal is not exchanged.
+                    }
+                }
                 order.FilledStrategyUnits += fillUnits;
                 order.Filled = order.FilledStrategyUnits == totalUnits;
                 _cash -= cashMovement + fee;
@@ -299,12 +441,16 @@ public sealed partial class EmulatorLedger
                 foreach (var leg in legs)
                 {
                     var quote = quotes[Array.FindIndex(legs, x => x.LegId == leg.LegId)];
-                    var price = leg.SignedQuantity > 0 ? quote.Ask : quote.Bid;
+                    var price = ReplayFillPrice(leg, quote, order.Request.TickIncrement);
                     var previous = _positions.GetValueOrDefault(leg.ContractId);
                     var filledQuantity = Math.Sign(leg.SignedQuantity) * fillUnits;
                     var quantity = (previous?.SignedQuantity ?? 0) + filledQuantity;
                     if (quantity == 0) _positions.Remove(leg.ContractId);
-                    else _positions[leg.ContractId] = new FrameworkAccountPosition(leg.ContractId, quantity, price);
+                    else _positions[leg.ContractId] = new FrameworkAccountPosition(leg.ContractId, quantity,
+                        variationMargin && previous is not null
+                            ? order.Request.IsClosing ? previous.AveragePrice
+                                : (Math.Abs(previous.SignedQuantity) * previous.AveragePrice + fillUnits * price) / Math.Abs(quantity)
+                            : price);
                     Append("Execution", brokerOrderId, order.Request.OperationId);
                     var execId = $"EM-{brokerOrderId}-{leg.LegId:N}-{_sequence}";
                     executionFacts.Add(new FrameworkBrokerObservation { Kind = FrameworkObservationKind.Execution, ObservationId = ObservationId("exec", brokerOrderId, _sequence), AccountAlias = AccountAlias, BrokerOrderId = brokerOrderId, OperationId = order.Request.OperationId, ComponentId = order.Request.ComponentId, LegId = leg.LegId, ContractId = leg.ContractId, ExternalExecutionId = execId, SignedQuantity = filledQuantity, Price = price, OrderRevision = order.Revision, SourceEpoch = epoch, SourceSequence = quote.SourceSequence, OccurredAtUtc = _clock.UtcNow });
@@ -367,6 +513,9 @@ public sealed partial class EmulatorLedger
     /// <summary>Attempts a quote-backed fill without fabricating prices, liquidity or quote timestamps.</summary>
     public bool SimulateOfflineFill(string brokerOrderId, int strategyUnits)
     {
+        // A replay fill belongs to an admitted source frame, never a physical
+        // polling loop reusing a cached quote between frames.
+        if (_clock is IBacktestingEmulatorClock) return false;
         lock (_sync)
         {
             return Transact(() =>
@@ -382,6 +531,21 @@ public sealed partial class EmulatorLedger
                 // TryMatch enforces freshness, coherent epochs, executable depth and the approved limit.
                 return TryMatch(brokerOrderId, quotes);
             });
+        }
+    }
+
+    /// <summary>Commits an actual owner checkpoint for a logical account refresh.
+    /// This gives account authority a new durable observation revision without
+    /// inventing an execution, cash movement or journal entry. Bind only to a
+    /// replay timer admitted by the causal coordinator, never physical polling.</summary>
+    public (long Generation, long SourceSequence) CommitBacktestingAccountRefresh(IBacktestingEmulatorClock owner)
+    {
+        VerifyBacktestingClock(owner);
+        lock (_sync)
+        {
+            Transact(() => { ExpireWorkingOrders(); Persist(); return 0; });
+            foreach (var brokerOrderId in _orders.Keys) ScheduleOrderExpiry(brokerOrderId);
+            return (_generation, _commitRevision);
         }
     }
 
@@ -466,6 +630,13 @@ public sealed partial class EmulatorLedger
         var expected = r.Shape switch { FrameworkOrderShape.FuturesOutright => 1, FrameworkOrderShape.VerticalSpread => 2, FrameworkOrderShape.IronCondor => 4, _ => 0 };
         if (expected == 0 || r.Legs.Length != expected || r.Legs.Any(x => x.LegId == Guid.Empty || string.IsNullOrWhiteSpace(x.ContractId) || x.SignedQuantity == 0 || x.CashMultiplier <= 0) || r.Legs.Select(x => x.LegId).Distinct().Count() != expected) return ("EM.SHAPE.UNSUPPORTED", "Approved component does not have the expected distinct contract legs and cash multipliers.");
         if (r.Shape == FrameworkOrderShape.FuturesOutright && r.Legs[0].Strike is not null) return ("EM.SHAPE.INVALID", "Futures outright cannot contain option strike.");
+        if (ReplayExecutionConfigured && (r.Shape != FrameworkOrderShape.FuturesOutright || r.Legs.Length != 1
+            || !r.Legs[0].ContractId.StartsWith("ES", StringComparison.Ordinal) || r.Legs[0].CashMultiplier != 50
+            || Math.Abs(r.Legs[0].SignedQuantity) != 1 || r.TickIncrement != .25m || _scenario.Currency != "USD"))
+            return ("EM.REPLAY.EXECUTION_SCOPE", "Version-one replay costs/latency require one USD ES outright contract, multiplier50 and tick0.25.");
+        if (UsesFuturesVariation(r) && (!r.Legs[0].ContractId.StartsWith("ES", StringComparison.Ordinal)
+            || Math.Abs(r.Legs[0].SignedQuantity) != 1 || r.Legs[0].CashMultiplier != 50 || r.TickIncrement != .25m || _scenario.Currency != "USD"))
+            return ("EM.FUTURES_CASH_SCOPE", "Intraday variation-margin cash is qualified only for one USD ES outright contract with multiplier50 and tick0.25.");
         if (r.Shape != FrameworkOrderShape.FuturesOutright && r.Legs.Any(x => Math.Abs(x.SignedQuantity) != Math.Abs(r.Legs[0].SignedQuantity))) return ("EM.SHAPE.UNBALANCED", "Combo legs must have one balanced strategy unit ratio.");
         if (r.Legs.Any(x => x.CashMultiplier != r.Legs[0].CashMultiplier)) return ("EM.MULTIPLIER.MISMATCH", "Combo leg cash multipliers must be coherent.");
         if (r.OrderType == FrameworkOrderType.Limit && !ValidLimit(r.SignedNetDebitLimit, r)) return ("EM.LIMIT.INVALID", "Signed net debit limit is outside approved tick-aligned bounds.");
@@ -475,8 +646,17 @@ public sealed partial class EmulatorLedger
     }
 
     private decimal ActiveReserve(string? except = null) => _orders.Values
-        .Where(x => !x.Filled && !x.Cancelled && x.Request.ValidUntilUtc >= _clock.UtcNow && !string.Equals(x.Request.BrokerOrderId,except,StringComparison.Ordinal))
-        .Sum(ReserveFor);
+        .Where(x => !x.Filled && !x.Cancelled && !string.Equals(x.Request.BrokerOrderId,except,StringComparison.Ordinal))
+        .Sum(ReserveFor) + FuturesPositionReserve() + pendingReplayOperations.Values
+            .Where(value => value.Place is { } request && request.BrokerOrderId != except)
+            .Sum(value => ReserveFor(value.Place!));
+
+    bool UsesFuturesVariation(FrameworkOrderRequest request) => _scenario.FuturesCashPolicy == EmulatorFuturesCashPolicies.IntradayEsVariationMargin
+        && request.Shape == FrameworkOrderShape.FuturesOutright;
+
+    decimal FuturesPositionReserve() => _scenario.FuturesCashPolicy != EmulatorFuturesCashPolicies.IntradayEsVariationMargin ? 0
+        : _positions.Values.Where(position => _orders.Values.Any(order => UsesFuturesVariation(order.Request)
+            && order.Request.Legs[0].ContractId == position.ContractId)).Sum(position => Math.Abs(position.SignedQuantity) * _scenario.IntradayFuturesMarginPerContractUsd!.Value);
 
     private decimal ReserveFor(OrderState order)
     {
@@ -488,6 +668,13 @@ public sealed partial class EmulatorLedger
     private decimal ReserveFor(FrameworkOrderRequest request)
     {
         var units = Math.Abs(request.Legs[0].SignedQuantity);
+        if (UsesFuturesVariation(request))
+        {
+            var fees = _scenario.PerLegCommission * units;
+            // Approved stress/loss charges remain Portfolio risk constraints;
+            // they are not an additional broker cash principal exchange.
+            return request.IsClosing ? fees : _scenario.IntradayFuturesMarginPerContractUsd!.Value * units + fees;
+        }
         var positiveDebit = Math.Max(0, request.MaximumLimit * units * request.Legs[0].CashMultiplier);
         var fee = _scenario.PerLegCommission * request.Legs.Sum(x => Math.Abs(x.SignedQuantity));
         return Math.Max(Math.Max(request.RequiredCapital, request.MaximumLoss), positiveDebit + fee);
@@ -500,7 +687,9 @@ public sealed partial class EmulatorLedger
     {
         if (op != Guid.Empty)
         {
-            _operations.Add(op, (hash, receipt));
+            if (executingReplayOperation != op) _operations.Add(op, (hash, receipt));
+            else if (!_operations.TryGetValue(op, out var original) || original.Hash != hash)
+                throw new InvalidOperationException("EM.REPLAY.DISPATCH_RECEIPT_MISMATCH");
         }
         return receipt;
     }
@@ -535,7 +724,11 @@ public sealed partial class EmulatorLedger
         [.. _orders.Values.Select(x => new EmulatorOrderCheckpoint(
             x.Request, x.Limit, x.Revision, x.Filled, x.Cancelled, x.FilledStrategyUnits))],
         [.. _operations.Select(x => new EmulatorOperationCheckpoint(x.Key, x.Value.Hash, x.Value.Receipt))],
-        [.. _positions.Values], [.. _journal], [.. _observations], _commitRevision, [.. _latestQuotes.Values], [.. _quoteReceipts.Values], [.. _matchReceipts.Values], _publishedOrderObservationCount, _ownerCheckpoints.Count==0?null:[.. _ownerCheckpoints.Values], _scenario.IsolationScope, AccountAlias, _quarantines.Count == 0 ? null : [.. _quarantines.Values.Select(CopyQuarantine)], _historicalCash.Count == 0 ? null : [.. _historicalCash.Values.Select(CopyHistoricalCash)], _positionRecoveries.Count==0?null:[.._positionRecoveries.Values.Select(CopyPositionRecovery)]);
+        [.. _positions.Values], [.. _journal], [.. _observations], _commitRevision, [.. _latestQuotes.Values], [.. _quoteReceipts.Values], [.. _matchReceipts.Values], _publishedOrderObservationCount, _ownerCheckpoints.Count==0?null:[.. _ownerCheckpoints.Values], _scenario.IsolationScope, AccountAlias, _quarantines.Count == 0 ? null : [.. _quarantines.Values.Select(CopyQuarantine)], _historicalCash.Count == 0 ? null : [.. _historicalCash.Values.Select(CopyHistoricalCash)], _positionRecoveries.Count==0?null:[.._positionRecoveries.Values.Select(CopyPositionRecovery)],
+        _scenario.FuturesCashPolicy == EmulatorFuturesCashPolicies.LegacyPrincipal ? null : _scenario.FuturesCashPolicy, _scenario.IntradayFuturesMarginPerContractUsd,
+        _scenario.ReplaySlippageTicks == 0 ? null : _scenario.ReplaySlippageTicks,
+        ReplayLatency == TimeSpan.Zero ? null : ReplayLatency.Ticks,
+        pendingReplayOperations.Count == 0 ? null : [.. pendingReplayOperations.Values]);
     private static Guid ObservationId(string kind, string id, long seq) => new(SHA256.HashData(Encoding.UTF8.GetBytes($"{kind}|{id}|{seq}"))[..16]);
 
     private sealed class OrderState(FrameworkOrderRequest request)
@@ -548,3 +741,4 @@ public sealed partial class EmulatorLedger
         public int FilledStrategyUnits { get; set; }
     }
 }
+

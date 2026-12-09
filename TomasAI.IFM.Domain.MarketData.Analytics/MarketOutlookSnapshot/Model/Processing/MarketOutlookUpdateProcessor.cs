@@ -70,8 +70,10 @@ public sealed class MarketOutlookUpdateProcessor(
                 Interlocked.Increment(ref processing);
                 try
                 {
+                    using var replayContext = update.ReplayWork?.EnterProcessingContext();
                     using var generationScope = update.ActorGeneration?.Enter();
                     await ProcessAsync(update, stoppingToken).ConfigureAwait(false);
+                    update.ReplayWork?.ConfirmCompleted();
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                 {
@@ -239,6 +241,7 @@ public sealed class MarketOutlookUpdateProcessor(
                 DateTime.UtcNow,
                 Stopwatch.GetElapsedTime(publicationStarted)));
             global::TomasAI.IFM.Domain.MarketData.Analytics.ActorLifecycleDiagnosticLog.Write21(logger, exception, update.UpdateId, update.Kind);
+            if (update.ReplayWork is not null) throw;
         }
     }
 

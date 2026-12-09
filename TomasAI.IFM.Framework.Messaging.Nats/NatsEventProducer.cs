@@ -26,6 +26,7 @@ public abstract class NatsEventProducer : IEventProducer, IAsyncDisposable
     private readonly TimeProvider _clock = TimeProvider.System;
     private readonly IRealtimeSessionRecorder? _sessionRecorder;
     private readonly IRealtimePublicationCapture? _realtimeCapture;
+    private readonly bool _runtimeBound;
     /// <summary>Releases owned producers and startup gates after the host stops dispatching.</summary>
     public async ValueTask DisposeAsync()
     {
@@ -76,7 +77,8 @@ public abstract class NatsEventProducer : IEventProducer, IAsyncDisposable
         ArgumentNullException.ThrowIfNull(options);
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _producerName = GetType().Name;
-        _clock = timeProvider ?? TimeProvider.System;
+        _clock = NatsRuntimeBinding.Clock(options, timeProvider);
+        _runtimeBound = options is INatsRuntimeBinding;
         _sessionRecorder = sessionRecorder;
         _realtimeCapture = realtimeCapture;
         _producer = new NatsActorProducer(options, logger, timeProvider: _clock, realtimeCapture: realtimeCapture, sessionRecorder: sessionRecorder, sessionSupervisor: sessionSupervisor);
@@ -101,7 +103,17 @@ public abstract class NatsEventProducer : IEventProducer, IAsyncDisposable
 
         _producerName = GetType().Name;
         _logger = loggerFactory.CreateLogger(_producerName);
-        _clock = timeProvider ?? TimeProvider.System;
+        _clock = NatsRuntimeBinding.Clock(options, timeProvider);
+        _runtimeBound = options is INatsRuntimeBinding;
+        _ = NatsRuntimeBinding.Clock(jetStreamOptions, _clock);
+        if (options is INatsRuntimeBinding coreBinding)
+        {
+            if (jetStreamOptions is not INatsRuntimeBinding durableBinding ||
+                !ReferenceEquals(coreBinding.ConnectionManager, durableBinding.ConnectionManager))
+                throw new InvalidOperationException("Core and JetStream runtime bindings must share one connection owner.");
+        }
+        else if (jetStreamOptions is INatsRuntimeBinding)
+            throw new InvalidOperationException("Core and JetStream runtime bindings cannot mix scoped and default owners.");
         _sessionRecorder = sessionRecorder;
         _realtimeCapture = realtimeCapture;
         _producer = new NatsActorProducer(options, loggerFactory.CreateLogger<NatsActorProducer>(), timeProvider: _clock, realtimeCapture: realtimeCapture, sessionRecorder: sessionRecorder, sessionSupervisor: sessionSupervisor);
@@ -166,7 +178,7 @@ public abstract class NatsEventProducer : IEventProducer, IAsyncDisposable
                 "{Operation}: failed to prepare event {EventName}",
                 operation,
                 eventValue?.GetType().Name ?? "Unknown");
-            if (_sessionRecorder?.Enabled == true || _realtimeCapture?.Enabled == true) throw;
+            if (_runtimeBound || _sessionRecorder?.Enabled == true || _realtimeCapture?.Enabled == true) throw;
             return;
         }
 
@@ -179,6 +191,7 @@ public abstract class NatsEventProducer : IEventProducer, IAsyncDisposable
                 await PublishJetStreamAsync(operation, subject, eventValue).ConfigureAwait(false);
                 break;
             default:
+                if (_runtimeBound) throw new InvalidOperationException("The scoped runtime event has no supported transport.");
                 if (_logger is not null) NatsAdditionalDiagnosticLog.MissingTransport(_logger, _producerName, subject.ActorType);
                 break;
         }
@@ -205,7 +218,7 @@ public abstract class NatsEventProducer : IEventProducer, IAsyncDisposable
                 operation,
                 eventValue.EventName ?? eventValue.GetType().Name,
                 subject);
-            if (_sessionRecorder?.Enabled == true || _realtimeCapture?.Enabled == true) throw;
+            if (_runtimeBound || _sessionRecorder?.Enabled == true || _realtimeCapture?.Enabled == true) throw;
         }
     }
 
@@ -245,7 +258,7 @@ public abstract class NatsEventProducer : IEventProducer, IAsyncDisposable
                 operation,
                 eventValue.EventName ?? eventValue.GetType().Name,
                 subject);
-            if (_sessionRecorder?.Enabled == true || _realtimeCapture?.Enabled == true) throw;
+            if (_runtimeBound || _sessionRecorder?.Enabled == true || _realtimeCapture?.Enabled == true) throw;
         }
     }
 

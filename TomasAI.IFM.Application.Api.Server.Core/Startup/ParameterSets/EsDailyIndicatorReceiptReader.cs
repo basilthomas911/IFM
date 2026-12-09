@@ -16,7 +16,9 @@ public sealed class EsDailyIndicatorReceiptReader(IEventSourceActorDbContext sou
     sealed record Receipt(long EventId, long StreamVersion, IEvent Fact);
     sealed class StreamCache { public long Head; public long LastRead; public readonly List<Receipt> Receipts = []; }
     readonly Dictionary<string, StreamCache> streams = new(StringComparer.Ordinal);
-    readonly Dictionary<(string Contract, DateOnly Date, Guid Ema, long Atr), EsDailyIndicatorEvidence> cohorts = [];
+    sealed record ProvenCohort(EsDailyIndicatorEvidence Evidence, EsDailyIndicatorLineage.Proof Proof);
+    readonly Dictionary<(string Contract, DateOnly Date, Guid Ema, long Atr), ProvenCohort> cohorts = [];
+    public EsDailyIndicatorLineage.Proof? LastQualifiedLineage { get; private set; }
     readonly SemaphoreSlim serial = new(1, 1);
     long reads;
     bool disposed;
@@ -35,54 +37,62 @@ public sealed class EsDailyIndicatorReceiptReader(IEventSourceActorDbContext sou
         await serial.WaitAsync(token).ConfigureAwait(false);
         try
         {
-            if (cohorts.TryGetValue(key, out var current))
+            if (cohorts.TryGetValue(key, out var cached))
             {
+                var current = cached.Evidence;
                 if (current.PublishedNs > eventNs || frozen.EmaBarEndUtc is not { } frozenEnd
                     || frozen.EmaPublishedAtUtc is not { } frozenPublished || current.BarEndNs != Ns(frozenEnd)
-                    || current.PublishedNs != Math.Max(Ns(frozenPublished), Ns(frozenAtr.CalculatedAtUtc))
+                    || !SameCapturedNanoseconds(current.PublishedNs, Math.Max(Ns(frozenPublished), Ns(frozenAtr.CalculatedAtUtc)))
                     || current.Ema20 != (double?)frozen.Ema20 || current.Ema50 != (double?)frozen.Ema50
                     || current.Ema200 != (double?)frozen.Ema200 || current.Atr14 != frozenAtr.Value)
                     throw new InvalidOperationException("ES_DAILY.ORIGINAL_CAUSAL_INDICATORS_CHANGED");
+                LastQualifiedLineage = cached.Proof;
                 return current;
             }
-            var emaStream = new ActorSubject(ActorType.Command, GenerateFuturesEmaSignalCommand.Actor, GenerateFuturesEmaSignalCommand.Verb,
-                new FuturesTradeSessionBarEntityId(MarketSeriesIdentity.ForContract(contract), TimeFrameType.FiveMinutes).Format()).StreamId;
             var atrStream = new ActorSubject(ActorType.Command, GenerateFuturesAtrSignalCommand.Actor, GenerateFuturesAtrSignalCommand.Verb,
                 new FuturesAtrSignalEntityId(contract, atrDate, TimeFrameType.FiveMinutes, 14).Format()).StreamId;
-            var ema = await RefreshAsync(emaStream, token).ConfigureAwait(false);
+            var ema = new List<Receipt>();
+            foreach (var emaOwner in EmaOwnerCandidates(contract))
+            {
+                var stream = new ActorSubject(ActorType.Command, GenerateFuturesEmaSignalCommand.Actor, GenerateFuturesEmaSignalCommand.Verb, emaOwner.Format()).StreamId;
+                var cache = await RefreshAsync(stream, token).ConfigureAwait(false);
+                if (!cache.Receipts.Any(value => value.Fact is FuturesEmaSignalGeneratedEvent e
+                    && e.FuturesEmaSignal.Metadata.ObservationId.Value == emaObservation))
+                    await RestoreExactAsync(stream, cache, fact => fact is FuturesEmaSignalGeneratedEvent e
+                        && e.FuturesEmaSignal.Metadata.ObservationId.Value == emaObservation, token).ConfigureAwait(false);
+                ema.AddRange(cache.Receipts);
+            }
             var atr = await RefreshAsync(atrStream, token).ConfigureAwait(false);
-            if (!ema.Receipts.Any(value => value.Fact is FuturesEmaSignalGeneratedEvent e
-                && e.FuturesEmaSignal.Metadata.ObservationId.Value == emaObservation))
-                await RestoreExactAsync(emaStream, ema, fact => fact is FuturesEmaSignalGeneratedEvent e
-                    && e.FuturesEmaSignal.Metadata.ObservationId.Value == emaObservation, token).ConfigureAwait(false);
             if (!atr.Receipts.Any(value => value.Fact is FuturesAtrSignalGeneratedEvent a
                 && a.FuturesAtrSignal.Metadata?.SourceSequence == frozenAtr.SourceSequence))
                 await RestoreExactAsync(atrStream, atr, fact => fact is FuturesAtrSignalGeneratedEvent a
                     && a.FuturesAtrSignal.Metadata?.SourceSequence == frozenAtr.SourceSequence, token).ConfigureAwait(false);
-            foreach (var er in ema.Receipts.OrderByDescending(value => value.StreamVersion))
+            foreach (var er in ema.OrderByDescending(value => value.StreamVersion))
             {
                 if (er.Fact is not FuturesEmaSignalGeneratedEvent e || e.FuturesEmaSignal is not { IsWarm: true, IsProvisional: false } stack
                     || stack.Metadata is not { IsValid: true } em || stack.Ema20 is not { } e20 || stack.Ema50 is not { } e50
                     || stack.Ema200 is not { } e200 || !e.Observation.IsComplete || !e.Observation.IsValid
                     || em.ContractId != contract || em.TimeFrame != TimeFrameType.FiveMinutes || Ns(e.Observation.IntervalEndUtc) > eventNs
                     || em.ObservationId.Value != emaObservation || e.Observation.IntervalEndUtc.UtcDateTime != frozen.EmaBarEndUtc
-                    || em.CalculatedAtUtc.UtcDateTime != frozen.EmaPublishedAtUtc
+                    || frozen.EmaPublishedAtUtc is not { } publishedAt || !SameCapturedTime(em.CalculatedAtUtc.UtcDateTime, publishedAt)
                     || e20 != frozen.Ema20 || e50 != frozen.Ema50 || e200 != frozen.Ema200) continue;
                 foreach (var ar in atr.Receipts.OrderByDescending(value => value.StreamVersion))
                 {
                     if (ar.Fact is not FuturesAtrSignalGeneratedEvent a || a.FuturesAtrSignal is not
                         { IsWarm: true, PeriodLength: 14, TimePeriod: TimeFrameType.FiveMinutes, AtrValue: > 0 } range
-                        || range.ContractId != contract || range.Metadata is not { IsValid: true } am || am.ObservationId != em.ObservationId
+                        || range.ContractId != contract || range.Metadata is not { IsValid: true } am
                         || range.AtrValue != frozenAtr.Value || am.SourceSequence != frozenAtr.SourceSequence
-                        || am.MarketDataAsOfUtc.UtcDateTime != frozenAtr.ObservedAtUtc
-                        || am.CalculatedAtUtc.UtcDateTime != frozenAtr.CalculatedAtUtc) continue;
+                        || !SameCapturedTime(am.MarketDataAsOfUtc.UtcDateTime, frozenAtr.ObservedAtUtc)
+                        || !SameCapturedTime(am.CalculatedAtUtc.UtcDateTime, frozenAtr.CalculatedAtUtc)) continue;
                     var published = Math.Max(Ns(em.CalculatedAtUtc), Ns(am.CalculatedAtUtc));
                     var end = Ns(e.Observation.IntervalEndUtc);
                     if (published > eventNs || published < end || end <= 0 || !double.IsFinite(range.AtrValue)) continue;
+                    var lineage = await EsDailyIndicatorLineage.ReadAsync(source, e, a, token).ConfigureAwait(false);
+                    if (lineage is null) continue;
                     var evidence = new EsDailyIndicatorEvidence { EmaEventId = e.Id, EmaEventLogId = er.EventId,
                         AtrEventId = a.Id, AtrEventLogId = ar.EventId, BarEndNs = end, PublishedNs = published,
                         Ema20 = (double)e20, Ema50 = (double)e50, Ema200 = (double)e200, Atr14 = range.AtrValue };
-                    cohorts[key] = evidence;
+                    cohorts[key] = new(evidence, lineage); LastQualifiedLineage = lineage;
                     while (cohorts.Count > 64) cohorts.Remove(cohorts.Keys.OrderBy(value => value.Date).First());
                     return evidence;
                 }
@@ -90,6 +100,18 @@ public sealed class EsDailyIndicatorReceiptReader(IEventSourceActorDbContext sou
             throw new InvalidOperationException("ES_DAILY.CAUSAL_INDICATOR_RECEIPTS_UNAVAILABLE");
         }
         finally { serial.Release(); }
+    }
+
+    // PostgreSQL indicator projections retain microseconds; immutable event facts
+    // retain CLR ticks. Compare that exact projection, never a general tolerance.
+    internal static bool SameCapturedTime(DateTime actual, DateTime captured)
+        => actual == captured || actual.Ticks - actual.Ticks % TimeSpan.TicksPerMicrosecond == captured.Ticks;
+    static bool SameCapturedNanoseconds(long actual, long captured) => actual == captured || actual - actual % 1000 == captured;
+    internal static IEnumerable<FuturesTradeSessionBarEntityId> EmaOwnerCandidates(string contract)
+    {
+        yield return new(MarketSeriesIdentity.ForContract(contract), TimeFrameType.FiveMinutes);
+        if (contract.StartsWith("ES", StringComparison.Ordinal))
+            yield return new(MarketSeriesIdentity.ForFuturesSeries(new("ES", "calendar-front", "unadjusted", 1)), TimeFrameType.FiveMinutes);
     }
 
     async Task RestoreExactAsync(string stream, StreamCache cache, Func<IEvent, bool> match, CancellationToken token)

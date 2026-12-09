@@ -1,4 +1,5 @@
 using FluentAssertions;
+using NSubstitute;
 using TomasAI.IFM.Domain.Portfolio.Financial.Repository;
 using TomasAI.IFM.Domain.Portfolio.GeneralLedger.Command;
 using TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model;
@@ -8,7 +9,8 @@ using static TomasAI.IFM.Domain.Portfolio.IntegrationTests.Persistence.GeneralLe
 namespace TomasAI.IFM.Domain.Portfolio.IntegrationTests.Persistence;
 
 [Collection("PortfolioFinancialDatabase"), Trait("Category", "PortfolioFinancial"), Trait("Gate", "PF-FIN-06")]
-public sealed class DevelopmentOpeningCapitalIntegrationTests
+[Trait("Infrastructure", "SelfContained")]
+public sealed class DevelopmentOpeningCapitalIntegrationTests : IClassFixture<BacktestingFinancialStoreFixture>
 {
     [Fact]
     public async Task Posting_choices_expose_development_capital_only_from_the_trusted_host_policy_and_unqualified_book()
@@ -29,6 +31,8 @@ public sealed class DevelopmentOpeningCapitalIntegrationTests
     [InlineData(true, "Development", false, "DevelopmentOpeningCapital")]
     [InlineData(true, "Emulator", true, "DevelopmentOpeningCapital")]
     [InlineData(true, "Emulator", false, "BankDeposit")]
+    [InlineData(null, "Emulator", false, "BacktestingOpeningCapital")]
+    [InlineData(true, "Emulator", false, "BacktestingOpeningCapital")]
     public async Task Disallowed_opening_capital_commits_no_money_receipt_source_or_event(
         bool? developmentHost, string bookEnvironment, bool qualified, string sourceSystem)
     {
@@ -109,6 +113,56 @@ public sealed class DevelopmentOpeningCapitalIntegrationTests
         saved!.MigrationQualified.Should().BeFalse();
     }
 
+    [Fact]
+    public async Task Exact_backtesting_authority_preserves_the_simulated_source_and_retry_never_posts_twice()
+    {
+        var (book, rules) = await LedgerAccountingIntegrationTests.Book(b => b with { Environment = "Emulator", MigrationQualified = false });
+        var command = Opening(book, rules, "BacktestingOpeningCapital");
+        var authority = NSubstitute.Substitute.For<IBacktestingOpeningCapitalAuthority>();
+        authority.Allows(command, NSubstitute.Arg.Any<FinancialBookConfiguration>(), command.Body).Returns(true);
+        var original = await PostOpening(command, null, authority);
+        original.Receipt.Source.System.Should().Be("BacktestingOpeningCapital");
+        original.Receipt.JournalId.Should().NotBeNull();
+        // A committed operation is immutable truth even after the run grant is
+        // gone. Reconciliation reads it; it cannot add capital a second time.
+        (await PostOpening(command, null)).Id.Should().Be(original.Id);
+        await AssertBook(book, expectedCash: 100, expectedRevision: 3);
+        var saved = await new PortfolioFinancialStore(Transactions()).ReadBookAsync(book.PortfolioId);
+        saved!.MigrationQualified.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Backtesting_qualification_requires_the_committed_opening_and_matching_reconciliation_and_grants_no_spending()
+    {
+        var (book, rules) = await LedgerAccountingIntegrationTests.Book(b => b with { Environment = "Emulator", MigrationQualified = false,
+            Funds = b.Funds.Select(fund => fund with { CanSpend = false }).ToArray() });
+        var opening = Opening(book, rules, "BacktestingOpeningCapital");
+        var authority = Substitute.For<IBacktestingOpeningCapitalAuthority>();
+        authority.OpeningOperationId.Returns(opening.OperationId);
+        authority.Allows(opening, Arg.Any<FinancialBookConfiguration>(), opening.Body).Returns(true);
+        var posted = await PostOpening(opening, null, authority);
+        var reconciliation = LedgerConfigurationIntegrationTests.Command(book, 3, new()
+        { Action = LedgerConfigurationAction.Reconcile, BookId = book.BookId, SourceCut = "synthetic-backtest-opening", Reason = "Reconcile exact simulated capital" });
+        var ordinary = new LedgerConfigurationStore(Transactions());
+        var reconciled = await ordinary.ConfigureAsync(reconciliation, x => reconciliation.Complete(x), FinancialCanonicalHash.Compute);
+        var qualify = LedgerConfigurationIntegrationTests.Command(book, 4, new()
+        { Action = LedgerConfigurationAction.QualifyBacktestingBook, BookId = book.BookId, Book = book,
+            ReconciliationId = reconciled.Receipt.ReconciliationId, SourceCut = "synthetic-backtest-opening", Reason = "Qualify exact reconciled simulated capital" });
+        await FluentActions.Awaiting(() => ordinary.ConfigureAsync(qualify, x => qualify.Complete(x), FinancialCanonicalHash.Compute))
+            .Should().ThrowAsync<FinancialOperationException>();
+        authority.AllowsQualification(qualify, Arg.Any<FinancialBookConfiguration>(), Arg.Is<LedgerPostingCompletedEvent>(fact => fact.Id == posted.Id)).Returns(true);
+        var qualified = await new LedgerConfigurationStore(Transactions(), backtestingOpening: authority)
+            .ConfigureAsync(qualify, x => qualify.Complete(x), FinancialCanonicalHash.Compute);
+        qualified.Receipt.OperatingState.Should().Be("NeedsRefresh");
+        var saved = await new PortfolioFinancialStore(Transactions()).ReadBookAsync(book.PortfolioId);
+        saved!.MigrationQualified.Should().BeTrue();
+        saved.Funds.Should().OnlyContain(fund => !fund.CanSpend);
+        // Receipt reconstruction remains available after the ephemeral run grant
+        // is gone; there is no second qualification, cash movement or journal.
+        (await ordinary.ConfigureAsync(qualify, x => qualify.Complete(x), FinancialCanonicalHash.Compute)).Id.Should().Be(qualified.Id);
+        await AssertBook(saved, expectedCash: 100, expectedRevision: 5);
+    }
+
     static PostFundTransactionCommand Opening(FinancialBookConfiguration book,
         Dictionary<LedgerTransactionKind, LedgerPostingRule> rules, string sourceSystem)
     {
@@ -126,8 +180,9 @@ public sealed class DevelopmentOpeningCapitalIntegrationTests
         return command with { InputSha256 = FinancialCanonicalHash.Request(command) };
     }
 
-    static Task<LedgerPostingCompletedEvent> PostOpening(PostFundTransactionCommand command, FinancialDevelopmentPolicy? policy)
-        => new GeneralLedgerStore(Transactions(), policy).PostAsync(command,
+    static Task<LedgerPostingCompletedEvent> PostOpening(PostFundTransactionCommand command, FinancialDevelopmentPolicy? policy,
+        IBacktestingOpeningCapitalAuthority? backtesting = null)
+        => new GeneralLedgerStore(Transactions(), policy, backtestingOpening: backtesting).PostAsync(command,
             [new(Random.Shared.NextInt64(100000, long.MaxValue), Random.Shared.NextInt64(100000, long.MaxValue), command.Body)],
             (body, rule, prior, original, remaining) => LedgerPostingModel.Calculate(body, rule, prior, original, remaining, true),
             info => command.Complete(info));

@@ -23,6 +23,58 @@ public sealed class DailyFuturesExitReplayTests
         return DailyFuturesFlattenService.Create(position, new(2026, 8, 25, 20, 0, 0, DateTimeKind.Utc))!;
     }
     [Fact]
+    public async Task Actual_position_actor_api_opens_exit_then_accepts_closed_zero_leg_duplicates_without_replanning()
+    {
+        await using var fixture=new FuturesPositionDeliveryFixture(false);await fixture.Start();
+        var opening=FuturesPositionDeliveryFixture.DailyInput("Position",1);
+        Assert.True(await fixture.Deliver(opening));Assert.Single(fixture.Requests);Assert.Single(fixture.AcceptedExits);
+        var closed=opening with { Id=Guid.NewGuid(),PositionSnapshot=opening.PositionSnapshot with {
+            IsOpen=false,Phase=StrategyPositionPhase.Close,PositionSequence=2,Legs=[],RealizedPnl=375 } };
+        Assert.True(await fixture.Deliver(closed));Assert.True(await fixture.Deliver(closed));
+        Assert.True(await fixture.Deliver(opening)); // Earlier open observation cannot reopen/replan.
+        Assert.Single(fixture.Requests);Assert.Single(fixture.AcceptedExits);
+        Assert.True(fixture.PositionIntents.IsRetired(opening.PositionSnapshot));
+        Assert.Empty(fixture.PositionIntents.Pending(TomasAI.IFM.Domain.Trade.Persistence.Realtime.PositionIntentKind.FuturesPlan));
+        Assert.Empty(fixture.Intents.Pending());
+    }
+
+    [Fact]
+    public async Task Closed_actor_delivery_retires_pending_exit_durably_and_old_open_retry_cannot_dispatch_after_restart()
+    {
+        var directory=Path.Combine(Path.GetTempPath(),"ifm-controlled-closed-route-"+Guid.NewGuid().ToString("N"));
+        var exitPath=Path.Combine(directory,"exit");var planPath=Path.Combine(directory,"plan");
+        var opening=FuturesPositionDeliveryFixture.DailyInput("Position",1);
+        var closed=opening with{Id=Guid.NewGuid(),PositionSnapshot=opening.PositionSnapshot with{IsOpen=false,Phase=StrategyPositionPhase.Close,PositionSequence=2,Legs=[]}};
+        try
+        {
+            await using(var first=new FuturesPositionDeliveryFixture(false,intentDirectory:exitPath,positionIntentDirectory:planPath){Failure="exit-send"})
+            {
+                await first.Start();Assert.False(await first.Deliver(opening));Assert.Single(first.Intents.Pending());
+                Assert.True(await first.Deliver(closed));Assert.Empty(first.Intents.Pending());
+                Assert.True(first.PositionIntents.IsRetired(opening.PositionSnapshot));
+            }
+            await using(var restarted=new FuturesPositionDeliveryFixture(false,intentDirectory:exitPath,positionIntentDirectory:planPath))
+            {
+                await restarted.Start();Assert.True(await restarted.Deliver(opening));Assert.True(await restarted.Deliver(closed));
+                Assert.Empty(restarted.Requests);Assert.Empty(restarted.ExitAttempts);Assert.Empty(restarted.Intents.Pending());
+            }
+        }
+        finally{if(Directory.Exists(directory))Directory.Delete(directory,true);}
+    }
+
+    [Theory]
+    [InlineData(StrategyPositionPhase.Close,false)]
+    [InlineData(StrategyPositionPhase.Close,true)]
+    [InlineData(StrategyPositionPhase.EndOfDay,true)]
+    public async Task Terminal_no_leg_actor_notifications_ack_without_requesting_open_only_plan(StrategyPositionPhase phase,bool isOpen)
+    {
+        await using var fixture=new FuturesPositionDeliveryFixture(false);await fixture.Start();
+        var source=FuturesPositionDeliveryFixture.Input(1);
+        source=source with{PositionSnapshot=source.PositionSnapshot with{IsOpen=isOpen,Phase=phase,Legs=[]}};
+        Assert.True(await fixture.Deliver(source));Assert.Empty(fixture.Requests);Assert.Empty(fixture.ExitAttempts);
+    }
+
+    [Fact]
     public async Task Real_daily_flatten_clock_retry_preserves_the_same_exit_command()
     {
         await using var fixture = new FuturesPositionDeliveryFixture(false) { Failure = "exit-ambiguous" };

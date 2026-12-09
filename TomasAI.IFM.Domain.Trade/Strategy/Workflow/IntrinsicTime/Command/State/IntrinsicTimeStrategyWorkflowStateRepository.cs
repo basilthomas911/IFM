@@ -1,3 +1,4 @@
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution;
 using TomasAI.IFM.Application.EventSourcing.Persistence.Command;
 using TomasAI.IFM.Application.EventSourcing.Repository;
 using TomasAI.IFM.Application.Storage.EventSourceDb;
@@ -92,7 +93,7 @@ public sealed class IntrinsicTimeStrategyWorkflowStateRepository(IEventSourceAct
         }
 
         if (converted.Skip(checkpointIndex >= 0 ? 1 : 0).Any(value =>
-            value.Event is not (WorkflowStrategyStateUpdatedEvent or IntrinsicTimeStrategySignalQueuedEvent)))
+            value.Event is not (WorkflowStrategyStateUpdatedEvent or IntrinsicTimeStrategySignalQueuedEvent or WorkflowSubscriptionOwnershipTransferredEvent)))
         {
             if (_logger.IsEnabled(global::Microsoft.Extensions.Logging.LogLevel.Error))
                 global::TomasAI.IFM.Domain.Trade.TradeBoundaryDiagnosticLog.Write30(_logger, nameof(IntrinsicTimeStrategyWorkflowStateRepository), nameof(LoadStateAsync), command.StreamId, events.Count);
@@ -103,6 +104,8 @@ public sealed class IntrinsicTimeStrategyWorkflowStateRepository(IEventSourceAct
         {
             var restored = entry.Event switch
             {
+                WorkflowSubscriptionOwnershipTransferredEvent transferred =>
+                    string.Equals(transferred.EntityId.Format(), command.Subject.EntityId, StringComparison.Ordinal) && state.Apply(transferred, addEvent: false),
                 WorkflowStrategyStateUpdatedEvent source => IsOwned(source) && state.Apply(source, addEvent: false),
                 IntrinsicTimeStrategySignalQueuedEvent queued =>
                     string.Equals(queued.EntityId.Format(), command.Subject.EntityId, StringComparison.Ordinal) &&
@@ -204,7 +207,7 @@ public sealed class IntrinsicTimeStrategyWorkflowStateRepository(IEventSourceAct
                 var version = state.PersistedStreamVersion;
                 foreach (var domainEvent in pending)
                 {
-                    if (domainEvent is not (WorkflowStrategyStateUpdatedEvent or IntrinsicTimeStrategySignalQueuedEvent))
+                    if (domainEvent is not (WorkflowStrategyStateUpdatedEvent or IntrinsicTimeStrategySignalQueuedEvent or WorkflowSubscriptionOwnershipTransferredEvent))
                         throw new InvalidOperationException("A strategy workflow transaction requires a snapshot or a queued ITI signal.");
                     await transaction.AppendAsync(new EnlistedEventAppend(command.StreamId, domainEvent.CommandId, domainEvent, version++), token).ConfigureAwait(false);
                     if (domainEvent is WorkflowStrategyStateUpdatedEvent snapshot)
@@ -284,7 +287,7 @@ public sealed class IntrinsicTimeStrategyWorkflowStateRepository(IEventSourceAct
 
     ValueTask ProjectWorkflowEventsAsync(DomainEventCollection events)
     {
-        var snapshots = new DomainEventCollection(events.OfType<WorkflowStrategyStateUpdatedEvent>());
+        var snapshots = new DomainEventCollection(events.Where(value => value is WorkflowStrategyStateUpdatedEvent or WorkflowSubscriptionOwnershipTransferredEvent));
         return snapshots.Count == 0 ? ValueTask.CompletedTask : _eventProjector.DomainEventsProjectionAsync(snapshots);
     }
 

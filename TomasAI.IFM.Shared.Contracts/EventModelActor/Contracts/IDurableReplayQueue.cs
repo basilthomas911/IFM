@@ -9,6 +9,10 @@ namespace TomasAI.IFM.Shared.EventModelActor.Contracts;
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1711", Justification = "The established public actor queue/handler contract name describes its role and must remain compatible.")]
 public interface IDurableReplayQueue
 {
+    /// <summary>Optional worker-scoped replay accounting; the queue and outbox
+    /// remain the durable authorities. Ordinary runtimes have no tracker.</summary>
+    IReplayDurableEffectTracker? ReplayDurableEffects => null;
+    IReplayDeferredWorkTracker? ReplayDeferredWork => ReplayDurableEffects as IReplayDeferredWorkTracker;
     Task PrepareAsync(string eventProjectorName, TimeSpan replayInterval, CancellationToken cancellationToken = default);
     Task StartAsync(string eventProjectorName, TimeSpan replayInterval, CancellationToken cancellationToken = default);
     Task StopAsync(string eventProjectorName, CancellationToken cancellationToken = default);

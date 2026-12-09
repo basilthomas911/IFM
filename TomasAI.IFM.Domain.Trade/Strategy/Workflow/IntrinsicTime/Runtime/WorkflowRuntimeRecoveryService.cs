@@ -5,24 +5,48 @@ using TomasAI.IFM.Application.Storage.TradeDb;
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Model;
 using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Realtime.Actor;
 using TomasAI.IFM.Framework.Serialization;
+using TomasAI.IFM.Shared.EventModelActor.Contracts;
 
 namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Runtime;
 
 /// <summary>Restart/outcome reconciliation is outside decisions; it never reruns a calculator or replaces an operation ID.</summary>
 public sealed partial class WorkflowRuntimeRecoveryService(IPostgresEventTransaction transactions,
     WorkflowLocalDispatcher dispatcher, WorkflowResidentStateRegistry resident, IntrinsicTimeStrategyWorkflowOptions options,
-    ILogger<WorkflowRuntimeRecoveryService> logger) : BackgroundService
+    ILogger<WorkflowRuntimeRecoveryService> logger, TimeProvider? timeProvider = null,
+    IReplayBusinessScheduler? replayScheduler = null) : BackgroundService
 {
+    readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
     Guid after;
     bool startupScanComplete;
     readonly Dictionary<Guid, IntrinsicTimeStrategyWorkflowView> deferred = [];
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)
+        {
+            if (replayScheduler is null || !ReferenceEquals(replayScheduler.BusinessClock, clock))
+                throw new InvalidOperationException("BACKTEST.WORKFLOW_RECOVERY.SCHEDULER_NOT_BOUND");
+            using var registration = replayScheduler.Schedule(nameof(WorkflowRuntimeRecoveryService), TimeSpan.Zero,
+                TimeSpan.FromSeconds(1), async token =>
+                {
+                    using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, stoppingToken);
+                    await RunOnceAsync(linked.Token).ConfigureAwait(false);
+                });
+            try { await Task.Delay(Timeout.InfiniteTimeSpan, stoppingToken).ConfigureAwait(false); }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
+            return;
+        }
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
         do
         {
+            await RunOnceAsync(stoppingToken).ConfigureAwait(false);
+        } while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
+    }
+    async Task RunOnceAsync(CancellationToken stoppingToken)
+    {
+            if (clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity { ReplayFrameId: null })
+                throw new InvalidOperationException("BACKTEST.WORKFLOW_RECOVERY.FRAME_REQUIRED");
             // Disabling new starts must not abandon already-approved or uncertain financial operations.
-            if (!options.LocalDecisionRuntimeEnabled || !dispatcher.ReadyForRecovery) continue;
+            if (!options.LocalDecisionRuntimeEnabled || !dispatcher.ReadyForRecovery) return;
             try
             {
                 await ReconcileUncertainAsync(stoppingToken).ConfigureAwait(false);
@@ -32,7 +56,7 @@ public sealed partial class WorkflowRuntimeRecoveryService(IPostgresEventTransac
                         && value.EntryCommit is { Phase: WorkflowEntryCommitPhase.Approved or WorkflowEntryCommitPhase.OutcomeUnknown }))
                         .DistinctBy(value => value.WorkflowId).Take(64).ToArray();
                     foreach (var view in pending) await RecoverIndependentAsync(view, stoppingToken).ConfigureAwait(false);
-                    continue;
+                    return;
                 }
                 var page = await transactions.ExecuteOnceAsync((db, token) => db.QueryAsync(
                     TradeDbSql.ReadActiveDecisionRecoveryPage, [after],
@@ -47,7 +71,6 @@ public sealed partial class WorkflowRuntimeRecoveryService(IPostgresEventTransac
                 if (page.Count < 64) startupScanComplete = true;
             }
             catch (Exception error) when (!stoppingToken.IsCancellationRequested) { RecoveryUnconfirmed(logger, error); }
-        } while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
     }
     internal async Task ReconcileUncertainAsync(CancellationToken token)
     {
@@ -67,9 +90,10 @@ public sealed partial class WorkflowRuntimeRecoveryService(IPostgresEventTransac
                 if (rows.Count == 0) { resident.ConfirmOutcome(unconfirmed.View.WorkflowId.Value); return; }
                 var saved = MessagePackBinarySerializer.Shared.Deserialize<IntrinsicTimeStrategyWorkflowView>(rows[0]);
                 if (saved is null) return;
-                if (saved.Status == WorkflowStrategyMachineStatus.Started && saved.EntryCommit is null)
-                    await dispatcher.InterruptAsync(saved).WaitAsync(deadline.Token).ConfigureAwait(false);
-                else await dispatcher.RecoverAsync(saved).WaitAsync(deadline.Token).ConfigureAwait(false);
+                var operation = saved.Status == WorkflowStrategyMachineStatus.Started && saved.EntryCommit is null
+                    ? dispatcher.InterruptAsync(saved) : dispatcher.RecoverAsync(saved);
+                if (replayScheduler is not null) await operation.ConfigureAwait(false);
+                else await operation.WaitAsync(deadline.Token).ConfigureAwait(false);
                 resident.ConfirmOutcome(unconfirmed.View.WorkflowId.Value);
             }
             catch (Exception error) when (!stopping.IsCancellationRequested) { RecoveryUnconfirmed(logger, error); }

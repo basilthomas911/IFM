@@ -10,6 +10,26 @@ internal static class Program
     private static async Task<int> Main(string[] args)
     {
         var options = Parse(args);
+        if (options.TryGetValue("stack-lease-root", out var stackRoot))
+        {
+            try
+            {
+                var mode = Enum.Parse<TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackMode>(options["stack-lease-mode"]);
+                using var lease = options.TryGetValue("stack-handoff-pipe", out var handoffPipe)
+                    ? await TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackSessionLease.ReceiveHandoffAsync(stackRoot, mode, stackRoot,
+                        handoffPipe, Guid.Parse(options["stack-handoff-nonce"]), GetInt(options, "stack-handoff-parent"), CancellationToken.None)
+                    : TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackSessionLease.Acquire(stackRoot, mode, stackRoot);
+                Console.WriteLine("STACK_LEASE_READY");
+                if (options.ContainsKey("stack-handoff-wait")) await Console.In.ReadLineAsync();
+                else await Task.Delay(GetInt(options, "delay-ms"));
+                return 0;
+            }
+            catch (Exception error) when (error is InvalidOperationException or IOException or OperationCanceledException)
+            {
+                Console.WriteLine("STACK_LEASE_CONFLICT");
+                return 23;
+            }
+        }
         if (options.TryGetValue("contain-child", out var childPidPath))
         {
             using var containment = TomasAI.IFM.Application.ServerManager.SchedulerHost.ScheduledProcessContainment.Create();

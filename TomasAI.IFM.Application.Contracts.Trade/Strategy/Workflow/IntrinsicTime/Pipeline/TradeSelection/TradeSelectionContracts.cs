@@ -181,7 +181,9 @@ public static partial class TradeSelectionContracts
         foreach (var policy in b.PipelinePolicies)
         {
             Require(Enum.IsDefined(policy.Kind) && policy.Id != Guid.Empty && policy.Version > 0
-                && (policy.SchemaVersion == 1 || policy.Kind == CatalogPipelineParameterKind.OrderComposition && policy.SchemaVersion is 2 or 3)
+                && (policy.SchemaVersion == 1
+                    || policy.Kind == CatalogPipelineParameterKind.OrderComposition && policy.SchemaVersion is 2 or 3
+                    || policy.Kind is CatalogPipelineParameterKind.IntrinsicTimeStrategyWorkflow or CatalogPipelineParameterKind.RiskManagement && policy.SchemaVersion == 2)
                 && policy.Status == CatalogLifecycleStatus.Published && policy.EffectiveFromUtc is not null && policy.EffectiveFromUtc <= b.FrozenAtUtc && (policy.RetiredAtUtc is null || policy.RetiredAtUtc > b.FrozenAtUtc), "TS.CONFIG.INVALID", "Pipeline policy is not exact published evidence.");
             ValidatePipelinePolicy(policy);
         }
@@ -413,7 +415,9 @@ public static partial class TradeSelectionContracts
                 Require(composition.SchemaVersion == row.SchemaVersion, "TS.CONTRACT.SCHEMA", "Construction schema metadata differs from its payload.");
                 identity = (composition.ParameterSetId, composition.Version, composition.Hash()); break;
             case CatalogPipelineParameterKind.IntrinsicTimeStrategyWorkflow:
-                var activation = TradeSelectionActivation.Read(row.PayloadJson); identity = (activation.ParameterSetId, activation.Version, activation.Hash()); break;
+                var activation = TradeSelectionActivation.Read(row.PayloadJson);
+                Require(activation.SchemaVersion == row.SchemaVersion, "TS.CONTRACT.SCHEMA", "Workflow activation schema metadata differs from its payload.");
+                identity = (activation.ParameterSetId, activation.Version, activation.Hash()); break;
             case CatalogPipelineParameterKind.RegimeDiscovery:
                 var regime = JsonSerializer.Deserialize<RegimeDiscoveryParameterSet>(row.PayloadJson) ?? throw new ArgumentException("Missing regime policy.",nameof(row));
                 Require(new RegimeDiscoveryParameterSetValidationRules().Execute(regime).Length == 0, "TS.CONFIG.INVALID", "Invalid regime policy.");
@@ -458,8 +462,15 @@ public static partial class TradeSelectionContracts
                 "TS.RESULT.INVALID", "Daily entry evidence requires a Daily futures universe.");
         // G22 remains optional volatility evidence. Daily futures append G23;
         // historical selector results retain their original ordered evidence.
+        var analysisEvidence = r.GlobalEvidence.SingleOrDefault(x => x.RuleId == "G24");
+        if (analysisEvidence is not null)
+            Require(r.Outcome == SelectionOutcome.NoTrade && r.SelectedCandidate is null
+                && analysisEvidence.FieldPath == "Workflow.ExecutionPermission" && analysisEvidence.Status == SelectionRuleStatus.Rejected
+                && analysisEvidence.ReasonCode == "TS.WORKFLOW.ANALYSIS_ONLY",
+                "TS.RESULT.INVALID", "Analysis-only evidence cannot authorize a trade.");
         var expectedGlobalIds = Enumerable.Range(1, expectedGlobalCount).Select(x => $"G{x:D2}")
-            .Concat(hasDailyEntry ? ["G23"] : Array.Empty<string>());
+            .Concat(hasDailyEntry ? ["G23"] : Array.Empty<string>())
+            .Concat(analysisEvidence is not null ? ["G24"] : Array.Empty<string>());
         Require(r.GlobalEvidence.Select(x => x.RuleId).SequenceEqual(expectedGlobalIds, StringComparer.Ordinal)
             && r.CandidateDecisions.Select(x => x.CandidateHash).SequenceEqual(b.Candidates.OrderBy(CandidateIdentity, StringComparer.Ordinal).Select(x => x.CandidateHash), StringComparer.Ordinal), "TS.RESULT.INVALID", "Incomplete or unordered decision evidence.");
         var volatilityGate = b.VolatilityInput is null ? null : VolatilityWorkflowGate.Evaluate(b.VolatilityInput);

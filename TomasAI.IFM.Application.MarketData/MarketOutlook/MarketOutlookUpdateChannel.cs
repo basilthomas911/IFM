@@ -18,15 +18,22 @@ public sealed class MarketOutlookUpdateChannel : IMarketOutlookUpdateWriter, IMa
     readonly ConcurrentDictionary<PendingKey, MarketOutlookUpdate> latestOverflow = new();
     readonly ConcurrentDictionary<long, long> pendingReceivedTicks = new();
     readonly IMarketDataOperationsRecorder recorder;
+    readonly TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayDeferredWorkTracker? replay;
+    readonly TimeProvider? replayClock;
     long queueSequence;
 
     public MarketOutlookUpdateChannel(
         IMarketDataOperationsRecorder recorder,
-        int capacity = 8_192)
+        int capacity = 8_192,
+        TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayDeferredWorkTracker? replay = null,
+        TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayClockBinding? replayBinding = null)
     {
         ArgumentNullException.ThrowIfNull(recorder);
         ArgumentOutOfRangeException.ThrowIfLessThan(capacity, 1);
         this.recorder = recorder;
+        this.replay = replay;
+        replayClock = replayBinding?.BusinessClock;
+        if ((replay is null) != (replayClock is null)) throw new InvalidOperationException("REPLAY.OUTLOOK.TRACKER_CLOCK_REQUIRED");
         channel = Channel.CreateBounded<MarketOutlookUpdate>(new BoundedChannelOptions(capacity)
         {
             SingleReader = true,
@@ -63,7 +70,9 @@ public sealed class MarketOutlookUpdateChannel : IMarketOutlookUpdateWriter, IMa
         if (analytic is { } analyticStage)
             SafeRecord(new(analyticStage, MarketDataOperationOutcome.Completed, update.Kind,
                 update.UpdateId, now, MarketDataAsOfUtc: update.MarketDataAsOfUtc));
-        var accepted = update with { QueueSequence = Interlocked.Increment(ref queueSequence),
+        var origin = replayClock is null ? null : TomasAI.IFM.Shared.EventModelActor.MessageOrigins.ForPublication(update, replayClock);
+        var work = replay?.RegisterDeferredWork(origin, nameof(MarketOutlookUpdateChannel));
+        var accepted = update with { QueueSequence = Interlocked.Increment(ref queueSequence), ReplayWork = work,
             ActorGeneration = TomasAI.IFM.Shared.EventModelActor.RealtimeActorGeneration.Current };
         pendingReceivedTicks[accepted.QueueSequence] = UtcTicks(accepted.ReceivedAtUtc);
         SafeRecord(new(
@@ -76,6 +85,7 @@ public sealed class MarketOutlookUpdateChannel : IMarketOutlookUpdateWriter, IMa
 
         if (channel.Writer.TryWrite(accepted))
         {
+            work?.ConfirmAdmitted();
             SafeRecord(new(
                 MarketDataOperationStage.MarketOutlookChannel,
                 MarketDataOperationOutcome.Enqueued,
@@ -84,6 +94,13 @@ public sealed class MarketOutlookUpdateChannel : IMarketOutlookUpdateWriter, IMa
                 now,
                 MarketDataAsOfUtc: update.MarketDataAsOfUtc));
             return MarketOutlookUpdateSubmission.Enqueued;
+        }
+
+        if (work is not null)
+        {
+            pendingReceivedTicks.TryRemove(accepted.QueueSequence, out _);
+            work.RejectBeforeAdmission();
+            throw new InvalidOperationException("REPLAY.OUTLOOK.CHANNEL_CAPACITY_EXCEEDED");
         }
 
         MarketOutlookUpdate? replaced = null;

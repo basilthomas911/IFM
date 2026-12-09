@@ -26,11 +26,13 @@ public interface IIndicatorHealthReader
 public sealed class IndicatorHealthReader(IDbContextFactory databases, IMarketDataApi market,
     IMarketSessionCalendar calendar, TimeProvider clock, IRegimeDiscoveryMarketSignalSnapshotProvider snapshots,
     IParameterRuntimeSnapshot? parameters = null, StoredSessionIndicatorWarmup? warmup = null,
-    TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.RegimeDiscovery.Options.RegimeDiscoveryExecutionOptions? execution = null) : IIndicatorHealthReader
+    TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.RegimeDiscovery.Options.RegimeDiscoveryExecutionOptions? execution = null,
+    ApplicationAnalyticsScope? scope = null) : IIndicatorHealthReader
 {
     /// <summary>Reads every automatically attached ES interval plus session VWAP and VX dependencies with bounded concurrency.</summary>
     public async Task<IndicatorHealthEntry[]> ReadAsync(DateOnly date, CancellationToken token)
     {
+        scope?.RequireClock(clock);
         if (parameters is { Enabled: true, RunId: null })
             return [new("ES", TimeFrameType.None, "Parameter startup", false, false, null, null,
                 "Awaiting applied startup parameter generation")];
@@ -47,7 +49,7 @@ public sealed class IndicatorHealthReader(IDbContextFactory databases, IMarketDa
         }
         var now = clock.GetUtcNow();
         var rows = new ConcurrentBag<IndicatorHealthEntry>();
-        await Parallel.ForEachAsync(IndicatorHealthRegistry.IntradayFrames.Append(TimeFrameType.Daily),
+        await Parallel.ForEachAsync(scope?.IncludesDailyBars == false ? IndicatorHealthRegistry.IntradayFrames : IndicatorHealthRegistry.IntradayFrames.Append(TimeFrameType.Daily),
             new ParallelOptions { MaxDegreeOfParallelism = 3, CancellationToken = token }, async (frame, ct) =>
             {
                 var expected = IndicatorHealthRegistry.MinimumSourceTime(frame, now, calendar);
@@ -95,14 +97,17 @@ public sealed class IndicatorHealthReader(IDbContextFactory databases, IMarketDa
                     => rows.Add(IndicatorHealthRegistry.Evaluate(contract.ContractId, frame, name, warm, valid, source, expected));
             }).ConfigureAwait(false);
 
-        var dailyMinimum = IndicatorHealthRegistry.MinimumSourceTime(TimeFrameType.Daily, now, calendar);
-        RegimeDiscoverySignalCacheAdapter.TryGetLatestEma(contract.ContractId, TimeFrameType.Daily, out var ema);
-        rows.Add(IndicatorHealthRegistry.Evaluate(contract.ContractId, TimeFrameType.Daily, "EMA20/50/200/Slopes",
+        var regimeFrame = scope?.RegimeFrame ?? TimeFrameType.Daily;
+        var dailyMinimum = IndicatorHealthRegistry.MinimumSourceTime(regimeFrame, now, calendar);
+        RegimeDiscoverySignalCacheAdapter.TryGetLatestEma(contract.ContractId, regimeFrame, out var ema);
+        rows.Add(IndicatorHealthRegistry.Evaluate(contract.ContractId, regimeFrame, "EMA20/50/200/Slopes",
             ema?.IsWarm == true, ema is { Metadata.IsValid: true, Ema20: not null, Ema50: not null, Ema200: not null,
                 Ema20Slope: not null, Ema50Slope: not null, Ema200Slope: not null }, ema?.Metadata.MarketDataAsOfUtc, dailyMinimum));
         var vwap = await databases.MarketDataDb.GetLatestFuturesVwapSignalAsync(contract.ContractId, date, FuturesVwapConfiguration.Standard.ConfigurationId, token).ConfigureAwait(false);
         rows.Add(IndicatorHealthRegistry.Evaluate(contract.ContractId, TimeFrameType.Daily, "Session VWAP",
             vwap?.IsWarm == true, vwap is { IsValid: true, IsTickExact: true, CumulativeVolume: > 0, Vwap: > 0 }, vwap?.AsOfUtc, null));
+        if (scope?.IncludesVx != false)
+        {
         var vx = await databases.MarketDataDb.GetLatestFuturesVxTermStructureSignalAsync(date, FuturesVxTermStructureConfiguration.Standard.ConfigurationId, token).ConfigureAwait(false);
         if (vx is { IsWarm: true, IsValid: true }) RegimeDiscoverySignalCacheAdapter.Publish(vx);
         rows.Add(IndicatorHealthRegistry.Evaluate(vx?.FrontVxContractId ?? "VX", TimeFrameType.Daily, "VX front/back",
@@ -122,7 +127,8 @@ public sealed class IndicatorHealthReader(IDbContextFactory databases, IMarketDa
                 rows.Add(!entry.Ready && warmup?.Failure(vxContract.ContractId, frame) is { } detail ? entry with { Reason = entry.Reason + ": " + detail } : entry);
             }
         }
-        foreach (var horizon in new[] { TimeFrameType.Daily, TimeFrameType.Weekly, TimeFrameType.Monthly })
+        }
+        foreach (var horizon in scope?.Horizons ?? new[] { TimeFrameType.Daily, TimeFrameType.Weekly, TimeFrameType.Monthly })
         {
             var bucket = horizon switch
             {
@@ -134,6 +140,7 @@ public sealed class IndicatorHealthReader(IDbContextFactory databases, IMarketDa
             rows.Add(IndicatorHealthRegistry.Evaluate(contract.ContractId, horizon, "ITI state",
                 iti is not null, iti is { Threshold: > 0, BandSize: > 0, IntrinsicPrice: > 0 },
                 iti is null ? null : new DateTimeOffset(DateTime.SpecifyKind(iti.IntrinsicTime, DateTimeKind.Utc)), null));
+            if (scope?.UsesRegimeDiscoveryPipeline == false) continue;
             var selected = parameters?.Resolve("IntrinsicTimeStrategy", horizon);
             if (selected?.IsDisabled == true) continue;
             var applied = selected?.Applied;

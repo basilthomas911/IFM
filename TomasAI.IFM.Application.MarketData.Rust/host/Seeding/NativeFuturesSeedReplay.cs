@@ -337,23 +337,8 @@ public sealed class NativeFuturesSeedReplay(
                 }
                 records = records.Where(record => record is not null).ToArray();
                 if (records.Length == 0) continue;
-                var series = MarketSeriesIdentity.ForContract(contractId);
-                var bar = new FuturesTradeSessionBarReadModel
-                {
-                    MarketSeriesIdentity = series,
-                    ObservationId = FuturesTradeSessionBarId.Create(series, timeFrame, window.EndUtc, 0),
-                    ContractId = contractId, ValueDate = window.ValueDate, TimeFrame = timeFrame,
-                    IntervalStartUtc = window.StartUtc, IntervalEndUtc = window.EndUtc,
-                    Open = records[0]!.Open, High = records.Max(record => record!.High),
-                    Low = records.Min(record => record!.Low), Close = records[^1]!.CloseOrPrice,
-                    Volume = records.Sum(record => (decimal)record!.VolumeOrSize),
-                    // OHLCV does not contain exact trade counts or price-volume sums. Do not invent them.
-                    FirstMarketEventUtc = allowQuietMinutes ? records[0]!.EventTimestampUtc : window.StartUtc,
-                    LastMarketEventUtc = allowQuietMinutes ? records[^1]!.EventTimestampUtc : window.EndUtc.AddMinutes(-1),
-                    CalculatedAtUtc = cutoff, IsComplete = true, IsValid = true,
-                    CalculationVersion = "databento-historical-minute-seed-v1",
-                    CalculationMethod = MarketSignalCalculationMethod.NormalizedHistoricalAggregate
-                };
+                var bar = HistoricalMinuteSeedBarFactory.Create(contractId, timeFrame, window, cutoff,
+                    records!, allowQuietMinutes);
                 if (validation.Execute(bar).Length == 0)
                     qualified.Add(bar);
             }

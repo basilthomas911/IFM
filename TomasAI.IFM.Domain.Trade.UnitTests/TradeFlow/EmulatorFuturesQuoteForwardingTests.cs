@@ -10,6 +10,18 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.TradeFlow;
 
 public sealed class EmulatorFuturesQuoteForwardingTests
 {
+    [Fact]
+    public async Task NativeReplayOwnsExecutionQuotesAndDomainNotificationsCannotDeliverThemAgain()
+    {
+        var broker = Substitute.For<ITradeBroker>(); broker.QuoteIngressOwner.Returns(BrokerQuoteIngressOwner.NativeReplay);
+        var context = Substitute.For<IBrokerOrderRealtimeContext>(); context.TradeBroker.Returns(broker);
+        var at = new DateTime(2026, 11, 6, 18, 0, 22, DateTimeKind.Utc); var ns = (at.Ticks - DateTime.UnixEpoch.Ticks) * 100;
+        var source = new FuturesTickQuoteDataChangedEvent { TickDataId = new("ES20261218", DateOnly.FromDateTime(at), 1, at),
+            Dataset = "GLBX.MDP3", PublisherId = 1, InstrumentId = 10252, DefinitionDate = DateOnly.FromDateTime(at),
+            QuoteData = new([new FuturesTickQuoteData(123, ns, ns, 0, 0, 7410.25m, 3, 1, 0, 7410.50m, 4, 1)], 1) };
+        await source.ExecuteAsync(context);
+        await broker.DidNotReceive().PublishMarketQuoteAsync(Arg.Any<BrokerMarketQuote>());
+    }
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

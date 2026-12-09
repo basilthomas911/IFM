@@ -20,7 +20,7 @@ public sealed class FuturesBarDataEventContext : EventActorContext, IFuturesBarD
         ILogger<FuturesBarDataEventActor> logger,
         IFuturesBarDataTimer futuresBarDataTimer,
         ApplicationMarketDataApi marketDataApi,
-        IStatusConsoleWriter statusConsoleWriter)
+        IStatusConsoleWriter statusConsoleWriter, TimeProvider? timeProvider = null)
         : base(supervisor, new ActorMailboxId(ActorType.Event, FuturesBarDataEventActor.Actor))
     {
         Supervisor = IsArgumentNull.Set(supervisor);
@@ -28,6 +28,7 @@ public sealed class FuturesBarDataEventContext : EventActorContext, IFuturesBarD
         FuturesBarDataTimer = IsArgumentNull.Set(futuresBarDataTimer);
         MarketDataApi = IsArgumentNull.Set(marketDataApi);
         StatusConsoleWriter = IsArgumentNull.Set(statusConsoleWriter);
+        BusinessClock = timeProvider ?? TimeProvider.System;
     }
     /// <inheritdoc/>
     public IActorSupervisor Supervisor { get; }
@@ -39,5 +40,7 @@ public sealed class FuturesBarDataEventContext : EventActorContext, IFuturesBarD
     public ApplicationMarketDataApi MarketDataApi { get; }
     /// <inheritdoc/>
     public IStatusConsoleWriter StatusConsoleWriter { get; }
+    /// <inheritdoc/>
+    public TimeProvider BusinessClock { get; }
 }
 

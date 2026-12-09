@@ -30,6 +30,39 @@ public sealed class IntrinsicTimeStrategyWorkflowCommandStateTests
     static readonly StrategyWorkflowId WorkflowId = new(
         Guid.Parse("0198E212-3C00-7000-8000-000000000201"));
 
+    [Fact]
+    public void Analysis_permission_is_committed_and_preserved_through_snapshot_recovery()
+    {
+        var state = new IntrinsicTimeStrategyWorkflowCommandState();
+        var command = MessagePackSerializer.Deserialize<ExecuteIntrinsicTimeStrategyWorkflowCommand>(
+            MessagePackSerializer.Serialize(CreateExecute(WorkflowId, TriggerId(1)) with { AnalysisOnly = true }));
+        command.AnalysisOnly.Should().BeTrue();
+        command.Execute(Context(Now), state).Success.Should().BeTrue();
+        var snapshot = LatestSnapshot(state);
+        snapshot.State.AnalysisOnly.Should().BeTrue();
+        snapshot.State.OpeningExecutionRoute.Should().BeNull();
+        var replay = MessagePackSerializer.Deserialize<WorkflowStrategyStateUpdatedEvent>(MessagePackSerializer.Serialize(snapshot));
+        FromSnapshot(replay).CurrentView!.AnalysisOnly.Should().BeTrue();
+        global::TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.Model.StrategyOpeningIntentFactory.Create(replay, Now).Should().BeEmpty();
+    }
+
+    [Fact]
+    public void Historical_command_without_the_appended_analysis_slot_preserves_its_original_execution_mode()
+    {
+        var original = CreateExecute(WorkflowId, TriggerId(1));
+        var reader = new MessagePackReader(MessagePackSerializer.Serialize(original));
+        var fields = reader.ReadArrayHeader();
+        var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+        var writer = new MessagePackWriter(buffer);
+        writer.WriteArrayHeader(fields - 1);
+        for (var index = 0; index < fields - 1; index++) writer.WriteRaw(reader.ReadRaw());
+        writer.Flush();
+        var restored = MessagePackSerializer.Deserialize<ExecuteIntrinsicTimeStrategyWorkflowCommand>(buffer.WrittenMemory);
+        restored.AnalysisOnly.Should().BeFalse();
+        restored.TriggerEventId.Should().Be(original.TriggerEventId);
+        Newtonsoft.Json.JsonConvert.SerializeObject(original).Should().NotContain("AnalysisOnly");
+    }
+
     /// <summary>Creates a valid Started snapshot for structural gate qualification tests.</summary>
     internal static WorkflowStrategyStateUpdatedEvent CreateStartedSnapshotForQualification()
     {

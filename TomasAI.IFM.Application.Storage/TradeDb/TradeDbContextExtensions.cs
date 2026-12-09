@@ -40,6 +40,20 @@ namespace TomasAI.IFM.Application.Storage.TradeDb;
 /// <summary>Provides internal persistence helpers for <see cref = "TradeDbContext"/>.</summary>
 public static class TradeDbContextExtensions
 {
+    extension(IDbConnectionSettings connectionSettings)
+    {
+    /// <summary>Creates a dedicated observer context without changing normal constructor resolution or query defaults.</summary>
+    /// <param name="dbFactory">The observer's owning context resolver.</param>
+    /// <param name="sequenceIdGenerator">The technical sequence allocator retained by the context contract.</param>
+    /// <param name="logger">The storage logger.</param>
+    /// <param name="timeProvider">The observer's logical business clock.</param>
+    /// <param name="queryTimeout">The explicit physical statement and lock budgets for this observer only.</param>
+    /// <returns>A context with an immutable observer-specific query budget.</returns>
+    public TradeDbContext CreateObserver(IDbContextFactory dbFactory,
+        ISequenceIdGenerator sequenceIdGenerator, Microsoft.Extensions.Logging.ILogger<DbProvider> logger, TimeProvider timeProvider, PostgresQueryTimeout queryTimeout)
+        => new(connectionSettings, dbFactory, sequenceIdGenerator, logger, timeProvider) { ObserverQueryTimeout = queryTimeout.Validate() };
+    }
+
     extension(TradeDbContext context)
     {
 internal async Task<IntrinsicTimeStrategyWorkflowView?> ReadWorkflowViewAsync(
@@ -1130,7 +1144,7 @@ internal async Task<IntrinsicTimeStrategyWorkflowView?> ReadWorkflowViewAsync(
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "S2325", Justification = "Keep the C# 14 DbContext binding extension receiver contract.")]
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1822", Justification = "Keep the C# 14 DbContext binding extension receiver contract.")]
         /// <summary>Executes the NativeTransaction persistence helper.</summary>
-        internal EventSourceDb.PostgresEventTransaction NativeTransaction() => new(new DbConnectionSettings().Add(EventSourceDb.EventSourceActorDbContext.EventSourceActorDbConnection, context.ConnectionString, "System.Data.Postgres"));
+        internal EventSourceDb.PostgresEventTransaction NativeTransaction() => new(new DbConnectionSettings().Add(EventSourceDb.EventSourceActorDbContext.EventSourceActorDbConnection, context.ConnectionString, "System.Data.Postgres"), defaultQueryTimeout: context.ObserverQueryTimeout);
         /// <summary>Hydrates an option trade with its persisted positions, legs, limits, and fills.</summary>
         internal async Task<OptionTradeReadModel> FillOptionTradeAsync(OptionTradeReadModel optionTrade)
         {

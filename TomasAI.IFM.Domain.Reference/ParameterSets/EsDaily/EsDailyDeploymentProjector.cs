@@ -19,9 +19,11 @@ public sealed class EsDailyDeploymentProjector : ConventionalEventProjector<EsDa
         descriptors = [new EventProjectionDescriptor(typeof(EsDailyDeploymentStateSnapshottedEvent), EventProjectionIdempotencyStrategy.NaturalKeyMutation,
             async (source, execution) =>
             {
-                var offered = ((EsDailyDeploymentStateSnapshottedEvent)source).Definition;
+                var fact = (EsDailyDeploymentStateSnapshottedEvent)source;
+                if (fact.MarketPermissionPreparationOnly) return new EventProjectionApplyResult(EventProjectionApplyOutcome.Applied);
+                var offered = fact.Definition;
                 var current = await Typed(context).Store.ReadAsync(offered.Id, execution.CancellationToken).ConfigureAwait(false);
-                if (current?.Revision != offered.Revision || current.Receipt.Phase == EsDailyDeploymentPhase.Activated)
+                if (current?.Revision != offered.Revision || current.Receipt.Phase == EsDailyDeploymentPhase.Activated && !current.Receipt.MarketPermissionPreparationRequested)
                     return new EventProjectionApplyResult(EventProjectionApplyOutcome.Applied);
                 var next = await Typed(context).Effects.StepAsync(current, execution.CancellationToken).ConfigureAwait(false);
                 var request = new AdvanceEsDailyDeploymentCommand

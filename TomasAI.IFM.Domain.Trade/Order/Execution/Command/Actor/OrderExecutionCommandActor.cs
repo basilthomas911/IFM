@@ -1,4 +1,6 @@
 ﻿using TomasAI.IFM.Domain.Trade.Shared;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution;
+using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution;
 using System.Collections.Frozen;
 using TomasAI.IFM.Domain.Trade.Order.Execution.Command;
 using TomasAI.IFM.Domain.Trade.Order.Execution.Command.State;
@@ -26,6 +28,7 @@ public sealed class OrderExecutionCommandActor(ICommandActorContext<OrderExecuti
     public const string ActorName = OrderExecutionActorNames.Command;
     private static readonly IReadOnlyDictionary<string, Func<IActorMessage, ICommand>> _parseMap = new Dictionary<string, Func<IActorMessage, ICommand>>(StringComparer.Ordinal)
     {
+        [TransferOrderSubscriptionOwnershipCommand.Verb] = message => message.AsCommand<TransferOrderSubscriptionOwnershipCommand>()!,
         [StartOrderExecutionCommand.Verb] = message => message.AsCommand<StartOrderExecutionCommand>()!,
         [SubmitOrderExecutionCommand.Verb] = message => message.AsCommand<SubmitOrderExecutionCommand>()!,
         [AddOrderExecutionFillCommand.Verb] = message => message.AsCommand<AddOrderExecutionFillCommand>()!,
@@ -36,6 +39,10 @@ public sealed class OrderExecutionCommandActor(ICommandActorContext<OrderExecuti
     }.ToFrozenDictionary(StringComparer.Ordinal);
     private static readonly IReadOnlyDictionary<Type, Func<ICommand, List<ValidationError>>> _validationMap = new Dictionary<Type, Func<ICommand, List<ValidationError>>>
     {
+        [typeof(TransferOrderSubscriptionOwnershipCommand)] = static command => {
+            var typed = (TransferOrderSubscriptionOwnershipCommand)command;
+            return new List<ValidationError>().ValidateCommandId(typed.CommandId,typed.CommandName).ValidateOrderExecutionId(typed.EntityId,typed.CommandName);
+        },
         [typeof(StartOrderExecutionCommand)] = static command =>
         {
             var typed = (StartOrderExecutionCommand)command;
@@ -101,7 +108,9 @@ public sealed class OrderExecutionCommandActor(ICommandActorContext<OrderExecuti
     /// <inheritdoc/>
     protected override async ValueTask OnSaveStateAsync(ICommandActorContext<OrderExecutionCommandActor> context, ActorThreadId threadId, IActorState state, ICommand command) => await _services.StateRepository.SaveStateAsync(context, (OrderExecutionCommandState)state, command).ConfigureAwait(false);
     /// <inheritdoc/>
-    protected override ValueTask<ServiceResult<GuidResult>> ReceiveAsync(ICommandActorContext<OrderExecutionCommandActor> context, IActorState state, ICommand command) => ValueTask.FromResult(ResolveMappedCommandHandler(command, _receiveMap)(command, (OrderExecutionCommandState)state));
+    protected override ValueTask<ServiceResult<GuidResult>> ReceiveAsync(ICommandActorContext<OrderExecutionCommandActor> context, IActorState state, ICommand command) => command is TransferOrderSubscriptionOwnershipCommand transfer
+            ? transfer.ExecuteAsync(context, (OrderExecutionCommandState)state)
+            : ValueTask.FromResult(ResolveMappedCommandHandler(command, _receiveMap)(command, (OrderExecutionCommandState)state));
     /// <inheritdoc/>
     protected override ValueTask<ServiceResult<GuidResult>> OnExceptionAsync(ICommandActorContext<OrderExecutionCommandActor> context, ActorThreadId threadId, ICommand command, Exception ex)
     {

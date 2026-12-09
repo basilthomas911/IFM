@@ -11,6 +11,31 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb;
 /// </summary>
 public interface IEventSourceActorDbReadContext
 {
+    /// <summary>Reads at most two exact original event identities and their actual owning streams in one command.</summary>
+    /// <param name="firstEventId">The first original event-log identity, validated positive by the owning caller.</param>
+    /// <param name="secondEventId">The second caller-validated positive identity; it may equal the first.</param>
+    /// <param name="token">Cancels the actual joined database operation.</param>
+    /// <returns>Exact original rows and nullable stream ownership, without business interpretation.</returns>
+    Task<IReadOnlyList<EventLogOwnershipReadModel>> ReadEventLogOwnershipPairAsync(long firstEventId, long secondEventId, CancellationToken token);
+
+    /// <summary>Pages original sources and exact current projection dispositions at a pinned source fence.</summary>
+    /// <param name="afterEventId">Exclusive global source cursor.</param>
+    /// <param name="throughEventId">Inclusive pinned source fence, or maximum for the first page.</param>
+    /// <param name="limit">Maximum original sources in the page.</param>
+    /// <param name="token">Cancels the read.</param>
+    /// <returns>Original sources and their current owner dispositions.</returns>
+    Task<IReadOnlyList<RequiredProjectionAuditRow>> ReadRequiredProjectionAuditPageAsync(long afterEventId, long throughEventId, int limit, CancellationToken token)
+        => throw new NotSupportedException("Required projection disposition paging is not implemented.");
+
+    /// <summary>Reads the committed successor of an exactly sealed native source boundary.</summary>
+    /// <param name="transaction">The caller-owned read transaction.</param>
+    /// <param name="stream">The exact original source stream.</param>
+    /// <param name="prior">The predecessor source epoch.</param>
+    /// <param name="ordinal">The predecessor's sealed final ordinal.</param>
+    /// <param name="sequence">The predecessor's original journal input identifier.</param>
+    /// <param name="token">Cancels the database read.</param>
+    /// <returns>The committed successor, or null when that exact boundary has no bridge.</returns>
+    Task<Guid?> ReadFuturesItiEpochSuccessorAsync(EnlistedEventTransaction transaction, string stream, Guid prior, long ordinal, long sequence, CancellationToken token);
         /// <summary>Performs the ReadPendingFuturesItiInputsAsync persistence operation without actor coordination.</summary>
         /// <param name="token">The caller-supplied token.</param>
         /// <returns>The database operation result.</returns>
@@ -51,6 +76,14 @@ public interface IEventSourceActorDbReadContext
     /// <param name="cancellationToken">Cancels the database operation.</param>
     /// <returns>The database result for the requested operation.</returns>
     Task<IReadOnlyList<EventStreamReadModel>> FindAggregateEventsAsync(string stream, Guid? commandId, CancellationToken cancellationToken);
+    /// <summary>Pages original events of one exact registered event name without source mutation.</summary>
+    /// <param name="eventName">The exact registered event name.</param>
+    /// <param name="afterEventId">Exclusive event-version cursor.</param>
+    /// <param name="limit">The caller-bounded maximum rows.</param>
+    /// <param name="token">Cancels the database read.</param>
+    /// <returns>Original source rows in increasing event-version order.</returns>
+    Task<IReadOnlyList<EventLogReadModel>> ReadEventTypePageAsync(string eventName, long afterEventId, int limit, CancellationToken token)
+        => throw new NotSupportedException("Owning event-type source paging is not implemented.");
     /// <summary>Reads a concern and legacy prefix at one committed PostgreSQL statement boundary.</summary>
     /// <param name="concernStream">The concern stream supplied by the caller.</param>
     /// <param name="legacyStream">The legacy stream supplied by the caller.</param>

@@ -131,8 +131,10 @@ public static class EsDailySessionCommands
                     || command.Frames.Where((frame, index) => frame.Ordinal != native.FirstOrdinal + index).Any())
                     throw new ArgumentException("ES_DAILY.NATIVE_SOURCE_INVALID");
                 if (current.NativeCursor is { } previous
-                    ? previous.Epoch != native.Epoch || previous.Dataset != native.Dataset || previous.PublisherId != native.PublisherId
-                        || previous.InstrumentId != native.InstrumentId || native.FirstOrdinal != previous.LastOrdinal + 1
+                    ? previous.Dataset != native.Dataset || previous.PublisherId != native.PublisherId
+                        || previous.InstrumentId != native.InstrumentId
+                        || (previous.Epoch == native.Epoch ? native.FirstOrdinal != previous.LastOrdinal + 1
+                            : !command.VerifiedEpochStart || native.FirstOrdinal != 1)
                     : current.LastOrdinal != 0)
                     throw new InvalidOperationException("ES_DAILY.NATIVE_SOURCE_GAP_OR_MIXED_LINEAGE");
             }

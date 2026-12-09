@@ -11,6 +11,66 @@ namespace TomasAI.IFM.Application.ServerManager.IntegrationTests;
 public sealed class ManagedProcessSupervisorTests
 {
     [Fact]
+    public async Task Owned_supervisor_persists_real_child_identity_and_releases_after_graceful_shutdown()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "IFM-StackOwnershipIntegration", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var definition = CreateDefinition("api", ProcessShutdownMode.StandardInput, "--wait-for-shutdown", "stop");
+            var lease = TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackSessionLease.Acquire(root,
+                TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackMode.Development, root);
+            using (lease)
+            {
+                await using var supervisor = new ManagedProcessSupervisor([definition], TimeSpan.FromSeconds(2), _ => { }, stackLease: lease);
+                await supervisor.StartAllAsync();
+                var child = Assert.Single(supervisor.RunningProcesses);
+                using (var file = new FileStream(TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackSessionLease.ReceiptPath(root, root),
+                    FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                {
+                    var receipt = System.Text.Json.JsonSerializer.Deserialize<TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackOwnerReceipt>(file)!;
+                    Assert.Equal(child.ProcessId, Assert.Single(receipt.Children).ProcessId);
+                }
+                Assert.Throws<InvalidOperationException>(() => TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackSessionLease.Acquire(root,
+                    TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackMode.Backtesting, root));
+                await supervisor.StopAllAsync();
+            }
+            using var next = TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackSessionLease.Acquire(root,
+                TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackMode.Backtesting, root);
+        }
+        finally
+        {
+            var prefix = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "IFM-StackOwnershipIntegration")) + Path.DirectorySeparatorChar;
+            if (!Path.GetFullPath(root).StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Unsafe temporary cleanup target.");
+            Directory.Delete(root, true);
+        }
+    }
+
+    [Fact]
+    public async Task Released_ownership_refuses_supervisor_start_before_creating_a_child()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "IFM-StackOwnershipIntegration", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var lease = TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackSessionLease.Acquire(root,
+                TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackMode.Development, root);
+            lease.Dispose();
+            await using var supervisor = new ManagedProcessSupervisor([
+                CreateDefinition("api", ProcessShutdownMode.StandardInput, "--wait-for-shutdown", "stop")],
+                TimeSpan.FromSeconds(2), _ => { }, stackLease: lease);
+            var failure = await Assert.ThrowsAsync<AggregateException>(() => supervisor.StartAllAsync());
+            Assert.IsType<ObjectDisposedException>(Assert.Single(failure.InnerExceptions).InnerException);
+            Assert.Empty(supervisor.RunningProcesses);
+        }
+        finally
+        {
+            var prefix = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "IFM-StackOwnershipIntegration")) + Path.DirectorySeparatorChar;
+            if (!Path.GetFullPath(root).StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Unsafe temporary cleanup target.");
+            Directory.Delete(root, true);
+        }
+    }
+    [Fact]
     public async Task Dispose_cancels_owned_startup_readiness_then_gracefully_joins_the_real_child()
     {
         var logs=new ConcurrentQueue<ManagedProcessLogEntry>();var definition=CreateDefinition("api",ProcessShutdownMode.StandardInput,"--wait-for-shutdown","stop");

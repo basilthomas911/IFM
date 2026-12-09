@@ -14,7 +14,8 @@ namespace TomasAI.IFM.Domain.Portfolio.GeneralLedger;
 
 /// <summary>Builds the authoritative Fund batch and sends it through the GeneralLedger command actor.</summary>
 public sealed class BrokerExecutionAccountingApi(IFinancialQueryStore financialQueries,
-    IDbContextFactory databases, IActorService actors, IPostgresEventTransaction transactions) : IPortfolioTradeAccountingApi
+    IDbContextFactory databases, IActorService actors, IPostgresEventTransaction transactions,
+    FuturesCashAccountingPolicy? futuresCash = null) : IPortfolioTradeAccountingApi
 {
     /// <inheritdoc />
     public async ValueTask<ServiceResult<Guid>> PostConfirmedExecutionAsync(
@@ -70,7 +71,7 @@ public sealed class BrokerExecutionAccountingApi(IFinancialQueryStore financialQ
             var movementReference = $"BrokerExecution:{execution.Id.Format()}";
             var batch = BrokerExecutionAccountingModel.Create(new(
                 selected.Value, execution.Order, execution.Fills, movementReference,
-                confirmedAtUtc, openingBasis));
+                confirmedAtUtc, openingBasis, futuresCash?.UsesVariation(execution.Order) == true));
             if (closedCapacity is not null) batch = batch with { ExecutionCapacity = closedCapacity };
             var command = new PostFundTransactionsCommand
             {
@@ -161,7 +162,8 @@ public sealed class BrokerExecutionAccountingApi(IFinancialQueryStore financialQ
             throw new InvalidOperationException("PORTFOLIO_ACCOUNTING.CONFIGURATION_UNAVAILABLE");
         var all = execution.Fills.Length == 0 ? new LedgerPostingBatchRequest { BookId = configuration.BookId } :
             BrokerExecutionAccountingModel.Create(new(configuration, execution.Order, execution.Fills,
-                "BrokerExecution:" + execution.Id.Format(), confirmedAtUtc));
+                "BrokerExecution:" + execution.Id.Format(), confirmedAtUtc,
+                IntradayFuturesVariationMargin: futuresCash?.UsesVariation(execution.Order) == true));
         var posted = await intents.PostedSourcesAsync(configuration.BookId, all.Items, token).ConfigureAwait(false);
         foreach (var item in all.Items)
             if (posted.TryGetValue((item.Source.SourceEventId.ToString("N"), item.TransactionKind.ToString()), out var priorHash) && priorHash != item.Source.SourceContentHash)

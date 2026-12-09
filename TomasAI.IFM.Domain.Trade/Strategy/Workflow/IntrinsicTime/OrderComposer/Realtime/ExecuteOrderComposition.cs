@@ -76,7 +76,7 @@ public static class ExecuteOrderComposition
         var key = CompositionPreparationAcceptance.Key(view);
         using var timing_composer_preparation_read = WorkflowTrace.Start("composer.preparation.read", view);
         CompositionPreparation? prepared;
-        if (view.DecisionRuntimeVersion > 0)
+        if (view.DecisionRuntimeVersion > 0 || view.DailyFuturesEntry?.EsDaily is not null)
         {
             var inputs = context.CompositionInputs ?? throw new CompositionMarketSourceException("OC.INPUT.CACHE_NOT_READY");
             var capture = await inputs.CaptureAsync(view, context.ValueDateProvider.ValueDate).ConfigureAwait(false);

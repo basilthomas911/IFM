@@ -1,9 +1,9 @@
 # Application Backtesting System Functional Specification
 
-**Version:** 0.1  
+**Version:** 0.2
 **Status:** Requirements draft reflecting agreed scope; implementation plan created; implementation not started  
-**Date:** 2026-11-09  
-**Design:** [Consolidated design, revision 0.3](Application-Backtesting-System-Draft-Design-v0.1.md)
+**Date:** 2026-12-06
+**Design:** [Consolidated design, revision 0.4](Application-Backtesting-System-Draft-Design-v0.1.md)
 
 ## 1. Purpose and release gate
 
@@ -17,7 +17,7 @@ The [completed source inventories and shared-code feasibility report](Applicatio
 
 - **ENV-01:** Provide an explicit VS Code **API + eGui Rust UI + Rust MarketData Backtesting** launch profile and prepare/start/stop scripts, with full source-level debugging.
 - **ENV-02:** V1 runs Development or Backtesting one at a time. A backtesting launcher must not silently stop, attach to or mutate Development.
-- **ENV-03:** Use existing PostgreSQL/ScyllaDB servers with restricted credentials, fresh backtesting PostgreSQL databases and tick-only ScyllaDB keyspaces. Isolate NATS scope, durable streams/consumers, IDs, caches, ports, leases, outboxes, logs and process ownership.
+- **ENV-03:** Use dedicated local Docker service instances `ifm-backtest-postgres`, `ifm-backtest-scylla` and `ifm-backtest-nats`, each with separate credentials, ports, private networking and volumes. Do not reuse Development service instances or volumes. Create fresh run-owned PostgreSQL databases and tick-only ScyllaDB keyspaces; retain the separate nonfinancial control database and control messaging across run reset. Dedicated physical hardware is not required. Isolate NATS scope, durable streams/consumers, IDs, caches, ports, leases, outboxes, logs and process ownership.
 - **ENV-04:** Backtesting cannot select live or IBKR Paper endpoints. Unspecified settings do not fall back to Development. The UI and all run metadata identify the Backtesting environment.
 - **ENV-05:** Use E: for configured historical/artifact working storage; preserve existing Docker storage placement. New RAID, AWS automation, Redis/Blackboard or Aspire changes are outside V1.
 - **ENV-06:** Exercise existing Intrinsic Time workflows for Daily, Weekly and Monthly, ES, required VX inputs and required ES options. MES/additional strategies are deferred unless a selected configuration requires them.

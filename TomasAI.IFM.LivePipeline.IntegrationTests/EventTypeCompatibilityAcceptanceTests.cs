@@ -111,7 +111,8 @@ public sealed class EventTypeCompatibilityAcceptanceTests
     public void Relocated_contract_preserves_outbox_and_durable_queue_write_names_and_payloads()
     {
         const string legacy = "IdentityFixture.Original.Observation, IdentityFixture.Original, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null";
-        var value = new IdentityFixture.Relocated.Observation { Value = 123.45m };
+        var sourceId = Guid.Parse("1e4c90c5-a63a-4f0a-9f91-2530be2d4817");
+        var value = new IdentityFixture.Relocated.Observation { Id = sourceId, Value = 123.45m };
         var effect = new EventProjectorEffectIdentity("relocated-contract", 42, EventProjectorEffectKind.CompletedPublication);
         var before = EventProjectorOutboxSerializer.Serialize(value, effect);
         EventWriteIdentityRegistry.Default.RegisterLegacyIdentity(value.GetType(), "Observation", legacy);
@@ -120,6 +121,7 @@ public sealed class EventTypeCompatibilityAcceptanceTests
         Assert.Equal(legacy, after.EventTypeName);
         Assert.Equal(before.MessageId, after.MessageId);
         Assert.Equal(before.EventPayload, after.EventPayload);
+        Assert.Equal(sourceId, value.Id);
         Assert.Equal(value, EventProjectorOutboxSerializer.Deserialize(after.EventTypeName, after.EventPayload));
 
         var queue = typeof(TomasAI.IFM.Framework.Messaging.Nats.NatsJSDurableReplayQueue);

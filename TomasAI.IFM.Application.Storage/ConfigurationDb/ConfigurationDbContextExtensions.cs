@@ -110,6 +110,10 @@ internal static class ConfigurationDbContextExtensions
         }
 
         /// <summary>Builds the row read for the mapped parameter table.</summary>
+        internal string ReadManyTypedParameterRows() =>
+            ConfigurationDbSql.ReadManyTypedParameterRowsTemplate.FormatSql(table.Name,string.Join(", ",table.Columns.Select(column=>"t."+column.Name)));
+
+        /// <summary>Builds the exact single-version mapped row read.</summary>
         internal string ReadTypedParameterRows() =>
             ConfigurationDbSql.ReadTypedParameterRowsTemplate.FormatSql(
                 table.Name, string.Join(", ", table.Columns.Select(column => column.Name)));
@@ -234,6 +238,72 @@ internal static class ConfigurationDbContextExtensions
             foreach (var row in ParameterProjectionMapping.Write(value))
                 await tx.ExecuteAsync(row.Table.InsertTypedParameterRow(), [id, version, row.Path, row.ParentPath, row.Ordinal, .. row.Values], token)
                     .ConfigureAwait(false);
+        }
+
+        /// <summary>Hydrates one exact version under a caller-owned read transaction using existing fingerprints.</summary>
+        internal async Task<ParameterSetVersion?> ReadExactParameterVersionCoreAsync(IEnlistedPostgresTransaction tx,Guid id,int version,CancellationToken token)
+        {
+            var rows=await tx.QueryAsync(ConfigurationDbSql.SetVersion,[id,version],ConfigurationDbContext.MapToExactParameterSetVersionRow,token)
+                .ConfigureAwait(false);
+            if(rows.Count==0)return null;
+            var row=rows.Single();
+            var metadata=await context.ReadCatalogProjectionAsync<ParameterVersionMetadata>(tx,id,row.Version,token)
+                .ConfigureAwait(false)
+                ??throw new InvalidDataException("Missing parameter metadata");
+            var values=await context.GetTypedParameterValueAsync(tx,id,checked((int)row.Version),token)
+                .ConfigureAwait(false)
+                ??throw new InvalidDataException("Missing typed parameter values");
+            return metadata.Restore(values) with{Name=row.Name,Description=row.Description,CatalogRevision=row.Revision};
+        }
+
+        /// <summary>Reads shared relational tables once for each requested component, then hydrates in original reference order.</summary>
+        internal async Task<ParameterSetVersion?[]> ReadExactParameterVersionsCoreAsync(IEnlistedPostgresTransaction tx,ParameterVersionRef[] references,CancellationToken token)
+        {
+            var result=new ParameterSetVersion?[references.Length];
+            if(references.Length==0)return result;
+            var pairs=references.Select(reference=>(reference.SetId,Version:(long)reference.Version)).Distinct().ToArray();
+            var heads=(await tx.QueryAsync(ConfigurationDbSql.ExactParameterBatchHeads,[pairs.Select(pair=>pair.SetId).ToArray(),pairs.Select(pair=>pair.Version).ToArray()],ConfigurationDbContext.MapToExactParameterBatchHead,token)
+                .ConfigureAwait(false))
+                .ToDictionary(head=>(head.Id,head.Version));
+            // Missing earlier requests retain precedence over any later corrupt payload.
+            var prefix=references.TakeWhile(reference=>heads.ContainsKey((reference.SetId,(long)reference.Version))).Select(reference=>(reference.SetId,Version:(long)reference.Version)).Distinct().ToArray();
+            if(prefix.Length==0)return result;
+            var ids=prefix.Select(pair=>pair.SetId).ToArray();var versions=prefix.Select(pair=>pair.Version).ToArray();
+            var metadataRows=new Dictionary<(Guid,long),List<ParameterValueMapping.Row>>();
+            var valueRows=new Dictionary<(Guid,long),List<ParameterValueMapping.Row>>();
+            async Task ReadRowsAsync(ParameterValueMapping.Table table,Guid[] selectedIds,long[] selectedVersions,Dictionary<(Guid,long),List<ParameterValueMapping.Row>> target)
+            {
+                var rows=await tx.QueryAsync(table.ReadManyTypedParameterRows(),[selectedIds,selectedVersions],reader=>ConfigurationDbContext.MapToOwnedParameterProjectionRow(reader,table),token)
+                .ConfigureAwait(false);
+                foreach(var row in rows)
+                {
+                    var key=(row.Id,row.Version);if(!target.TryGetValue(key,out var list))target.Add(key,list=[]);list.Add(row.Row);
+                }
+            }
+            foreach(var table in ParameterValueMapping.Descendants(ParameterProjectionMapping.Roots[typeof(ParameterVersionMetadata)]))
+                await ReadRowsAsync(table,ids,versions,metadataRows)
+                .ConfigureAwait(false);
+            foreach(var group in prefix.GroupBy(pair=>heads[pair].Component).Where(group=>group.Key is not null&&ParameterValueMapping.Supports(group.Key)))
+                foreach(var table in ParameterValueMapping.TablesFor(group.Key!))
+                    await ReadRowsAsync(table,group.Select(pair=>pair.SetId).ToArray(),group.Select(pair=>pair.Version).ToArray(),valueRows)
+                .ConfigureAwait(false);
+            for(var index=0;index<references.Length;index++)
+            {
+                var reference=references[index];var key=(reference.SetId,(long)reference.Version);
+                if(!heads.TryGetValue(key,out var head))break;
+                if(head.MetadataHash is null)throw new InvalidDataException("Missing parameter metadata");
+                var metadata=ParameterProjectionMapping.Read<ParameterVersionMetadata>(metadataRows.GetValueOrDefault(key)??[]);
+                if(context.HashCatalogProjection(metadata)!=head.MetadataHash)throw new InvalidDataException("PARAM.PROJECTION_CONTENT_MISMATCH");
+                if(head.Component is null)throw new InvalidDataException("Missing typed parameter values");
+                if(head.Codec!=ParameterValueCodec.Codec)throw new InvalidOperationException("PARAM.CODEC_UNSUPPORTED");
+                var value=ParameterValueMapping.Read(head.Component,valueRows.GetValueOrDefault(key)??[]);
+                if(value.SetId!=reference.SetId||value.Version!=reference.Version||value.SchemaVersion!=head.Schema||ParameterValueCodec.Hash(value)!=head.ValueHash)
+                    throw new InvalidOperationException("PARAM.PROJECTION_CONTENT_MISMATCH");
+                var restored=metadata.Restore(value) with{Name=head.Name,Description=head.Description,CatalogRevision=head.Revision};
+                if(restored.Reference!=reference)break;
+                result[index]=restored;
+            }
+            return result;
         }
 
         /// <summary>Reads a relational projection and verifies the stored content hash.</summary>
@@ -979,6 +1049,7 @@ internal static class ParameterValueMapping
     static readonly Dictionary<string, Table> Roots = BuildRoots();
     internal static IEnumerable<Table> Tables => Roots.Values.SelectMany(Descendants);
     internal static IEnumerable<Table> TablesFor(string component) => Descendants(Root(component));
+    internal static bool Supports(string component)=>Roots.ContainsKey(component);
     internal static Table Root(string component) => Roots.TryGetValue(component, out var table)
         ? table : throw new ArgumentException("Unknown parameter component", nameof(component));
 

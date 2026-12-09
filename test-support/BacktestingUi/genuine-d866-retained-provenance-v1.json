@@ -1,0 +1,16 @@
+{
+  "Version": 1,
+  "Scope": "OriginalActualControllerRetainedChartResponses_AfterWorkerExit_NotHistoricalReturns",
+  "RunId": "d86644b9-c780-ccf6-74dc-deb0396a7632",
+  "Generation": 1,
+  "ValueDate": "2026-11-04",
+  "RunOutcome": "Failed",
+  "QualificationLimit": "Automatic synthetic strategy opening and closing completed, but final trade-decision lineage verification failed. These payloads prove retained UI decode only, not a successful run or historical profitability.",
+  "Source": "Authenticated read-only controller route /api/backtesting/runs/{runId}/charts, after original API worker exited",
+  "Pages": [
+    {"File":"genuine-d866-retained-charts-page-001-v1.json","Bytes":61956,"Sha256":"43ffeadda8afe58c2c9fe144d35fa036aa1708527fbbdff3d755144f989654b1","Points":2048},
+    {"File":"genuine-d866-retained-charts-page-002-v1.json","Bytes":51259,"Sha256":"3095dba24db0131867506fe1e91645991f714b18c1e58f99a6943cf922c3a1b5","Points":1441}
+  ],
+  "PayloadsUnmodified": true,
+  "CapabilitiesOrCredentialsIncluded": false
+}

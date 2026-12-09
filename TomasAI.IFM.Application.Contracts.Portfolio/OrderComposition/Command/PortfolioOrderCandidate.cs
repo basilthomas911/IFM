@@ -9,6 +9,7 @@ using TomasAI.IFM.Domain.MarketData.Analytics.Shared.OptionVolatility;
 namespace TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition;
 
 [MessagePackObject]
+[MessagePackFormatter(typeof(PortfolioOrderCandidateFormatter))]
 public sealed record PortfolioOrderCandidate
 {
     [Key(0)] public Guid CompositionId { get; init; }
@@ -59,4 +60,9 @@ public sealed record PortfolioOrderCandidate
     /// independently restricts manual orders to their owning fund. Included in the request hash.</summary>
     [Key(35)] [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? AssignedFundId { get; init; }
+    [Key(36), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public PortfolioFuturesStopRisk? FuturesStopRisk { get; init; }
+    [Key(37), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    [Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+    public PortfolioFuturesFunding? FuturesFunding { get; init; }
 }

@@ -17,7 +17,8 @@ namespace TomasAI.IFM.Application.Api.Server.Core.HostedServices;
 /// <summary>Writes Outlook refresh notices on the backend, independently of any
 /// UI. Console delivery never waits on or blocks market-data processing.</summary>
 public sealed class MarketOutlookConsolePublisher(IMarketOutlookSnapshotPublisher inner,
-    IStatusConsoleEventProducer console, TimeProvider clock, ILogger<MarketOutlookConsolePublisher> logger)
+    IStatusConsoleEventProducer console, TimeProvider clock, ILogger<MarketOutlookConsolePublisher> logger,
+    IReplayClockBinding? replayBinding = null)
     : BackgroundService, IMarketOutlookSnapshotPublisher
 {
     // The durable console stream supplies its existing five-minute catch-up
@@ -29,6 +30,9 @@ public sealed class MarketOutlookConsolePublisher(IMarketOutlookSnapshotPublishe
 
     public async ValueTask PublishAsync(MarketOutlookUpdate update, MarketOutlookReadModel snapshot, CancellationToken cancellationToken)
     {
+        if ((clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity || replayBinding is not null)
+            && !ReferenceEquals(clock, replayBinding?.BusinessClock))
+            throw new InvalidOperationException("REPLAY.OUTLOOK.CONSOLE_CLOCK_MISMATCH");
         await inner.PublishAsync(update, snapshot, cancellationToken).ConfigureAwait(false);
         var id = update.UpdateId == Guid.Empty ? Guid.NewGuid() : update.UpdateId;
         var at = snapshot.UpdatedAtUtc.Kind == DateTimeKind.Utc ? snapshot.UpdatedAtUtc : DateTime.SpecifyKind(snapshot.UpdatedAtUtc, DateTimeKind.Utc);
@@ -38,6 +42,7 @@ public sealed class MarketOutlookConsolePublisher(IMarketOutlookSnapshotPublishe
         // Several component snapshots can describe the same console notice.
         // Deduplicate the displayed content, never the underlying market updates.
         // Keep only the last notice per contract, with a hard bound across rollovers.
+        StatusConsoleLoggedEvent? replayNotice = null;
         lock (noticeGate)
         {
             var key = (snapshot.ValueDate, message);
@@ -46,13 +51,21 @@ public sealed class MarketOutlookConsolePublisher(IMarketOutlookSnapshotPublishe
             if (lastNotices.Count >= 128 && !lastNotices.ContainsKey(snapshot.ContractId))
                 lastNotices.Remove(lastNotices.Keys.First());
             lastNotices[snapshot.ContractId] = key;
-            pending.Writer.TryWrite(new StatusConsoleLoggedEvent {
+            var notice = new StatusConsoleLoggedEvent {
                 Id = id, CommandId = id,
                 Subject = new ActorSubject(ActorType.Notify, StatusConsoleLoggedEvent.Actor, StatusConsoleLoggedEvent.Verb, source.ToString()),
                 EntityId = new ActorEntityId(source.ToString()),
                 StatusConsoleLog = new StatusConsoleLogReadModel(at, 0, source,
                     message)
-            });
+            };
+            if (replayBinding is null) pending.Writer.TryWrite(notice);
+            else replayNotice = notice;
+        }
+        if (replayNotice is not null)
+        {
+            MessageOrigins.ForPublication(replayNotice, clock);
+            if (!console.IsRunning) await console.StartAsync(replayNotice.Subject.ActorId, cancellationToken).ConfigureAwait(false);
+            await console.PublishConsoleAsync(replayNotice).ConfigureAwait(false);
         }
     }
 

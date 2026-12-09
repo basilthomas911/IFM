@@ -292,10 +292,16 @@ public static partial class CoreServiceRegistration
         // The batch adapter is created per decision by its owner, never as a second actor context singleton.
         var localDecisionOwner = typeof(TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Runtime.WorkflowDecisionBatchRunner);
         siContainer.Register(typeof(IEventActorContext<>), siContainer.GetTypesToRegister(typeof(IEventActorContext<>), domainAssemblies)
-            .Where(type => type.DeclaringType != localDecisionOwner), Lifestyle.Singleton);
+            .Where(type => type.DeclaringType != localDecisionOwner
+                && type != typeof(TomasAI.IFM.Domain.MarketData.Analytics.FuturesTradeSessionBarSignal.Realtime.Actor.FuturesTradeSessionBarSignalRealtimeContext)
+                && type != typeof(TomasAI.IFM.Domain.MarketData.Analytics.FuturesTdiSignal.Realtime.Actor.FuturesTdiSignalRealtimeContext)), Lifestyle.Singleton);
         siContainer.Register(typeof(IQueryActorContext<>), domainAssemblies, Lifestyle.Singleton);
         siContainer.Register(typeof(IRealtimeActorContext<>), siContainer.GetTypesToRegister(typeof(IRealtimeActorContext<>), domainAssemblies)
-            .Where(type => type.DeclaringType != localDecisionOwner), Lifestyle.Singleton);
+            .Where(type => type.DeclaringType != localDecisionOwner
+                && type != typeof(TomasAI.IFM.Domain.MarketData.Analytics.FuturesTradeSessionBarSignal.Realtime.Actor.FuturesTradeSessionBarSignalRealtimeContext)
+                && type != typeof(TomasAI.IFM.Domain.MarketData.Analytics.FuturesTdiSignal.Realtime.Actor.FuturesTdiSignalRealtimeContext)), Lifestyle.Singleton);
+        TradeSessionBarActorContextRegistration.Register(siContainer, businessClock);
+        TdiActorContextRegistration.Register(siContainer, businessClock);
         siContainer.Register(typeof(IActorStateDenormalizer<>), assemblies, Lifestyle.Singleton);
         siContainer.Register(typeof(IEventSourceActorStateRepository<>), assemblies, Lifestyle.Singleton);
         siContainer.Register(typeof(IResidentEventSourceActorStateRepository<>), assemblies, Lifestyle.Singleton);
@@ -314,6 +320,8 @@ public static partial class CoreServiceRegistration
         siContainer.Register<TomasAI.IFM.Domain.Portfolio.GeneralLedger.Command.LedgerConfigurationCommandServices>(Lifestyle.Singleton);
         siContainer.Register<TomasAI.IFM.Domain.Portfolio.GeneralLedger.Preparation.FinancialBookPreparation>(Lifestyle.Singleton);
         siContainer.Register<TomasAI.IFM.Domain.Portfolio.ReferencePreparation.FundBaseContractPreparation>(Lifestyle.Singleton);
+        siContainer.RegisterInstance(new TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model.FuturesCashAccountingPolicy(
+            TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model.FuturesCashAccountingPolicy.LegacyPrincipal));
         siContainer.Register<TomasAI.IFM.Domain.Portfolio.GeneralLedger.IPortfolioTradeAccountingApi,
         TomasAI.IFM.Domain.Portfolio.GeneralLedger.BrokerExecutionAccountingApi>(Lifestyle.Singleton);
         siContainer.Register<TomasAI.IFM.Domain.Portfolio.GeneralLedger.IPortfolioTradeValuationApi,

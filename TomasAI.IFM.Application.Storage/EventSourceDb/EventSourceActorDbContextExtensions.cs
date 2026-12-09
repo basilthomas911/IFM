@@ -28,6 +28,25 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
     {
         extension(EventSourceActorDbContext context)
         {
+            /// <summary>Reads on the borrowed ambient connection without owning its transaction or connection.</summary>
+            internal async Task<IReadOnlyList<EventLogOwnershipReadModel>> ReadAmbientOwnershipPairAsync(
+                NpgsqlCommand ambient, string sql, ReadEventLogOwnershipPair parameters, CancellationToken token)
+            {
+                await using var command = ambient;
+                command.CommandText = sql;
+                PostgresValueBinding.AddParameters(command, (object?[])parameters.Bind());
+                await using var reader = await command.ExecuteReaderAsync(token)
+                    .ConfigureAwait(false);
+                var record = new AdoNetDataRecord().SetReader(reader);
+                var selected = new List<EventLogOwnershipReadModel>(2);
+                while (await reader.ReadAsync(token)
+                    .ConfigureAwait(false)) selected.Add(EventSourceActorDbContext.MapToEventLogOwnership(record));
+                return selected;
+            }
+
+            internal async Task<Guid?> ReadJournalEpochSuccessorAsync(EnlistedEventTransaction transaction, string stream, Guid prior, long ordinal, long sequence, CancellationToken token)
+                => await transaction.ScalarAsync(EventSourceActorDbSql.ReadFuturesItiEpochBridge,
+                    new ReadFuturesItiBridge(stream, prior, ordinal, sequence).Values, token).ConfigureAwait(false) is Guid next ? next : null;
             /// <summary>Admits an ordered batch durably before the caller can attach its local processing capability.</summary>
             internal async Task<IReadOnlyList<long>> AppendJournalInputsAsync(EnlistedEventTransaction transaction, IReadOnlyList<FuturesItiJournalInput> inputs, CancellationToken token)
             {
@@ -850,6 +869,13 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
         }
 
         /// <inheritdoc />
+        public Task<T> ExecuteReadOnlySnapshotAsync<T>(Func<EnlistedEventTransaction, CancellationToken, Task<T>> operation,
+            CancellationToken cancellationToken = default)
+        {
+            return ExecuteAttemptAsync(operation, cancellationToken, IsolationLevel.RepeatableRead, true);
+        }
+
+        /// <inheritdoc />
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "S1994", Justification = "The retry/date loop is terminated by explicit success, cancellation, or bounded-history exits in its body.")]
         public async Task<T> ExecuteAsync<T>(Func<EnlistedEventTransaction, CancellationToken, Task<T>> operation,
             CancellationToken cancellationToken = default)
@@ -894,7 +920,8 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
         }
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Retain the existing bounded persistence failure boundary: complete cleanup or report failure while preserving ambiguous commit/recovery evidence and the original cause.")]
-        async Task<T> ExecuteAttemptAsync<T>(Func<EnlistedEventTransaction, CancellationToken, Task<T>> operation, CancellationToken cancellationToken)
+        async Task<T> ExecuteAttemptAsync<T>(Func<EnlistedEventTransaction, CancellationToken, Task<T>> operation, CancellationToken cancellationToken,
+            IsolationLevel isolationLevel = IsolationLevel.ReadCommitted, bool readOnly = false)
         {
             var connection = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(connectionString);
             await using var connectionDisposal = connection.ConfigureAwait(false);
@@ -902,10 +929,15 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
                 await connection.OpenAsync(cancellationToken)
                 .ConfigureAwait(false);
             using var beginTrace = FinancialTelemetry.ActivitySource.StartActivity("financial.transaction.begin");
-            var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken)
+            var transaction = await connection.BeginTransactionAsync(isolationLevel, cancellationToken)
                 .ConfigureAwait(false);
             await using var transactionDisposal = transaction.ConfigureAwait(false);
             beginTrace?.Stop();
+            if (readOnly)
+            {
+                await using var readOnlyCommand = new NpgsqlCommand(EventSourceActorDbSql.ReadOnlySnapshot, connection, transaction);
+                await readOnlyCommand.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
+            }
             var enlisted = new EnlistedEventTransaction(connection, transaction, eventLogCodec, eventLogSqlLayout, queryTimeout, timeProvider);
             T result;
             try
@@ -1043,6 +1075,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
         readonly string pendingSql;
         readonly string priorSql;
         readonly string handoffsSql;
+        readonly string issuesSql;
 
         public PostgresCommittedBusinessEventJournal(
             IDbConnectionSettings settings,
@@ -1055,6 +1088,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
             pendingSql = layout.Resolve(EventSourceActorDbSql.ReadPendingBusinessEvents);
             priorSql = layout.Resolve(EventSourceActorDbSql.ReadPriorBusinessEvent);
             handoffsSql = layout.Resolve(EventSourceActorDbSql.ReadPendingBusinessHandoffs);
+            issuesSql = layout.Resolve(EventSourceActorDbSql.ReadBusinessSubscriptionProjectionIssues);
         }
 
         public Task<IReadOnlyList<EventLogReadModel>> ReadPendingAsync(IReadOnlyList<string> eventNames, CancellationToken cancellationToken)
@@ -1062,6 +1096,29 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
 
         public Task<IReadOnlyList<EventLogReadModel>> ReadPendingHandoffsAsync(CancellationToken cancellationToken)
             => ReadAsync(handoffsSql, [], cancellationToken);
+
+        /// <summary>Reads bounded retained rejections for the owning source-event catalog.</summary>
+        /// <param name="eventNames">The caller-qualified business event names.</param>
+        /// <param name="cancellationToken">The cancellation token for provider reads.</param>
+        /// <returns>The original source references and retained rejection details.</returns>
+        public async Task<IReadOnlyList<CommittedBusinessProjectionIssue>> ReadIssuesAsync(IReadOnlyList<string> eventNames, CancellationToken cancellationToken)
+        {
+            var db = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(connection);
+            await using var dbDisposal = db.ConfigureAwait(false);
+            await db.OpenAsync(cancellationToken)
+                .ConfigureAwait(false);
+            var command = new NpgsqlCommand(issuesSql, db) { CommandTimeout = 10 };
+            await using var commandDisposal = command.ConfigureAwait(false);
+            PostgresValueBinding.AddParameter(command, eventNames.ToArray());
+            var reader = await command.ExecuteReaderAsync(cancellationToken)
+                .ConfigureAwait(false);
+            await using var readerDisposal = reader.ConfigureAwait(false);
+            var result = new List<CommittedBusinessProjectionIssue>();
+            while (await reader.ReadAsync(cancellationToken)
+                .ConfigureAwait(false))
+                result.Add(EventSourceActorDbContext.MapToBusinessProjectionIssue(reader));
+            return result;
+        }
 
         public async Task CompleteHandoffAsync(long eventId, CancellationToken cancellationToken)
         {

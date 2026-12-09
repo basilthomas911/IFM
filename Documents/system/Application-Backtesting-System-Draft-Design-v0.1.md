@@ -1,8 +1,8 @@
 # Application Backtesting System Draft Design
 
-**Revision:** 0.3  
+**Revision:** 0.4
 **Status:** Agreed functional direction; source inventories and implementation plan created; runtime feasibility proof pending  
-**Date:** 2026-11-09  
+**Date:** 2026-12-06
 **Scope:** The existing API Server, Rust Market Data Host, Rust eGui, scheduler, PostgreSQL and ScyllaDB
 
 ## 1. Purpose and consolidated direction
@@ -76,7 +76,7 @@ Use explicit names such as `ifm_application_backtest_<run>` for PostgreSQL and `
 
 ScyllaDB uses keyspaces rather than PostgreSQL-style databases. It continues to store ticks only. Application events, financial state, snapshots, configuration and projections remain in PostgreSQL.
 
-Initial deployment uses separate databases/keyspaces on the existing servers, with restricted credentials and resource limits preventing access to Development. A verified immutable historical archive and immutable configuration packages may survive a reset; mutable imports, snapshots, projections, account state and caches may not. Dedicated servers/containers are not a V1 prerequisite.
+The accepted 2026-12-06 deployment uses dedicated local Docker service instances `ifm-backtest-postgres`, `ifm-backtest-scylla` and `ifm-backtest-nats`, with separate restricted credentials, ports, private networking and data volumes. The physical machine/Docker engine may be shared; Development service instances and volumes are not reused. A verified immutable historical archive and immutable configuration packages may survive a reset; mutable imports, snapshots, projections, account state and caches may not. Dedicated Backtesting containers are now required by the accepted topology; separate physical servers are not required. The operational control database/messaging survives per-run reset as specified in implementation-plan section 2.3.
 
 The launcher and application validate effective connections, database/keyspace names, broker mode, run ownership and messaging scope before admitting work. There is no implicit fallback to Development. A failure to resolve a backtesting setting stops startup with a specific error.
 
@@ -335,7 +335,7 @@ This stage produces a reviewed design; implementation follows a separate specifi
 | --- | --- |
 | Initial instruments and strategies | Existing Intrinsic Time workflows for Daily, Weekly and Monthly; ES, VX and required ES options. Defer MES/additional strategies unless required. |
 | Trading date interpretation | Inclusive exchange value dates resolved to UTC sessions, with separate non-trading warm-up. Range configurable in Input. |
-| Storage deployment | Existing servers with restricted, fresh per-run PostgreSQL databases and ScyllaDB tick keyspaces. Delete all previous run-owned mutable state before importing anew. |
+| Storage deployment | Dedicated local Backtesting PostgreSQL, ScyllaDB and NATS containers with restricted credentials and fresh run-owned namespaces; control-plane authority survives run reset. Delete all previous run-owned mutable state before importing anew. |
 | Development concurrency | Development or Backtesting, one at a time in V1; retain strict isolation in either case. |
 | Historical baseline | Explicit versioned configuration and initial Portfolio/Fund capital selected in Input; start with no orders or positions. |
 | Missing non-Databento history | Versioned historical required sources or explicitly labeled, selected approximations; no silent present-day substitutions. |

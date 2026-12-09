@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup><InternalsVisibleTo Include="TomasAI.IFM.Application.Backtesting.RunHost.UnitTests" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../TomasAI.IFM.Application.Backtesting.Worker/TomasAI.IFM.Application.Backtesting.Worker.csproj" />
+    <ProjectReference Include="../TomasAI.IFM.Application.Backtesting.Control/TomasAI.IFM.Application.Backtesting.Control.csproj" />
+    <ProjectReference Include="../TomasAI.IFM.Application.HostLifecycle/TomasAI.IFM.Application.HostLifecycle.csproj" />
+  </ItemGroup>
+</Project>

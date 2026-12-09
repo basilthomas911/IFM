@@ -11,6 +11,8 @@ namespace TomasAI.IFM.Application.MarketData.MarketOutlook;
 /// </summary>
 public abstract record MarketOutlookUpdate
 {
+    /// <summary>Process-local causal lease, never persisted or sent over NATS.</summary>
+    public TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayDeferredWork? ReplayWork { get; init; }
     /// <summary>Originating disposable actor lifetime, carried only inside this process.</summary>
     public TomasAI.IFM.Shared.EventModelActor.RealtimeActorGeneration? ActorGeneration { get; init; }
     /// <summary>Physical admission time used only for queue latency diagnostics.</summary>

@@ -110,7 +110,8 @@ public sealed partial class TradeSelectionRuntimeTests
                 RawSymbol="ESZ6",Root="ES",InstrumentClass="F",Currency="USD",Exchange="CME",Multiplier=50,TickSize=.25m,DefinitionTimestampUtc=now,
                 DefinitionDigest=Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(raw))),
                 RawDefinitionReference="Synthetic isolated execution catalog regression" },token);
-            await definitions.PublishAsync(new(snapshot,now.UtcDateTime,1,["GLBX.MDP3"]),
+            var completion = await NextSyntheticInstrumentCatalogCompletionAsync(definitions, now, token);
+            await definitions.PublishAsync(new(snapshot,completion.UtcDateTime,1,["GLBX.MDP3"]),
                 [new(TomasAI.IFM.Domain.Reference.Shared.ViewModels.TradeStrategyFamilyType.Futures,"ES","USD","XCME")],token);
         }
         var scope = Guid.NewGuid();

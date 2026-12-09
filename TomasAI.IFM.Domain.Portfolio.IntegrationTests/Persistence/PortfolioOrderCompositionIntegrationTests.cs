@@ -32,6 +32,28 @@ public sealed partial class PortfolioOrderCompositionIntegrationTests(PortfolioE
         Guid.Parse("22222222-2222-2222-2222-222222222222"), 1);
 
     [Fact]
+    public async Task Historical_stop_receipt_without_new_funding_replays_exactly_without_new_assessment()
+    {
+        _=fixture;await InitializePortfolioSchema();var book=await CreateOrderBook();
+        var request=Request(book);
+        request=request with { Body=request.Body with { FuturesStopRisk=new("ES.Daily.EntryStop.v1",15,50,2,25,0,Guid.NewGuid(),2,new('a',64)) } };
+        request=request with { InputSha256=FinancialCanonicalHash.Request(request) };
+        var bytes=MessagePackBinarySerializer.Shared.Serialize(request)!;
+        var historical=MessagePackBinarySerializer.Shared.Deserialize<EvaluatePortfolioOrderCompositionCommand>(bytes)!;
+        historical.Body.FuturesFunding.Should().BeNull();
+        // Explicit controlled historical-receipt fixture: its old assessment is
+        // supplied, never reconstructed or accepted as new funding authority.
+        var store=new PortfolioOrderCompositionStore(Transactions());
+        var first=await store.EvaluateAsync(historical,(input,_,revision,_,_)=>ValueTask.FromResult(new PortfolioOrderCompositionReceipt {
+            CompositionId=input.Body.CompositionId,WorkflowId=input.Body.WorkflowId,PortfolioId=input.PortfolioId,
+            Status=PortfolioOrderCompositionStatus.NoTradeOrders,FinancialRevision=revision }));
+        var replay=await store.EvaluateAsync(historical,(_,_,_,_,_)=>throw new InvalidOperationException("A historical receipt must not rerun new funding assessment."));
+        replay.Id.Should().Be(first.Id);replay.InputHash.Should().Be(request.InputSha256);
+        MessagePackBinarySerializer.Shared.Serialize(replay).Should().Equal(MessagePackBinarySerializer.Shared.Serialize(first));
+        FluentActions.Invoking(()=>PortfolioOrderCompositionModel.Assess(historical,book,[])).Should().Throw<ArgumentException>();
+    }
+
+    [Fact]
     public async Task Eligible_funds_orders_completion_event_and_receipt_commit_once()
     {
         _ = fixture;

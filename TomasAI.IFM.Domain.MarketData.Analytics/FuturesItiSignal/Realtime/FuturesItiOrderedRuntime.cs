@@ -9,6 +9,7 @@ using TomasAI.IFM.Domain.MarketData.Analytics.Shared;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.Commands;
 using TomasAI.IFM.Domain.MarketData.Feed.Shared.FuturesMarketPrice.Events;
 using TomasAI.IFM.Shared.EventModelActor;
+using TomasAI.IFM.Shared.EventModelActor.Contracts;
 using TomasAI.IFM.Shared.MarketData.Contracts.TickAggregation;
 
 namespace TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Realtime;
@@ -17,6 +18,7 @@ namespace TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Realtime;
 public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
 {
     readonly IFuturesItiSignalRealtimeContext context;
+    readonly TimeProvider businessClock;
     readonly Channel<Queued> channel = Channel.CreateBounded<Queued>(
         new BoundedChannelOptions(4096) { SingleReader = true, SingleWriter = false, FullMode = BoundedChannelFullMode.Wait });
     readonly FuturesAtrHotCacheReader atr = new();
@@ -63,6 +65,7 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
     FuturesItiOrderedRuntime(IFuturesItiSignalRealtimeContext context, FuturesItiInputWal wal,string directory)
     {
         this.context = context;
+        businessClock = context.BusinessClock ?? TimeProvider.System;
         this.wal = wal;
         coverage=new(Path.Combine(directory,"original-source-coverage"),wal.RootId);
         preparations=new(Path.Combine(directory,"prepared-source-coverage"),wal.RootId);
@@ -85,7 +88,8 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
         drainInspector=()=>DrainStatus;
         idle.TrySetResult();
         context.Telemetry.RecordOrderedProgress(0, 0, 0, 0, Guid.Empty, 0);
-        worker = RunAsync();
+        if (ExecutionContext.IsFlowSuppressed()) worker = RunAsync();
+        else { using (ExecutionContext.SuppressFlow()) worker = RunAsync(); }
     }
 
     public static async Task<FuturesItiOrderedRuntime> StartAsync(IFuturesItiSignalRealtimeContext context, string directory)
@@ -354,7 +358,7 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
         };
         if (recent.Contains(command.CommandId)
             || FuturesItiLocalCommandEndpoint.Current?.IsProcessedSource(command.StreamId, command.SourceCursor!) == true) return null;
-        MessageOrigins.ForPublication(command, TimeProvider.System, causationId: source.Id == Guid.Empty ? null : source.Id);
+        MessageOrigins.ForPublication(command, businessClock, causationId: source.Id == Guid.Empty ? null : source.Id);
         return command;
     }
 
@@ -367,9 +371,20 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
     async ValueTask EnqueueFrozenAsync(Queued staged,CancellationToken token)
     {
         if (Volatile.Read(ref failed) != 0) return; // WAL remains owned for restart recovery.
+        staged = staged with { DispatchContext = ExecutionContext.Capture(),
+            ReplayFrameId = (businessClock as TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)?.ReplayFrameId };
+        if (businessClock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)
+        {
+            var tracker = context.Container.Resolve<IReplayDeferredWorkTracker>();
+            if (tracker is not IReplayClockBinding binding || !ReferenceEquals(binding.BusinessClock, businessClock))
+                throw new InvalidOperationException("REPLAY.ITI_ORDERED_DEFERRED_TRACKER_NOT_BOUND");
+            var origin = MessageOrigins.Capture(new object(), businessClock);
+            staged = staged with { ReplayWork = tracker.RegisterDeferredWork(origin, "iti-ordered/" + staged.Command.CommandId.ToString("N"))
+                ?? throw new InvalidOperationException("REPLAY.ITI_ORDERED_DEFERRED_WORK_REQUIRED") };
+        }
         AddPending();
-        try { await channel.Writer.WriteAsync(staged, token).ConfigureAwait(false); }
-        catch { CompletePending(1); throw; }
+        try { await channel.Writer.WriteAsync(staged, token).ConfigureAwait(false); staged.ReplayWork?.ConfirmAdmitted(); }
+        catch { staged.ReplayWork?.RejectBeforeAdmission(); CompletePending(1); throw; }
         context.Telemetry.RecordEligibleEsTrade(staged.Command.Timestamp);
         context.Telemetry.RecordMarketPriceReceived(staged.Command.Timestamp);
         context.Telemetry.RecordCommandRequested();
@@ -386,30 +401,13 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
                 records.Add(first);
                 // Preserve every trade and its individual evaluation position, including unchanged prices.
                 while (records.Count < 64 && channel.Reader.TryPeek(out var next) && next.Command.StreamId == first.Command.StreamId
+                    && next.ReplayFrameId == first.ReplayFrameId
                     && channel.Reader.TryRead(out next)) records.Add(next);
-                var inputs = records.Select(record => record.Command).ToArray();
-                if (context.EsDailySourceConsumer is { } esDaily)
-                    await esDaily.ConsumeAsync(inputs, lifetime.Token).ConfigureAwait(false);
-                var owner = FuturesItiLocalCommandEndpoint.Current
-                    ?? throw new InvalidOperationException("ITI fenced command owner is not available.");
-                var prepared = await owner.PrepareInputsAsync(inputs, lifetime.Token).ConfigureAwait(false);
-                var end=records[^1].Position;
-                if(preparedSources.Values.All(row=>row.Position.Segment>end.Segment||row.Position.Segment==end.Segment&&row.Position.EndOffset>end.EndOffset))
-                    await wal.AcknowledgeAsync(end).ConfigureAwait(false);
-                await owner.ProcessPreparedAsync(prepared, lifetime.Token).ConfigureAwait(false);
-                CompletePending(inputs.Length);
-                Interlocked.Add(ref processed, inputs.Length);
-                for (var index = 0; index < inputs.Length; index++) context.Telemetry.RecordCommandAccepted();
-                Interlocked.Increment(ref batches);
-                context.Telemetry.RecordOrderedProgress(Volatile.Read(ref pending), Interlocked.Read(ref accepted),
-                    Interlocked.Read(ref processed), Interlocked.Read(ref batches), inputs[^1].SourceCursor!.Epoch, inputs[^1].SourceCursor!.Ordinal);
-                Interlocked.Exchange(ref lastMarketTicks, inputs[^1].Timestamp.Ticks);
-                var lag = DateTime.UtcNow - inputs[^1].Timestamp;
-                var ready = historicalInputGaps.Count==0&&lag <= TimeSpan.FromSeconds(2) && string.IsNullOrEmpty(inputs[^1].InputUnavailableReason);
-                var readinessReason=historicalInputGaps.Count>0?"Authentic historical ITI sources lack original causal ATR/VX; state reconstruction is required.":inputs[^1].InputUnavailableReason??$"Market lag {lag.TotalMilliseconds:F1} ms.";
-                FuturesItiOrderedIngress.SetHealth(ready,readinessReason);
-                context.HealthEvidence.Record("ITI", "ES", ready ? "Healthy" : "Degraded",
-                    $"Ordered journal committed; batch={inputs.Length}; pending={Volatile.Read(ref pending)}; marketLagMs={lag.TotalMilliseconds:F1}.", inputs[^1].Timestamp);
+                Task? execution = null;
+                if (first.DispatchContext is { } dispatchContext)
+                    ExecutionContext.Run(dispatchContext, _ => execution = ProcessBatchAsync(records), null);
+                else execution = ProcessBatchAsync(records);
+                await execution!.ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
@@ -417,6 +415,42 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
         {
             Fail(error);
         }
+    }
+
+    async Task ProcessBatchAsync(List<Queued> records)
+    {
+        foreach (var record in records) record.ReplayWork?.ConfirmAdmitted(); // A real dequeue proves admission for every batch member.
+        using var processingScope = records[0].ReplayWork?.EnterProcessingContext();
+        var inputs = records.Select(record => record.Command).ToArray();
+        if (context.EsDailySourceConsumer is { } esDaily)
+            await esDaily.ConsumeAsync(inputs, lifetime.Token).ConfigureAwait(false);
+        var owner = FuturesItiLocalCommandEndpoint.Current
+            ?? throw new InvalidOperationException("ITI fenced command owner is not available.");
+        var prepared = await owner.PrepareInputsAsync(inputs, lifetime.Token).ConfigureAwait(false);
+        var end=records[^1].Position;
+        if(preparedSources.Values.All(row=>row.Position.Segment>end.Segment||row.Position.Segment==end.Segment&&row.Position.EndOffset>end.EndOffset))
+            await wal.AcknowledgeAsync(end).ConfigureAwait(false);
+        await owner.ProcessPreparedAsync(prepared, lifetime.Token).ConfigureAwait(false);
+        foreach (var record in records) record.ReplayWork?.ConfirmCompleted();
+        CompletePending(inputs.Length);
+        Interlocked.Add(ref processed, inputs.Length);
+        for (var index = 0; index < inputs.Length; index++) context.Telemetry.RecordCommandAccepted();
+        Interlocked.Increment(ref batches);
+        context.Telemetry.RecordOrderedProgress(Volatile.Read(ref pending), Interlocked.Read(ref accepted),
+            Interlocked.Read(ref processed), Interlocked.Read(ref batches), inputs[^1].SourceCursor!.Epoch, inputs[^1].SourceCursor!.Ordinal);
+        Interlocked.Exchange(ref lastMarketTicks, inputs[^1].Timestamp.Ticks);
+        var lag = businessClock.GetUtcNow().UtcDateTime - inputs[^1].Timestamp;
+        var ready = historicalInputGaps.Count==0&&IsCurrentInput(businessClock, inputs[^1].Timestamp) && string.IsNullOrEmpty(inputs[^1].InputUnavailableReason);
+        var readinessReason=historicalInputGaps.Count>0?"Authentic historical ITI sources lack original causal ATR/VX; state reconstruction is required.":inputs[^1].InputUnavailableReason??$"Market lag {lag.TotalMilliseconds:F1} ms.";
+        FuturesItiOrderedIngress.SetHealth(ready,readinessReason);
+        context.HealthEvidence.Record("ITI", "ES", ready ? "Healthy" : "Degraded",
+            $"Ordered journal committed; batch={inputs.Length}; pending={Volatile.Read(ref pending)}; marketLagMs={lag.TotalMilliseconds:F1}.", inputs[^1].Timestamp);
+    }
+
+    internal static bool IsCurrentInput(TimeProvider clock, DateTime timestamp)
+    {
+        var lag = clock.GetUtcNow().UtcDateTime - timestamp;
+        return lag >= TimeSpan.Zero && lag <= TimeSpan.FromSeconds(2);
     }
 
     void Fail(Exception error)
@@ -620,5 +654,10 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
         historicalInputGaps.Dispose();
         lifetime.Dispose();
     }
-    sealed record Queued(GenerateFuturesItiSignalCommand Command, FuturesItiInputWal.Position Position);
+    sealed record Queued(GenerateFuturesItiSignalCommand Command, FuturesItiInputWal.Position Position)
+    {
+        internal ExecutionContext? DispatchContext { get; init; }
+        internal Guid? ReplayFrameId { get; init; }
+        internal IReplayDeferredWork? ReplayWork { get; init; }
+    }
 }

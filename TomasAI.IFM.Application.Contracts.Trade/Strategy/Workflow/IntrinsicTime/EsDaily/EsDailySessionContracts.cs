@@ -196,6 +196,8 @@ public sealed record ObserveEsDailyFramesCommand : ICommand<EsDailySessionEntity
     [Key(7)] public Guid SourceEpoch { get; init; }
     [Key(8)] public EsDailySourceFrame[] Frames { get; init; } = [];
     [Key(9)] public EsDailyNativeSourceCursor? NativeCursor { get; init; }
+    /// <summary>Original capture marker; admission independently proves the exact durable epoch bridge.</summary>
+    [Key(10)] public bool VerifiedEpochStart { get; init; }
     [IgnoreMember] public string CommandName => nameof(ObserveEsDailyFramesCommand);
     [IgnoreMember] public string StreamId => Subject.StreamId;
     [IgnoreMember] public string EventSource => Actor;

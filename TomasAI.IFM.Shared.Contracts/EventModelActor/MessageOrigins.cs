@@ -55,13 +55,18 @@ public static class MessageOrigins
             runId ??= identity.RunId;
             generation ??= identity.Generation;
         }
-        return CaptureNew(message, clock, clockDomainId, runId, generation, causationId);
+        var frame = (clock as TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)?.ReplayFrameId;
+        if (frame.HasValue && clock is TomasAI.IFM.Shared.Time.IMessageClockIdentity scoped &&
+            (runId != scoped.RunId || generation != scoped.Generation))
+            throw new InvalidOperationException("A causal message cannot change its clock's run or generation.");
+        return CaptureNew(message, clock, clockDomainId, runId, generation, causationId, frame);
     }
 
     static MessageOrigin? CaptureNew(object message, TimeProvider clock, string clockDomainId,
-        Guid? runId, Guid? generation, Guid? causationId)
+        Guid? runId, Guid? generation, Guid? causationId, Guid? replayFrameId)
     {
-        var origin = GetOrAdd(message, new MessageOrigin(clock.GetUtcNow(), clockDomainId, runId, generation, causationId));
+        var origin = GetOrAdd(message, new MessageOrigin(clock.GetUtcNow(), clockDomainId, runId, generation, causationId, replayFrameId,
+            replayFrameId.HasValue ? Guid.NewGuid() : null));
         if (origin is not null) FillMissingEventTimes(message, origin);
         return origin;
     }
@@ -82,6 +87,29 @@ public static class MessageOrigins
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(copy);
         return TryGet(source, out var value) ? Restore(copy, value) : copy;
+    }
+
+    /// <summary>Associates a new derived publication with immutable source
+    /// provenance and a distinct, retry-stable causal message identity. The fixed
+    /// versioned discriminator identifies the conversion, never mutable payload
+    /// data. Legacy/non-replay origins and explicitly unknown provenance remain
+    /// unchanged; no publication-time clock is sampled.</summary>
+    public static T DerivePublication<T>(object source, T publication, string derivation, string? childKey = null) where T : class
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(publication);
+        ArgumentException.ThrowIfNullOrWhiteSpace(derivation);
+        if (derivation.Length > 256 || derivation.Any(char.IsControl)) throw new ArgumentOutOfRangeException(nameof(derivation));
+        if (childKey is not null && (string.IsNullOrWhiteSpace(childKey) || childKey.Length > 512 || childKey.Any(char.IsControl)))
+            throw new ArgumentException("A bounded stable semantic child key is required for fan-out.", nameof(childKey));
+        if (!TryGet(source, out var original)) return publication;
+        if (original?.ReplayMessageId is not { } parent) return Restore(publication, original);
+        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
+            "IFM.MessageOrigin.DerivedPublication.v1\n" + parent.ToString("N") + "\n" + derivation + "\n" + (childKey ?? "")));
+        hash[6] = (byte)((hash[6] & 15) | 128);
+        hash[8] = (byte)((hash[8] & 63) | 128);
+        return Restore(publication, new MessageOrigin(original.OriginatedAtUtc, original.ClockDomainId,
+            original.RunId, original.Generation, parent, original.ReplayFrameId, new Guid(hash.AsSpan(0, 16), bigEndian: true)));
     }
 
     /// <summary>Preserves a forwarded command's origin only when producer preparation keeps its existing identity.</summary>

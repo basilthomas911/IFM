@@ -13,8 +13,8 @@ namespace TomasAI.IFM.Application.Api.Nats.Client;
 
 /// <summary>Dispatches the standard Trade Order actor sequence for Portfolio-accepted orders.</summary>
 /// <param name="producer">The actor-message producer used to issue lifecycle commands.</param>
-public sealed class TradeOrderLifecycleApi(IActorProducer producer, ILogger? logger = null)
-    : NatsClientApi(producer), ITradeOrderLifecycleApi
+public sealed class TradeOrderLifecycleApi(IActorProducer producer, ILogger? logger = null, TimeProvider? timeProvider = null)
+    : NatsClientApi(producer, timeProvider), ITradeOrderLifecycleApi
 {
     readonly ILogger _logger = logger ?? NullLogger.Instance;
     /// <inheritdoc />
@@ -65,7 +65,7 @@ public sealed class TradeOrderLifecycleApi(IActorProducer producer, ILogger? log
             EntityId = order.Id,
             ExecutionAttemptId = attemptId,
             ExecutionChannel = channel,
-            EffectiveAtUtc = DateTime.UtcNow
+            EffectiveAtUtc = BusinessTimeProvider.GetUtcNow().UtcDateTime
         }, cancellationToken).ConfigureAwait(false);
     }
 

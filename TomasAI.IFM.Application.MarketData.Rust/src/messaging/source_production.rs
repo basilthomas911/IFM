@@ -71,6 +71,7 @@ impl Gate{
 pub unsafe extern "C" fn ifm_market_data_source_production_pause_v1(scope:*const u8,scope_length:u32,lease:u64,budget_ms:u32)->i32{
     if scope.is_null()||scope_length==0||scope_length>128{return 1;}
     if !crate::checkpoint::enabled()||!super::source_outbox::enabled(){return 6;}
+    // SAFETY: Null/length checks precede the borrow; the caller guarantees readable scope bytes.
     let scope=match std::str::from_utf8(unsafe{std::slice::from_raw_parts(scope,scope_length as usize)}){Ok(value)=>value,Err(_)=>return 1};
     let result=gate().pause(lease,Duration::from_millis(u64::from(budget_ms)));if result!=0{return result;}
     if crate::checkpoint::prepare_paused_production(scope,lease).is_err(){return 7;}0

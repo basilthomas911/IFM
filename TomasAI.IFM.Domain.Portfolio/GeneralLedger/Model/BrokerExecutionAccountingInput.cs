@@ -13,6 +13,7 @@ public sealed record BrokerExecutionAccountingInput(
     ExecutionFillEvidence[] Fills,
     string MovementReference,
     DateTime ConfirmedAtUtc,
-    IReadOnlyDictionary<Guid, decimal>? OpeningSignedSettlementByLeg = null);
+    IReadOnlyDictionary<Guid, decimal>? OpeningSignedSettlementByLeg = null,
+    bool IntradayFuturesVariationMargin = false);
 
 #pragma warning restore CA1819

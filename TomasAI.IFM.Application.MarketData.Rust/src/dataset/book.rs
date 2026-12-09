@@ -284,6 +284,17 @@ impl<G> Book<G> {
         record: Observation,
         local_received_ticks: i64,
     ) -> Result<Update, Failure> {
+        self.apply_with_order(generation, record, local_received_ticks, false)
+    }
+
+    /// Offline owner has already deduplicated exact file source ordinals before
+    /// calling this method. Exchange sequence/timestamp ties are distinct records,
+    /// not duplicate deliveries. Original source fields must remain unchanged.
+    pub(crate) fn apply_ordered_replay(&mut self, generation: u128, record: Observation, local_received_ticks: i64) -> Result<Update, Failure> {
+        self.apply_with_order(generation, record, local_received_ticks, true)
+    }
+
+    fn apply_with_order(&mut self, generation: u128, record: Observation, local_received_ticks: i64, source_ordered: bool) -> Result<Update, Failure> {
         if !self.active || generation != self.generation {
             return Ok(Update::Unchanged);
         }
@@ -303,7 +314,7 @@ impl<G> Book<G> {
                 let price = |v| if v == i64::MAX { None } else { Some(v) };
                 let changed = entry
                     .reader
-                    .update_quote(tick(
+                    .update_quote_source_ordered(tick(
                         header,
                         QuoteValue {
                             bid: price(v.bid),
@@ -314,10 +325,10 @@ impl<G> Book<G> {
                             ask_count: v.ask_count,
                             local_received_ticks,
                         },
-                    ))
+                    ), source_ordered)
                     .map_err(Failure::Latest)?;
                 if changed {
-                    entry.market.quote(
+                    entry.market.quote_source_ordered(
                         self.date,
                         tick(
                             header,
@@ -330,7 +341,7 @@ impl<G> Book<G> {
                                 ask_count: v.ask_count,
                                 local_received_ticks,
                             },
-                        ),
+                        ), source_ordered,
                     );
                 }
                 Ok(if changed {
@@ -359,7 +370,7 @@ impl<G> Book<G> {
                 if entry.asset == Asset::Futures {
                     entry
                         .sessions
-                        .trade(self.date, &v, header.flags & 2 != 0)
+                        .trade_source_ordered(self.date, &v, header.flags & 2 != 0, source_ordered)
                         .map_err(Failure::Statistics)?;
                 }
                 // Initialization replay seeds aggregates only. It must not make
@@ -376,13 +387,13 @@ impl<G> Book<G> {
                 }
                 let changed = entry
                     .reader
-                    .update_trade(tick(
+                    .update_trade_source_ordered(tick(
                         header,
                         TradeValue {
                             price: v.price,
                             size: v.size,
                         },
-                    ))
+                    ), source_ordered)
                     .map_err(Failure::Latest)?;
                 if !changed {
                     return Ok(Update::Unchanged);
@@ -391,7 +402,7 @@ impl<G> Book<G> {
                     .ordinal
                     .checked_add(1)
                     .ok_or(Failure::ContinuityOverflow)?;
-                let (accepted, price_changed) = entry.market.trade(
+                let (accepted, price_changed) = entry.market.trade_source_ordered(
                     self.date,
                     tick(
                         header,
@@ -406,7 +417,7 @@ impl<G> Book<G> {
                             epoch: entry.stream_epoch,
                             ordinal: next,
                         },
-                    ),
+                    ), source_ordered,
                 );
                 if accepted {
                     entry.ordinal = next;

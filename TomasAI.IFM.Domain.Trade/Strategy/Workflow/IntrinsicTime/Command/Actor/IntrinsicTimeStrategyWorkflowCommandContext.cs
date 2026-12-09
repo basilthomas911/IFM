@@ -27,7 +27,7 @@ public sealed class IntrinsicTimeStrategyWorkflowCommandContext : CommandActorCo
         TimeProvider = timeProvider ?? TimeProvider.System;
         ExecutionOptions = IsArgumentNull.Set(executionOptions);
         IsArgumentNull.Set(workflowOptions);
-        OpeningExecutionsEnabled = workflowOptions.ExecuteDevelopmentOpenings;
+        OpeningExecutionsEnabled = workflowOptions.OpeningExecutionsEnabled;
         WorkflowOptions = workflowOptions;
         Logger = IsArgumentNull.Set(logger);
         _dbEventSource = ResolveOnce<IEventSourceActorDbContext>();

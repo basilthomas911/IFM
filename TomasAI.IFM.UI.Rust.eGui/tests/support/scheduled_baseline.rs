@@ -8,7 +8,9 @@ const ROOT: &str = "TomasAI.IFM.Domain.SystemAdmin.Shared.ScheduledTask.";
 
 /// Provides model for the scheduled baseline implementation.
 fn model(name: &str) -> String {
-    format!("{ROOT}Contracts.{name}")
+    // Namespace-only owner move; retain the frozen JSON projection algorithm.
+    let owner = if name == "ScheduledTaskRun" { "Run." } else { "" };
+    format!("{ROOT}{owner}Contracts.{name}")
 }
 
 

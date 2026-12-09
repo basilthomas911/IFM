@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
 using System.Collections.Frozen;
+using System.Collections.Immutable;
 using System.Reflection;
 using TomasAI.IFM.Application.EventProjector.Contracts;
 using TomasAI.IFM.Application.Storage;
@@ -31,7 +32,7 @@ public abstract class BaseEventProjector<TActor>(
     IDurableReplayQueue durableReplayQueue,
     IEventSourceActorDbContext dbEventSource,
     ILogger logger,
-    EventProjectorReliabilityOptions? reliabilityOptions = null) : IEventProjector<TActor>, IEventProjectorReadiness, ISupervisorProjectorMetricsSource, IAsyncDisposable
+    EventProjectorReliabilityOptions? reliabilityOptions = null) : IEventProjector<TActor>, IEventProjectorReadiness, ISupervisorProjectorMetricsSource, ISupervisorProjectionContractSource, IAsyncDisposable
     where TActor : ICommandActor<TActor>
 {
     readonly EventProjectorReliabilityOptions _reliabilityOptions =
@@ -225,7 +226,9 @@ public abstract class BaseEventProjector<TActor>(
                 var transientQueue = _transientQueue ??= new EventProjectorTransientQueue(
                     ProjectorName,
                     _reliabilityOptions.NonDurableQueueCapacity,
-                    Logger);
+                    Logger,
+                    DurableReplayQueue.ReplayDeferredWork,
+                    DbEventSource.BusinessClock);
                 await transientQueue.StartAsync(
                     ProcessTransientQueuedDomainEventAsync,
                     cancellationToken).ConfigureAwait(false);
@@ -985,7 +988,8 @@ public abstract class BaseEventProjector<TActor>(
                 PublishProjectionEventAsync,
                 SignalOutbox,
                 Logger,
-                DbEventSource.BusinessClock);
+                DbEventSource.BusinessClock,
+                DurableReplayQueue.ReplayDurableEffects);
             return Interlocked.CompareExchange(ref _executionEngine, created, null) ?? created;
         }
     }
@@ -1003,7 +1007,8 @@ public abstract class BaseEventProjector<TActor>(
                 ProjectorName,
                 PublishProjectionEventAsync,
                 Logger,
-                token => processingBootstrap?.WaitForBusinessAsync(processingOwner, token) ?? Task.CompletedTask);
+                token => processingBootstrap?.WaitForBusinessAsync(processingOwner, token) ?? Task.CompletedTask,
+                DurableReplayQueue.ReplayDurableEffects);
             return Interlocked.CompareExchange(ref _outboxDispatcher, created, null) ?? created;
         }
     }
@@ -1023,6 +1028,15 @@ public abstract class BaseEventProjector<TActor>(
             return Interlocked.CompareExchange(ref _metricsObserver, created, null) ?? created;
         }
     }
+
+    /// <summary>Reads effective, immutable dispatch contracts, including the configured durable allowlist.</summary>
+    public System.Collections.Immutable.ImmutableArray<SupervisorProjectionContract> CaptureProjectionContracts()
+        => GetDescriptorMap().Values
+            .OrderBy(static descriptor => descriptor.SourceEventType.FullName, StringComparer.Ordinal)
+            .Select(descriptor => new SupervisorProjectionContract(ActorName, ProjectorName,
+                descriptor.SourceEventType, descriptor.UseDurableReplay, descriptor.IdempotencyStrategy,
+                descriptor.PublishTerminalEvent))
+            .ToImmutableArray();
 
     void SignalOutbox()
     {

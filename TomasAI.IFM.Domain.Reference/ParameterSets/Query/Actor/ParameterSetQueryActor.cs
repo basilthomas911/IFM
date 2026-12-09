@@ -20,6 +20,8 @@ public sealed class ParameterSetQueryActor(IQueryActorContext<ParameterSetQueryA
         [GetParameterSignalMonitoringQuery.Verb] = m => m.AsQuery<GetParameterSignalMonitoringQuery, ParameterSignalMonitoringSnapshot>()!,
         [GetParameterSchemaQuery.Verb] = m => m.AsQuery<GetParameterSchemaQuery, ParameterSchemaDefinition>()!,
         [GetParameterAssignmentQuery.Verb] = m => m.AsQuery<GetParameterAssignmentQuery, ParameterAssignmentSnapshot>()!,
+        [GetAssignedEsDailyPublicationBundleQuery.Verb] = m => m.AsQuery<GetAssignedEsDailyPublicationBundleQuery, AssignedEsDailyPublicationBundle>()!,
+        [GetParameterSetVersionQuery.Verb] = m => m.AsQuery<GetParameterSetVersionQuery, ParameterSetVersion?>()!,
         [GetParameterSetStateQuery.Verb] = m => m.AsQuery<GetParameterSetStateQuery, ParameterSetSnapshot>()!,
         [ListParameterComponentsQuery.Verb] = m => m.AsQuery<ListParameterComponentsQuery, ParameterComponentSummary[]>()!,
         [ListParameterVersionsQuery.Verb] = m => m.AsQuery<ListParameterVersionsQuery, ParameterSetVersion[]>()!,
@@ -90,6 +92,19 @@ public sealed class ParameterSetQueryActor(IQueryActorContext<ParameterSetQueryA
             ct.ThrowIfCancellationRequested();
             await ctx.ReplyAsync(q.Subject.ThreadId, GetParameterAssignmentQuery.Verb,
                 new ServiceOk<ParameterAssignmentSnapshot>(result)).ConfigureAwait(false);
+        },
+        [typeof(GetAssignedEsDailyPublicationBundleQuery)] = static async (q,ctx,ct) =>
+        {
+            var result=await ((GetAssignedEsDailyPublicationBundleQuery)q).ExecuteAsync(ctx,ctx.Logger,ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+            await ctx.ReplyAsync(q.Subject.ThreadId,GetAssignedEsDailyPublicationBundleQuery.Verb,new ServiceOk<AssignedEsDailyPublicationBundle>(result)).ConfigureAwait(false);
+        },
+        [typeof(GetParameterSetVersionQuery)] = static async (q, ctx, ct) =>
+        {
+            var result = await ((GetParameterSetVersionQuery)q).ExecuteAsync(ctx, ctx.Logger, ct).ConfigureAwait(false);
+            ct.ThrowIfCancellationRequested();
+            await ctx.ReplyAsync(q.Subject.ThreadId, GetParameterSetVersionQuery.Verb,
+                new ServiceOk<ParameterSetVersion?>(result)).ConfigureAwait(false);
         },
         [typeof(GetParameterSetStateQuery)] = static async (q, ctx, ct) =>
         {

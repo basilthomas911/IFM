@@ -147,13 +147,13 @@ public sealed class WorkflowTwoSecondPipelineTests(ITestOutputHelper output)
         market.GetFuturesMarketHealth(contract).Returns(new FuturesMarketHealthSnapshot(true, true,
             $"{generation.Dataset}|{generation.WorkerInstanceId:N}|{generation.GenerationId:N}|1", generation.ValueDate, new(at), 45));
         routes.SaveAsync(Arg.Any<CompositionRoutePlan>(), Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
-        using var optionCache = new Application.MarketData.OptionChainCache.OptionChainCache(clock);
+        using var optionCache = new global::TomasAI.IFM.Application.MarketData.OptionChainCache.OptionChainCache(clock);
         if (readyOptions is not null && condition!="MissingOptionCache")
         {
             var snapshot = Domain.Trade.Strategy.Workflow.IntrinsicTime.OrderComposer.Model.CompositionSnapshotAdapter.To(readyOptions.MarketSnapshot);
             var profile = SelectionConstructionPolicy.Read(TradeSelectionContracts.Policy(binding, readyOptions.CompositionBinding.Selected.CompositionPolicyReference).PayloadJson).OptionChainCache!;
             var date = snapshot.StrategyOptionChainValueDate!.Value;
-            var scope = Application.MarketData.OptionChainCache.StrategyOptionChainScope.Key(profile.ParameterSetId,profile.Version,date,snapshot.StrategyOptionChainBias!,horizon.ToString());
+            var scope = global::TomasAI.IFM.Application.MarketData.OptionChainCache.StrategyOptionChainScope.Key(profile.ParameterSetId,profile.Version,date,snapshot.StrategyOptionChainBias!,horizon.ToString());
             optionCache.Admit(snapshot.GenerationId);
             Assert.True(optionCache.Publish(snapshot,date,profile.ConfigurationDigest,1,scope));
         }

@@ -1,3 +1,4 @@
+using TomasAI.IFM.Domain.MarketData.Analytics.Shared;
 using TomasAI.IFM.Domain.Reference.Shared.ParameterSets;
 using System.Globalization;
 using Microsoft.Extensions.Logging;
@@ -26,6 +27,21 @@ public static class StartRegimeDiscoveryPipeline
             {
                 if (context.TimeProvider.GetUtcNow().UtcDateTime >= command.ExpiresAtUtc)
                     return PipelineStartResult<ExecuteRegimeDiscoveryPipelineCommand>.Failed("RD.INIT.DEADLINE", "InitializationTimeout", "Regime Discovery initialization reached the workflow deadline.");
+                if (command.WorkflowView.DailyFuturesEntry?.EsDaily is { } frozenStage)
+                {
+                    if (command.WorkflowView.AnalysisOnly || command.TargetHorizon != TimeFrameType.Daily)
+                        throw new InvalidOperationException("RD.ES_DAILY.FROZEN_STAGE_SCOPE_INVALID");
+                    var metadata = EsDaily.EsDailyFrozenRegime.Configuration(frozenStage);
+                    var hash = RegimeDiscoveryParameterPayload.ComputeSha256(metadata);
+                    var snapshot = EsDaily.EsDailyFrozenRegime.Snapshot(frozenStage, context.TimeProvider.GetUtcNow().UtcDateTime);
+                    return PipelineStartResult<ExecuteRegimeDiscoveryPipelineCommand>.Started(global::TomasAI.IFM.Shared.EventModelActor.MessageOrigins.Copy(command,
+                        command with { CalculationPolicy = EsDaily.EsDailyFrozenRegime.StagePolicy, ParameterSet = metadata,
+                            ParameterPayloadSha256 = hash, ParameterApplication = null, Snapshot = snapshot,
+                            WorkflowView = command.WorkflowView with { RegimeDiscoveryParameterSet = metadata,
+                                RegimeDiscoveryParameterPayloadSha256 = hash, RegimeDiscoveryParameterApplication = null,
+                                RegimeDiscovery = command.WorkflowView.RegimeDiscovery with { ParameterSetId = metadata.ParameterSetId,
+                                    ParameterSetVersion = metadata.Version, ParameterPayloadSha256 = hash } } }));
+                }
                 if (context.ParameterRuntime is { Enabled: true, RunId: null })
                     return PipelineStartResult<ExecuteRegimeDiscoveryPipelineCommand>.Failed("RD.INIT.PARAMETER_STARTUP_PENDING", "ConfigurationUnavailable", "The parameter startup generation is not available. This workflow ends here; later triggers can retry.");
                 var selected = context.ParameterRuntime?.Resolve(TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Identity.IntrinsicTimeStrategyWorkflowDefinition.Id, command.TargetHorizon);

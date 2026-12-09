@@ -13,7 +13,7 @@ using TomasAI.IFM.Shared.EventSourcing;
 
 namespace TomasAI.IFM.Application.Api.Nats.Client;
 
-public sealed class PortfolioCommandApi(IActorProducer actorProducer) : NatsClientApi(actorProducer), IPortfolioCommandApi
+public sealed class PortfolioCommandApi(IActorProducer actorProducer, TimeProvider? timeProvider = null) : NatsClientApi(actorProducer, timeProvider), IPortfolioCommandApi
 {
     static PortfolioAccessContext Access => PortfolioAccessScope.Current
         ?? PortfolioAccessContext.Administrator($"interactive:{Environment.UserName}");
@@ -63,7 +63,7 @@ public sealed class PortfolioCommandApi(IActorProducer actorProducer) : NatsClie
         var subject = new ActorSubject(ActorType.Command, CreatePortfolioCommand.Actor, verb, id.Format());
         var actualCommandId = commandId ?? Guid.NewGuid();
         var correlationId = PortfolioRequestCorrelation.CurrentOrNew();
-        var requestedOnUtc = DateTime.UtcNow;
+        var requestedOnUtc = BusinessTimeProvider.GetUtcNow().UtcDateTime;
         object command = message switch
         {
             CreatePortfolioCommand value => global::TomasAI.IFM.Shared.EventModelActor.MessageOrigins.CopyCommandIfSameIdentity(value, value with { CommandId = actualCommandId, Subject = subject, EntityId = id, ErrorCode = errorCode, CorrelationId = correlationId, RequestedOnUtc = requestedOnUtc, Access = Access }),

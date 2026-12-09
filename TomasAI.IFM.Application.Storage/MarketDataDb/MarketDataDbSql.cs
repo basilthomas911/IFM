@@ -620,7 +620,7 @@ public static class MarketDataDbSql
             minusdi AS "MinusDI", adxvalue AS "AdxValue", adx AS "ADX", adxstrength AS "ADXStrength",
             configurationid AS "ConfigurationId", observationid AS "ObservationId", marketdataasof AS "MarketDataAsOf",
             sourcesequence AS "SourceSequence", calculationversion AS "CalculationVersion",
-            calculationmethod AS "CalculationMethod", schemaversion AS "SchemaVersion", isvalid AS "IsValid", iswarm AS "IsWarm"
+            calculationmethod AS "CalculationMethod", schemaversion AS "SchemaVersion", isvalid AS "IsValid", iswarm AS "IsWarm", calculatedat AS "CalculatedAt", calculatedatutcticks AS "CalculatedAtUtcTicks"
         FROM market_data.futures_adx_signal
         WHERE contractid = $1 AND timeperiod = $2 AND periodlength = $3
         ORDER BY valuedate DESC, timestamp DESC LIMIT 1;
@@ -634,7 +634,7 @@ public static class MarketDataDbSql
             minusdi AS "MinusDI", adxvalue AS "AdxValue", adx AS "ADX", adxstrength AS "ADXStrength",
             configurationid AS "ConfigurationId", observationid AS "ObservationId", marketdataasof AS "MarketDataAsOf",
             sourcesequence AS "SourceSequence", calculationversion AS "CalculationVersion",
-            calculationmethod AS "CalculationMethod", schemaversion AS "SchemaVersion", isvalid AS "IsValid", iswarm AS "IsWarm"
+            calculationmethod AS "CalculationMethod", schemaversion AS "SchemaVersion", isvalid AS "IsValid", iswarm AS "IsWarm", calculatedat AS "CalculatedAt", calculatedatutcticks AS "CalculatedAtUtcTicks"
         FROM market_data.futures_adx_signal
         WHERE contractid = $1 AND timeperiod = $2 AND periodlength = $3 AND valuedate = $4
         ORDER BY marketdataasof DESC nulls last, timestamp DESC LIMIT 1;
@@ -650,7 +650,7 @@ public static class MarketDataDbSql
             iswarm AS "IsWarm", configurationid AS "ConfigurationId", observationid AS "ObservationId",
             marketdataasof AS "MarketDataAsOf", sourcesequence AS "SourceSequence",
             calculationversion AS "CalculationVersion", calculationmethod AS "CalculationMethod",
-            schemaversion AS "SchemaVersion", isvalid AS "IsValid"
+            schemaversion AS "SchemaVersion", isvalid AS "IsValid", calculatedat AS "CalculatedAt", calculatedatutcticks AS "CalculatedAtUtcTicks"
         FROM market_data.futures_atr_signal
         WHERE contractid = $1 AND timeperiod = $2 AND periodlength = $3 AND valuedate = $4
         ORDER BY marketdataasof DESC nulls last, timestamp DESC LIMIT 1;
@@ -676,7 +676,7 @@ public static class MarketDataDbSql
             iswarm AS "IsWarm", configurationid AS "ConfigurationId", observationid AS "ObservationId",
             marketdataasof AS "MarketDataAsOf", sourcesequence AS "SourceSequence",
             calculationversion AS "CalculationVersion", calculationmethod AS "CalculationMethod",
-            schemaversion AS "SchemaVersion", isvalid AS "IsValid"
+            schemaversion AS "SchemaVersion", isvalid AS "IsValid", calculatedat AS "CalculatedAt", calculatedatutcticks AS "CalculatedAtUtcTicks"
         FROM market_data.futures_atr_signal
         WHERE contractid = $1 AND timeperiod = $2 AND periodlength = $3
         ORDER BY valuedate DESC, timestamp DESC LIMIT 1;
@@ -1315,8 +1315,8 @@ public static class MarketDataDbSql
         """
         INSERT INTO market_data.futures_adx_signal ( contractid, valuedate, timeperiod, periodlength, timestamp,
             futuresprice, plusdi, minusdi, adxvalue, adx, adxstrength, configurationid, observationid, marketdataasof,
-            sourcesequence, calculationversion, calculationmethod, schemaversion, isvalid, iswarm )
-        VALUES ( $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20 )
+            sourcesequence, calculationversion, calculationmethod, schemaversion, isvalid, iswarm, calculatedat, calculatedatutcticks )
+        VALUES ( $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22 )
         ON CONFLICT (contractid, timeperiod, periodlength, valuedate,
             timestamp) DO UPDATE SET futuresprice = EXCLUDED.futuresprice, plusdi = EXCLUDED.plusdi,
             minusdi = EXCLUDED.minusdi, adxvalue = EXCLUDED.adxvalue, adx = EXCLUDED.adx,
@@ -1324,7 +1324,7 @@ public static class MarketDataDbSql
             observationid = EXCLUDED.observationid, marketdataasof = EXCLUDED.marketdataasof,
             sourcesequence = EXCLUDED.sourcesequence, calculationversion = EXCLUDED.calculationversion,
             calculationmethod = EXCLUDED.calculationmethod, schemaversion = EXCLUDED.schemaversion,
-            isvalid = EXCLUDED.isvalid, iswarm = EXCLUDED.iswarm;
+            isvalid = EXCLUDED.isvalid, iswarm = EXCLUDED.iswarm, calculatedat = EXCLUDED.calculatedat, calculatedatutcticks = EXCLUDED.calculatedatutcticks;
         """;
 
     /// <summary>Native PostgreSQL idempotent observation write.</summary>
@@ -1333,8 +1333,8 @@ public static class MarketDataDbSql
         INSERT INTO market_data.futures_atr_signal ( contractid, valuedate, timeperiod, periodlength, timestamp,
             futuresprice, atrvalue, truerange, atr, atrstrength, configurationid, observationid, marketdataasof,
             sourcesequence, calculationversion, calculationmethod, schemaversion, isvalid, previousatrvalue, atrbaseline,
-            atrratio, iswarm )
-        VALUES ( $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22 )
+            atrratio, iswarm, calculatedat, calculatedatutcticks )
+        VALUES ( $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24 )
         ON CONFLICT (contractid, timeperiod, periodlength, valuedate,
             timestamp) DO UPDATE SET futuresprice = EXCLUDED.futuresprice, atrvalue = EXCLUDED.atrvalue,
             truerange = EXCLUDED.truerange, atr = EXCLUDED.atr, atrstrength = EXCLUDED.atrstrength,
@@ -1343,7 +1343,7 @@ public static class MarketDataDbSql
             calculationversion = EXCLUDED.calculationversion, calculationmethod = EXCLUDED.calculationmethod,
             schemaversion = EXCLUDED.schemaversion, isvalid = EXCLUDED.isvalid,
             previousatrvalue = EXCLUDED.previousatrvalue, atrbaseline = EXCLUDED.atrbaseline,
-            atrratio = EXCLUDED.atrratio, iswarm = EXCLUDED.iswarm
+            atrratio = EXCLUDED.atrratio, iswarm = EXCLUDED.iswarm, calculatedat = EXCLUDED.calculatedat, calculatedatutcticks = EXCLUDED.calculatedatutcticks
         WHERE NOT (futures_atr_signal.iswarm IS TRUE AND futures_atr_signal.isvalid IS TRUE
             AND futures_atr_signal.atrvalue > 0
             AND (EXCLUDED.iswarm IS NOT TRUE OR EXCLUDED.isvalid IS NOT TRUE OR EXCLUDED.atrvalue <= 0
@@ -1880,6 +1880,47 @@ public static class MarketDataDbSql
                change, changepercentage, createdon, createdby
         FROM market_data.economic_calendar
         ORDER BY countrycode, eventdate, eventname;
+        """;
+
+    /// <summary>Pages original persisted projections with a total stable key.
+    /// Every branch is contract/date fenced before source-time/cursor filtering.
+    /// Materialize the bounded metadata page before serializing payloads. CTIDs
+    /// are local to this one MVCC statement and never escape as cursor identity.</summary>
+    internal const string ReadCommittedMarketChartPage =
+        """
+        WITH observations AS (
+          SELECT intervalend AS sourceutc,'price' AS kind,observationid::text AS identity,t.ctid AS rowid
+          FROM market_data.futures_trade_session_bar t WHERE contractid=$1 AND valuedate=$2 AND iscomplete AND isvalid
+          UNION ALL
+          SELECT marketdataasof,'ema',timeperiod||'/'||configurationid||'/'||observationid::text,t.ctid
+          FROM market_data.futures_ema_signal t WHERE contractid=$1 AND valuedate=$2 AND isvalid
+          UNION ALL
+          SELECT marketdataasof,'atr',timeperiod||'/'||periodlength::text||'/'||COALESCE(configurationid,'')||'/'||COALESCE(observationid::text,timestamp::text),t.ctid
+          FROM market_data.futures_atr_signal t WHERE contractid=$1 AND valuedate=$2 AND isvalid AND marketdataasof IS NOT NULL
+          UNION ALL
+          SELECT marketdataasof,'adx',timeperiod||'/'||periodlength::text||'/'||COALESCE(configurationid,'')||'/'||COALESCE(observationid::text,timestamp::text),t.ctid
+          FROM market_data.futures_adx_signal t WHERE contractid=$1 AND valuedate=$2 AND isvalid AND marketdataasof IS NOT NULL
+          UNION ALL
+          SELECT asofutc,'vwap',configurationid||'/'||streamepochid::text||'/'||lasttradeordinal::text,t.ctid
+          FROM market_data.futures_vwap_signal t WHERE contractid=$1 AND valuedate=$2 AND isvalid
+          UNION ALL
+          SELECT intrinsictime,'iti',timeperiod||'/'||intrinsictimemode||'/'||intrinsictimetrend||'/'||intrinsictimegroupid::text||'/'||sequenceid::text,t.ctid
+          FROM market_data.futures_iti_signal t WHERE contractid=$1 AND valuedate=$2 AND timeperiod='Daily'
+        ), page AS MATERIALIZED (
+          SELECT sourceutc,kind,identity,rowid FROM observations
+          WHERE sourceutc <= $3 AND (sourceutc,kind,identity)>($4,$5,$6)
+          ORDER BY sourceutc,kind,identity LIMIT $7
+        )
+        SELECT p.sourceutc,p.kind,p.identity,
+          CASE p.kind
+            WHEN 'price' THEN (SELECT to_jsonb(t)::text FROM market_data.futures_trade_session_bar t WHERE t.ctid=p.rowid)
+            WHEN 'ema' THEN (SELECT to_jsonb(t)::text FROM market_data.futures_ema_signal t WHERE t.ctid=p.rowid)
+            WHEN 'atr' THEN (SELECT to_jsonb(t)::text FROM market_data.futures_atr_signal t WHERE t.ctid=p.rowid)
+            WHEN 'adx' THEN (SELECT to_jsonb(t)::text FROM market_data.futures_adx_signal t WHERE t.ctid=p.rowid)
+            WHEN 'vwap' THEN (SELECT to_jsonb(t)::text FROM market_data.futures_vwap_signal t WHERE t.ctid=p.rowid)
+            WHEN 'iti' THEN (SELECT to_jsonb(t)::text FROM market_data.futures_iti_signal t WHERE t.ctid=p.rowid)
+          END AS payload
+        FROM page p ORDER BY p.sourceutc,p.kind,p.identity;
         """;
 
     /// <summary>Reads event stream id rows.</summary>

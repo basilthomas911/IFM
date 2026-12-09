@@ -17,13 +17,15 @@ public sealed class FuturesTradeSessionBarSignalRealtimeContext
         IActorSupervisor supervisor,
         FuturesTradeSessionBarAccumulatorRegistry accumulators,
         TimeProvider timeProvider,
-        ILogger<FuturesTradeSessionBarSignalRealtimeActor> logger)
+        ILogger<FuturesTradeSessionBarSignalRealtimeActor> logger,
+        IReplayBusinessScheduler? replayScheduler = null)
         : base(supervisor, new(ActorType.Realtime, FuturesTradeSessionBarSignalRealtimeActor.ActorName))
     {
         Supervisor = IsArgumentNull.Set(supervisor);
         Accumulators = IsArgumentNull.Set(accumulators);
         TimeProvider = IsArgumentNull.Set(timeProvider);
         Logger = IsArgumentNull.Set(logger);
+        ReplayScheduler = replayScheduler;
     }
 
     /// <inheritdoc />
@@ -32,6 +34,8 @@ public sealed class FuturesTradeSessionBarSignalRealtimeContext
     public FuturesTradeSessionBarAccumulatorRegistry Accumulators { get; }
     /// <inheritdoc />
     public TimeProvider TimeProvider { get; }
+    /// <inheritdoc />
+    public IReplayBusinessScheduler? ReplayScheduler { get; }
     /// <inheritdoc />
     public ILogger<FuturesTradeSessionBarSignalRealtimeActor> Logger { get; }
 }

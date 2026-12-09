@@ -52,6 +52,7 @@ pub unsafe extern "C" fn ifm_market_data_history_download_open_v1(
         let mut reservation = instance.reserve_control(operation)?;
         let (sender, receiver) = mpsc::channel(4);
         let queue = Arc::new(Queue {
+            replay: None,
             receiver: None,
             bytes: Some(Mutex::new(ByteOutput {
                 receiver,

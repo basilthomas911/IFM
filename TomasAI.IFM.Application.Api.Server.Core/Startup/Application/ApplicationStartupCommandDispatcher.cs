@@ -10,7 +10,7 @@ using TomasAI.IFM.Shared.StatusConsole.ServiceApi;
 
 namespace TomasAI.IFM.Application.Api.Server.Core.Startup.Application;
 
-/// <summary>Posts one typed StartApplication command after host and actor bootstrap are healthy.</summary>
+/// <summary>Reconciles startup and new active sessions through typed StartApplication commands after healthy bootstrap.</summary>
 public sealed class ApplicationStartupCommandDispatcher(
     IHostApplicationLifetime lifetime,
     IActorRuntimeStartupSignal actorRuntimeStartup,
@@ -62,8 +62,26 @@ public sealed class ApplicationStartupCommandDispatcher(
             throw new InvalidOperationException(
                 "Actor runtime completed but required bootstrap health checks are not healthy.");
 
-        var valueDate = marketSessionAuthority.Current.OperationalValueDate;
+        var initialSession = marketSessionAuthority.Current;
+        var valueDate = initialSession.OperationalValueDate;
+        var sessionWasActive = initialSession.ActiveValueDate is not null;
         await DispatchAndObserveAsync(valueDate, stoppingToken).ConfigureAwait(false);
+        // A host can remain up through a weekend or exchange maintenance. Session
+        // authority and feed recovery alone do not reconcile Application lifecycle.
+        while (await HostedServiceLifecycle.DelayAsync(TimeSpan.FromSeconds(1), timeProvider, stoppingToken).ConfigureAwait(false))
+        {
+            var session = marketSessionAuthority.Current;
+            if (!session.IsValid) continue;
+            if (session.ActiveValueDate is null) { sessionWasActive = false; continue; }
+            if (session.OperationalValueDate == valueDate && sessionWasActive) continue;
+            if (!await bootstrapReadiness.IsHealthyAsync(stoppingToken).ConfigureAwait(false))
+                continue;
+            // One bounded handoff per session; DispatchAndObserveAsync owns retries
+            // and publishes failures rather than flooding actors with commands.
+            valueDate = session.OperationalValueDate;
+            sessionWasActive = true;
+            await DispatchAndObserveAsync(valueDate, stoppingToken).ConfigureAwait(false);
+        }
     }
 
     async Task DispatchAndObserveAsync(DateOnly valueDate, CancellationToken stoppingToken)

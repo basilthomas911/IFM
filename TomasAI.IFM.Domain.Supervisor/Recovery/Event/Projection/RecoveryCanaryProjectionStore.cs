@@ -1,10 +1,12 @@
 using TomasAI.IFM.Domain.Supervisor.Shared.Recovery;
 using TomasAI.IFM.Shared.EventModelActor;
+using System.Collections.Immutable;
+using TomasAI.IFM.Shared.EventProjector;
 
 namespace TomasAI.IFM.Domain.Supervisor.Recovery.Event.Projection;
 
 /// <summary>Bounded, process-local projection of side-effect-free Supervisor canary events.</summary>
-public sealed class RecoveryCanaryProjectionStore : ISupervisorProjectorMetricsSource
+public sealed class RecoveryCanaryProjectionStore : ISupervisorProjectorMetricsSource, ISupervisorProjectionContractSource
 {
     const int Capacity = 256;
     readonly System.Threading.Lock gate = new();
@@ -15,6 +17,12 @@ public sealed class RecoveryCanaryProjectionStore : ISupervisorProjectorMetricsS
     DateTime updatedUtc;
 
     public string SupervisorProjectorKey => "Supervisor/RecoveryCanary";
+
+    /// <summary>The accepted service event owns only this bounded process-local target, not a durable source marker.</summary>
+    public ImmutableArray<SupervisorProjectionContract> CaptureProjectionContracts()
+        => [new(RecoveryCanaryCommand.Actor, RecoveryCanaryAcceptedEvent.Actor,
+            typeof(RecoveryCanaryAcceptedEvent), false,
+            EventProjectionIdempotencyStrategy.NaturalKeyMutation, false)];
 
     public void SetRunning(bool value)
     {

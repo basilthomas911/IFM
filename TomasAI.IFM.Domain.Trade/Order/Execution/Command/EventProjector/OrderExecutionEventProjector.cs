@@ -1,3 +1,6 @@
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution;
+using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution;
+using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.OrderComposer.Realtime;
 using Microsoft.Extensions.Logging;
 using System.Collections.Immutable;
 using TomasAI.IFM.Application.EventProjector;
@@ -29,18 +32,21 @@ public sealed class OrderExecutionEventProjector : ConventionalEventProjector<Or
     public OrderExecutionEventProjector(ICommandActorContext<OrderExecutionCommandActor> actorContext, EventProjectorReliabilityOptions? options = null) : base(Typed(actorContext).DurableReplayQueue, Typed(actorContext).DbEventSource, Typed(actorContext).Logger, options)
     {
         context = Typed(actorContext);
-        descriptors = [DescribeNotification<OrderExecutionChangedEvent, OrderExecutionId>(ProjectAsync, publishProcessingAfterApply: true).WithReadModelRebuild(async (source, token) => await context.DbFactory.TradeDb.UpsertOrderExecutionAsync(((OrderExecutionChangedEvent)source).OrderExecutionDefinition, token).ConfigureAwait(false))];
+        descriptors = [DescribeNotification<OrderExecutionChangedEvent, OrderExecutionId>(ProjectAsync, publishProcessingAfterApply: true).WithReadModelRebuild(async (source, token) => await context.DbFactory.TradeDb.UpsertOrderExecutionAsync(((OrderExecutionChangedEvent)source).OrderExecutionDefinition, token).ConfigureAwait(false)), DescribeNotification<OrderSubscriptionOwnershipTransferredEvent, OrderExecutionId>(
+            (changed, projection) => context.Container.Resolve<ICommittedCompositionSubscriptionProjector>().ProjectCommittedAsync(changed, projection))];
     }
 
     public override IReadOnlyCollection<EventProjectionDescriptor> ProjectionDescriptors => descriptors;
-    public override IReadOnlyCollection<Type> ProjectedEventTypes => [typeof(OrderExecutionChangedEvent)];
+    public override IReadOnlyCollection<Type> ProjectedEventTypes => [typeof(OrderExecutionChangedEvent), typeof(OrderSubscriptionOwnershipTransferredEvent)];
 
-    async Task ProjectAsync(OrderExecutionChangedEvent changed)
+    async Task ProjectAsync(OrderExecutionChangedEvent changed, ProjectionExecutionContext projection)
     {
         if (changed.VerifiedPriceCorrectionId != Guid.Empty) return;
         try
         {
             await ProjectCoreAsync(changed).ConfigureAwait(false);
+            if (CanonicalSubscriptionOwnershipBridge.IsSelected(changed) || changed.OrderExecutionDefinition.PositionType == TradeOrderPositionType.Closing)
+                await context.Container.Resolve<CanonicalSubscriptionOwnershipBridge>().ProjectAsync(changed, projection).ConfigureAwait(false);
             if ((changed.ClosedPositions.Length != 0 || changed.OrderExecutionDefinition.Order.StrategyWorkflowId is not null
                 && changed.OrderExecutionDefinition.Fills.Length == 0
                 && changed.OrderExecutionDefinition.Status is OrderExecutionStatus.Cancelled or OrderExecutionStatus.Rejected)

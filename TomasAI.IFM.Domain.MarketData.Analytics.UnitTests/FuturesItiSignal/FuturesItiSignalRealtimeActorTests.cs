@@ -379,6 +379,7 @@ public sealed class FuturesItiSignalRealtimeActorTests
         bool includeVxPrice = true)
     {
         var context = Substitute.For<IFuturesItiSignalRealtimeContext>();
+        context.BusinessClock.Returns(TimeProvider.System);
         marketData = Substitute.For<IMarketDataApi>();
         telemetry = new FuturesItiSignalRuntimeTelemetry(TimeProvider.System);
         context.MarketDataApi.Returns(marketData);

@@ -11,6 +11,13 @@ namespace TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.State
 [GeneratedMessagePackResolver]
 internal partial class FuturesItiJournalResolver;
 
+/// <summary>Explicit replay metadata beside the unchanged six-key original
+/// journal envelope. Ordinary Development entries retain their original bytes.</summary>
+[MessagePackObject]
+public sealed record FuturesItiReplayJournalEnvelope(
+    [property: Key(0)] FuturesItiJournalEnvelope Source,
+    [property: Key(1)] string OriginWire);
+
 /// <summary>Unserializable capability issued only after the exact batch has been journaled by its fenced owner.</summary>
 public sealed class FuturesItiDurableAdmission
 {
@@ -35,15 +42,54 @@ public sealed record FuturesItiJournalEnvelope(
     public static byte[] Encode(GenerateFuturesItiSignalCommand command)
     {
         var origin = MessageOrigins.Get(command);
-        return MessagePackSerializer.Serialize(new FuturesItiJournalEnvelope(command, origin?.OriginatedAtUtc.UtcTicks ?? 0,
-            origin?.ClockDomainId, origin?.RunId, origin?.Generation, origin?.CausationId));
+        var source = new FuturesItiJournalEnvelope(command, origin?.OriginatedAtUtc.UtcTicks ?? 0,
+            origin?.ClockDomainId, origin?.RunId, origin?.Generation, origin?.CausationId);
+        return origin?.ReplayFrameId is not null
+            ? MessagePackSerializer.Serialize(new FuturesItiReplayJournalEnvelope(source, MessageOriginBinary.Serialize(origin)))
+            : MessagePackSerializer.Serialize(source);
     }
     public static GenerateFuturesItiSignalCommand Decode(byte[] payload, long sequence)
     {
-        var input = MessagePackSerializer.Deserialize<FuturesItiJournalEnvelope>(payload);
-        return MessageOrigins.Restore(input.Command with { JournalSequence = sequence, JournalPayload = payload }, input.OriginUtcTicks == 0 ? null
-            : new MessageOrigin(new DateTimeOffset(input.OriginUtcTicks, TimeSpan.Zero), input.ClockDomain!,
-                input.RunId, input.Generation, input.Causation));
+        return DecodeCore(payload, sequence, null);
+    }
+    /// <summary>Creation boundary for an explicitly capture-owned replay WAL.
+    /// Supplies provenance only when the newly decoded source has none; it never
+    /// restamps an already associated message or upgrades a known legacy origin.</summary>
+    public static GenerateFuturesItiSignalCommand DecodeCapturedReplayInput(byte[] payload, long sequence, MessageOrigin capture)
+    {
+        if (capture.ReplayFrameId is null || capture.ReplayMessageId is null) throw new ArgumentException("A complete captured replay origin is required.", nameof(capture));
+        return DecodeCore(payload, sequence, capture);
+    }
+    static GenerateFuturesItiSignalCommand DecodeCore(byte[] payload, long sequence, MessageOrigin? capture)
+    {
+        var reader = new MessagePackReader(new System.Buffers.ReadOnlySequence<byte>(payload));
+        var replay = reader.ReadArrayHeader() == 2;
+        FuturesItiJournalEnvelope input; MessageOrigin? origin;
+        if (replay)
+        {
+            var envelope = MessagePackSerializer.Deserialize<FuturesItiReplayJournalEnvelope>(payload);
+            input = envelope.Source; origin = MessageOriginBinary.Deserialize(envelope.OriginWire);
+            if (origin.ReplayFrameId is null || origin.ReplayMessageId is null || input.OriginUtcTicks != origin.OriginatedAtUtc.UtcTicks
+                || input.ClockDomain != origin.ClockDomainId || input.RunId != origin.RunId || input.Generation != origin.Generation
+                || input.Causation != origin.CausationId)
+                throw new InvalidDataException("ITI.REPLAY_JOURNAL_ORIGIN_CONFLICT");
+        }
+        else
+        {
+            input = MessagePackSerializer.Deserialize<FuturesItiJournalEnvelope>(payload);
+            origin = input.OriginUtcTicks == 0 ? null : new MessageOrigin(new DateTimeOffset(input.OriginUtcTicks, TimeSpan.Zero),
+                input.ClockDomain!, input.RunId, input.Generation, input.Causation);
+        }
+        if (capture is not null)
+        {
+            if (origin is null)
+                origin = new(capture.OriginatedAtUtc, capture.ClockDomainId, capture.RunId, capture.Generation,
+                    capture.ReplayMessageId, capture.ReplayFrameId, input.Command.CommandId);
+            else if (origin.RunId != capture.RunId || origin.Generation != capture.Generation || origin.ReplayFrameId != capture.ReplayFrameId
+                || origin.ClockDomainId != capture.ClockDomainId || origin.OriginatedAtUtc != capture.OriginatedAtUtc)
+                throw new InvalidDataException("ITI.REPLAY_CAPTURE_ORIGIN_CONFLICT");
+        }
+        return MessageOrigins.Restore(input.Command with { JournalSequence = sequence, JournalPayload = payload }, origin);
     }
 }
 

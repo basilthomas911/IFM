@@ -63,6 +63,10 @@ public sealed record ExecuteIntrinsicTimeStrategyWorkflowCommand : ICommand<Intr
     /// <summary>Exact committed ES/Daily opportunity; absent for every historical workflow policy.</summary>
     [Key(21), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public EsDaily.EsDailyEntryEvidence? EsDailyEntry { get; init; }
+    /// <summary>Persists analysis without permission to select or open a legacy trade.</summary>
+    [Key(22), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    [Newtonsoft.Json.JsonProperty(DefaultValueHandling = Newtonsoft.Json.DefaultValueHandling.Ignore)]
+    public bool AnalysisOnly { get; init; }
 
 
     /// <summary>Gets the concrete command contract name.</summary>
@@ -120,7 +124,8 @@ public sealed record ExecuteIntrinsicTimeStrategyWorkflowCommand : ICommand<Intr
         int fundId = 0,
         MarketConditionParameterSet? marketConditionParameterSet = null,
         string marketConditionParameterPayloadSha256 = "", MarketConditionAssessmentBinding? assessmentBinding = null, TradeSelectionBinding? selectionBinding = null, StrategyPipelineFailure? selectionInitializationFailure = null,
-        EsDaily.EsDailyEntryEvidence? esDailyEntry = null)
+        EsDaily.EsDailyEntryEvidence? esDailyEntry = null,
+        bool analysisOnly = false)
     {
         CommandId = commandId;
         Subject = subject;
@@ -144,5 +149,6 @@ public sealed record ExecuteIntrinsicTimeStrategyWorkflowCommand : ICommand<Intr
         SelectionBinding = selectionBinding;
         SelectionInitializationFailure = selectionInitializationFailure;
         EsDailyEntry = esDailyEntry;
+        AnalysisOnly = analysisOnly;
     }
 }

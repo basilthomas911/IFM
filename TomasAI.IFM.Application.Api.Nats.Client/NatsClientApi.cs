@@ -7,9 +7,15 @@ using TomasAI.IFM.Domain.Portfolio.Shared.Validation;
 
 namespace TomasAI.IFM.Application.Api.Nats.Client;
 
-public class NatsClientApi(IActorProducer actorProducer)
+public class NatsClientApi(IActorProducer actorProducer, TimeProvider? timeProvider = null)
 {
     readonly IActorProducer _actorProducer = IsArgumentNull.Set(actorProducer);
+    protected TimeProvider BusinessTimeProvider { get; } = timeProvider ?? TimeProvider.System;
+    void CaptureBoundOrigin(object message)
+    {
+        if (BusinessTimeProvider is TomasAI.IFM.Shared.Time.IMessageClockIdentity)
+            MessageOrigins.ForPublication(message, BusinessTimeProvider);
+    }
 
     protected async ValueTask<ServiceResult<Guid>> ValidatePortfolioReferenceAsync(ValidatePortfolioReferenceCommand request, CancellationToken token)
     {
@@ -29,6 +35,7 @@ public class NatsClientApi(IActorProducer actorProducer)
         
     {
         ArgumentNullException.ThrowIfNull(command);
+        CaptureBoundOrigin(command);
         return _actorProducer.RequestFunctionAsync<TCommand, TEntityId, TResult>(command.Subject, command, entityId, token);
     }
 
@@ -43,6 +50,7 @@ public class NatsClientApi(IActorProducer actorProducer)
         where TEntityId : IActorEntityId
     {
         ArgumentNullException.ThrowIfNull(command);
+        CaptureBoundOrigin(command);
         var actorResult = await (_actorProducer
             .RequestAsync<TCommand, TEntityId, GuidResult>(
                 command.Subject,
@@ -70,6 +78,7 @@ public class NatsClientApi(IActorProducer actorProducer)
         where TResult : class
     {
         ArgumentNullException.ThrowIfNull(command);
+        CaptureBoundOrigin(command);
         return await (_actorProducer.RequestAsync<TCommand, TEntityId, TResult>(command.Subject, command, entityId, cancellationToken)).ConfigureAwait(false);
     }
 
@@ -85,6 +94,7 @@ public class NatsClientApi(IActorProducer actorProducer)
         where TQuery : class, IQuery<TResult>
         where TResult : class
     {
+        CaptureBoundOrigin(query);
         return await (_actorProducer.RequestAsync<TResult, TQuery>(subject, query)).ConfigureAwait(false);
     }
 
@@ -92,6 +102,7 @@ public class NatsClientApi(IActorProducer actorProducer)
         where TQuery : class, IQuery<TResult>
         where TResult : class
     {
+        CaptureBoundOrigin(query);
         return await (_actorProducer.RequestAsync<TResult, TQuery>(subject, query, cancellationToken)).ConfigureAwait(false);
     }
 

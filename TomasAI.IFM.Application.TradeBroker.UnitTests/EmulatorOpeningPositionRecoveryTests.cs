@@ -65,15 +65,17 @@ public sealed class EmulatorOpeningPositionRecoveryTests
     }
 
     [Fact]
-    public void ExpiredUnfilledOrdersCannotKeepCapitalReservedOrMatchQuotes()
+    public void ExpiredUnfilledOrdersRetainCapitalUntilObservedTerminalCancellationAndCannotMatchQuotes()
     {
         var store=new InMemoryEmulatorLedgerStore();var(ledger,_,clock)=Fixture(store);
         var request=new FrameworkOrderRequest("EMU","expired",Guid.NewGuid(),Guid.NewGuid(),FrameworkOrderShape.FuturesOutright,false,
             [new(Guid.NewGuid(),"ES",1,null,null,null,50)],10,10,10,.25m,clock.UtcNow.AddMinutes(1),"approved","reference",5945,5945);
         ledger.Place(request);Assert.Equal(ledger.Snapshot().CashBalance-5945,ledger.Snapshot().AvailableFunds);
         clock.UtcNow=clock.UtcNow.AddMinutes(2);
-        Assert.Equal(ledger.Snapshot().CashBalance,ledger.Snapshot().AvailableFunds);
+        Assert.Equal(ledger.Snapshot().CashBalance-5945,ledger.Snapshot().AvailableFunds);
         Assert.False(ledger.TryMatch("expired",[new("ES",10,10,1,1,clock.UtcNow,1,2)]));
+        Assert.Equal(ledger.Snapshot().CashBalance,ledger.Snapshot().AvailableFunds);
+        Assert.Single(ledger.Reconcile("expired"),x=>x.Kind==FrameworkObservationKind.Cancelled&&x.ExecutionFinal&&x.Category=="EM.ORDER.EXPIRED");
         var before=ledger.Snapshot().CashBalance;ledger.Cancel(new("EMU","expired",Guid.NewGuid(),1));
         Assert.Equal(before,ledger.Snapshot().CashBalance);
         Assert.DoesNotContain(ledger.Reconcile("expired"),x=>x.Kind==FrameworkObservationKind.Execution);

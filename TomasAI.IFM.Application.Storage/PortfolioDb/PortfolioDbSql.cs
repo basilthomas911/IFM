@@ -316,6 +316,13 @@ public static class PortfolioDbSql
         ON CONFLICT(portfolio_id,month,financial_revision,operation_id) DO NOTHING;
         """;
 
+    /// <summary>Nonlocking authority metadata, only inside an explicit repeatable-read read-only snapshot.</summary>
+    internal const string Financial_FinancialObserver_SelectAuthority =
+        """
+        SELECT policy_source_versions::text,financial_revision
+        FROM portfolio_financial.financial_authority WHERE portfolio_id=$1;
+        """;
+
     /// <summary>SQL for match fund sources.</summary>
     internal const string Financial_FinancialQueryStore_MatchFundSources =
         """
@@ -1635,6 +1642,31 @@ public static class PortfolioDbSql
         FROM event_log e
         JOIN event_name_id n ON n.eventnameid=e.eventnameid
         WHERE e.commandid=$1 ORDER BY e.eventversion LIMIT 65;
+        """;
+
+    /// <summary>One statement freezes the revision and reads actual journal entry deltas.
+    /// Commit time is authoritative; an older source event does not backdate availability.</summary>
+    internal const string ReadFinancialChartHistory =
+        """
+        WITH snapshot AS (
+            SELECT COALESCE($10::bigint,MAX(financial_revision),0) AS revision
+            FROM portfolio_financial.ledger_journal
+            WHERE portfolio_id=$1 AND book_id=$2 AND fund_id=$3 AND committed_at_utc<=$7
+        )
+        SELECT j.journal_id,j.financial_revision,s.revision,j.committed_at_utc,j.operation_id,t.payload::text,
+            COALESCE(SUM(CASE WHEN e.account_id=$4 THEN e.debit-e.credit ELSE 0 END),0),
+            COALESCE(SUM(CASE WHEN e.account_id=$5 THEN e.credit-e.debit ELSE 0 END),0),
+            COALESCE(SUM(CASE WHEN e.account_id=$6 THEN e.debit-e.credit ELSE 0 END),0)
+        FROM portfolio_financial.ledger_journal j
+        JOIN portfolio_financial.ledger_transaction t ON t.transaction_id=j.transaction_id
+        CROSS JOIN snapshot s
+        LEFT JOIN portfolio_financial.ledger_entry e ON e.journal_id=j.journal_id AND e.book_id=j.book_id
+            AND e.fund_id=$3 AND e.currency='USD'
+        WHERE j.portfolio_id=$1 AND j.book_id=$2 AND j.fund_id=$3 AND j.committed_at_utc<=$7
+            AND j.financial_revision<=s.revision
+            AND (j.financial_revision>$8 OR (j.financial_revision=$8 AND j.journal_id>$9))
+        GROUP BY j.journal_id,j.financial_revision,s.revision,j.committed_at_utc,j.operation_id,t.payload
+        ORDER BY j.financial_revision,j.journal_id LIMIT $11;
         """;
 
     /// <summary>SQL for read locked fund projection.</summary>

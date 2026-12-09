@@ -1,11 +1,34 @@
 using TomasAI.IFM.Domain.Supervisor.Recovery;
 using TomasAI.IFM.Domain.Supervisor.Recovery.Event.Projection;
 using TomasAI.IFM.Domain.Supervisor.Shared.Recovery;
+using TomasAI.IFM.Application.EventModelActor;
+using TomasAI.IFM.Shared.EventModelActor;
+using TomasAI.IFM.Shared.EventProjector;
+using TomasAI.IFM.Shared.EventSourcing;
 
 namespace TomasAI.IFM.Domain.Supervisor.UnitTests;
 
 public sealed class RecoveryCanaryProjectionStoreTests
 {
+    [Fact]
+    public void Registered_canary_exposes_exact_process_local_contract_without_claiming_durable_completion()
+    {
+        var store = new RecoveryCanaryProjectionStore();
+        var runtime = new SupervisorRuntimeContext();
+        runtime.RegisterProjector(store);
+        var plan = runtime.CaptureProjectionContractPlan();
+        Assert.Empty(plan.UnavailableProjectors);
+        var contract = Assert.Single(plan.Contracts);
+        Assert.Equal(typeof(RecoveryCanaryAcceptedEvent), contract.SourceEventType);
+        Assert.Equal(RecoveryCanaryAcceptedEvent.Actor, contract.ProjectorName);
+        Assert.False(contract.UseDurableReplay);
+        Assert.False(contract.PublishTerminalEvent);
+        Assert.Equal(EventProjectionIdempotencyStrategy.NaturalKeyMutation, contract.IdempotencyStrategy);
+        Assert.False(typeof(IRequireDurableProjection).IsAssignableFrom(typeof(RecoveryCanaryAcceptedEvent)));
+        Assert.False(typeof(IRequireDurableProjection).IsAssignableFrom(typeof(RecoveryCanaryRecordedEvent)));
+        Assert.False(store.CaptureSupervisorSnapshot().IsReady); // Reading the plan cannot start the target.
+    }
+
     [Fact]
     public void Projection_requires_exact_generation_value_date_and_dataset()
     {

@@ -10,6 +10,8 @@ namespace TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Realtime.Acto
 /// <summary>Defines the minimal services required by the Futures ITI realtime ingress actor.</summary>
 public interface IFuturesItiSignalRealtimeContext : IRealtimeActorContext<FuturesItiSignalRealtimeActor>
 {
+    /// <summary>Business time for source freshness and newly derived messages.</summary>
+    TimeProvider BusinessClock => TimeProvider.System;
     /// <summary>Gets fallback ingress recovery; null is reserved for explicitly volatile tests.</summary>
     FuturesItiIngressRecovery? IngressRecovery => null;
     TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.IEsDailyOrderedSourceConsumer? EsDailySourceConsumer => null;

@@ -23,7 +23,9 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 /// <summary>Freezes published catalog and fund authority for a committed opportunity; it never creates an order.</summary>
 public sealed class EsDailyOpeningPreparation(IParameterSetsApi parameters, IDbContextFactory databases,
     IStrategyDeploymentReader deployments, IPortfolioQueryApi portfolio, ITradeBroker broker,
-    IntrinsicTimeStrategyWorkflowOptions options, EsDailyDecisionSourceVerifier verifier, TimeProvider clock)
+    IntrinsicTimeStrategyWorkflowOptions options, EsDailyDecisionSourceVerifier verifier, TimeProvider clock,
+    TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.MarketCondition.Model.MarketConditionEventRiskAdapter eventRisk,
+    TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Runtime.WorkflowCompositionInputCache compositionInputs)
     : IEsDailyOpeningPreparation
 {
     public async Task<ExecuteIntrinsicTimeStrategyWorkflowCommand> PrepareAsync(EsDailySessionStateSnapshottedEvent source,
@@ -31,7 +33,7 @@ public sealed class EsDailyOpeningPreparation(IParameterSetsApi parameters, IDbC
     {
         var now = clock.GetUtcNow().UtcDateTime;
         var a = source.Definition.Activation;
-        if (!options.Enabled || !options.ExecuteDevelopmentOpenings || options.LocalDecisionRuntimeEnabled
+        if (!options.Enabled || !options.OpeningExecutionsEnabled || options.LocalDecisionRuntimeEnabled
             || broker.Environment != TomasAI.IFM.Application.TradeBroker.Contracts.BrokerEnvironment.Emulator || broker.AccountAlias != a.AccountAlias)
             throw new InvalidOperationException("ES_DAILY.OPENING_EMULATOR_ROUTE_NOT_READY");
         if (!await verifier.VerifyAsync(evidence, token).ConfigureAwait(false))
@@ -80,6 +82,10 @@ public sealed class EsDailyOpeningPreparation(IParameterSetsApi parameters, IDbC
         if (policy.DirectionMappingVersion != "ts-direction-es-daily-v1" || binding.Candidates.Length != 1
             || policy.VariantRules.Count(rule => rule.EsDailyPolicy == evidence.Decision.Policy) != 1)
             throw new InvalidOperationException("ES_DAILY.EXPLICIT_SELECTION_POLICY_REQUIRED");
+        var assessment = await EsDailyMarketPermission.ResolveAsync(databases.ConfigurationDb, a.Portfolio,
+            evidence.Decision.Policy, now, token).ConfigureAwait(false);
+        await EsDailyMarketPermission.PrepareInputsAsync(eventRisk, assessment, now, token).ConfigureAwait(false);
+        await compositionInputs.PrepareAsync(binding, token).ConfigureAwait(false);
         var trigger = new FuturesItiSignalGeneratedEvent
         {
             Id = evidence.Decision.Id, EntityId = signalId, EventId = evidence.DecisionEventLogId,
@@ -101,7 +107,7 @@ public sealed class EsDailyOpeningPreparation(IParameterSetsApi parameters, IDbC
             EntityId = entity, Subject = new(ActorType.Command, ExecuteIntrinsicTimeStrategyWorkflowCommand.Actor, ExecuteIntrinsicTimeStrategyWorkflowCommand.Verb, entity.Format()),
             ProposedWorkflowId = workflow, TriggerEventId = evidence.Decision.Id, TriggerEvent = trigger,
             CorrelationId = evidence.Decision.Id, CausationId = source.Id, RequestedAtUtc = now, WorkflowDefinitionVersion = 1,
-            FundId = a.FundId, SelectionBinding = binding, EsDailyEntry = evidence
+            FundId = a.FundId, SelectionBinding = binding, AssessmentBinding = assessment, EsDailyEntry = evidence
         };
     }
 

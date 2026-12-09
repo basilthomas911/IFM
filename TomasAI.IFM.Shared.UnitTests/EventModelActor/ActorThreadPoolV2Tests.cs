@@ -21,6 +21,66 @@ public sealed class ActorThreadPoolV2Tests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public async Task Causal_completion_follows_settlement_and_cleanup_and_reports_settlement_failure(bool failSettlement)
+    {
+        var scope = new RecordingCompletionScope();
+        var runtime = CreateRuntime(1, messageOriginScope: scope);
+        await using var pool = runtime.Pool;
+        var message = new TestActorMessage(1) { Owner = runtime.Actor, FailSettlement = failSettlement };
+        Assert.True(await runtime.Mailbox.ThreadQueues.WriteAsync(message));
+        await runtime.Actor.Completed.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.True(await pool.WaitForIdleAsync(TimeSpan.FromMilliseconds(1), TimeSpan.FromSeconds(5)));
+        var observed = Assert.Single(scope.Completed);
+        Assert.Equal(!failSettlement, observed.Success);
+        Assert.Equal(1, observed.Disposals);
+        Assert.Equal(new[] { true }, observed.DeliveryOutcomes);
+    }
+
+    sealed class RecordingCompletionScope : IActorMessageOriginScope, IActorMessageCompletionObserver
+    {
+        internal readonly ConcurrentQueue<(bool Success, int Disposals, bool[] DeliveryOutcomes)> Completed = new();
+        public IDisposable? Enter(IActorMessage message) => null;
+        public IDisposable? EnterBatch(IReadOnlyList<IActorMessage> messages) => null;
+        public void CompleteProcessing(IActorMessage message, bool succeeded)
+        {
+            var test = (TestActorMessage)message;
+            Completed.Enqueue((succeeded, test.DisposeCount, test.DeliveryOutcomes.ToArray()));
+        }
+    }
+
+    [Fact]
+    public async Task Optional_origin_scope_stays_on_the_real_handler_across_await_and_does_not_leak_to_the_next_message()
+    {
+        var scope = new RecordingOriginScope();
+        var observed = new ConcurrentQueue<int?>();
+        var runtime = CreateRuntime(2, handlerDelay: TimeSpan.FromMilliseconds(5), messageOriginScope: scope);
+        runtime.Actor.ObserveProcessing = () => observed.Enqueue(scope.Current.Value);
+        await using var pool = runtime.Pool;
+        foreach (var sequence in new[] { 1, 2 })
+            Assert.True(await runtime.Mailbox.ThreadQueues.WriteAsync(new TestActorMessage(sequence) { Owner = runtime.Actor }));
+        await runtime.Actor.Completed.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.True(await pool.WaitForIdleAsync(TimeSpan.FromMilliseconds(1), TimeSpan.FromSeconds(5)));
+        Assert.Equal(new int?[] { 1, 1, 2, 2 }, observed);
+        Assert.Equal(2, scope.Disposed); Assert.Null(scope.Current.Value);
+    }
+
+    sealed class RecordingOriginScope : IActorMessageOriginScope
+    {
+        internal readonly AsyncLocal<int?> Current = new();
+        internal int Disposed;
+        public IDisposable Enter(IActorMessage message)
+        {
+            var previous = Current.Value; Current.Value = ((TestActorMessage)message).Sequence;
+            return new Scope(this, previous);
+        }
+        public IDisposable EnterBatch(IReadOnlyList<IActorMessage> messages) => throw new InvalidOperationException("Unexpected batch.");
+        sealed class Scope(RecordingOriginScope owner, int? previous) : IDisposable
+        { public void Dispose() { owner.Current.Value = previous; Interlocked.Increment(ref owner.Disposed); } }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public async Task Sampled_query_success_has_one_entry_exit_pair_and_slow_override_restores_the_pair(bool slow)
     {
         var logger = new RecordingLogger();
@@ -656,7 +716,8 @@ public sealed class ActorThreadPoolV2Tests
         ActorInformationLoggingPolicy? informationLoggingPolicy = null,
         ActorType actorType = ActorType.Command,
         IRealtimeSourceAdmission? realtimeSourceAdmission = null,
-        RealtimeActorCompletionEvidence? realtimeCompletionEvidence = null)
+        RealtimeActorCompletionEvidence? realtimeCompletionEvidence = null,
+        IActorMessageOriginScope? messageOriginScope = null)
     {
         var mailboxId = new ActorMailboxId(actorType, "SchedulerTest");
         var container = new Mock<IContainerInstance>();
@@ -677,7 +738,7 @@ public sealed class ActorThreadPoolV2Tests
             logger ?? NullLogger.Instance,
             informationLoggingPolicy,
             realtimeSourceAdmission,
-            realtimeCompletionEvidence);
+            realtimeCompletionEvidence, messageOriginScope);
         pool.Initialize(4);
         supervisor.SetupGet(instance => instance.ThreadPool).Returns(pool);
         supervisor.Setup(instance => instance.GetThread(It.IsAny<ActorThreadId>()))
@@ -796,6 +857,7 @@ public sealed class ActorThreadPoolV2Tests
         public IReadOnlyDictionary<int, int> DisposeCounts => _disposeCounts;
         public int MaximumGlobalConcurrency => Volatile.Read(ref _maximumGlobalConcurrency);
         public int MaximumEntityConcurrency => Volatile.Read(ref _maximumEntityConcurrency);
+        internal Action? ObserveProcessing;
 
         public ValueTask HandleMessageAsync(IActorMessage message)
             => HandleMessageAsync(message, message.Subject.ThreadId);
@@ -808,8 +870,10 @@ public sealed class ActorThreadPoolV2Tests
             UpdateMaximum(ref _maximumGlobalConcurrency, globalConcurrency);
             try
             {
+                ObserveProcessing?.Invoke();
                 if (handlerDelay > TimeSpan.Zero)
                     await Task.Delay(handlerDelay).ConfigureAwait(false);
+                ObserveProcessing?.Invoke();
                 _sequences.Enqueue(((TestActorMessage)message).Sequence);
             }
             finally
@@ -854,6 +918,7 @@ public sealed class ActorThreadPoolV2Tests
         public int AdmissionSizeBytes => 10;
         public int DisposeCount => Volatile.Read(ref _disposed);
         public RecordingActor? Owner { get; init; }
+        public bool FailSettlement { get; init; }
         public ActorSubject Subject { get; } = new(actorType, "SchedulerTest", "Run", entityId);
         public string? SourceDataset { get; init; }
         public Guid SourceGenerationId { get; init; }
@@ -873,6 +938,7 @@ public sealed class ActorThreadPoolV2Tests
         public ValueTask CompleteDeliveryAsync(bool succeeded)
         {
             _deliveryOutcomes.Enqueue(succeeded);
+            if (FailSettlement) throw new InvalidOperationException("Injected transport acknowledgement failure.");
             return ValueTask.CompletedTask;
         }
     }

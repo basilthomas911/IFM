@@ -73,6 +73,7 @@ public sealed partial class TradeSelectionRuntimeTests
 
     [Theory, Trait("Category", "EsDailyAutomaticRoundTrip")]
     [InlineData(EsDailyStrategyKind.MorningBull, "Target", false)]
+    [InlineData(EsDailyStrategyKind.MorningBull, "LostOwnershipEnqueue", false)]
     [InlineData(EsDailyStrategyKind.MorningBull, "Stop", false)]
     [InlineData(EsDailyStrategyKind.MorningBull, "Cutoff", false)]
     [InlineData(EsDailyStrategyKind.MorningBull, "ShortCutoff", false)]
@@ -100,9 +101,17 @@ public sealed partial class TradeSelectionRuntimeTests
     public async Task EsDaily_committed_strategy_automatically_opens_and_closes_one_emulator_contract(EsDailyStrategyKind kind, string exit, bool late)
     {
         await using var isolation = await SharedOpeningActorIsolation.EnterAsync();
+        foreach (var assembly in new[] { typeof(TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.CanonicalSubscriptionOwnershipBridge).Assembly,
+            typeof(TomasAI.IFM.Application.Api.Server.Core.Hosting.Contracts.IApiServerLifecycle).Assembly,
+            typeof(TomasAI.IFM.Application.MarketData.Subscriptions.Persistence.DurableSubscriptionIntentStore).Assembly })
+            output.WriteLine("Canonical ownership loaded assembly: " + System.Text.Json.JsonSerializer.Serialize(new { assembly.Location,
+                Sha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(assembly.Location))) }));
+
         await using var infrastructure = new TomasAI.IFM.IntegrationTesting.IsolatedIntegrationInfrastructure("esdailyroundtrip", includeCql: false);
         await infrastructure.StartBrokerOnlyAsync();
         var clock = new EsDailyExecutionClock(monthEnd: exit == "MonthRollover");
+        var ownershipFault = exit == "LostOwnershipEnqueue" ? new OwnershipEnqueueFault() : null;
+        if (ownershipFault is not null) exit = "Target";
         var pressureCase = exit.StartsWith("Pressure", StringComparison.Ordinal);
         var pressureReject = exit == "PressureReject";
         if (pressureCase) exit = pressureReject ? "Rejected" : "Target";
@@ -120,6 +129,7 @@ public sealed partial class TradeSelectionRuntimeTests
         TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Commands.ExecuteIntrinsicTimeStrategyWorkflowCommand? observedStart = null;
         await using var host = Host(services =>
         {
+            ownershipFault?.Configure(services);
             services.RemoveAll<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeInputQueue>();
             services.AddSingleton(_ => new TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeInputQueue(
                 Path.Combine(Path.GetDirectoryName(ledgerPath)!, "native-inputs")));
@@ -180,6 +190,8 @@ public sealed partial class TradeSelectionRuntimeTests
                 }
                 return new TomasAI.IFM.Application.MarketData.Subscriptions.DurableRealization(intent.Revision, subscriptionGeneration, true);
             });
+            ConfigureSyntheticEsDailyCompositionMarket(services, container, subscriptionWorker, clock,
+                contract, rawSymbol, expiry, () => gatePrice);
             services.RemoveAll<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.OrderComposer.Model.CompositionDiscoveryHandoff>();
             services.AddSingleton(p => new TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.OrderComposer.Model.CompositionDiscoveryHandoff(
                 p.GetRequiredService<TomasAI.IFM.Application.MarketData.Subscriptions.Persistence.ICommittedBusinessEventJournal>(),
@@ -190,8 +202,10 @@ public sealed partial class TradeSelectionRuntimeTests
             { ["TradeBroker:Emulator:AccountAlias"] = account, ["TradeBroker:Emulator:LedgerPath"] = ledgerPath,
                 ["TradeBroker:Emulator:OfflineSimulation:CompletionSeconds"] = "2" })));
         _ = host.CreateClient();
-        await IsolatedApplicationStartup.StartAsync(host.Services, [typeof(TomasAI.IFM.Domain.Trade.Futures.Position.Realtime.DailyFuturesFlattenService),
-            typeof(TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeIntake)]);
+        var startupOwners = new List<Type> { typeof(TomasAI.IFM.Domain.Trade.Futures.Position.Realtime.DailyFuturesFlattenService),
+            typeof(TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeIntake) };
+        if (ownershipFault is not null) startupOwners.Add(typeof(TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.StrategyExecutionHandoffRecoveryService));
+        await IsolatedApplicationStartup.StartAsync(host.Services, startupOwners.ToArray());
         // Qualified H2 fixtures deliver more than 150 individually committed
         // native inputs, as well as six months of prerequisite owner receipts.
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(pressureCase || exit == "MonthRollover" ? 8 : 4)); var token = deadline.Token;
@@ -215,7 +229,8 @@ public sealed partial class TradeSelectionRuntimeTests
             Multiplier = 50, TickSize = .25m, DefinitionTimestampUtc = clock.Now,
             DefinitionDigest = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(raw))),
             RawDefinitionReference = "Synthetic isolated ES execution prerequisite" }, token);
-        await definitions.PublishAsync(new(definitionSnapshot, clock.Now.UtcDateTime, 1, ["GLBX.MDP3"]),
+        var definitionCompletion = await NextSyntheticInstrumentCatalogCompletionAsync(definitions, clock.Now, token);
+        await definitions.PublishAsync(new(definitionSnapshot, definitionCompletion.UtcDateTime, 1, ["GLBX.MDP3"]),
             [new(TomasAI.IFM.Domain.Reference.Shared.ViewModels.TradeStrategyFamilyType.Futures, "ES", "USD", "CME")], token);
         var owner = Random.Shared.Next(10000000, 900000000); options.PortfolioId = owner; options.FundId = owner;
         var references = new Dictionary<EsDailyStrategyKind, EsDailyWorkflowPolicyReference>();
@@ -432,6 +447,12 @@ public sealed partial class TradeSelectionRuntimeTests
         var openingSource = new TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Events.WorkflowStrategyStateUpdatedEvent
         { State = view, WorkflowId = view.WorkflowId };
         Assert.Single(TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.Model.StrategyOpeningIntentFactory.Create(openingSource, clock.Now.UtcDateTime));
+        if (exit == "UnfilledExpiry")
+        {
+            await AssertUnfilledEsDailyExpiryAsync(services, view, clock, ledger, owner, token);
+            await global::SupervisorTestLifecycle.ShutdownAsync(services);
+            return;
+        }
         var opening = await AssertOpeningAsync(services, view, token);
         Assert.Equal(1, opening.Execution!.OrderQuantity);
         Assert.Equal(EsDailyPolicyIds.For(kind), view.DailyFuturesEntry!.Policy);
@@ -480,6 +501,8 @@ public sealed partial class TradeSelectionRuntimeTests
         var broker = services.GetRequiredService<IContainerInstance>().Resolve<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>();
         EstablishedTradeDefinition? trade;
         var closingQuoted = false;
+        var closeDiagnosticTimer = System.Diagnostics.Stopwatch.StartNew();
+        var closeDiagnosticCaptured = false;
         do
         {
             var orders = await trades.GetFundOrderFillsAsync(owner, owner, id.Date, 0, Guid.Empty, token);
@@ -496,6 +519,24 @@ public sealed partial class TradeSelectionRuntimeTests
                 }
             }
             trade = await trades.GetEstablishedTradeAsync(tradeId, token);
+            if (!closeDiagnosticCaptured && closeDiagnosticTimer.Elapsed > TimeSpan.FromSeconds(20))
+            {
+                closeDiagnosticCaptured = true;
+                using var diagnosticDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+                try
+                {
+                    var diagnostics = await FinancialBoundaryTransactions().ExecuteOnceAsync(async (db, ct) =>
+                        await db.ScalarAsync("SELECT jsonb_build_object('projectors',(SELECT jsonb_agg(to_jsonb(p)) FROM event_projector_state p WHERE outcome<>'Completed' OR errormessage<>''),'sources',(SELECT jsonb_agg(to_jsonb(e)) FROM (SELECT e.eventversion,e.streamversion,n.eventname,s.eventstream,encode(e.eventpayload,'base64') AS original_payload FROM event_log e JOIN event_name_id n USING(eventnameid) JOIN event_stream_id s USING(eventstreamid) WHERE s.eventstream LIKE '%.'||$1::text||'.%' ORDER BY e.eventversion DESC LIMIT 16) e))::text;", [owner], ct), diagnosticDeadline.Token);
+                    var actualPosition = await trades.GetStrategyPositionAsync(positionId, diagnosticDeadline.Token);
+                    var ownership = await services.GetRequiredService<TomasAI.IFM.Application.MarketData.Subscriptions.Persistence.IDurableSubscriptionIntentStore>().ReadAsync("IFM", "GLBX.MDP3", diagnosticDeadline.Token);
+                    var captured = System.Text.Json.JsonSerializer.Serialize(new { Kind="SyntheticControlledActorFixtureCloseDiagnostic", Owner=owner,
+                        CurrentTrade=trade, Position=actualPosition, Ownership=ownership, BrokerCheckpoint=ledger.Load(), OriginalSourceRows=diagnostics });
+                    var path = Path.Combine("E:/IFM/Backtesting/qualification/20261206", "canonical-actor-close-diagnostic-" + owner + ".json");
+                    await File.WriteAllTextAsync(path, captured, diagnosticDeadline.Token);
+                    output.WriteLine("Bounded close-phase diagnostic: " + path);
+                }
+                catch (Exception diagnosticError) { output.WriteLine("Bounded close-phase diagnostic failed: " + diagnosticError); }
+            }
             if (trade?.Status == EstablishedTradeStatus.Closed) break;
             await Task.Delay(50, token);
         } while (true);
@@ -549,6 +590,72 @@ public sealed partial class TradeSelectionRuntimeTests
             Assert.Equal(0m, scope.Position);
         });
         Assert.Equal(EmulatorScenario.Development(account).StartingCash + net, (await broker.GetAccountSnapshotAsync(token)).CashBalance);
+        // Actual actor/NATS post-commit ownership transfer, independently of financial capacity release.
+        // This fixture remains the explicit legacy synthetic $1bn execution profile, not a historical/50k claim.
+        if (exit == "Target")
+        {
+            if (ownershipFault is not null)
+            {
+                await services.GetRequiredService<IActorSupervisor>().RestartAsync(new(ActorType.Command,
+                    TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Command.Actor.IntrinsicTimeStrategyWorkflowCommandActor.ActorName), token);
+                await services.GetRequiredService<IActorSupervisor>().RestartAsync(new(ActorType.Command,
+                    TomasAI.IFM.Domain.Trade.Order.Execution.Command.Actor.OrderExecutionCommandActor.ActorName), token);
+                ownershipFault.Release();
+            }
+            var subscriptionStore = services.GetRequiredService<TomasAI.IFM.Application.MarketData.Subscriptions.Persistence.IDurableSubscriptionIntentStore>();
+            var expectedSources = new[] { "IntrinsicTimeWorkflow:" + view.WorkflowId,
+                "TradeOrder:" + new OrderExecutionId(opening.Order.Id, opening.Execution.ExecutionAttemptId).Format(),
+                "TradePosition:" + positionId.Format() };
+            while (true)
+            {
+                var snapshot = await subscriptionStore.ReadAsync("IFM", "GLBX.MDP3", token);
+                var owners = snapshot.Authorities.Where(value => expectedSources.Contains(value.SourceId, StringComparer.Ordinal)).ToArray();
+                var handoffs = await services.GetRequiredService<TomasAI.IFM.Application.MarketData.Subscriptions.Persistence.ICommittedBusinessEventJournal>().ReadPendingHandoffsAsync(token);
+                IReadOnlyList<TomasAI.IFM.Application.MarketData.Subscriptions.Persistence.DurableCompactionProof> compacted = [];
+                var missing = expectedSources.Where(source => !owners.Any(value => value.SourceId == source)).ToArray();
+                if (missing.Length > 0)
+                {
+                    try
+                    {
+                        compacted = await subscriptionStore.ReadCompactionProofsAsync("IFM", "GLBX.MDP3", snapshot.Revision,
+                            missing.Select(source => { var colon = source.IndexOf(':'); return new TomasAI.IFM.Application.MarketData.Subscriptions.Persistence.DurableCompactionRequest(source,
+                                new(source[..colon], source[(colon + 1)..], "SelectedContracts")); }).ToArray(), token);
+                    }
+                    catch (InvalidDataException) { /* Missing or not-yet-terminal owners remain unproven and keep waiting. */ }
+                    catch (InvalidOperationException error) when (error.Message == "Committed source was superseded by a newer handoff")
+                    { /* Retry a fresh exact snapshot; never accept a proof at a superseded revision. */ }
+                }
+                if (owners.All(value => value.Status == TomasAI.IFM.Application.MarketData.Subscriptions.Persistence.DurableAuthorityStatus.Terminal && value.Leases.Count == 0)
+                    && missing.All(source => compacted.Any(proof => proof.SourceId == source && proof.SourceVersion > 0 && proof.SourceEventId != Guid.Empty && proof.FactDigest.Length == 64 && proof.FactDigest.All(Uri.IsHexDigit)))
+                    && !handoffs.Any(value => value.ToDomainEvent() is TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Events.WorkflowStrategyStateUpdatedEvent pending && pending.WorkflowId == view.WorkflowId))
+                    break;
+                await Task.Delay(50, token);
+            }
+            // Delayed old source deliveries after terminal compaction must not resurrect a lease or emit another marker.
+            var beforeRetry = System.Text.Json.JsonSerializer.Serialize(await subscriptionStore.ReadAsync("IFM", "GLBX.MDP3", token));
+            var verifier = services.GetRequiredService<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.CanonicalSubscriptionOwnershipVerifier>();
+            var bridge = services.GetRequiredService<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.CanonicalSubscriptionOwnershipBridge>();
+            var creations = new[] { await verifier.ReadOrderCreationAsync(opening.Execution.Id, token), await verifier.ReadPositionCreationAsync(positionId, token) };
+            foreach (var original in creations)
+                await bridge.ProjectAsync(original.ToDomainEvent(), new(nameof(TradeSelectionRuntimeTests), original.EventVersion, original.EventStreamId,
+                    new(nameof(TradeSelectionRuntimeTests), original.EventVersion, TomasAI.IFM.Shared.EventProjector.EventProjectorEffectKind.TargetProjection),
+                    original.CommandId, TomasAI.IFM.Shared.EventProjector.EventProjectionIdempotencyStrategy.NaturalKeyMutation, token, original.StreamVersion));
+            Assert.Equal(beforeRetry, System.Text.Json.JsonSerializer.Serialize(await subscriptionStore.ReadAsync("IFM", "GLBX.MDP3", token)));
+            ownershipFault?.AssertStableRetries();
+            // Every committed candidate in this fixture-owned workflow/order/position scope must have
+            // its normal owning disposition receipt, including filled openings, closing orders and settlement snapshots.
+            while (true)
+            {
+                var missingReceipts = await FinancialBoundaryTransactions().ExecuteOnceAsync(async (db, ct) =>
+                    await db.ScalarAsync("SELECT count(*) FROM event_log e JOIN event_name_id n USING(eventnameid) JOIN event_stream_id s USING(eventstreamid) LEFT JOIN business_subscription_projection_receipt r ON r.event_id=e.eventversion WHERE n.eventname IN ('WorkflowStrategyStateUpdatedEvent','WorkflowSubscriptionOwnershipTransferredEvent','OrderSubscriptionOwnershipTransferredEvent','OrderExecutionChangedEvent','FuturesPositionChangedEvent') AND (s.eventstream LIKE '%.'||$1::text||'.%' OR s.eventstream LIKE '%~'||$1::text||'~%') AND r.event_id IS NULL;", [owner], ct), token);
+                if (Convert.ToInt64(missingReceipts, System.Globalization.CultureInfo.InvariantCulture) == 0) break;
+                await Task.Delay(50, token);
+            }
+            var rejectedReceipts = await FinancialBoundaryTransactions().ExecuteOnceAsync(async (db, ct) =>
+                await db.ScalarAsync("SELECT count(*) FROM business_subscription_projection_issue r JOIN event_log e ON e.eventversion=r.event_id JOIN event_stream_id s USING(eventstreamid) WHERE s.eventstream LIKE '%.'||$1::text||'.%' OR s.eventstream LIKE '%~'||$1::text||'~%';", [owner], ct), token);
+            Assert.Equal(0, Convert.ToInt64(rejectedReceipts, System.Globalization.CultureInfo.InvariantCulture));
+        }
+
         var settledRevision = (await source.SessionAsync(id, token))!.Revision;
         clock.Now = clock.Now.AddMinutes(1);
         var replayed = await actors.RequestAsync<ObserveEsDailyFramesCommand, EsDailySessionEntityId>(committedSources[0], token);

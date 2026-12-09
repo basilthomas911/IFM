@@ -15,6 +15,7 @@ public static class FuturesTickQuoteDataChanged
         {
             ArgumentNullException.ThrowIfNull(changed);
             ArgumentNullException.ThrowIfNull(context);
+            if (context.TradeBroker.QuoteIngressOwner == BrokerQuoteIngressOwner.NativeReplay) return;
             if (changed.QuoteData.Count == 0 || string.IsNullOrWhiteSpace(changed.Dataset) || changed.PublisherId == 0 || changed.InstrumentId == 0)
                 return;
             var latest = changed.QuoteData.Buffer[changed.QuoteData.Count - 1];

@@ -35,13 +35,20 @@ public static class FuturesTradeSessionBarPublishedComplete
                 ReceivedOn = @event.ReceivedOn,
                 Observation = @event.Bar
             };
-            var forwarded = MessageOrigins.Copy(@event, realtime);
-            // Legacy persisted bodies may have no associated metadata. Keep unknown explicit rather than creating a retry-clock origin.
-            MessageOrigins.Restore(forwarded, MessageOrigins.Get(@event));
+            // Closed is a new derived publication, not the terminal event's wire
+            // retry. Reusing its ReplayMessageId aliases two subjects/payloads.
+            // Derive a stable identity from the immutable parent only: changed
+            // retry bodies must still fail the normal wire-identity guard.
+            var forwarded = MessageOrigins.DerivePublication(@event, realtime,
+                "FuturesTradeSessionBar.PersistedToClosed.v1");
+            // This bar bridge historically treats an unassociated persisted
+            // body as explicitly unknown, rather than a fresh message clock.
+            if (MessageOrigins.Get(@event) is null) MessageOrigins.Restore(forwarded, null);
             await context.SendAsync<FuturesTradeSessionBarClosedRealtimeEvent,
                 FuturesTradeSessionBarEntityId>(forwarded).ConfigureAwait(false);
             FuturesTradeSessionBarPublicationProgress.Record(@event.Bar);
             return true;
         }
     }
+
 }

@@ -18,6 +18,19 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime.Run
 
 public sealed class WorkflowInputPreparationServiceTests
 {
+    [Fact]
+    public async Task Es_only_resident_workload_never_runs_legacy_all_horizon_preparation()
+    {
+        var options = new IntrinsicTimeStrategyWorkflowOptions { Enabled = true, EsDailyOnly = true };
+        var parameters = Substitute.For<IParameterRuntimeSnapshot>(); var configuration = Substitute.For<IConfigurationDbContext>();
+        var logger = new RecordingLogger(); using var service = Create(options, parameters, configuration, logger);
+        foreach (var horizon in new[] { TimeFrameType.Daily, TimeFrameType.Weekly, TimeFrameType.Monthly })
+            await service.PrepareAsync(horizon, default);
+        await service.StartAsync(default); await service.StopAsync(default);
+        Assert.Empty(parameters.ReceivedCalls()); Assert.Empty(configuration.ReceivedCalls()); Assert.Empty(logger.Failures);
+        Assert.True(options.Enabled);
+    }
+
     [Theory]
     [InlineData(TimeFrameType.Daily)]
     [InlineData(TimeFrameType.Weekly)]

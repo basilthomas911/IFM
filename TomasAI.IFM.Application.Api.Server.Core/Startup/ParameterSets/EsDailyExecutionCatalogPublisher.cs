@@ -12,6 +12,9 @@ using TomasAI.IFM.Domain.Strategy.Contracts.Shared.Configuration;
 using TomasAI.IFM.Domain.Strategy.Contracts.Shared.Canonical;
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.TradeSelection;
 using TomasAI.IFM.Shared.EventModelActor.Contracts;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RiskManagement;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.MarketCondition.Assessment;
 
 namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 
@@ -19,6 +22,55 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 public sealed class EsDailyExecutionCatalogPublisher(IDbContextFactory databases, IReferenceCommandApi catalog,
     IInstrumentDefinitionStore instruments, ILogger<EsDailyExecutionCatalogPublisher> logger)
 {
+    /// <summary>Frozen isolated host authoring choice; ordinary auto-composition leaves legacy policy unchanged.</summary>
+    public EsDailyStopRiskPolicy? StopRiskPolicy { get; init; }
+    /// <summary>Read-only resume verification. A committed deployment receipt does
+    /// not authorize assignment if its exact published market permissions disappeared.</summary>
+    public async Task<bool> VerifyMarketPermissionsAsync(EsDailyDeploymentDefinition deployment, ParameterVersionRef portfolio, CancellationToken token)
+    {
+        var reference = new EsDailyParameterReference(portfolio.SetId, portfolio.Version, portfolio.ComponentCode, portfolio.PayloadSha256);
+        foreach (var strategy in deployment.Request.Strategies)
+        {
+            try
+            {
+                _ = await EsDailyMarketPermission.ResolveAsync(databases.ConfigurationDb, reference,
+                    EsDailyPolicyIds.For(strategy.Kind), deployment.Request.Activation.RthOpenUtc, token).ConfigureAwait(false);
+            }
+            catch (InvalidOperationException error) when (error.Message == "ES_DAILY.EXACT_PUBLISHED_MARKET_PERMISSION_REQUIRED")
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    /// <summary>Runs only after the deployment has published its exact portfolio.
+    /// Retries verify existing immutable content before publishing or reusing it.</summary>
+    public async Task PublishMarketPermissionsAsync(EsDailyDeploymentDefinition deployment, ParameterVersionRef portfolio, CancellationToken token)
+    {
+        var reference = new EsDailyParameterReference(portfolio.SetId, portfolio.Version, portfolio.ComponentCode, portfolio.PayloadSha256);
+        var db = databases.ConfigurationDb;
+        var effective = deployment.Request.Activation.RthOpenUtc.AddDays(-2);
+        foreach (var strategy in deployment.Request.Strategies)
+        {
+            var expected = EsDailyMarketPermission.Create(reference, EsDailyPolicyIds.For(strategy.Kind));
+            var hash = MarketConditionAssessmentHash.Parameters(expected);
+            var existing = await db.GetMarketConditionAssessmentAsync(expected.ParameterSetId, expected.Version, token).ConfigureAwait(false);
+            if (existing is null)
+            {
+                await db.InsertMarketConditionAssessmentDraftAsync(expected, "Explicit published ES/Daily market permission", "ES Daily deployment", token).ConfigureAwait(false);
+                existing = await db.GetMarketConditionAssessmentAsync(expected.ParameterSetId, expected.Version, token).ConfigureAwait(false);
+            }
+            if (existing is null || existing.PayloadSha256 != hash
+                || MarketConditionAssessmentHash.Parameters(existing.ParameterSet) != hash
+                || existing.Status is not (ConfigurationParameterSetStatus.Draft or ConfigurationParameterSetStatus.Published))
+                throw new InvalidOperationException("ES_DAILY.MARKET_PERMISSION_CONTENT_CONFLICT");
+            if (existing.Status == ConfigurationParameterSetStatus.Draft)
+                await db.PublishQualifiedAsync(StrategyParameterSetKind.MarketConditionAssessment,
+                    expected.ParameterSetId, expected.Version, effective, token).ConfigureAwait(false);
+            _ = await EsDailyMarketPermission.ResolveAsync(db, reference, EsDailyPolicyIds.For(strategy.Kind),
+                deployment.Request.Activation.RthOpenUtc, token).ConfigureAwait(false);
+        }
+    }
     public async Task PublishAsync(EsDailyDeploymentDefinition deployment, CancellationToken token)
     {
         if (!deployment.Request.PublishExecutionCatalog) return;
@@ -34,27 +86,27 @@ public sealed class EsDailyExecutionCatalogPublisher(IDbContextFactory databases
         var db=databases.ConfigurationDb;
         foreach(var strategy in deployment.Request.Strategies)
         {
-            var draft=EsDailyExecutionCatalog.Create(strategy.Kind,product.Id,product.Exchange);
+            var draft=EsDailyExecutionCatalog.Create(strategy.Kind,product.Id,product.Exchange,StopRiskPolicy);
             if(strategy.Workflow!=draft.Reference)throw new InvalidOperationException("ES_DAILY.EXECUTION_AUTHORING_REFERENCE_MISMATCH");
-            async Task Policy(CatalogPipelineParameterKind kind, Guid id, string hash, Func<Task> create, StrategyParameterSetKind storage)
+            async Task Policy(CatalogPipelineParameterKind kind, Guid id, string hash, Func<Task> create, StrategyParameterSetKind storage, int version = 1)
             {
                 logger.LogInformation("ES/Daily deployment {Deployment}: publishing {Kind} policy {Policy}",deployment.Id,kind,id);
-                var existing=await db.GetSelectionPipelinePolicyAsync(kind,id,1,token).ConfigureAwait(false);
+                var existing=await db.GetSelectionPipelinePolicyAsync(kind,id,version,token).ConfigureAwait(false);
                 if(existing is null)
                 {
                     await create().ConfigureAwait(false);
-                    existing=await db.GetSelectionPipelinePolicyAsync(kind,id,1,token).ConfigureAwait(false);
+                    existing=await db.GetSelectionPipelinePolicyAsync(kind,id,version,token).ConfigureAwait(false);
                 }
                 if(existing?.PayloadSha256!=hash||existing.Status is not (CatalogLifecycleStatus.Draft or CatalogLifecycleStatus.Published))
                     throw new InvalidOperationException("ES_DAILY.EXECUTION_POLICY_CONTENT_CONFLICT");
-                if(existing.Status==CatalogLifecycleStatus.Draft)await db.PublishQualifiedAsync(storage,id,1,effective,token).ConfigureAwait(false);
+                if(existing.Status==CatalogLifecycleStatus.Draft)await db.PublishQualifiedAsync(storage,id,version,effective,token).ConfigureAwait(false);
             }
             await Policy(CatalogPipelineParameterKind.TradeSelection,draft.Selection.ParameterSetId,TradeSelectionPolicy.Hash(draft.Selection),
                 ()=>db.InsertTradeSelectionDraftAsync(draft.Selection,"ES Daily committed emulator deployment","ES Daily deployment",token),StrategyParameterSetKind.TradeSelection).ConfigureAwait(false);
             await Policy(CatalogPipelineParameterKind.OrderComposition,draft.Construction.ParameterSetId,draft.Construction.Hash(),
                 ()=>db.InsertSelectionConstructionDraftAsync(draft.Construction,"ES Daily committed emulator deployment","ES Daily deployment",token),StrategyParameterSetKind.OrderComposition).ConfigureAwait(false);
             await Policy(CatalogPipelineParameterKind.RiskManagement,draft.Risk.ParameterSetId,draft.Risk.Hash(),
-                ()=>db.InsertRiskManagementDraftAsync(draft.Risk,"ES Daily committed emulator deployment","ES Daily deployment",token),StrategyParameterSetKind.RiskManagement).ConfigureAwait(false);
+                ()=>db.InsertRiskManagementDraftAsync(draft.Risk,"ES Daily committed emulator deployment","ES Daily deployment",token),StrategyParameterSetKind.RiskManagement,draft.Risk.Version).ConfigureAwait(false);
             foreach(var definition in draft.Definitions)
             {
                 logger.LogInformation("ES/Daily deployment {Deployment}: publishing catalog {Catalog}",deployment.Id,definition.Key);

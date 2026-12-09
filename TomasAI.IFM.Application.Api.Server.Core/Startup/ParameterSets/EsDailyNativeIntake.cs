@@ -14,7 +14,8 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 /// <summary>Retains raw inputs during infrastructure initialization; business consumption is a deferred Application service.</summary>
 public sealed class EsDailyNativeIntake(EsDailyNativeInputQueue queue, EsDailySessionCoordinator coordinator,
     EsDailyNativeSessionIngress ingress, EsDailySourceReadStore sessions, IDbContextFactory databases, ITradeBroker broker,
-    IntrinsicTimeStrategyWorkflowOptions options, IActorSupervisor supervisor, TimeProvider clock, ILogger<EsDailyNativeIntake> logger)
+    IntrinsicTimeStrategyWorkflowOptions options, IActorSupervisor supervisor, TimeProvider clock, ILogger<EsDailyNativeIntake> logger,
+    TomasAI.IFM.Domain.MarketData.Analytics.Shared.IEsDailyCalibrationSourceClassifier? calibration = null)
     : BackgroundService, IEsDailyOrderedSourceConsumer, IAsyncDisposable
 {
     string? failure;
@@ -36,8 +37,10 @@ public sealed class EsDailyNativeIntake(EsDailyNativeInputQueue queue, EsDailySe
             try
             {
                 var lease = await queue.PeekAsync(stoppingToken).ConfigureAwait(false);
-                if (lease is null) { await Task.Delay(100, stoppingToken).ConfigureAwait(false); continue; }
-                var entryFailure = await DeliverAsync(lease, stoppingToken).ConfigureAwait(false);
+                if (lease is null) { await queue.WaitForAvailableAsync(stoppingToken).ConfigureAwait(false); continue; }
+                string? entryFailure;
+                using (lease.ReplayEffect?.EnterDispatchContext())
+                    entryFailure = await DeliverAsync(lease, stoppingToken).ConfigureAwait(false);
                 await queue.AcknowledgeAsync(lease, stoppingToken).ConfigureAwait(false);
                 if (Interlocked.Exchange(ref failure, entryFailure) != entryFailure && entryFailure is not null)
                     logger.LogError("ES/Daily new entries are blocked; frozen existing-position monitoring continues: {Reason}", entryFailure);
@@ -60,6 +63,7 @@ public sealed class EsDailyNativeIntake(EsDailyNativeInputQueue queue, EsDailySe
         var mandate = options.ResolveAssignment(first.EntityId, clock.GetUtcNow().UtcDateTime);
         var fund = mandate?.FundId ?? options.FundId; var portfolio = mandate?.PortfolioId ?? options.PortfolioId;
         var routes = new Dictionary<EsDailySessionEntityId, (EsDailySessionDefinition Session, bool Entries)>();
+        var fundedSessions = new HashSet<EsDailySessionEntityId>();
         StrategyPositionId? after = null;
         do
         {
@@ -70,7 +74,11 @@ public sealed class EsDailyNativeIntake(EsDailyNativeInputQueue queue, EsDailySe
                 var evidence = position.DailyFuturesEntry!.EsDaily!;
                 var owner = await sessions.SessionAsync(evidence.SessionId, token).ConfigureAwait(false)
                     ?? throw new InvalidOperationException("ES_DAILY.OPEN_POSITION_SOURCE_OWNER_MISSING");
-                if (owner.Activation.AccountAlias == broker.AccountAlias) routes[owner.Id] = (owner, false);
+                if (owner.Activation.AccountAlias == broker.AccountAlias)
+                {
+                    routes[owner.Id] = (owner, false);
+                    fundedSessions.Add(owner.Id);
+                }
             }
             if (positions.Length < 64) break;
             after = positions[^1].Id;
@@ -84,7 +92,7 @@ public sealed class EsDailyNativeIntake(EsDailyNativeInputQueue queue, EsDailySe
             // already funded position under its frozen source and policy owner.
             active = null; entryFailure = error.Message;
         }
-        if (active is not null) routes[active.Id] = (active, options.Enabled && options.ExecuteDevelopmentOpenings && !options.LocalDecisionRuntimeEnabled);
+        if (active is not null) routes[active.Id] = (active, options.Enabled && options.OpeningExecutionsEnabled && !options.LocalDecisionRuntimeEnabled);
         // No assignment and no existing ES/Daily exposure means this strategy has
         // no business owner for the input. It must not auto-provision one.
         if (routes.Count == 0) return null;
@@ -92,6 +100,13 @@ public sealed class EsDailyNativeIntake(EsDailyNativeInputQueue queue, EsDailySe
         {
             if (owner.Completed) continue;
             var sources = lease.Sources;
+            var calibrationCount = CountCalibrationPrefix(sources, calibration);
+            if (calibrationCount > 0)
+            {
+                var account = await broker.GetAccountSnapshotAsync(token).ConfigureAwait(false);
+                sources = TrimCalibrationPrefix(sources, calibration, account, first.ContractId,
+                    fundedSessions.Contains(owner.Id), owner.LastOrdinal);
+            }
             if (owner.LastOrdinal == 0 && routes.Count == 1)
             {
                 var skip = 0;
@@ -102,7 +117,7 @@ public sealed class EsDailyNativeIntake(EsDailyNativeInputQueue queue, EsDailySe
                 if (skip > 0)
                 {
                     var account = await broker.GetAccountSnapshotAsync(token).ConfigureAwait(false);
-                    if (!account.Complete || account.Positions.Any(position => position.SignedQuantity != 0))
+                    if (RequiresPreopenPositionRecovery(account, first.ContractId, fundedSessions.Contains(owner.Id)))
                         throw new InvalidOperationException("ES_DAILY.PREOPEN_INPUTS_REQUIRE_POSITION_RECOVERY");
                     sources = sources[skip..];
                 }
@@ -118,6 +133,33 @@ public sealed class EsDailyNativeIntake(EsDailyNativeInputQueue queue, EsDailySe
         }
         return entryFailure;
     }
+
+    internal static GenerateFuturesItiSignalCommand[] TrimCalibrationPrefix(GenerateFuturesItiSignalCommand[] sources,
+        TomasAI.IFM.Domain.MarketData.Analytics.Shared.IEsDailyCalibrationSourceClassifier? classifier,
+        BrokerAccountSnapshot account, string contract, bool sessionHasExposure, long lastOrdinal)
+    {
+        var count = CountCalibrationPrefix(sources, classifier);
+        if (count == 0) return sources;
+        if (lastOrdinal != 0 || RequiresPreopenPositionRecovery(account, contract, sessionHasExposure))
+            throw new InvalidOperationException("ES_DAILY.CALIBRATION_REQUIRES_POSITION_RECOVERY");
+        return sources[count..];
+    }
+
+    internal static int CountCalibrationPrefix(GenerateFuturesItiSignalCommand[] sources,
+        TomasAI.IFM.Domain.MarketData.Analytics.Shared.IEsDailyCalibrationSourceClassifier? classifier)
+    {
+        if (classifier is null) return 0;
+        var count = 0;
+        while (count < sources.Length && classifier.IsCalibration(sources[count])) count++;
+        if (sources.Skip(count).Any(classifier.IsCalibration))
+            throw new InvalidDataException("ES_DAILY.CALIBRATION_MUST_PRECEDE_BUSINESS");
+        return count;
+    }
+
+    /// <summary>Unrelated option or other-contract positions do not own this session's original ES inputs.</summary>
+    internal static bool RequiresPreopenPositionRecovery(BrokerAccountSnapshot account, string contractId, bool sessionHasExposure)
+        => !account.Complete || sessionHasExposure || account.Positions.Any(position => position.SignedQuantity != 0
+            && StringComparer.Ordinal.Equals(position.ContractId, contractId));
 
     public async ValueTask DisposeAsync()
     {

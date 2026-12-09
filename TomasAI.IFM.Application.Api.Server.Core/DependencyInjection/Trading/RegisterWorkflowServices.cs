@@ -167,7 +167,9 @@ public static partial class CoreServiceRegistration
         services.AddHostedService(provider=>new TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Realtime.WorkflowPublicationRecoveryService(
             ()=>new IntrinsicTimeStrategyWorkflowRealtimeContext(provider.GetRequiredService<IActorSupervisor>(),provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<IntrinsicTimeStrategyWorkflowRealtimeActor>>(),
                 provider.GetRequiredService<IntrinsicTimeStrategyWorkflowOptions>(),provider.GetRequiredService<RegimeDiscoveryExecutionOptions>(),provider.GetRequiredService<TimeProvider>()),
-            provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Realtime.WorkflowPublicationRecoveryService>>()));
+            provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Realtime.WorkflowPublicationRecoveryService>>(),
+            provider.GetRequiredService<TimeProvider>(),
+            provider.GetService<TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayBusinessScheduler>()));
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.OrderComposition.Model.PortfolioDecisionStateCache>();
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition.IPortfolioDecisionStateReader>(provider =>
             provider.GetRequiredService<TomasAI.IFM.Domain.Portfolio.OrderComposition.Model.PortfolioDecisionStateCache>());
@@ -227,6 +229,7 @@ public static partial class CoreServiceRegistration
             ExecuteDevelopmentOpenings = hostEnvironment?.IsDevelopment() == true && provider.GetRequiredService<IConfiguration>()
                 .GetValue("AppSettings:IntrinsicTimeStrategyWorkflow:ExecuteDevelopmentOpenings", false),
             MarketConditionAssessmentProfileId = provider.GetRequiredService<IConfiguration>().GetValue("AppSettings:IntrinsicTimeStrategyWorkflow:MarketConditionAssessmentProfileId", "ES.Standard")!,
+            EsDailyOnly = config.GetValue("AppSettings:IntrinsicTimeStrategyWorkflow:EsDailyOnly", false),
             ProvisionDevelopmentMarketConditionAssessmentDefaults = provider.GetRequiredService<IConfiguration>().GetValue(
             "AppSettings:IntrinsicTimeStrategyWorkflow:ProvisionDevelopmentMarketConditionAssessmentDefaults", false),
             FundId = provider.GetRequiredService<IConfiguration>().GetValue("AppSettings:IntrinsicTimeStrategyWorkflow:FundId", 1),
@@ -243,6 +246,10 @@ public static partial class CoreServiceRegistration
             }, config.GetValue("AppSettings:IntrinsicTimeStrategyWorkflow:EsDailyOnly", false)));
         services.AddHostedService<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.StrategyExecutionHandoffRecoveryService>();
         services.AddHostedService<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Realtime.IntrinsicTimeSignalQueueRecoveryService>();
+        services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.CanonicalSubscriptionOwnershipVerifier>();
+        services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.ICanonicalSubscriptionOwnershipVerifier>(provider =>
+            provider.GetRequiredService<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.CanonicalSubscriptionOwnershipVerifier>());
+        services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.CanonicalSubscriptionOwnershipBridge>();
         services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.Projection.StrategyExecutionHandoffReadStore>();
         services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.StrategyExecutionHandoffProcessor>();
         services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.StrategyOpeningEvidenceVerifier>();
@@ -256,6 +263,8 @@ public static partial class CoreServiceRegistration
         services.AddSingleton<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailySessionCoordinator>();
         services.AddSingleton(provider =>
         {
+            if (provider.GetRequiredService<IHostEnvironment>().IsEnvironment("Backtesting"))
+                throw new InvalidOperationException("Backtesting requires an explicitly composed run-owned ES input queue; the Development path is forbidden.");
             var broker = siContainer.GetInstance<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>();
             var account = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(broker.AccountAlias)));
             return new TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeInputQueue(Path.Combine(
@@ -267,7 +276,7 @@ public static partial class CoreServiceRegistration
             provider => provider.GetRequiredService<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeIntake>());
         services.AddHostedService(provider => provider.GetRequiredService<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeIntake>());
         services.AddHealthChecks().AddCheck<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeIntakeHealthCheck>(
-            "es_daily_native_intake", tags: ["runtime", "es-daily"]);
+            "es_daily_native_intake", tags: ["runtime", "es-daily", "ready"]);
         services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyDecisionSourceVerifier>();
         services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyOpeningMonitorHandoff>();
         services.AddSingleton(provider => ActivatorUtilities.CreateInstance<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyCapacitySettlementService>(provider,

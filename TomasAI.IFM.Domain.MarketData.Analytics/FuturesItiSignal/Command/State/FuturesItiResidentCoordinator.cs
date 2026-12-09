@@ -69,6 +69,23 @@ public sealed class FuturesItiResidentCoordinator : IAsyncDisposable
         => ExecuteAsync((transaction, ct) => database.ReadFuturesItiCheckpointInputsAsync(transaction, ct), token);
     public Task<IReadOnlyList<FuturesItiStoredInput>> ReadOriginalSourceAsync(string stream, Guid epoch, long ordinal, CancellationToken token = default)
         => ExecuteAsync((transaction, ct) => database.ReadOriginalFuturesItiSourceAsync(transaction, stream, epoch, ordinal, ct), token);
+    public Task<Guid?> ReadEpochSuccessorAsync(string stream, Guid prior, long ordinal, long sequence, CancellationToken token)
+        => ExecuteAsync((transaction, ct) => database.ReadFuturesItiEpochSuccessorAsync(transaction, stream, prior, ordinal, sequence, ct), token);
+    /// <summary>Verifies original market identities and the exact committed successor; never creates a bridge.</summary>
+    public async Task<bool> ProveEpochHandoffAsync(string stream, Guid priorEpoch, long priorOrdinal, Guid nextEpoch, CancellationToken token)
+    {
+        var before = await ReadOriginalSourceAsync(stream, priorEpoch, priorOrdinal, token).ConfigureAwait(false);
+        var after = await ReadOriginalSourceAsync(stream, nextEpoch, 1, token).ConfigureAwait(false);
+        if (before.Count != 1 || after.Count != 1) return false;
+        var last = FuturesItiJournalEnvelope.Decode(before[0].Payload, before[0].Id);
+        var first = FuturesItiJournalEnvelope.Decode(after[0].Payload, after[0].Id);
+        if (!last.InputsFrozen || !first.InputsFrozen || !first.VerifiedEpochStart
+            || last.SourceCursor is not { } old || first.SourceCursor is not { Ordinal: 1 } next
+            || old.Epoch != priorEpoch || old.Ordinal != priorOrdinal || next.Epoch != nextEpoch
+            || old.Dataset != next.Dataset || old.PublisherId != next.PublisherId || old.InstrumentId != next.InstrumentId
+            || next.EventAtUtc < old.EventAtUtc) return false;
+        return await ReadEpochSuccessorAsync(stream, priorEpoch, priorOrdinal, before[0].Id, token).ConfigureAwait(false) == nextEpoch;
+    }
     public Task<bool> BindJournalRootAsync(Guid root, CancellationToken token = default)
         => ExecuteAsync((transaction, ct) => database.BindFuturesItiJournalRootAsync(transaction, root, ct), token);
     public Task<bool> BridgeEpochAsync(string stream, Guid prior, long ordinal, long sequence, Guid next, CancellationToken token)

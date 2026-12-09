@@ -39,9 +39,9 @@ public class NatsJetStreamActorProducer(
 {
     readonly INatsJetStreamProducerOptions _options = IsArgumentNull.Set(options);
     readonly ILogger<NatsJetStreamActorProducer> _logger = IsArgumentNull.Set(logger);
-    readonly NatsConnectionManager _connectionManager = connectionManager ?? new NatsConnectionManager();
-    readonly bool _ownsConnectionManager = connectionManager is null;
-    readonly TimeProvider _clock = timeProvider ?? TimeProvider.System;
+    readonly NatsConnectionManager _connectionManager = NatsRuntimeBinding.Connection(options, connectionManager);
+    readonly bool _ownsConnectionManager = NatsRuntimeBinding.OwnsConnection(options, connectionManager);
+    readonly TimeProvider _clock = NatsRuntimeBinding.Clock(options, timeProvider);
     int _disposeStarted;
 
     /// <summary>Stops owned transport activity before releasing the host lifetime gate.</summary>
@@ -193,6 +193,20 @@ public class NatsJetStreamActorProducer(
                 operationStopping.Token);
             TomasAI.IFM.Shared.EventModelActor.RealtimeActorGeneration.ThrowIfRetired();
             var origin = MessageOrigins.ForPublication(message!, _clock);
+            if ((options as INatsRuntimeBinding)?.ReplayWork is { } replay)
+            {
+                if (sessionRecorder?.Enabled == true) throw new InvalidOperationException("REPLAY.CONFLICTING_CAPTURE_OWNER");
+                using var wire = new ReplayWireBuffer();
+                NatsMessagePackSerializer<T>.Default.Serialize(wire, message);
+                var work = replay.PreparePublication(origin, subject.ToSubject(), wire.Sha256);
+                var replayAck = await _js.PublishAsync(subject, wire.WrittenMemory,
+                    headers: global::TomasAI.IFM.Framework.Messaging.Nats.MessageOriginHeaders.Add(null, origin),
+                    serializer: NatsActorProducer.SessionWireSerializer.Instance, cancellationToken: operationCancellation.Token).ConfigureAwait(false);
+                replayAck.EnsureSuccess();
+                work?.ConfirmPublished();
+                NatsMessagingMetrics.Published.Add(1);
+                return;
+            }
             if (sessionRecorder?.Enabled == true && message is IEvent source
                 && source.Subject.Is(ActorType.Event, "BrokerAccountEvent", "BrokerAccountSnapshotObserved"))
             {

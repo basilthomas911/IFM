@@ -11,8 +11,8 @@ using TomasAI.IFM.Shared.EventSourcing;
 
 namespace TomasAI.IFM.Application.Api.Nats.Client;
 
-public sealed class PortfolioFinancialPolicyCommandApi(IActorProducer actorProducer, IPortfolioQueryApi? queries = null)
-    : NatsClientApi(actorProducer), IPortfolioFinancialPolicyCommandApi
+public sealed class PortfolioFinancialPolicyCommandApi(IActorProducer actorProducer, IPortfolioQueryApi? queries = null, TimeProvider? timeProvider = null)
+    : NatsClientApi(actorProducer, timeProvider), IPortfolioFinancialPolicyCommandApi
 {
     static PortfolioAccessContext Access => PortfolioAccessScope.Current
         ?? PortfolioAccessContext.Administrator($"interactive:{Environment.UserName}");
@@ -49,7 +49,7 @@ public sealed class PortfolioFinancialPolicyCommandApi(IActorProducer actorProdu
         var subject = new ActorSubject(ActorType.Command, CreatePortfolioFinancialPolicyCommand.Actor, verb, id.Format());
         var commandId = operationId ?? Guid.NewGuid();
         var correlationId = PortfolioRequestCorrelation.CurrentOrNew();
-        var requestedOnUtc = DateTime.UtcNow;
+        var requestedOnUtc = BusinessTimeProvider.GetUtcNow().UtcDateTime;
         var access = Access;
         object command = payload switch
         {

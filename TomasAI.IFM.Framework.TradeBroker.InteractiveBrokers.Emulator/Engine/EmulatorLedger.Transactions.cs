@@ -14,7 +14,8 @@ public sealed partial class EmulatorLedger
     long _commitRevision;
     int _transactionDepth;
     bool _dirty;
-    sealed record PendingCommit(EmulatorLedgerCheckpoint Before, EmulatorLedgerCheckpoint Candidate, FrameworkBrokerObservation[] Facts);
+    sealed record PendingCommit(EmulatorLedgerCheckpoint Before, EmulatorLedgerCheckpoint Candidate, FrameworkBrokerObservation[] Facts,
+        IEmulatorObservationCommit? ObservationCommit);
 
     // All callers hold _sync. A financial operation and every nested match have one checkpoint boundary.
     T Transact<T>(Func<T> action)
@@ -24,6 +25,7 @@ public sealed partial class EmulatorLedger
         var before = _committed;
         T result;
         FrameworkBrokerObservation[] facts;
+        IEmulatorObservationCommit? observationCommit = null;
         _transactionDepth = 1; _dirty = false; _pendingFacts.Clear();
         try
         {
@@ -32,20 +34,28 @@ public sealed partial class EmulatorLedger
             if (_dirty)
             {
                 var candidate = CreateCheckpoint() with { CommitRevision = checked(before.CommitRevision + 1) };
+                if (facts.Length != 0) observationCommit = observationCommitTracker?.Prepare(facts, candidate.Generation, candidate.CommitRevision);
                 try { _store.Save(candidate); }
                 catch
                 {
                     // A returned error can mean either no write or a committed write with a lost reply.
                     // Freeze the exact calculated outcome, hide it from readers, and resolve on the next mutation.
-                    _pendingCommit = new(before, candidate, facts);
+                    _pendingCommit = new(before, candidate, facts, observationCommit);
+                    observationCommit = null; // The uncertain commit owns this receipt until recovery.
                     throw;
                 }
                 _committed = candidate; _commitRevision = candidate.CommitRevision;
             }
         }
-        catch { RestoreCheckpoint(before); throw; }
+        catch
+        {
+            try { observationCommit?.ConfirmNotCommitted(); }
+            finally { RestoreCheckpoint(before); }
+            throw;
+        }
         finally { _transactionDepth = 0; _dirty = false; _pendingFacts.Clear(); }
         // Publication is deliberately outside the financial rollback region. Committed facts remain reconcilable.
+        observationCommit?.ConfirmCommitted();
         PublishFacts(facts);
         return result;
     }
@@ -60,6 +70,7 @@ public sealed partial class EmulatorLedger
         // One attempt per call, with no recomputation of prices, timestamps, fees, IDs or partial-fill quantity.
         _store.Save(pending.Candidate);
         RestoreCheckpoint(pending.Candidate); _committed = pending.Candidate; _pendingCommit = null;
+        pending.ObservationCommit?.ConfirmCommitted();
         PublishFacts(pending.Facts);
     }
     void RequireCommitted()
@@ -84,9 +95,11 @@ public sealed partial class EmulatorLedger
         }
         return Convert.ToHexString(SHA256.HashData(buffer.GetBuffer().AsSpan(0,(int)buffer.Length)));
     }
-    static bool HasMarketProvenance(EmulatorQuote quote) =>
+    bool HasMarketProvenance(EmulatorQuote quote) =>
         quote.MarketDataSource is { } source &&
-        (source.StartsWith("Databento/", StringComparison.Ordinal) || source.StartsWith("NativeOptions/", StringComparison.Ordinal));
+        (_clock is IBacktestingEmulatorClock historical
+            ? source.StartsWith(historical.IsolationScope + "/Databento/", StringComparison.Ordinal)
+            : source.StartsWith("Databento/", StringComparison.Ordinal) || source.StartsWith("NativeOptions/", StringComparison.Ordinal));
 
     int ConsumedLiquidity(EmulatorQuote quote, bool ask)
     {
@@ -155,6 +168,7 @@ public sealed partial class EmulatorLedger
             _orders.Add(item.Request.BrokerOrderId,new OrderState(item.Request){Limit=item.Limit,Revision=item.Revision,Filled=item.Filled,Cancelled=item.Cancelled,FilledStrategyUnits=filled});
         }
         foreach(var item in checkpoint.Operations)_operations.Add(item.OperationId,(item.Hash,item.Receipt));
+        RestoreReplayOperations(checkpoint);
         foreach(var item in checkpoint.Positions)_positions.Add(item.ContractId,item);
         _journal.AddRange(checkpoint.Journal);_observations.AddRange(checkpoint.Observations);
         foreach(var quote in checkpoint.LatestQuotes??[])_latestQuotes.Add(quote.ContractId,quote);

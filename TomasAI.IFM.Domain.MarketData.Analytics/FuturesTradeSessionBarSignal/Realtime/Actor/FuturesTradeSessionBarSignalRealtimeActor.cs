@@ -97,6 +97,11 @@ public sealed class FuturesTradeSessionBarSignalRealtimeActor(
     readonly ILogger<FuturesTradeSessionBarSignalRealtimeActor> logger = IsArgumentNull.Set(actorContext.Logger);
     CancellationTokenSource? barrierStopping;
     Task barrierLoop = Task.CompletedTask;
+    IDisposable? replayBarrier;
+    readonly object replayBarrierGate = new();
+    bool replayBarrierStopped;
+    int replayBarrierCallbacks;
+    TaskCompletionSource? replayBarrierJoined;
 
     readonly IReadOnlyDictionary<Type, Func<IEvent, IFuturesTradeSessionBarSignalRealtimeContext, ILogger, ValueTask<bool>>>
         _receiveMap = new Dictionary<Type, Func<IEvent, IFuturesTradeSessionBarSignalRealtimeContext, ILogger, ValueTask<bool>>>
@@ -118,6 +123,35 @@ public sealed class FuturesTradeSessionBarSignalRealtimeActor(
             && replay.UsesRecordedSource(ActorName, FuturesTradeSessionBarSignalBarrierRealtimeEvent.Verb))
             return ValueTask.CompletedTask;
         barrierStopping = new CancellationTokenSource();
+        if (this.context.TimeProvider is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)
+        {
+            var scheduler = this.context.ReplayScheduler;
+            if (scheduler is null || !ReferenceEquals(scheduler.BusinessClock, this.context.TimeProvider))
+                throw new InvalidOperationException("REPLAY.BAR_BARRIER.SCHEDULER_NOT_BOUND");
+            var stopping = barrierStopping;
+            lock (replayBarrierGate) replayBarrierStopped = false;
+            replayBarrier = scheduler.Schedule(nameof(FuturesTradeSessionBarSignalRealtimeActor), TimeSpan.FromSeconds(1),
+                TimeSpan.FromSeconds(1), async frameToken =>
+                {
+                    lock (replayBarrierGate)
+                    {
+                        if (replayBarrierStopped) return;
+                        if (++replayBarrierCallbacks == 1) replayBarrierJoined = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                    }
+                    try
+                    {
+                        using var generation = RealtimeGeneration.Enter();
+                        using var linked = CancellationTokenSource.CreateLinkedTokenSource(frameToken, stopping.Token, RealtimeGeneration.Token);
+                        await PublishBarrierAsync(context, this.context.Accumulators, this.context.TimeProvider, linked.Token).ConfigureAwait(false);
+                    }
+                    finally
+                    {
+                        lock (replayBarrierGate)
+                            if (--replayBarrierCallbacks == 0) replayBarrierJoined!.TrySetResult();
+                    }
+                });
+            return ValueTask.CompletedTask;
+        }
         barrierLoop = RunBarrierLoopAsync(
             context,
             this.context.Accumulators,
@@ -134,10 +168,18 @@ public sealed class FuturesTradeSessionBarSignalRealtimeActor(
         context.RemoveRealtimeRouter(MarketPriceRoute, Id);
         var stopping = barrierStopping;
         if (stopping is null) return;
+        Task joined;
+        lock (replayBarrierGate)
+        {
+            replayBarrierStopped = true;
+            joined = replayBarrierCallbacks == 0 ? Task.CompletedTask : replayBarrierJoined!.Task;
+        }
+        replayBarrier?.Dispose(); replayBarrier = null;
         await stopping.CancelAsync().ConfigureAwait(false);
         try
         {
             await barrierLoop.ConfigureAwait(false);
+            await joined.ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (stopping.IsCancellationRequested)
         {
@@ -178,18 +220,28 @@ public sealed class FuturesTradeSessionBarSignalRealtimeActor(
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), timeProvider);
         while (await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(false))
         {
-            if (!actorContext.IsReady)
-                // Startup and generation replacement can temporarily suspend intake.
-                // Keep the clock alive: the final session bars have no next trade
-                // to close them once the market stops.
-                continue;
-            var barrierUtc = timeProvider.GetUtcNow();
-            foreach (var entityId in accumulators.ActivePartitions(barrierUtc))
-                await actorContext.SendAsync<
-                        FuturesTradeSessionBarSignalBarrierRealtimeEvent,
-                        FuturesTradeSessionBarAccumulatorEntityId>(
-                        FuturesTradeSessionBarSignalBarrierRealtimeEvent.Create(barrierUtc, entityId))
-                    .ConfigureAwait(false);
+            await PublishBarrierAsync(actorContext, accumulators, timeProvider, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    static async ValueTask PublishBarrierAsync(IEventActorContext<FuturesTradeSessionBarSignalRealtimeActor> actorContext,
+        FuturesTradeSessionBarAccumulatorRegistry accumulators, TimeProvider timeProvider, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!actorContext.IsReady)
+            // Startup and generation replacement can temporarily suspend intake.
+            // Keep the clock alive: the final session bars have no next trade
+            // to close them once the market stops.
+            return;
+        var barrierUtc = timeProvider.GetUtcNow();
+        foreach (var entityId in accumulators.ActivePartitions(barrierUtc))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            await actorContext.SendAsync<
+                    FuturesTradeSessionBarSignalBarrierRealtimeEvent,
+                    FuturesTradeSessionBarAccumulatorEntityId>(
+                    FuturesTradeSessionBarSignalBarrierRealtimeEvent.Create(barrierUtc, entityId))
+                .ConfigureAwait(false);
         }
     }
 

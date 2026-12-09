@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "scope": {
+    "runId": "11111111-1111-1111-1111-111111111111",
+    "generation": 1,
+    "requestSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "targetRegistrySha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "sourceManifestSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "strategyPresetSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "portfolioId": 1,
+    "fundId": 2,
+    "revision": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "throughLogicalUtc": "2026-11-04T21:00:00+00:00",
+    "observedAtUtc": "2026-11-04T21:00:00+00:00",
+    "financialRevision": 8,
+    "consistencyBasis": "Synthetic serializer fixture; not market/financial evidence",
+    "sourceReadStartedUtc": "2026-11-04T21:00:00+00:00",
+    "sourceReadEndedUtc": "2026-11-04T21:00:00+00:00",
+    "isTerminal": true,
+    "coverage": {
+      "fixtureKind": "SyntheticSerializationFixture_NotHistorical"
+    }
+  },
+  "availability": "Ready",
+  "availabilityReason": null,
+  "metrics": {
+    "grossPnlUsd": {
+      "value": "50.00",
+      "unit": "USD",
+      "basis": "Synthetic DTO serialization only",
+      "unavailableReason": null
+    },
+    "feesUsd": {
+      "value": "2.00",
+      "unit": "USD",
+      "basis": "Synthetic DTO serialization only",
+      "unavailableReason": null
+    },
+    "netPnlUsd": {
+      "value": "48.00",
+      "unit": "USD",
+      "basis": "Synthetic DTO serialization only",
+      "unavailableReason": null
+    },
+    "closedRoundTripGrossUsd": {
+      "value": "50.00",
+      "unit": "USD",
+      "basis": "Synthetic DTO serialization only",
+      "unavailableReason": null
+    },
+    "closedRoundTripFeesUsd": {
+      "value": "2.00",
+      "unit": "USD",
+      "basis": "Synthetic DTO serialization only",
+      "unavailableReason": null
+    },
+    "closedRoundTripNetUsd": {
+      "value": "48.00",
+      "unit": "USD",
+      "basis": "Synthetic DTO serialization only",
+      "unavailableReason": null
+    },
+    "closedTrades": {
+      "value": "1",
+      "unit": "count",
+      "basis": "Synthetic DTO serialization only",
+      "unavailableReason": null
+    },
+    "wins": {
+      "value": "1",
+      "unit": "count",
+      "basis": "Synthetic DTO serialization only",
+      "unavailableReason": null
+    },
+    "losses": {
+      "value": "0",
+      "unit": "count",
+      "basis": "Synthetic DTO serialization only",
+      "unavailableReason": null
+    },
+    "breakevens": {
+      "value": "0",
+      "unit": "count",
+      "basis": "Synthetic DTO serialization only",
+      "unavailableReason": null
+    },
+    "winRate": {
+      "value": "100.00",
+      "unit": "%",
+      "basis": "Synthetic DTO serialization only",
+      "unavailableReason": null
+    },
+    "lossRate": {
+      "value": "0.00",
+      "unit": "%",
+      "basis": "Synthetic DTO serialization only",
+      "unavailableReason": null
+    },
+    "maximumClosedEquityDrawdownUsd": {
+      "value": "0.00",
+      "unit": "USD",
+      "basis": "Synthetic DTO serialization only",
+      "unavailableReason": null
+    },
+    "dailyMtmSharpe": {
+      "value": null,
+      "unit": "ratio",
+      "basis": "Complete eligible daily equity required",
+      "unavailableReason": "InsufficientCompleteDailyEquity"
+    }
+  },
+  "nodes": [
+    {
+      "key": "2026",
+      "label": "2026",
+      "kind": "Year",
+      "period": "2026",
+      "startUtc": "2026-01-01T00:00:00+00:00",
+      "endExclusiveUtc": "2027-01-01T00:00:00+00:00",
+      "hasChildren": true,
+      "positionCount": 2,
+      "metrics": {
+        "grossPnlUsd": {
+          "value": "50.00",
+          "unit": "USD",
+          "basis": "Synthetic DTO serialization only",
+          "unavailableReason": null
+        },
+        "feesUsd": {
+          "value": "2.00",
+          "unit": "USD",
+          "basis": "Synthetic DTO serialization only",
+          "unavailableReason": null
+        },
+        "netPnlUsd": {
+          "value": "48.00",
+          "unit": "USD",
+          "basis": "Synthetic DTO serialization only",
+          "unavailableReason": null
+        },
+        "closedRoundTripGrossUsd": {
+          "value": "50.00",
+          "unit": "USD",
+          "basis": "Synthetic DTO serialization only",
+          "unavailableReason": null
+        },
+        "closedRoundTripFeesUsd": {
+          "value": "2.00",
+          "unit": "USD",
+          "basis": "Synthetic DTO serialization only",
+          "unavailableReason": null
+        },
+        "closedRoundTripNetUsd": {
+          "value": "48.00",
+          "unit": "USD",
+          "basis": "Synthetic DTO serialization only",
+          "unavailableReason": null
+        },
+        "closedTrades": {
+          "value": "1",
+          "unit": "count",
+          "basis": "Synthetic DTO serialization only",
+          "unavailableReason": null
+        },
+        "wins": {
+          "value": "1",
+          "unit": "count",
+          "basis": "Synthetic DTO serialization only",
+          "unavailableReason": null
+        },
+        "losses": {
+          "value": "0",
+          "unit": "count",
+          "basis": "Synthetic DTO serialization only",
+          "unavailableReason": null
+        },
+        "breakevens": {
+          "value": "0",
+          "unit": "count",
+          "basis": "Synthetic DTO serialization only",
+          "unavailableReason": null
+        },
+        "winRate": {
+          "value": "100.00",
+          "unit": "%",
+          "basis": "Synthetic DTO serialization only",
+          "unavailableReason": null
+        },
+        "lossRate": {
+          "value": "0.00",
+          "unit": "%",
+          "basis": "Synthetic DTO serialization only",
+          "unavailableReason": null
+        },
+        "maximumClosedEquityDrawdownUsd": {
+          "value": "0.00",
+          "unit": "USD",
+          "basis": "Synthetic DTO serialization only",
+          "unavailableReason": null
+        },
+        "dailyMtmSharpe": {
+          "value": null,
+          "unit": "ratio",
+          "basis": "Complete eligible daily equity required",
+          "unavailableReason": "InsufficientCompleteDailyEquity"
+        }
+      }
+    }
+  ],
+  "nextCursor": null
+}

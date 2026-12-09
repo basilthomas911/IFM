@@ -29,64 +29,7 @@ public sealed class TradeFeedRecoveryStartupService(IMarketDataApi market, IFutu
                 if (date is null) { attempted = null; continue; }
                 if (attempted == date || !supervisor.IsReady) continue;
                 attempted = date;
-                Volatile.Write(ref restoration, new(date.Value, DateTime.UtcNow, false, []));
-                using var budget = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
-                budget.CancelAfter(TimeSpan.FromMinutes(2));
-                Exception? last = null;
-                var receipts = new System.Collections.Concurrent.ConcurrentDictionary<string, (DateTimeOffset Updated, string Contracts)>();
-                string? generation = null;
-                try
-                {
-                    while (true)
-                    {
-                        try
-                        {
-                            if (sessions.Current.ActiveValueDate != date) break;
-                            var status = await market.GetBackendStatusAsync(budget.Token).WaitAsync(budget.Token);
-                            if (!status.Ready || status.ValueDate != date) throw new InvalidOperationException("Market data session is not ready for trade restoration.");
-                            var currentGeneration = Generation(status);
-                            if (generation != currentGeneration) { receipts.Clear(); generation = currentGeneration; }
-                            var rows = await market.ReadTradeFeedRecoveryAsync(date.Value, budget.Token).WaitAsync(budget.Token);
-                            var unresolved = new System.Collections.Concurrent.ConcurrentDictionary<string, Exception>();
-                            await Parallel.ForEachAsync(rows.GroupBy(row => row.TradeId, StringComparer.Ordinal).Select(group => group.MaxBy(row => row.UpdatedAtUtc)!), new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = budget.Token }, async (row, token) =>
-                            {
-                                var receipt = (row.UpdatedAtUtc, ContractMembership(row.OptionContracts));
-                                if (receipts.TryGetValue(row.TradeId, out var accepted) && accepted == receipt) return;
-                                try
-                                {
-                                    if (await market.LoadTradeFeedRecoveryAsync(row.TradeId, date.Value, token).WaitAsync(token))
-                                        receipts[row.TradeId] = receipt;
-                                    else unresolved[row.TradeId] = new InvalidOperationException("Saved trade feed is still waiting for its active session: " + row.TradeId);
-                                }
-                                catch (Exception error) when (!budget.IsCancellationRequested)
-                                {
-                                    unresolved[row.TradeId] = error;
-                                    logger.LogWarning(error, "Saved trade restoration will retry; TradeId={TradeId}", row.TradeId);
-                                }
-                            }).ConfigureAwait(false);
-                            if (unresolved.Count != 0)
-                            {
-                                // One refresh per pass distinguishes deleted registrations from retryable failures.
-                                var active = await market.ReadTradeFeedRecoveryAsync(date.Value, budget.Token).WaitAsync(budget.Token);
-                                var failures = unresolved.Where(pair => active.Any(row => row.TradeId == pair.Key)).Select(pair => pair.Value).ToArray();
-                                if (failures.Length != 0) throw new AggregateException("Some saved trade feeds could not be restored.", failures);
-                                if (active.Any(row => !receipts.TryGetValue(row.TradeId, out var receipt)
-                                    || receipt != (row.UpdatedAtUtc, ContractMembership(row.OptionContracts))))
-                                    throw new InvalidOperationException("Saved trade registrations changed during restoration; retrying the current set.");
-                                rows = active;
-                            }
-                            var verified = await market.GetBackendStatusAsync(budget.Token).WaitAsync(budget.Token);
-                            if (!verified.Ready || verified.ValueDate != date || Generation(verified) != generation)
-                                throw new InvalidOperationException("Market data generation changed during saved trade restoration.");
-                            if (sessions.Current.ActiveValueDate != date) break;
-                            Volatile.Write(ref restoration, new(date.Value, Current!.StartedUtc, true, rows.Select(row => row.TradeId).ToArray()));
-                            logger.LogInformation("Trade feed recovery registrations processed; Count={Count}; ValueDate={ValueDate}", rows.Length, date);
-                            break;
-                        }
-                        catch (Exception error) when (!budget.IsCancellationRequested)
-                        { last = error; await Task.Delay(TimeSpan.FromSeconds(1), budget.Token); }
-                    }
-                }
+                try { await RestoreSessionAsync(date.Value, stoppingToken).ConfigureAwait(false); }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { return; }
                 catch (Exception error)
                 {
@@ -96,7 +39,7 @@ public sealed class TradeFeedRecoveryStartupService(IMarketDataApi market, IFutu
                         Subject = new(ActorType.Event, MarketDataDatasetRecoveryFailedEvent.Actor, MarketDataDatasetRecoveryFailedEvent.Verb, new MarketDataFeedId(date.Value).Format()),
                         Dataset = "GLBX.MDP3", Role = "Options", ErrorCode = 503, ErrorType = ErrorType.System,
                         ErrorDate = default, ReceivedOn = default, EventSource = nameof(TradeFeedRecoveryStartupService),
-                        ErrorMessage = "Saved trade live feeds could not be restored within two minutes: " + (last ?? error).Message
+                        ErrorMessage = "Saved trade live feeds could not be restored within two minutes: " + error.Message
                     };
                     logger.LogError(error, "{Error}", failure.ErrorMessage);
                     // Retain the startup failure locally until the normal durable UI channel accepts it.
@@ -129,6 +72,72 @@ public sealed class TradeFeedRecoveryStartupService(IMarketDataApi market, IFutu
                 catch (Exception error) { logger.LogWarning(error, "Trade recovery notification producer did not stop cleanly."); }
             }
         }
+    }
+
+    /// <summary>Restores and verifies the actual persisted registrations for one
+    /// active session. The caller owns scheduling and message/frame context.</summary>
+    public async Task RestoreSessionAsync(DateOnly date, CancellationToken stoppingToken)
+    {
+        Volatile.Write(ref restoration, new(date, DateTime.UtcNow, false, []));
+        using var budget = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+        budget.CancelAfter(TimeSpan.FromMinutes(2));
+        Exception? last = null;
+        var receipts = new System.Collections.Concurrent.ConcurrentDictionary<string, (DateTimeOffset Updated, string Contracts)>();
+        string? generation = null;
+        try
+        {
+            while (true)
+            {
+                try
+                {
+                    if (sessions.Current.ActiveValueDate != date) break;
+                    var status = await market.GetBackendStatusAsync(budget.Token).WaitAsync(budget.Token);
+                    if (!status.Ready || status.ValueDate != date) throw new InvalidOperationException("Market data session is not ready for trade restoration.");
+                    var currentGeneration = Generation(status);
+                    if (generation != currentGeneration) { receipts.Clear(); generation = currentGeneration; }
+                    var rows = await market.ReadTradeFeedRecoveryAsync(date, budget.Token).WaitAsync(budget.Token);
+                    var unresolved = new System.Collections.Concurrent.ConcurrentDictionary<string, Exception>();
+                    await Parallel.ForEachAsync(rows.GroupBy(row => row.TradeId, StringComparer.Ordinal).Select(group => group.MaxBy(row => row.UpdatedAtUtc)!), new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = budget.Token }, async (row, token) =>
+                    {
+                        var receipt = (row.UpdatedAtUtc, ContractMembership(row.OptionContracts));
+                        if (receipts.TryGetValue(row.TradeId, out var accepted) && accepted == receipt) return;
+                        try
+                        {
+                            if (await market.LoadTradeFeedRecoveryAsync(row.TradeId, date, token).WaitAsync(token))
+                                receipts[row.TradeId] = receipt;
+                            else unresolved[row.TradeId] = new InvalidOperationException("Saved trade feed is still waiting for its active session: " + row.TradeId);
+                        }
+                        catch (Exception error) when (!budget.IsCancellationRequested)
+                        {
+                            unresolved[row.TradeId] = error;
+                            logger.LogWarning(error, "Saved trade restoration will retry; TradeId={TradeId}", row.TradeId);
+                        }
+                    }).ConfigureAwait(false);
+                    if (unresolved.Count != 0)
+                    {
+                        // One refresh per pass distinguishes deleted registrations from retryable failures.
+                        var active = await market.ReadTradeFeedRecoveryAsync(date, budget.Token).WaitAsync(budget.Token);
+                        var failures = unresolved.Where(pair => active.Any(row => row.TradeId == pair.Key)).Select(pair => pair.Value).ToArray();
+                        if (failures.Length != 0) throw new AggregateException("Some saved trade feeds could not be restored.", failures);
+                        if (active.Any(row => !receipts.TryGetValue(row.TradeId, out var receipt)
+                            || receipt != (row.UpdatedAtUtc, ContractMembership(row.OptionContracts))))
+                            throw new InvalidOperationException("Saved trade registrations changed during restoration; retrying the current set.");
+                        rows = active;
+                    }
+                    var verified = await market.GetBackendStatusAsync(budget.Token).WaitAsync(budget.Token);
+                    if (!verified.Ready || verified.ValueDate != date || Generation(verified) != generation)
+                        throw new InvalidOperationException("Market data generation changed during saved trade restoration.");
+                    if (sessions.Current.ActiveValueDate != date) break;
+                    Volatile.Write(ref restoration, new(date, Current!.StartedUtc, true, rows.Select(row => row.TradeId).ToArray()));
+                    logger.LogInformation("Trade feed recovery registrations processed; Count={Count}; ValueDate={ValueDate}", rows.Length, date);
+                    break;
+                }
+                catch (Exception error) when (!budget.IsCancellationRequested)
+                { last = error; await Task.Delay(TimeSpan.FromSeconds(1), budget.Token); }
+            }
+        }
+        catch (OperationCanceledException error) when (!stoppingToken.IsCancellationRequested && budget.IsCancellationRequested)
+        { throw new TimeoutException((last ?? error).Message, last ?? error); }
     }
 
     static string ContractMembership(string[] contracts) => string.Join('\n', contracts.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));

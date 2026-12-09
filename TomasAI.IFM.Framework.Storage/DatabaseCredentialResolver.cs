@@ -81,6 +81,7 @@ internal static class DatabaseCredentialResolver
             DatabaseRuntimeEnvironment.Test => "TEST",
             DatabaseRuntimeEnvironment.Staging => "STAGING",
             DatabaseRuntimeEnvironment.Production => "PROD",
+            DatabaseRuntimeEnvironment.Backtesting => "BACKTEST",
             _ => throw new ArgumentOutOfRangeException(nameof(environment), environment, null)
         };
         return $"{providerName}_{environmentName}_KEY";
@@ -195,6 +196,7 @@ internal static class DatabaseCredentialResolver
             "TEST" or "TESTING" => DatabaseRuntimeEnvironment.Test,
             "STAGING" or "STAGE" => DatabaseRuntimeEnvironment.Staging,
             "PRODUCTION" or "PROD" => DatabaseRuntimeEnvironment.Production,
+            "BACKTESTING" => DatabaseRuntimeEnvironment.Backtesting,
             _ => throw new InvalidOperationException($"Unsupported database runtime environment '{environment}'.")
         };
     }

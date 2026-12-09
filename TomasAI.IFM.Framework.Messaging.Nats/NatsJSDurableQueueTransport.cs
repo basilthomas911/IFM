@@ -40,8 +40,8 @@ internal sealed class NatsJSDurableQueueTransport(
     };
     readonly SemaphoreSlim _connectionGate = new(1, 1);
     readonly System.Collections.Concurrent.ConcurrentDictionary<string, QueueConsumers> _consumers = new(StringComparer.Ordinal);
-    readonly NatsConnectionManager _connectionManager = connectionManager ?? new NatsConnectionManager();
-    readonly bool _ownsConnectionManager = connectionManager is null;
+    readonly NatsConnectionManager _connectionManager = NatsRuntimeBinding.Connection(options, connectionManager);
+    readonly bool _ownsConnectionManager = NatsRuntimeBinding.OwnsConnection(options, connectionManager);
     NatsClient? _client;
     INatsJSContext? _jetStream;
 

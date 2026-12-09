@@ -1,4 +1,5 @@
 using TomasAI.IFM.Domain.Trade.Shared;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Model;
 using TomasAI.IFM.Domain.Reference.Shared.ParameterSets;
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily;
 using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.OrderComposer.Model;
@@ -9,6 +10,18 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime.EsD
 
 public sealed class EsDailyCompositionCapacityTests
 {
+    [Fact]
+    public void Analysis_NoTrade_cannot_release_capacity_owned_by_an_actual_ES_Daily_entry()
+    {
+        var view = new Shared.Strategy.Workflow.IntrinsicTime.Model.IntrinsicTimeStrategyWorkflowView
+        {
+            Status = WorkflowStrategyMachineStatus.Completed, Outcome = StrategyWorkflowOutcome.NoTrade,
+            DailyFuturesEntry = new DailyFuturesEntryState { EsDaily = new() }
+        };
+        Assert.True(global::TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyCapacitySettlementService.DefinitiveNoTrade(view));
+        Assert.False(global::TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyCapacitySettlementService.DefinitiveNoTrade(view with { AnalysisOnly = true }));
+    }
+
     [Theory]
     [InlineData(EsDailyPolicyIds.Morning, "LongFuture")]
     [InlineData(EsDailyPolicyIds.BullFade, "ShortFuture")]

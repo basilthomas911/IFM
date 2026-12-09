@@ -11,11 +11,19 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 /// <summary>Opt-in emulator archive bootstrap. File authority is consumed and verified only during this explicit command;
 /// committed completion/provenance events, rather than files, remain runtime business authority.</summary>
 public sealed class EsDailyArchiveImportReader(IConfiguration configuration, IHostEnvironment environment,
-    ITradeBroker broker, IMarketSessionCalendar calendar, TimeProvider clock) : IEsDailyArchiveImportReader
+    ITradeBroker broker, IMarketSessionCalendar calendar, TimeProvider clock,
+    TomasAI.IFM.Application.Api.Server.Core.Startup.Application.ApplicationAnalyticsScope? replayScope = null) : IEsDailyArchiveImportReader
 {
     public async Task<EsDailyArchiveImportResult> ReadAsync(ImportEsDailyArchiveSessionCommand command, CancellationToken token)
     {
-        if (!environment.IsDevelopment() || broker.Environment != BrokerEnvironment.Emulator
+        var replay = environment.IsEnvironment("Backtesting") && replayScope is not null;
+        if (replay)
+        {
+            replayScope!.RequireClock(clock);
+            if (clock is not TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity { ReplayFrameId: not null })
+                throw new UnauthorizedAccessException("ES_DAILY.ARCHIVE_REPLAY_FRAME_REQUIRED");
+        }
+        if ((!environment.IsDevelopment() && !replay) || broker.Environment != BrokerEnvironment.Emulator
             || !configuration.GetValue("EsDailyArchiveBootstrap:Enabled", false))
             throw new InvalidOperationException($"ES_DAILY.ARCHIVE_IMPORT_NOT_AUTHORIZED: environment={environment.EnvironmentName}; broker={broker.Environment}; enabled={configuration.GetValue("EsDailyArchiveBootstrap:Enabled", false)}");
         var path = configuration["EsDailyArchiveBootstrap:ManifestPath"];
@@ -24,25 +32,33 @@ public sealed class EsDailyArchiveImportReader(IConfiguration configuration, IHo
             throw new InvalidOperationException("ES_DAILY.ARCHIVE_MANIFEST_NOT_PINNED");
         using var manifestFile = Open(path, expected);
         using var manifest = JsonDocument.Parse(manifestFile);
+        if (replay && (manifest.RootElement.GetProperty("Version").GetString() != "ES.Daily.LocalArchiveManifest.v1"
+            || !manifest.RootElement.GetProperty("HistoricalOnly").GetBoolean() || manifest.RootElement.GetProperty("NetworkAccess").GetBoolean()))
+            throw new InvalidDataException("ES_DAILY.ARCHIVE_REPLAY_REQUIRES_OFFLINE_HISTORY");
         var entry = manifest.RootElement.GetProperty("Entries").EnumerateArray().Single(row => row.GetProperty("Key").GetString() == command.EntryKey);
         string Text(string key) => entry.GetProperty(key).GetString()!;
         var date = DateOnly.ParseExact(Text("Date"), "yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var now = clock.GetUtcNow();
         if (command.EntityId.Date != date || command.EntityId.Contract != Text("Contract")
             || command.EntityId.SourceLineage != "RawWithInitialBarCalibration.v1" || !calendar.IsTradingDate(date)
-            || date >= DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime)
+            || date >= calendar.GetValueDate(now)
             || !System.Text.RegularExpressions.Regex.IsMatch(command.EntityId.Contract, "^ES[0-9]{8}$"))
+            throw new InvalidOperationException("ES_DAILY.ARCHIVE_SCOPE_OR_FUTURE_DATA_INVALID");
+        var bounds = calendar.GetSession(date);
+        // At Globex evening startup the completed prior session can share the
+        // clock's UTC date. Operational date alone still cannot prove its close.
+        if (bounds.EndUtc > now)
             throw new InvalidOperationException("ES_DAILY.ARCHIVE_SCOPE_OR_FUTURE_DATA_INVALID");
         using var raw = Open(Text("TradesPath"), Text("TradesSha256"));
         using var seed = Open(Text("WarmupPath"), Text("WarmupSha256"));
         var warmup = Bars(seed).ToArray();
-        if (warmup.Length < 200 || warmup[^1].EndNs > EsDailyArchiveReplay.Ns(calendar.GetSession(date).StartUtc.UtcDateTime))
+        if (warmup.Length < 200 || warmup[^1].EndNs > EsDailyArchiveReplay.Ns(bounds.StartUtc.UtcDateTime))
             throw new InvalidDataException("ES_DAILY.ARCHIVE_WARMUP_FUTURE_OR_INSUFFICIENT");
         var open = TimeZoneInfo.ConvertTimeToUtc(date.ToDateTime(new TimeOnly(9, 30)), TimeZoneInfo.FindSystemTimeZoneById("America/New_York"));
         var flattenMinute = entry.GetProperty("FlattenMinute").GetInt32();
         if (flattenMinute is not (765 or 955)) throw new InvalidDataException("ES_DAILY.ARCHIVE_CALENDAR_INVALID");
         var flatten = TimeZoneInfo.ConvertTimeToUtc(date.ToDateTime(new TimeOnly(flattenMinute / 60, flattenMinute % 60)),
             TimeZoneInfo.FindSystemTimeZoneById("America/New_York"));
-        var bounds = calendar.GetSession(date);
         var firstNs = EsDailyArchiveReplay.Ns(bounds.StartUtc.UtcDateTime);
         var endNs = EsDailyArchiveReplay.Ns(bounds.EndUtc.UtcDateTime);
         var summary = await Task.Run(() => EsDailyArchiveReplay.Calculate(command.EntityId, open, flatten, warmup,

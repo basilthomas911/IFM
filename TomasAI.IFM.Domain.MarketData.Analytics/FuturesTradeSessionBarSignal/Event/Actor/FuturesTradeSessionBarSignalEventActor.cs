@@ -19,6 +19,10 @@ public sealed class FuturesTradeSessionBarSignalEventActor(
     readonly IFuturesTradeSessionBarSignalEventContext context = IsArgumentNull.Named(actorContext as IFuturesTradeSessionBarSignalEventContext, nameof(actorContext))!;
     readonly ILogger<FuturesTradeSessionBarSignalEventActor> logger = IsArgumentNull.Set(actorContext.Logger);
 
+    // A required replay projection cannot acknowledge its source delivery after
+    // a failed downstream publication. Development retains its existing policy.
+    protected override bool PropagateHandlerFailures => context.TimeProvider is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity;
+
     static readonly IReadOnlyDictionary<string, Func<IActorMessage, IEvent>> _parseMap = new Dictionary<string, Func<IActorMessage, IEvent>>(StringComparer.Ordinal)
     {
         [FuturesTradeSessionBarPublishedEvent.Verb] =

@@ -21,12 +21,15 @@ pub mod definitions;
 pub mod download;
 pub mod file;
 pub mod replay;
+/// Provider-free MBP-10 file decoding with source-exact book/trade output.
+pub mod replay_file;
 struct ByteOutput {
     receiver: mpsc::Receiver<bytes::Bytes>,
     front: Option<bytes::Bytes>,
 }
 pub(super) struct Queue {
     receiver: Option<Mutex<mpsc::Receiver<Record>>>,
+    replay: Option<Mutex<mpsc::Receiver<super::replay::Frame>>>,
     bytes: Option<Mutex<ByteOutput>>,
     owner: Arc<Owner>,
     input: Mutex<Option<mpsc::Sender<bytes::Bytes>>>,
@@ -86,6 +89,7 @@ pub unsafe extern "C" fn ifm_market_data_history_range_open_v1(
         let mut reservation = instance.reserve_control(operation)?;
         let (sender, receiver) = mpsc::channel(capacity as usize);
         let queue = Arc::new(Queue {
+            replay: None,
             receiver: Some(Mutex::new(receiver)),
             bytes: None,
             owner: instance.owner.clone(),

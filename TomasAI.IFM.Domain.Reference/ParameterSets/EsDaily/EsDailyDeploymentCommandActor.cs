@@ -46,7 +46,9 @@ public sealed class EsDailyDeploymentCommandActor(ICommandActorContext<EsDailyDe
             var current = await services.Store.ReadAsync(advance.EntityId, token).ConfigureAwait(false)
                 ?? throw new InvalidOperationException("ES_DAILY.DEPLOYMENT_NOT_FOUND");
             if (!current.Operations.Any(operation => operation.CommandId == command.CommandId)
-                && !await services.Effects.VerifyAsync(current, advance.Receipt, token).ConfigureAwait(false))
+                && !(current.Receipt.MarketPermissionPreparationRequested
+                    ? await services.Effects.VerifyMarketPermissionPreparationAsync(current, token).ConfigureAwait(false)
+                    : await services.Effects.VerifyAsync(current, advance.Receipt, token).ConfigureAwait(false)))
                 throw new InvalidOperationException("ES_DAILY.DEPLOYMENT_OWNER_RECEIPT_MISMATCH");
         }
     }

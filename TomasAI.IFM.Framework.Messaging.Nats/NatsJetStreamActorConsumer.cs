@@ -38,8 +38,8 @@ public class NatsJetStreamActorConsumer(
     readonly INatsSerializer<byte[]> _deserializer = new NatsByteArrayMessageSerializer();
     readonly ILogger _logger = IsArgumentNull.Set(logger);
     readonly string _serviceId = "NatsJetStreamActorConsumer";
-    readonly NatsConnectionManager _connectionManager = connectionManager ?? new NatsConnectionManager();
-    readonly bool _ownsConnectionManager = connectionManager is null;
+    readonly NatsConnectionManager _connectionManager = NatsRuntimeBinding.Connection(options, connectionManager);
+    readonly bool _ownsConnectionManager = NatsRuntimeBinding.OwnsConnection(options, connectionManager);
     readonly TimeSpan _negativeAcknowledgeDelay = TimeSpan.FromMilliseconds(
         Math.Max(0, admissionOptions?.JetStreamNakDelayMilliseconds ?? 250));
     int _disposeStarted;
@@ -512,6 +512,8 @@ public class NatsJetStreamActorConsumer(
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "The transport boundary records delivery failures or requests redelivery; one failed delivery or shutdown cleanup must not terminate unrelated messaging.")]
     async ValueTask JetStreamMessageLoopAsync(INatsJSConsumer consumer, CancellationToken ctsRequestToken)
     {
+        if ((options as INatsRuntimeBinding)?.ReplayWork is not null)
+            throw new InvalidOperationException("REPLAY.OWNED_EVENT_DELIVERY_REQUIRED");
         var stripes = _stripeChannels!;
         var stripeCount = stripes.Length;
         _logger.LogInformationEvent(_serviceId,"{Component}.{Method} "+"JetStream {ActorType} consumer started",nameof(NatsJetStreamActorConsumer),nameof(JetStreamMessageLoopAsync),_actorType);
@@ -635,11 +637,14 @@ public class NatsJetStreamActorConsumer(
                         routes,
                         _supervisor.ActorExists(sourceSubject.ActorId));
 
+                    var replayArrival = ReplayTransportAdmission.Admit(options, msg.Headers, msg.Data.Memory.Span, sourceSubject, destinations);
+
                     if (destinations.Count == 0)
                     {
                         NatsMessagingMetrics.ListenerOnlyEvents.Add(1);
                         await msg.AckAsync(cancellationToken: CancellationToken.None)
                             .ConfigureAwait(false);
+                        replayArrival?.ConfirmAdmitted();
                         continue;
                     }
 
@@ -648,7 +653,8 @@ public class NatsJetStreamActorConsumer(
                         destinations.Count,
                         _negativeAcknowledgeDelay,
                         _actorType,
-                        _logger);
+                        _logger,
+                        replayArrival);
                     foreach (var destination in destinations)
                     {
                         await ScheduleOwnedBranchAsync(

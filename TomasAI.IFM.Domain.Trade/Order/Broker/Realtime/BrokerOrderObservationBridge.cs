@@ -56,6 +56,8 @@ public sealed class BrokerOrderObservationBridge(ITradeBroker broker, IActorSupe
                 cancellationToken.ThrowIfCancellationRequested();
                 try
                 {
+                    using (broker.ReplayObservationContext?.EnterOrder(observation.ObservationId))
+                    {
                     if (observation.Kind is not (BrokerObservationKind.AccountSnapshot or BrokerObservationKind.GateChanged or BrokerObservationKind.ConnectionChanged))
                     {
                         if (!TryParse(observation.BrokerOrderId, out var id))
@@ -64,6 +66,8 @@ public sealed class BrokerOrderObservationBridge(ITradeBroker broker, IActorSupe
                     }
                     if (broker.HasRecoverableOrderObservations)
                         await broker.AcknowledgeOrderObservationAsync(observation.ObservationId, cancellationToken).ConfigureAwait(false);
+                    }
+                    broker.ReplayObservationContext?.ConfirmOrderPublished(observation.ObservationId);
                     logger.Routed(observation.Kind.ToString(), observation.BrokerOrderId, observation.ObservationId);
                     break;
                 }
@@ -129,6 +133,7 @@ public sealed class BrokerOrderObservationBridge(ITradeBroker broker, IActorSupe
             Observation = evidence
         };
         var producer = supervisor.GetJSProducer(new ActorMailboxId(ActorType.Event, BrokerOrderEventActor.ActorName));
+        broker.ReplayObservationContext?.RestoreOrderPublicationOrigin(observation.ObservationId, domainEvent);
         await producer.SendAsync<BrokerOrderObservationReceivedEvent, BrokerOrderId>(
             domainEvent.Subject, domainEvent, cancellationToken).ConfigureAwait(false);
     }

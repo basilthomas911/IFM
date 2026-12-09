@@ -10,6 +10,8 @@ using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.C
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Configuration.MarketCondition;
 using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Command;
 using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Command.Extensions;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution;
+using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution;
 using System.Diagnostics;
 using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Logging;
 using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Command.State;
@@ -55,6 +57,7 @@ public sealed class IntrinsicTimeStrategyWorkflowCommandActor(ICommandActorConte
 
     static readonly IReadOnlyDictionary<string, Func<IActorMessage, ICommand>> _parseMap = new Dictionary<string, Func<IActorMessage, ICommand>>(StringComparer.Ordinal)
     {
+        [TransferWorkflowSubscriptionOwnershipCommand.Verb] = message => message.AsCommand<TransferWorkflowSubscriptionOwnershipCommand>()!,
         [SettleDailyFuturesEntryCommand.Verb] = message => message.AsCommand<SettleDailyFuturesEntryCommand>()!,
         [AdvanceRiskFinancialHandoffCommand.Verb] = message => message.AsCommand<AdvanceRiskFinancialHandoffCommand>()!,
         [PrepareRiskManagementCommand.Verb] = message => message.AsCommand<PrepareRiskManagementCommand>()!,
@@ -80,6 +83,10 @@ public sealed class IntrinsicTimeStrategyWorkflowCommandActor(ICommandActorConte
     };
     static readonly IReadOnlyDictionary<Type, Func<ICommand, List<ValidationError>>> _validationMap = new Dictionary<Type, Func<ICommand, List<ValidationError>>>
     {
+        [typeof(TransferWorkflowSubscriptionOwnershipCommand)] = static command => {
+            var typed = (TransferWorkflowSubscriptionOwnershipCommand)command;
+            return new List<ValidationError>().ValidateCommandId(typed.CommandId, typed.CommandName).ValidateWorkflowEntityId(typed.EntityId).ValidateWorkflowCommand(typed);
+        },
         [typeof(SettleDailyFuturesEntryCommand)] = static command => {
             var typed=(SettleDailyFuturesEntryCommand)command;
             return new List<ValidationError>().ValidateCommandId(typed.CommandId,typed.CommandName).ValidateWorkflowEntityId(typed.EntityId).ValidateWorkflowCommand(typed);
@@ -256,6 +263,7 @@ public sealed class IntrinsicTimeStrategyWorkflowCommandActor(ICommandActorConte
 
     static readonly IReadOnlyDictionary<Type, Func<ICommand, ICommandActorContext<IntrinsicTimeStrategyWorkflowCommandActor>, IntrinsicTimeStrategyWorkflowCommandState, ValueTask<ServiceResult<GuidResult>>>> _receiveMap = new Dictionary<Type, Func<ICommand, ICommandActorContext<IntrinsicTimeStrategyWorkflowCommandActor>, IntrinsicTimeStrategyWorkflowCommandState, ValueTask<ServiceResult<GuidResult>>>>()
     {
+        [typeof(TransferWorkflowSubscriptionOwnershipCommand)] = static (command,context,state) => ((TransferWorkflowSubscriptionOwnershipCommand)command).ExecuteAsync(context,state),
         [typeof(SettleDailyFuturesEntryCommand)] = static (command,context,state) => ((SettleDailyFuturesEntryCommand)command).ExecuteAsync(context,state),
         [typeof(AdvanceRiskFinancialHandoffCommand)] = static (command, context, state) => ((AdvanceRiskFinancialHandoffCommand)command).ExecuteAsync(context, state),
         [typeof(PrepareRiskManagementCommand)] = static (command, context, state) => ((PrepareRiskManagementCommand)command).ExecuteAsync(context, state),

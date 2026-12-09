@@ -9,6 +9,10 @@ namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.OrderComposer
 /// <summary>Durably retried acquire-before-release boundary; never recaptures or refreshes accepted evidence.</summary>
 public sealed class CompositionDiscoveryHandoff(ICommittedBusinessEventJournal journal, IDurableSubscriptionIntentStore intent, ICompositionPreparationStore preparations, TomasAI.IFM.Application.MarketData.Contracts.IMarketDataApi market)
 {
+    /// <summary>Realizes the current combined durable intent, retaining the owning adapter's Unknown and native ACK guards.</summary>
+    public Task<DurableRealization?> ReconcileCurrentAsync(CancellationToken cancellationToken)
+        => market.ReconcileCommittedSubscriptionsAsync(cancellationToken);
+
     public async Task CompletePendingAsync(CancellationToken cancellationToken)
     {
         foreach (var row in await journal.ReadPendingHandoffsAsync(cancellationToken).ConfigureAwait(false))

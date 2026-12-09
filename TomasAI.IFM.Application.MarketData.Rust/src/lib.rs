@@ -26,6 +26,8 @@ pub mod pricing;
 
 /// Qualified owned historical data acquisition.
 pub mod historical;
+/// Explicit file-fed market state and causal frame acknowledgements.
+pub mod replay;
 
 /// Source-exact bounded instrument catalogs.
 pub mod catalog;

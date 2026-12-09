@@ -14,6 +14,23 @@ namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.RegimeDiscove
 public static class RegimeDiscoveryCommandValidationExtensions
 {
 
+    /// <summary>The frozen stage validates its complete derived policy envelope,
+    /// never the unrelated legacy composite configuration or its defaults.</summary>
+    public static List<ValidationError> ValidateRegimeDiscoveryExecutionParameters(this List<ValidationError> errors,
+        ExecuteRegimeDiscoveryPipelineCommand request)
+    {
+        if (request.CalculationPolicy != EsDaily.EsDailyFrozenRegime.StagePolicy)
+            return errors.ValidateRegimeDiscoveryParameterSet(request.ParameterSet);
+        try
+        {
+            if (request.WorkflowView.AnalysisOnly || request.WorkflowView.DailyFuturesEntry?.EsDaily is not { } evidence
+                || !EsDaily.EsDailyFrozenRegime.ConfigurationMatches(evidence, request.ParameterSet, request.ParameterPayloadSha256))
+                errors.Add(new("Explicit frozen ES/Daily stage configuration does not match its committed policy authority."));
+        }
+        catch (ArgumentException) { errors.Add(new("Explicit frozen ES/Daily stage policy authority is invalid.")); }
+        return errors;
+    }
+
     extension(List<ValidationError> errors)
     {
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1002", Justification = "This validation-builder extension preserves the shared List-based fluent validation contract and returns the same mutable error accumulator.")]

@@ -36,6 +36,26 @@ public sealed class RiskEvaluator : IRiskEvaluator
         {
             ComposerFeeReserve = includedFees
         };
+        if (command.Policy.FuturesLossBasis is not null)
+        {
+            RiskUnitModel.Require(candidate.TargetHorizon == TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType.Daily
+                && candidate.Product.Symbol == "ES" && candidate.Product.Currency == "USD"
+                && candidate.Legs.Length == 1 && candidate.Legs[0].Ratio == 1
+                && command.EsDailyStopEvidence is not null, "RM.ES_DAILY.STOP_SCOPE_INVALID");
+            var evidence = command.EsDailyStopEvidence!;
+            var expectedKind = evidence.Decision.Policy switch {
+                TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.Morning => TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind.MorningBull,
+                TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.BullFade => TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind.AfternoonBullFade,
+                TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.BearExtension => TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind.AfternoonBearExtension,
+                _ => throw new RiskCalculationException("RM.ES_DAILY.STOP_POLICY_INVALID") };
+            RiskUnitModel.Require(candidate.DeploymentKey == TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.ExecutionDeployment(expectedKind)
+                && evidence.SessionId.Date == composition.DecisionContext.ValueDate
+                && evidence.Decision.SignalNs / 100 <= (command.EvaluatedAtUtc - DateTime.UnixEpoch).Ticks,
+                "RM.ES_DAILY.STOP_LINEAGE_INVALID");
+            unit = EsDailyStopRiskModel.Calculate(legs, candidate.Pricing.WorstDebit, candidate.Pricing.CostReserve,
+                includedFees, command.IncrementalLossReserve, candidate.RiskEvidence.PlannedLoss,
+                candidate.RiskEvidence.StressLoss, command.Policy, command.EsDailyStopEvidence!, token);
+        }
         decimal multiplier = assessment.LiquidityCondition == AssessmentLiquidity.Degraded || assessment.StressState == AssessmentStress.Elevated || assessment.EventRiskState == AssessmentEventContext.Elevated || assessment.InheritedRestrictions.Any(x => x != RegimeRestriction.None) || regime.Restrictions.Any(x => x != RegimeRestriction.None) ? .5m : 1m;
         var sizing = RiskSizingModel.Calculate(unit, command.Policy, command.SizingAuthority, candidate.LiquidityCapacityUnits, command.Funding, multiplier, token);
         result = result with

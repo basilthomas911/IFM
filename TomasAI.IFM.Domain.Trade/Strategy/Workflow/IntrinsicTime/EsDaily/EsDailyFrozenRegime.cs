@@ -11,6 +11,45 @@ public static class EsDailyFrozenRegime
 {
     public const string ReasonCode = "RD.ES_DAILY.FROZEN_DC_COHORT";
 
+    /// <summary>Explicit versioned stage over the already committed DC EMA cohort.
+    /// Schema zero is an internal metadata envelope, never a published composite
+    /// RegimeDiscovery parameter set. Unused composite settings are explicitly absent.</summary>
+    public const string StagePolicy = "ES.Daily.FrozenDcEma.v1";
+    public static Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Configuration.RegimeDiscovery.RegimeDiscoveryParameterSet Configuration(EsDailyEntryEvidence evidence)
+    {
+        if (!evidence.Decision.Accepted || evidence.SessionId.Contract is not { Length: 10 } contract || !contract.StartsWith("ES", StringComparison.Ordinal))
+            throw new ArgumentException("RD.ES_DAILY.FROZEN_POLICY_AUTHORITY_INVALID");
+        return Configuration(evidence.Portfolio, evidence.Decision.Policy);
+    }
+
+    /// <summary>Pure publication-time metadata for the same explicit frozen stage; no fabricated decision or market observation.</summary>
+    public static Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Configuration.RegimeDiscovery.RegimeDiscoveryParameterSet Configuration(
+        EsDailyParameterReference reference, string decisionPolicy)
+    {
+        if (reference is null || reference.SetId == Guid.Empty || reference.Version <= 0
+            || reference.ComponentCode != "strategy-workflow.es-daily-portfolio"
+            || reference.PayloadSha256 is not { Length: 64 } || !reference.PayloadSha256.All(Uri.IsHexDigit)
+            || decisionPolicy is not (Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.Morning
+                or Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.BullFade or Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.BearExtension))
+            throw new ArgumentException("RD.ES_DAILY.FROZEN_POLICY_AUTHORITY_INVALID");
+        var identity = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
+            $"{StagePolicy}/{reference.SetId:N}/{reference.Version}/{reference.PayloadSha256.ToUpperInvariant()}/{decisionPolicy}"));
+        return new()
+        {
+            SchemaVersion = 0, ParameterSetId = new Guid(identity.AsSpan(0, 16)), Version = 1,
+            StrategyParameterSetId = reference.SetId, StrategyParameterSetVersion = reference.Version, TargetHorizon = TimeFrameType.Daily,
+            Horizon = null!, Trend = null!, Volatility = null!, MarketStructure = null!, Fusion = null!, Freshness = null!, DataQuality = null!
+        };
+    }
+    public static bool ConfigurationMatches(EsDailyEntryEvidence evidence,
+        Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Configuration.RegimeDiscovery.RegimeDiscoveryParameterSet configuration, string hash)
+    {
+        var expected = Configuration(evidence);
+        System.Func<Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Configuration.RegimeDiscovery.RegimeDiscoveryParameterSet, string> canonical = Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Configuration.RegimeDiscovery.RegimeDiscoveryParameterPayload.ComputeSha256;
+        return string.Equals(canonical(expected), canonical(configuration), StringComparison.Ordinal)
+            && string.Equals(canonical(expected), hash, StringComparison.Ordinal);
+    }
+
     public static bool Matches(EsDailyEntryEvidence evidence, RegimeDiscoveryResult result)
     {
         var indicators = evidence.Decision.DcIndicators;

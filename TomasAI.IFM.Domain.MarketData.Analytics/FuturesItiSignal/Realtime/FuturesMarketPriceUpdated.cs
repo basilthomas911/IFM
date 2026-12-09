@@ -114,7 +114,7 @@ public static class FuturesMarketPriceUpdated
             SourceCursor = Cursor(source, trade),
             ErrorCode = GenerateFuturesItiSignalCommand.ErrorId, RequireDailyAtr = true, DailyAtr = threshold, InputsFrozen = true
         };
-        MessageOrigins.ForPublication(command, TimeProvider.System, causationId: source.Id == Guid.Empty ? null : source.Id);
+        MessageOrigins.ForPublication(command, context.BusinessClock ?? TimeProvider.System, causationId: source.Id == Guid.Empty ? null : source.Id);
         return command;
     }
 

@@ -32,18 +32,20 @@ public sealed class MarketCloseOperations : IMarketCloseOperations
     readonly INatsJetStreamEndOfDayMaintenance maintenance;
     readonly ILogger<MarketCloseOperations> logger;
     readonly TomasAI.IFM.Application.MarketData.Contracts.IMarketDataApi? market;
+    readonly TimeProvider clock;
 
     public MarketCloseOperations(IDbContextFactory databases, IHostEnvironment environment,
         IMarketDataFeedCommandApi feeds, IStrategyPositionCommandApi positions, IActorProducer producer,
         IConfiguration configuration, ILoggerFactory loggers, NatsConnectionManager connections,
-        TomasAI.IFM.Application.MarketData.Contracts.IMarketDataApi? market = null)
+        TomasAI.IFM.Application.MarketData.Contracts.IMarketDataApi? market = null, TimeProvider? timeProvider = null)
     {
         this.databases = databases; this.environment = environment; this.feeds = feeds; this.positions = positions;
         this.market = market;
+        clock = timeProvider ?? TimeProvider.System;
         logger = loggers.CreateLogger<MarketCloseOperations>();
         receipts = new(producer); queries = new(producer);
         var url = configuration["Nats:Url"] ?? "nats://localhost:4222";
-        completion = new(new NatsEventListenerOptions { Url = url }, loggers.CreateLogger<ScheduledTaskEventCompletion>());
+        completion = new(new NatsEventListenerOptions { Url = url }, loggers.CreateLogger<ScheduledTaskEventCompletion>(), connections);
         var options = new NatsJetStreamEndOfDayMaintenanceOptions();
         configuration.GetSection("JetStreamEndOfDayPurge").Bind(options);
         options.Url = url;
@@ -78,7 +80,7 @@ public sealed class MarketCloseOperations : IMarketCloseOperations
         Require(await receipts.RecordScheduledTaskRunAdmissionAsync(new()
         { CommandId = Guid.NewGuid(), OperationCommandId = id, EntityId = new(id), Accepted = true, Detail = "API-owned close execution; no scheduler admission policy.", Operator = Operator }, token).ConfigureAwait(false));
         Require(await receipts.RecordScheduledTaskRunStartedAsync(new()
-        { CommandId = Guid.NewGuid(), OperationCommandId = id, EntityId = new(id), ProcessId = Environment.ProcessId, StartedAtUtc = DateTimeOffset.UtcNow, Operator = Operator }, token).ConfigureAwait(false));
+        { CommandId = Guid.NewGuid(), OperationCommandId = id, EntityId = new(id), ProcessId = Environment.ProcessId, StartedAtUtc = clock.GetUtcNow(), Operator = Operator }, token).ConfigureAwait(false));
         return id;
     }
 
@@ -113,12 +115,12 @@ public sealed class MarketCloseOperations : IMarketCloseOperations
 
     public async Task CompleteAsync(Guid runId, CancellationToken token)
         => Require(await receipts.CompleteScheduledTaskRunAsync(new()
-        { CommandId = Guid.NewGuid(), OperationCommandId = runId, EntityId = new(runId), FinishedAtUtc = DateTimeOffset.UtcNow,
+        { CommandId = Guid.NewGuid(), OperationCommandId = runId, EntityId = new(runId), FinishedAtUtc = clock.GetUtcNow(),
             ExitCode = 0, Stage = ScheduledTaskKeys.MarketClosedStage, Detail = "Backend EOD and transport maintenance completed.", Operator = Operator }, token).ConfigureAwait(false));
 
     public async Task FailAsync(Guid runId, Exception error, CancellationToken token)
         => Require(await receipts.FailScheduledTaskRunAsync(new()
-        { CommandId = Guid.NewGuid(), OperationCommandId = runId, EntityId = new(runId), FinishedAtUtc = DateTimeOffset.UtcNow,
+        { CommandId = Guid.NewGuid(), OperationCommandId = runId, EntityId = new(runId), FinishedAtUtc = clock.GetUtcNow(),
             Stage = "MarketCloseFailed", Detail = error.Message, Operator = Operator }, token).ConfigureAwait(false));
 
     public async Task PurgeCompletedMessagesAsync(CancellationToken token)

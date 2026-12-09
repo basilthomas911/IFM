@@ -12,6 +12,38 @@ namespace TomasAI.IFM.Framework.Messaging.Nats.UnitTests;
 public sealed class MessageOriginHeadersTests
 {
     [Fact]
+    public void Replay_frame_uses_explicit_V3_without_changing_payload_or_ordinary_V2()
+    {
+        var ordinary = Origin();
+        var origin = new MessageOrigin(ordinary.OriginatedAtUtc, ordinary.ClockDomainId, ordinary.RunId,
+            ordinary.Generation, ordinary.CausationId, Guid.NewGuid(), Guid.NewGuid());
+        var query = Query(); var before = Serialize(query);
+        MessageOrigins.Restore(query, origin);
+        var headers = MessageOriginHeaders.Add(null, origin)!;
+        Assert.True(headers.ContainsKey(MessageOriginHeaders.ReplayHeader));
+        Assert.False(headers.ContainsKey(MessageOriginHeaders.BinaryHeader));
+        Assert.Equal(origin, MessageOriginHeaders.Read(headers)); Assert.Equal(before, Serialize(query));
+        MessageOriginHeaders.Add(headers, ordinary);
+        Assert.False(headers.ContainsKey(MessageOriginHeaders.ReplayHeader));
+        Assert.Equal(ordinary, MessageOriginHeaders.Read(headers));
+    }
+
+    [Fact]
+    public void Replay_header_rejects_conflicting_or_mislabeled_metadata_versions()
+    {
+        var ordinary = Origin();
+        var origin = new MessageOrigin(ordinary.OriginatedAtUtc, ordinary.ClockDomainId, ordinary.RunId,
+            ordinary.Generation, ordinary.CausationId, Guid.NewGuid(), Guid.NewGuid());
+        var mixed = MessageOriginHeaders.Add(null, origin)!;
+        mixed[MessageOriginHeaders.BinaryHeader] = MessageOriginBinary.Serialize(ordinary);
+        Assert.Throws<InvalidDataException>(() => MessageOriginHeaders.Read(mixed));
+        var wrongVersion = new NatsHeaders { [MessageOriginHeaders.BinaryHeader] = MessageOriginBinary.Serialize(origin) };
+        Assert.Throws<InvalidDataException>(() => MessageOriginHeaders.Read(wrongVersion));
+        wrongVersion = new NatsHeaders { [MessageOriginHeaders.ReplayHeader] = MessageOriginBinary.Serialize(ordinary) };
+        Assert.Throws<InvalidDataException>(() => MessageOriginHeaders.Read(wrongVersion));
+    }
+
+    [Fact]
     public void V2_preserves_legacy_reading_and_rejects_conflicts_or_corruption()
     {
         var origin = Origin();

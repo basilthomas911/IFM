@@ -112,6 +112,17 @@ public sealed class AllDbContextConventionTests
             StorageConventionAudit.InspectRuntimeSqlFormat(StorageSource.Parse("ExampleDbSql.cs", source));
 
         Assert.Empty(Check(valid));
+        const string transaction = """"
+            public static class ExampleDbSql
+            {
+                /// <summary>Enforces readonly observer mode.</summary>
+                internal const string ReadSnapshot =
+                    """
+                    SET TRANSACTION READ ONLY;
+                    """;
+            }
+            """";
+        Assert.Empty(Check(transaction));
         Assert.Empty(Check(valid.Replace("WHERE id = $1", "WHERE id = :bindMarker", StringComparison.Ordinal)));
         Assert.Contains(Check(valid.Replace("COLLATE \"C\";", "COLLATE \"C\"", StringComparison.Ordinal)),
             finding => finding.Contains("end with a semicolon", StringComparison.Ordinal));
@@ -259,7 +270,7 @@ public sealed class AllDbContextConventionTests
                 && DerivesFromObjectDataRepository(type))
             .Select(type => type.Name).Order(StringComparer.Ordinal).ToArray();
         Assert.Equal(StorageConventionAudit.Contexts.Select(context => context.Context).Order(StringComparer.Ordinal), actual);
-        Assert.Equal(13, actual.Length);
+        Assert.Equal(14, actual.Length);
     }
 
     private static bool DerivesFromObjectDataRepository(Type type)
@@ -278,7 +289,7 @@ public sealed class AllDbContextConventionTests
             Context = spec.Name,
             Checks = StorageConventionAudit.Rules.Select(rule => new { Rule = rule, Findings = StorageConventionAudit.Inspect(spec, rule) }).ToArray()
         }).ToArray();
-        Assert.Equal(13, report.Length);
+        Assert.Equal(14, report.Length);
         Assert.Equal(Cases.Count(), report.Sum(entry => entry.Checks.Length));
         if (Environment.GetEnvironmentVariable("IFM_STORAGE_CONVENTION_REPORT") is { Length: > 0 } path)
         {

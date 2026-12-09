@@ -38,6 +38,11 @@ public static class ConfigureLedger
                 await (command.ValidateAuthoritySourcesAsync(services.Sources, cancellationToken, services.Clock)).ConfigureAwait(false);
             if (command.Body.Action == LedgerConfigurationAction.QualifyDevelopmentBook)
                 await (command.PrepareDevelopmentQualificationAsync(services, cancellationToken)).ConfigureAwait(false);
+            if (command.Body.Action == LedgerConfigurationAction.QualifyBacktestingBook)
+            {
+                FinancialRequestValidation.Demand(command, "LedgerImport", services.Clock.GetUtcNow().UtcDateTime);
+                await command.ValidateAuthoritySourcesAsync(services.Sources, cancellationToken, services.Clock).ConfigureAwait(false);
+            }
             var result = await (services.Store.ConfigureAsync(command, receipt => command.Complete(receipt), FinancialCanonicalHash.Compute, cancellationToken)).ConfigureAwait(false);
             return await (result.NotifyAsync(services.Projector, services.Logger)).ConfigureAwait(false);
         }

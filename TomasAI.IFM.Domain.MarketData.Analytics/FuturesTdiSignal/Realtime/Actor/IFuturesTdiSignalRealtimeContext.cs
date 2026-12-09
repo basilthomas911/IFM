@@ -19,6 +19,10 @@ public interface IFuturesTdiSignalRealtimeContext : IRealtimeActorContext<Future
     IDbContextFactory DbFactory { get; }
     /// <summary>Gets the shared result receipt/outbox owner; null is permitted only for standalone test contexts.</summary>
     FuturesTdiResultReceipts? Receipts => null;
+    /// <summary>Gets the business clock; standalone legacy contexts use the system clock.</summary>
+    TimeProvider TimeProvider => TimeProvider.System;
+    /// <summary>Gets joined logical recovery scheduling for a frame-bound clock.</summary>
+    IReplayBusinessScheduler? ReplayScheduler => null;
     /// <summary>Gets the Logger service supplied to the actor context.</summary>
     ILogger<FuturesTdiSignalRealtimeActor> Logger { get; }
 }

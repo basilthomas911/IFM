@@ -1,3 +1,4 @@
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution;
 using TomasAI.IFM.Application.Storage.TradeDb;
 using TomasAI.IFM.Application.Storage.EventSourceDb;
 using TomasAI.IFM.Domain.Trade.Shared;
@@ -48,7 +49,12 @@ public sealed class IntrinsicTimeStrategyWorkflowEventProjector : ConventionalEv
         _riskProjection = riskProjection;
         _subscriptionProjection = subscriptionProjection;
         _cache = IntrinsicTimeStrategyWorkflowProjectionCache.Shared;
-        _descriptors = [Describe()];
+        _descriptors = [Describe(), new EventProjectionDescriptor(typeof(WorkflowSubscriptionOwnershipTransferredEvent),
+            EventProjectionIdempotencyStrategy.NaturalKeyMutation, async (source, projection) =>
+            {
+                await _subscriptionProjection.ProjectCommittedAsync(source, projection).ConfigureAwait(false);
+                return new EventProjectionApplyResult(EventProjectionApplyOutcome.Applied);
+            }, _ => null, (_, _) => null, publishProcessingEvent: false, useDurableReplay: true, publishTerminalEvent: false)];
     }
 
     static EventProjectorReliabilityOptions? PostCommitReliability(EventProjectorReliabilityOptions? options) => options is null ? null : options with
@@ -61,7 +67,7 @@ public sealed class IntrinsicTimeStrategyWorkflowEventProjector : ConventionalEv
     /// <inheritdoc/>
     public override IReadOnlyCollection<EventProjectionDescriptor> ProjectionDescriptors => _descriptors;
     /// <inheritdoc/>
-    public override IReadOnlyCollection<Type> ProjectedEventTypes => [typeof(WorkflowStrategyStateUpdatedEvent)];
+    public override IReadOnlyCollection<Type> ProjectedEventTypes => [typeof(WorkflowStrategyStateUpdatedEvent), typeof(WorkflowSubscriptionOwnershipTransferredEvent)];
 
     EventProjectionDescriptor Describe() => new EventProjectionDescriptor(typeof(WorkflowStrategyStateUpdatedEvent), EventProjectionIdempotencyStrategy.NaturalKeyMutation, async (domainEvent, context) =>
     {
@@ -129,7 +135,7 @@ public sealed class IntrinsicTimeStrategyWorkflowEventProjector : ConventionalEv
 
             using var timing_workflow_project_notify = WorkflowTrace.Start("workflow.project.notify", snapshot.State);
             if (!snapshot.SkipPipelineDispatch && snapshot.State.DecisionRuntimeVersion == 0)
-                await _actorContext.SendAsync<WorkflowStrategyStateUpdatedEvent, IntrinsicTimeStrategyWorkflowEntityId>(global::TomasAI.IFM.Shared.EventModelActor.MessageOrigins.Copy(snapshot, snapshot with { Subject = new ActorSubject(ActorType.Realtime, RealtimeActorName, WorkflowStrategyStateUpdatedEvent.Verb, entityKey) }), cancellationToken).ConfigureAwait(false);
+                await _actorContext.SendAsync<WorkflowStrategyStateUpdatedEvent, IntrinsicTimeStrategyWorkflowEntityId>(global::TomasAI.IFM.Shared.EventModelActor.MessageOrigins.DerivePublication(snapshot, snapshot with { Subject = new ActorSubject(ActorType.Realtime, RealtimeActorName, WorkflowStrategyStateUpdatedEvent.Verb, entityKey) }, "Workflow.StateRealtime.v1"), cancellationToken).ConfigureAwait(false);
             timing_workflow_project_notify?.Stop();
             // UI observation is deliberately isolated from workflow dispatch. A desktop listener outage must never
             // prevent an already committed workflow from continuing or reaching its terminal state.
@@ -154,8 +160,8 @@ public sealed class IntrinsicTimeStrategyWorkflowEventProjector : ConventionalEv
                 if (!accepted.Success)
                     throw new InvalidOperationException("EXECUTION.INTENT.DELIVERY_FAILED: " + accepted.ErrorMessage);
             }
-            if (!snapshot.SkipPipelineDispatch)
-                await _subscriptionProjection.ProjectCommittedAsync(snapshot, context).ConfigureAwait(false);
+            // Pipeline dispatch may be skipped by settlement, but its committed ownership lifecycle still advances.
+            await _subscriptionProjection.ProjectCommittedAsync(snapshot, context).ConfigureAwait(false);
             if (EsDaily.EsDailyCapacitySettlementService.DefinitiveNoTrade(snapshot.State))
                 await _actorContext.Container.Resolve<EsDaily.EsDailyCapacitySettlementService>().NoTradeAsync(snapshot, context).ConfigureAwait(false);
             if (_actorContext.Logger.IsEnabled(global::Microsoft.Extensions.Logging.LogLevel.Information))

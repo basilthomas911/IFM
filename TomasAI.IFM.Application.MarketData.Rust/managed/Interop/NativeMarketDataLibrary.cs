@@ -37,6 +37,7 @@ internal sealed partial class NativeMarketDataLibrary
         // Deliberately never Free this module: even construction/ABI failures
         // must not unload code another instance could already be executing.
         var module = NativeLibrary.Load(path);
+        replayFile = new(() => new ReplayFileApi(module), LazyThreadSafetyMode.ExecutionAndPublication);
         T Bind<T>(string symbol) where T : Delegate => Marshal.GetDelegateForFunctionPointer<T>(NativeLibrary.GetExport(module, symbol));
         if (Bind<VersionCall>("ifm_market_data_get_abi_version")() != 1 || Marshal.SizeOf<NativeCompletion>() != 32)
             throw new InvalidDataException("Rust MarketData ABI version/layout mismatch.");

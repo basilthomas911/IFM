@@ -19,9 +19,28 @@ public sealed class EsDailyWorkflowStartPolicyTests
     {
         var api=DispatchProxy.Create<IParameterSetsApi,AssignmentProxy>();
         var policy=new EsDailyWorkflowStartPolicy(new() { Enabled=true },api,()=>throw new InvalidOperationException("No legacy route lookup expected."),esDailyOnly:true);
+        Assert.False(policy.Enabled);
         Assert.True(await policy.SuppressLegacyTriggerAsync(new(contract,new(2026,12,7),horizon),DateTime.UnixEpoch));
         Assert.Equal(0,((AssignmentProxy)(object)api).Calls);
     }
+    [Fact]
+    public async Task Es_only_policy_blocks_real_legacy_completion_admission_without_disabling_resident_options()
+    {
+        var options = new IntrinsicTimeStrategyWorkflowOptions { Enabled = true, EsDailyOnly = true };
+        var api = DispatchProxy.Create<IParameterSetsApi, AssignmentProxy>();
+        var policy = new EsDailyWorkflowStartPolicy(options, api, () => throw new InvalidOperationException("No lookup expected"), esDailyOnly: true);
+        var context = NSubstitute.Substitute.For<TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Event.Actor.IFuturesItiSignalEventContext>();
+        NSubstitute.SubstituteExtensions.Returns(context.WorkflowStartPolicy, policy);
+        var completion = new TomasAI.IFM.Domain.MarketData.Analytics.Shared.Events.FuturesItiSignalGeneratedCompleteEvent();
+        var method = typeof(TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Event.FuturesItiSignalGeneratedComplete)
+            .GetMethod("StartStrategyWorkflowAsync", BindingFlags.Static | BindingFlags.NonPublic)!;
+        await (ValueTask)method.Invoke(null, [completion, context, null, null])!;
+        Assert.Empty(NSubstitute.SubstituteExtensions.ReceivedCalls(context).SelectMany(call => call.GetArguments())
+            .OfType<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Commands.ExecuteIntrinsicTimeStrategyWorkflowCommand>());
+        Assert.True(options.Enabled); Assert.True(options.EsDailyOnly);
+        Assert.Equal(0, ((AssignmentProxy)(object)api).Calls);
+    }
+
     public class AssignmentProxy : DispatchProxy
     {
         public int Calls;

@@ -13,7 +13,7 @@ using TomasAI.IFM.Shared.EventModelActor.Contracts;
 
 namespace TomasAI.IFM.Framework.MarketData.TickAggregation;
 
-public sealed class TickAggregationEventPublisher : ITickAggregationEventPublisher, ITickAggregationPublisherDiagnostics, IRecoveredFuturesItiPublisher, IDurableTickPublicationBatch
+public sealed class TickAggregationEventPublisher : IReplayTickAggregationEventPublisher, ITickAggregationPublisherDiagnostics, IRecoveredFuturesItiPublisher, IDurableTickPublicationBatch
 {
     private readonly IActorSupervisor _supervisor;
     private readonly int _capacity;
@@ -25,6 +25,11 @@ public sealed class TickAggregationEventPublisher : ITickAggregationEventPublish
     private long _pending;
     private readonly BoundedRealtimeTickPublisher? _bounded;
     private readonly IRealtimePublicationCapture? _capture;
+    private readonly TimeProvider _clock;
+    private readonly bool _joinedReplay;
+    private readonly SemaphoreSlim _joinedDelivery = new(1, 1);
+    TimeProvider IReplayClockBinding.BusinessClock => _clock;
+    public bool JoinsSourceFrame => _joinedReplay;
     private long _captured;
     private static readonly MessagePackSerializerOptions CaptureWire=MessagePackSerializerOptions.Standard.WithResolver(ContractlessStandardResolver.Instance).WithCompression(MessagePackCompression.Lz4BlockArray);
     public bool ConfirmsDurableCapture=>_capture is {Enabled:true};
@@ -35,12 +40,21 @@ public sealed class TickAggregationEventPublisher : ITickAggregationEventPublish
     /// <param name="policy">The optional bounded delivery policy; null selects the legacy waiting channel.</param>
     /// <param name="timeProvider">The clock used by bounded delivery; null selects the system clock.</param>
     public TickAggregationEventPublisher(IActorSupervisor supervisor, int capacity = 1024,
-        RealtimeTickPublisherPolicy? policy = null, TimeProvider? timeProvider = null, IRealtimePublicationCapture? capture = null)
+        RealtimeTickPublisherPolicy? policy = null, TimeProvider? timeProvider = null, IRealtimePublicationCapture? capture = null,
+        IReplayClockBinding? replayBinding = null)
     {
         ArgumentNullException.ThrowIfNull(supervisor);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(capacity);
         _supervisor = supervisor;
         _capacity = capacity;
+        _clock = timeProvider ?? TimeProvider.System;
+        if (replayBinding is not null)
+        {
+            if (!ReferenceEquals(replayBinding.BusinessClock, _clock) || _clock is not TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity
+                || policy is not null || capture is { Enabled: true })
+                throw new ArgumentException("Joined replay requires its exact frame clock and no detached policy/capture owner.", nameof(replayBinding));
+            _joinedReplay = true;
+        }
         _capture=capture is {Enabled:true}?capture:null;
         if (policy is not null&&_capture is null)
             _bounded = new BoundedRealtimeTickPublisher(supervisor, policy.Validate(), timeProvider ?? TimeProvider.System);
@@ -53,6 +67,10 @@ public sealed class TickAggregationEventPublisher : ITickAggregationEventPublish
     public RealtimeTickPublisherSnapshot GetSnapshot() => _capture is not null
         ? new(true,IsRunning,false,false,false,0,(int)Math.Min(int.MaxValue,Interlocked.Read(ref _pending)),0,TimeSpan.Zero,TimeSpan.Zero,
             Interlocked.Read(ref _captured),Interlocked.Read(ref _captured),0,0,0,0,0,0,RealtimeTickPublisherFailure.None,"Confirmed durable source capture; no local volatile publication queue.")
+        : _joinedReplay ? new(true, IsRunning, false, false, false, 0,
+            (int)Math.Min(int.MaxValue, Math.Max(0, Interlocked.Read(ref _pending))), 0,
+            TimeSpan.Zero, TimeSpan.Zero, 0, 0, 0, 0, 0, 0, 0, 0, RealtimeTickPublisherFailure.None,
+            "Joined replay actor delivery; no detached publication queue.")
         : _bounded?.GetSnapshot()
         ?? new(false, IsRunning, false, false, false, _capacity,
             (int)Math.Min(int.MaxValue, Math.Max(0, Interlocked.Read(ref _pending))), 0,
@@ -80,6 +98,7 @@ public sealed class TickAggregationEventPublisher : ITickAggregationEventPublish
             _realtimeProducer = _supervisor.GetProducer(new ActorMailboxId(
                 ActorType.Realtime,
                 FuturesTickTradeDataChangedEvent.Actor));
+            if (_joinedReplay) { Volatile.Write(ref _running, 1); return; }
             _channel = CreateChannel(_capacity);
             Interlocked.Exchange(ref _pending, 0);
             Volatile.Write(ref _running, 1);
@@ -102,6 +121,7 @@ public sealed class TickAggregationEventPublisher : ITickAggregationEventPublish
         FuturesTickTradeDataChangedEvent @event,
         CancellationToken cancellationToken)
     {
+        PrepareJoinedOrigin(@event, cancellationToken);
         if(_capture is not null)return CaptureAsync(@event,cancellationToken);
         if (_bounded is not null) return _bounded.PublishAsync(@event, null, cancellationToken);
         EnsureRunning();
@@ -123,6 +143,7 @@ public sealed class TickAggregationEventPublisher : ITickAggregationEventPublish
         FuturesMarketPriceUpdatedRealtimeEvent @event,
         CancellationToken cancellationToken)
     {
+        PrepareJoinedOrigin(@event, cancellationToken);
         if(_capture is not null){await FuturesItiOrderedIngress.PrepareSourceAsync(@event,cancellationToken).ConfigureAwait(false);await CaptureAsync(@event,cancellationToken).ConfigureAwait(false);await FuturesItiOrderedIngress.DeliverAsync(@event,cancellationToken).ConfigureAwait(false);return;}
         Exception? itiFailure = null;
         try { await FuturesItiOrderedIngress.DeliverAsync(@event, cancellationToken).ConfigureAwait(false); }
@@ -154,6 +175,7 @@ public sealed class TickAggregationEventPublisher : ITickAggregationEventPublish
         FuturesTradeReplayBatchRealtimeEvent @event,
         CancellationToken cancellationToken)
     {
+        PrepareJoinedOrigin(@event, cancellationToken);
         if(_capture is not null){await FuturesItiOrderedIngress.PrepareSourceAsync(@event,cancellationToken).ConfigureAwait(false);await CaptureAsync(@event,cancellationToken).ConfigureAwait(false);await FuturesItiOrderedIngress.DeliverReplayAsync(@event,cancellationToken).ConfigureAwait(false);return;}
         Exception? itiFailure = null;
         try { await FuturesItiOrderedIngress.DeliverReplayAsync(@event, cancellationToken).ConfigureAwait(false); }
@@ -182,6 +204,7 @@ public sealed class TickAggregationEventPublisher : ITickAggregationEventPublish
         FuturesSessionStatisticsUpdatedRealtimeEvent @event,
         CancellationToken cancellationToken)
     {
+        PrepareJoinedOrigin(@event, cancellationToken);
         if(_capture is not null)return CaptureAsync(@event,cancellationToken);
         if (_bounded is not null) return _bounded.PublishAsync(@event, null, cancellationToken);
         EnsureRunning();
@@ -207,6 +230,7 @@ public sealed class TickAggregationEventPublisher : ITickAggregationEventPublish
         ITickQuoteBufferLease lease,
         CancellationToken cancellationToken)
     {
+        PrepareJoinedOrigin(@event, cancellationToken);
         ArgumentNullException.ThrowIfNull(@event);
         EnsureRunning();
         ArgumentNullException.ThrowIfNull(lease);
@@ -240,6 +264,14 @@ public sealed class TickAggregationEventPublisher : ITickAggregationEventPublish
         await _lifecycle.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            if (_joinedReplay)
+            {
+                Volatile.Write(ref _running, 0);
+                await _joinedDelivery.WaitAsync(cancellationToken).ConfigureAwait(false);
+                try { _realtimeProducer = null; }
+                finally { _joinedDelivery.Release(); }
+                return;
+            }
             if (_channel is null) return;
             _channel.Writer.TryComplete();
             Exception? failure = null;
@@ -274,29 +306,7 @@ public sealed class TickAggregationEventPublisher : ITickAggregationEventPublish
                 {
                     if (publication.CancellationToken.IsCancellationRequested)
                         continue;
-                    switch (publication.Event)
-                    {
-                        case FuturesTickTradeDataChangedEvent trade:
-                            await _realtimeProducer!.SendAsync<FuturesTickTradeDataChangedEvent, TickDataEntityId>(
-                                trade.Subject, trade, publication.CancellationToken).ConfigureAwait(false);
-                            break;
-                        case FuturesTickQuoteDataChangedEvent quote:
-                            await _realtimeProducer!.SendAsync<FuturesTickQuoteDataChangedEvent, TickDataEntityId>(
-                                quote.Subject, quote, publication.CancellationToken).ConfigureAwait(false);
-                            break;
-                        case FuturesMarketPriceUpdatedRealtimeEvent price:
-                            await _realtimeProducer!.SendAsync<FuturesMarketPriceUpdatedRealtimeEvent, TickDataEntityId>(
-                                price.Subject, price, publication.CancellationToken).ConfigureAwait(false);
-                            break;
-                        case FuturesTradeReplayBatchRealtimeEvent replay:
-                            await _realtimeProducer!.SendAsync<FuturesTradeReplayBatchRealtimeEvent, TickDataEntityId>(
-                                replay.Subject, replay, publication.CancellationToken).ConfigureAwait(false);
-                            break;
-                        case FuturesSessionStatisticsUpdatedRealtimeEvent statistics:
-                            await _realtimeProducer!.SendAsync<FuturesSessionStatisticsUpdatedRealtimeEvent, FuturesEodDataId>(
-                                statistics.Subject, statistics, publication.CancellationToken).ConfigureAwait(false);
-                            break;
-                    }
+                    await SendPublicationAsync(publication).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (publication.CancellationToken.IsCancellationRequested)
                 {
@@ -318,6 +328,24 @@ public sealed class TickAggregationEventPublisher : ITickAggregationEventPublish
             }
             Volatile.Write(ref _running, 0);
             throw;
+        }
+    }
+
+    private async ValueTask SendPublicationAsync(Publication publication)
+    {
+        switch (publication.Event)
+        {
+            case FuturesTickTradeDataChangedEvent trade:
+                await _realtimeProducer!.SendAsync<FuturesTickTradeDataChangedEvent, TickDataEntityId>(trade.Subject, trade, publication.CancellationToken).ConfigureAwait(false); break;
+            case FuturesTickQuoteDataChangedEvent quote:
+                await _realtimeProducer!.SendAsync<FuturesTickQuoteDataChangedEvent, TickDataEntityId>(quote.Subject, quote, publication.CancellationToken).ConfigureAwait(false); break;
+            case FuturesMarketPriceUpdatedRealtimeEvent price:
+                await _realtimeProducer!.SendAsync<FuturesMarketPriceUpdatedRealtimeEvent, TickDataEntityId>(price.Subject, price, publication.CancellationToken).ConfigureAwait(false); break;
+            case FuturesTradeReplayBatchRealtimeEvent replay:
+                await _realtimeProducer!.SendAsync<FuturesTradeReplayBatchRealtimeEvent, TickDataEntityId>(replay.Subject, replay, publication.CancellationToken).ConfigureAwait(false); break;
+            case FuturesSessionStatisticsUpdatedRealtimeEvent statistics:
+                await _realtimeProducer!.SendAsync<FuturesSessionStatisticsUpdatedRealtimeEvent, FuturesEodDataId>(statistics.Subject, statistics, publication.CancellationToken).ConfigureAwait(false); break;
+            default: throw new InvalidDataException("Unsupported tick publication type.");
         }
     }
 
@@ -419,8 +447,39 @@ public sealed class TickAggregationEventPublisher : ITickAggregationEventPublish
         if (!IsRunning) throw new InvalidOperationException("The tick aggregation publisher is not running.");
     }
 
+    private void PrepareJoinedOrigin(object value, CancellationToken token)
+    {
+        if (!_joinedReplay) return;
+        EnsureRunning(); token.ThrowIfCancellationRequested();
+        if (((TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)_clock).ReplayFrameId is null)
+            throw new InvalidOperationException("REPLAY.TICK_PUBLICATION_REQUIRES_FRAME");
+        MessageOrigins.Capture(value, _clock);
+    }
+
     private async ValueTask EnqueueAsync(Publication publication, CancellationToken cancellationToken)
     {
+        if (_joinedReplay)
+        {
+            if (((TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)_clock).ReplayFrameId is null)
+                throw new InvalidOperationException("REPLAY.TICK_PUBLICATION_REQUIRES_FRAME");
+            await _joinedDelivery.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                EnsureRunning(); cancellationToken.ThrowIfCancellationRequested();
+                Interlocked.Increment(ref _pending);
+                try
+                {
+                    MessageOrigins.Capture(publication.Event, _clock);
+                    await SendPublicationAsync(publication).ConfigureAwait(false);
+                    // A successful joined send transfers the buffer. On error
+                    // the normal assembler retains its lease/identity for fencing.
+                    publication.DisposeLease();
+                }
+                finally { Interlocked.Decrement(ref _pending); }
+            }
+            finally { _joinedDelivery.Release(); }
+            return;
+        }
         Interlocked.Increment(ref _pending);
         try
         {

@@ -1,0 +1,21 @@
+{
+  "Version": 1,
+  "Scope": "SyntheticSerializationFixture_NotHistorical",
+  "BackendContractOriginal": "C:\\repos\\IFM\\TomasAI.IFM.Application.Backtesting\\Results\\BacktestingResultsContracts.cs",
+  "BackendContractSha256": "1179cfac3e4c027bdab7971e167fc4e2490ad0ecdd2b4297cb6bb9a0a93fb367",
+  "Purpose": "Exact compiled C# DTO/System.Text.Json wire compatibility only; no market or financial qualification",
+  "SerializerOptions": "JsonSerializerDefaults.Web, WriteIndented=true",
+  "ProgramSha256": "77861a46f1d163da4dfd26ab095570d07410b5be02ced7323073666fbb19918c",
+  "Files": {
+    "detail-v1.json": "59dd8e47db5425097ad7ae294260c127edbd26a4ed4ee67b3400ae88807b1be5",
+    "index-v1.json": "345b87bafd4f821ecb263b1a8a02627d380f7a4a535fd7743423d3f8ca6666a4",
+    "positions-v1.json": "fbd9e8cae7daae456c15069116ca848d02673e6c382250264586be61249bab8c"
+  },
+  "Status": "WireOnly_SerializedFromExactCSharpContracts_NotHistoricalOrFinancialProof",
+  "BackendContractNormalizedLfSha256": "42860daf300d58aa20fc831afedacd058d7fa3969b5d4e04858bde989c0606dc",
+  "FilesNormalizedLfSha256": {
+    "detail-v1.json": "c05ab360e08d085d9ea7eaaa617e15bdb3f420f8fcd1a58f8af1b01b08deced9",
+    "index-v1.json": "f1bf12c781020fa4c50a9f2bac2d5ec48830a24aa0b912e12014c3ac0c115bce",
+    "positions-v1.json": "2dc24df328b370f4357b8d92151753a68b15b380b162b52b0ae3cf1e12376ed8"
+  }
+}

@@ -69,7 +69,61 @@ public sealed class BrokerAccountObservationBridge : IAsyncDisposable,IDisposabl
     private async Task RunAsync(CancellationToken cancellationToken)
     {
         while(!supervisor.IsReady)await Task.Delay(TimeSpan.FromMilliseconds(10),cancellationToken).ConfigureAwait(false);
+        if (broker.ReplayObservationContext is { ControlledAccountPublication: true } replay)
+        {
+            await PublishControlledAsync(replay, cancellationToken).ConfigureAwait(false);
+            return;
+        }
         await Task.WhenAll(ReadSupervisedAsync(cancellationToken),PublishLatestAsync(cancellationToken)).ConfigureAwait(false);
+    }
+
+    async Task PublishControlledAsync(IBrokerObservationReplayContext replay, CancellationToken token)
+    {
+        var initialized = false; var resynchronized = false;
+        Volatile.Write(ref readerActive, 1);
+        try
+        {
+            while (!token.IsCancellationRequested)
+            {
+                if (initialized && !replay.HasPendingAccountSnapshots)
+                {
+                    await replay.WaitForAccountPublicationAsync(token).ConfigureAwait(false);
+                    if (!replay.HasPendingAccountSnapshots) continue;
+                }
+                try
+                {
+                    await snapshotPublication.WaitAsync(token).ConfigureAwait(false);
+                    try
+                    {
+                        if (pendingAccount is null)
+                        {
+                            var snapshot = resynchronized ? await broker.GetAccountSnapshotAsync(token).ConfigureAwait(false)
+                                : await broker.ResynchronizeAccountAsync(token).ConfigureAwait(false);
+                            if (!snapshot.Complete) throw new IOException("Replay broker account checkpoint is unresolved; retaining the causal frame for recovery.");
+                            resynchronized = true; pendingAccount = BrokerAccountSnapshotEvidence.From(snapshot);
+                        }
+                        // The request is a committed financial callback or an
+                        // explicit logical-clock refresh. Preserve the exact
+                        // pending payload across uncertain publication replies.
+                        await RecordAsync(pendingAccount, token).ConfigureAwait(false);
+                        lastConfirmedAccount = pendingAccount; pendingAccount = null; initialized = true;
+                        Interlocked.Increment(ref confirmed); Volatile.Write(ref publicationError, null); Volatile.Write(ref converged, 1);
+                    }
+                    finally { snapshotPublication.Release(); }
+                }
+                catch (OperationCanceledException) when (token.IsCancellationRequested) { return; }
+                catch (Exception error)
+                {
+                    Volatile.Write(ref converged, 0); Volatile.Write(ref publicationError, error.Message);
+                    logger.AccountObservationFailed(error, broker.AccountAlias, Guid.Empty);
+                    // Delivery retries remain physical while their causal work
+                    // holds logical time. No physical polling creates new work.
+                    await Task.Delay(interval, token).ConfigureAwait(false);
+                }
+            }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
+        finally { Volatile.Write(ref readerActive, 0); }
     }
 
     async Task ReadSupervisedAsync(CancellationToken token)
@@ -179,8 +233,13 @@ public sealed class BrokerAccountObservationBridge : IAsyncDisposable,IDisposabl
             Snapshot = evidence
         };
         var producer = supervisor.GetJSProducer(new ActorMailboxId(ActorType.Event, BrokerAccountEventActor.ActorName));
+        using (broker.ReplayObservationContext?.EnterAccountSnapshot(evidence.Generation, evidence.SourceSequence))
+        {
+        broker.ReplayObservationContext?.RestoreAccountPublicationOrigin(eventId, observed);
         await producer.SendAsync<BrokerAccountSnapshotObservedEvent, BrokerAccountId>(
             observed.Subject, observed, cancellationToken).ConfigureAwait(false);
+        }
+        broker.ReplayObservationContext?.ConfirmAccountSnapshotPublished(evidence.Generation, evidence.SourceSequence);
     }
 
 

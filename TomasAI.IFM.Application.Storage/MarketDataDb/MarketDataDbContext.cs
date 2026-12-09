@@ -56,6 +56,22 @@ namespace TomasAI.IFM.Application.Storage.MarketDataDb;
 public class MarketDataDbContext(IDbConnectionSettings connectionSettings, IDbContextFactory dbFactory, ISequenceIdGenerator sequenceIdGenerator, ILogger<DbProvider> logger, TimeProvider? timeProvider = null, IMarketSessionCalendar? sessionCalendar = null) : ObjectDataRepository<MarketDataDbContext>(connectionSettings[MarketDataDbConnection] is { ProviderName: "System.Data.Postgres" } postgresConnection
     ? postgresConnection : throw new NotSupportedException("Market Data projections require PostgreSQL; raw tick persistence is owned by TradeTickQuoteDb."), logger), IMarketDataDbContext
 {
+    /// <inheritdoc/>
+    public async Task<ICollection<CommittedMarketChartObservation>> ReadCommittedMarketChartPageAsync(string contractId,
+        DateOnly valueDate, DateTimeOffset throughUtc, CommittedMarketChartCursor? after, int limit,
+        CancellationToken cancellationToken = default)
+    {
+        var parameters = new ReadCommittedMarketChartPage(contractId, valueDate, throughUtc.UtcDateTime,
+            after?.SourceUtc.UtcDateTime ?? DateTime.UnixEpoch, after?.Kind ?? "", after?.Identity ?? "", limit);
+        return await _dbFactory.MarketDataDb
+            .Use(nameof(MarketDataDbSql.ReadCommittedMarketChartPage), MarketDataDbSql.ReadCommittedMarketChartPage)
+            .SetParameters(parameters)
+            .ExecuteQueryAsync(MapToCommittedMarketChartObservation, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    internal static CommittedMarketChartObservation MapToCommittedMarketChartObservation<T>(T row) where T : IObjectDataRecord
+        => new(new DateTimeOffset(DateTime.SpecifyKind(row.GetDateTime(0), DateTimeKind.Utc)), row.GetString(1), row.GetString(2), row.GetString(3));
     /// <summary>Business clock for dated projections; transport and database limits remain physical.</summary>
     readonly IMarketSessionCalendar freshnessCalendar = sessionCalendar ?? new TomasAI.IFM.Application.MarketData.Databento.Historical.CmeFuturesMarketSessionCalendar();
     internal TimeProvider BusinessClock { get; } = timeProvider ?? TimeProvider.System;
@@ -430,12 +446,17 @@ public class MarketDataDbContext(IDbConnectionSettings connectionSettings, IDbCo
                 ValueDate = signal.ValueDate,
                 ObservationId = new FuturesTradeSessionBarId(e.GetGuid(15)),
                 MarketDataAsOfUtc = marketDataAsOf,
-                CalculatedAtUtc = marketDataAsOf,
+                // Legacy projections never stored publication time. Preserve
+                // their source values, but do not invent causal availability.
+                // PostgreSQL timestamptz loses the seventh fractional digit.
+                // Only the separately persisted original UTC ticks are exact.
+                CalculatedAtUtc = e.IsNull(23) ? default : new DateTimeOffset(e.GetLong(23), TimeSpan.Zero),
                 SourceSequence = e.GetLong(17),
                 CalculationVersion = e.GetString(18),
                 CalculationMethod = e.GetEnum<MarketSignalCalculationMethod>(19),
                 SchemaVersion = checked((ushort)e.GetInt(20)),
-                IsValid = e.GetBool(21)
+                IsValid = e.GetBool(21) && !e.IsNull(23),
+                ValidationIssues = e.IsNull(23) ? [MarketSignalValidationIssue.MissingTradeLineage] : []
             }
         };
     }
@@ -467,12 +488,13 @@ public class MarketDataDbContext(IDbConnectionSettings connectionSettings, IDbCo
                 ValueDate = signal.ValueDate,
                 ObservationId = new FuturesTradeSessionBarId(e.GetGuid(12)),
                 MarketDataAsOfUtc = marketDataAsOf,
-                CalculatedAtUtc = marketDataAsOf,
+                CalculatedAtUtc = e.IsNull(21) ? default : new DateTimeOffset(e.GetLong(21), TimeSpan.Zero),
                 SourceSequence = e.GetLong(14),
                 CalculationVersion = e.GetString(15),
                 CalculationMethod = e.GetEnum<MarketSignalCalculationMethod>(16),
                 SchemaVersion = checked((ushort)e.GetInt(17)),
-                IsValid = e.GetBool(18)
+                IsValid = e.GetBool(18) && !e.IsNull(21),
+                ValidationIssues = e.IsNull(21) ? [MarketSignalValidationIssue.MissingTradeLineage] : []
             }
         };
     }
@@ -1595,7 +1617,7 @@ public class MarketDataDbContext(IDbConnectionSettings connectionSettings, IDbCo
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "S927", Justification = "Preserve the established storage context contract, including public named arguments and default values used by callers.")]
     public async Task InsertFuturesAtrSignalAsync(FuturesAtrSignalReadModel futuresAtrSignal)
     {
-        var preparedParameters29 = new InsertFuturesAtrSignal(contractId: futuresAtrSignal.ContractId, valueDate: futuresAtrSignal.ValueDate, timePeriod: futuresAtrSignal.TimePeriod.ToStringFast(), periodLength: futuresAtrSignal.PeriodLength, timestamp: futuresAtrSignal.Timestamp, futuresPrice: futuresAtrSignal.FuturesPrice, atrValue: futuresAtrSignal.AtrValue, trueRange: futuresAtrSignal.TrueRange, atr: futuresAtrSignal.ATR.ToStringFast(), atrStrength: futuresAtrSignal.ATRStrength.ToStringFast(), configurationId: futuresAtrSignal.Metadata?.CalculationConfigurationId, observationId: futuresAtrSignal.Metadata?.ObservationId.Value, marketDataAsOf: futuresAtrSignal.Metadata?.MarketDataAsOfUtc.UtcDateTime, sourceSequence: futuresAtrSignal.Metadata?.SourceSequence, calculationVersion: futuresAtrSignal.Metadata?.CalculationVersion, calculationMethod: futuresAtrSignal.Metadata?.CalculationMethod.ToString(), schemaVersion: futuresAtrSignal.Metadata is { } atrMetadata ? atrMetadata.SchemaVersion : null, isValid: futuresAtrSignal.Metadata?.IsValid, previousAtrValue: futuresAtrSignal.PreviousAtrValue, atrBaseline: futuresAtrSignal.AtrBaseline, atrRatio: futuresAtrSignal.AtrRatio, isWarm: futuresAtrSignal.IsWarm);
+        var preparedParameters29 = new InsertFuturesAtrSignal(contractId: futuresAtrSignal.ContractId, valueDate: futuresAtrSignal.ValueDate, timePeriod: futuresAtrSignal.TimePeriod.ToStringFast(), periodLength: futuresAtrSignal.PeriodLength, timestamp: futuresAtrSignal.Timestamp, futuresPrice: futuresAtrSignal.FuturesPrice, atrValue: futuresAtrSignal.AtrValue, trueRange: futuresAtrSignal.TrueRange, atr: futuresAtrSignal.ATR.ToStringFast(), atrStrength: futuresAtrSignal.ATRStrength.ToStringFast(), configurationId: futuresAtrSignal.Metadata?.CalculationConfigurationId, observationId: futuresAtrSignal.Metadata?.ObservationId.Value, marketDataAsOf: futuresAtrSignal.Metadata?.MarketDataAsOfUtc.UtcDateTime, sourceSequence: futuresAtrSignal.Metadata?.SourceSequence, calculationVersion: futuresAtrSignal.Metadata?.CalculationVersion, calculationMethod: futuresAtrSignal.Metadata?.CalculationMethod.ToString(), schemaVersion: futuresAtrSignal.Metadata is { } atrMetadata ? atrMetadata.SchemaVersion : null, isValid: futuresAtrSignal.Metadata?.IsValid, previousAtrValue: futuresAtrSignal.PreviousAtrValue, atrBaseline: futuresAtrSignal.AtrBaseline, atrRatio: futuresAtrSignal.AtrRatio, isWarm: futuresAtrSignal.IsWarm, calculatedAt: futuresAtrSignal.Metadata?.CalculatedAtUtc.UtcDateTime);
         await (_dbFactory.MarketDataDb.Use($"{nameof(MarketDataDbSql)}.InsertFuturesAtrSignal", MarketDataDbSql.InsertFuturesAtrSignal)
             .SetParameters(preparedParameters29)
             .ExecuteCommandAsync())
@@ -1622,7 +1644,7 @@ public class MarketDataDbContext(IDbConnectionSettings connectionSettings, IDbCo
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "S927", Justification = "Preserve the established storage context contract, including public named arguments and default values used by callers.")]
     public async Task InsertFuturesAdxSignalAsync(FuturesAdxSignalReadModel futuresAdxSignal)
     {
-        var preparedParameters30 = new InsertFuturesAdxSignal(contractId: futuresAdxSignal.ContractId, valueDate: futuresAdxSignal.ValueDate, timePeriod: futuresAdxSignal.TimePeriod.ToStringFast(), periodLength: futuresAdxSignal.PeriodLength, timestamp: futuresAdxSignal.Timestamp, futuresPrice: futuresAdxSignal.FuturesPrice, plusDI: futuresAdxSignal.PlusDI, minusDI: futuresAdxSignal.MinusDI, adxValue: futuresAdxSignal.AdxValue, adx: futuresAdxSignal.ADX.ToStringFast(), adxStrength: futuresAdxSignal.ADXStrength.ToStringFast(), configurationId: futuresAdxSignal.Metadata?.CalculationConfigurationId, observationId: futuresAdxSignal.Metadata?.ObservationId.Value, marketDataAsOf: futuresAdxSignal.Metadata?.MarketDataAsOfUtc.UtcDateTime, sourceSequence: futuresAdxSignal.Metadata?.SourceSequence, calculationVersion: futuresAdxSignal.Metadata?.CalculationVersion, calculationMethod: futuresAdxSignal.Metadata?.CalculationMethod.ToString(), schemaVersion: futuresAdxSignal.Metadata is { } metadata ? metadata.SchemaVersion : null, isValid: futuresAdxSignal.Metadata?.IsValid, isWarm: futuresAdxSignal.IsWarm) { IncludeWarmState = true };
+        var preparedParameters30 = new InsertFuturesAdxSignal(contractId: futuresAdxSignal.ContractId, valueDate: futuresAdxSignal.ValueDate, timePeriod: futuresAdxSignal.TimePeriod.ToStringFast(), periodLength: futuresAdxSignal.PeriodLength, timestamp: futuresAdxSignal.Timestamp, futuresPrice: futuresAdxSignal.FuturesPrice, plusDI: futuresAdxSignal.PlusDI, minusDI: futuresAdxSignal.MinusDI, adxValue: futuresAdxSignal.AdxValue, adx: futuresAdxSignal.ADX.ToStringFast(), adxStrength: futuresAdxSignal.ADXStrength.ToStringFast(), configurationId: futuresAdxSignal.Metadata?.CalculationConfigurationId, observationId: futuresAdxSignal.Metadata?.ObservationId.Value, marketDataAsOf: futuresAdxSignal.Metadata?.MarketDataAsOfUtc.UtcDateTime, sourceSequence: futuresAdxSignal.Metadata?.SourceSequence, calculationVersion: futuresAdxSignal.Metadata?.CalculationVersion, calculationMethod: futuresAdxSignal.Metadata?.CalculationMethod.ToString(), schemaVersion: futuresAdxSignal.Metadata is { } metadata ? metadata.SchemaVersion : null, isValid: futuresAdxSignal.Metadata?.IsValid, isWarm: futuresAdxSignal.IsWarm, calculatedAt: futuresAdxSignal.Metadata?.CalculatedAtUtc.UtcDateTime) { IncludeWarmState = true };
         await (_dbFactory.MarketDataDb.Use($"{nameof(MarketDataDbSql)}.InsertFuturesAdxSignal", MarketDataDbSql.InsertFuturesAdxSignal)
             .SetParameters(preparedParameters30)
             .ExecuteCommandAsync())
@@ -2706,7 +2728,7 @@ public class MarketDataDbContext(IDbConnectionSettings connectionSettings, IDbCo
             outcome.RequestedAtUtc, outcome.ImportCommandId, logCommandId, outcome.SourceTerminalEventId, outcome.SchemaVersion,
             outcome.Status.ToString(), outcome.StartedAtUtc, outcome.FinishedAtUtc, outcome.ElapsedMilliseconds,
             outcome.DownloadedRecordCount, outcome.PersistedRecordCount, outcome.ErrorCode, outcome.ErrorMessage,
-            payloadSha256, DateTime.UtcNow);
+            payloadSha256, BusinessClock.GetUtcNow().UtcDateTime);
         await transaction.ExecuteAsync(MarketDataDbSql.DownloadLogInsert,(object?[])parameters.Bind(),cancellationToken)
             .ConfigureAwait(false);
     }
@@ -2719,7 +2741,7 @@ public class MarketDataDbContext(IDbConnectionSettings connectionSettings, IDbCo
     /// <returns>The completion of the persistence operation.</returns>
     public async Task InsertMarketDataDownloadLogAsync(MarketDataDownloadOutcome outcome, Guid logCommandId, string payloadSha256, CancellationToken cancellationToken = default)
     {
-        var preparedParameters45 = new DownloadLogParameters(outcome.Dataset.ToString(), outcome.Provider, outcome.Scope, outcome.ValueDate, outcome.RequestedAtUtc, outcome.ImportCommandId, logCommandId, outcome.SourceTerminalEventId, outcome.SchemaVersion, outcome.Status.ToString(), outcome.StartedAtUtc, outcome.FinishedAtUtc, outcome.ElapsedMilliseconds, outcome.DownloadedRecordCount, outcome.PersistedRecordCount, outcome.ErrorCode, outcome.ErrorMessage, payloadSha256, DateTime.UtcNow);
+        var preparedParameters45 = new DownloadLogParameters(outcome.Dataset.ToString(), outcome.Provider, outcome.Scope, outcome.ValueDate, outcome.RequestedAtUtc, outcome.ImportCommandId, logCommandId, outcome.SourceTerminalEventId, outcome.SchemaVersion, outcome.Status.ToString(), outcome.StartedAtUtc, outcome.FinishedAtUtc, outcome.ElapsedMilliseconds, outcome.DownloadedRecordCount, outcome.PersistedRecordCount, outcome.ErrorCode, outcome.ErrorMessage, payloadSha256, BusinessClock.GetUtcNow().UtcDateTime);
         await _dbFactory.MarketDataDb.Use("DownloadLog.Insert", MarketDataDbSql.DownloadLogInsert)
             .SetParameters(preparedParameters45)
             .ExecuteCommandAsync(cancellationToken)

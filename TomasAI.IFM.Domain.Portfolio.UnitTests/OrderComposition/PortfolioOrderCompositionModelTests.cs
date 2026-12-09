@@ -11,6 +11,41 @@ namespace TomasAI.IFM.Domain.Portfolio.UnitTests.OrderComposition;
 
 public sealed class PortfolioOrderCompositionModelTests
 {
+    [Fact]
+    public async Task Versioned_stop_admission_retains_original_stress_and_charges_exact_stop_costs_against_normal_limits()
+    {
+        var original = Request();
+        var stop = new PortfolioFuturesStopRisk("ES.Daily.EntryStop.v1", 15, 50, 2, 25, 0, Guid.NewGuid(), 2, new('a',64));
+        var component = original.Body.Components[0];
+        var request = original with { Body = original.Body with { AssignedFundId=10, MaximumLoss=0, StressLoss=76042.50m,
+            BrokerEnvironment=PortfolioBrokerEnvironment.Emulator, BrokerAccountAlias="DU1", FuturesStopRisk=stop,
+            Components=[component with { Legs=[component.Legs[0] with { CashMultiplier=50 }] }] } };
+        var funding=new PortfolioFuturesFunding(PortfolioFuturesFunding.Version,1,0,25000,25000,1,1000,
+            stop.PolicyId,2,stop.PolicyHash,request.Body.EvidenceHash,"DU1",new(){EvidenceId=Guid.NewGuid(),Version=1,
+                ContentHash=new('c',64),Source="IBKR-Emulator/GrossContractMargin/v1",Environment="Emulator",
+                ObservedAtUtc=request.RequestedAtUtc,ValidUntilUtc=request.Body.ValidUntilUtc},"").Seal();
+        request=request with{Body=request.Body with{FuturesFunding=funding,RequiredCapital=funding.TotalCashFundingUsd}};
+        var book = Book(true) with { Environment="Emulator" };
+        book = book with { Funds=book.Funds.Select(fund=>fund with { Deployments=fund.Deployments.Select(deployment=>deployment with { MaximumRiskPerTrade=1000 }).ToArray() }).ToArray() };
+        var result = await PortfolioOrderCompositionModel.EvaluateAsync(request,book,2,Financial(book),new TestIdentityAllocator());
+        result.TradeOrders.Should().ContainSingle();
+        result.CapacityEffects.Should().ContainSingle();
+        result.CapacityEffects[0].Exposures.Where(x=>x.Measure==CapacityMeasure.LossCharge).Should().OnlyContain(x=>x.Amount==777);
+        request.Body.StressLoss.Should().Be(76042.50m);
+        result.CapacityEffects[0].Exposures.Where(x=>x.Measure==CapacityMeasure.Margin).Should().OnlyContain(x=>x.Amount==25000);
+        result.CapacityEffects[0].Exposures.Where(x=>x.Measure==CapacityMeasure.SettlementCash).Should().OnlyContain(x=>x.Amount==26001);
+        var insufficient=Financial(book).Select(value=>value with{AvailableCash=26000}).ToArray();
+        (await PortfolioOrderCompositionModel.EvaluateAsync(request,book,2,insufficient,new TestIdentityAllocator())).TradeOrders.Should().BeEmpty();
+        var lowMargin=book with{Funds=book.Funds.Select(fund=>fund with{Limits=fund.Limits.Select(limit=>limit.Measure==CapacityMeasure.Margin?limit with{Maximum=24000}:limit).ToArray()}).ToArray()};
+        (await PortfolioOrderCompositionModel.EvaluateAsync(request,lowMargin,2,Financial(lowMargin),new TestIdentityAllocator())).TradeOrders.Should().BeEmpty();
+        foreach(var changed in new PortfolioFuturesFunding?[]{null,funding with{MarginRequirementUsd=1},(funding with{PolicyId=Guid.NewGuid()}).Seal(),(funding with{ExecutionAccount="foreign"}).Seal(),(funding with{Evidence=funding.Evidence with{ObservedAtUtc=request.RequestedAtUtc.AddTicks(1)}}).Seal()})
+            await FluentActions.Awaiting(()=>PortfolioOrderCompositionModel.EvaluateAsync(request with{Body=request.Body with{FuturesFunding=changed}},book,2,Financial(book),new TestIdentityAllocator()).AsTask()).Should().ThrowAsync<ArgumentException>();
+        var tighter = book with { Funds=book.Funds.Select(fund=>fund with { Deployments=fund.Deployments.Select(deployment=>deployment with { MaximumRiskPerTrade=500 }).ToArray() }).ToArray() };
+        (await PortfolioOrderCompositionModel.EvaluateAsync(request,tighter,2,Financial(tighter),new TestIdentityAllocator())).TradeOrders.Should().BeEmpty();
+        (await PortfolioOrderCompositionModel.EvaluateAsync(request with { Body=request.Body with { FuturesStopRisk=null, FuturesFunding=null } },book,2,Financial(book),new TestIdentityAllocator())).TradeOrders.Should().BeEmpty();
+        var invalid=request with { Body=request.Body with { FuturesStopRisk=stop with { Multiplier=1 } } };
+        await FluentActions.Awaiting(()=>PortfolioOrderCompositionModel.EvaluateAsync(invalid,book,2,Financial(book),new TestIdentityAllocator()).AsTask()).Should().ThrowAsync<ArgumentException>();
+    }
     [Theory]
     [InlineData(null, 3)]
     [InlineData(11, 1)]

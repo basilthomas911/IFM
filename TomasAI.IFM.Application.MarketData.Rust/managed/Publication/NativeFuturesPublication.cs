@@ -30,6 +30,7 @@ public sealed class NativeFuturesPublication : IDisposable
     readonly ushort capacity;
     readonly Func<MarketDataLane,Guid,bool> isCurrent;
     readonly ITickLiveRouter? liveRouter;
+    readonly ReplayQuoteProjectionPolicy? replayProjection;
     int disposed;
     long sourceQuotes,sourceTrades,quoteBatches,quoteItems,tradeEvents,fullFlushes,partialFlushes,publicationFailures,processingFailures,started,completed;
     readonly long[][] laneMetrics=[new long[11],new long[11]];
@@ -44,7 +45,8 @@ public sealed class NativeFuturesPublication : IDisposable
         internal ITickQuoteBufferLease? Quotes;
         internal ushort Count;
         internal PendingQuote? Pending;
-        internal DateTimeOffset LastObserved;
+        internal DateTimeOffset LastObserved,LastBufferedQuoteObserved;
+        internal long ReservedQuoteSequence;
         internal long SourceAt,AcceptedAt,EventAt,MarketAt,DurableAt,Accepted;
     }
     sealed record PendingQuote(TickDataId Tick,Guid Event,Guid Command,DateTime Timestamp,QuoteEmissionReason Reason);
@@ -54,12 +56,13 @@ public sealed class NativeFuturesPublication : IDisposable
     /// The pool is a bounded application wire-buffer reservation, not a provider.</summary>
     public NativeFuturesPublication(ITickAggregationEventPublisher publisher,ITickQuoteBufferPool pool,DateOnly valueDate,
         Guid generation,IReadOnlyCollection<(MarketDataLane Lane,TickContractMapping Mapping)> mappings,ushort quoteCapacity,
-        Func<MarketDataLane,Guid,bool> isCurrent,ITickLiveRouter? liveRouter=null,Func<MarketDataLane,Guid>? sourceGeneration=null)
+        Func<MarketDataLane,Guid,bool> isCurrent,ITickLiveRouter? liveRouter=null,Func<MarketDataLane,Guid>? sourceGeneration=null,ReplayQuoteProjectionPolicy? replayProjection=null)
     {
         this.publisher=publisher??throw new ArgumentNullException(nameof(publisher));this.pool=pool??throw new ArgumentNullException(nameof(pool));
         this.isCurrent=isCurrent??throw new ArgumentNullException(nameof(isCurrent));
         this.liveRouter=liveRouter;
         this.sourceGeneration=sourceGeneration;
+        this.replayProjection=replayProjection;
         if(valueDate==default||generation==Guid.Empty||quoteCapacity is 0 or >4096||mappings.Count is <1 or >2048)throw new ArgumentException("Qualified futures publication inputs are required.");
         date=valueDate;this.generation=generation;capacity=quoteCapacity;
         foreach(var(lane,mapping)in mappings)
@@ -84,7 +87,9 @@ public sealed class NativeFuturesPublication : IDisposable
     TickDataEntityId Entity(State state)=>new(state.Mapping.ContractId,date,state.Mapping.AssetTypeId);
     Guid Generation(State state)=>sourceGeneration?.Invoke(state.Lane)??generation;
     PendingQuote Pending(State state,QuoteEmissionReason reason,DateTimeOffset observed)=>state.Pending??=new(
-        new(state.Mapping.ContractId,date,checked(state.Sequence+1),observed.UtcDateTime),Guid.NewGuid(),Guid.NewGuid(),observed.UtcDateTime,reason);
+        new(state.Mapping.ContractId,date,replayProjection is null?checked(state.Sequence+1):state.ReservedQuoteSequence,
+            (replayProjection is null?observed:state.LastBufferedQuoteObserved).UtcDateTime),Guid.NewGuid(),Guid.NewGuid(),
+            (replayProjection is null?observed:state.LastBufferedQuoteObserved).UtcDateTime,reason);
 
     async ValueTask FlushAsync(State state,QuoteEmissionReason reason,DateTimeOffset observed,CancellationToken token)
     {
@@ -103,7 +108,7 @@ public sealed class NativeFuturesPublication : IDisposable
         Interlocked.Increment(ref quoteBatches);Interlocked.Add(ref quoteItems,state.Count);Record(state.Lane,2);Record(state.Lane,3,state.Count);
         if(pending.Reason==QuoteEmissionReason.BufferFull){Interlocked.Increment(ref fullFlushes);Record(state.Lane,5);}else{Interlocked.Increment(ref partialFlushes);Record(state.Lane,6);}
         Interlocked.Exchange(ref state.DurableAt,observed.UtcTicks);
-        state.Sequence=pending.Tick.SequenceId;state.Quotes=null;state.Count=0;state.Pending=null;
+        if(replayProjection is null)state.Sequence=pending.Tick.SequenceId;state.Quotes=null;state.Count=0;state.Pending=null;
     }
     async ValueTask MarketAsync(State state,FuturesMarketPriceSnapshot snapshot,FuturesMarketPriceUpdateSource source,DateTimeOffset observed,
         CancellationToken token,FuturesTickTradeDataChangedEvent? trade=null,FuturesVwapSourceCheckpoint? checkpoint=null)
@@ -202,18 +207,24 @@ public sealed class NativeFuturesPublication : IDisposable
             if(state.Mapping.ContractDetails?.Ticker=="VX")await MarketAsync(state,market,FuturesMarketPriceUpdateSource.Quote,observed,token).ConfigureAwait(false);
             if(liveRouter?.IsActive(state.Mapping.ContractId)==true)await liveRouter.RouteAsync(new LiveTickQuoteServiceEvent(Guid.NewGuid(),state.Mapping.ContractId,date,
                 state.Mapping.AssetTypeId,state.Mapping.Dataset,state.Mapping.DefinitionDate,checked((ushort)(Field(source,4)&0xffff)),source.Instrument,RawQuote(source)),token).ConfigureAwait(false);
-            if(state.Count==capacity)await FlushAsync(state,QuoteEmissionReason.BufferFull,observed,token).ConfigureAwait(false);
+            var immediate=replayProjection is not null&&!replayProjection.CanBuffer;
+            if(state.Count==capacity||immediate&&state.Count>0)await FlushAsync(state,QuoteEmissionReason.BufferFull,observed,token).ConfigureAwait(false);
             state.Quotes??=await pool.RentAsync(capacity,token).ConfigureAwait(false);
             state.Quotes.Buffer[state.Count++]=RawQuote(source);
-            if(state.Count==capacity)await FlushAsync(state,QuoteEmissionReason.BufferFull,observed,token).ConfigureAwait(false);
+            state.LastBufferedQuoteObserved=observed;
+            if(replayProjection is not null)state.ReservedQuoteSequence=state.Sequence=checked(state.Sequence+1);
+            if(state.Count==capacity||immediate)await FlushAsync(state,QuoteEmissionReason.BufferFull,observed,token).ConfigureAwait(false);
         }
         else if(source.Kind==2&&frame.Update is 2 or 3)
         {
+            if(replayProjection is not null)await FlushAsync(state,QuoteEmissionReason.TradeObserved,observed,token).ConfigureAwait(false);
             await VwapAsync(state,frame,market,observed,token).ConfigureAwait(false);
             if(liveRouter?.IsActive(state.Mapping.ContractId)==true)await liveRouter.RouteAsync(new LiveTickTradeServiceEvent(Guid.NewGuid(),state.Mapping.ContractId,date,
                 state.Mapping.AssetTypeId,state.Mapping.Dataset,state.Mapping.DefinitionDate,checked((ushort)(Field(source,4)&0xffff)),source.Instrument,RawTrade(source)),token).ConfigureAwait(false);
             var pending=state.Count>0?Pending(state,QuoteEmissionReason.TradeObserved,observed):null;
-            var trade=frame.Update==3?Trade(state,source,observed,checked(state.Sequence+(pending is null?1:2))):null;
+            // Both update codes represent accepted executions. Code 2 keeps the
+            // same price, but still advances trade ordinal, volume and bar time.
+            var trade=Trade(state,source,observed,checked(state.Sequence+(replayProjection is not null||pending is null?1:2)));
             await FlushAsync(state,QuoteEmissionReason.TradeObserved,observed,token).ConfigureAwait(false);
             if(trade is not null){await MarketAsync(state,market,FuturesMarketPriceUpdateSource.Trade,observed,token,trade).ConfigureAwait(false);state.Sequence=trade.TickDataId.SequenceId;}
         }
@@ -227,6 +238,9 @@ public sealed class NativeFuturesPublication : IDisposable
         ObjectDisposedException.ThrowIf(Volatile.Read(ref disposed)!=0,this);
         foreach(var state in states.Values)await FlushAsync(state,reason,observed,token).ConfigureAwait(false);
     }
+    /// <summary>Pending immutable raw rows still owned by this assembler.</summary>
+    public int PendingQuoteCount=>states.Values.Sum(state=>(int)state.Count);
+
     /// <summary>Emergency retirement after the serialized delivery callback has
     /// joined. Drops stale application quote buffers instead of publishing them
     /// into a replacement source. Independent lanes retain their own buffers.</summary>

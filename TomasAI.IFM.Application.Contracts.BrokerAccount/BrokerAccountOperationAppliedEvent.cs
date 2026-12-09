@@ -5,11 +5,11 @@ using TomasAI.IFM.Shared.EventSourcing;
 namespace TomasAI.IFM.Domain.BrokerAccount.Contracts;
 
 /// <summary>Full account state with a named operation and a public projection outcome.</summary>
-[MessagePackObject]
+[MessagePackObject(AllowPrivate = true)]
 public record BrokerAccountOperationAppliedEvent : BrokerAccountChangedEvent, IRequireDurableProjection
 {
-    bool IRequireDurableProjection.RequiresDurableProjection => true;
-    DurableProjectionRequirement IRequireDurableProjection.RequiredProjection =>
+    [IgnoreMember] bool IRequireDurableProjection.RequiresDurableProjection => true;
+    [IgnoreMember] DurableProjectionRequirement IRequireDurableProjection.RequiredProjection =>
         new("BrokerAccountCommandActor", "BrokerAccountEventProjector", EventProjectorStageType.ApplyProjection);
 
     [Key(9)] public BrokerAccountOperation Operation { get; init; }

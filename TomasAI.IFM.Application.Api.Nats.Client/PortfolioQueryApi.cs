@@ -11,7 +11,7 @@ using TomasAI.IFM.Shared.EventSourcing;
 namespace TomasAI.IFM.Application.Api.Nats.Client;
 
 /// <summary>Production typed NATS client for every public Portfolio read operation.</summary>
-public sealed class PortfolioQueryApi(IActorProducer actorProducer) : NatsClientApi(actorProducer), IPortfolioQueryApi
+public sealed class PortfolioQueryApi(IActorProducer actorProducer, TimeProvider? timeProvider = null) : NatsClientApi(actorProducer, timeProvider), IPortfolioQueryApi
 {
     public Task<ServiceResult<PortfolioReadModel>> GetPortfolioAsync(int portfolioId, long? version = null, CancellationToken cancellationToken = default) =>
         Send<GetPortfolioQuery, PortfolioReadModel>(GetPortfolioQuery.Verb, portfolioId.ToString(System.Globalization.CultureInfo.InvariantCulture), new(portfolioId, version), cancellationToken);
@@ -104,7 +104,7 @@ public sealed class PortfolioQueryApi(IActorProducer actorProducer) : NatsClient
         var subject = new ActorSubject(ActorType.Query, actor, verb, entityKey);
         var entityId = new ActorEntityId(entityKey);
         var correlationId = PortfolioRequestCorrelation.CurrentOrNew();
-        var requestedOnUtc = DateTime.UtcNow;
+        var requestedOnUtc = BusinessTimeProvider.GetUtcNow().UtcDateTime;
         var access = PortfolioAccessScope.Current ?? PortfolioAccessContext.Reader($"interactive:{Environment.UserName}");
         object query = queryMessage switch
         {

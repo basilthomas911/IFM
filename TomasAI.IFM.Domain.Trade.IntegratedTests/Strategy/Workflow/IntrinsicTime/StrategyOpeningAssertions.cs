@@ -70,7 +70,7 @@ public sealed partial class TradeSelectionRuntimeTests
         if (latest!.Phase != StrategyExecutionHandoffPhase.Opened)
         {
             var diagnostic = await FinancialBoundaryTransactions().ExecuteOnceAsync(async (db, ct) =>
-                await db.ScalarAsync("SELECT jsonb_build_object('intents',(SELECT count(*) FROM portfolio_financial.broker_accounting_intent WHERE portfolio_id=$1),'receipts',(SELECT count(*) FROM portfolio_financial.financial_operation_receipt WHERE portfolio_id=$1),'capacity',(SELECT count(*) FROM portfolio_financial.accepted_execution_capacity WHERE portfolio_id=$1))::text;", [latest.Order.Id.PortfolioId], ct), token);
+                await db.ScalarAsync("SELECT jsonb_build_object('intents',(SELECT count(*) FROM portfolio_financial.broker_accounting_intent WHERE portfolio_id=$1),'receipts',(SELECT count(*) FROM portfolio_financial.financial_operation_receipt WHERE portfolio_id=$1),'capacity',(SELECT count(*) FROM portfolio_financial.accepted_execution_capacity WHERE portfolio_id=$1),'projectionFailures',(SELECT jsonb_agg(jsonb_build_object('event',eventid,'projector',projectorname,'outcome',outcome,'error',errormessage)) FROM event_projector_state WHERE errormessage<>''))::text;", [latest.Order.Id.PortfolioId], ct), token);
             output.WriteLine($"Opening settlement diagnostic: workflow lineage={latest.Execution?.Order.StrategyWorkflowId}; {diagnostic}");
         }
         latest!.Phase.Should().Be(StrategyExecutionHandoffPhase.Opened, latest.ReconciliationReason + "; execution=" + latest.Execution?.Status + "; broker reason=" + latest.Execution?.RejectionDetail);

@@ -36,7 +36,8 @@ public sealed class ServerLauncherContext : IAsyncDisposable
         ServerManagerOptions options,
         IMainWindowViewModel viewModel,
         MainWindow console,
-        bool enableDevelopmentProcessOwnership)
+        bool enableDevelopmentProcessOwnership,
+        TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackSessionLease? stackLease = null)
     {
         ArgumentNullException.ThrowIfNull(console);
         ArgumentNullException.ThrowIfNull(options);
@@ -65,7 +66,7 @@ public sealed class ServerLauncherContext : IAsyncDisposable
             useDevelopmentKillOnCloseJob: enableDevelopmentProcessOwnership,
             runningProcessesChanged: _developmentSession is null
                 ? null
-                : processes => _developmentSession.Record(processes));
+                : processes => _developmentSession.Record(processes), stackLease: stackLease);
         _notifyIcon = CreateNotifyIcon();
         if (_developmentSession is not null && options.ApiRecoveryRestartEnabled)
         {

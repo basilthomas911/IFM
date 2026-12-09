@@ -20,7 +20,8 @@ public sealed class LatestMarketOutlookSnapshotPublisher(
     IDbContextFactory dbFactory,
     IActorSupervisor supervisor,
     MarketOutlookSnapshotPersistencePolicy persistencePolicy,
-    ILogger<LatestMarketOutlookSnapshotPublisher> logger, LivePipelineEvidence? healthEvidence = null)
+    ILogger<LatestMarketOutlookSnapshotPublisher> logger, LivePipelineEvidence? healthEvidence = null,
+    IReplayClockBinding? replayBinding = null, IReplayDurableEffectTracker? replayEffects = null)
     : BackgroundService, IMarketOutlookSnapshotPublisher
 {
     sealed record PendingSnapshot(MarketOutlookReadModel Snapshot, long Sequence);
@@ -59,7 +60,23 @@ public sealed class LatestMarketOutlookSnapshotPublisher(
         cancellationToken.ThrowIfCancellationRequested();
 
         var latest = snapshot with { SnapshotSource = persistencePolicy.SnapshotSource };
-        QueueLatest(update.EntityId, latest);
+        if (replayBinding is null) QueueLatest(update.EntityId, latest);
+        else
+        {
+            if (replayEffects is null) throw new InvalidOperationException("REPLAY.OUTLOOK.DURABLE_TRACKER_REQUIRED");
+            // Replay cannot wait for a future physical timer while its frame is
+            // draining. Persist the actual composed row inside this update's lease.
+            var payload = MessagePack.MessagePackSerializer.Serialize(latest,
+                MessagePack.MessagePackSerializerOptions.Standard.WithResolver(MessagePack.Resolvers.ContractlessStandardResolver.Instance)
+                    .WithCompression(MessagePack.MessagePackCompression.Lz4BlockArray), cancellationToken: cancellationToken);
+            var origin = MessageOrigins.ForPublication(latest, replayBinding.BusinessClock);
+            var effect = replayEffects.PrepareEffect(origin, "MarketOutlookSnapshot/" + update.UpdateId.ToString("N"),
+                Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(payload)));
+            await dbFactory.MarketDataDb.UpsertMarketOutlookSnapshotAsync(latest, Interlocked.Increment(ref sequence), cancellationToken).ConfigureAwait(false);
+            effect?.ConfirmCommitted();
+            effect?.ConfirmDispatched();
+            healthEvidence?.Record("Market Outlook storage", "ES", "Healthy", "Latest restart snapshot persisted.", latest.UpdatedAtUtc);
+        }
 
         var commandId = update.UpdateId == Guid.Empty ? Guid.NewGuid() : update.UpdateId;
         var notification = new MarketOutlookSnapshotInsertedEvent
@@ -85,6 +102,8 @@ public sealed class LatestMarketOutlookSnapshotPublisher(
             throw new InvalidOperationException(
                 $"Latest Market Outlook notification for {update.EntityId.Format()} is invalid.");
 
+        if (replayBinding is not null) MessageOrigins.ForPublication(notification, replayBinding.BusinessClock);
+
         producer ??= supervisor.GetProducer(notification.Subject.ActorId);
         await producer.SendAsync<MarketOutlookSnapshotInsertedEvent, MarketOutlookEntityId>(
             notification.Subject,
@@ -97,6 +116,12 @@ public sealed class LatestMarketOutlookSnapshotPublisher(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (replayBinding is not null)
+        {
+            try { await Task.Delay(Timeout.InfiniteTimeSpan, TimeProvider.System, stoppingToken).ConfigureAwait(false); }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
+            return;
+        }
         var interval = persistencePolicy.PersistenceInterval;
         if (interval <= TimeSpan.Zero)
             throw new InvalidOperationException("Market Outlook persistence interval must be positive.");

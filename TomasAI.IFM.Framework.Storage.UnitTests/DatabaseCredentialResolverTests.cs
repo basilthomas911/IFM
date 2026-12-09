@@ -37,6 +37,7 @@ public sealed class DatabaseCredentialResolverTests
     [InlineData("Staging", (int)DatabaseRuntimeEnvironment.Staging)]
     [InlineData("Prod", (int)DatabaseRuntimeEnvironment.Production)]
     [InlineData("Production", (int)DatabaseRuntimeEnvironment.Production)]
+    [InlineData("Backtesting", (int)DatabaseRuntimeEnvironment.Backtesting)]
     public void ResolveRuntimeEnvironment_NormalizesSupportedNames(
         string value,
         int expected)
@@ -67,10 +68,12 @@ public sealed class DatabaseCredentialResolverTests
     [InlineData((int)DatabaseProvider.Postgres, (int)DatabaseRuntimeEnvironment.Test, "POSTGRES_TEST_KEY")]
     [InlineData((int)DatabaseProvider.Postgres, (int)DatabaseRuntimeEnvironment.Staging, "POSTGRES_STAGING_KEY")]
     [InlineData((int)DatabaseProvider.Postgres, (int)DatabaseRuntimeEnvironment.Production, "POSTGRES_PROD_KEY")]
+    [InlineData((int)DatabaseProvider.Postgres, (int)DatabaseRuntimeEnvironment.Backtesting, "POSTGRES_BACKTEST_KEY")]
     [InlineData((int)DatabaseProvider.ScyllaDb, (int)DatabaseRuntimeEnvironment.Development, "SCYLLADB_DEV_KEY")]
     [InlineData((int)DatabaseProvider.ScyllaDb, (int)DatabaseRuntimeEnvironment.Test, "SCYLLADB_TEST_KEY")]
     [InlineData((int)DatabaseProvider.ScyllaDb, (int)DatabaseRuntimeEnvironment.Staging, "SCYLLADB_STAGING_KEY")]
     [InlineData((int)DatabaseProvider.ScyllaDb, (int)DatabaseRuntimeEnvironment.Production, "SCYLLADB_PROD_KEY")]
+    [InlineData((int)DatabaseProvider.ScyllaDb, (int)DatabaseRuntimeEnvironment.Backtesting, "SCYLLADB_BACKTEST_KEY")]
     public void GetEnvironmentVariableName_ReturnsProviderEnvironmentKey(
         int provider,
         int environment,

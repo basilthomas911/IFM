@@ -48,8 +48,9 @@ public sealed record ExecuteRiskManagementPipelineCommand : ICommand<RiskManagem
     /// <param name="incrementalLossReserve">The IncrementalLossReserve field.</param>
     /// <param name="inputSha256">The InputSha256 field.</param>
     /// <param name="configurationPayloadSha256">The ConfigurationPayloadSha256 field.</param>
+    /// <param name="esDailyStopEvidence">Optional frozen evidence for the explicit versioned stop-risk basis.</param>
     [SerializationConstructor]
-    public ExecuteRiskManagementPipelineCommand(short schemaVersion, Guid commandId, ActorSubject subject, bool postEvents, RiskManagementExecutionId entityId, int errorCode, BoundedContextName routeTo, long inputWorkflowRevision, Guid correlationId, Guid causationId, DateTime requestedAtUtc, DateTime expiresAtUtc, DateTime evaluatedAtUtc, StrategyStageResultEnvelope regimeResult, StrategyStageResultEnvelope marketConditionResult, StrategyStageResultEnvelope selectionResult, StrategyStageResultEnvelope compositionResult, MarketCompositionSnapshot marketSnapshot, RiskSizingPolicy policy, Guid policyId, long policyVersion, string policyHash, RiskSizingAuthority sizingAuthority, FinancialAuthorityReference authority, ImmutableArray<RiskQuantityFunding> funding, decimal incrementalLossReserve, string inputSha256, string configurationPayloadSha256)
+    public ExecuteRiskManagementPipelineCommand(short schemaVersion, Guid commandId, ActorSubject subject, bool postEvents, RiskManagementExecutionId entityId, int errorCode, BoundedContextName routeTo, long inputWorkflowRevision, Guid correlationId, Guid causationId, DateTime requestedAtUtc, DateTime expiresAtUtc, DateTime evaluatedAtUtc, StrategyStageResultEnvelope regimeResult, StrategyStageResultEnvelope marketConditionResult, StrategyStageResultEnvelope selectionResult, StrategyStageResultEnvelope compositionResult, MarketCompositionSnapshot marketSnapshot, RiskSizingPolicy policy, Guid policyId, long policyVersion, string policyHash, RiskSizingAuthority sizingAuthority, FinancialAuthorityReference authority, ImmutableArray<RiskQuantityFunding> funding, decimal incrementalLossReserve, string inputSha256, string configurationPayloadSha256, EsDaily.EsDailyEntryEvidence? esDailyStopEvidence = null)
     {
         SchemaVersion = schemaVersion;
         CommandId = commandId;
@@ -79,6 +80,7 @@ public sealed record ExecuteRiskManagementPipelineCommand : ICommand<RiskManagem
         IncrementalLossReserve = incrementalLossReserve;
         InputSha256 = inputSha256;
         ConfigurationPayloadSha256 = configurationPayloadSha256;
+        EsDailyStopEvidence = esDailyStopEvidence;
     }
     public const string Actor = "RiskManagementPipelineFunction";
     public const string Verb = "Execute";
@@ -112,6 +114,7 @@ public sealed record ExecuteRiskManagementPipelineCommand : ICommand<RiskManagem
     [Key(26)] public string InputSha256 { get; init; } = "";
     /// <summary>Exact published configuration payload, including emulator method and funding parameters.</summary>
     [Key(27)] public string ConfigurationPayloadSha256 { get; init; } = "";
+    [Key(28), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] public EsDaily.EsDailyEntryEvidence? EsDailyStopEvidence { get; init; }
     [IgnoreMember] public IntrinsicTimeStrategyWorkflowEntityId WorkflowEntityId => EntityId.WorkflowEntityId;
     [IgnoreMember] public StrategyWorkflowId WorkflowId => EntityId.WorkflowId;
     [IgnoreMember] public string CommandName => nameof(ExecuteRiskManagementPipelineCommand);
@@ -121,3 +124,4 @@ public sealed record ExecuteRiskManagementPipelineCommand : ICommand<RiskManagem
     [IgnoreMember] public string OriginatedBy => EventSource;
     public string Fingerprint() => RiskContracts.Hash(global::TomasAI.IFM.Shared.EventModelActor.MessageOrigins.Copy(this, this with { InputSha256 = "" }));
 }
+

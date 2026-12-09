@@ -35,7 +35,7 @@ public class FuturesBarDataEventActor(IEventActorContext<FuturesBarDataEventActo
     protected IFuturesBarDataEventContext EventContext { get; } = IsArgumentNull.Named(actorContext as IFuturesBarDataEventContext, nameof(actorContext))!;
     readonly ILogger<FuturesBarDataEventActor> _logger = IsArgumentNull.Set(actorContext.Logger);
     readonly FuturesBarDataEventParameters _eventParameters = new(
-        ((IFuturesBarDataEventContext)actorContext).FuturesBarDataTimer, ((IFuturesBarDataEventContext)actorContext).MarketDataApi, ((IFuturesBarDataEventContext)actorContext).StatusConsoleWriter, actorContext.Logger);
+        ((IFuturesBarDataEventContext)actorContext).FuturesBarDataTimer, ((IFuturesBarDataEventContext)actorContext).MarketDataApi, ((IFuturesBarDataEventContext)actorContext).StatusConsoleWriter, actorContext.Logger, ((IFuturesBarDataEventContext)actorContext).BusinessClock);
     readonly IReadOnlyDictionary<Type, Func<IEvent, IFuturesBarDataEventContext, IEventActorContext, IEventActorContext, FuturesBarDataEventParameters, ILogger<FuturesBarDataEventActor>, ValueTask<bool>>> _receiveMap = new Dictionary<Type, Func<IEvent, IFuturesBarDataEventContext, IEventActorContext, IEventActorContext, FuturesBarDataEventParameters, ILogger<FuturesBarDataEventActor>, ValueTask<bool>>>()
     {
         [typeof(FuturesBarDataStreamingStartedEvent)] = async (evt, context, commandApi, eventApi, eventParams, logger) =>

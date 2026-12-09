@@ -63,6 +63,7 @@ public static class UpdateFuturesPositionMarketPrice
         /// <returns>The private futures-position state-change event.</returns>
         FuturesPositionChangedEvent CreateFuturesPositionChangedEvent(StrategyPositionSnapshot snapshot) => new()
         {
+            Id = Model.FuturesPositionSourceIdentity.Create(command, snapshot),
             CommandId = command.CommandId,
             Subject = new(ActorType.Event, "FuturesTradePositionEvent", FuturesPositionChangedEvent.Verb, command.EntityId.Format()),
 

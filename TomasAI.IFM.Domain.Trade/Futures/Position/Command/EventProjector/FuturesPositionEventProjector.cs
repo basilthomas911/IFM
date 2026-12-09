@@ -1,3 +1,4 @@
+using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution;
 using TomasAI.IFM.Domain.Trade.Persistence;
 using System.Collections.Immutable;
 using TomasAI.IFM.Application.EventProjector;
@@ -26,7 +27,13 @@ public sealed class FuturesPositionEventProjector : ConventionalEventProjector<F
     public override IReadOnlyCollection<EventProjectionDescriptor> ProjectionDescriptors => descriptors;
     public override IReadOnlyCollection<Type> ProjectedEventTypes => [typeof(FuturesPositionChangedEvent), typeof(FuturesTradePlanUpdatedEvent)];
 
-    Task ProjectAsync(FuturesPositionChangedEvent changed) => changed.HistoricalEndOfDay is not null ? Task.CompletedTask : PositionProjectionActions.ProjectAsync(context, context.DbFactory, changed, FuturesTradePositionCommandActor.ActorName, FuturesRealtimeActor.ActorName, FuturesTradePositionRealtimeActor.ActorName);
+    async Task ProjectAsync(FuturesPositionChangedEvent changed, ProjectionExecutionContext projection)
+    {
+        if (changed.HistoricalEndOfDay is not null) return;
+        await PositionProjectionActions.ProjectAsync(context, context.DbFactory, changed, FuturesTradePositionCommandActor.ActorName, FuturesRealtimeActor.ActorName, FuturesTradePositionRealtimeActor.ActorName).ConfigureAwait(false);
+        if (changed.State.DailyFuturesEntry?.EsDaily is not null)
+            await context.Container.Resolve<CanonicalSubscriptionOwnershipBridge>().ProjectAsync(changed, projection).ConfigureAwait(false);
+    }
     Task ProjectTradePlanAsync(FuturesTradePlanUpdatedEvent updated, CancellationToken cancellationToken) =>
         string.Equals(context.DbFactory.TradePlanDb.ProviderName, "System.Data.Postgres", StringComparison.Ordinal)
             ? Task.CompletedTask // Required rows already committed with the source event.

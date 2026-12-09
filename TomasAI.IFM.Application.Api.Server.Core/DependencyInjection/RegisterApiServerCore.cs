@@ -136,13 +136,22 @@ public static partial class CoreServiceRegistration
 {
     public static IServiceCollection RegisterServices(IServiceCollection services, ConfigurationManager config, Microsoft.Extensions.Logging.ILogger logger, IHostEnvironment? hostEnvironment = null, TimeProvider? timeProvider = null)
     {
-        var siContainer = services.GetSimpleInjectorContainer();
         var clockRegistration = services.LastOrDefault(x => x.ServiceType == typeof(TimeProvider));
         if (clockRegistration is not null && clockRegistration.ImplementationInstance is not TimeProvider)
             throw new InvalidOperationException("Register the shared TimeProvider as an explicit singleton instance before configuring both containers.");
         var businessClock = clockRegistration?.ImplementationInstance as TimeProvider ?? timeProvider ?? TimeProvider.System;
         if (timeProvider is not null && !ReferenceEquals(timeProvider, businessClock))
             throw new InvalidOperationException("Both application containers must use the same TimeProvider instance.");
+        if (hostEnvironment?.IsEnvironment("Backtesting") == true
+            || businessClock is TomasAI.IFM.Shared.Time.IMessageClockIdentity { RunId: not null, ClockDomainId: var domain }
+                && domain.StartsWith("backtesting/", StringComparison.Ordinal))
+        {
+            var mutableDirectory = config["Backtesting:MutableDirectory"];
+            if (string.IsNullOrWhiteSpace(mutableDirectory) || !Path.IsPathFullyQualified(mutableDirectory))
+                throw new InvalidOperationException("BACKTEST.RUN_DIRECTORY_REQUIRED_BEFORE_REGISTRATION");
+            TomasAI.IFM.Application.Api.Server.Core.Startup.Application.BacktestingRunStoragePaths.Require(config, mutableDirectory);
+        }
+        var siContainer = services.GetSimpleInjectorContainer();
         if (clockRegistration is null) services.AddSingleton<TimeProvider>(businessClock);
         var physicalTime = new TomasAI.IFM.Shared.Time.PhysicalTime();
         services.AddSingleton(physicalTime);

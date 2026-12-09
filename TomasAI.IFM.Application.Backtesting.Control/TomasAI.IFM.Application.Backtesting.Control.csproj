@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup><InternalsVisibleTo Include="TomasAI.IFM.Application.Backtesting.UnitTests" /></ItemGroup>
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../TomasAI.IFM.Application.Backtesting/TomasAI.IFM.Application.Backtesting.csproj" />
+    <ProjectReference Include="../TomasAI.IFM.Domain.SystemAdmin.Backtesting/TomasAI.IFM.Domain.SystemAdmin.Backtesting.csproj" />
+    <ProjectReference Include="../TomasAI.IFM.Framework.Messaging.Nats/TomasAI.IFM.Framework.Messaging.Nats.csproj" />
+    <ProjectReference Include="../TomasAI.IFM.Application.HostLifecycle/TomasAI.IFM.Application.HostLifecycle.csproj" />
+  </ItemGroup>
+</Project>

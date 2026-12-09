@@ -12,7 +12,16 @@ public sealed record EmulatorScenario(
     int MaximumStrategyUnitsPerFill = int.MaxValue,
     EmulatorFaultProfile? Faults = null,
     string IsolationScope = "isolated-test",
-    bool RequirePublishedMarketQuotes = false)
+    bool RequirePublishedMarketQuotes = false,
+    string FuturesCashPolicy = EmulatorFuturesCashPolicies.LegacyPrincipal,
+    decimal? IntradayFuturesMarginPerContractUsd = null,
+    int ReplaySlippageTicks = 0, TimeSpan? ReplayBrokerResponseLatency = null)
 {
     public static EmulatorScenario Development(string accountAlias) => new(accountAlias, "USD", 1_000_000m, 0.65m, TimeSpan.FromSeconds(2));
+}
+
+public static class EmulatorFuturesCashPolicies
+{
+    public const string LegacyPrincipal = "LegacyPrincipal.v1";
+    public const string IntradayEsVariationMargin = "IntradayEsVariationMargin.v1";
 }

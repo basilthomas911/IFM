@@ -16,6 +16,47 @@ public sealed class ApplicationStartupWorkflowTests
 {
     static readonly DateOnly ValueDate = new(2026, 9, 2);
 
+    [Theory]
+    [InlineData(ApplicationLifecycleState.Running)]
+    [InlineData(ApplicationLifecycleState.Degraded)]
+    [InlineData(ApplicationLifecycleState.Failed)]
+    [InlineData(ApplicationLifecycleState.ScheduledStopped)]
+    public async Task Completed_command_redelivery_preserves_its_terminal_snapshot_without_new_effects(ApplicationLifecycleState state)
+    {
+        var activities = new RecordingActivities(); var context = new TestContext(activities); var original = Event();
+        var terminal = new ApplicationStartupStatus { State = state, ValueDate = ValueDate, CommandId = original.CommandId,
+            Summary = "Original terminal result" };
+        context.StartupStatusStore.Set(terminal);
+        await original.ExecuteAsync(context, context.Logger, default);
+        Assert.Same(terminal, context.StartupStatusStore.Current);
+        Assert.Empty(activities.Executed); Assert.Empty(context.SentEvents);
+    }
+
+    [Fact]
+    public async Task Fresh_command_after_failure_can_retry_the_normal_startup_plan()
+    {
+        var activities = new RecordingActivities(); var context = new TestContext(activities); var original = Event();
+        context.StartupStatusStore.Set(new() { State = ApplicationLifecycleState.Failed, ValueDate = ValueDate, CommandId = original.CommandId });
+        await (original with { CommandId = Guid.NewGuid(), Id = Guid.NewGuid() }).ExecuteAsync(context, context.Logger, default);
+        Assert.Equal(ApplicationStartupPlan.Activities.Count, activities.Executed.Count);
+        Assert.Equal(ApplicationLifecycleState.Running, context.StartupStatusStore.Current.State);
+    }
+
+    [Fact]
+    public async Task Reopening_a_scheduled_stopped_date_requires_a_fresh_command_and_requalifies_all_activities()
+    {
+        var activities = new RecordingActivities();
+        var context = new TestContext(activities);
+        var original = Event();
+        context.StartupStatusStore.Set(new() { State = ApplicationLifecycleState.ScheduledStopped,
+            ValueDate = ValueDate, CommandId = original.CommandId });
+        await original.ExecuteAsync(context, context.Logger, default);
+        Assert.Empty(activities.Executed);
+        await (original with { CommandId = Guid.NewGuid(), Id = Guid.NewGuid() }).ExecuteAsync(context, context.Logger, default);
+        Assert.Equal(ApplicationStartupPlan.Activities.Count, activities.Executed.Count);
+        Assert.Equal(ApplicationLifecycleState.Running, context.StartupStatusStore.Current.State);
+    }
+
     [Fact]
     public async Task Unsupported_shutdown_publishes_a_correlated_failure()
     {

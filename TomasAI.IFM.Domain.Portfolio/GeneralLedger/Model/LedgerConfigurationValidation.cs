@@ -25,7 +25,7 @@ public static class LedgerConfigurationValidation
                 Add(body.PeriodId != Guid.Empty && body.PeriodStart != default && body.PeriodEnd >= body.PeriodStart, "An identified valid period is required.");
             if (body.Action is LedgerConfigurationAction.ClosePeriod or LedgerConfigurationAction.ReopenPeriod)
                 Add(body.PeriodId != Guid.Empty && body.ExpectedVersion > 0, "Exact period identity/version is required.");
-            if (body.Action is LedgerConfigurationAction.CreateBook or LedgerConfigurationAction.RefreshAuthority or LedgerConfigurationAction.QualifyDevelopmentBook)
+            if (body.Action is LedgerConfigurationAction.CreateBook or LedgerConfigurationAction.RefreshAuthority or LedgerConfigurationAction.QualifyDevelopmentBook or LedgerConfigurationAction.QualifyBacktestingBook)
             {
                 Add(body.Book is not null && body.Book.BookId == body.BookId && body.Book.PortfolioId == request.PortfolioId, "Book scope must match the request.");
                 if (body.Book is { } book)
@@ -41,9 +41,9 @@ public static class LedgerConfigurationValidation
             Add(body.Accounts.Select(x => (x.AccountId, x.Version)).Distinct().Count() == body.Accounts.Length, "Duplicate account versions are prohibited.");
             Add(body.Rules.Select(x => (x.RuleId, x.Version)).Distinct().Count() == body.Rules.Length, "Duplicate rule versions are prohibited.");
             ValidateAccountAndRuleDefinitions(errors, body);
-            if (body.Action == LedgerConfigurationAction.QualifyDevelopmentBook)
-                Add(body.ReconciliationId is not null && body.Book is { MigrationQualified: false, Environment: "Emulator" } && body.Book.Funds.All(x => !x.CanSpend), "Development qualification requires reconciliation and an unqualified non-spending book.");
-            if (body.Action is LedgerConfigurationAction.Reconcile or LedgerConfigurationAction.ClosePeriod or LedgerConfigurationAction.RefreshAuthority or LedgerConfigurationAction.QualifyDevelopmentBook)
+            if (body.Action is LedgerConfigurationAction.QualifyDevelopmentBook or LedgerConfigurationAction.QualifyBacktestingBook)
+                Add(body.ReconciliationId is not null && body.Book is { MigrationQualified: false, Environment: "Emulator" } && body.Book.Funds.All(x => !x.CanSpend), "Simulated qualification requires reconciliation and an unqualified non-spending book.");
+            if (body.Action is LedgerConfigurationAction.Reconcile or LedgerConfigurationAction.ClosePeriod or LedgerConfigurationAction.RefreshAuthority or LedgerConfigurationAction.QualifyDevelopmentBook or LedgerConfigurationAction.QualifyBacktestingBook)
                 Add(!string.IsNullOrWhiteSpace(body.SourceCut), "A source watermark is required.");
             return errors;
             void Add(bool valid, string message) { if (!valid) errors.Add(new(FinancialReasons.InvalidContract.ToString(System.Globalization.CultureInfo.InvariantCulture), message)); }

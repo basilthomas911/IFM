@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "scope": {
+    "runId": "11111111-1111-1111-1111-111111111111",
+    "generation": 1,
+    "requestSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "targetRegistrySha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "sourceManifestSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "strategyPresetSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "portfolioId": 1,
+    "fundId": 2,
+    "revision": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "throughLogicalUtc": "2026-11-04T21:00:00+00:00",
+    "observedAtUtc": "2026-11-04T21:00:00+00:00",
+    "financialRevision": 8,
+    "consistencyBasis": "Synthetic serializer fixture; not market/financial evidence",
+    "sourceReadStartedUtc": "2026-11-04T21:00:00+00:00",
+    "sourceReadEndedUtc": "2026-11-04T21:00:00+00:00",
+    "isTerminal": true,
+    "coverage": {
+      "fixtureKind": "SyntheticSerializationFixture_NotHistorical"
+    }
+  },
+  "availability": "Ready",
+  "availabilityReason": null,
+  "period": "2026-11-04",
+  "position": {
+    "positionId": "Position/ES:1001",
+    "tradeId": "1001",
+    "executionAttemptId": "22222222-2222-2222-2222-222222222222",
+    "policy": "SyntheticSerializationOnly",
+    "contractId": "ES20261218",
+    "side": "Long",
+    "status": "Closed",
+    "quantity": 1,
+    "openQuantity": 0,
+    "openedAtUtc": "2026-11-04T14:30:00+00:00",
+    "closedAtUtc": "2026-11-04T14:30:36+00:00",
+    "entryValueDate": "2026-11-04",
+    "closeValueDate": "2026-11-04",
+    "metrics": {
+      "grossPnlUsd": {
+        "value": "50.00",
+        "unit": "USD",
+        "basis": "Synthetic DTO serialization only",
+        "unavailableReason": null
+      },
+      "feesUsd": {
+        "value": "2.00",
+        "unit": "USD",
+        "basis": "Synthetic DTO serialization only",
+        "unavailableReason": null
+      },
+      "netPnlUsd": {
+        "value": "48.00",
+        "unit": "USD",
+        "basis": "Synthetic DTO serialization only",
+        "unavailableReason": null
+      },
+      "closedRoundTripGrossUsd": {
+        "value": "50.00",
+        "unit": "USD",
+        "basis": "Synthetic DTO serialization only",
+        "unavailableReason": null
+      },
+      "closedRoundTripFeesUsd": {
+        "value": "2.00",
+        "unit": "USD",
+        "basis": "Synthetic DTO serialization only",
+        "unavailableReason": null
+      },
+      "closedRoundTripNetUsd": {
+        "value": "48.00",
+        "unit": "USD",
+        "basis": "Synthetic DTO serialization only",
+        "unavailableReason": null
+      },
+      "closedTrades": {
+        "value": "1",
+        "unit": "count",
+        "basis": "Synthetic DTO serialization only",
+        "unavailableReason": null
+      },
+      "wins": {
+        "value": "1",
+        "unit": "count",
+        "basis": "Synthetic DTO serialization only",
+        "unavailableReason": null
+      },
+      "losses": {
+        "value": "0",
+        "unit": "count",
+        "basis": "Synthetic DTO serialization only",
+        "unavailableReason": null
+      },
+      "breakevens": {
+        "value": "0",
+        "unit": "count",
+        "basis": "Synthetic DTO serialization only",
+        "unavailableReason": null
+      },
+      "winRate": {
+        "value": "100.00",
+        "unit": "%",
+        "basis": "Synthetic DTO serialization only",
+        "unavailableReason": null
+      },
+      "lossRate": {
+        "value": "0.00",
+        "unit": "%",
+        "basis": "Synthetic DTO serialization only",
+        "unavailableReason": null
+      },
+      "maximumClosedEquityDrawdownUsd": {
+        "value": "0.00",
+        "unit": "USD",
+        "basis": "Synthetic DTO serialization only",
+        "unavailableReason": null
+      },
+      "dailyMtmSharpe": {
+        "value": null,
+        "unit": "ratio",
+        "basis": "Complete eligible daily equity required",
+        "unavailableReason": "InsufficientCompleteDailyEquity"
+      }
+    }
+  },
+  "decisionId": "55555555-5555-5555-5555-555555555555",
+  "openingWorkflowId": "66666666-6666-6666-6666-666666666666",
+  "detectorPolicy": "SyntheticSerializationOnly",
+  "asOfUtc": "2026-11-04T21:00:00+00:00",
+  "cashMultiplier": "50",
+  "fills": [
+    {
+      "executionFillId": "77777777-7777-7777-7777-777777777777",
+      "executionAttemptId": "22222222-2222-2222-2222-222222222222",
+      "componentId": "33333333-3333-3333-3333-333333333333",
+      "tradeLegId": "44444444-4444-4444-4444-444444444444",
+      "externalExecutionId": "synthetic-serialization-Opening",
+      "contractId": "ES20261218",
+      "role": "Opening",
+      "signedQuantity": 1,
+      "price": "6000.00",
+      "commissionUsd": "1.00",
+      "filledAtUtc": "2026-11-04T14:30:00+00:00"
+    },
+    {
+      "executionFillId": "88888888-8888-8888-8888-888888888888",
+      "executionAttemptId": "22222222-2222-2222-2222-222222222222",
+      "componentId": "33333333-3333-3333-3333-333333333333",
+      "tradeLegId": "44444444-4444-4444-4444-444444444444",
+      "externalExecutionId": "synthetic-serialization-Closing",
+      "contractId": "ES20261218",
+      "role": "Closing",
+      "signedQuantity": -1,
+      "price": "6001.00",
+      "commissionUsd": "1.00",
+      "filledAtUtc": "2026-11-04T14:30:36+00:00"
+    }
+  ],
+  "coverage": {
+    "fixtureKind": "SyntheticSerializationFixture_NotHistorical",
+    "journalReferences": "Not included in this wire fixture"
+  }
+}

@@ -17,6 +17,40 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.TradeFlow;
 public sealed class FuturesRealtimeActorTests
 {
     static readonly DateTime Now = new(2026, 9, 12, 14, 0, 0, DateTimeKind.Utc);
+    sealed class FrameClock : TimeProvider, TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity
+    {
+        public string ClockDomainId=>"controlled-futures-routing";
+        public Guid? RunId { get; }=Guid.NewGuid(); public Guid? Generation { get; }=Guid.NewGuid();
+        public Guid? ReplayFrameId { get; }=Guid.NewGuid();
+        public override DateTimeOffset GetUtcNow()=>new(Now);
+        public IDisposable EnterReplayFrame(Guid runId,Guid generation,Guid frameId)=>throw new NotSupportedException();
+    }
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Routed_historical_position_update_uses_bound_clock_and_frame_or_fails_closed(bool bound)
+    {
+        var clock=new FrameClock();var actors=Substitute.For<IActorService>();ChangeTradeLegDataCommand? captured=null;
+        actors.SendAsync<ChangeTradeLegDataCommand,StrategyPositionId>(Arg.Any<ChangeTradeLegDataCommand>(),Arg.Any<StrategyPositionId>())
+            .Returns(call=> { captured=call.Arg<ChangeTradeLegDataCommand>(); return new ServiceResult<Guid>(captured.CommandId); });
+        var context=new FuturesRealtimeContext(Substitute.For<IActorSupervisor>(),Substitute.For<TomasAI.IFM.Application.Storage.IDbContextFactory>(),actors,
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<FuturesRealtimeActor>.Instance,new(),bound?clock:TimeProvider.System);
+        context.RouteIndex.Add(new PortfolioFundTradeLeg(1,2,3,4,Guid.NewGuid(),Guid.NewGuid(),TradeStrategyKind.FuturesOutright,1),"ESZ6");
+        var tick=new FuturesTickTradeDataChangedEvent { Id=Guid.NewGuid(),InstrumentId=77,TickDataId=new("ESZ6",DateOnly.FromDateTime(Now),1,Now),
+            ReceivedOn=Now,TradeData=new FuturesTickTradeData(101,0,0,0,0,5150.25m,1,0,0,0) };
+        MessageOrigins.Capture(tick,clock);
+        if(!bound)
+        {
+            var error=await Assert.ThrowsAsync<InvalidOperationException>(async()=>await tick.ExecuteAsync(context));
+            Assert.Equal("REPLAY.FUTURES_ROUTING_CLOCK_NOT_BOUND",error.Message);Assert.Null(captured);return;
+        }
+        await tick.ExecuteAsync(context);Assert.NotNull(captured);
+        var origin=MessageOrigins.Get(captured)!;
+        Assert.Equal(clock.GetUtcNow(),origin.OriginatedAtUtc);Assert.Equal(clock.ClockDomainId,origin.ClockDomainId);
+        Assert.Equal(clock.RunId,origin.RunId);Assert.Equal(clock.Generation,origin.Generation);Assert.Equal(clock.ReplayFrameId,origin.ReplayFrameId);
+        Assert.Equal(tick.Id,origin.CausationId);Assert.NotEqual(MessageOrigins.Get(tick)!.ReplayMessageId,origin.ReplayMessageId);
+        Assert.Equal(Now,captured.EffectiveAtUtc);
+    }
 
     [Fact]
     public async Task Routed_tick_sends_one_futures_position_update()

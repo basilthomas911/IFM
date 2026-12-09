@@ -5,6 +5,9 @@ public interface ISupervisorRuntimeContext : IActorFailureSink, IActorRuntimeMet
     void RegisterWorker(ISupervisorWorkerMetricsSource worker);
     void RemoveWorker(ISupervisorWorkerMetricsSource worker);
     void RegisterProjector(ISupervisorProjectorMetricsSource projector);
+    /// <summary>Reads effective contracts from actual registered owners without using actor mailboxes.</summary>
+    SupervisorProjectionContractPlan CaptureProjectionContractPlan()
+        => new([], ["SupervisorRuntime.ContractPlanUnavailable"]);
     SupervisorRuntimeSnapshot CaptureSnapshot(DateTime? fromUtc = null, DateTime? toUtc = null);
     IReadOnlyList<SupervisorFailureRecord> ReadFailures(DateTime fromUtc, DateTime toUtc);
 }

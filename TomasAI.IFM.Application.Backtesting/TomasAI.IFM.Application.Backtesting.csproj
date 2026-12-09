@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup><InternalsVisibleTo Include="TomasAI.IFM.Application.Backtesting.UnitTests" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../TomasAI.IFM.Shared.Contracts/TomasAI.IFM.Shared.Contracts.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.TradeBroker/TomasAI.IFM.Application.TradeBroker.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.EventSourcing/TomasAI.IFM.Application.EventSourcing.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../TomasAI.IFM.Framework.Messaging.Nats/TomasAI.IFM.Framework.Messaging.Nats.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.MarketData.Rust/managed/TomasAI.IFM.Application.MarketData.Rust.csproj" /></ItemGroup>
+  <ItemGroup><ProjectReference Include="../TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator/TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.csproj" /></ItemGroup>
+</Project>

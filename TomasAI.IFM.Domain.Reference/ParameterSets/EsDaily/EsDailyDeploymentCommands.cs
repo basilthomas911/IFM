@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using MessagePack;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily;
 using TomasAI.IFM.Domain.Reference.Shared.ParameterSets;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared;
 using TomasAI.IFM.Shared.EventModelActor;
@@ -17,12 +18,22 @@ public static class EsDailyDeploymentCommands
     {
         public ServiceResult<GuidResult> Execute(EsDailyDeploymentState state)
         {
-            var hash = Hash(("resume", command.EntityId, command.ExpectedRevision));
+            // Preserve the historical command hash for existing/default resume messages.
+            var hash = command.PrepareMarketPermissions
+                ? Hash(("prepare-market-permissions-v1", command.EntityId, command.ExpectedRevision))
+                : Hash(("resume", command.EntityId, command.ExpectedRevision));
             var current = state.Definition ?? throw new InvalidOperationException("ES_DAILY.DEPLOYMENT_NOT_FOUND");
             if (Duplicate(current, command.CommandId, hash)) return Ok(command);
             if (command.CommandId == Guid.Empty || command.EntityId != current.Id || command.Subject.EntityId != current.Id.Format()
                 || command.ExpectedRevision != current.Revision)
                 throw new InvalidOperationException("ES_DAILY.DEPLOYMENT_RESUME_CONFLICT");
+            if (command.PrepareMarketPermissions)
+            {
+                if (current.Receipt.Phase < EsDailyDeploymentPhase.PortfolioPublished || current.Receipt.Portfolio is null)
+                    throw new InvalidOperationException("ES_DAILY.MARKET_PERMISSION_PREPARATION_REQUIRES_PUBLISHED_ROOT");
+                if (current.Receipt.MarketPermissionVersion == 1 && !current.Receipt.MarketPermissionPreparationRequested) return Ok(command);
+                return Commit(state, command, current with { Receipt = current.Receipt with { MarketPermissionPreparationRequested = true } }, hash);
+            }
             if (current.Receipt.Phase == EsDailyDeploymentPhase.Activated) return Ok(command);
             // Preserve all immutable receipts and original mutation identities. A new
             // committed checkpoint schedules another bounded attempt after repair.
@@ -61,12 +72,23 @@ public static class EsDailyDeploymentCommands
         public ServiceResult<GuidResult> Execute(EsDailyDeploymentState state)
         {
             var current = state.Definition ?? throw new InvalidOperationException("ES_DAILY.DEPLOYMENT_NOT_FOUND");
-            var hash = Hash((command.ExpectedRevision, command.Receipt));
+            var hash = AdvanceHash(command.ExpectedRevision, command.Receipt);
             if (Duplicate(current, command.CommandId, hash)) return Ok(command);
             var next = command.Receipt;
+            if (current.Receipt.MarketPermissionPreparationRequested)
+            {
+                var expected = current.Receipt with { MarketPermissionPreparationRequested = false, MarketPermissionVersion = 1 };
+                if (command.CommandId == Guid.Empty || command.EntityId != current.Id || command.ExpectedRevision != current.Revision
+                    || command.Subject.EntityId != current.Id.Format() || next is null || Hash(next) != Hash(expected))
+                    throw new ArgumentException("ES_DAILY.MARKET_PERMISSION_PREPARATION_RECEIPT_CONFLICT");
+                return Commit(state, command, current with { Receipt = EsDailyDeploymentState.Copy(next) }, hash, preparationOnly: true);
+            }
             if (command.CommandId == Guid.Empty || command.EntityId != current.Id || command.ExpectedRevision != current.Revision
                 || command.Subject.EntityId != current.Id.Format() || next is null || next.Phase != current.Receipt.Phase + 1
                 || current.Receipt.Phase == EsDailyDeploymentPhase.Activated || next.Guard is null
+                || next.MarketPermissionPreparationRequested
+                || next.MarketPermissionVersion < current.Receipt.MarketPermissionVersion
+                || next.MarketPermissionVersion is < 0 or > 1
                 || current.Receipt.Guard is { } oldGuard && Hash(oldGuard) != Hash(next.Guard)
                 || current.Receipt.Children.Length != 0 && !current.Receipt.Children.SequenceEqual(next.Children)
                 || current.Receipt.Portfolio is { } oldRoot && oldRoot != next.Portfolio
@@ -80,12 +102,28 @@ public static class EsDailyDeploymentCommands
             return Commit(state, command, current with { Receipt = EsDailyDeploymentState.Copy(next) }, hash);
         }
     }
-    static ServiceResult<GuidResult> Commit(EsDailyDeploymentState state, ICommand<EsDailyDeploymentId> command, EsDailyDeploymentDefinition next, string hash)
+    // Old operation hashes include the original eight-slot receipt. Appended optional
+    // fields must not invalidate an already committed command retry after deployment.
+    public static string AdvanceHash(long revision, EsDailyDeploymentReceipt receipt)
+        => receipt is { MarketPermissionPreparationRequested: false, MarketPermissionVersion: 0 }
+            ? Hash((revision, new LegacyReceipt(receipt.Phase, receipt.Guard, receipt.Children, receipt.Portfolio,
+                receipt.AssignmentId, receipt.AssignmentRevision, receipt.SessionRevision, receipt.Activation)))
+            : Hash((revision, receipt));
+
+    [MessagePackObject]
+    public sealed record LegacyReceipt([property: Key(0)] EsDailyDeploymentPhase Phase,
+        [property: Key(1)] EsDailyGuardSnapshot? Guard, [property: Key(2)] ParameterVersionRef[] Children,
+        [property: Key(3)] ParameterVersionRef? Portfolio, [property: Key(4)] Guid AssignmentId,
+        [property: Key(5)] long AssignmentRevision, [property: Key(6)] long SessionRevision,
+        [property: Key(7)] EsDailySessionActivation? Activation);
+
+    static ServiceResult<GuidResult> Commit(EsDailyDeploymentState state, ICommand<EsDailyDeploymentId> command, EsDailyDeploymentDefinition next, string hash, bool preparationOnly = false)
     {
         next = next with { Revision = next.Revision + 1, Operations = next.Operations.Append(new(command.CommandId, hash)).ToArray() };
         if (!state.Update(new EsDailyDeploymentStateSnapshottedEvent
         {
             Id = Operation(next.Id, $"checkpoint/{command.CommandId:N}"), CommandId = command.CommandId, EntityId = next.Id, Definition = next,
+            MarketPermissionPreparationOnly = preparationOnly,
             Subject = new(ActorType.Event, EsDailyDeploymentStateSnapshottedEvent.Actor, EsDailyDeploymentStateSnapshottedEvent.Verb, next.Id.Format())
         }, command)) throw new InvalidOperationException("ES_DAILY.DEPLOYMENT_APPLY_FAILED");
         return Ok(command);

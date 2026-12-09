@@ -183,7 +183,7 @@
       "name": "_IFM: Server Manager + eGui + Rust MarketData (compound)",
       "type": "coreclr",
       "request": "launch",
-      "program": "${workspaceFolder}/.artifacts/rust-marketdata-development/Manager/IFMServerManager.dll",
+      "program": "${workspaceFolder}/.artifacts/rust-marketdata-development/Manager/IFMServerManager.exe",
       "cwd": "${workspaceFolder}/.artifacts/rust-marketdata-development/Manager",
       "console": "internalConsole",
       "stopAtEntry": false,
@@ -197,16 +197,60 @@
       "presentation": {
         "hidden": true
       },
-      "postDebugTask": "IFM: Stop API + UI (Development)"
+      "postDebugTask": "IFM: Stop API + UI (Development)",
+      "envFile": "${env:LOCALAPPDATA}/TomasAI/IFM/StackOwnership/development-debug-private/handoff.env"
+    },
+    {
+      "name": "_IFM: Backtesting managed worker (attach verified PID; isolated profile)",
+      "type": "coreclr",
+      "request": "attach",
+      "processId": "${command:pickProcess}",
+      "requireExactSource": true,
+      "justMyCode": true,
+      "presentation": {
+        "hidden": true
+      }
+    },
+    {
+      "name": "_IFM: Backtesting native child (attach verified PID)",
+      "type": "cppvsdbg",
+      "request": "attach",
+      "processId": "${command:pickProcess}",
+      "requireExactSource": true,
+      "presentation": {
+        "hidden": true
+      }
+    },
+    {
+      "name": "_IFM: Backtesting control host (compound)",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "E:/IFM/Backtesting/launcher/Host/TomasAI.IFM.Application.Backtesting.Host.exe",
+      "args": [
+        "--configuration",
+        "E:/IFM/Backtesting/launcher/host-config.json"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole",
+      "stopAtEntry": false,
+      "justMyCode": true,
+      "envFile": "E:/IFM/Backtesting/launcher/debug-private/handoff.env",
+      "env": {
+        "DOTNET_ENVIRONMENT": "Backtesting"
+      },
+      "presentation": {
+        "hidden": true
+      },
+      "postDebugTask": "Backtesting: Stop API + Rust eGui + Rust Market Data"
     }
   ],
   "compounds": [
     {
-      "name": "IFM: API + UI (Development)",
+      "name": "Backtesting: API + Rust eGui + Rust Market Data",
       "configurations": [
-        "_IFM: Server Manager (compound)"
+        "_IFM: Backtesting control host (compound)"
       ],
-      "preLaunchTask": "IFM: Prepare API + UI Debug",
+      "preLaunchTask": "Backtesting: Prepare API + Rust eGui + Rust Market Data",
       "stopAll": true,
       "presentation": {
         "group": "IFM Development",
@@ -214,39 +258,15 @@
       }
     },
     {
-      "name": "IFM: API + Rust UI (Development)",
+      "name": "API + Rust eGui + Rust Market Data (Development)",
       "configurations": [
-        "_IFM: Server Manager + Rust (compound)"
+        "_IFM: Server Manager + eGui + Rust MarketData (compound)"
       ],
-      "preLaunchTask": "IFM: Prepare API + Rust UI Debug",
+      "preLaunchTask": "IFM: Prepare Coordinated API + Rust eGui + Rust Market Data",
       "stopAll": true,
       "presentation": {
         "group": "IFM Development",
         "order": 2
-      }
-    },
-    {
-      "name": "IFM: API + eGui Rust UI (Development)",
-      "configurations": [
-        "_IFM: Server Manager + eGui Rust (compound)"
-      ],
-      "preLaunchTask": "IFM: Prepare API + eGui Rust UI Debug",
-      "stopAll": true,
-      "presentation": {
-        "group": "IFM Development",
-        "order": 3
-      }
-    },
-    {
-      "name": "IFM: API + eGui Rust UI + Rust MarketData (Development)",
-      "configurations": [
-        "_IFM: Server Manager + eGui + Rust MarketData (compound)"
-      ],
-      "preLaunchTask": "IFM: Prepare API + eGui + Rust MarketData Debug",
-      "stopAll": true,
-      "presentation": {
-        "group": "IFM Development",
-        "order": 4
       }
     }
   ]

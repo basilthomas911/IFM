@@ -8,7 +8,8 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Development.Verification;
 /// <summary>Observes the independent backend and API actors without owning provider recovery.</summary>
 public sealed class RemoteLivePipelineProbe(IMarketDataApi market, ActorRuntimeHealthCheck actors,
     IFuturesMarketSessionAuthority sessions, TimeProvider time, BackendDiagnosticReads? diagnostics = null,
-    FuturesItiSignalRuntimeTelemetry? itiTelemetry = null) : ILivePipelineProbe
+    FuturesItiSignalRuntimeTelemetry? itiTelemetry = null,
+    Startup.ParameterSets.EsDailyNativeIntake? esDailyIntake = null) : ILivePipelineProbe
 {
     public async Task<LivePipelineHealthSnapshot> CheckAsync(CancellationToken token)
     {
@@ -36,8 +37,13 @@ public sealed class RemoteLivePipelineProbe(IMarketDataApi market, ActorRuntimeH
                 $"Committed={iti.CommittedEvents}; projected={iti.ProjectionCompletions}; handled={iti.HandledCompletions}; workflows={iti.WorkflowRequests}; failures={iti.Failures}.",
                 now, iti.LastCompletionHandledUtc, Required: false));
         }
+        if (esDailyIntake is not null)
+            checks.Add(NativeIntakeCheck(esDailyIntake.Failure, now, session.ActiveValueDate is not null));
         return new(now, session.ActiveValueDate, session.ActiveValueDate is null ? "Inactive" : checks.Where(x => x.Required).All(x => x.Status is "Healthy" or "Inactive") ? "Healthy" : "Degraded", checks);
     }
+    internal static LivePipelineCheck NativeIntakeCheck(string? failure, DateTime now, bool required)
+        => new("ES/Daily native intake", "ES", failure is null ? "Healthy" : "Unhealthy",
+            failure ?? "Original ES/Daily inputs are being consumed without a reported failure.", now, Required: required);
     internal static string OrderedSourceStatus(MarketSessionReadModel session, bool allowsEntries, long captured, long pending, string reason)
         => allowsEntries ? "Healthy"
             : session.IsValid && session.ActiveValueDate is null && captured == 0 && pending == 0

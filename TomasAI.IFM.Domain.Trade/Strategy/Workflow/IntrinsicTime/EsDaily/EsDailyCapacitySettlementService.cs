@@ -18,7 +18,7 @@ namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily;
 public sealed class EsDailyCapacitySettlementService(IEventSourceActorDbContext source, IDbContextFactory databases,
     EsDailySourceReadStore sessions, IActorService actors, IPortfolioFinancialApi financial, ITradeBroker broker)
 {
-    public static bool DefinitiveNoTrade(IntrinsicTimeStrategyWorkflowView view) => view.DailyFuturesEntry?.EsDaily is not null
+    public static bool DefinitiveNoTrade(IntrinsicTimeStrategyWorkflowView view) => !view.AnalysisOnly && view.DailyFuturesEntry?.EsDaily is not null
         && (view.Status == WorkflowStrategyMachineStatus.Completed && view.Outcome == StrategyWorkflowOutcome.NoTrade
             || BeforeFinancialAdmission(view))
         && view.FinancialHandoff is null && view.EntryCommit is null

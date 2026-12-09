@@ -1,6 +1,7 @@
 using TomasAI.IFM.Domain.Trade.Shared;
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.TradeSelection;
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Commands;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution;
 using System.Collections.Immutable;
 using MessagePack;
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Commands;
@@ -181,6 +182,7 @@ public sealed class IntrinsicTimeStrategyWorkflowCommandState : BaseEventSourceA
     {
         var applied = domainEvent switch
         {
+            WorkflowSubscriptionOwnershipTransferredEvent e => e.WorkflowId.Value != Guid.Empty && e.EntityId == EntityId,
             WorkflowStrategyStateUpdatedEvent e => On(e),
             IntrinsicTimeStrategySignalQueuedEvent e => OnQueued(e),
             _ => false

@@ -41,6 +41,9 @@ public sealed record EsDailyDeploymentReceipt
     [Key(5)] public long AssignmentRevision { get; init; }
     [Key(6)] public long SessionRevision { get; init; }
     [Key(7)] public EsDailySessionActivation? Activation { get; init; }
+    /// <summary>Explicit committed compatibility intent; never inferred while verifying or constructing a deployment.</summary>
+    [Key(8)] public bool MarketPermissionPreparationRequested { get; init; }
+    [Key(9)] public int MarketPermissionVersion { get; init; }
 }
 
 [MessagePackObject]
@@ -101,6 +104,8 @@ public sealed record ResumeEsDailyDeploymentCommand : ICommand<EsDailyDeployment
     [Key(4)] public int ErrorCode { get; init; } = 33912;
     [Key(5)] public BoundedContextName RouteTo { get; init; } = BoundedContextName.StrategyConfigurationBoundedContext;
     [Key(6)] public long ExpectedRevision { get; init; }
+    /// <summary>Explicitly reconcile the exact published market-permission profiles without reassigning/reactivating.</summary>
+    [Key(7)] public bool PrepareMarketPermissions { get; init; }
     [IgnoreMember] public string CommandName => nameof(ResumeEsDailyDeploymentCommand);
     [IgnoreMember] public string StreamId => Subject.StreamId;
     [IgnoreMember] public string EventSource => Actor;
@@ -122,6 +127,8 @@ public sealed record EsDailyDeploymentStateSnapshottedEvent : IEvent<EsDailyDepl
     [Key(6)] public string EventSource { get; init; } = "";
     [Key(7)] public DateTime ReceivedOn { get; init; }
     [Key(8)] public EsDailyDeploymentDefinition Definition { get; init; } = default!;
+    /// <summary>Profile-only completion must not resume historical assignment or session activation.</summary>
+    [Key(9)] public bool MarketPermissionPreparationOnly { get; init; }
     [IgnoreMember] public string UserName => "";
     [IgnoreMember] public string EventName => nameof(EsDailyDeploymentStateSnapshottedEvent);
     [IgnoreMember] public EventType EventType => EventType.DomainEvent;
@@ -131,4 +138,6 @@ public interface IEsDailyDeploymentEffects
 {
     Task<EsDailyDeploymentReceipt> StepAsync(EsDailyDeploymentDefinition current, CancellationToken token);
     Task<bool> VerifyAsync(EsDailyDeploymentDefinition current, EsDailyDeploymentReceipt receipt, CancellationToken token);
+    Task<bool> VerifyMarketPermissionPreparationAsync(EsDailyDeploymentDefinition current, CancellationToken token)
+        => Task.FromResult(false);
 }

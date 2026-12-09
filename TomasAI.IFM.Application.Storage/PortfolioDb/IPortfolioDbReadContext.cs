@@ -7,6 +7,14 @@ namespace TomasAI.IFM.Application.Storage.PortfolioDb;
 /// <summary>Defines Portfolio database queries.</summary>
 public interface IPortfolioDbReadContext
 {
+    /// <summary>Reads original committed journal/entry facts at a fixed logical cutoff.
+    /// Subsequent pages retain the first page's SnapshotRevision.</summary>
+    /// <param name="request">Explicit scoped account identifiers, UTC cutoff and bounded cursor.</param>
+    /// <param name="cancellationToken">Cancels the read.</param>
+    /// <returns>Original committed journal rows and their frozen financial revision.</returns>
+    Task<IReadOnlyList<FinancialChartJournalRow>> ReadFinancialChartHistoryAsync(FinancialChartHistoryRequest request,
+        CancellationToken cancellationToken = default) => throw new NotSupportedException("Financial chart journal history is unavailable.");
+
     /// <summary>Reads a bounded page of current workflow stream tails without interpreting recovery decisions.</summary>
     /// <param name="afterStreamId">The exclusive stream cursor.</param>
     /// <param name="exactStream">An optional exact stream filter for verification.</param>

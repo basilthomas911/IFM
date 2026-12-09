@@ -6,7 +6,7 @@ namespace TomasAI.IFM.Domain.Reference.Shared.ParameterSets;
 /// Creates one RunId-owned startup stream with its immutable assignments,
 /// exact parameter versions and startup plan. Reports and release follow it.
 /// </summary>
-[MessagePackObject]
+[MessagePackObject(AllowPrivate = true)]
 public sealed record ParameterStartupCreatedEvent : ParameterStartupChangedEvent
 {
     public new const string Actor = "ParameterStartup";

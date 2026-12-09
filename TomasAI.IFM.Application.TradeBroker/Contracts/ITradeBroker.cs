@@ -1,8 +1,14 @@
 namespace TomasAI.IFM.Application.TradeBroker.Contracts;
 
+/// <summary>Exactly one path owns executable quote delivery. Analytics/UI quote
+/// notifications continue independently of this execution ingress choice.</summary>
+public enum BrokerQuoteIngressOwner { DomainRealtime, NativeReplay }
+
 /// <summary>The sole actor-facing order/account broker boundary.</summary>
 public interface ITradeBroker
 {
+    IBrokerObservationReplayContext? ReplayObservationContext => null;
+    BrokerQuoteIngressOwner QuoteIngressOwner => BrokerQuoteIngressOwner.DomainRealtime;
     BrokerEnvironment Environment { get; }
     string AccountAlias { get; }
     long Generation { get; }

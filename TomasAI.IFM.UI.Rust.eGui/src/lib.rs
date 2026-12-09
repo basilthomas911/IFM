@@ -72,6 +72,8 @@ pub mod editors;
 pub mod reference;
 /// System administration dialog and backup workflow presentation.
 pub mod system_admin;
+/// Isolated replay controller and Backtesting workspace; no live order commands.
+pub mod backtesting;
 pub use editors::{calendar_editor, contract_editor, lookup_editor, yield_curve_editor};
 /// Strategy workflow observations, published decision details, catalog definitions, and parameter-set administration.
 pub mod strategy;

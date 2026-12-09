@@ -5,7 +5,8 @@ using TomasAI.IFM.Shared.EventModelActor;
 using TomasAI.IFM.Shared.EventSourcing;
 namespace TomasAI.IFM.Application.ScheduledTask.Shared;
 /// <summary>Subscribes before submission and waits for the exact command's terminal business event.</summary>
-public sealed class ScheduledTaskEventCompletion(NatsEventListenerOptions options, ILogger<ScheduledTaskEventCompletion> logger)
+public sealed class ScheduledTaskEventCompletion(NatsEventListenerOptions options, ILogger<ScheduledTaskEventCompletion> logger,
+    NatsConnectionManager? connections = null)
 {
     /// <summary>Confirms a correlated completion; acknowledgement, another command's event and timeout cannot satisfy it.</summary>
     /// <typeparam name="TComplete">The concrete successful business notification.</typeparam>
@@ -21,7 +22,7 @@ public sealed class ScheduledTaskEventCompletion(NatsEventListenerOptions option
         where TComplete : class, ICompleteEvent where TFail : class, IErrorEvent
     {
         var waiter = new CorrelatedScheduledTaskCompletion<TComplete>();
-        var listener = new NatsActorEventListener(options, logger);
+        await using var listener = new NatsActorEventListener(options, logger, connections);
         await listener.StartAsync("scheduled-completion-" + Guid.NewGuid().ToString("N"),
             new Dictionary<ActorMailboxId,List<string>> { [new(ActorType.Event,actor)] = [completeVerb,failVerb] },
             (verb,message) =>

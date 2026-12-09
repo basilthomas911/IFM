@@ -111,6 +111,17 @@ public sealed class EsDailySessionAdmission(IParameterSetsApi parameters, IMarke
         if (session.Operations.Any(operation => operation.CommandId == command.CommandId)) return null;
         if (command.NativeCursor is { } old && session.NativeCursor is { } cursor && old.Epoch == cursor.Epoch
             && old.LastOrdinal <= cursor.LastOrdinal && await SourceAlreadyCommittedAsync(command, token).ConfigureAwait(false)) return null;
+        if (command.NativeCursor is { } incoming && session.NativeCursor is { } previous && incoming.Epoch != previous.Epoch)
+        {
+            var owner = TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.Actor.FuturesItiLocalCommandEndpoint.Current;
+            var descriptor = new GenerateFuturesItiSignalCommand(command.EntityId.Contract, command.EntityId.Date,
+                TimeFrameType.Daily, DateTime.UnixEpoch, 0, 0);
+            var stream = new TomasAI.IFM.Shared.EventModelActor.ActorSubject(TomasAI.IFM.Shared.EventModelActor.ActorType.Command,
+                GenerateFuturesItiSignalCommand.Actor, GenerateFuturesItiSignalCommand.Verb, descriptor.EntityId.Format()).StreamId;
+            if (!command.VerifiedEpochStart || incoming.FirstOrdinal != 1 || owner is null
+                || !await owner.ProveProcessedEpochHandoffAsync(stream, previous.Epoch, previous.LastOrdinal, incoming.Epoch, token).ConfigureAwait(false))
+                return "ES_DAILY.NATIVE_EPOCH_HANDOFF_UNPROVEN";
+        }
         if (!session.Activation.CaptureOnly && command.NativeCursor is not { EntryAllowed: false }
             && command.Frames.Any(frame => frame.EventNs < maximumNs - 15_000_000_000))
             return "ES_DAILY.SOURCE_FRAME_STALE";
@@ -125,8 +136,13 @@ public sealed class EsDailySessionAdmission(IParameterSetsApi parameters, IMarke
             var e = frame.Indicators;
             if (e is null || e.EmaEventLogId <= 0 || e.AtrEventLogId <= 0 || frame.EventNs > maximumNs
                 || e.PublishedNs > frame.EventNs) return "ES_DAILY.INDICATOR_RECEIPTS_REQUIRED";
-            var emaRow = await source.GetEventLogByEventIdAsync(e.EmaEventLogId, token).ConfigureAwait(false);
-            var atrRow = await source.GetEventLogByEventIdAsync(e.AtrEventLogId, token).ConfigureAwait(false);
+            var originals = await source.ReadEventLogOwnershipPairAsync(e.EmaEventLogId, e.AtrEventLogId, token).ConfigureAwait(false);
+            if (originals.Count > 2 || originals.Any(row => row.Event.EventVersion != e.EmaEventLogId && row.Event.EventVersion != e.AtrEventLogId))
+                return "ES_DAILY.INDICATOR_SOURCE_MISMATCH";
+            var emaOriginal = originals.SingleOrDefault(row => row.Event.EventVersion == e.EmaEventLogId);
+            var atrOriginal = originals.SingleOrDefault(row => row.Event.EventVersion == e.AtrEventLogId);
+            var emaRow = emaOriginal?.Event;
+            var atrRow = atrOriginal?.Event;
             if (emaRow?.ToDomainEvent() is not FuturesEmaSignalGeneratedEvent ema
                 || atrRow?.ToDomainEvent() is not FuturesAtrSignalGeneratedEvent atr || ema.Id != e.EmaEventId || atr.Id != e.AtrEventId
                 || ema.FuturesEmaSignal is not { IsWarm: true, IsProvisional: false } stack
@@ -134,21 +150,27 @@ public sealed class EsDailySessionAdmission(IParameterSetsApi parameters, IMarke
                 || atr.FuturesAtrSignal is not { IsWarm: true, PeriodLength: 14, TimePeriod: TimeFrameType.FiveMinutes } range
                 || range.ContractId != command.EntityId.Contract || stack.Metadata.ContractId != command.EntityId.Contract
                 || stack.Metadata.TimeFrame != TimeFrameType.FiveMinutes || !stack.Metadata.IsValid
-                || range.Metadata is not { IsValid: true } metadata || metadata.ObservationId != stack.Metadata.ObservationId
+                || !EsDailyIndicatorReceiptReader.EmaOwnerCandidates(command.EntityId.Contract).Contains(ema.EntityId)
+                || ema.EntityId.MarketSeriesIdentity != stack.Metadata.MarketSeriesIdentity
+                || ema.EntityId.MarketSeriesIdentity != ema.Observation.MarketSeriesIdentity
+                || range.Metadata is not { IsValid: true } metadata
                 || !ema.Observation.IsComplete || !ema.Observation.IsValid || ema.Observation.TimeFrame != TimeFrameType.FiveMinutes
                 || Ns(ema.Observation.IntervalEndUtc) != e.BarEndNs
                 || Math.Max(Ns(stack.Metadata.CalculatedAtUtc), Ns(metadata.CalculatedAtUtc)) != e.PublishedNs
                 || (double)ema20 != e.Ema20 || (double)ema50 != e.Ema50 || (double)ema200 != e.Ema200 || range.AtrValue != e.Atr14)
                 return "ES_DAILY.INDICATOR_SOURCE_MISMATCH";
+            var lineage = await EsDailyIndicatorLineage.ReadAsync(source, ema, atr, token).ConfigureAwait(false);
+            if (lineage is null)
+                return "ES_DAILY.INDICATOR_SOURCE_LINEAGE_UNPROVEN";
             var emaOwner = new TomasAI.IFM.Shared.EventModelActor.ActorSubject(TomasAI.IFM.Shared.EventModelActor.ActorType.Command,
                 GenerateFuturesEmaSignalCommand.Actor, GenerateFuturesEmaSignalCommand.Verb,
-                new FuturesTradeSessionBarEntityId(MarketSeriesIdentity.ForContract(command.EntityId.Contract), TimeFrameType.FiveMinutes).Format());
+                ema.EntityId.Format());
             var atrOwner = new TomasAI.IFM.Shared.EventModelActor.ActorSubject(TomasAI.IFM.Shared.EventModelActor.ActorType.Command,
                 GenerateFuturesAtrSignalCommand.Actor, GenerateFuturesAtrSignalCommand.Verb,
                 new FuturesAtrSignalEntityId(command.EntityId.Contract, command.NativeCursor is not null ? atr.EntityId.ValueDate : command.EntityId.Date, TimeFrameType.FiveMinutes, 14).Format());
-            if ((await source.GetEventStreamIdFromDbAsync(emaOwner.StreamId).ConfigureAwait(false))?.EventStreamId != emaRow.EventStreamId
+            if (emaOriginal?.OwnerStreamId != emaRow.EventStreamId || emaOriginal.OwnerStream != emaOwner.StreamId
                 || atr.EntityId.ValueDate > command.EntityId.Date
-                || (await source.GetEventStreamIdFromDbAsync(atrOwner.StreamId).ConfigureAwait(false))?.EventStreamId != atrRow.EventStreamId)
+                || atrOriginal?.OwnerStreamId != atrRow.EventStreamId || atrOriginal.OwnerStream != atrOwner.StreamId)
                 return "ES_DAILY.INDICATOR_SOURCE_OWNER_MISMATCH";
         }
         if (command.Frames.Any(frame => frame.EventNs > maximumNs)) return "ES_DAILY.SOURCE_FUTURE_FRAME";

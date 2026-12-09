@@ -47,6 +47,7 @@ public partial class FuturesItiStorageBaselineBenchmarks
     {
         qualifying = true;
         var realtime = Substitute.For<IFuturesItiSignalRealtimeContext>();
+        realtime.BusinessClock.Returns(TimeProvider.System);
         var market = Substitute.For<IMarketDataApi>();
         realtime.MarketDataApi.Returns(market);
         realtime.Telemetry.Returns(telemetry);

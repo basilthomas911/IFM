@@ -8,6 +8,38 @@ namespace TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal;
 
 public sealed class FuturesItiResidentCoordinatorTests
 {
+    [Theory]
+    [InlineData("Valid", true)]
+    [InlineData("MissingBridge", false)]
+    [InlineData("WrongSuccessor", false)]
+    [InlineData("Unverified", false)]
+    [InlineData("WrongInstrument", false)]
+    [InlineData("WrongOrdinal", false)]
+    [InlineData("MissingOriginal", false)]
+    [InlineData("TimeReversed", false)]
+    public async Task Native_restart_proof_requires_exact_original_boundary_and_committed_bridge(string fault, bool accepted)
+    {
+        const string stream = "original-daily-stream";
+        var prior = Guid.NewGuid(); var next = Guid.NewGuid(); var at = DateTime.UtcNow;
+        var old = new TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesItiSourceCursor("GLBX.MDP3", 1, 123, prior, 73, 73, at, at);
+        var fresh = old with { Epoch = next, Ordinal = fault == "WrongOrdinal" ? 2 : 1,
+            InstrumentId = fault == "WrongInstrument" ? 124 : 123, EventAtUtc = fault == "TimeReversed" ? at.AddSeconds(-1) : at.AddSeconds(1) };
+        TomasAI.IFM.Domain.MarketData.Analytics.Shared.Commands.GenerateFuturesItiSignalCommand Command(TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesItiSourceCursor cursor) => new()
+            { InputsFrozen = true, SourceCursor = cursor, VerifiedEpochStart = fault != "Unverified" };
+        var database = Substitute.For<IEventSourceActorDbContext>(); var resource = new Session();
+        database.OpenResidentSessionAsync(FuturesItiResidentCoordinator.Fence, Arg.Any<CancellationToken>()).Returns(Task.FromResult<IEventSourceResidentSession>(resource));
+        database.ReadOriginalFuturesItiSourceAsync(Arg.Any<EnlistedEventTransaction>(), stream, prior, 73, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<TomasAI.IFM.Shared.EventSourcing.ViewModels.FuturesItiStoredInput>>(
+                [new(17, stream, FuturesItiJournalEnvelope.Encode(Command(old)))]));
+        database.ReadOriginalFuturesItiSourceAsync(Arg.Any<EnlistedEventTransaction>(), stream, next, 1, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<TomasAI.IFM.Shared.EventSourcing.ViewModels.FuturesItiStoredInput>>(fault == "MissingOriginal" ? [] :
+                [new(19, stream, FuturesItiJournalEnvelope.Encode(Command(fresh)))]));
+        database.ReadFuturesItiEpochSuccessorAsync(Arg.Any<EnlistedEventTransaction>(), stream, prior, 73, 17, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Guid?>(fault == "MissingBridge" ? null : fault == "WrongSuccessor" ? Guid.NewGuid() : next));
+        await using var owner = await FuturesItiResidentCoordinator.OpenAsync(database);
+        Assert.Equal(accepted, await owner.ProveEpochHandoffAsync(stream, prior, 73, next, CancellationToken.None));
+        await database.DidNotReceive().BridgeFuturesItiEpochAsync(Arg.Any<EnlistedEventTransaction>(), Arg.Any<string>(), Arg.Any<Guid>(), Arg.Any<long>(), Arg.Any<long>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>());
+    }
     [Fact]
     public async Task Concurrent_actor_operations_share_one_serialized_database_session()
     {

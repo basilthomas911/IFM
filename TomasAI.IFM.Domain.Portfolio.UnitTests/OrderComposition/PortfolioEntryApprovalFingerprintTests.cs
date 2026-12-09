@@ -9,6 +9,20 @@ namespace TomasAI.IFM.Domain.Portfolio.UnitTests.OrderComposition;
 public sealed class PortfolioEntryApprovalFingerprintTests
 {
     [Fact]
+    public void Stop_risk_is_bound_to_approval_but_absent_optional_evidence_preserves_legacy_bytes()
+    {
+        var legacy = new PortfolioEntryApproval { Request = new() { Body = new() { AssignedFundId=703 } } }.Seal();
+        var roundtrip = MessagePackSerializer.Deserialize<PortfolioEntryApproval>(MessagePackSerializer.Serialize(legacy));
+        Assert.True(roundtrip.HasValidFingerprint());
+        Assert.Null(roundtrip.Request.Body.FuturesStopRisk);
+        Assert.Equal(MessagePackSerializer.Serialize(legacy),MessagePackSerializer.Serialize(roundtrip));
+        var stop = new PortfolioFuturesStopRisk("ES.Daily.EntryStop.v1",15,50,2,25,0,Guid.NewGuid(),2,new('a',64));
+        var changed=legacy with { Request=legacy.Request with { Body=legacy.Request.Body with { FuturesStopRisk=stop } } };
+        Assert.False(changed.HasValidFingerprint());
+        var sealedCurrent=changed.Seal();
+        Assert.True(MessagePackSerializer.Deserialize<PortfolioEntryApproval>(MessagePackSerializer.Serialize(sealedCurrent)).HasValidFingerprint());
+    }
+    [Fact]
     public void Changing_assigned_fund_invalidates_the_request_hash_and_prepared_approval()
     {
         var request = new EvaluatePortfolioOrderCompositionCommand { Body = new() { AssignedFundId = 703 } };

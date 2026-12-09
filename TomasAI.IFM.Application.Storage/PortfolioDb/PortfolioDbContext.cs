@@ -359,4 +359,18 @@ public sealed class PortfolioDbContext(IDbConnectionSettings settings, ILogger<D
         string eventType, DateTime committedAtUtc, string payload, CancellationToken cancellationToken = default)
         => this.WriteAsync("PortfolioFinancial.ProjectHistory", PortfolioDbSql.Financial_FinancialHistoryProjection_Insert01,
             this.ToParameters(portfolioId, month, revision, operationId, eventId, eventType, committedAtUtc, new PortfolioJson(payload)), cancellationToken);
+    /// <inheritdoc/>
+    public Task<IReadOnlyList<FinancialChartJournalRow>> ReadFinancialChartHistoryAsync(FinancialChartHistoryRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        return this.RequiredTransactions.ExecuteAsync((db, token) => db.QueryAsync(PortfolioDbSql.ReadFinancialChartHistory,
+            [request.PortfolioId, request.BookId, request.FundId, request.CashAccountId, request.RealizedPnlAccountId,
+                request.CommissionAccountId, request.CutoffUtc, request.AfterRevision, request.AfterJournalId,
+                request.SnapshotRevision, request.PageSize], MapToFinancialChartJournal, token), cancellationToken);
+    }
+
+    /// <summary>Maps committed journal identity, availability and actual account deltas using fixed ordinals.</summary>
+    internal static FinancialChartJournalRow MapToFinancialChartJournal(System.Data.Common.DbDataReader r) => new(
+        r.GetInt64(0), r.GetInt64(1), r.GetInt64(2), DateTime.SpecifyKind(r.GetDateTime(3), DateTimeKind.Utc),
+        r.GetGuid(4), r.GetString(5).DecodeFinancialValue<LedgerPostingRequest>(), r.GetDecimal(6), r.GetDecimal(7), r.GetDecimal(8));
 }

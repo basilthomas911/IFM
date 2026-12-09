@@ -26,5 +26,9 @@
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="../TomasAI.IFM.Application.ServerManager/appsettings.Development.json"
+          Link="fixtures/server-manager-development.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 
 </Project>

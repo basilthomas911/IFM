@@ -1,0 +1,73 @@
+name: ifm-backtest
+services:
+  postgres:
+    image: postgres:17.2
+    container_name: ifm-backtest-postgres
+    labels: &owner
+      com.tomasai.ifm.mode: Backtesting
+      com.tomasai.ifm.instance: ${IFM_BACKTEST_INSTANCE:?Explicit instance required}
+    environment:
+      POSTGRES_USER: ifm_backtest_admin
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD_FILE: /run/ifm-secrets/pg-admin.pass
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --auth-local=scram-sha-256
+    ports: ["127.0.0.1:15432:5432"]
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ${IFM_BACKTEST_SECRETS:?Explicit secrets directory required}:/run/ifm-secrets:ro
+    networks: [backtest]
+    mem_limit: 2g
+    cpus: 2
+    shm_size: 256m
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, pg_isready, -U, ifm_backtest_admin, -d, postgres]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+  scylla:
+    image: scylladb/scylla:6.2.2
+    container_name: ifm-backtest-scylla
+    labels: *owner
+    command: [--smp, "2", --memory, 2G, --overprovisioned, "1", --developer-mode, "1", --cluster-name, IFMBacktesting, --authenticator, PasswordAuthenticator, --authorizer, CassandraAuthorizer]
+    ports: ["127.0.0.1:19042:9042"]
+    volumes:
+      - scylla:/var/lib/scylla
+      - ${IFM_BACKTEST_SECRETS:?Explicit secrets directory required}:/run/ifm-secrets:ro
+    networks: [backtest]
+    mem_limit: 4g
+    cpus: 2
+    restart: unless-stopped
+    stop_grace_period: 90s
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, http://127.0.0.1:10000/storage_service/scylla_release_version]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+  nats:
+    image: nats:2.12
+    container_name: ifm-backtest-nats
+    labels: *owner
+    command: [-c, /run/ifm-secrets/nats.conf]
+    ports: ["127.0.0.1:14222:4222", "127.0.0.1:18222:8222"]
+    volumes:
+      - nats:/data
+      - ${IFM_BACKTEST_SECRETS:?Explicit secrets directory required}:/run/ifm-secrets:ro
+    networks: [backtest]
+    mem_limit: 512m
+    cpus: 1
+    restart: unless-stopped
+networks:
+  backtest:
+    name: ifm-backtest-private
+    labels: *owner
+volumes:
+  postgres:
+    name: ifm-backtest-postgres-data
+    labels: *owner
+  scylla:
+    name: ifm-backtest-scylla-data
+    labels: *owner
+  nats:
+    name: ifm-backtest-nats-data
+    labels: *owner

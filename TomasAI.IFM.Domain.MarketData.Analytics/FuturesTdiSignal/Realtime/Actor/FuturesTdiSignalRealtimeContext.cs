@@ -18,7 +18,8 @@ public sealed class FuturesTdiSignalRealtimeContext : EventActorContext, IFuture
         IRealtimeProjector<FuturesTdiSignalRealtimeActor> projector,
         IDbContextFactory dbFactory,
         ILogger<FuturesTdiSignalRealtimeActor> logger,
-        FuturesTdiResultReceipts? receipts = null)
+        FuturesTdiResultReceipts? receipts = null, TimeProvider? timeProvider = null,
+        IReplayBusinessScheduler? replayScheduler = null)
         : base(supervisor, new ActorMailboxId(ActorType.Realtime, FuturesTdiSignalRealtimeActor.ActorName))
     {
         Supervisor = IsArgumentNull.Set(supervisor);
@@ -26,6 +27,8 @@ public sealed class FuturesTdiSignalRealtimeContext : EventActorContext, IFuture
         DbFactory = IsArgumentNull.Set(dbFactory);
         Logger = IsArgumentNull.Set(logger);
         Receipts = receipts ?? new();
+        TimeProvider = timeProvider ?? TimeProvider.System;
+        ReplayScheduler = replayScheduler;
     }
 
     /// <inheritdoc/>
@@ -36,6 +39,10 @@ public sealed class FuturesTdiSignalRealtimeContext : EventActorContext, IFuture
     public IDbContextFactory DbFactory { get; }
     /// <inheritdoc/>
     public FuturesTdiResultReceipts Receipts { get; }
+    /// <inheritdoc/>
+    public TimeProvider TimeProvider { get; }
+    /// <inheritdoc/>
+    public IReplayBusinessScheduler? ReplayScheduler { get; }
     /// <inheritdoc/>
     public ILogger<FuturesTdiSignalRealtimeActor> Logger { get; }
 }

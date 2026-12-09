@@ -20,11 +20,13 @@ IFuturesItiSignalRealtimeContext
         FuturesItiSignalRuntimeTelemetry telemetry,
         ILogger<FuturesItiSignalRealtimeActor> logger,
         FuturesItiIngressRecovery? ingressRecovery = null,
-        TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.IEsDailyOrderedSourceConsumer? esDailySourceConsumer = null)
+        TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.IEsDailyOrderedSourceConsumer? esDailySourceConsumer = null,
+        TimeProvider? businessClock = null)
         : base(supervisor, new ActorMailboxId(ActorType.Realtime, FuturesItiSignalRealtimeActor.ActorName))
     {
         IngressRecovery = ingressRecovery;
         EsDailySourceConsumer = esDailySourceConsumer;
+        BusinessClock = businessClock ?? TimeProvider.System;
         MarketDataApi = IsArgumentNull.Set(marketDataApi);
         HealthEvidence = IsArgumentNull.Set(healthEvidence);
         Telemetry = IsArgumentNull.Set(telemetry);
@@ -33,6 +35,7 @@ IFuturesItiSignalRealtimeContext
 
     /// <inheritdoc />
     public FuturesItiIngressRecovery? IngressRecovery { get; }
+    public TimeProvider BusinessClock { get; }
     public TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.IEsDailyOrderedSourceConsumer? EsDailySourceConsumer { get; }
 
     /// <inheritdoc />

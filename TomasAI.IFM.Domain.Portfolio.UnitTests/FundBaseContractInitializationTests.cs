@@ -1,4 +1,5 @@
 using FluentAssertions;
+using NSubstitute;
 using TomasAI.IFM.Domain.MarketData.Shared.ViewModels;
 using TomasAI.IFM.Domain.Portfolio.Query;
 using TomasAI.IFM.Domain.Portfolio.ReferencePreparation;
@@ -9,6 +10,37 @@ namespace TomasAI.IFM.Domain.Portfolio.UnitTests;
 
 public sealed class FundBaseContractInitializationTests
 {
+    sealed class FrozenBusinessClock : TimeProvider
+    {
+        internal int Timers;
+        public override DateTimeOffset GetUtcNow()=>Now;
+        public override ITimer CreateTimer(TimerCallback callback,object? state,TimeSpan dueTime,TimeSpan period)
+        { Timers++;throw new InvalidOperationException("A projection wait cannot require advancing historical business time."); }
+    }
+    [Fact]
+    public async Task Projection_visibility_can_progress_without_advancing_frozen_business_time()
+    {
+        var clock=new FrozenBusinessClock();var database=NSubstitute.Substitute.For<TomasAI.IFM.Application.Storage.IDbContextFactory>();
+        var valueDates=NSubstitute.Substitute.For<TomasAI.IFM.Domain.MarketData.Shared.IValueDateProvider>();
+        valueDates.ValueDate.Returns(DateOnly.FromDateTime(Now.UtcDateTime));
+        var definition=Definition(2026,12,18) with { Root="ES",RawSymbol="ESZ6",Multiplier=50 };
+        var product=Product with { Symbol="ES" };var rule=Rule with { Symbol="ES",ForwardCycles=0 };
+        var existing=FundBaseContractPreparation.Plan(rule,product,[definition],[],valueDates.ValueDate,Now);
+        var token=CancellationToken.None;
+        database.ReferenceDb.GetInstrumentDefinitionSnapshotAsync(token).Returns(new TomasAI.IFM.Application.MarketData.Contracts.InstrumentDefinitionSnapshot(definition.SnapshotId,Now.UtcDateTime,1,["GLBX.MDP3"]));
+        database.ReferenceDb.IsInstrumentDefinitionSelectionCompleteAsync(definition.SnapshotId,token).Returns(true);
+        database.ReferenceDb.GetInstrumentDefinitionSymbolsAsync(definition.SnapshotId,TomasAI.IFM.Domain.Reference.Shared.ViewModels.TradeStrategyFamilyType.Futures,token).Returns([product]);
+        database.ReferenceDb.GetInstrumentDefinitionSelectionAsync(definition.SnapshotId,"GLBX.MDP3","ES",false,"",200,token)
+            .Returns(Task.FromResult<IReadOnlyList<InstrumentDefinitionSelectionRow>>([new("ESZ6",definition)]));
+        database.SecuritiesDb.GetFuturesContractsBySymbolAsync("ES",token).Returns(Task.FromResult<ICollection<FuturesContractV3ReadModel>>(existing));
+        int reads=0;
+        database.SecuritiesDb.GetFuturesContractAsync(existing[0].ContractId,token)
+            .Returns(_=>Task.FromResult<FuturesContractV3ReadModel?>(++reads==1?null:existing[0]));
+        var supervisor=NSubstitute.Substitute.For<TomasAI.IFM.Shared.EventModelActor.Contracts.IActorSupervisor>();
+        var request=new TomasAI.IFM.Domain.Portfolio.Shared.Preparation.ValidatePortfolioReferenceCommand { OwnerCommandId=Guid.NewGuid(),Mandate=new() { BaseContracts=[rule] } };
+        await new FundBaseContractPreparation(database,supervisor,valueDates,clock).EnsureAsync(request,token).WaitAsync(TimeSpan.FromSeconds(3));
+        Assert.Equal(2,reads);Assert.Equal(0,clock.Timers);Assert.Equal(Now,clock.GetUtcNow());
+    }
     static readonly DateTimeOffset Now = new(2026, 11, 10, 15, 0, 0, TimeSpan.Zero);
     static readonly TradeStrategySymbolReadModel Product = new() { Symbol = "MES", Currency = "USD", Exchange = "XCME", Description = "Micro E-mini S&P 500 Futures" };
     static readonly FundBaseContractRule Rule = new() { Symbol = "MES", ForwardCycles = 2 };
@@ -87,3 +119,5 @@ public sealed class FundBaseContractInitializationTests
         plan.Should().Throw<ArgumentException>();
     }
 }
+
+

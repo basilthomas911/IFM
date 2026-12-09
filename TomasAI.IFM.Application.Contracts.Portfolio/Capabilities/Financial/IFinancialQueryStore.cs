@@ -8,6 +8,11 @@ namespace TomasAI.IFM.Domain.Portfolio.Financial.Repository;
 
 public interface IFinancialQueryStore
 {
+    /// <summary>Reads presentation values together without taking the business authority lock.</summary>
+    Task<FinancialRead<FinancialObserverSnapshot>> ReadObserverSnapshotAsync(FinancialReadScope scope,
+        GetFundPerformanceMetricsRequest request, CancellationToken token = default)
+        => throw new NotSupportedException("Consistent financial observation is unavailable.");
+
     Task<FinancialRead<FinancialLedgerConfiguration>> ReadAsync(FinancialReadScope scope, GetFinancialLedgerConfigurationRequest request, CancellationToken token = default)
         => throw new NotSupportedException();
     Task<FinancialRead<FinancialPostingConfiguration>> ReadAsync(FinancialReadScope scope, GetFinancialPostingConfigurationRequest request, CancellationToken token = default)

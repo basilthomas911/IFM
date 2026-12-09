@@ -17,4 +17,8 @@ public sealed record RiskUnitResult([property: Key(0)] decimal? MaximumLoss,
     [property: Key(8)] decimal VegaPerPoint,
     [property: Key(9)] decimal ThetaPerDay,
     [property: Key(10)] int Scenarios,
-    [property: Key(11)] decimal ComposerFeeReserve = 0);
+    [property: Key(11)] decimal ComposerFeeReserve = 0,
+    [property: Key(12), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? LossBasis = null,
+    [property: Key(13), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] decimal? InitialTrailingStopDistance = null,
+    [property: Key(14), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] decimal? RoundTripCommissionUsd = null,
+    [property: Key(15), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] decimal? ExecutionAllowanceUsd = null);

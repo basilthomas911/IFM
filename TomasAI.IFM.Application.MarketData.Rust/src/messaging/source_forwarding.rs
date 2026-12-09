@@ -77,11 +77,14 @@ pub unsafe extern "C" fn ifm_market_data_source_prefix_v1(
     scope: *const u8, scope_length: u32, lease: u64, output: *mut u8, capacity: u32, required: *mut u32,
 ) -> i32 {
     if scope.is_null() || required.is_null() || scope_length == 0 || scope_length > 256 || capacity > 1024 * 1024 { return 1; }
+    // SAFETY: Length/null checks precede the borrow; the caller guarantees readable scope bytes.
     let scope = match std::str::from_utf8(unsafe { std::slice::from_raw_parts(scope, scope_length as usize) }) { Ok(value) => value, Err(_) => return 1 };
     let manifest = match crate::checkpoint::source_prefix_manifest(scope, lease) { Ok(value) => value, Err(_) => return 3 };
     if manifest.len() > 1024 * 1024 { return 4; }
+    // SAFETY: Caller guarantees aligned writable scalar storage, checked non-null above.
     unsafe { *required = manifest.len() as u32; }
     if capacity < manifest.len() as u32 || output.is_null() { return 2; }
+    // SAFETY: Validated capacity bounds the copy; the caller owns disjoint writable output.
     unsafe { std::ptr::copy_nonoverlapping(manifest.as_ptr(), output, manifest.len()); }
     0
 }

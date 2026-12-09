@@ -12,6 +12,7 @@ public static class ObjectRepositoryDiscovery
             .Distinct()
             .SelectMany(static assembly => assembly.GetExportedTypes())
             .Where(static type => type is { IsClass: true, IsAbstract: false, ContainsGenericParameters: false }
+                && !type.IsDefined(typeof(ExplicitRepositoryRegistrationAttribute), inherit: false)
                 && type.GetInterfaces().Any(static contract => contract.IsGenericType
                     && contract.GetGenericTypeDefinition() == typeof(IObjectRepository<>)))
             .Distinct()

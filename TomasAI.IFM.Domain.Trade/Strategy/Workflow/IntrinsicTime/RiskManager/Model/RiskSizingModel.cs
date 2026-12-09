@@ -14,6 +14,7 @@ public static class RiskSizingModel
         ArgumentNullException.ThrowIfNull(authority);
         ArgumentNullException.ThrowIfNull(policy);
         ArgumentNullException.ThrowIfNull(unit);
+        RiskUnitModel.Require(policy.HasValidFuturesLossBasis() && string.Equals(policy.FuturesLossBasis, unit.LossBasis, StringComparison.Ordinal), "RM.POLICY.LOSS_BASIS_MISMATCH");
         RiskUnitModel.Require(policy.Horizon is TimeFrameType.Daily or TimeFrameType.Weekly or TimeFrameType.Monthly && policy.MaximumUnits is> 0 and <= 100 && policy.PerTradeRiskFraction is> 0 and <= 1 && upstreamRiskMultiplier is >= 0 and <= 1, "RM.POLICY.INVALID");
         RiskUnitModel.Require(authority.PortfolioId > 0 && authority.FundId > 0 && authority.RiskCapital >= 0 && authority.PerTradeLossBudget >= 0 && authority.EvaluatedAtUtc.Kind == DateTimeKind.Utc && authority.ValidUntilUtc > authority.EvaluatedAtUtc && !string.IsNullOrWhiteSpace(authority.Environment) && unit.LossCharge > 0 && unit.GrossContracts > 0 && unit.GrossNotional > 0, "RM.AUTHORITY.INVALID");
         RiskUnitModel.Require(authority.Limits.Length is> 0 and <= 256 && authority.Usage.Length <= 10000 && authority.Limits.Select(Key).Distinct().Count() == authority.Limits.Length && authority.Usage.Select(Key).Distinct().Count() == authority.Usage.Length && authority.Limits.All(x => x.Maximum >= 0), "RM.AUTHORITY.DUPLICATE_OR_INVALID_SCOPE");

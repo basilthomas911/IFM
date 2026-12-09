@@ -18,6 +18,53 @@ namespace TomasAI.IFM.Domain.Portfolio.UnitTests.Query;
 
 public sealed class PortfolioNatsClientTests
 {
+    static readonly DateTimeOffset HistoricalAt=new(2026,11,4,14,30,0,TimeSpan.Zero);
+    sealed class FrameClock : TimeProvider,TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity
+    {
+        public string ClockDomainId=>"controlled-financial-client";
+        public Guid? RunId { get; }=Guid.NewGuid();public Guid? Generation { get; }=Guid.NewGuid();
+        public Guid? ReplayFrameId { get; }=Guid.NewGuid();
+        public override DateTimeOffset GetUtcNow()=>HistoricalAt;
+        public IDisposable EnterReplayFrame(Guid runId,Guid generation,Guid frameId)=>throw new NotSupportedException();
+    }
+    static void AssertOrigin(object message,FrameClock clock)
+    {
+        var origin=MessageOrigins.Get(message);Assert.NotNull(origin);
+        Assert.Equal(HistoricalAt,origin.OriginatedAtUtc);Assert.Equal(clock.RunId,origin.RunId);
+        Assert.Equal(clock.Generation,origin.Generation);Assert.Equal(clock.ReplayFrameId,origin.ReplayFrameId);
+        Assert.Equal(clock.ClockDomainId,origin.ClockDomainId);
+    }
+    [Fact]
+    public async Task Financial_preparation_clients_stamp_commands_reference_preparation_and_queries_with_the_same_run_clock()
+    {
+        var producer=new CapturingProducer();var clock=new FrameClock();
+        await new PortfolioCommandApi(producer,clock).CreatePortfolioAsync(new() { PortfolioId=101,Name="clock test" },Guid.NewGuid());
+        Assert.Equal(HistoricalAt.UtcDateTime,Assert.IsType<CreatePortfolioCommand>(producer.Query).RequestedOnUtc);
+        await new PortfolioFundCommandApi(producer,timeProvider:clock).CreateFundMandateAsync(new() { PortfolioId=101,FundId=701 },Guid.NewGuid());
+        Assert.Equal(HistoricalAt.UtcDateTime,Assert.IsType<CreateFundMandateCommand>(producer.Query).RequestedOnUtc);
+        await new PortfolioFinancialPolicyCommandApi(producer,timeProvider:clock).CreatePolicyAsync(new() { PortfolioId=101,PolicyId=201 },Guid.NewGuid());
+        Assert.Equal(HistoricalAt.UtcDateTime,Assert.IsType<CreatePortfolioFinancialPolicyCommand>(producer.Query).RequestedOnUtc);
+        await new PortfolioQueryApi(producer,clock).GetPortfolioAsync(101);
+        Assert.Equal(HistoricalAt.UtcDateTime,Assert.IsType<GetPortfolioQuery>(producer.Query).RequestedOnUtc);
+        await new PortfolioFinancialApi(producer,clock).GetAccountBalancesAsync(new() { PortfolioId=101,FundId=701,Access=new("clock test",["PortfolioAdministrator"]) },new());
+        Assert.Equal(HistoricalAt.UtcDateTime,Assert.IsType<TomasAI.IFM.Domain.Portfolio.Shared.Financial.GetAccountBalancesQuery>(producer.Query).RequestedAtUtc);
+        Assert.Contains(producer.Messages,message=>message is ValidatePortfolioReferenceCommand);
+        Assert.All(producer.Messages,message=>AssertOrigin(message,clock));
+    }
+    [Fact]
+    public async Task Order_update_cancel_and_opening_execution_bind_use_run_time_and_origin_instead_of_physical_time()
+    {
+        var producer=new CapturingProducer();var clock=new FrameClock();
+        var id=new TomasAI.IFM.Domain.Trade.Shared.BrokerOrderId(new(new(101,701,1001),Guid.NewGuid()),Guid.NewGuid());
+        var api=new BrokerOrderCommandApi(producer,clock);
+        await api.UpdatePriceAsync(id,7400,Guid.NewGuid());
+        Assert.Equal(HistoricalAt.UtcDateTime,Assert.IsType<TomasAI.IFM.Domain.Trade.Shared.Order.Broker.RequestBrokerOrderLimitUpdateCommand>(producer.Query).EffectiveAtUtc);
+        await api.CancelAsync(id,Guid.NewGuid());
+        Assert.Equal(HistoricalAt.UtcDateTime,Assert.IsType<TomasAI.IFM.Domain.Trade.Shared.Order.Broker.RequestBrokerOrderCancelCommand>(producer.Query).EffectiveAtUtc);
+        await new TradeOrderLifecycleApi(producer,timeProvider:clock).SubmitAcceptedAsync(new() { Id=new(101,701,1001) },Guid.NewGuid(),TomasAI.IFM.Domain.Trade.Shared.ExecutionChannel.Broker);
+        Assert.Equal(HistoricalAt.UtcDateTime,Assert.IsType<TomasAI.IFM.Domain.Trade.Shared.Order.BindTradeOrderExecutionCommand>(producer.Query).EffectiveAtUtc);
+        Assert.All(producer.Messages,message=>AssertOrigin(message,clock));
+    }
     [Fact]
     public void Portfolio_retry_identity_excludes_only_correlation_and_timestamp()
     {
@@ -248,6 +295,7 @@ public sealed class PortfolioNatsClientTests
 
     sealed class CapturingProducer : IActorProducer
     {
+        public List<object> Messages { get; }=[];
         public ActorSubject Subject { get; private set; }
         public object? Query { get; private set; }
         public bool IsRunning => true;
@@ -255,8 +303,11 @@ public sealed class PortfolioNatsClientTests
         {
             Subject = subject;
             Query = query;
+            Messages.Add(query);
             object result = typeof(TResult) == typeof(PortfolioReadModel)
                 ? new PortfolioReadModel { PortfolioId = 101, PortfolioVersion = 2 }
+                : typeof(TResult)==typeof(TomasAI.IFM.Domain.Portfolio.Shared.Financial.FinancialRead<TomasAI.IFM.Domain.Portfolio.Shared.Financial.FinancialBalanceSnapshot>)
+                    ? new TomasAI.IFM.Domain.Portfolio.Shared.Financial.FinancialRead<TomasAI.IFM.Domain.Portfolio.Shared.Financial.FinancialBalanceSnapshot>(default,null,0,HistoricalAt.UtcDateTime)
                 : typeof(TResult).IsArray
                     ? Array.CreateInstance(typeof(TResult).GetElementType()!, 0)
                     : Activator.CreateInstance<TResult>();
@@ -273,11 +324,14 @@ public sealed class PortfolioNatsClientTests
             where TCommand : class, ICommand<TEntityId> where TEntityId : IActorEntityId where TResult : class
         {
             Subject = subject; Query = command;
+            Messages.Add(command);
             object value = command switch
             {
                 AllocatePortfolioBusinessIdCommand allocate =>
                     FunctionResult<PortfolioBusinessIdAllocationCompletedEvent, PortfolioBusinessIdAllocationFailedEvent>.Complete(
                         new() { CommandId = allocate.CommandId, Value = new() { Kind = allocate.Kind, Value = 123 } }),
+                ValidatePortfolioReferenceCommand validate => FunctionResult<PortfolioReferenceValidationCompletedEvent,PortfolioReferenceValidationFailedEvent>.Complete(
+                    new() { CommandId=validate.CommandId,InputHash=validate.ComputeInputHash() }),
                 _ when typeof(TResult) == typeof(GuidResult) => new GuidResult(command.CommandId),
                 _ => Activator.CreateInstance<TResult>()
             };

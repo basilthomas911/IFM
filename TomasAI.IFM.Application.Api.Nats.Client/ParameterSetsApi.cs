@@ -100,6 +100,18 @@ public sealed class ParameterSetsApi(IActorProducer producer) : NatsClientApi(pr
         var c = global::TomasAI.IFM.Shared.EventModelActor.MessageOrigins.Copy(command, command with { Subject = new ActorSubject(ActorType.Command, PublishParameterVersionCommand.Actor, PublishParameterVersionCommand.Verb, command.EntityId.Format()) });
         return SendPreparedAsync(new(Publication: c), token);
     }
+    public Task<ServiceResult<AssignedEsDailyPublicationBundle>> AssignedEsDailyBundleAsync(ParameterAssignmentScope scope,CancellationToken token=default)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+        var query=new GetAssignedEsDailyPublicationBundleQuery{Scope=scope,Subject=QuerySubject(GetAssignedEsDailyPublicationBundleQuery.Verb)};
+        return RequestAsync<GetAssignedEsDailyPublicationBundleQuery,AssignedEsDailyPublicationBundle>(query.Subject,query,token).AsTask();
+    }
+    public Task<ServiceResult<ParameterSetVersion?>> VersionAsync(ParameterVersionRef reference, CancellationToken token = default)
+    {
+        ArgumentNullException.ThrowIfNull(reference);
+        var query = new GetParameterSetVersionQuery { Reference = reference, Subject = QuerySubject(GetParameterSetVersionQuery.Verb) };
+        return RequestAsync<GetParameterSetVersionQuery, ParameterSetVersion?>(query.Subject, query, token).AsTask();
+    }
     public Task<ServiceResult<ParameterSetSnapshot>> StateAsync(Guid setId, CancellationToken token = default)
     { var q = new GetParameterSetStateQuery { SetId = setId, Subject = QuerySubject(GetParameterSetStateQuery.Verb) }; return RequestAsync<GetParameterSetStateQuery, ParameterSetSnapshot>(q.Subject, q, token).AsTask(); }
     public Task<ServiceResult<GuidResult>> RenameAsync(RenameParameterSetCommand command, CancellationToken token = default)

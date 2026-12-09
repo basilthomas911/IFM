@@ -18,6 +18,8 @@ public static class BrokerExecutionAccountingModel
         var configuration = input.Configuration ?? throw new ArgumentException("Financial posting configuration is required.", nameof(input));
         var order = input.Order ?? throw new ArgumentException("Trade Order is required.", nameof(input));
         ValidateConfirmation(input, configuration, order);
+        if (input.IntradayFuturesVariationMargin && !new FuturesCashAccountingPolicy(FuturesCashAccountingPolicy.IntradayEsVariationMargin).UsesVariation(order))
+            throw new InvalidOperationException("Variation-margin accounting cannot be applied to an option order.");
         var settlementRule = RequireRule(configuration, LedgerTransactionKind.TradeSettlement, true);
         var commissionRule = RequireRule(configuration, LedgerTransactionKind.Commission, true);
         var realizedRule = order.PositionType == TradeOrderPositionType.Closing
@@ -42,8 +44,9 @@ public static class BrokerExecutionAccountingModel
             closingSignedSettlement += signedSettlement;
             var source = Source(order, fill);
             var movement = Movement(input.MovementReference, fill, input.ConfirmedAtUtc);
-            items.Add(Request(configuration, order, fill, LedgerTransactionKind.TradeSettlement,
-                signedSettlement, settlementRule, source, movement, "Confirmed emulator trade settlement"));
+            if (!input.IntradayFuturesVariationMargin)
+                items.Add(Request(configuration, order, fill, LedgerTransactionKind.TradeSettlement,
+                    signedSettlement, settlementRule, source, movement, "Confirmed emulator trade settlement"));
             if (fill.Commission > 0)
                 items.Add(Request(configuration, order, fill, LedgerTransactionKind.Commission,
                     Money(fill.Commission), commissionRule, source with { FillId = $"{fill.ExternalExecutionId}:commission",
@@ -64,7 +67,11 @@ public static class BrokerExecutionAccountingModel
             }
         }
         if (order.PositionType == TradeOrderPositionType.Closing)
+        {
+            if (input.IntradayFuturesVariationMargin && realizedRule!.Debit != configuration.Rules.Single(value => value.Kind == LedgerTransactionKind.OpeningBalance).Debit)
+                throw new InvalidOperationException("Variation-margin realization must use the explicit cash debit rule.");
             AddRealizedPnl(input, configuration, order, items, realizedRule!, openingSignedSettlement, closingSignedSettlement);
+        }
         var reference = $"BrokerExecution:{order.Id.Format()}:{input.Fills[0].ExecutionAttemptId:N}";
         return new LedgerPostingBatchRequest
         {

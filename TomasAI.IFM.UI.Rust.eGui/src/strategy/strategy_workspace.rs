@@ -28,26 +28,29 @@ const OVERSHOOT_RADIUS: f32 = 3.5;
 #[serde(rename_all = "camelCase")]
 pub struct WorkflowRow {
     /// Historical workflow recorded before fund assignments were attached to workflows.
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    #[serde(default, alias="legacy_unassigned", skip_serializing_if = "std::ops::Not::not")]
     pub legacy_unassigned: bool,
     /// Stable identity used to correlate selection, rows, or commands.
     pub id: String,
     /// Numeric bridge action used to open this workflow row.
     pub action: u32,
     /// Stable signal identity linking workflow rows to graph points.
-    #[serde(default)]
+    #[serde(default, alias="trigger_identity")]
     pub trigger_identity: String,
     /// Formatted workflow occurrence time.
+    #[serde(alias="occurred_on")]
     pub occurred_on: String,
     /// Published workflow trigger/signal label.
     pub signal: String,
     /// Published market trend label.
     pub trend: String,
     /// Published futures price formatted for the workflow grid.
+    #[serde(alias="futures_price")]
     pub futures_price: String,
     /// Published workflow result label.
     pub outcome: String,
     /// Published terminal workflow state.
+    #[serde(alias="end_state")]
     pub end_state: String,
     /// Published ordered actor-stage results for the pipeline indicator.
     pub actors: Vec<WorkflowActor>,

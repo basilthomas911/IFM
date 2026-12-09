@@ -71,11 +71,17 @@ public sealed class ReferenceIntegrationInfrastructureFixture : IAsyncLifetime
                 .Add("EventSourceActorDbConnection", PostgresConnectionString, "System.Data.Postgres")
                 .Add("SequenceIdDbConnection", PostgresConnectionString, "System.Data.Postgres")
                 .Add("MarketDataDbConnection", PostgresConnectionString, "System.Data.Postgres")
+                .Add("TradeDbConnection", PostgresConnectionString, "System.Data.Postgres")
+                .Add("TradePlanDbConnection", PostgresConnectionString, "System.Data.Postgres")
                 .Add("ReferenceDbConnection", PostgresConnectionString, "System.Data.Postgres");
             await new ConfigurationSchemaDb(settings, logger).CreateAllAsync();
             await new EventSourceSchemaDb(settings, logger).CreateAllAsync();
             await new SequenceIdSchemaDb(settings, logger).CreateAllAsync();
             await new ReferenceSchemaDb(settings, logger).CreateAllAsync();
+            // Normal API preflight adds operational tables/views to an already deployed
+            // schema; this disposable host owns their underlying deployment tables too.
+            await new TomasAI.IFM.Application.Storage.TradeDb.Schema.TradeSchemaDb(settings, logger).CreateAllAsync();
+            await new TomasAI.IFM.Application.Storage.TradePlanDb.Schema.TradePlanSchemaDb(settings, logger).CreateAllAsync();
             await new TomasAI.IFM.Application.Storage.MarketDataDb.Schema.MarketDataSchemaDb(settings, logger).CreateAsync(["strategy_option_chain_parameter_version", "strategy_option_chain_parameter_current"]);
 
             _source = new TomasAI.IFM.IntegrationTesting.KestrelWebApplicationFactory<TomasAI.IFM.Application.Api.Server.ApiServerEntryPoint>();
@@ -89,7 +95,14 @@ public sealed class ReferenceIntegrationInfrastructureFixture : IAsyncLifetime
                 foreach (var name in new[] { "MarketData", "Reference", "Securities", "Trade" })
                     builder.UseSetting($"ConnectionStrings:{name}DbConnection", PostgresConnectionString);
                 builder.UseSetting("ConnectionStrings:TradeTickQuoteDbConnection", CqlConnectionString);
-                builder.ConfigureServices(services => services.RemoveAll<IHostedService>());
+                builder.ConfigureServices(services =>
+                {
+                    services.RemoveAll<IHostedService>();
+                    // This actor-only fixture never activates business processing and does not
+                    // register remote-feed indicator readers. Do not validate an unused live
+                    // business-readiness service as part of Reference query transport startup.
+                    services.RemoveAll<TomasAI.IFM.Application.Api.Server.Core.Startup.Application.IApplicationOperationalReadiness>();
+                });
             });
 
             HttpClient = _host.CreateClient();
@@ -99,6 +112,11 @@ public sealed class ReferenceIntegrationInfrastructureFixture : IAsyncLifetime
             await WaitForActorReadinessAsync(HttpClient, startupDeadline.Token);
 
             _supervisor = _host.Services.GetRequiredService<IActorSupervisor>();
+            // Exercise the real parameter command/query mailboxes while all trading and
+            // live-feed actors remain behind the normal business activation barrier.
+            var bootstrap = ActorSystemBootstrap.For(_supervisor);
+            bootstrap.ConfigureStartupActors(["ParameterSetCommand", "ParameterSetQuery", "ParameterPreparationQuery"]);
+            await bootstrap.ActivateStartupAsync(startupDeadline.Token);
             ActorProducer = _host.Services.GetRequiredService<IActorProducer>();
             RecoveryCanaryProbe = _host.Services.GetRequiredService<TomasAI.IFM.Application.Api.Server.Core.Recovery.Databento.Verification.SupervisorRecoveryCanaryProbe>();
             SupervisorOperations = _host.Services.GetRequiredService<TomasAI.IFM.Domain.Supervisor.Shared.Service.Health.SupervisorOperationStore>();

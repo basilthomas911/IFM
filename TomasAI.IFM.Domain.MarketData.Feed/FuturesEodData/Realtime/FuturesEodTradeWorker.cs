@@ -20,13 +20,15 @@ internal sealed class FuturesEodTradeWorker
         this.process = process; this.logger = logger;
         queue = Channel.CreateBounded<WorkItem>(new BoundedChannelOptions(capacity)
         { SingleReader = true, SingleWriter = false, FullMode = BoundedChannelFullMode.Wait });
-        run = Task.Run(RunAsync);
+        // A long-lived reader must not retain the first message's causal scope.
+        if (ExecutionContext.IsFlowSuppressed()) run = Task.Run(RunAsync);
+        else { using (ExecutionContext.SuppressFlow()) run = Task.Run(RunAsync); }
     }
     internal long Pending => Interlocked.Read(ref pending);
     internal ValueTask EnqueueAsync(FuturesTickTradeDataInsertedEvent trade)
-        => EnqueueCoreAsync(new(trade, null, new(TaskCreationOptions.RunContinuationsAsynchronously), Stopwatch.GetTimestamp(), Activity.Current?.Context ?? default));
+        => EnqueueCoreAsync(new(trade, null, new(TaskCreationOptions.RunContinuationsAsynchronously), Stopwatch.GetTimestamp(), Activity.Current?.Context ?? default, ExecutionContext.Capture()));
     internal ValueTask EnqueueOperationAsync(Func<ValueTask> operation)
-        => EnqueueCoreAsync(new(null, operation, new(TaskCreationOptions.RunContinuationsAsynchronously), Stopwatch.GetTimestamp(), Activity.Current?.Context ?? default));
+        => EnqueueCoreAsync(new(null, operation, new(TaskCreationOptions.RunContinuationsAsynchronously), Stopwatch.GetTimestamp(), Activity.Current?.Context ?? default, ExecutionContext.Capture()));
     async ValueTask EnqueueCoreAsync(WorkItem item)
     {
         Interlocked.Increment(ref pending);
@@ -47,18 +49,11 @@ internal sealed class FuturesEodTradeWorker
                 try
                 {
                     generationToken.ThrowIfCancellationRequested();
-                    if (item.Operation is { } operation) await operation().ConfigureAwait(false);
-                    else
-                    {
-                        var trade = item.Trade!; var started = Stopwatch.GetTimestamp();
-                        using var trace = item.TraceContext == default ? null : TomasAI.IFM.Shared.EventModelActor.ActorTrace.Source.StartActivity("eod.process", ActivityKind.Consumer, item.TraceContext);
-                        if (!await process(trade).ConfigureAwait(false)) throw new InvalidOperationException($"EOD projection rejected trade {trade.Id} ({trade.TickDataId}).");
-                        var count = Interlocked.Increment(ref processed);
-                        var elapsed = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
-                        if (elapsed >= 250 || (count & 63) == 0)
-                            global::TomasAI.IFM.Domain.MarketData.Feed.StorageMigrationDiagnosticLog.Write8(logger, null, nameof(FuturesEodTradeWorker), nameof(RunAsync), trade.EntityId.ContractId, trade.Id, trade.TickDataId, Pending, count,
-                                Stopwatch.GetElapsedTime(item.EnqueuedAt, started).TotalMilliseconds, elapsed);
-                    }
+                    Task? execution = null;
+                    if (item.ExecutionContext is { } executionContext)
+                        ExecutionContext.Run(executionContext, _ => execution = ExecuteItemAsync(item), null);
+                    else execution = ExecuteItemAsync(item);
+                    await execution!.ConfigureAwait(false);
                     generationToken.ThrowIfCancellationRequested();
                 }
                 catch (Exception error) { failure = error; }
@@ -77,11 +72,26 @@ internal sealed class FuturesEodTradeWorker
             queue.Writer.TryComplete(error); FailPending(error); throw;
         }
     }
+    async Task ExecuteItemAsync(WorkItem item)
+    {
+        if (item.Operation is { } operation) await operation().ConfigureAwait(false);
+        else
+        {
+            var trade = item.Trade!; var started = Stopwatch.GetTimestamp();
+            using var trace = item.TraceContext == default ? null : TomasAI.IFM.Shared.EventModelActor.ActorTrace.Source.StartActivity("eod.process", ActivityKind.Consumer, item.TraceContext);
+            if (!await process(trade).ConfigureAwait(false)) throw new InvalidOperationException($"EOD projection rejected trade {trade.Id} ({trade.TickDataId}).");
+            var count = Interlocked.Increment(ref processed);
+            var elapsed = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+            if (elapsed >= 250 || (count & 63) == 0)
+                global::TomasAI.IFM.Domain.MarketData.Feed.StorageMigrationDiagnosticLog.Write8(logger, null, nameof(FuturesEodTradeWorker), nameof(RunAsync), trade.EntityId.ContractId, trade.Id, trade.TickDataId, Pending, count,
+                    Stopwatch.GetElapsedTime(item.EnqueuedAt, started).TotalMilliseconds, elapsed);
+        }
+    }
     void FailPending(Exception error)
     {
         while (queue.Reader.TryRead(out var item))
         { item.Completion.TrySetException(error); Interlocked.Decrement(ref pending); }
     }
     readonly record struct WorkItem(FuturesTickTradeDataInsertedEvent? Trade, Func<ValueTask>? Operation,
-        TaskCompletionSource Completion, long EnqueuedAt, ActivityContext TraceContext);
+        TaskCompletionSource Completion, long EnqueuedAt, ActivityContext TraceContext, ExecutionContext? ExecutionContext);
 }

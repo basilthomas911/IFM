@@ -16,6 +16,44 @@ namespace TomasAI.IFM.Domain.Application.Actor.UnitTests;
 
 public sealed class ApplicationStartupCommandDispatcherTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Weekend_host_reconciles_reopening_once_through_StartApplication(bool valueDateChanges)
+    {
+        var lifetime = new TestLifetime();
+        var authority = new TestAuthority();
+        var initial = authority.Current.OperationalValueDate;
+        var reopenedDate = valueDateChanges ? initial.AddDays(1) : initial;
+        authority.Current = authority.Current with { ActiveValueDate = null };
+        var status = new ApplicationStartupStatusStore();
+        var api = new RecordingCommandApi { OnAccepted = (id, date) => status.Set(new()
+        {
+            State = authority.Current.ActiveValueDate is null ? ApplicationLifecycleState.ScheduledStopped : ApplicationLifecycleState.Running,
+            ValueDate = date, CommandId = id, StartedAtUtc = DateTime.UtcNow
+        }) };
+        var readiness = new MutableReadiness { Healthy = true };
+        using var dispatcher = Create(lifetime, readiness, api, true, statusStore: status, authority: authority);
+        await dispatcher.StartAsync(default);
+        lifetime.SignalStarted();
+        await api.Accepted.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        authority.Current = authority.Current with { OperationalValueDate = reopenedDate, ActiveValueDate = null };
+        await Task.Delay(1100);
+        Assert.Equal(1, api.Count);
+        readiness.Healthy = false;
+        authority.Current = authority.Current with { ActiveValueDate = reopenedDate };
+        await Task.Delay(1100);
+        Assert.Equal(1, api.Count);
+        readiness.Healthy = true;
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+        while (api.Count < 2) await Task.Delay(20, deadline.Token);
+        Assert.Equal(reopenedDate, status.Current.ValueDate);
+        Assert.Equal(ApplicationLifecycleState.Running, status.Current.State);
+        await Task.Delay(1100);
+        Assert.Equal(2, api.Count);
+        await dispatcher.StopAsync(default);
+    }
+
     [Fact]
     public async Task Healthy_bootstrap_dispatches_exactly_once_after_application_started()
     {
@@ -140,7 +178,7 @@ public sealed class ApplicationStartupCommandDispatcherTests
 
         await dispatcher.StartAsync(CancellationToken.None);
         lifetime.SignalStarted();
-        await dispatcher.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(2));
+        await WaitForHandoffAsync(handoffStore, ApplicationStartupHandoffState.TimedOut, 2);
 
         Assert.Equal(2, commandApi.Count);
         Assert.Equal(ApplicationStartupHandoffState.TimedOut, handoffStore.Current.State);
@@ -164,7 +202,7 @@ public sealed class ApplicationStartupCommandDispatcherTests
 
         await dispatcher.StartAsync(CancellationToken.None);
         lifetime.SignalStarted();
-        await dispatcher.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(2));
+        await WaitForHandoffAsync(handoffStore, ApplicationStartupHandoffState.CommandRejected);
 
         Assert.Equal(1, commandApi.Count);
         Assert.Equal(ApplicationStartupHandoffState.CommandRejected, handoffStore.Current.State);
@@ -201,7 +239,7 @@ public sealed class ApplicationStartupCommandDispatcherTests
 
         await dispatcher.StartAsync(CancellationToken.None);
         lifetime.SignalStarted();
-        await dispatcher.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(2));
+        await WaitForHandoffAsync(handoffStore, ApplicationStartupHandoffState.TimedOut);
 
         Assert.Equal(1, commandApi.Count);
         Assert.Equal(ApplicationStartupHandoffState.TimedOut, handoffStore.Current.State);
@@ -244,12 +282,19 @@ public sealed class ApplicationStartupCommandDispatcherTests
 
         await dispatcher.StartAsync(CancellationToken.None);
         lifetime.SignalStarted();
-        await dispatcher.ExecuteTask!.WaitAsync(TimeSpan.FromSeconds(2));
+        await WaitForHandoffAsync(handoffStore, ApplicationStartupHandoffState.LifecycleObserved);
 
         Assert.Equal(1, commandApi.Count);
         Assert.Equal(ApplicationStartupHandoffState.LifecycleObserved, handoffStore.Current.State);
         Assert.Equal(queuedCommandId, handoffStore.Current.CommandId);
         await dispatcher.StopAsync(CancellationToken.None);
+    }
+
+    static async Task WaitForHandoffAsync(IApplicationStartupHandoffStatusStore store, ApplicationStartupHandoffState state, int attempts = 1)
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+        while (store.Current.State != state || store.Current.AttemptCount != attempts)
+            await Task.Delay(10, deadline.Token);
     }
 
     static ApplicationStartupCommandDispatcher Create(
@@ -262,7 +307,8 @@ public sealed class ApplicationStartupCommandDispatcherTests
         IApplicationStartupHandoffStatusStore? handoffStore = null,
         int handoffMaximumAttempts = 1,
         TimeSpan? handoffObservationTimeout = null,
-        ActorRuntimeStartupSignal? actorStartup = null)
+        ActorRuntimeStartupSignal? actorStartup = null,
+        IFuturesMarketSessionAuthority? authority = null)
     {
         var startupSignal = actorStartup ?? new ActorRuntimeStartupSignal();
         if (actorStartup is null)
@@ -271,7 +317,7 @@ public sealed class ApplicationStartupCommandDispatcherTests
             lifetime,
             startupSignal,
             readiness,
-            new TestAuthority(),
+            authority ?? new TestAuthority(),
             commandApi,
             statusStore ?? new ApplicationStartupStatusStore(),
             handoffStore ?? new ApplicationStartupHandoffStatusStore(),
@@ -287,6 +333,12 @@ public sealed class ApplicationStartupCommandDispatcherTests
             },
             TimeProvider.System,
             NullLogger<ApplicationStartupCommandDispatcher>.Instance);
+    }
+
+    sealed class MutableReadiness : IApplicationBootstrapReadiness
+    {
+        public bool Healthy { get; set; }
+        public Task<bool> IsHealthyAsync(CancellationToken cancellationToken) => Task.FromResult(Healthy);
     }
 
     sealed class ConstantReadiness(bool healthy) : IApplicationBootstrapReadiness
@@ -339,7 +391,7 @@ public sealed class ApplicationStartupCommandDispatcherTests
 
     sealed class TestAuthority : IFuturesMarketSessionAuthority
     {
-        public MarketSessionReadModel Current { get; } = new()
+        public MarketSessionReadModel Current { get; set; } = new()
         {
             OperationalValueDate = new(2026, 9, 2),
             ActiveValueDate = new(2026, 9, 2),

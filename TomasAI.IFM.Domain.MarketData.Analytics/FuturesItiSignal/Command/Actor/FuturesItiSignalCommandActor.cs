@@ -459,6 +459,17 @@ public class FuturesItiSignalCommandActor(ICommandActorContext<FuturesItiSignalC
             && cursor.Ordinal <= current.Cursor.Ordinal;
     }
 
+    /// <summary>Proves a restart against the exact committed bridge and its two original source boundaries.</summary>
+    public async ValueTask<bool> ProveProcessedEpochHandoffAsync(string stream, Guid priorEpoch, long priorOrdinal,
+        Guid nextEpoch, CancellationToken token = default)
+    {
+        if (priorEpoch == nextEpoch || priorOrdinal <= 0
+            || !retiredSources.TryGetValue((stream, priorEpoch), out var retired) || retired != priorOrdinal) return false;
+        if (!retiredSources.ContainsKey((stream, nextEpoch))
+            && !(processedSources.TryGetValue(stream, out var processed) && processed.Cursor.Epoch == nextEpoch && processed.Cursor.Ordinal >= 1)) return false;
+        return await ResidentStore!.ProveEpochHandoffAsync(stream, priorEpoch, priorOrdinal, nextEpoch, token).ConfigureAwait(false);
+    }
+
     /// <summary>Positive original-source proof used only to settle retained upstream recovery deliveries.</summary>
     public async ValueTask<bool> ProveProcessedOriginalAsync(
         TomasAI.IFM.Domain.MarketData.Feed.Shared.FuturesMarketPrice.Events.FuturesMarketPriceUpdatedRealtimeEvent source,

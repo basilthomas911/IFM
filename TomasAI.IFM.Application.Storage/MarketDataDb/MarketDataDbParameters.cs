@@ -13,6 +13,13 @@ using TomasAI.IFM.Shared.Storage;
 namespace TomasAI.IFM.Application.Storage.MarketDataDb;
 
 [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
+internal readonly record struct ReadCommittedMarketChartPage(string Contract, DateOnly Date, DateTime Through,
+    DateTime AfterUtc, string AfterKind, string AfterIdentity, int Limit) : IBindValue
+{
+    public object Bind() => new object?[] { Contract, Date, Through, AfterUtc, AfterKind, AfterIdentity, Limit };
+}
+
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
 internal readonly record struct BeginMarketDataProjectionOperation(
     string projectionName,
     Guid generation,
@@ -1462,7 +1469,7 @@ internal readonly record struct InsertEconomicCalendarV2(string countryCode, int
 
 
 [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
-internal readonly record struct InsertFuturesAdxSignal(string contractId, DateOnly valueDate, string timePeriod, int periodLength, TimeOnly timestamp, decimal futuresPrice, double plusDI, double minusDI, double adxValue, string adx, string adxStrength, string? configurationId, Guid? observationId, DateTime? marketDataAsOf, long? sourceSequence, string? calculationVersion, string? calculationMethod, int? schemaVersion, bool? isValid, bool isWarm = false) : IBindValue
+internal readonly record struct InsertFuturesAdxSignal(string contractId, DateOnly valueDate, string timePeriod, int periodLength, TimeOnly timestamp, decimal futuresPrice, double plusDI, double minusDI, double adxValue, string adx, string adxStrength, string? configurationId, Guid? observationId, DateTime? marketDataAsOf, long? sourceSequence, string? calculationVersion, string? calculationMethod, int? schemaVersion, bool? isValid, bool isWarm, DateTime? calculatedAt) : IBindValue
 {
     /// <summary>The extended projection persists warm state; the legacy projection has nineteen fields.</summary>
     public bool IncludeWarmState { get; init; }
@@ -1490,15 +1497,17 @@ internal readonly record struct InsertFuturesAdxSignal(string contractId, DateOn
             Text(calculationMethod),
             Integer(schemaVersion),
             Boolean(isValid),
-            Boolean(isWarm)
+            Boolean(isWarm),
+            TimestampTz(calculatedAt is { Ticks: > 0 } ? calculatedAt : null),
+            Bigint(calculatedAt is { Ticks: > 0 } exact ? exact.Ticks : null)
         };
-        return IncludeWarmState ? values : values[..^1];
+        return IncludeWarmState ? values : values[..^3];
     }
 }
 
 
 [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
-internal readonly record struct InsertFuturesAtrSignal(string contractId, DateOnly valueDate, string timePeriod, int periodLength, TimeOnly timestamp, decimal futuresPrice, double atrValue, double trueRange, string atr, string atrStrength, string? configurationId, Guid? observationId, DateTime? marketDataAsOf, long? sourceSequence, string? calculationVersion, string? calculationMethod, int? schemaVersion, bool? isValid, double? previousAtrValue, double? atrBaseline, double? atrRatio, bool isWarm) : IBindValue
+internal readonly record struct InsertFuturesAtrSignal(string contractId, DateOnly valueDate, string timePeriod, int periodLength, TimeOnly timestamp, decimal futuresPrice, double atrValue, double trueRange, string atr, string atrStrength, string? configurationId, Guid? observationId, DateTime? marketDataAsOf, long? sourceSequence, string? calculationVersion, string? calculationMethod, int? schemaVersion, bool? isValid, double? previousAtrValue, double? atrBaseline, double? atrRatio, bool isWarm, DateTime? calculatedAt) : IBindValue
 {
     public object Bind() => new object?[]
     {
@@ -1523,7 +1532,9 @@ internal readonly record struct InsertFuturesAtrSignal(string contractId, DateOn
         Double(previousAtrValue),
         Double(atrBaseline),
         Double(atrRatio),
-        Boolean(isWarm)
+        Boolean(isWarm),
+        TimestampTz(calculatedAt is { Ticks: > 0 } ? calculatedAt : null),
+        Bigint(calculatedAt is { Ticks: > 0 } exact ? exact.Ticks : null)
     };
 }
 

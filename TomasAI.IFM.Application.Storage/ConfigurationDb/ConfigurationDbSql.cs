@@ -99,6 +99,19 @@ public static class ConfigurationDbSql
           AND owner_version = $2;
         """;
 
+    /// <summary>Reads current set metadata and exact projection/value fingerprints for a bounded requested identity list.</summary>
+    internal const string ExactParameterBatchHeads =
+        """
+        WITH requested AS (SELECT * FROM unnest($1::uuid[],$2::bigint[]) AS r(set_id,version))
+        SELECT m.owner_set_id,m.owner_version,s.name,s.description,s.revision,h.content_sha256,
+               v.component_code,v.schema_version,v.content_sha256,v.codec
+        FROM requested r
+        JOIN reference_configuration.parameter_catalog_version m ON m.owner_set_id=r.set_id AND m.owner_version=r.version AND m.row_path='$'
+        JOIN reference_configuration.parameter_set s ON s.set_id=m.owner_set_id
+        LEFT JOIN reference_configuration.parameter_projection_record h ON h.kind='parameter_catalog_version' AND h.owner_id=m.owner_set_id AND h.owner_version=m.owner_version
+        LEFT JOIN reference_configuration.parameter_value_version v ON v.set_id=m.owner_set_id AND v.version=m.owner_version;
+        """;
+
     /// <summary>Reads the baseline application.</summary>
     internal const string GetBaselineApplication =
         """
@@ -535,6 +548,13 @@ public static class ConfigurationDbSql
           AND legacy_version = $3;
         """;
 
+    /// <summary>Reads the latest assignment revision without operation or audit history.</summary>
+    internal const string LatestAssignmentRevision =
+        """
+        SELECT revision FROM reference_configuration.parameter_catalog_operation
+        WHERE kind='assignment' AND entity_id=$1 ORDER BY revision DESC LIMIT 1;
+        """;
+
     /// <summary>Locks the baseline tables and the application receipt table.</summary>
     internal const string LockBaselineTablesTemplate =
         """
@@ -632,6 +652,16 @@ public static class ConfigurationDbSql
             SELECT to_jsonb(t) j
             FROM {0} t
         ) q;
+        """;
+
+    /// <summary>Reads relational rows for bounded exact identities; identifiers are closed schema mappings.</summary>
+    internal const string ReadManyTypedParameterRowsTemplate =
+        """
+        SELECT t.owner_set_id,t.owner_version,t.row_path,t.parent_path,t.ordinal,{1}
+        FROM reference_configuration.{0} t
+        JOIN unnest($1::uuid[],$2::bigint[]) AS r(set_id,version)
+          ON t.owner_set_id=r.set_id AND t.owner_version=r.version
+        ORDER BY t.owner_set_id,t.owner_version,t.row_path;
         """;
 
     /// <summary>Reads the request and fact hashes for a catalog operation.</summary>
@@ -836,6 +866,20 @@ public static class ConfigurationDbSql
         WHERE m.owner_set_id = $1
           AND m.row_path = '$'
         ORDER BY m.owner_version DESC;
+        """;
+
+
+
+
+    /// <summary>Reads one exact parameter version identity without history or audit rows.</summary>
+    internal const string SetVersion =
+        """
+        SELECT m.owner_version, s.name, s.description, s.revision
+        FROM reference_configuration.parameter_catalog_version m
+        JOIN reference_configuration.parameter_set s ON s.set_id = m.owner_set_id
+        WHERE m.owner_set_id = $1
+          AND m.owner_version = $2
+          AND m.row_path = '$';
         """;
 
     /// <summary>Creates the catalog acceptance savepoint.</summary>

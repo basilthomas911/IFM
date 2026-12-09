@@ -44,6 +44,7 @@ pub unsafe extern "C" fn ifm_market_data_history_file_open_v1(
         let (sender, receiver) = mpsc::channel(capacity as usize);
         let (input_sender, input_receiver) = mpsc::channel(4);
         let queue = Arc::new(Queue {
+            replay: None,
             receiver: Some(Mutex::new(receiver)),
             bytes: None,
             owner: instance.owner.clone(),

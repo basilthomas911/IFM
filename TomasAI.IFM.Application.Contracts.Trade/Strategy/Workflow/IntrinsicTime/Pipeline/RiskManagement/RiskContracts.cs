@@ -59,9 +59,12 @@ public static class RiskContracts
                 && c.SelectionResult is not null && c.CompositionResult is not null, "RM.INPUT.REQUIRED");
             if (errors.Count != 0) return errors;
             Check(c.Policy!.Horizon is TimeFrameType.Daily or TimeFrameType.Weekly or TimeFrameType.Monthly
+                && c.Policy.HasValidFuturesLossBasis()
                 && c.Policy.MaximumUnits is > 0 and <= 100 && c.Policy.PerTradeRiskFraction is > 0 and <= 1
                 && c.PolicyId != Guid.Empty && c.PolicyVersion > 0 && string.Equals(c.PolicyHash, Hash(new { c.PolicyId, c.PolicyVersion, c.Policy }), StringComparison.Ordinal),
                 "RM.POLICY.INVALID");
+            Check(c.Policy.FuturesLossBasis is null ? c.EsDailyStopEvidence is null : c.EsDailyStopEvidence is not null,
+                "RM.ES_DAILY.STOP_EVIDENCE_REQUIRED");
             Check(c.IncrementalLossReserve >= 0 && c.Funding.Length <= 100 && c.SizingAuthority!.Limits.Length <= 256
                 && c.SizingAuthority.Usage.Length <= 10000 && c.MarketSnapshot!.Instruments.Length <= 10000, "RM.INPUT.BOUNDS");
             if (errors.Count != 0) return errors;

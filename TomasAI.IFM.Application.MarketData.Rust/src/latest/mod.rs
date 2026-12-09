@@ -104,8 +104,8 @@ fn order<T>(tick: &Tick<T>) -> (i64, i64) {
     (tick.sequence, tick.event_ticks)
 }
 impl<T: Copy, G> Values<T, G> {
-    fn raw(&mut self, tick: Tick<T>) -> bool {
-        if self
+    fn raw_with_order(&mut self, tick: Tick<T>, source_ordered: bool) -> bool {
+        if !source_ordered && self
             .raw
             .as_ref()
             .is_some_and(|old| order(&tick) <= order(old))
@@ -160,6 +160,9 @@ impl<G> Contract<G> {
     }
     /// Updates raw trade by the existing sequence/timestamp ordering rules.
     pub fn update_trade(&self, tick: Tick<TradeValue>) -> Result<bool, Failure> {
+        self.update_trade_source_ordered(tick, false)
+    }
+    pub(crate) fn update_trade_source_ordered(&self, tick: Tick<TradeValue>, source_ordered: bool) -> Result<bool, Failure> {
         if self.stopped.is_cancelled() {
             return Ok(false);
         }
@@ -167,10 +170,13 @@ impl<G> Contract<G> {
         Ok(!self.stopped.is_cancelled()
             && !self.retired.load(Ordering::Acquire)
             && s.active
-            && s.trade.raw(tick))
+            && s.trade.raw_with_order(tick, source_ordered))
     }
     /// Updates raw quote independently of raw trade.
     pub fn update_quote(&self, tick: Tick<QuoteValue>) -> Result<bool, Failure> {
+        self.update_quote_source_ordered(tick, false)
+    }
+    pub(crate) fn update_quote_source_ordered(&self, tick: Tick<QuoteValue>, source_ordered: bool) -> Result<bool, Failure> {
         if self.stopped.is_cancelled() {
             return Ok(false);
         }
@@ -178,7 +184,7 @@ impl<G> Contract<G> {
         Ok(!self.stopped.is_cancelled()
             && !self.retired.load(Ordering::Acquire)
             && s.active
-            && s.quote.raw(tick))
+            && s.quote.raw_with_order(tick, source_ordered))
     }
     /// Applies risk only to options and never behind the latest raw observation.
     pub fn update_trade_risk(&self, value: Priced<TradeValue, G>) -> Result<bool, Failure> {

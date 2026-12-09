@@ -1205,6 +1205,17 @@ public static class EventSourceActorDbSql
         LIMIT 2;
         """;
 
+    /// <summary>Reads bounded retained rejections for the owning business source catalog.</summary>
+    internal const string ReadBusinessSubscriptionProjectionIssues =
+        """
+        SELECT e.eventstreamid,e.eventversion,e.streamversion,n.eventname,e.commandid,i.reason_code,i.detail
+        FROM business_subscription_projection_issue i
+        JOIN event_log e ON e.eventversion=i.event_id
+        JOIN event_name_id n ON n.eventnameid=e.eventnameid
+        WHERE n.eventname=ANY($1)
+        ORDER BY e.eventversion LIMIT 32;
+        """;
+
     /// <summary>SQL for read committed event cut.</summary>
     internal const string ReadCommittedEventCut =
         """
@@ -1258,6 +1269,39 @@ public static class EventSourceActorDbSql
         ORDER BY e.is_legacy DESC,e.streamversion;
         """;
 
+    /// <summary>Reads two exact original sources and nullable owning stream names without business interpretation.</summary>
+    internal const string ReadEventLogOwnershipPair =
+        """
+        SELECT el.eventstreamid AS "EventStreamId", en.eventname AS "EventName",
+               en.eventtypename AS "EventTypeName", el.eventversion AS "EventVersion",
+               el.eventpayload AS "EventPayload", el.commandid AS "CommandId",
+               el.eventtimestamp AS "EventTimeStamp", el.streamversion AS "StreamVersion",
+               el.messageoriginjson AS messageoriginjson,
+               owner.eventstreamid::bigint AS "OwnerStreamId", owner.eventstream AS "OwnerStream"
+        FROM event_log el JOIN event_name_id en ON en.eventnameid=el.eventnameid
+        LEFT JOIN event_stream_id owner ON owner.eventstreamid=el.eventstreamid
+        WHERE el.eventversion IN ($1,$2)
+        ORDER BY el.eventversion;
+        """;
+
+    /// <summary>Pages immutable source events of one registered name by global event identity.</summary>
+    internal const string ReadEventTypePage =
+        """
+        SELECT
+          el.eventstreamid AS "EventStreamId",
+          en.eventname AS "EventName",
+          en.eventtypename AS "EventTypeName",
+          el.eventversion AS "EventVersion",
+          el.eventpayload AS "EventPayload",
+          el.commandid AS "CommandId",
+          el.eventtimestamp AS "EventTimeStamp",
+          el.streamversion AS "StreamVersion",
+          el.messageoriginjson AS messageoriginjson
+        FROM event_name_id en JOIN event_log el ON el.eventnameid = en.eventnameid
+        WHERE en.eventname = $1 AND el.eventversion > $2
+        ORDER BY el.eventversion LIMIT $3;
+        """;
+
     /// <summary>ReadFuturesItiCheckpointInputs persistence statement.</summary>
     internal const string ReadFuturesItiCheckpointInputs =
         """
@@ -1298,6 +1342,12 @@ public static class EventSourceActorDbSql
         WHERE s.eventstream=ANY($1::text[])
            OR EXISTS (SELECT 1 FROM unnest($2::text[]) p(prefix) WHERE starts_with(s.eventstream,p.prefix))
         ORDER BY l.eventversion;
+        """;
+
+    /// <summary>Declares the independent observer transaction read-only before its first query.</summary>
+    internal const string ReadOnlySnapshot =
+        """
+        SET TRANSACTION READ ONLY;
         """;
 
     /// <summary>ReadOriginalFuturesItiJournalInput persistence statement.</summary>
@@ -1374,6 +1424,27 @@ public static class EventSourceActorDbSql
         JOIN event_name_id en ON en.eventnameid=el.eventnameid
         WHERE el.eventstreamid=$1 AND el.eventversion<=$2 AND en.eventname=ANY($3)
         ORDER BY el.eventversion DESC LIMIT 1;
+        """;
+
+    /// <summary>Reads original sources and exact owning projection state without checkpoint substitution.</summary>
+    internal const string ReadRequiredProjectionAuditPage =
+        """
+        WITH fence AS MATERIALIZED (
+            SELECT LEAST(COALESCE(MAX(eventversion), 0), $2) AS head FROM event_log
+        ), page AS MATERIALIZED (
+            SELECT el.*, en.eventname, en.eventtypename, fence.head
+            FROM event_log el JOIN event_name_id en ON en.eventnameid = el.eventnameid CROSS JOIN fence
+            WHERE el.eventversion > $1 AND el.eventversion <= fence.head
+            ORDER BY el.eventversion LIMIT $3
+        )
+        SELECT p.eventstreamid, p.eventname, p.eventtypename, p.eventversion,
+            p.eventpayload, p.commandid, p.eventtimestamp, p.streamversion, p.messageoriginjson,
+            p.head, s.actorname, s.projectorname, s.outcome, s.stage, s.eventstreamid,
+            s.streamversion, s.sourceeventname, s.revision, s.blockedreason, s.errormessage,
+            (SELECT COUNT(*) FROM event_projector_outbox o
+             WHERE o.eventid = p.eventversion AND o.status <> 'Published')
+        FROM page p LEFT JOIN event_projector_state s ON s.eventid = p.eventversion
+        ORDER BY p.eventversion, s.projectorname;
         """;
 
     /// <summary>SQL for register aggregate checkpoint.</summary>

@@ -35,9 +35,9 @@ public class NatsActorProducer(
 {
     readonly INatsProducerOptions _options = IsArgumentNull.Set(options);
     readonly ILogger _logger = IsArgumentNull.Set(logger);
-    readonly NatsConnectionManager _connectionManager = connectionManager ?? new NatsConnectionManager();
-    readonly bool _ownsConnectionManager = connectionManager is null;
-    readonly TimeProvider _clock = timeProvider ?? TimeProvider.System;
+    readonly NatsConnectionManager _connectionManager = NatsRuntimeBinding.Connection(options, connectionManager);
+    readonly bool _ownsConnectionManager = NatsRuntimeBinding.OwnsConnection(options, connectionManager);
+    readonly TimeProvider _clock = NatsRuntimeBinding.Clock(options, timeProvider);
     int _disposeStarted;
 
     /// <summary>Stops owned transport activity before releasing the host lifetime gate.</summary>
@@ -307,13 +307,7 @@ public class NatsActorProducer(
 
             // Read the typed reply directly from the receive buffer.
             TomasAI.IFM.Shared.EventModelActor.RealtimeActorGeneration.ThrowIfRetired();
-            var reply = await _nc!.RequestAsync<TQuery, ServiceResult<TResult>>(
-                subject.ToString(),
-                 query,
-                 headers: global::TomasAI.IFM.Framework.Messaging.Nats.MessageOriginHeaders.Add(global::TomasAI.IFM.Framework.Messaging.Nats.NatsActorTrace.Headers(), MessageOrigins.ForPublication(query, _clock)),
-                 requestSerializer: NatsMessagePackSerializer<TQuery>.Default,
-                 replySerializer: NatsMessagePackSerializer<ServiceResult<TResult>>.Default,
-                 cancellationToken: operationCancellation.Token)
+            var reply = await RequestWireAsync<TQuery, TResult>(subject.ToString(), query, operationCancellation.Token)
                 .ConfigureAwait(false);
             result = MessageOrigins.Restore(IsArgumentNull.Set(reply.Data),
                 global::TomasAI.IFM.Framework.Messaging.Nats.MessageOriginHeaders.Read(reply.Headers));
@@ -418,6 +412,21 @@ public class NatsActorProducer(
         {
             TomasAI.IFM.Shared.EventModelActor.RealtimeActorGeneration.ThrowIfRetired();
             var origin = MessageOrigins.ForPublication(message!, _clock);
+            if ((options as INatsRuntimeBinding)?.ReplayWork is { } replay)
+            {
+                if (sessionRecorder?.Enabled == true || realtimeCapture?.Enabled == true)
+                    throw new InvalidOperationException("REPLAY.CONFLICTING_CAPTURE_OWNER");
+                using var wire = new ReplayWireBuffer();
+                NatsMessagePackSerializer<T>.Default.Serialize(wire, message);
+                var work = replay.PreparePublication(origin, subject, wire.Sha256);
+                await _nc!.PublishAsync(subject.ToString(), wire.WrittenMemory,
+                    headers: RealtimeSourceGenerationHeaders.Add(global::TomasAI.IFM.Framework.Messaging.Nats.MessageOriginHeaders.Add(
+                        global::TomasAI.IFM.Framework.Messaging.Nats.NatsActorTrace.Headers(), origin), message!),
+                    serializer: SessionWireSerializer.Instance, cancellationToken: cancellationToken).ConfigureAwait(false);
+                work?.ConfirmPublished();
+                NatsMessagingMetrics.Published.Add(1);
+                return;
+            }
             if (sessionRecorder?.Enabled == true && subject.ActorType == ActorType.Realtime)
             {
                 if (realtimeCapture?.Enabled == true) throw new InvalidOperationException("Capture-only recording cannot replace an enabled durable realtime backend.");
@@ -499,13 +508,7 @@ public class NatsActorProducer(
         try
         {
             using var operationCancellation = CreateOperationCancellation(cancellationToken);
-            var reply = await _nc!.RequestAsync<TRequest, ServiceResult<TResult>>(
-                subject,
-                message,
-                headers: global::TomasAI.IFM.Framework.Messaging.Nats.MessageOriginHeaders.Add(global::TomasAI.IFM.Framework.Messaging.Nats.NatsActorTrace.Headers(), MessageOrigins.ForPublication(message!, _clock)),
-                requestSerializer: NatsMessagePackSerializer<TRequest>.Default,
-                replySerializer: NatsMessagePackSerializer<ServiceResult<TResult>>.Default,
-                cancellationToken: operationCancellation.Token).ConfigureAwait(false);
+            var reply = await RequestWireAsync<TRequest, TResult>(subject, message, operationCancellation.Token).ConfigureAwait(false);
             NatsMessagingMetrics.Published.Add(1);
             return MessageOrigins.Restore(IsArgumentNull.Set(reply.Data),
                 global::TomasAI.IFM.Framework.Messaging.Nats.MessageOriginHeaders.Read(reply.Headers));
@@ -519,6 +522,30 @@ public class NatsActorProducer(
         {
             NatsMessagingMetrics.RecordOperation(started, NatsMessagingMetrics.CoreRequestOperation);
         }
+    }
+
+    async ValueTask<NatsMsg<ServiceResult<TResult>>> RequestWireAsync<TRequest, TResult>(string subject, TRequest message,
+        CancellationToken cancellationToken) where TResult : class
+    {
+        var origin = MessageOrigins.ForPublication(message!, _clock);
+        var headers = global::TomasAI.IFM.Framework.Messaging.Nats.MessageOriginHeaders.Add(
+            global::TomasAI.IFM.Framework.Messaging.Nats.NatsActorTrace.Headers(), origin);
+        if ((options as INatsRuntimeBinding)?.ReplayWork is not { } replay)
+            return await _nc!.RequestAsync<TRequest, ServiceResult<TResult>>(subject, message, headers: headers,
+                requestSerializer: NatsMessagePackSerializer<TRequest>.Default,
+                replySerializer: NatsMessagePackSerializer<ServiceResult<TResult>>.Default,
+                cancellationToken: cancellationToken).ConfigureAwait(false);
+        using var wire = new ReplayWireBuffer();
+        NatsMessagePackSerializer<TRequest>.Default.Serialize(wire, message);
+        var work = replay.PreparePublication(origin, subject.ToSubject(), wire.Sha256);
+        var reply = await _nc!.RequestAsync<ReadOnlyMemory<byte>, ServiceResult<TResult>>(subject, wire.WrittenMemory, headers: headers,
+            requestSerializer: SessionWireSerializer.Instance,
+            replySerializer: NatsMessagePackSerializer<ServiceResult<TResult>>.Default,
+            cancellationToken: cancellationToken).ConfigureAwait(false);
+        // A reply proves publication, but the recipient ticket is held separately
+        // until its handler, settlement and cleanup actually finish.
+        work?.ConfirmPublished();
+        return reply;
     }
 
     // Borrow the producer's shutdown token when no caller token needs linking. Disposing this scope

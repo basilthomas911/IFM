@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using TomasAI.IFM.Shared.EventModelActor.Contracts;
 
@@ -9,6 +10,8 @@ internal static class RegisterPortfolioFinancialServices
 {
     internal static void Register(IServiceCollection services)
     {
+        services.TryAddSingleton(new TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model.FuturesCashAccountingPolicy(
+            TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model.FuturesCashAccountingPolicy.LegacyPrincipal));
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.OrderComposition.Repository.PortfolioOrderCompositionStore>();
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.OrderComposition.Repository.PortfolioCloseOrderCompositionStore>();
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Financial.Repository.PortfolioFinancialSchema>();
@@ -35,7 +38,7 @@ internal static class RegisterPortfolioFinancialServices
         TomasAI.IFM.Domain.Portfolio.Financial.Repository.FinancialQueryStore>();
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Shared.Financial.IPortfolioFinancialApi>(provider =>
         new TomasAI.IFM.Application.Api.Nats.Client.PortfolioFinancialApi(
-        provider.GetRequiredService<IActorProducer>()));
+        provider.GetRequiredService<IActorProducer>(), provider.GetRequiredService<TimeProvider>()));
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition.IPortfolioOrderCompositionApi>(provider =>
         (TomasAI.IFM.Application.Api.Nats.Client.PortfolioFinancialApi)provider.GetRequiredService<
         TomasAI.IFM.Domain.Portfolio.Shared.Financial.IPortfolioFinancialApi>());

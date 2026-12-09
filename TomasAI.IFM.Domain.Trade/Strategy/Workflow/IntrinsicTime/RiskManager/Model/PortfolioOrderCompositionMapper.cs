@@ -14,6 +14,47 @@ namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.RiskManager.M
 /// <summary>Maps a portfolio-neutral composed opportunity into the Portfolio's atomic decision contract.</summary>
 public static class PortfolioOrderCompositionMapper
 {
+    static (PortfolioFuturesStopRisk? Stop, PortfolioFuturesFunding? Funding) FreezeFuturesRisk(IntrinsicTimeStrategyWorkflowView view,
+        OrderCompositionResult result, CompositionCandidate candidate, DateTime requestedAtUtc)
+    {
+        var binding = view.SelectionBinding!;
+        var definition = binding.CatalogDefinitions.SingleOrDefault(value => value.Key == candidate.DeploymentKey);
+        var reference = definition?.PipelineParameters.SingleOrDefault(value => value.Kind == TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.CatalogPipelineParameterKind.RiskManagement);
+        if (reference is null) return (null,null);
+        var snapshot = binding.PipelinePolicies.Single(value => value.Kind == reference.Kind && value.Id == reference.Id && value.Version == reference.Version);
+        RiskUnitModel.Require(snapshot.PayloadSha256 == reference.Hash, "RM.CONFIG.INVALID");
+        var policy = RiskParameterSet.Read(snapshot.PayloadJson);
+        RiskUnitModel.Require(policy.Hash() == snapshot.PayloadSha256, "RM.CONFIG.INVALID");
+        if (policy.FuturesLossBasis is null) return (null,null);
+        var evidence = view.DailyFuturesEntry?.EsDaily ?? throw new RiskCalculationException("RM.ES_DAILY.STOP_EVIDENCE_REQUIRED");
+        var kind = evidence.Decision.Policy switch {
+            TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.Morning => TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind.MorningBull,
+            TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.BullFade => TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind.AfternoonBullFade,
+            TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.BearExtension => TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind.AfternoonBearExtension,
+            _ => throw new RiskCalculationException("RM.ES_DAILY.STOP_POLICY_INVALID") };
+        RiskUnitModel.Require(candidate.DeploymentKey == TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.ExecutionDeployment(kind)
+            && candidate.TargetHorizon == TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType.Daily
+            && candidate.Product.Symbol == "ES" && candidate.Product.Currency == "USD"
+            && evidence.SessionId.Date == result.DecisionContext.ValueDate,
+            "RM.ES_DAILY.STOP_LINEAGE_INVALID");
+        var market = view.CompositionExecution?.MarketSnapshot ?? throw new RiskCalculationException("RM.INPUT.NO_SNAPSHOT");
+        var legs = RiskUnitModel.ReadLegs(candidate, market, requestedAtUtc, policy.Environment);
+        var entryFees = result.ResolvedParameters.Values.FeePerContract * legs.Sum(value => Math.Abs(value.SignedRatio));
+        var unit = EsDailyStopRiskModel.Calculate(legs, candidate.Pricing.WorstDebit, candidate.Pricing.CostReserve,
+            entryFees, policy.IncrementalLossReserve, candidate.RiskEvidence.PlannedLoss, candidate.RiskEvidence.StressLoss,
+            policy.Sizing(), evidence);
+        var stop = new PortfolioFuturesStopRisk(EsDailyStopRiskPolicy.Basis, unit.InitialTrailingStopDistance!.Value, 50,
+            unit.RoundTripCommissionUsd!.Value, unit.ExecutionAllowanceUsd!.Value, policy.IncrementalLossReserve,
+            policy.ParameterSetId, policy.Version, policy.Hash());
+        var account=view.OpeningExecutionRoute?.AccountAlias??throw new RiskCalculationException("RM.MARGIN.ACCOUNT_REQUIRED");
+        var quote=EmulatorMarginModel.Quote(policy,candidate,account,policy.Environment,requestedAtUtc,candidate.ValidUntilUtc).Single();
+        var funding=new PortfolioFuturesFunding(PortfolioFuturesFunding.Version,quote.StrategyUnits,
+            RiskUnitModel.CeilingMoney(unit.SettlementCash),RiskUnitModel.CeilingMoney(quote.MarginRequirement),
+            RiskUnitModel.CeilingMoney(quote.MarginFunding),RiskUnitModel.CeilingMoney(quote.EntryFees),RiskUnitModel.CeilingMoney(quote.VariationReserve),
+            policy.ParameterSetId,policy.Version,policy.Hash(),candidate.CandidateHash,account,quote.Evidence,"").Seal();
+        RiskUnitModel.Require(funding.IsValid,"RM.MARGIN.FUNDING_INVALID");
+        return (stop,funding);
+    }
     public static EvaluatePortfolioOrderCompositionCommand CreateRequest(IntrinsicTimeStrategyWorkflowView view, int portfolioId, DateTime requestedAtUtc) =>
         CreateRequest(view, portfolioId, requestedAtUtc, 0);
 
@@ -41,11 +82,14 @@ public static class PortfolioOrderCompositionMapper
             candidate.RiskEvidence.StressLoss,
             candidate.RiskEvidence.PlannedLoss
         }.Where(value => value is >= 0).Select(value => value!.Value).DefaultIfEmpty(0).Max();
+        var futures=FreezeFuturesRisk(view,result,candidate,requestedAtUtc);
         var body = new PortfolioOrderCandidate
         {
             CompositionId = result.ResultId,
             WorkflowId = view.WorkflowId.Value,
             AssignedFundId = assignment?.FundId,
+            FuturesStopRisk = futures.Stop,
+            FuturesFunding = futures.Funding,
             DecisionHorizon = candidate.TargetHorizon.ToString(),
             StrategyKind = (PortfolioExecutionStrategyKind)strategy,
             ValueDate = result.DecisionContext.ValueDate,
@@ -62,7 +106,7 @@ public static class PortfolioOrderCompositionMapper
                 MaximumSignedNetDebitLimit = Math.Max(candidate.ExecutionEnvelope.ProposedSignedDebit, candidate.ExecutionEnvelope.WorstSignedDebit),
                 TickIncrement = candidate.ExecutionEnvelope.Tick
             }.ToPortfolioComponent()],
-            RequiredCapital = requiredCapital,
+            RequiredCapital = futures.Funding?.TotalCashFundingUsd ?? requiredCapital,
             EvidenceHash = candidate.CandidateHash,
             DeploymentKey = candidate.DeploymentKey,
             MaximumLoss = candidate.RiskEvidence.MaximumLoss ?? 0,
