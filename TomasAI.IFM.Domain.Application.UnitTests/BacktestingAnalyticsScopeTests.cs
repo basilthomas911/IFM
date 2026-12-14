@@ -15,6 +15,43 @@ namespace TomasAI.IFM.Domain.Application.Actor.UnitTests;
 public sealed class BacktestingAnalyticsScopeTests
 {
     [Fact]
+    public void BufferedEodOwnerIsExplicitRunScopedAndCannotFallBackToPackageOrAnotherRun()
+    {
+        const string key = "MarketData:FuturesEodHistorySpoolPath";
+        var root = Path.Combine(Path.GetTempPath(), "eod-owner-scope", "run-one");
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(BacktestingRunStoragePaths.Create(root)).Build();
+        var expected = Path.Combine(root, "owners", "MarketData_FuturesEodHistorySpoolPath");
+        Assert.Equal(expected, configuration[key]);
+        BacktestingRunStoragePaths.Require(configuration, root);
+        foreach (var invalid in new string?[] { null, "History/FuturesEod",
+            Path.Combine(AppContext.BaseDirectory, "History", "FuturesEod"),
+            Path.Combine(root, "..", "run-two", "owners", "eod") })
+        {
+            configuration[key] = invalid;
+            Assert.Equal("BACKTEST.SHARED_OWNER_PATH_FORBIDDEN:" + key,
+                Assert.Throws<InvalidOperationException>(() => BacktestingRunStoragePaths.Require(configuration, root)).Message);
+        }
+    }
+
+    [Fact]
+    public void EodCaptureEvidenceReportsActualFallbackAndExplicitPreservableOwnerRoot()
+    {
+        const string key = "MarketData:FuturesEodHistorySpoolPath";
+        var empty = new ConfigurationBuilder().Build();
+        var fallback = TomasAI.IFM.Application.Api.Server.Core.Http.Endpoints.SessionCaptureConfiguration.Export(empty);
+        Assert.False(fallback.AllOwnerPathsExplicit);
+        Assert.Equal(Path.Combine(AppContext.BaseDirectory, "History", "FuturesEod"), fallback.OwnerPaths[key]);
+        var root = Path.Combine(Path.GetTempPath(), "eod-owner-scope", "run-one");
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(BacktestingRunStoragePaths.Create(root)).Build();
+        var evidence = TomasAI.IFM.Application.Api.Server.Core.Http.Endpoints.SessionCaptureConfiguration.Export(configuration);
+        Assert.True(evidence.AllOwnerPathsExplicit);
+        Assert.Equal(configuration[key], evidence.OwnerPaths[key]);
+        Assert.Equal(configuration[key], evidence.Settings[key]);
+        Assert.StartsWith(root + Path.DirectorySeparatorChar, Path.Combine(evidence.OwnerPaths[key], "recovery-v1", "owner.lock"));
+        Assert.StartsWith(root + Path.DirectorySeparatorChar, Path.Combine(evidence.OwnerPaths[key], "writer.lock"));
+    }
+
+    [Fact]
     public void EveryDurableReplayOwnerMustHaveAnExplicitRunOwnedPathBeforeRegistration()
     {
         var root = Path.Combine(Path.GetTempPath(), "backtesting-owned-path-test", Guid.NewGuid().ToString("N"));

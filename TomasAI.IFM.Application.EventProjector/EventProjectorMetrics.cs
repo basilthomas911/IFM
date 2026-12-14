@@ -13,6 +13,10 @@ internal static class EventProjectorMetrics
 
     static readonly Meter Meter = new(MeterName);
     static readonly Counter<long> Events = Meter.CreateCounter<long>("ifm.event_projector.events");
+    static long acquireEmissionFailures;
+    public static long AcquireEmissionFailures => Interlocked.Read(ref acquireEmissionFailures);
+    static readonly ObservableCounter<long> AcquireListenerFailures = Meter.CreateObservableCounter("ifm.event_projector.acquire.listener.failures", () => AcquireEmissionFailures);
+    static readonly Histogram<double> AcquireDuration = Meter.CreateHistogram<double>("ifm.event_projector.acquire.duration", "ms");
     static readonly Histogram<double> StageDuration = Meter.CreateHistogram<double>(
         "ifm.event_projector.stage.duration", "ms");
     static readonly Histogram<double> RecoveryBatchDuration = Meter.CreateHistogram<double>(
@@ -39,6 +43,21 @@ internal static class EventProjectorMetrics
         Meter.CreateObservableGauge("ifm.event_projector.worker.busy", ObserveBusyWorkers, "workers");
         Meter.CreateObservableGauge("ifm.event_projector.worker.utilization", ObserveWorkerUtilization, "%");
         Meter.CreateObservableGauge("ifm.event_projector.ready", ObserveReady);
+    }
+
+    public static long GetAcquireTimestamp() => AcquireDuration.Enabled ? Stopwatch.GetTimestamp() : 0;
+
+    public static void RecordAcquire(string projectorName, string operation, string outcome, long startedTimestamp)
+    {
+        if (startedTimestamp == 0 || !AcquireDuration.Enabled) return;
+        try
+        {
+            AcquireDuration.Record(Stopwatch.GetElapsedTime(startedTimestamp).TotalMilliseconds,
+                new KeyValuePair<string, object?>("projector", projectorName),
+                new KeyValuePair<string, object?>("operation", operation),
+                new KeyValuePair<string, object?>("outcome", outcome));
+        }
+        catch (Exception) { Interlocked.Increment(ref acquireEmissionFailures); } // Metric listeners cannot change SQL/claim outcomes.
     }
 
     public static long GetTimestamp() => StageDuration.Enabled ? Stopwatch.GetTimestamp() : 0;

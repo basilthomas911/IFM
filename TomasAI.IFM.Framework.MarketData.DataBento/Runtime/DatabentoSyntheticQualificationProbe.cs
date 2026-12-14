@@ -101,6 +101,8 @@ public static class DatabentoSyntheticQualificationProbe
                 P99Latency = Percentile(histogram, received, .99),
                 P999Latency = Percentile(histogram, received, .999),
                 AllocatedBytesAfterWarmup = allocated + health.DrainAllocatedBytes,
+                ReaderAllocatedBytesAfterWarmup = allocated,
+                DrainAllocatedBytesAfterWarmup = health.DrainAllocatedBytes,
                 LostRecords = lost,
                 OutOfOrderRecords = outOfOrder,
                 Duration = duration,

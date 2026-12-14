@@ -71,6 +71,21 @@ public sealed class FuturesItiResidentCoordinator : IAsyncDisposable
         => ExecuteAsync((transaction, ct) => database.ReadOriginalFuturesItiSourceAsync(transaction, stream, epoch, ordinal, ct), token);
     public Task<Guid?> ReadEpochSuccessorAsync(string stream, Guid prior, long ordinal, long sequence, CancellationToken token)
         => ExecuteAsync((transaction, ct) => database.ReadFuturesItiEpochSuccessorAsync(transaction, stream, prior, ordinal, sequence, ct), token);
+    /// <summary>Restores actual omitted downstream inputs before an already committed epoch bridge.
+    /// An absent original or bridge is never converted into a synthetic handoff.</summary>
+    public async Task<IReadOnlyList<TomasAI.IFM.Domain.MarketData.Analytics.Shared.Commands.GenerateFuturesItiSignalCommand>> ReadSealedTailAsync(
+        string stream, Guid prior, long after, long final, Guid next, CancellationToken token)
+    {
+        if (after <= 0 || final <= after || !await ProveEpochHandoffAsync(stream, prior, final, next, token).ConfigureAwait(false)) return [];
+        var rows = await ExecuteAsync((transaction, ct) => database.ReadOriginalFuturesItiRangeAsync(transaction, stream, prior, after, final, 64, ct), token).ConfigureAwait(false);
+        if (rows.Count != Math.Min(64L, final - after)) throw new InvalidDataException("ES_DAILY.ORIGINAL_EPOCH_TAIL_MISSING");
+        var inputs = rows.Select(row => FuturesItiJournalEnvelope.Decode(row.Payload, row.Id)).ToArray();
+        for (var index = 0; index < inputs.Length; index++)
+            if (rows[index].Stream != stream || !inputs[index].InputsFrozen || inputs[index].SourceCursor is not { } cursor
+                || cursor.Epoch != prior || cursor.Ordinal != after + index + 1)
+                throw new InvalidDataException("ES_DAILY.ORIGINAL_EPOCH_TAIL_INVALID");
+        return inputs;
+    }
     /// <summary>Verifies original market identities and the exact committed successor; never creates a bridge.</summary>
     public async Task<bool> ProveEpochHandoffAsync(string stream, Guid priorEpoch, long priorOrdinal, Guid nextEpoch, CancellationToken token)
     {

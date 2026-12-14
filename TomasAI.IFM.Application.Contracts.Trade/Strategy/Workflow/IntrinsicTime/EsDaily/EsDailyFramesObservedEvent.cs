@@ -1,6 +1,7 @@
 using MessagePack;
 using TomasAI.IFM.Shared.EventModelActor;
 using TomasAI.IFM.Shared.EventSourcing;
+using TomasAI.IFM.Shared.EventProjector;
 
 namespace TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily;
 
@@ -15,7 +16,7 @@ public sealed record EsDailyExitSourceFrame([property: Key(0)] long Ordinal, [pr
 }
 
 [MessagePackObject]
-public sealed record EsDailyFramesObservedEvent : IEvent<EsDailySessionEntityId>
+public sealed record EsDailyFramesObservedEvent : IEvent<EsDailySessionEntityId>, IRequireDurableProjection
 {
     public const string Actor = "EsDailyStrategySession";
     public const string Verb = "FramesObserved";
@@ -33,6 +34,8 @@ public sealed record EsDailyFramesObservedEvent : IEvent<EsDailySessionEntityId>
     [Key(11)] public long PreviousNs { get; init; }
     [Key(12)] public Guid SourceEpoch { get; init; }
     [Key(13)] public EsDailyNativeSourceCursor? NativeCursor { get; init; }
+    [IgnoreMember] public bool RequiresDurableProjection => true;
+    [IgnoreMember] public DurableProjectionRequirement RequiredProjection => new("EsDailyStrategySessionCommandActor", "EsDailySessionEventProjector", EventProjectorStageType.ApplyProjection);
     [IgnoreMember] public string UserName => "";
     [IgnoreMember] public string EventName => nameof(EsDailyFramesObservedEvent);
     [IgnoreMember] public EventType EventType => EventType.DomainEvent;

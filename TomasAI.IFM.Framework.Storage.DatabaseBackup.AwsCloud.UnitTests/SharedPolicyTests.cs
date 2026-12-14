@@ -48,10 +48,13 @@ public sealed class SharedPolicyTests
         fingerprint.Should().Be("a91e64c69448802ae2e453c597798f30587cb252ddaac33acb7fa84fa9001d87");
     }
 
-    // CLR generic argument spellings include their assemblies; normalize ownership only.
+    // CLR generic argument spellings include framework versions as well as owners.
+    // Keep the captured .NET 10 CoreLib spelling; it is not part of MessagePack's wire schema.
     // The pre-migration golden hash still verifies every key, member name and actual contract type.
     static string? HistoricalTypeName(Type type) => System.Text.RegularExpressions.Regex.Replace(
-        type.FullName ?? type.Name,
+        System.Text.RegularExpressions.Regex.Replace(type.FullName ?? type.Name,
+            @", System\.Private\.CoreLib, Version=11\.0\.0\.0,",
+            ", System.Private.CoreLib, Version=10.0.0.0,"),
         @"(TomasAI\.IFM\.Domain\.SystemAdmin\.Shared\.DatabaseBackup\.[^,\]\[]+), TomasAI\.IFM\.(?:Shared|Application\.Contracts\.SystemAdmin),",
         "$1, TomasAI.IFM.Domain.SystemAdmin.Shared,");
 

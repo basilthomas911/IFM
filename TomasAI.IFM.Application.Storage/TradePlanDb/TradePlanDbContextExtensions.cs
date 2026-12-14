@@ -95,7 +95,7 @@ internal static class TradePlanDbContextExtensions
         if (dayEndsUtc.Count == 0) return result;
         var days = dayEndsUtc.OrderBy(day => day.Key).ToArray();
         await using var connection = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(context.ConnectionString);
-        await connection.OpenAsync(token)
+        await connection.OpenInstrumentedAsync(token)
             .ConfigureAwait(false);
         await using var command = new NpgsqlCommand(TradePlanDbSql.TradePlanDbContextExtensions_ReadDailyForwardSpreadsAsync_1, connection);
         foreach (var value in new object[] { position.Trade.PortfolioId, position.Trade.FundId, position.Trade.OrderId,
@@ -115,7 +115,7 @@ internal static class TradePlanDbContextExtensions
         DateOnly lastValueDate, DateTime startUtc, DateTime endUtc, CancellationToken token)
     {
         await using var connection = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(context.ConnectionString);
-        await connection.OpenAsync(token)
+        await connection.OpenInstrumentedAsync(token)
             .ConfigureAwait(false);
         await using var command = new NpgsqlCommand(TradePlanDbSql.TradePlanDbContextExtensions_ReadChartRangeAsync_1, connection);
         foreach (var value in new object[] { position.Trade.PortfolioId,position.Trade.FundId,position.Trade.OrderId,
@@ -186,8 +186,9 @@ internal static class TradePlanDbContextExtensions
         var sql = string.Format(CultureInfo.InvariantCulture, TradePlanDbSql.ReadPageTemplate,
             columns, table, filter, ordering, limit);
         var connection = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(context.ConnectionString);
-        await using var connectionDisposal = connection.ConfigureAwait(false);
-        await connection.OpenAsync(token)
+        await using var connectionDisposal = connection.TrackDisposal()
+                .ConfigureAwait(false);
+        await connection.OpenInstrumentedAsync(token)
             .ConfigureAwait(false);
         var command = new NpgsqlCommand(sql, connection);
         await using var commandDisposal = command.ConfigureAwait(false);
@@ -295,9 +296,9 @@ internal sealed class PostgresTradePlanOffsetReadSession(
         NpgsqlTransaction? transaction = null;
         try
         {
-            await connection.OpenAsync(token)
+            await connection.OpenInstrumentedAsync(token)
             .ConfigureAwait(false);
-            transaction = await connection.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, token)
+            transaction = await connection.BeginInstrumentedTransactionAsync(System.Data.IsolationLevel.RepeatableRead, token)
             .ConfigureAwait(false);
             // The split uses the Iron Condor observation-time index.
             var metadataTemplate = table is "trade_plan.iron_condor_trade_plan" or "trade_plan.iron_condor_trade_plan_active"
@@ -346,7 +347,7 @@ internal sealed class PostgresTradePlanOffsetReadSession(
         {
             try { if (transaction is not null) await transaction.DisposeAsync()
             .ConfigureAwait(false); }
-            finally { await connection.DisposeAsync()
+            finally { await connection.TrackDisposal().DisposeAsync()
             .ConfigureAwait(false); }
             throw;
         }
@@ -399,7 +400,7 @@ internal sealed class PostgresTradePlanOffsetReadSession(
     {
         try { await transaction.DisposeAsync()
             .ConfigureAwait(false); }
-        finally { await connection.DisposeAsync()
+        finally { await connection.TrackDisposal().DisposeAsync()
             .ConfigureAwait(false); }
     }
 }

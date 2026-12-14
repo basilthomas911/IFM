@@ -13,6 +13,18 @@ public interface ITradeBroker
     string AccountAlias { get; }
     long Generation { get; }
     BrokerCapabilities Capabilities { get; }
+    bool SupportsAcknowledgedSubmissionRecovery => false;
+    bool SupportsSubmissionOwnershipInspection => false;
+    ValueTask<BrokerSubmissionOwnership> ReadSubmissionOwnershipAsync(CancellationToken cancellationToken = default)
+        => ValueTask.FromException<BrokerSubmissionOwnership>(new NotSupportedException("Submission ownership inspection is unavailable."));
+    ValueTask<BrokerAcknowledgedSubmissionReceipt> SubmitAcknowledgedAsync(BrokerOrderRequest request,
+        BrokerSubmissionIdentity identity, CancellationToken cancellationToken = default)
+        => ValueTask.FromException<BrokerAcknowledgedSubmissionReceipt>(new NotSupportedException("Acknowledged submission is unavailable."));
+    ValueTask<BrokerSubmissionRecovery> CaptureSubmissionRecoveryAsync(BrokerSubmissionRecoveryRequest request,
+        CancellationToken cancellationToken = default)
+        => ValueTask.FromException<BrokerSubmissionRecovery>(new NotSupportedException("Covered submission recovery is unavailable."));
+    ValueTask ReleaseSubmissionOwnershipAsync(long ownerEpoch, CancellationToken cancellationToken = default)
+        => ValueTask.FromException(new NotSupportedException("Submission ownership release is unavailable."));
     ValueTask<BrokerDispatchReceipt> PlaceAsync(BrokerOrderRequest request, CancellationToken cancellationToken = default);
     ValueTask<BrokerDispatchReceipt> ModifyLimitAsync(BrokerLimitUpdate request, CancellationToken cancellationToken = default);
     ValueTask<BrokerDispatchReceipt> CancelAsync(BrokerCancelRequest request, CancellationToken cancellationToken = default);

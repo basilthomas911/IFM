@@ -295,7 +295,7 @@ mod outcome_tests {
             .await
             .unwrap()
             .unwrap();
-        assert_eq!(first["Severity"], "success");
+        assert_eq!(first["Severity"], "warning");
         assert_eq!(first["MonitoringReady"], false);
         options.prove(ticket, Proof::Reference);
         let repeated = tokio::time::timeout(Duration::from_secs(7), received.recv())

@@ -79,7 +79,8 @@ public sealed class LiveOptionChainIvCollector(IOptionVolatilityRepository datab
             .Select(g => g.MaxBy(x => x.Revision)!).ToList();
         var now = businessClock.GetUtcNow();
         var id = Hash($"{scope}:{date:yyyyMMdd}:{chain.AsOfUtc:O}:{pair[0].ContractId}:{pair[1].ContractId}:{pair[0].ImpliedVolatility:R}:{pair[1].ImpliedVolatility:R}");
-        var iv = ((decimal)pair[0].ImpliedVolatility!.Value + (decimal)pair[1].ImpliedVolatility!.Value) / 2m;
+        var iv = (TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.FromDouble(pair[0].ImpliedVolatility!.Value)
+            + TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.FromDouble(pair[1].ImpliedVolatility!.Value)) / 2m;
         var provenance = new VolatilityObservationProvenance(pair.Select(x => new VolatilityContributor(x.ContractId,
             chain.UnderlyingContractId, x.QuoteAtUtc!.Value, chain.AsOfUtc, 0, 0, Guid.Empty)).ToImmutableArray(),
             "qualified-composition-iv", id, Method);

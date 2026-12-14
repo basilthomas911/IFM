@@ -20,7 +20,7 @@ try {
     }
     $dependencies = @()
     if (-not $SourceOnly) {
-        foreach ($path in @('TomasAI.IFM.Application.Api.Server/bin/Debug/net10.0/TomasAI.IFM.Application.Api.Server.deps.json',
+        foreach ($path in @('TomasAI.IFM.Application.Api.Server/bin/Debug/net11.0/TomasAI.IFM.Application.Api.Server.deps.json',
                 '.artifacts/rust-marketdata-package/Debug/TomasAI.IFM.Application.MarketData.Host.deps.json',
                 '.artifacts/database-recovery/windows-cutover-worker/TomasAI.IFM.Api.DatabaseBackup.Host.deps.json')) {
             if (-not (Test-Path -LiteralPath $path)) { throw "Required deployment dependencies are missing: $path" }

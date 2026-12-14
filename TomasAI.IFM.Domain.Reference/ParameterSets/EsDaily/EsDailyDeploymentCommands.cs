@@ -53,7 +53,7 @@ public static class EsDailyDeploymentCommands
                 || p.ParameterSetId != r.SessionId.ScopeId || p.Version <= 0 || p.Environment != Trade.Shared.BrokerEnvironment.Emulator
                 || p.Scope is not { Root: "ES", Horizon: TimeFrameType.Daily, Family: "Future", Currency: "USD", TickSize: .25m, Multiplier: 50m }
                 || p.MaximumContracts != 1 || p.PortfolioId <= 0 || p.FundId <= 0 || string.IsNullOrWhiteSpace(p.AccountAlias)
-                || r.Strategies.Length != 3 || r.Strategies.Select(value => value.Kind).Distinct().Count() != 3
+                || !EsDailyPolicyIds.SupportedKinds(r.Strategies.Select(value => value.Kind))
                 || r.Strategies.Any(value => value.Workflow is null || value.Version <= 0 || value.ParameterSetId == Guid.Empty)
                 || r.Filter is null || r.Filter.ParameterSetId == Guid.Empty || r.Filter.Version <= 0
                 || r.GuardSetId == Guid.Empty || r.GuardVersion <= 0 || r.ExpectedAssignmentRevision < 0
@@ -94,7 +94,7 @@ public static class EsDailyDeploymentCommands
                 || current.Receipt.Portfolio is { } oldRoot && oldRoot != next.Portfolio
                 || current.Receipt.AssignmentId != Guid.Empty && (current.Receipt.AssignmentId != next.AssignmentId || current.Receipt.AssignmentRevision != next.AssignmentRevision)
                 || current.Receipt.Activation is { } oldActivation && Hash(oldActivation) != Hash(next.Activation)
-                || next.Phase >= EsDailyDeploymentPhase.ChildrenPublished && next.Children.Length != 5
+                || next.Phase >= EsDailyDeploymentPhase.ChildrenPublished && next.Children.Length != current.Request.Strategies.Length + 2
                 || next.Phase >= EsDailyDeploymentPhase.PortfolioPublished && next.Portfolio is null
                 || next.Phase >= EsDailyDeploymentPhase.Assigned && (next.AssignmentId == Guid.Empty || next.AssignmentRevision <= 0 || next.Activation is null)
                 || next.Phase == EsDailyDeploymentPhase.Activated && next.SessionRevision <= 0)

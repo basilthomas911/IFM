@@ -4,6 +4,7 @@ using TomasAI.IFM.Domain.MarketData.Analytics.Shared.ViewModels;
 using TomasAI.IFM.Shared.EventModelActor;
 using TomasAI.IFM.Shared.EventModelActor.Contracts;
 using TomasAI.IFM.Shared.EventSourcing;
+using TomasAI.IFM.Shared.EventProjector;
 
 namespace TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily;
 
@@ -80,6 +81,7 @@ public sealed record EsDailyPressureEvidence([property: Key(0)] bool Qualified, 
     [property: Key(6)] bool HistoryQualified, [property: Key(7)] double? FailureSeverity);
 
 [MessagePackObject]
+[MessagePackFormatter(typeof(TomasAI.IFM.Framework.Serialization.NullableTailArrayFormatter<EsDailyEntryDecision>), 19)]
 public sealed record EsDailyEntryDecision
 {
     [Key(0)] public Guid Id { get; init; }
@@ -101,9 +103,13 @@ public sealed record EsDailyEntryDecision
     [Key(16)] public EsDailyPressureEvidence Pressure { get; init; } = default!;
     [Key(17)] public bool Accepted { get; init; }
     [Key(18)] public string Reason { get; init; } = "";
+    [Key(19)]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EsDailyMorningBearEntry? MorningBear { get; init; }
 }
 
 [MessagePackObject]
+[MessagePackFormatter(typeof(TomasAI.IFM.Framework.Serialization.NullableTailArrayFormatter<EsDailySessionActivation>), 18)]
 public sealed record EsDailySessionActivation
 {
     [Key(0)] public Guid SourceEpoch { get; init; }
@@ -124,9 +130,13 @@ public sealed record EsDailySessionActivation
     [Key(15)] public Guid AssignmentId { get; init; }
     [Key(16)] public long AssignmentRevision { get; init; }
     [Key(17)] public bool PressureHistoryOnly { get; init; }
+    [Key(18)]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EsDailyMorningBearPolicy? MorningBear { get; init; }
 }
 
 [MessagePackObject]
+[MessagePackFormatter(typeof(TomasAI.IFM.Framework.Serialization.PreserveArrayShapeFormatter<EsDailySessionDefinition>))]
 public sealed record EsDailySessionDefinition
 {
     [Key(0)] public EsDailySessionEntityId Id { get; init; }
@@ -160,7 +170,15 @@ public sealed record EsDailySessionDefinition
     [Key(28)] public bool SourceInputsIncomplete { get; init; }
     [Key(29)] public long NativeOperationsPruned { get; init; }
     [Key(30)] public EsDailyArchiveProvenance? ArchiveImport { get; init; }
+    [Key(31)] public EsDailyInputRecovery? InputRecovery { get; init; }
 }
+
+/// <summary>Event-sourced recovery of input qualification; original snapshots and source frames remain immutable.</summary>
+[MessagePackObject]
+public sealed record EsDailyInputRecovery(
+    [property: Key(0)] long Episode, [property: Key(1)] long FirstUnavailableNs,
+    [property: Key(2)] long LastUnavailableNs, [property: Key(3)] long QualifiedFromNs,
+    [property: Key(4)] long VerifiedAtNs, [property: Key(5)] bool HadRthUnavailable);
 
 [MessagePackObject]
 public sealed record ActivateEsDailySessionCommand : ICommand<EsDailySessionEntityId>
@@ -198,6 +216,8 @@ public sealed record ObserveEsDailyFramesCommand : ICommand<EsDailySessionEntity
     [Key(9)] public EsDailyNativeSourceCursor? NativeCursor { get; init; }
     /// <summary>Original capture marker; admission independently proves the exact durable epoch bridge.</summary>
     [Key(10)] public bool VerifiedEpochStart { get; init; }
+    /// <summary>Live-only recovery; source admission retains all original identity and indicator-proof checks.</summary>
+    [Key(11)] public bool AllowInputRecovery { get; init; }
     [IgnoreMember] public string CommandName => nameof(ObserveEsDailyFramesCommand);
     [IgnoreMember] public string StreamId => Subject.StreamId;
     [IgnoreMember] public string EventSource => Actor;
@@ -206,7 +226,7 @@ public sealed record ObserveEsDailyFramesCommand : ICommand<EsDailySessionEntity
 }
 
 [MessagePackObject]
-public sealed record EsDailySessionStateSnapshottedEvent : IEvent<EsDailySessionEntityId>
+public sealed record EsDailySessionStateSnapshottedEvent : IEvent<EsDailySessionEntityId>, IRequireDurableProjection
 {
     public const string Actor = "EsDailyStrategySession";
     public const string Verb = "StateSnapshotted";
@@ -220,6 +240,8 @@ public sealed record EsDailySessionStateSnapshottedEvent : IEvent<EsDailySession
     [Key(7)] public DateTime ReceivedOn { get; init; }
     [Key(8)] public EsDailySessionDefinition Definition { get; init; } = default!;
     [Key(9)] public Guid[] NewDecisionIds { get; init; } = [];
+    [IgnoreMember] public bool RequiresDurableProjection => true;
+    [IgnoreMember] public DurableProjectionRequirement RequiredProjection => new("EsDailyStrategySessionCommandActor", "EsDailySessionEventProjector", EventProjectorStageType.ApplyProjection);
     [IgnoreMember] public string UserName => "";
     [IgnoreMember] public string EventName => nameof(EsDailySessionStateSnapshottedEvent);
     [IgnoreMember] public EventType EventType => EventType.DomainEvent;

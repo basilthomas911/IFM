@@ -3,7 +3,7 @@ param()
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$managerDirectory = Join-Path $repositoryRoot 'TomasAI.IFM.Application.ServerManager/bin/Debug/net10.0-windows7.0'
+$managerDirectory = Join-Path $repositoryRoot 'TomasAI.IFM.Application.ServerManager/bin/Debug/net11.0-windows7.0'
 $manager = Join-Path $managerDirectory 'IFMServerManager.exe'
 $rust = Join-Path $repositoryRoot '.artifacts/rust-ui/app/ifm-ui-rust.exe'
 if (!(Test-Path -LiteralPath $manager) -or !(Test-Path -LiteralPath $rust)) {

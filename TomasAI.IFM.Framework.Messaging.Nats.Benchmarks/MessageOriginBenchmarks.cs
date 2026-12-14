@@ -10,7 +10,7 @@ namespace TomasAI.IFM.Framework.Messaging.Nats.Benchmarks;
 
 /// <summary>Measures additive provenance cost against the unchanged body-only send preparation.</summary>
 [MemoryDiagnoser, ThreadingDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 public class MessageOriginBenchmarks
 {
     readonly ArrayBufferWriter<byte> writer = new(8192);

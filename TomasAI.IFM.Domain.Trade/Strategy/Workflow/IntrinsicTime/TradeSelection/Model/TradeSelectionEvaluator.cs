@@ -115,7 +115,22 @@ public sealed class TradeSelectionEvaluator : ITradeSelectionCalculator
         if (command.WorkflowView.DailyFuturesEntry is not null)
         {
             var entryReason = DailyFuturesEntryRules.Rejection(command.WorkflowView, regime.Direction, command.EvaluatedAtUtc);
-            Add(globals, "G23", "DailyFutures.ITIEntry", entryReason is null, command.WorkflowView.DailyFuturesEntry,
+            if (command.WorkflowView.DailyFuturesEntry?.EsDaily is { Decision.Policy: "ES.Daily.MorningBear.ATR10.Drawdown2000.v1" } shortEntry)
+            {
+                // The complete decision remains in the committed session and frozen request.
+                // Do not duplicate that expanding graph in a bounded 4 KB explanation row.
+                var d = shortEntry.Decision;
+                Add(globals, "G23", "DailyFutures.ITIEntry", entryReason is null, new
+                {
+                    shortEntry.SessionId, shortEntry.SourceEpoch, shortEntry.DecisionEventLogId,
+                    shortEntry.DecisionStreamVersion, shortEntry.DecisionSourceEventId,
+                    DecisionSha256 = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(MessagePack.MessagePackSerializer.Serialize(d))),
+                    d.Policy, d.DcOrdinal, d.SignalOrdinal, d.DcPrice, d.SignalPrice, d.Threshold, d.EntryFraction,
+                    DcEma = new { d.DcIndicators.Ema20, d.DcIndicators.Ema50, d.DcIndicators.Ema200 },
+                    d.MorningBear, shortEntry.EntryWindowEndUtc, shortEntry.FlattenAtUtc
+                }, "Bearish EMA at DC; fixed15; half-threshold entry; signal ATR>=10; cash trailing drawdown2000; RTH", entryReason ?? "");
+            }
+            else Add(globals, "G23", "DailyFutures.ITIEntry", entryReason is null, command.WorkflowView.DailyFuturesEntry,
                 "Strong EMA; armed DC; subsequent Trending beyond 0.25 ATR in the EMA direction; RTH", entryReason ?? "");
             blocker ??= entryReason;
         }

@@ -10,7 +10,7 @@ internal static class BrokerReadResponder {
  static readonly Guid attempt=Guid.Parse("00112233-4455-6677-8899-aabbccddeeff");
  static readonly Guid component=Guid.Parse("721dd687-7a5a-4fa6-a404-01545cbab900");
  static readonly TradeOrderId scope=new(1,2,123);
- public static bool Handles(string subject)=>subject.StartsWith("Query.NativeCompatibility.BrokerRead",StringComparison.Ordinal)||subject.StartsWith("Query.BrokerAccountQuery.GetBrokerAccount.",StringComparison.Ordinal)||subject.StartsWith("Query.BrokerOrderQuery.GetBrokerOrdersForTradeOrder.",StringComparison.Ordinal)||subject.StartsWith("Query.OrderExecutionQuery.GetOrderExecution.",StringComparison.Ordinal);
+ public static bool Handles(string subject)=>subject.StartsWith("Query.NativeCompatibility.BrokerRead",StringComparison.Ordinal)||subject.StartsWith("Query.BrokerAccountQuery.GetBrokerAccount.",StringComparison.Ordinal)||subject.StartsWith("Query.BrokerOrderQuery.GetBrokerOrdersForTradeOrder.",StringComparison.Ordinal)||subject.StartsWith("Query.OrderExecutionQuery.GetOrderExecution.",StringComparison.Ordinal)||mode=="Submitted"&&subject.StartsWith("Query.OrderExecutionQuery.GetFundOrderFills.",StringComparison.Ordinal);
  public static byte[] Handle(string subject,byte[] payload){
   var options=MessagePackBinarySerializer.Options;
   byte[] Result<T>(T value)=>MessagePackSerializer.Serialize(new ServiceResult<T>{Success=true,ErrorMessage="",Value=value},options);
@@ -19,6 +19,15 @@ internal static class BrokerReadResponder {
   if(subject=="Query.NativeCompatibility.BrokerReadMode.none"){mode=MessagePackSerializer.Deserialize<string>(payload,options);executionReads=0;return Result(new ScalarReadModel<bool>(true));}
   if(subject=="Query.NativeCompatibility.BrokerReadCount.none")return Result(new ScalarReadModel<int>(executionReads));
   if(mode=="Unavailable")return Error();
+  if(subject.StartsWith("Query.OrderExecutionQuery.GetFundOrderFills.",StringComparison.Ordinal)){
+   var q=MessagePackSerializer.Deserialize<GetFundOrderFillsQuery>(payload,options);
+   if(q.Subject.ToString()!=subject||q.PortfolioId!=1||q.FundId!=2||q.ValueDate!=DateOnly.FromDateTime(StrategyFixtures.At)||q.AfterOrderId!=0||q.AfterAttemptId!=Guid.Empty)
+    throw new InvalidDataException("Submitted Fund fills query crossed the fixed fixture scope or cursor");
+   var accepted=OrderPreparationResponder.Accepted;
+   return Result(accepted is not null&&TradeLifecycleResponder.Attempt is {} activeAttempt
+    ?new[]{new FundOrderFillsRow(accepted.Id.OrderId,null,activeAttempt,"Submitted",Array.Empty<ExecutionFillEvidence>(),StrategyFixtures.At,1,0,null,null,accepted.Components)}
+    :Array.Empty<FundOrderFillsRow>());
+  }
   if(subject=="Query.BrokerAccountQuery.GetBrokerAccount.IFM-EMULATOR-PAPER"){
    var q=MessagePackSerializer.Deserialize<GetBrokerAccountQuery>(payload,options);
    // The existing C# API's concrete BrokerAccountId is not an entity-union

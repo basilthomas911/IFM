@@ -72,6 +72,113 @@ if(mode=="financial")
     File.WriteAllText(Path.Combine(output,"financial-capacity.json"),JsonSerializer.Serialize(capacity,json));
     Console.WriteLine("Read-only financial configuration, trial balance and capacity captured.");return;
 }
+if(mode is "prepare-four" or "deploy-four" or "verify-four")
+{
+    var file=Path.Combine(output,"deployment-request.msgpack");
+    var api=new ParameterSetsApi(producer);
+    var ownerScope=EsDailyParameterScopeModel.Create("IFM-EMULATOR-PAPER",701,101);
+    async Task<ParameterSetVersion> Read(ParameterVersionRef r)
+    { var x=await api.VersionAsync(r,token);return x.Success&&x.Value is {} v?v:throw new InvalidOperationException("Exact publication unavailable"); }
+    if(mode=="prepare-four" && !File.Exists(file))
+    {
+        var assigned=await api.AssignmentAsync(ownerScope,token);
+        if(!assigned.Success||assigned.Value?.Assignment is not {Enabled:true} assignment)throw new InvalidOperationException("Enabled prior assignment required");
+        var rootVersion=await Read(assignment.Reference);var root=((EsDailyPortfolioParameterValue)rootVersion.Parameters!).Value;
+        var previous=new List<EsDailyStrategyParameterSet>();
+        foreach(var reference in root.Strategies)previous.Add(((EsDailyStrategyParameterValue)(await Read(reference)).Parameters!).Value);
+        var guard=((EsDailyMorningGuardParameterValue)(await Read(root.Guard!)).Parameters!).Value;
+        var filter=((EsDailyFailureFilterParameterValue)(await Read(root.Filter!)).Parameters!).Value;
+        var risk=JsonSerializer.Deserialize<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RiskManagement.EsDailyStopRiskPolicy>(File.ReadAllText(args[2]),json)!;risk.Validate();
+        var calendar=new CmeFuturesMarketSessionCalendar();var eastern=TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
+        var day=DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,eastern));
+        while(!calendar.IsTradingDate(day))day=day.AddDays(1);
+        var contract=await new MarketDataQueryApi(producer).GetOnTheRunFuturesContractAsync("ES");
+        if(!contract.Success||contract.Value is not {Symbol:"ES",Currency:"USD",Multiplier:"50"} instrument)throw new InvalidOperationException("ES contract metadata unavailable");
+        File.WriteAllText(Path.Combine(output,"on-the-run-contract.json"),JsonSerializer.Serialize(instrument,json));
+        var id=new EsDailySessionEntityId(root.ParameterSetId,day,instrument.ContractId,guard.SourceLineage);
+        var history=await actors.RequestAsync<EsDailyHistoryDefinition,GetEsDailyHistoryQuery>(new(){History=id.HistoryId,Subject=new(ActorType.Query,GetEsDailyHistoryQuery.Actor,GetEsDailyHistoryQuery.Verb,id.HistoryId.Format())},token);
+        if(!history.Success||history.Value is null)throw new InvalidOperationException("Genuine committed history required");
+        File.WriteAllText(Path.Combine(output,"history-before.json"),JsonSerializer.Serialize(history.Value,json));
+        var month=new DateOnly(day.Year,day.Month,1);var first=month.AddMonths(-6);
+        var roster=Enumerable.Range(0,month.DayNumber-first.DayNumber).Select(x=>first.AddDays(x)).Where(calendar.IsTradingDate).ToArray();
+        if(roster.Any(d=>!history.Value.Sessions.Any(x=>x.Date==d)))throw new InvalidOperationException("Complete prior six-month calendar roster required");
+        var set=await api.StateAsync(root.ParameterSetId,token);var version=set.Value!.Versions.Max(x=>x.Reference.Version)+1;
+        var deployment=new EsDailyDeploymentId(Identity($"four-strategy-stop-risk|{root.ParameterSetId:N}|{version}"));
+        var command=new BeginEsDailyDeploymentCommand {CommandId=Identity("begin|"+deployment.Format()),EntityId=deployment,
+            Subject=new(ActorType.Command,BeginEsDailyDeploymentCommand.Actor,BeginEsDailyDeploymentCommand.Verb,deployment.Format()),
+            Request=new(){SessionId=id,PublishExecutionCatalog=true,ExpectedAssignmentRevision=assigned.Value.Revision,
+                Portfolio=root with {Version=version},
+                Strategies=Enum.GetValues<EsDailyStrategyKind>().Select(kind=>{
+                    var old=previous.SingleOrDefault(x=>x.Kind==kind);
+                    return (old??EsDailyStrategyParameterSet.Create(kind)) with {ParameterSetId=old?.ParameterSetId??EsDailyExecutionCatalog.Id("strategy/"+kind),
+                        Version=(old?.Version??0)+1,Workflow=EsDailyExecutionCatalog.Workflow(kind,risk,2)};}).ToArray(),
+                Filter=filter,GuardSetId=guard.ParameterSetId,GuardVersion=guard.Version+1,
+                GuardCalculation=new(){CommandId=Identity("guard|"+deployment.Format()),EntityId=id.HistoryId,ExpectedRevision=history.Value.Revision,ForecastMonth=month,ExpectedSessions=roster,
+                    Subject=new(ActorType.Command,CalculateEsDailyGuardCommand.Actor,CalculateEsDailyGuardCommand.Verb,id.HistoryId.Format())},
+                Activation=new(){SourceEpoch=Identity("live-source|"+id.Format()),RthOpenUtc=TimeZoneInfo.ConvertTimeToUtc(day.ToDateTime(new(9,30)),eastern),
+                    FlattenUtc=EsDailySessionCoordinator.FlattenAt(calendar,day),CalendarVersion="ES.Daily.ExchangeCalendar.v1"}}};
+        File.WriteAllBytes(file,MessagePackSerializer.Serialize(command));
+        File.WriteAllText(Path.Combine(output,"deployment-request.json"),JsonSerializer.Serialize(command,json));
+        File.WriteAllText(Path.Combine(output,"prior-assignment.json"),JsonSerializer.Serialize(assigned,json));
+        Console.WriteLine($"PREPARED four-strategy publication version {version} for {id.Format()}; no mutation sent.");return;
+    }
+    var original=MessagePackSerializer.Deserialize<BeginEsDailyDeploymentCommand>(File.ReadAllBytes(file));
+    if(mode=="deploy-four")
+    {var reply=await actors.RequestAsync<BeginEsDailyDeploymentCommand,EsDailyDeploymentId>(original,token);if(!reply.Success)throw new InvalidOperationException(reply.ErrorMessage);}
+    var deadline=DateTime.UtcNow.AddMinutes(mode=="deploy-four"?8:1);
+    do
+    {
+        var assignment=await api.AssignmentAsync(ownerScope,token);
+        var active=await actors.RequestAsync<EsDailySessionDefinition,GetEsDailySessionQuery>(new(){Session=original.Request.SessionId,Subject=new(ActorType.Query,GetEsDailySessionQuery.Actor,GetEsDailySessionQuery.Verb,original.Request.SessionId.Format())},token);
+        if(assignment.Success&&assignment.Value?.Assignment is {Enabled:true} a&&a.Reference.Version==original.Request.Portfolio.Version&&active.Value is {Activation.CaptureOnly:false,Activation.MorningBear.IsResearchedPolicy:true} session
+            &&session.Activation.AssignmentRevision==a.Revision&&!session.SourceInputsIncomplete)
+        {
+            var root=(EsDailyPortfolioParameterValue)(await Read(a.Reference)).Parameters!;
+            if(root.Value.Strategies.Length!=4)throw new InvalidOperationException("Four strategy publications required");
+            foreach(var child in root.Value.Strategies){var v=await Read(child);File.WriteAllText(Path.Combine(output,$"verified-{child.SetId:N}.json"),JsonSerializer.Serialize(v.Parameters,v.Parameters!.GetType(),json));}
+            File.WriteAllText(Path.Combine(output,"verified-assignment.json"),JsonSerializer.Serialize(assignment,json));
+            File.WriteAllText(Path.Combine(output,"verified-session.json"),JsonSerializer.Serialize(session,json));
+            Console.WriteLine($"VERIFIED four published/assigned ES/Daily strategies, emulator only; session {session.Id.Format()}, assignment revision {a.Revision}, prior eligible sessions {session.Activation.PriorEligibleSessions.Length}.");return;
+        }
+        await Task.Delay(1000,token);
+    }while(DateTime.UtcNow<deadline);
+    throw new TimeoutException("Four-strategy publication/assignment/session activation not yet verified; preserved saga checkpoints require inspection.");
+}
+if(mode=="inspect")
+{
+    var result=await new ParameterSetsApi(producer).StateAsync(Guid.Parse(args[2]),token);
+    Console.WriteLine(JsonSerializer.Serialize(new {result.Success,result.ErrorCode,result.ErrorMessage,Versions=result.Value?.Versions.Select(v=>new {v.Reference,v.Status,ActualHash=v.Parameters is null?null:ParameterValueCodec.Hash(v.Parameters),Typed=v.Parameters is null?default:JsonSerializer.SerializeToElement(v.Parameters,v.Parameters.GetType(),json)})},json));return;
+}
+if(mode=="audit")
+{
+    var api=new ParameterSetsApi(producer); var references=new ReferenceQueryApi(producer);
+    var assignment=await api.AssignmentAsync(EsDailyParameterScopeModel.Create("IFM-EMULATOR-PAPER",701,101),token);
+    if(!assignment.Success||assignment.Value?.Assignment is not {} assigned)throw new InvalidOperationException("Assignment missing");
+    File.WriteAllText(Path.Combine(output,"assignment.json"),JsonSerializer.Serialize(assignment,json));
+    var root=await api.VersionAsync(assigned.Reference,token);
+    if(!root.Success||root.Value?.Parameters is not EsDailyPortfolioParameterValue value)throw new InvalidOperationException("Root missing");
+    File.WriteAllText(Path.Combine(output,"root.json"),JsonSerializer.Serialize(root.Value,json));
+    foreach(var reference in value.Value.Strategies.Concat([value.Value.Filter!,value.Value.Guard!]))
+    {
+        var version=await api.VersionAsync(reference,token); if(!version.Success||version.Value is null)throw new InvalidOperationException("Dependency missing");
+        File.WriteAllText(Path.Combine(output,$"parameter-{reference.SetId:N}.json"),JsonSerializer.Serialize(version.Value,json));
+        File.WriteAllText(Path.Combine(output,$"typed-{reference.SetId:N}.json"),JsonSerializer.Serialize(version.Value.Parameters,version.Value.Parameters!.GetType(),json));
+        if(version.Value.Parameters is EsDailyStrategyParameterValue strategy && strategy.Value.Workflow is {} workflow)
+        {
+            var catalog=await references.QueryStrategyCatalogAsync(new(CatalogQueryOperation.Exact,Key:workflow.Deployment),token);
+            if(!catalog.Success)throw new InvalidOperationException(catalog.ErrorMessage);
+            File.WriteAllText(Path.Combine(output,$"execution-{strategy.Value.Kind}.json"),catalog.Value!);
+        }
+    }
+    for(var offset=0;offset<2000;)
+    {
+        var legacy=await api.LegacyVersionsAsync(offset,token); if(!legacy.Success||legacy.Value is null)throw new InvalidOperationException("Legacy policy read failed");
+        foreach(var policy in legacy.Value.Where(x=>x.Reference.Kind.Contains("Risk",StringComparison.OrdinalIgnoreCase)))
+            File.WriteAllText(Path.Combine(output,$"risk-{policy.Reference.SetId:N}-{policy.Reference.Version}.json"),JsonSerializer.Serialize(policy,json));
+        if(legacy.Value.Length==0)break; offset+=legacy.Value.Length;
+    }
+    Console.WriteLine("Read-only current root, exact dependencies, execution graphs and risk policy inventory saved.");return;
+}
 if(mode=="verify")
 {
     var api=new ParameterSetsApi(producer);
@@ -153,7 +260,7 @@ if(mode=="deploy")
             Subject=new(ActorType.Command,BeginEsDailyDeploymentCommand.Actor,BeginEsDailyDeploymentCommand.Verb,deployment.Format()),
             Request=new() { SessionId=id,PublishExecutionCatalog=true,ExpectedAssignmentRevision=assigned.Value.Revision,
                 Portfolio=new() { ParameterSetId=scope,Version=1,Enabled=true,AccountAlias="IFM-EMULATOR-PAPER",PortfolioId=101,FundId=701 },
-                Strategies=Enum.GetValues<EsDailyStrategyKind>().Select(kind=>new EsDailyStrategyParameterSet { ParameterSetId=EsDailyExecutionCatalog.Id("strategy/"+kind),Version=1,Kind=kind,
+                Strategies=EsDailyPolicyIds.LegacyKinds.Select(kind=>new EsDailyStrategyParameterSet { ParameterSetId=EsDailyExecutionCatalog.Id("strategy/"+kind),Version=1,Kind=kind,
                     Workflow=EsDailyExecutionCatalog.Workflow(kind),EntryWindows=kind switch { EsDailyStrategyKind.MorningBull=>[new(570,660)],EsDailyStrategyKind.AfternoonBullFade=>[new(810,900)],_=>[new(810,900),new(900,945)] } }).ToArray(),
                 Filter=new() { ParameterSetId=EsDailyExecutionCatalog.Id("filter"),Version=1 },GuardSetId=EsDailyExecutionCatalog.Id("guard"),GuardVersion=1,
                 GuardCalculation=new() { CommandId=Identity($"guard|{deployment.Format()}"),EntityId=historyId,ExpectedRevision=history.Value.Revision,ForecastMonth=month,ExpectedSessions=roster,
@@ -178,7 +285,7 @@ if(mode=="deploy")
     }while(DateTime.UtcNow<deadline);
     throw new TimeoutException("Deployment not activated; inspect committed deployment checkpoints. No order was requested.");
 }
-if(mode=="import")
+if(mode is "import" or "import-complete-inactive")
 {
     var bytes=File.ReadAllBytes(args[2]);var hash=Convert.ToHexStringLower(SHA256.HashData(bytes));
     using var manifest=JsonDocument.Parse(bytes);
@@ -186,8 +293,27 @@ if(mode=="import")
     {
         var day=DateOnly.Parse(item.GetProperty("Date").GetString()!);
         var id=new EsDailySessionEntityId(scope,day,item.GetProperty("Contract").GetString()!,"RawWithInitialBarCalibration.v1");
-        var command=new ImportEsDailyArchiveSessionCommand { EntityId=id,ManifestSha256=hash,EntryKey=item.GetProperty("Key").GetString()!,
-            CommandId=Identity($"archive-import|{id.Format()}|{hash}"),Subject=new(ActorType.Command,ActivateEsDailySessionCommand.Actor,ImportEsDailyArchiveSessionCommand.Verb,id.Format()) };
+        long? existingRevision=null;
+        if(mode=="import-complete-inactive")
+        {
+            var existing=await actors.RequestAsync<EsDailySessionDefinition,GetEsDailySessionQuery>(new() {Session=id,EntityId=id,
+                Subject=new(ActorType.Query,GetEsDailySessionQuery.Actor,GetEsDailySessionQuery.Verb,id.Format())},token);
+            if(existing.Success && existing.Value is { } current)
+            {
+                if(current is {Completed:true,ArchiveImport:not null})
+                {
+                    if(current.ArchiveImport.ManifestSha256!=hash||current.ArchiveImport.EntryKey!=item.GetProperty("Key").GetString())
+                        throw new InvalidOperationException($"Historical repair provenance conflict for {day}");
+                    Console.WriteLine($"ALREADY IMPORTED {day:yyyy-MM-dd}");continue;
+                }
+                if(current.Completed||current.CapacityDecisionId is not null||current.Decisions.Length!=0||current.Settlements.Length!=0)
+                    throw new InvalidOperationException($"Historical repair refused trading activity or completion for {day}");
+                existingRevision=current.Revision;
+            }
+            else if(existing.ErrorMessage!="ES_DAILY.SESSION_NOT_FOUND")throw new InvalidOperationException("Historical repair owner read failed: "+existing.ErrorMessage);
+        }
+        var command=new ImportEsDailyArchiveSessionCommand { EntityId=id,ManifestSha256=hash,EntryKey=item.GetProperty("Key").GetString()!,ExistingSessionRevision=existingRevision,
+            CommandId=Identity($"archive-import|{id.Format()}|{hash}"+(existingRevision is{} revision?$"|repair-{revision}":"")),Subject=new(ActorType.Command,ActivateEsDailySessionCommand.Actor,ImportEsDailyArchiveSessionCommand.Verb,id.Format()) };
         var result=await actors.RequestAsync<ImportEsDailyArchiveSessionCommand,EsDailySessionEntityId>(command,token);
         if(!result.Success)throw new InvalidOperationException($"Import {day}: {result.ErrorMessage}");
         var query=new GetEsDailyHistoryQuery { History=id.HistoryId,Subject=new(ActorType.Query,GetEsDailyHistoryQuery.Actor,GetEsDailyHistoryQuery.Verb,id.HistoryId.Format()) };
@@ -201,4 +327,4 @@ if(mode=="import")
     }
     return;
 }
-throw new ArgumentException("Expected preview, inventory, financial, import, deploy or verify.");
+throw new ArgumentException("Expected preview, inventory, financial, import, import-complete-inactive, deploy or verify.");

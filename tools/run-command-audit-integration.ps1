@@ -17,7 +17,7 @@ New-Item -ItemType Directory -Force -Path $resultsDirectory | Out-Null
 $dotnet = Join-Path $env:ProgramFiles 'dotnet\dotnet.exe'
 $stdout = Join-Path $resultsDirectory 'command-audit.stdout.txt'
 $stderr = Join-Path $resultsDirectory 'command-audit.stderr.txt'
-$testAssembly = Join-Path $PSScriptRoot '..\TomasAI.IFM.Application.Storage.IntegrationTests\bin\Release\net10.0\TomasAI.IFM.Application.Storage.IntegrationTests.dll'
+$testAssembly = Join-Path $PSScriptRoot '..\TomasAI.IFM.Application.Storage.IntegrationTests\bin\Release\net11.0\TomasAI.IFM.Application.Storage.IntegrationTests.dll'
 $testProcess = Start-Process -FilePath $dotnet -NoNewWindow -Wait -PassThru `
     -ArgumentList @('vstest', $testAssembly, "--TestCaseFilter:$Filter", '--Logger:trx;LogFileName=command-audit.trx', "--ResultsDirectory:$resultsDirectory") `
     -RedirectStandardOutput $stdout -RedirectStandardError $stderr

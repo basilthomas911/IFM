@@ -10,7 +10,7 @@ Host, API, eGui and Scheduler with the existing Development client profile.
 
 The native Host package is `.artifacts/rust-marketdata-package/Debug`; the
 Manager configuration is `.artifacts/rust-marketdata-development/Manager`.
-The API uses its normal `bin/Debug/net10.0` output. Dataset resources are owned
+The API uses its normal `bin/Debug/net11.0` output. Dataset resources are owned
 inside the native Host's Rust implementation. The regular launch choices keep
 their current backend selection. Native Release acceptance preparation retains
 its existing defaults.

@@ -135,9 +135,51 @@ public sealed class StackPreparationAndHandoffTests : IDisposable
         finally { await StopOwnedChild(child); }
     }
 
-    Process StartChild(string pipe, Guid nonce, StackMode mode)
+    [Theory]
+    [InlineData(StackMode.Development)]
+    [InlineData(StackMode.Backtesting)]
+    public async Task PreparedExecutableThroughDirectoryJunctionMatchesTheExactKernelImage(StackMode mode)
     {
-        var start = new ProcessStartInfo("dotnet") { UseShellExecute = false, CreateNoWindow = true,
+        var host = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet", "dotnet.exe");
+        var alias = Path.Combine(root, "prepared-image-alias");
+        var junction = new ProcessStartInfo("cmd.exe") { UseShellExecute = false, CreateNoWindow = true,
+            RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (var argument in new[] { "/c", "mklink", "/J", alias, Path.GetDirectoryName(host)! }) junction.ArgumentList.Add(argument);
+        using (var create = Process.Start(junction)!)
+        {
+            await create.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(10));
+            Assert.True(create.ExitCode == 0, await create.StandardError.ReadToEndAsync());
+        }
+        try
+        {
+            using var owner = StackSessionLease.Acquire(root, mode, root);
+            var pipe = "IFM.JunctionHandoff." + Guid.NewGuid().ToString("N"); var nonce = Guid.NewGuid();
+            var preparedHost = Path.Combine(alias, "dotnet.exe");
+            var exchange = owner.ExportToAwaitingLaunchAsync(preparedHost, pipe, nonce, CancellationToken.None);
+            using var child = StartChild(pipe, nonce, mode, preparedHost);
+            try
+            {
+                await exchange.WaitAsync(TimeSpan.FromSeconds(15));
+                Assert.Equal("STACK_LEASE_READY", await child.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(5)));
+                Assert.Equal(child.Id, ReadReceipt().Owner.ProcessId);
+                Assert.Throws<InvalidOperationException>(() => StackSessionLease.Acquire(root, mode == StackMode.Development ? StackMode.Backtesting : StackMode.Development, root));
+                await child.StandardInput.WriteLineAsync("stop");
+                await child.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(10));
+                Assert.Equal(0, child.ExitCode);
+            }
+            finally { await StopOwnedChild(child); }
+        }
+        finally
+        {
+            if (!Path.GetFullPath(alias).StartsWith(Path.GetFullPath(root) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+                || new DirectoryInfo(alias).LinkTarget is null) throw new InvalidOperationException("Unexpected junction cleanup target.");
+            Directory.Delete(alias); // Remove the junction itself, never recurse into the installed SDK.
+        }
+    }
+
+    Process StartChild(string pipe, Guid nonce, StackMode mode, string? host = null)
+    {
+        var start = new ProcessStartInfo(host ?? "dotnet") { UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true };
         start.ArgumentList.Add(typeof(TomasAI.IFM.Application.ServerManager.TestProcess.TestProcessMarker).Assembly.Location);
         foreach (var value in new[] { "--stack-lease-root", root, "--stack-lease-mode", mode.ToString(),

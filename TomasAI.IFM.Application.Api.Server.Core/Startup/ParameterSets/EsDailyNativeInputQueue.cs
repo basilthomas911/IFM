@@ -14,7 +14,7 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 
 /// <summary>Infrastructure-only outbox of original frozen inputs. Business authority remains in actor event streams.</summary>
 public sealed class EsDailyNativeInputQueue(string directory, IReplayDurableEffectTracker? replayEffects = null,
-    TimeProvider? businessClock = null) : IAsyncDisposable
+    TimeProvider? businessClock = null, bool allowLiveRecovery = true) : IAsyncDisposable
 {
     public sealed record Lease(FuturesItiInputWal.Position Position, GenerateFuturesItiSignalCommand[] Sources,
         IReplayStagedEffect? ReplayEffect = null);
@@ -30,6 +30,42 @@ public sealed class EsDailyNativeInputQueue(string directory, IReplayDurableEffe
     FuturesItiInputWal.Position acknowledged;
     bool disposed;
     Lease? pendingLease;
+
+    internal bool IsReplay => replayEffects is not null;
+    internal bool SupportsLiveRecovery => !IsReplay && allowLiveRecovery;
+    internal string RecoveryDirectory => Path.Combine(directory, "indicator-recovery");
+
+    internal EsDailyNativeInputQueue CreateHistoricalRecoveryQueue()
+        => !IsReplay ? new(Path.Combine(directory, "historical-recovery"), allowLiveRecovery: allowLiveRecovery)
+            : throw new InvalidOperationException("REPLAY.ES_DAILY_RECOVERY_ROUTING_FORBIDDEN");
+
+    internal EsDailyNativeInputQueue CreateSessionQueue(DateOnly date)
+        => !IsReplay ? new(Path.Combine(directory, "sessions", date.ToString("yyyy-MM-dd")), allowLiveRecovery: allowLiveRecovery)
+            : throw new InvalidOperationException("REPLAY.ES_DAILY_RECOVERY_ROUTING_FORBIDDEN");
+    internal DateOnly[] ExistingSessionDates()
+        => Directory.Exists(Path.Combine(directory, "sessions"))
+            ? Directory.GetDirectories(Path.Combine(directory, "sessions")).Select(Path.GetFileName)
+                .Where(name => DateOnly.TryParseExact(name, "yyyy-MM-dd", out _))
+                .Select(name => DateOnly.ParseExact(name!, "yyyy-MM-dd")).Order().ToArray() : [];
+
+    internal async Task CopySessionAsync(DateOnly date, EsDailyNativeInputQueue destination, CancellationToken token)
+    {
+        if (IsReplay) throw new InvalidOperationException("REPLAY.ES_DAILY_RECOVERY_ROUTING_FORBIDDEN");
+        await serial.WaitAsync(token).ConfigureAwait(false);
+        try
+        {
+            await OpenAsync(token).ConfigureAwait(false);
+            await foreach (var row in wal!.ReplayAsync(token).ConfigureAwait(false))
+            {
+                if (!After(row.Position, acknowledged)) continue;
+                var sources = DecodeWal(row.Payload, false).Sources.Select(payload => FuturesItiJournalEnvelope.Decode(payload, 0)).ToArray();
+                if (sources.Any(source => source.ValueDate != sources[0].ValueDate || source.ContractId != sources[0].ContractId))
+                    throw new InvalidDataException("ES_DAILY.MIXED_NATIVE_SESSION_BATCH");
+                if (sources[0].ValueDate == date) await destination.AppendAsync(sources, token).ConfigureAwait(false);
+            }
+        }
+        finally { serial.Release(); }
+    }
 
     static TimeProvider? ValidateReplay(string directory, IReplayDurableEffectTracker? effects, TimeProvider? clock)
     {
@@ -212,6 +248,14 @@ public sealed class EsDailyNativeInputQueue(string directory, IReplayDurableEffe
         {
             await OpenAsync(token).ConfigureAwait(false);
             if (pendingLease is not null) return pendingLease;
+            var pendingPath = Path.Combine(directory, "dispatch-lease.json");
+            var batching = SupportsLiveRecovery && File.Exists(Path.Combine(directory, "bounded-dispatch-v1"));
+            var pinned = SupportsLiveRecovery && File.Exists(pendingPath)
+                ? JsonSerializer.Deserialize<FuturesItiInputWal.Position>(File.ReadAllText(pendingPath)) : default;
+            if (pinned != default && !After(pinned, acknowledged))
+            { await wal!.AcknowledgeAsync(acknowledged).ConfigureAwait(false); File.Delete(pendingPath); pinned = default; }
+            var collected = new List<GenerateFuturesItiSignalCommand>();
+            FuturesItiInputWal.Position end = default;
             await foreach (var row in wal!.ReplayAsync(token).ConfigureAwait(false))
                 if (After(row.Position, acknowledged))
                 {
@@ -219,12 +263,27 @@ public sealed class EsDailyNativeInputQueue(string directory, IReplayDurableEffe
                     var commands = decoded.Sources.Select(payload => decoded.Origin is { } origin
                         ? FuturesItiJournalEnvelope.DecodeCapturedReplayInput(payload, 0, origin)
                         : FuturesItiJournalEnvelope.Decode(payload, 0)).ToArray();
-                    return pendingLease = new(row.Position, commands, decoded.Effect);
+                    if (!SupportsLiveRecovery) return pendingLease = new(row.Position, commands, decoded.Effect);
+                    if (collected.Count > 0 && (!batching || collected.Count + commands.Length > 64
+                        || !CanMerge(collected[^1], commands[0]))) break;
+                    collected.AddRange(commands); end = row.Position;
+                    if (pinned != default && row.Position == pinned || pinned == default && (!batching || collected.Count == 64)) break;
                 }
-            return null;
+            if (collected.Count == 0) return null;
+            if (pinned != default && end != pinned) throw new InvalidDataException("ES_DAILY.DISPATCH_LEASE_BOUNDARY_CHANGED");
+            // Persist the exact group before actor dispatch. A crash after actor
+            // commit cannot regroup an overlapping batch after more inputs arrive.
+            if (pinned == default) Save("dispatch-lease.json", end);
+            return pendingLease = new(end, collected.ToArray());
         }
         finally { serial.Release(); }
     }
+
+    static bool CanMerge(GenerateFuturesItiSignalCommand before, GenerateFuturesItiSignalCommand next)
+        => before.ContractId == next.ContractId && before.ValueDate == next.ValueDate
+            && before.SourceCursor is { } a && next.SourceCursor is { } b
+            && a.Dataset == b.Dataset && a.PublisherId == b.PublisherId && a.InstrumentId == b.InstrumentId
+            && a.Epoch == b.Epoch && b.Ordinal == a.Ordinal + 1 && next.Timestamp >= before.Timestamp;
 
     public async Task AcknowledgeAsync(Lease lease, CancellationToken token)
     {
@@ -239,6 +298,7 @@ public sealed class EsDailyNativeInputQueue(string directory, IReplayDurableEffe
                 if (ReferenceEquals(lease, pendingLease))
                 {
                     await wal!.AcknowledgeAsync(lease.Position).ConfigureAwait(false);
+                    FinishLease();
                     pendingLease = null; lease.ReplayEffect?.ConfirmDispatched();
                 }
                 return;
@@ -247,10 +307,20 @@ public sealed class EsDailyNativeInputQueue(string directory, IReplayDurableEffe
             Save("consumer-checkpoint.json", lease.Position);
             acknowledged = lease.Position;
             await wal!.AcknowledgeAsync(lease.Position).ConfigureAwait(false);
+            FinishLease();
             pendingLease = null;
             lease.ReplayEffect?.ConfirmDispatched();
         }
         finally { serial.Release(); }
+    }
+
+    void FinishLease()
+    {
+        if (!SupportsLiveRecovery) return;
+        File.Delete(Path.Combine(directory, "dispatch-lease.json"));
+        // The first old-format row is dispatched unchanged, so upgrading after
+        // a crash can still retry an already committed legacy batch exactly.
+        if (!File.Exists(Path.Combine(directory, "bounded-dispatch-v1"))) Save("bounded-dispatch-v1", 1);
     }
 
     static string Hash(byte[] value) => Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(value));

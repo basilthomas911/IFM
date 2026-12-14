@@ -39,7 +39,7 @@ if (-not $NoBuild) {
 }
 
 $managerPath = Join-Path $repositoryRoot `
-    "TomasAI.IFM.Application.ServerManager\bin\Debug\net10.0-windows7.0\IFMServerManager.exe"
+    "TomasAI.IFM.Application.ServerManager\bin\Debug\net11.0-windows7.0\IFMServerManager.exe"
 if (-not (Test-Path -LiteralPath $managerPath)) {
     throw "Development Server Manager was not found at '$managerPath'. Build without -NoBuild first."
 }

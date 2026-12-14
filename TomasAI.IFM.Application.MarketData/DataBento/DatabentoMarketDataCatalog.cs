@@ -7,6 +7,7 @@ using TomasAI.IFM.Application.MarketData.Contracts;
 using TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation;
 using TomasAI.IFM.Domain.MarketData.Shared.ViewModels;
 using TomasAI.IFM.Framework.MarketData.DataBento;
+using TomasAI.IFM.Shared.AlgoMath;
 
 namespace TomasAI.IFM.Application.MarketData.Databento;
 
@@ -567,11 +568,11 @@ internal sealed class DatabentoMarketDataCatalog : IDatabentoMarketDataCatalog
             detail.ContractKind == ContractKind.CallOption ? "Call" : "Put");
     }
 
-    private static double MapStrike(string domainContractId, long strikeRaw)
+    internal static double MapStrike(string domainContractId, long strikeRaw)
     {
         var exact = strikeRaw / PriceScale;
-        var mapped = decimal.ToDouble(exact);
-        if (!double.IsFinite(mapped) || (decimal)mapped != exact)
+        var mapped = DecimalCompatibility.ToDouble(exact);
+        if (!double.IsFinite(mapped) || DecimalCompatibility.FromDouble(mapped) != exact)
             throw new MarketDataContractMappingException(
                 domainContractId,
                 $"strike {exact} cannot be represented by the existing double domain property without loss");

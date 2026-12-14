@@ -10,7 +10,7 @@ namespace TomasAI.IFM.Framework.Messaging.Nats.Benchmarks;
 /// event payload and the independently retained outer envelope.
 /// </summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design","CA1515",Justification="BenchmarkDotNet generates a separate assembly that invokes this public benchmark entry point.")]
 public class DurablePayloadBenchmarks
 {

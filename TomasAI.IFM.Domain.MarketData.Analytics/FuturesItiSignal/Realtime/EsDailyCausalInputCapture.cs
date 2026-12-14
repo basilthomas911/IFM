@@ -1,4 +1,5 @@
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared;
+using TomasAI.IFM.Domain.MarketData.Analytics.Shared.Common;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesEmaSignal;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.ViewModels;
 
@@ -14,7 +15,7 @@ public sealed class EsDailyCausalInputCapture
         if (ema is { IsWarm: true, IsProvisional: false, Ema20: > 0, Ema50: > 0, Ema200: > 0, Metadata.IsValid: true }
             && atr is { IsWarm: true, PeriodLength: 14, TimePeriod: TimeFrameType.FiveMinutes, AtrValue: > 0, Metadata.IsValid: true }
             && double.IsFinite(atr.AtrValue) && ema.Metadata.ContractId == contract && ema.Metadata.TimeFrame == TimeFrameType.FiveMinutes
-            && atr.ContractId == contract && ema.Metadata.ObservationId.Value != Guid.Empty && ema.Metadata.ObservationId == atr.Metadata.ObservationId
+            && atr.ContractId == contract && ema.Metadata.ObservationId.Value != Guid.Empty && SameBarCandidate(ema, atr)
             && ema.Metadata.CalculatedAtUtc.UtcDateTime <= at && atr.Metadata.CalculatedAtUtc.UtcDateTime <= at)
         {
             var observed = ema.Metadata.MarketDataAsOfUtc.UtcDateTime;
@@ -34,4 +35,15 @@ public sealed class EsDailyCausalInputCapture
             Size = original.Size, ContractVerified = original.ContractVerified, TradeUsable = original.TradeUsable };
         return previous with { Observation = observation };
     }
+
+    // Continuous and contract observations deliberately use different UUID namespaces.
+    // This freezes a candidate only; admission still proves the original underlying
+    // bars from committed EMA/ATR facts and the ATR command audit before any entry.
+    static bool SameBarCandidate(FuturesEmaSignalReadModel ema, FuturesAtrSignalReadModel atr)
+        => ema.Metadata.ObservationId == atr.Metadata!.ObservationId
+            || ema.Metadata.MarketSeriesIdentity == MarketSeriesIdentity.ForFuturesSeries(new("ES", "calendar-front", "unadjusted", 1))
+                && atr.Metadata.MarketSeriesIdentity == MarketSeriesIdentity.ForContract(atr.ContractId)
+                && ema.Metadata.SourceSequence == atr.Metadata.SourceSequence
+                && ema.Metadata.MarketDataAsOfUtc == atr.Metadata.MarketDataAsOfUtc
+                && ema.Price == atr.FuturesPrice;
 }

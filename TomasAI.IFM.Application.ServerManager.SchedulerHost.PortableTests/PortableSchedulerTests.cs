@@ -158,11 +158,15 @@ public sealed class PortableSchedulerTests
             ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "dotnet", "dotnet.exe")
             : "/usr/share/dotnet/dotnet";
         var helper = typeof(TestProcessMarker).Assembly.Location;
+        // The deployment guard correctly rejects a dotnet host on C: when the
+        // isolated test package is on D:. Use its packaged apphost on Windows.
+        var useAppHost = OperatingSystem.IsWindows();
+        var executable = useAppHost ? Path.ChangeExtension(helper, ".exe") : dotnet;
         return new()
         {
             TaskKey = "helper", DisplayName = "Helper",
-            WorkingDirectory = Path.GetDirectoryName(helper)!, ExecutablePath = dotnet,
-            DefaultArguments = new[] { helper }.Concat(arguments).ToList(), MaximumRuntimeSeconds = 1,
+            WorkingDirectory = Path.GetDirectoryName(helper)!, ExecutablePath = executable,
+            DefaultArguments = (useAppHost ? arguments : new[] { helper }.Concat(arguments)).ToList(), MaximumRuntimeSeconds = 1,
             RiskClassification = SchedulerRiskClassification.MarketLifecycle
         };
     }

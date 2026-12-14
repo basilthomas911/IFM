@@ -232,6 +232,8 @@ public abstract class BaseEventActor<TActor>(
 
             try
             {
+                using var parseTrace = System.Diagnostics.Activity.Current is null ? null
+                    : ActorTrace.Source.StartActivity("actor.event.parse");
                 @event = ParseMessage(_context!, message);
             }
             finally

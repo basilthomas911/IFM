@@ -13,11 +13,23 @@ namespace TomasAI.IFM.Framework.Serialization;
 /// handling is required.</remarks>
 public class NewtonSoftJsonSerializer : IJsonSerializer
 {
-    public string Serialize(object obj) => JsonConvert.SerializeObject(obj, Formatting.None);
+    public string Serialize(object obj)
+    {
+        using var trace = SerializationTelemetry.Source.StartActivity("serialization.json.serialize");
+        return JsonConvert.SerializeObject(obj, Formatting.None);
+    }
 
-    public T Deserialize<T>(string content) => JsonConvert.DeserializeObject<T>(content)!;
+    public T Deserialize<T>(string content)
+    {
+        using var trace = SerializationTelemetry.Source.StartActivity("serialization.json.deserialize");
+        return JsonConvert.DeserializeObject<T>(content)!;
+    }
 
-    public object Deserialize(string content, Type contentType) => JsonConvert.DeserializeObject(content, contentType)!;
+    public object Deserialize(string content, Type contentType)
+    {
+        using var trace = SerializationTelemetry.Source.StartActivity("serialization.json.deserialize");
+        return JsonConvert.DeserializeObject(content, contentType)!;
+    }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1819", Justification = "Preserve the serializer content-type array contract used by existing adapters.")]
     public string[] SupportedContentTypes { get; } = { "application/json", "text/json", "text/x-json", "text/javascript", "*+json" };

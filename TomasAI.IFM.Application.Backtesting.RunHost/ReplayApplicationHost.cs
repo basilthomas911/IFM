@@ -57,6 +57,9 @@ namespace TomasAI.IFM.Application.Backtesting.RunHost;
 /// is the explicitly separate technical startup qualification path.</summary>
 public static class ReplayApplicationHost
 {
+    internal static KeyValuePair<string, string?> CommandAuditPersistenceOverride
+        => new("CommandAuditPersistence:DrainOnlyAvailableCommands", "true");
+
     // No transient UI tick subscribers exist in this technical host. Normal
     // aggregation/market-price/ITI publication is handled by the real publisher.
     // This does not qualify a Rust UI subscription or UI quote delivery.
@@ -136,6 +139,8 @@ public static class ReplayApplicationHost
             builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["Storage:PostgresConnection"] = $"Host=127.0.0.1;Port=15432;Database={targets.PostgresDatabase};Timeout=5;Command Timeout=30",
+                // Preserve bounded group commit without waiting for a physical batching timer in replay.
+                [CommandAuditPersistenceOverride.Key] = CommandAuditPersistenceOverride.Value,
                 ["ConnectionStrings:TradeTickQuoteDbConnection"] = $"Contact Points=127.0.0.1;Port=19042;Default Keyspace={targets.ScyllaKeyspace}",
                 ["ApplicationStartup:AutoStartAfterBootstrap"] = "false", ["MarketDataHost:Enabled"] = "true",
                 ["MarketDataRecovery:Enabled"] = "false", ["MarketDataRecovery:HardRecovery:Pipeline:Enabled"] = "false",

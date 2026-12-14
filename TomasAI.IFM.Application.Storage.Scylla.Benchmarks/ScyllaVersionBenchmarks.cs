@@ -7,7 +7,7 @@ namespace TomasAI.IFM.Application.Storage.Scylla.Benchmarks;
 
 /// <summary>Prepared CQL snapshot and dated history workloads against disposable single-node Scylla containers.</summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0,launchCount:1,warmupCount:3,iterationCount:8)]
+[SimpleJob(RuntimeMoniker.Net11_0,launchCount:1,warmupCount:3,iterationCount:8)]
 [MinIterationTime(500)]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design","CA1001",Justification="BenchmarkDotNet invokes GlobalCleanup to dispose all owned database resources and clients.")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design","CA1515",Justification="BenchmarkDotNet generates a separate assembly that invokes this public benchmark entry point.")]

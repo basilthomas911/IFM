@@ -5,7 +5,7 @@ param(
     [int]$Warmups = 3,
     [string]$Scenarios = 'Daily/LongFuture,Weekly/ShortFuture,Monthly/BullCallDebit,Daily/BearPutDebit,Weekly/ShortBalancedIronCondor',
     [switch]$Trace,
-    [string]$TestAssembly = 'TomasAI.IFM.Domain.Trade.IntegratedTests/bin/Release/net10.0/TomasAI.IFM.Domain.Trade.IntegratedTests.dll',
+    [string]$TestAssembly = 'TomasAI.IFM.Domain.Trade.IntegratedTests/bin/Release/net11.0/TomasAI.IFM.Domain.Trade.IntegratedTests.dll',
     [string]$OutputRoot = 'TestResults/strategy-workflow-performance'
 )
 

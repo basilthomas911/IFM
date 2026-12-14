@@ -7,13 +7,17 @@ return await LaunchAsync(args);
 
 static async Task<int> LaunchAsync(string[] arguments)
 {
-    if (arguments.Length < 3 || arguments[0] is not ("--start" or "--prepare-for-debug" or "--prepare-development"))
-    { Console.Error.WriteLine("Usage: Backtesting.Launcher --start <configuration> <dotnet.exe> [--no-build], or --prepare-for-debug <configuration> <expected debugger executable> <private env file>"); return 2; }
+    if (arguments.Length < 3 || arguments[0] is not ("--start" or "--prepare-for-debug" or "--prepare-development" or "--shell"))
+    { Console.Error.WriteLine("Usage: Backtesting.Launcher --start <configuration> <dotnet.exe> [--no-build], or --shell <configuration> <dotnet.exe>, or --prepare-for-debug <configuration> <expected debugger executable> <private env file>"); return 2; }
     try
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("The debugger launcher requires Windows handle handoff.");
         if (arguments[0]=="--prepare-development") return await PrepareDevelopmentAsync(arguments);
-        foreach (var value in arguments.Skip(1).Where(value => value != "--no-build"))
+        if (arguments[0]=="--shell") return await BacktestingShell.RunAsync(arguments);
+        var externalUi = arguments.Contains("--external-ui", StringComparer.Ordinal);
+        if (externalUi && (arguments[0] != "--start" || arguments.Length != 5 || !arguments.Contains("--no-build", StringComparer.Ordinal)))
+            throw new ArgumentException("External UI requires an explicit no-build Application start.");
+        foreach (var value in arguments.Skip(1).Where(value => value != "--no-build" && value != "--external-ui"))
             if (!Path.IsPathFullyQualified(value) || value.Any(char.IsControl)) throw new ArgumentException("Absolute local launch paths are required.");
         using var config = JsonDocument.Parse(await File.ReadAllBytesAsync(arguments[1]));
         var json = config.RootElement;
@@ -51,6 +55,18 @@ static async Task<int> LaunchAsync(string[] arguments)
         }
         var start = new ProcessStartInfo(arguments[2]) { UseShellExecute=false, CreateNoWindow=true, WorkingDirectory=workspace };
         start.ArgumentList.Add(host); start.ArgumentList.Add("--configuration"); start.ArgumentList.Add(arguments[1]);
+        if (externalUi)
+        {
+            if (!int.TryParse(Environment.GetEnvironmentVariable("IFM_BACKTEST_EXTERNAL_UI_PID"), out var uiPid))
+                throw new ArgumentException("An exact external UI process is required.");
+            using var uiProcess = Process.GetProcessById(uiPid);
+            var identity = StackProcessIdentity.Capture(uiProcess);
+            if (!json.TryGetProperty("UiExecutablePath", out var uiPath) || !string.Equals(identity.ExecutablePath, Path.GetFullPath(uiPath.GetString()!), StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("BACKTEST.SHELL.UI_IDENTITY_CHANGED");
+            start.ArgumentList.Add("--external-ui");
+            start.ArgumentList.Add(identity.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            start.ArgumentList.Add(identity.StartedUtcTicks.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
         start.Environment[StackSessionLease.HandoffPipeVariable]=pipe;
         start.Environment[StackSessionLease.HandoffNonceVariable]=nonce.ToString();
         start.Environment[StackSessionLease.HandoffParentVariable]=Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -100,35 +116,54 @@ static async Task<int> PrepareDevelopmentAsync(string[] arguments)
 
 static ProcessStartInfo PowerShell(string workspace,string script,params string[] arguments)
 {
-    var start=new ProcessStartInfo("powershell.exe"){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=workspace};
+    var start=new ProcessStartInfo("powershell.exe"){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=workspace,
+        RedirectStandardOutput=true,RedirectStandardError=true};
+    // Windows PowerShell must discover its Desktop modules, not inherit the
+    // Core module path of a PowerShell 7 process that launched this .NET host.
+    start.Environment.Remove("PSModulePath");
     foreach(var value in new[]{"-NoLogo","-NoProfile","-ExecutionPolicy","Bypass","-File",script}.Concat(arguments))start.ArgumentList.Add(value);
     return start;
 }
 
-static async Task RunOwnedPreparationAsync(ProcessStartInfo start,StackSessionLease? lease)
+static async Task RunOwnedPreparationAsync(ProcessStartInfo start,StackSessionLease? lease,
+    TextWriter? output=null,TextWriter? errors=null)
 {
     StackProcessIdentity? parent=null;
     if(int.TryParse(Environment.GetEnvironmentVariable("IFM_STACK_PREPARATION_PARENT_PID"),out var parentId))
     {using var process=Process.GetProcessById(parentId);parent=StackProcessIdentity.Capture(process);}
     using var child=Process.Start(start)??throw new InvalidOperationException("Owned preparation process could not start.");
     lease?.TrackChild(StackProcessIdentity.Capture(child));
+    // A hidden preparation process has no console to inherit. Give its build
+    // tools real pipes, and drain both concurrently so progress cannot block it.
+    var stdout=ForwardAsync(child.StandardOutput,output??Console.Out);
+    var stderr=ForwardAsync(child.StandardError,errors??Console.Error);
     var inspector=new StackProcessInspector();
     using var deadline=new CancellationTokenSource(TimeSpan.FromMinutes(45));
     try
     {
         while(!child.HasExited)
         {
+            if(stdout.IsFaulted)await stdout;
+            if(stderr.IsFaulted)await stderr;
             if(parent is not null&&inspector.Inspect(parent)!=ProcessIdentityStatus.Live)
                 throw new OperationCanceledException("The owning preparation task exited before its build completed.");
             await Task.Delay(250,deadline.Token);child.Refresh();
         }
         await child.WaitForExitAsync();
-        if(child.ExitCode!=0)throw new InvalidOperationException("Owned preparation failed; no application was launched.");
+        await Task.WhenAll(stdout,stderr).WaitAsync(TimeSpan.FromSeconds(30));
+        if(child.ExitCode!=0)throw new InvalidOperationException($"Owned preparation failed (exit {child.ExitCode}); no application was launched.");
     }
     catch
     {
         if(!child.HasExited)child.Kill(entireProcessTree:true);
         await child.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(30));
+        try { await Task.WhenAll(stdout,stderr).WaitAsync(TimeSpan.FromSeconds(30)); }
+        catch { /* Preserve the original preparation/ownership failure after bounded pipe cleanup. */ }
         throw;
+    }
+
+    static async Task ForwardAsync(StreamReader source,TextWriter destination)
+    {
+        while(await source.ReadLineAsync() is {} line)await destination.WriteLineAsync(line);
     }
 }

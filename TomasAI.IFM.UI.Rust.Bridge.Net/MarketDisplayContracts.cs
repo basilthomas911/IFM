@@ -86,7 +86,11 @@ internal sealed record OptionChainDisplay(
     [property:Key("ivRankStatus")] string IvRankStatus,
     [property:Key("bollingerAsOfUtc")] string? BollingerAsOfUtc,
     [property:Key("lastUnderlyingPrice")] string? LastUnderlyingPrice,
-    [property:Key("lastUnderlyingTradeAtUtc")] string? LastUnderlyingTradeAtUtc)
+    [property:Key("lastUnderlyingTradeAtUtc")] string? LastUnderlyingTradeAtUtc,
+    [property:Key("atmImpliedVolatility")] string? AtmImpliedVolatility,
+    [property:Key("dailyPriceChange")] string? DailyPriceChange,
+    [property:Key("dailyPriceChangeFraction")] string? DailyPriceChangeFraction,
+    [property:Key("daysToExpiry")] int? DaysToExpiry)
 {
     public static OptionChainDisplay From(EvaluatedOptionChainReadModel v)=>new(
         v.UnderlyingContractId,
@@ -103,7 +107,11 @@ internal sealed record OptionChainDisplay(
         v.IvRankStatus,
         v.BollingerAsOfUtc?.ToString("O",CultureInfo.InvariantCulture),
         v.LastUnderlyingPrice?.ToString(CultureInfo.InvariantCulture),
-        v.LastUnderlyingTradeAtUtc?.ToString("O",CultureInfo.InvariantCulture));
+        v.LastUnderlyingTradeAtUtc?.ToString("O",CultureInfo.InvariantCulture),
+        v.AtmImpliedVolatility?.ToString(CultureInfo.InvariantCulture),
+        v.DailyPriceChange?.ToString(CultureInfo.InvariantCulture),
+        v.DailyPriceChangeFraction?.ToString(CultureInfo.InvariantCulture),
+        v.DaysToExpiry);
 }
 
 [MessagePackObject(AllowPrivate=true)]

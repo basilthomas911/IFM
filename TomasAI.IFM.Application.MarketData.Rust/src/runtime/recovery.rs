@@ -654,6 +654,7 @@ impl Recovery {
         } else {
             required
         };
+        let resuming_failure = state.status.phase == Phase::Failed && state.incident.is_some();
         let fresh = matches!(state.status.phase, Phase::Running | Phase::Failed);
         state.status.ticket.revision = state.status.ticket.revision.checked_add(1)?;
         state.status.ticket.generation = state.status.ticket.generation.checked_add(1)?;
@@ -681,6 +682,11 @@ impl Recovery {
             .into_iter()
             .filter(|p| required.0 & *p as u8 != 0)
             .collect();
+        // An explicit restart after exhaustion needs its own verification
+        // outcome. Never rewrite the closed failed incident or report a quiet
+        // healthy startup as recovery. A final reset within an open incident
+        // retains that incident's original identity and deadline evidence.
+        if resuming_failure { Self::audit_start(&mut state); }
         self.expire(&mut state);
         self.changed.send_replace(state.status.clone());
         Some(state.status.ticket)

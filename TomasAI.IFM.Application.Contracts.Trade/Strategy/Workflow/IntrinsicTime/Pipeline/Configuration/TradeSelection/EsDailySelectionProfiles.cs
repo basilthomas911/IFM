@@ -13,10 +13,10 @@ public static class EsDailySelectionProfiles
         var side = policy switch
         {
             "ES.Daily.MorningBull.GuardedEntry.v1" => "Long",
-            "ES.Daily.AfternoonBull.ExtensionFade.v1" or "ES.Daily.AfternoonBear.ExtensionShort.v1" => "Short",
+            "ES.Daily.MorningBear.ATR10.Drawdown2000.v1" or "ES.Daily.AfternoonBull.ExtensionFade.v1" or "ES.Daily.AfternoonBear.ExtensionShort.v1" => "Short",
             _ => throw new ArgumentException("ES_DAILY.SELECTION_POLICY_UNKNOWN")
         };
-        var direction = policy == "ES.Daily.AfternoonBear.ExtensionShort.v1" ? RegimeDirection.Down : RegimeDirection.Up;
+        var direction = policy is "ES.Daily.AfternoonBear.ExtensionShort.v1" or "ES.Daily.MorningBear.ATR10.Drawdown2000.v1" ? RegimeDirection.Down : RegimeDirection.Up;
         var bound = source with
         {
             ParameterSetId = id, Version = version, ProfileCode = policy, DirectionMappingVersion = "ts-direction-es-daily-v1",

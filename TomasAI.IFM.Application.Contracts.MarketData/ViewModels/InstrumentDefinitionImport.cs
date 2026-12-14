@@ -64,7 +64,7 @@ public static class InstrumentDefinitionImport
         var strike = source.Strike.Value;
         return new(FuturesOptionContractId.Create(underlying.Symbol, date, call ? OptionType.Call : OptionType.Put, strike),
             source.RawSymbol, underlying.Symbol, source.RawSymbol, "FOP", source.Currency, source.Exchange,
-            source.Multiplier?.ToString(CultureInfo.InvariantCulture) ?? "", date, (double)strike, call ? "Call" : "Put")
+            source.Multiplier?.ToString(CultureInfo.InvariantCulture) ?? "", date, global::TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.ToDouble(strike), call ? "Call" : "Put")
         {
             SchemaVersion = 1,
             ReviewState = ReferenceReviewState.Draft,

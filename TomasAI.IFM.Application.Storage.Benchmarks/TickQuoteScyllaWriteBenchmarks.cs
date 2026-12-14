@@ -9,7 +9,7 @@ namespace TomasAI.IFM.Application.Storage.Benchmarks;
 
 /// <summary>Measures a prepared native-CQL quote write to an isolated Scylla test keyspace.</summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 public class TickQuoteScyllaWriteBenchmarks
 {
     private ICluster _cluster = null!;

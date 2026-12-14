@@ -237,6 +237,8 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
         Volatile.Write(ref resultsPublisher, resultsObserver);
         Task observerTask = Task.CompletedTask;
         ReplayStageTimingDescriptor? stageTimingArtifact = null;
+        ReplayMeterTimings? meterTimings = null;
+        object? meterTimingArtifact = null;
         var stageTimingScope = new ReplayStageTimingScope(invocation.Run.Id.Value,invocation.Run.Generation,
             invocation.Run.RequestSha256,invocation.Run.TargetRegistrySha256,invocation.Input.SourceManifestSha256,invocation.Input.StrategyPresetSha256);
         try
@@ -255,6 +257,7 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
         }
         var operation = await commands.WaitForReplayAsync(token).ConfigureAwait(false);
         session.Market.StageTimings?.Enable();
+        meterTimings = new ReplayMeterTimings();
         // Physical diagnostics only. None of these measurements participates in
         // replay scheduling, business decisions, acknowledgements or timeouts.
         var replayWatch = Stopwatch.StartNew();
@@ -279,6 +282,8 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
         var replayWallMilliseconds = replayWatch.Elapsed.TotalMilliseconds;
         var replayCpuMilliseconds = (process.TotalProcessorTime - replayCpuStart).TotalMilliseconds;
         var replayManagedAllocatedBytes = GC.GetTotalAllocatedBytes(precise: false) - replayAllocationStart;
+        meterTimingArtifact = await ReplayMeterTimingEvidenceWriter.CaptureAsync(meterTimings,
+            invocation.MutableDirectory, stageTimingScope, token).ConfigureAwait(false);
         if(session.Market.StageTimings is { } stageTimings)
             stageTimingArtifact = await ReplayStageTimingEvidence.WriteAsync(invocation.MutableDirectory,stageTimingScope,
                 session.Clock.GetUtcNow(),stageTimings.Snapshot()).ConfigureAwait(false);
@@ -313,7 +318,8 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
             Performance = new { Version = 1, Phase = "ReplayThroughCausalDrain", ReplayWallMilliseconds = replayWallMilliseconds,
                 ProcessCpuMilliseconds = replayCpuMilliseconds, ManagedAllocatedBytes = replayManagedAllocatedBytes,
                 ThroughReconciliationAndArchiveWallMilliseconds = replayWatch.Elapsed.TotalMilliseconds,
-                IncludesConcurrentObserver = chartsEnabled, ExcludesStartupAndWarmup = true, StageTimings = stageTimingArtifact },
+                IncludesConcurrentObserver = chartsEnabled, ExcludesStartupAndWarmup = true, StageTimings = stageTimingArtifact,
+                OwnerMeterTimings = meterTimingArtifact },
             HistoricalStrategyRoundTrips = "Inspect actual opening/closing evidence; no empty-run trading qualification is implied." }, token).ConfigureAwait(false);
         var fullyReconciled = financial.Reconciled && subscriptions.Summary.Reconciled && requiredProjections.Summary.Reconciled;
         var completion = new BacktestingWorkerCompletion(1, invocation.Run.Id.Value, invocation.Run.Generation, operation,
@@ -328,6 +334,13 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
         }
         finally
         {
+            if (meterTimings is not null)
+            {
+                if (meterTimingArtifact is null)
+                    meterTimingArtifact = await ReplayMeterTimingEvidenceWriter.CaptureAsync(meterTimings,
+                        invocation.MutableDirectory, stageTimingScope, CancellationToken.None).ConfigureAwait(false);
+                meterTimings.Dispose();
+            }
             if(stageTimingArtifact is null && session.Market.StageTimings is { } failedStageTimings)
                 stageTimingArtifact = await ReplayStageTimingEvidence.WriteAsync(invocation.MutableDirectory,stageTimingScope,
                     session.Clock.GetUtcNow(),failedStageTimings.Snapshot()).ConfigureAwait(false);

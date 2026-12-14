@@ -128,6 +128,9 @@ public sealed partial class EmulatorLedger
                 var hash = Fingerprint(request);
                 if (executingReplayOperation != request.OperationId && _operations.TryGetValue(request.OperationId, out var prior))
                     return string.Equals(prior.Hash,hash,StringComparison.Ordinal) ? prior.Receipt : Receipt(request.OperationId, request.BrokerOrderId, FrameworkDispatchOutcome.RejectedLocally, "EM.OPERATION.CONFLICT", "Operation ID was reused with different content.");
+                if (submissionOwnerEpoch > releasedSubmissionEpoch && acknowledgedSubmissionDepth == 0)
+                    return Receipt(request.OperationId, request.BrokerOrderId, FrameworkDispatchOutcome.RejectedLocally,
+                        "EM.SUBMISSION.EXCLUSIVE_OWNER", "The account is fenced to the acknowledged submission owner.");
                 var failure = Validate(request);
                 if (failure is not null)
                     return StoreAndPersist(request.OperationId, hash, Receipt(request.OperationId, request.BrokerOrderId, FrameworkDispatchOutcome.RejectedLocally, failure.Value.Code, failure.Value.Detail));
@@ -728,7 +731,9 @@ public sealed partial class EmulatorLedger
         _scenario.FuturesCashPolicy == EmulatorFuturesCashPolicies.LegacyPrincipal ? null : _scenario.FuturesCashPolicy, _scenario.IntradayFuturesMarginPerContractUsd,
         _scenario.ReplaySlippageTicks == 0 ? null : _scenario.ReplaySlippageTicks,
         ReplayLatency == TimeSpan.Zero ? null : ReplayLatency.Ticks,
-        pendingReplayOperations.Count == 0 ? null : [.. pendingReplayOperations.Values]);
+        pendingReplayOperations.Count == 0 ? null : [.. pendingReplayOperations.Values],
+        submissionOwnerEpoch, submissionIdentities.Count == 0 ? null : [.. submissionIdentities.Values],
+        submissionRecoveryFences.Count == 0 ? null : [.. submissionRecoveryFences.Values], releasedSubmissionEpoch);
     private static Guid ObservationId(string kind, string id, long seq) => new(SHA256.HashData(Encoding.UTF8.GetBytes($"{kind}|{id}|{seq}"))[..16]);
 
     private sealed class OrderState(FrameworkOrderRequest request)

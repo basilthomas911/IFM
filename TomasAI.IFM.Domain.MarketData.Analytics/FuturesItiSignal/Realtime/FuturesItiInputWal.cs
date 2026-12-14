@@ -40,6 +40,7 @@ public sealed class FuturesItiInputWal : IAsyncDisposable
     readonly FuturesItiRecoveryCoverage releases;
     FileStream writer;
     long segment;
+    long flushedSegment, flushedOffset = -1;
     readonly long maximumSegmentBytes;
     sealed class Append(FuturesItiInputWal owner) : IValueTaskSource<Position>
     {
@@ -176,7 +177,7 @@ public sealed class FuturesItiInputWal : IAsyncDisposable
                         {
                             if (writer.Length >= maximumSegmentBytes)
                             {
-                                writer.Flush(true); writer.Dispose(); writer = Open(++segment);
+                                FlushWriter("rollover"); writer.Dispose(); writer = Open(++segment);
                             }
                             var payload=request.BatchPayloads is{} payloads?payloads[index]:request.Payload;
                             BinaryPrimitives.WriteInt32LittleEndian(buffer,payload.Length);
@@ -187,7 +188,7 @@ public sealed class FuturesItiInputWal : IAsyncDisposable
                             group[^1]=(request,position);
                         }
                     }
-                    writer.Flush(true);
+                    FlushWriter("append");
                     foreach (var item in group) item.Request.Complete(item.Position);
                     group.Clear();
                 }
@@ -259,7 +260,12 @@ public sealed class FuturesItiInputWal : IAsyncDisposable
             // byte ceiling, so capacity refusal cannot prevent its reclamation.
             if(position.Segment==segment&&position.EndOffset==writer.Length)
             {
-                writer.Flush(true);writer.Dispose();writer=Open(++segment);
+                // Only this exact open writer's acknowledged successful Flush(true)
+                // proves these bytes durable. Reopened/unknown writers retain the flush.
+                if (flushedSegment == segment && flushedOffset == writer.Length)
+                    FuturesItiWalMetrics.RecordReusedFlush();
+                else FlushWriter("ack");
+                writer.Dispose();writer=Open(++segment);
             }
             foreach (var path in Directory.EnumerateFiles(root, "*.wal"))
             {
@@ -287,6 +293,14 @@ public sealed class FuturesItiInputWal : IAsyncDisposable
             }
         }
         finally { gate.Release(); }
+    }
+
+    void FlushWriter(string reason)
+    {
+        FuturesItiWalMetrics.Flush(writer, reason);
+        // Record proof only after the actual disk flush returned successfully.
+        flushedSegment = segment;
+        flushedOffset = writer.Position;
     }
 
     public async ValueTask DisposeAsync()

@@ -1,4 +1,4 @@
-param([switch]$SkipNats,[string[]]$NativeTests,[string]$NatsFilter)
+param([switch]$SkipNats,[string[]]$NativeTests,[string]$NatsFilter,[string]$ArtifactsDirectory,[string]$NatsStartAt)
 $ErrorActionPreference = 'Stop'
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 $testWorker = $null
@@ -30,9 +30,9 @@ try {
     }
     $project = 'TomasAI.IFM.UI.Rust.eGui/tools/ContractFixtures/ContractFixtures.csproj'
     $fixtures = 'TomasAI.IFM.UI.Rust.eGui/tests/fixtures/backend'
-    $artifacts = '.artifacts/standalone-contract-tool'
+    $artifacts = if($ArtifactsDirectory){[IO.Path]::GetFullPath($ArtifactsDirectory)}else{Join-Path $repoRoot '.artifacts/standalone-contract-tool'}
     Invoke-Checked -Executable dotnet -Arguments @('build', $project, '--artifacts-path', $artifacts)
-    $oracle = Join-Path $repoRoot "$artifacts/bin/ContractFixtures/debug/ContractFixtures.dll"
+    $oracle = Join-Path $artifacts 'bin/ContractFixtures/debug/ContractFixtures.dll'
     Invoke-Checked -Executable dotnet -Arguments @($oracle, $fixtures)
     Invoke-Checked -Executable python -Arguments @('TomasAI.IFM.UI.Rust.eGui/tools/audit_native_ownership.py')
     # Serialize MSVC links: parallel debug/PDB links intermittently fail on this
@@ -46,7 +46,7 @@ try {
             if($test -notmatch '^[A-Za-z0-9_]+$'){throw 'Invalid native test name'}
             $testArguments+=@('--test',$test)
         }
-    } else {$testArguments+='--tests'}
+    } else {$testArguments+=@('--tests','--no-fail-fast')}
     Invoke-Checked -Executable cargo -Arguments $testArguments
     Invoke-Checked -Executable dotnet -Arguments @($oracle, $fixtures, 'TomasAI.IFM.UI.Rust.eGui/target/cross-language')
     if (-not $SkipNats) {
@@ -61,20 +61,51 @@ try {
         if ($LASTEXITCODE -ne 0 -or $port -eq '4222') { throw 'Could not allocate isolated NATS port' }
         $env:IFM_STANDALONE_TEST_NATS_URL = "nats://127.0.0.1:$port"
         $env:IFM_UI_NATS_URL=$env:IFM_STANDALONE_TEST_NATS_URL
-        $log = Join-Path $repoRoot '.artifacts/standalone-responder.log'
-        $errorLog = Join-Path $repoRoot '.artifacts/standalone-responder-error.log'
-        $workerArguments = '"' + $oracle + '" "' + (Join-Path $repoRoot $fixtures) + '" --serve ' + $env:IFM_STANDALONE_TEST_NATS_URL
-        $testWorker = Start-Process -FilePath dotnet -ArgumentList $workerArguments -WindowStyle Hidden -PassThru -RedirectStandardOutput $log -RedirectStandardError $errorLog
-        $readyDeadline = [DateTime]::UtcNow.AddSeconds(30)
-        while (-not (Test-Path $log) -or -not (Select-String -LiteralPath $log -Pattern '^READY:' -Quiet)) {
-            if ($testWorker.HasExited -or [DateTime]::UtcNow -ge $readyDeadline) { throw "Compatibility responder did not become ready; inspect $errorLog" }
-            Start-Sleep -Milliseconds 100
+        # Every protocol case owns a fresh managed responder. These fixtures
+        # deliberately have mutable modes; sharing them makes a previous case's
+        # routing/clock/account state leak into unrelated tests.
+        function Stop-CompatibilityResponder {
+            if($script:testWorker){
+                if(!$script:testWorker.HasExited){Stop-Process -Id $script:testWorker.Id -Force; $script:testWorker.WaitForExit()}
+                $script:testWorker.Dispose();$script:testWorker=$null
+            }
         }
-        $natsArguments+=@('--', '--ignored', '--nocapture', '--test-threads=1')
-        Invoke-Checked -Executable cargo -Arguments $natsArguments | Tee-Object -Variable integrationOutput
-        if(-not($integrationOutput -match 'test result: ok\. [1-9][0-9]* passed')){throw 'Integration filter matched no executed passing tests; acceptance was not verified.'}
-        if(-not $NatsFilter) {
-            Invoke-Checked -Executable cargo -Arguments @('test','--jobs','1','--locked','--no-default-features','--manifest-path','TomasAI.IFM.UI.Rust.eGui/Cargo.toml','--test','status_console_replay','--','--ignored','--nocapture')
+        function Start-CompatibilityResponder([string]$suffix) {
+            Stop-CompatibilityResponder
+            $log=Join-Path $repoRoot ('.artifacts/'+$containerName+'-'+$suffix+'.log')
+            $errorLog=Join-Path $repoRoot ('.artifacts/'+$containerName+'-'+$suffix+'-error.log')
+            $workerArguments='"'+$oracle+'" "'+(Join-Path $repoRoot $fixtures)+'" --serve '+$env:IFM_STANDALONE_TEST_NATS_URL
+            $script:testWorker=Start-Process -FilePath dotnet -ArgumentList $workerArguments -WindowStyle Hidden -PassThru -RedirectStandardOutput $log -RedirectStandardError $errorLog
+            $readyDeadline=[DateTime]::UtcNow.AddSeconds(30)
+            while(!(Test-Path $log) -or !(Select-String -LiteralPath $log -Pattern '^READY:' -Quiet)){
+                if($script:testWorker.HasExited -or [DateTime]::UtcNow -ge $readyDeadline){throw "Compatibility responder did not become ready; inspect $errorLog"}
+                Start-Sleep -Milliseconds 100
+            }
+        }
+        $listed=@(Invoke-Checked -Executable cargo -Arguments ($natsArguments+@('--','--ignored','--list')))
+        $cases=@($listed|ForEach-Object{if($_ -match '^([A-Za-z_][A-Za-z0-9_:]*): test$'){$matches[1]}})
+        if(!$cases.Count){throw 'Integration filter matched no declared tests.'}
+        if($NatsStartAt){
+            if($NatsFilter){throw 'Choose a filter or a resume point, not both.'}
+            $start=[Array]::IndexOf($cases,$NatsStartAt)
+            if($start -lt 0){throw 'Protocol resume point is not a declared case.'}
+            Write-Host ("Partial protocol verification: resuming at "+$NatsStartAt+"; earlier cases require separate passing evidence.")
+            $cases=@($cases|Select-Object -Skip $start)
+        }
+
+        $index=0
+        foreach($case in $cases){
+            Start-CompatibilityResponder ('backend-'+$index);$index++
+            try{
+                $runArguments=@('test','--jobs','1','--locked','--no-default-features','--manifest-path','TomasAI.IFM.UI.Rust.eGui/Cargo.toml','--test','backend_nats',$case,'--','--ignored','--exact','--nocapture','--test-threads=1')
+                Invoke-Checked -Executable cargo -Arguments $runArguments | Tee-Object -Variable integrationOutput
+                if(!($integrationOutput -match 'test result: ok\. 1 passed')){throw "Integration case did not execute exactly once: $case"}
+            }finally{Stop-CompatibilityResponder}
+        }
+        if(!$NatsFilter){
+            Start-CompatibilityResponder 'status-console'
+            try{Invoke-Checked -Executable cargo -Arguments @('test','--jobs','1','--locked','--no-default-features','--manifest-path','TomasAI.IFM.UI.Rust.eGui/Cargo.toml','--test','status_console_replay','--','--ignored','--nocapture')}
+            finally{Stop-CompatibilityResponder}
         }
         # Integration operations persist their receipts after the initial native
         # tests. Re-open those exact files through the unchanged managed stores.

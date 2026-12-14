@@ -1,0 +1,153 @@
+{
+  "version": 1,
+  "calendarId": "CME.Globex.Equity.PMC5.7.1.PublishedOverrides.v1",
+  "timeZone": "America/New_York",
+  "coverageStart": "2021-01-01",
+  "coverageEnd": "2026-12-31",
+  "nonTradingDates": [
+    "2021-01-01",
+    "2021-12-24",
+    "2022-04-15",
+    "2022-12-26",
+    "2023-01-02",
+    "2023-12-25",
+    "2024-01-01",
+    "2024-03-29",
+    "2024-12-25",
+    "2025-01-01",
+    "2025-04-18",
+    "2025-12-25",
+    "2026-01-01",
+    "2026-12-25"
+  ],
+  "earlyCloses": {
+    "2021-01-18": "13:00:00",
+    "2021-02-15": "13:00:00",
+    "2021-04-02": "09:15:00",
+    "2021-05-31": "13:00:00",
+    "2021-07-05": "13:00:00",
+    "2021-09-06": "13:00:00",
+    "2021-11-25": "13:00:00",
+    "2021-11-26": "13:15:00",
+    "2022-01-17": "13:00:00",
+    "2022-02-21": "13:00:00",
+    "2022-05-30": "13:00:00",
+    "2022-06-20": "13:00:00",
+    "2022-07-04": "13:00:00",
+    "2022-09-05": "13:00:00",
+    "2022-11-24": "13:00:00",
+    "2022-11-25": "13:15:00",
+    "2023-01-16": "13:00:00",
+    "2023-02-20": "13:00:00",
+    "2023-04-07": "09:15:00",
+    "2023-05-29": "13:00:00",
+    "2023-06-19": "13:00:00",
+    "2023-07-03": "13:15:00",
+    "2023-07-04": "13:00:00",
+    "2023-09-04": "13:00:00",
+    "2023-11-23": "13:00:00",
+    "2023-11-24": "13:15:00",
+    "2024-01-15": "13:00:00",
+    "2024-02-19": "13:00:00",
+    "2024-05-27": "13:00:00",
+    "2024-06-19": "13:00:00",
+    "2024-07-03": "13:15:00",
+    "2024-07-04": "13:00:00",
+    "2024-09-02": "13:00:00",
+    "2024-11-28": "13:00:00",
+    "2024-11-29": "13:15:00",
+    "2024-12-24": "13:15:00",
+    "2025-01-09": "09:30:00",
+    "2025-01-20": "13:00:00",
+    "2025-02-17": "13:00:00",
+    "2025-05-26": "13:00:00",
+    "2025-06-19": "13:00:00",
+    "2025-07-03": "13:15:00",
+    "2025-07-04": "13:00:00",
+    "2025-09-01": "13:00:00",
+    "2025-11-27": "13:00:00",
+    "2025-11-28": "13:15:00",
+    "2025-12-24": "13:15:00",
+    "2026-01-19": "13:00:00",
+    "2026-02-16": "13:00:00",
+    "2026-04-03": "09:15:00",
+    "2026-05-25": "13:00:00",
+    "2026-06-19": "13:00:00",
+    "2026-07-03": "13:00:00",
+    "2026-09-07": "13:00:00",
+    "2026-11-26": "13:00:00",
+    "2026-11-27": "13:15:00",
+    "2026-12-24": "13:15:00"
+  },
+  "sourceReferences": [
+    "https://pypi.org/project/pandas_market_calendars/5.7.1/",
+    "https://github.com/rsheftel/pandas_market_calendars/blob/5.7.1/pandas_market_calendars/calendars/cme_globex_equities.py",
+    "https://www.cmegroup.com/trading-hours",
+    "https://investor.cmegroup.com/news-releases/news-release-details/cme-group-announces-trading-hours-us-national-day-mourning-honor",
+    "https://www.cmegroup.com/trading-hours/files/day-of-mourning-january-9-2024.pdf",
+    "https://support.ninjatrader.com/s/article/2026-Holiday-Trading-Hours?language=en_US",
+    "https://itc-m.objects.xtenit.com/itc/ITC_-_Holiday_Calendar.pdf",
+    "https://www.paragonglobalmarkets.com/wp-content/uploads/2024/07/PGM_Independence-Day-Holiday-Schedule_2024.pdf",
+    "https://www.paragonglobalmarkets.com/wp-content/uploads/2024/12/PGM_Christmas-Day-Holiday-Schedule_2024.pdf"
+  ],
+  "provenance": {
+    "package": "pandas_market_calendars",
+    "packageVersion": "5.7.1",
+    "productCalendarAlias": "CME Globex Equity",
+    "productCalendarClass": "CMEGlobexEquitiesExchangeCalendar",
+    "wheelFilename": "pandas_market_calendars-5.7.1-py3-none-any.whl",
+    "wheelUrl": "https://files.pythonhosted.org/packages/4a/31/2a804ec70e9e32ee17e7dd038cd301911c116c40987940b3bc3ff1653c76/pandas_market_calendars-5.7.1-py3-none-any.whl",
+    "wheelSha256": "26dea6a44cbdbe72d56a7645dc761ef833adc01fea8f98c3e15370ff9bd01a37",
+    "packageSources": [
+      {
+        "packageRelativePath": "calendars/cme_globex_equities.py",
+        "bytes": 3934,
+        "sha256": "a46952e32dbe3d5eb48e4993d35b8df21f7ac5ee7a85b95d8a808e4e2f4c8a6e"
+      },
+      {
+        "packageRelativePath": "calendars/cme_globex_base.py",
+        "bytes": 3254,
+        "sha256": "ba3779f53c26fe34d82a3d99d51aa6975a3d82e2c7c2fb9d7f5a8941b02a6f26"
+      },
+      {
+        "packageRelativePath": "holidays/cme.py",
+        "bytes": 11653,
+        "sha256": "576a465eaf565347518ac49ad2944e644425ffb5d46b97b479c35f7f301c5d6c"
+      },
+      {
+        "packageRelativePath": "holidays/us.py",
+        "bytes": 11619,
+        "sha256": "abef37bf4de4864e7053c7926de7775a4c292a5545bf0954f35fac03c1c506f7"
+      },
+      {
+        "packageRelativePath": "market_calendar.py",
+        "bytes": 47030,
+        "sha256": "12c494a5562695d3b300991593db9d264f4f95a5e068438fb5963fdf99dcb803"
+      }
+    ],
+    "generationVersions": {
+      "pandas": "3.1.2",
+      "numpy": "2.5.5",
+      "tzdata": "2026.6"
+    },
+    "publishedOverrides": [
+      {
+        "date": "2025-01-09",
+        "closeAmericaChicago": "08:30:00",
+        "closeAmericaNewYork": "09:30:00",
+        "reopenAmericaNewYork": "18:00:00",
+        "sourceReference": "https://investor.cmegroup.com/news-releases/news-release-details/cme-group-announces-trading-hours-us-national-day-mourning-honor",
+        "evidence": "Official CME December30 2024 announcement: equity overnight session closes08:30CT and allGlobexproducts reopenregularhours January9. PDF filename2024 butbody2025."
+      }
+    ],
+    "regularWeekdays": "Monday-Friday except nonTradingDates; weekends closed. Session opens18:00 America/New_York previous calendar day and closes17:00 unless earlyCloses specifies exact override. Reopen after scheduled closure follows next trading session start.",
+    "classification": "FrozenProductCalendarRulesPlusExplicitPublishedOverride_NotInferredFromPriceCoverage",
+    "limitations": [
+      "Not an exchange outage calendar; unscheduled outages and missing intraday bars remain gaps.",
+      "Not research scored-session eligibility or evidence of actual price coverage.",
+      "Not CME clearing trade-date or settlement calendar; Thanksgiving overnight value-date convention remains existing Research convention.",
+      "Product-specific package schedule with documented official Jan9 override; each ordinary row was generated from pinned published rule implementation, not independently downloaded yearly CME tables.",
+      "Direct original CME document download timed out; official Jan9 announcement/PDF were read through web tool, not claimed downloaded wire bytes."
+    ]
+  }
+}

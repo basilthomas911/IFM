@@ -204,7 +204,8 @@ public sealed class ReplayResultsReader(IFinancialQueryStore financial, IPortfol
                     fill.Price, fill.Commission, new(fill.FilledAtUtc));
                 result.Add(new(id.Format(), trade.Id.Format(), trade.ExecutionAttemptId, entry.EsDaily!.Decision.Policy,
                     trade.Legs[0].ContractId, trade.Legs[0].CashMultiplier, entry.EsDaily.Decision.Id, workflow.Value,
-                    entry.EsDaily.DetectorPolicy, entry.ValueDate, trade.OriginalFills.Select(Fill).ToArray(), trade.ClosingFills.Select(Fill).ToArray()));
+                    entry.EsDaily.DetectorPolicy, entry.ValueDate, trade.OriginalFills.Select(Fill).ToArray(), trade.ClosingFills.Select(Fill).ToArray())
+                { ExecutionContext = ReplayResultsExecutionContext.Capture(trade, position, workflow.Value, cutoff) });
             }
             cursor = rows.PagingState;
             if (cursor is null) return result.ToArray();

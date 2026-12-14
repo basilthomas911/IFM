@@ -18,6 +18,10 @@ internal sealed class BatchPool
             _available[index] = new MarketDataBatch64(recordsPerBatch);
         }
         _count = batchCount;
+        // .NET 11 allocates managed monitor wait/pulse metadata on first use.
+        // Initialize it before this pool is published, keeping drain completion
+        // and buffer returns allocation-free without moving the measurement.
+        MonitorPreparation.Prepare(_gate);
     }
 
     internal ulong Misses

@@ -103,7 +103,7 @@ def inspect(output: Path, verify_archive: str | None, scylla_container: str = "i
     report = {
         "ObservedUtc": datetime.now(timezone.utc).isoformat(),
         "PlanVersion": "0.4", "Scope": "P0ReadOnlyInventory", "RepositoryHead": command("git", "rev-parse", "HEAD"),
-        "SelectedSdk": command("dotnet", "--version"), "ApplicationTarget": "net10.0 (no migration)",
+        "SelectedSdk": command("dotnet", "--version"), "ApplicationTarget": "net11.0 (candidate; qualification required)",
         "PreExistingChanges": [{"Path": name, "Sha256": digest(ROOT / name)} for name in files],
         "DevelopmentBaseline": {"Status": health["status"], "Failures": [
             {"Name": name, "Status": row["status"], "Reason": row.get("description")}

@@ -32,6 +32,6 @@ public static class ContractDraftMapping
             ContractId=original?.ContractId??FuturesOptionContractId.Create(symbol,date,right,strike),Description=Field(input,"description"),Symbol=symbol,
             LocalSymbol=Field(input,"localSymbol"),SecurityType=Field(input,"securityType"),Currency=Field(input,"currency"),
             Exchange=Field(input,"exchange"),Multiplier=Field(input,"multiplier"),ContractMonth=date,
-            StrikePrice=(double)strike,StrikePriceDecimal=strike,OptionType=optionType};
+            StrikePrice=global::TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.ToDouble(strike),StrikePriceDecimal=strike,OptionType=optionType};
     }
 }

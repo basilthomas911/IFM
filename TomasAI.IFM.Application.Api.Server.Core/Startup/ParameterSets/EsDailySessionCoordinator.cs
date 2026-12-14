@@ -56,7 +56,7 @@ public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IAct
             if (!calendar.IsTradingDate(day)) continue;
             var session = history.Definition.Sessions.SingleOrDefault(row => row.Date == day);
             if (session is null || session.Eligible && session.SourceResolution != "RawTrades.v1")
-                throw new InvalidOperationException("ES_DAILY.ACTIVATION_HISTORY_INCOMPLETE");
+                throw new InvalidOperationException($"ES_DAILY.ACTIVATION_HISTORY_INCOMPLETE: missing qualified source evidence for {day:yyyy-MM-dd}");
             if (session.Eligible) prior.Add(day);
         }
         var command = new ActivateEsDailySessionCommand
@@ -71,6 +71,7 @@ public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IAct
                 PressureHistoryOnly = true, HistorySnapshotEventLogId = history.EventLogId, HistorySnapshotStreamVersion = history.StreamVersion,
                 PriorEligibleSessions = prior.Order().ToArray(), AccountAlias = account, FundId = fund, PortfolioId = portfolio,
                 AssignmentId = assignment.AssignmentId, AssignmentRevision = assignment.Revision,
+                MorningBear = children.Select(v => v.Parameters).OfType<EsDailyStrategyParameterValue>().SingleOrDefault(v => v.Value.Kind == EsDailyStrategyKind.MorningBear)?.Value.MorningBear,
                 CalendarVersion = "ES.Daily.ExchangeCalendar.v1", RthOpenUtc = At(date, new(9, 30)), FlattenUtc = FlattenAt(calendar, date)
             }
         };
@@ -144,8 +145,8 @@ public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IAct
                 Request = new()
                 {
                     SessionId = id, Portfolio = portfolio with { Version = portfolio.Version + 1 }, ExpectedAssignmentRevision = assignmentRevision,
-                    Strategies = children.Take(3).Select(child => ((EsDailyStrategyParameterValue)child.Parameters!).Value).ToArray(),
-                    Filter = ((EsDailyFailureFilterParameterValue)children[3].Parameters!).Value,
+                    Strategies = children.Take(portfolio.Strategies.Length).Select(child => ((EsDailyStrategyParameterValue)child.Parameters!).Value).ToArray(),
+                    Filter = ((EsDailyFailureFilterParameterValue)children[portfolio.Strategies.Length].Parameters!).Value,
                     GuardSetId = oldGuard.ParameterSetId, GuardVersion = oldGuard.Version + 1,
                     GuardCalculation = new() { EntityId = id.HistoryId, CommandId = Identity($"month-calibration|{deployment.Format()}"),
                         ExpectedRevision = history.Revision, ForecastMonth = month, ExpectedSessions = roster,

@@ -34,6 +34,17 @@ public static class EsDailyEntryRules
                 || (double)decision.SignalPrice < (double)decision.DcPrice + (double)decision.EntryFraction.Value * decision.Threshold)
                 return "TS.ES_DAILY.MORNING_GEOMETRY_INVALID";
         }
+        else if (decision.Policy == EsDailyPolicyIds.MorningBear)
+        {
+            var signal = decision.MorningBear?.SignalIndicators;
+            if (!bearish || decision.WaveDirection != -1 || decision.TradeDirection != -1 || regimeDirection != RegimeDirection.Down
+                || decision.Threshold != 15 || decision.EntryFraction != .5m || decision.SignalTarget is not null
+                || decision.MorningBear?.Policy is not { IsResearchedPolicy: true } || signal is null
+                || !double.IsFinite(signal.Atr14) || signal.Atr14 < 10 || signal.PublishedNs > decision.SignalNs
+                || signal.BarEndNs <= 0 || signal.PublishedNs < signal.BarEndNs || decision.TrailDistance != 40m
+                || (double)decision.SignalPrice > (double)decision.DcPrice - .5 * decision.Threshold)
+                return "TS.ES_DAILY.MORNING_BEAR_GEOMETRY_INVALID";
+        }
         else if (decision.Policy == EsDailyPolicyIds.BullFade)
         {
             if (!bullish || decision.WaveDirection != 1 || decision.TradeDirection != -1 || regimeDirection != RegimeDirection.Up

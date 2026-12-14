@@ -1,12 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
 
     <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>
+    <None Include="../test-support/backtesting/es-session-v10-original-wire-v1.json" Link="Fixtures/es-session-v10-original-wire-v1.json" CopyToOutputDirectory="PreserveNewest" />
     <ProjectReference Include="../scripts/Development/TradeFixtureIsolation/IFM.TradeFixtureIsolation.csproj" />
     <!-- Use the same Roslyn syntax model as the SDK compiling the C# 14 source. -->
     <Reference Include="Microsoft.CodeAnalysis">

@@ -550,6 +550,11 @@ internal readonly record struct GetCheckpointEventLogByIdentity(long stream, str
     public object Bind() => Values(Bigint(stream), identities);
 }
 
+internal readonly record struct GetEventLogFromCreationWithNamedCheckpoint(string stream, string name, string[] identities) : IBindValue
+{
+    public object Bind() => Values(Text(stream), Text(name), identities);
+}
+
 internal readonly record struct AggregateWindowParameters(
         string Stream, string Sidecar, long Through, long MaximumCheckpointRevision, long ReplayAfter) : IBindValue
     {
@@ -582,6 +587,12 @@ internal readonly record struct InvalidateFuturesItiSeals(string[] Streams, Guid
 }
 
 [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
+internal readonly record struct ReadOriginalFuturesItiJournalRange(string Stream, Guid Epoch, long After, long Through, int Maximum) : IBindValue
+{
+    internal object?[] Values => [Stream, Epoch, After, Through, Maximum];
+    public object Bind() => Values;
+}
+
 internal readonly record struct ReadFuturesItiSource(string Stream, Guid Epoch, long Ordinal) : IBindValue
 {
     internal object?[] Values => [Stream, Epoch, Ordinal];
@@ -645,6 +656,12 @@ internal readonly record struct ResidentFenceValues(long Fence) : IBindValue
 internal readonly record struct ReadEventTypePage(string EventName, long AfterEventId, int Limit) : IBindValue
 {
     public object Bind() => Values(Text(EventName), Bigint(AfterEventId), Integer(Limit));
+}
+
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
+internal readonly record struct ReadActorStreamNames(string Actor, string After, int Limit) : IBindValue
+{
+    public object Bind() => Values(Text(Actor), Text(After), Integer(Limit));
 }
 
 [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]

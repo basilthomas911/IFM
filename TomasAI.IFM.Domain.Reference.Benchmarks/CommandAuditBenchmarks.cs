@@ -6,7 +6,7 @@ namespace TomasAI.IFM.Domain.Reference.Benchmarks;
 
 [MemoryDiagnoser]
 [ThreadingDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 public class CommandAuditBenchmarks
 {
     Task _lastAudit = Task.CompletedTask;

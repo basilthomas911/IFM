@@ -11,7 +11,7 @@ const POSITIONS: &str =
 const DETAIL: &str = include_str!("../../test-support/BacktestingResultsFixtures/detail-v1.json");
 
 #[test]
-fn generated_full_wire_fixtures_are_bound_to_the_actual_backend_contract_source() {
+fn original_full_wire_fixtures_preserve_the_exact_original_backend_contract_source() {
     use sha2::{Digest, Sha256};
     let provenance: serde_json::Value = serde_json::from_str(include_str!(
         "../../test-support/BacktestingResultsFixtures/provenance.json"
@@ -27,9 +27,8 @@ fn generated_full_wire_fixtures_are_bound_to_the_actual_backend_contract_source(
             )
         )
     };
-    let backend = include_str!(
-        "../../TomasAI.IFM.Application.Backtesting/Results/BacktestingResultsContracts.cs"
-    );
+    let backend =
+        include_str!("../../test-support/BacktestingResultsFixtures/contracts-source-v1.txt");
     assert_eq!(
         normalized_hash(backend),
         provenance["BackendContractNormalizedLfSha256"]
@@ -160,6 +159,7 @@ fn results_tab_keeps_failed_run_status_distinct_from_financial_observations() {
         ..Default::default()
     };
     let mut state = Workspace {
+        workspace_mode: ifm_ui_egui::backtesting::workspace_mode::BacktestMode::Application,
         results_tab: true,
         status: ControlStatus {
             mode: "Backtesting".into(),

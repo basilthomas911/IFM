@@ -29,7 +29,7 @@ public sealed partial class WorkflowInputPreparationService(IntrinsicTimeStrateg
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if (options.EsDailyOnly) return; // Explicitly unselected legacy workload; no synthetic readiness registration.
+        if (options.EsDailyOnly && !options.PublishAnalysisUpdates) return;
         if (clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)
         {
             if (replayScheduler is null || !ReferenceEquals(replayScheduler.BusinessClock, clock))
@@ -61,7 +61,7 @@ public sealed partial class WorkflowInputPreparationService(IntrinsicTimeStrateg
 
     internal async Task PrepareAsync(TimeFrameType horizon, CancellationToken token)
     {
-        if (options.EsDailyOnly) return;
+        if (options.EsDailyOnly && !options.PublishAnalysisUpdates) return;
         if (clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity { ReplayFrameId: null })
             throw new InvalidOperationException("BACKTEST.WORKFLOW_INPUTS.FRAME_REQUIRED");
         if (parameterRuntime is { Enabled: true, RunId: null }
@@ -122,7 +122,7 @@ public sealed partial class WorkflowInputPreparationService(IntrinsicTimeStrateg
                 };
                 if (!selection.IsPrepared(configuration, options, view))
                     await selection.ResolveAsync(configuration, deployments, options, view, token).ConfigureAwait(false);
-                if (selection.PreparedTemplate(configuration, options, view) is { } template)
+                if (!options.EsDailyOnly && selection.PreparedTemplate(configuration, options, view) is { } template)
                     await composition.PrepareAsync(template, token).ConfigureAwait(false);
             }
             failures.TryRemove(horizon, out _);

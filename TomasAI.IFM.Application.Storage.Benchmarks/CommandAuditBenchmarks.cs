@@ -13,7 +13,7 @@ using TomasAI.IFM.Shared.EventSourcing;
 namespace TomasAI.IFM.Application.Storage.Benchmarks;
 
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 public class CommandAuditSerializationBenchmarks
 {
     readonly CommandAuditMessagePackCodec _codec = new();
@@ -30,7 +30,7 @@ public class CommandAuditSerializationBenchmarks
 }
 
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 1, iterationCount: 3)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 1, iterationCount: 3)]
 public class CommandAuditPostgresBenchmarks
 {
     string _connectionString = null!;
@@ -121,7 +121,7 @@ public sealed record BenchmarkCommand : ICommand
 }
 
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 1, iterationCount: 3)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 1, iterationCount: 3)]
 public class AtomicCommandEventPostgresBenchmarks
 {
     string _rawConnectionString = null!;

@@ -25,7 +25,7 @@ public static class EsDailyStopRiskModel
             && composerIncludedEntryFees >= 0 && policy.FuturesRoundTripCommissionUsd >= composerIncludedEntryFees,
             "RM.ES_DAILY.STOP_POLICY_INVALID");
         int direction = decision.Policy switch { EsDailyPolicyIds.Morning => 1,
-            EsDailyPolicyIds.BullFade or EsDailyPolicyIds.BearExtension => -1, _ => 0 };
+            EsDailyPolicyIds.MorningBear or EsDailyPolicyIds.BullFade or EsDailyPolicyIds.BearExtension => -1, _ => 0 };
         RiskUnitModel.Require(legs.Length == 1 && legs[0].IsFuture && legs[0].Multiplier == 50
             && legs[0].SignedRatio == direction && direction != 0
             && legs[0].InstrumentId.StartsWith("ES", StringComparison.Ordinal)
@@ -36,7 +36,11 @@ public static class EsDailyStopRiskModel
             && double.IsFinite(decision.Threshold) && decision.Threshold > 0
             && decision.TrailDistance > 0 && decision.TrailDistance % .25m == 0,
             "RM.ES_DAILY.STOP_EVIDENCE_INVALID");
-        var required = (decimal)(Math.Ceiling((decision.Threshold - 1e-10) * 4) / 4);
+        var morningBear = decision.Policy == EsDailyPolicyIds.MorningBear;
+        RiskUnitModel.Require(!morningBear || decision.MorningBear is { Policy.IsResearchedPolicy: true, SignalIndicators.Atr14: >= 10 }
+            && decision.Threshold == 15 && decision.EntryFraction == .5m, "RM.ES_DAILY.MORNING_BEAR_EVIDENCE_INVALID");
+        var required = morningBear ? decision.MorningBear!.Policy.TrailingDrawdownUsd / 50m
+            : (decimal)(Math.Ceiling((decision.Threshold - 1e-10) * 4) / 4);
         RiskUnitModel.Require(decision.TrailDistance == required
             && (decision.Policy != EsDailyPolicyIds.BearExtension || decision.Threshold == 15)
             && plannedFutureLoss == required * 50m + composerCostReserve,

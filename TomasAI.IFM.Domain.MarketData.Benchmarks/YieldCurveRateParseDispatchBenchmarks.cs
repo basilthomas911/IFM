@@ -14,7 +14,7 @@ namespace TomasAI.IFM.Domain.MarketData.Benchmarks;
 /// so its much larger cost does not conceal dispatch differences.
 /// </summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 12)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 12)]
 public class YieldCurveRateParseDispatchBenchmarks
 {
     const string ActorName = "YieldCurveRateCommand";

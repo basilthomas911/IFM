@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "scope": "CurrentCSharpWebDataReaderResponse_RecomputedFromAuthenticRetainedControlledEarlyBear_NotOriginalOldHttp",
+  "files": [
+    {
+      "file": "positions.json",
+      "sha256": "06feeece505b8db89893c4aa6c3227d44517fd3f77cd19cd12461cea6f8107e4"
+    },
+    {
+      "file": "fixture-provenance.json",
+      "sha256": "b8c7a06f02ee7af46a60a1eebd8c5be01cef325a24d10e68bd2de73611339764"
+    },
+    {
+      "file": "fixture-source-receipt.json",
+      "sha256": "d645b866cf218edb935647c54ad50491df56f5e431e931fc99ca5914e697e7dc"
+    }
+  ]
+}

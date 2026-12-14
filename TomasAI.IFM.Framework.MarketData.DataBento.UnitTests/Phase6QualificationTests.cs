@@ -2,6 +2,7 @@ using TomasAI.IFM.Framework.MarketData.DataBento.Interop;
 
 namespace TomasAI.IFM.Framework.MarketData.DataBento.UnitTests;
 
+[Collection("Native feed qualification")]
 public sealed class Phase6QualificationTests
 {
     [Fact]
@@ -86,6 +87,7 @@ public sealed class Phase6QualificationTests
         Assert.True(observation.Duration > TimeSpan.Zero);
         Assert.Equal(0, observation.LostRecords);
         Assert.Equal(0, observation.OutOfOrderRecords);
-        Assert.Equal(0, observation.AllocatedBytesAfterWarmup);
+        Assert.True(observation.AllocatedBytesAfterWarmup == 0,
+            $"Reader allocated {observation.ReaderAllocatedBytesAfterWarmup}; drain allocated {observation.DrainAllocatedBytesAfterWarmup} bytes after warmup.");
     }
 }

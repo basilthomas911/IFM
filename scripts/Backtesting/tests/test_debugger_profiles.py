@@ -33,7 +33,7 @@ class BacktestingDebuggerProfileTests(unittest.TestCase):
                                   'API + Rust eGui + Rust Market Data (Development)'])
         native = '_IFM: Backtesting native child (attach verified PID)'
         self.assertTrue(all(native not in item['configurations'] for item in compounds))
-        self.assertEqual(compounds[0]['configurations'], ['_IFM: Backtesting control host (compound)'])
+        self.assertEqual(compounds[0]['configurations'], ['_IFM: Backtesting shell (compound)'])
 
     def test_managed_helper_uses_only_supported_attach_fields_not_invented_hot_reload_flags(self):
         helper = next(item for item in self.launch['configurations']

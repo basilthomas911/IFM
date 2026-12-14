@@ -209,7 +209,7 @@ public sealed class AssignedEsDailyPublicationBundleIntegrationTests(ReferenceIn
     static Graph NewGraph(string? account = null)
     {
         account ??= "Bundle-" + Guid.NewGuid().ToString("N");
-        var strategies = Enum.GetValues<EsDailyStrategyKind>().Select(kind => Published(ParameterSetValue.From(new EsDailyStrategyParameterSet { ParameterSetId = Guid.NewGuid(), Version = 1, Kind = kind,
+        var strategies = EsDailyPolicyIds.LegacyKinds.Select(kind => Published(ParameterSetValue.From(new EsDailyStrategyParameterSet { ParameterSetId = Guid.NewGuid(), Version = 1, Kind = kind,
             EntryWindows = kind switch { EsDailyStrategyKind.MorningBull => [new(570, 660)], EsDailyStrategyKind.AfternoonBullFade => [new(810, 900)], _ => [new(810, 900), new(900, 945)] } }))).ToArray();
         var filter = Published(ParameterSetValue.From(new EsDailyFailureFilterParameterSet { ParameterSetId = Guid.NewGuid(), Version = 1 }));
         var guard = Published(ParameterSetValue.From(new EsDailyMorningGuardParameterSet { ParameterSetId = Guid.NewGuid(), Version = 1, ForecastMonth = new(2026, 11, 1), HistoryStart = new(2026, 5, 1),

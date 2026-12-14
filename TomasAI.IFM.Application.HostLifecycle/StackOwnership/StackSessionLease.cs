@@ -57,6 +57,8 @@ public sealed partial class StackSessionLease : IDisposable
     bool transferring;
     StackSessionLease(FileStream file, FileStream resources, IStackProcessInspector inspector, StackOwnerReceipt receipt)
         => (this.file, this.resources, this.inspector, this.receipt, originalOwner) = (file, resources, inspector, receipt, receipt.Owner);
+    /// <summary>Authenticated exporting process, available only after a validated committed handle transfer. Direct/legacy acquisition has no launch owner.</summary>
+    public StackProcessIdentity? LaunchOwner { get; private set; }
     public Guid Token => receipt.Token;
     public StackMode Mode => receipt.Mode;
     public void AssertOwned()

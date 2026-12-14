@@ -9,6 +9,51 @@ namespace TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal;
 public sealed class FuturesItiResidentCoordinatorTests
 {
     [Theory]
+    [InlineData("Valid")]
+    [InlineData("Missing")]
+    [InlineData("WrongOrdinal")]
+    [InlineData("WrongEpoch")]
+    [InlineData("Unfrozen")]
+    [InlineData("NoBridge")]
+    public async Task Recovery_reads_only_contiguous_original_tail_behind_a_proven_bridge(string fault)
+    {
+        const string stream = "daily-tail";
+        var prior = Guid.NewGuid(); var next = Guid.NewGuid(); var at = DateTime.UtcNow;
+        var database = Substitute.For<IEventSourceActorDbContext>();
+        database.OpenResidentSessionAsync(FuturesItiResidentCoordinator.Fence, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IEventSourceResidentSession>(new Session()));
+        TomasAI.IFM.Domain.MarketData.Analytics.Shared.Commands.GenerateFuturesItiSignalCommand Command(Guid epoch, long ordinal) => new()
+        {
+            InputsFrozen = true, VerifiedEpochStart = ordinal == 1,
+            SourceCursor = new("GLBX.MDP3", 1, 123, epoch, ordinal, ordinal, at, at)
+        };
+        TomasAI.IFM.Shared.EventSourcing.ViewModels.FuturesItiStoredInput Row(long id,
+            TomasAI.IFM.Domain.MarketData.Analytics.Shared.Commands.GenerateFuturesItiSignalCommand command)
+            => new(id, stream, FuturesItiJournalEnvelope.Encode(command));
+        database.ReadOriginalFuturesItiSourceAsync(Arg.Any<EnlistedEventTransaction>(), stream, prior, 100, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<TomasAI.IFM.Shared.EventSourcing.ViewModels.FuturesItiStoredInput>>([Row(100, Command(prior, 100))]));
+        database.ReadOriginalFuturesItiSourceAsync(Arg.Any<EnlistedEventTransaction>(), stream, next, 1, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<TomasAI.IFM.Shared.EventSourcing.ViewModels.FuturesItiStoredInput>>([Row(101, Command(next, 1))]));
+        database.ReadFuturesItiEpochSuccessorAsync(Arg.Any<EnlistedEventTransaction>(), stream, prior, 100, 100, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<Guid?>(fault == "NoBridge" ? null : next));
+        var rows = Enumerable.Range(11, 64).Select(i => Row(i, Command(prior, i))).ToArray();
+        if (fault == "Missing") rows = rows[..^1];
+        if (fault == "WrongOrdinal") rows[5] = Row(16, Command(prior, 17));
+        if (fault == "WrongEpoch") rows[5] = Row(16, Command(next, 16));
+        if (fault == "Unfrozen") rows[5] = Row(16, Command(prior, 16) with { InputsFrozen = false });
+        database.ReadOriginalFuturesItiRangeAsync(Arg.Any<EnlistedEventTransaction>(), stream, prior, 10, 100, 64, Arg.Any<CancellationToken>())
+            .Returns(Task.FromResult<IReadOnlyList<TomasAI.IFM.Shared.EventSourcing.ViewModels.FuturesItiStoredInput>>(rows));
+        await using var owner = await FuturesItiResidentCoordinator.OpenAsync(database);
+        if (fault is "Valid" or "NoBridge")
+        {
+            var restored = await owner.ReadSealedTailAsync(stream, prior, 10, 100, next, CancellationToken.None);
+            Assert.Equal(fault == "Valid" ? 64 : 0, restored.Count);
+            if (restored.Count > 0) { Assert.Equal(11, restored[0].SourceCursor!.Ordinal); Assert.Equal(74, restored[^1].SourceCursor!.Ordinal); }
+        }
+        else await Assert.ThrowsAsync<InvalidDataException>(() => owner.ReadSealedTailAsync(stream, prior, 10, 100, next, CancellationToken.None));
+        await database.DidNotReceive().BridgeFuturesItiEpochAsync(Arg.Any<EnlistedEventTransaction>(), Arg.Any<string>(), Arg.Any<Guid>(), Arg.Any<long>(), Arg.Any<long>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>());
+    }
+    [Theory]
     [InlineData("Valid", true)]
     [InlineData("MissingBridge", false)]
     [InlineData("WrongSuccessor", false)]

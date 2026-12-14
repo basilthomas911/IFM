@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 
-ARG DOTNET_VERSION=10.0
+ARG DOTNET_VERSION=11.0
 
-FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION}-noble AS build
+FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION}-resolute AS build
 WORKDIR /src
 COPY . .
 RUN dotnet publish TomasAI.IFM.Api.DatabaseBackup.Host/TomasAI.IFM.Api.DatabaseBackup.Host.csproj \
@@ -11,7 +11,7 @@ RUN dotnet publish TomasAI.IFM.Api.DatabaseBackup.Host/TomasAI.IFM.Api.DatabaseB
     --no-self-contained \
     /p:UseAppHost=false
 
-FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_VERSION}-noble AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_VERSION}-resolute AS runtime
 USER root
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \
@@ -22,7 +22,7 @@ RUN apt-get update \
     && install -d -m 0755 /usr/share/postgresql-common/pgdg \
     && curl --fail --silent --show-error https://www.postgresql.org/media/keys/ACCC4CF8.asc \
         --output /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
-    && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" \
+    && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt resolute-pgdg main" \
         > /etc/apt/sources.list.d/pgdg.list \
     && apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install --yes --no-install-recommends \

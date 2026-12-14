@@ -7,7 +7,7 @@ namespace TomasAI.IFM.Application.Storage.Benchmarks;
 
 /// <summary>Measures the application-owned native CQL quote encoding before binding.</summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 public class TickQuoteConversionBenchmarks
 {
     private FuturesTickQuoteDataSegment _segment;

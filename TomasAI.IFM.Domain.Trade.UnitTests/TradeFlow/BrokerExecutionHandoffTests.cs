@@ -65,7 +65,7 @@ public sealed class BrokerExecutionHandoffTests
                 PositionType = positionType, Status = status, OrderQuantity = 2, CumulativeFilledQuantity = 1,
                 CompletedAtUtc = DateTime.UtcNow, Fills = [new() { ExecutionFillId = Guid.NewGuid() }] }
         };
-        var descriptor = new OrderExecutionEventProjector(context).ProjectionDescriptors.Single();
+        var descriptor = ExecutionProjection(context);
         if (status == OrderExecutionStatus.Filled)
             await Assert.ThrowsAsync<InvalidOperationException>(async () => await descriptor.ApplyAsync(source, default!));
         else
@@ -192,7 +192,7 @@ public sealed class BrokerExecutionHandoffTests
             .Returns(new ServiceOk<Guid>(Guid.NewGuid()));
         actors.SendAsync<ReleaseFundTradeSubmissionCommand, PortfolioFundId>(Arg.Any<ReleaseFundTradeSubmissionCommand>(), Arg.Any<PortfolioFundId>())
             .Returns(new ServiceOk<Guid>(Guid.NewGuid()));
-        await new OrderExecutionEventProjector(executionContext).ProjectionDescriptors.Single().ApplyAsync(terminal, default!);
+        await ExecutionProjection(executionContext).ApplyAsync(terminal, default!);
 
         await actors.Received(1).SendAsync<ReleaseTradeOrderExecutionCommand, TradeOrderId>(
             Arg.Is<ReleaseTradeOrderExecutionCommand>(command => command.ZeroExposureConfirmed && command.ExecutionAttemptId == id.ExecutionAttemptId), id.TradeOrder);
@@ -298,6 +298,14 @@ public sealed class BrokerExecutionHandoffTests
         context.ReadStore.Returns(new BrokerOrderReadStore());
         context.TradeBroker.Returns(Substitute.For<ITradeBroker>());
         return context;
+    }
+
+    static TomasAI.IFM.Application.EventProjector.Contracts.EventProjectionDescriptor ExecutionProjection(IOrderExecutionCommandContext context)
+    {
+        var projector = new OrderExecutionEventProjector(context);
+        Assert.Single(projector.ProjectionDescriptors, descriptor => descriptor.SourceEventType ==
+            typeof(TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution.OrderSubscriptionOwnershipTransferredEvent));
+        return Assert.Single(projector.ProjectionDescriptors, descriptor => descriptor.SourceEventType == typeof(OrderExecutionChangedEvent));
     }
 
     private static BrokerOrderDefinition Placement()

@@ -52,7 +52,7 @@ public static class VolatilitySeriesConstructor
 
     static ExpiryPoint BuildExpiryPoint(VolatilitySeriesDefinition definition, DateTimeOffset asOf, QualifiedOptionIvInput[] expiryInputs)
     {
-        var tenorDays = (decimal)(expiryInputs[0].ExpirationUtc - asOf).TotalDays;
+        var tenorDays = TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.FromDouble((expiryInputs[0].ExpirationUtc - asOf).TotalDays);
         var byUnderlying = expiryInputs.GroupBy(x => x.UnderlyingFuturesContractId, StringComparer.Ordinal).ToArray();
         if (definition.Qualification.RequireExactUnderlyingMatch && byUnderlying.Length != 1)
             return new(tenorDays, null, [], VolatilitySeriesConstructionFailure.ExactUnderlyingMismatch);
@@ -93,10 +93,10 @@ public static class VolatilitySeriesConstructor
     {
         if (value < 0m)
             throw new InvalidOperationException("Interpolated total variance is negative.");
-        var result = Math.Sqrt((double)value);
+        var result = Math.Sqrt(TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.ToDouble(value));
         if (!double.IsFinite(result))
             throw new InvalidOperationException("Interpolated volatility is non-finite.");
-        return (decimal)result;
+        return TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.FromDouble(result);
     }
 
     static bool Compatible(VolatilitySeriesDefinition definition, QualifiedOptionIvInput input, DateTimeOffset asOf, ImmutableArray<string>.Builder diagnostics)

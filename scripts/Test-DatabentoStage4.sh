@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Managed offline subset only. Use an already-built net10.0 application test assembly;
+# Managed offline subset only. Use an already-built net11.0 application test assembly;
 # this does not qualify a Linux native backend or connect to PostgreSQL/live providers.
 test_assembly="${1:?Usage: bash Test-DatabentoStage4.sh /path/to/Application.MarketData.UnitTests.dll /path/to/results}"
 results_directory="${2:?An explicit writable test-results directory is required}"

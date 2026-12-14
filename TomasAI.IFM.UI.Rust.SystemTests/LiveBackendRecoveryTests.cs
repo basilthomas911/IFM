@@ -8,7 +8,7 @@ public unsafe class LiveBackendRecoveryTests
  {
   var root=Environment.GetEnvironmentVariable("IFM_RUST_REPO_ROOT")??throw new InvalidOperationException("Set IFM_RUST_REPO_ROOT explicitly for this destructive-to-owned-process Development recovery test");
   var pidPath=Path.Combine(root,".artifacts/rust-ui/live-api.pid");
-  var exe=Path.GetFullPath(Path.Combine(root,"TomasAI.IFM.Application.Api.Server/bin/Debug/net10.0/TomasAI.IFM.Application.Api.Server.exe"));
+  var exe=Path.GetFullPath(Path.Combine(root,"TomasAI.IFM.Application.Api.Server/bin/Debug/net11.0/TomasAI.IFM.Application.Api.Server.exe"));
   using var backend=Process.GetProcessById(int.Parse(File.ReadAllText(pidPath).Trim()));
   Assert.Equal(exe,backend.MainModule!.FileName,ignoreCase:true);
   Ready();

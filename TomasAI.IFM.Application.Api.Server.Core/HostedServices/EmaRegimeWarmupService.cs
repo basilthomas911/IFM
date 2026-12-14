@@ -70,6 +70,27 @@ public sealed class EmaRegimeWarmupService(IDbContextFactory databases, IMarketD
         }
     }
 
+    /// <summary>In replay cold initialization, commits an overlapping BB checkpoint before EMA continuations can race the later paired warmup.</summary>
+    internal static async Task SeedEmaStateAsync(IActorService actors, FuturesTradeSessionBarEntityId entity,
+        FuturesTradeSessionBarReadModel[] bars, bool resume, ApplicationAnalyticsScope? scope, CancellationToken token)
+    {
+        if (!resume && scope?.StoredFrames.Contains(entity.TimeFrame) == true)
+        {
+            // Match the existing paired indicator owner's window exactly. A longer
+            // EMA200 calibration must not silently change the BB centerline seed.
+            if (bars.Length < StoredSessionIndicatorWarmup.BandSeedCount)
+                throw new InvalidOperationException("Replay BB initialization requires its complete stored indicator window.");
+            await StoredSessionIndicatorWarmup.SeedBandCheckpointAsync(actors, entity,
+                bars[^StoredSessionIndicatorWarmup.BandSeedCount..], token).ConfigureAwait(false);
+        }
+        var result = await actors.RequestAsync<SeedFuturesEmaSignalsCommand, FuturesTradeSessionBarEntityId>(new()
+        {
+            EntityId = entity, CommandId = Guid.CreateVersion7(), PostEvents = true, Observations = bars, InitializeEma200 = !resume,
+            Subject = new(ActorType.Command, SeedFuturesEmaSignalsCommand.Actor, SeedFuturesEmaSignalsCommand.Verb, entity.Format())
+        }, token).ConfigureAwait(false);
+        if (!result.Success) throw new InvalidOperationException(result.ErrorMessage);
+    }
+
     public async Task<bool> RestoreOrSeedAsync(string contract, TimeFrameType horizon, CancellationToken token)
     {
         scope?.RequireClock(clock);
@@ -107,12 +128,7 @@ public sealed class EmaRegimeWarmupService(IDbContextFactory databases, IMarketD
             foreach (var bar in bars)
                 _ = await ((IHistoricalObservationStore)databases.MarketDataDb).TryWriteObservationAsync(bar, ct).ConfigureAwait(false);
             var entity = new FuturesTradeSessionBarEntityId(series, frame);
-            var result = await actors.RequestAsync<SeedFuturesEmaSignalsCommand, FuturesTradeSessionBarEntityId>(new()
-            {
-                EntityId = entity, CommandId = Guid.CreateVersion7(), PostEvents = true, Observations = bars, InitializeEma200 = !resume,
-                Subject = new(ActorType.Command, SeedFuturesEmaSignalsCommand.Actor, SeedFuturesEmaSignalsCommand.Verb, entity.Format())
-            }, ct).ConfigureAwait(false);
-            if (!result.Success) throw new InvalidOperationException(result.ErrorMessage);
+            await SeedEmaStateAsync(actors, entity, bars, resume, scope, ct).ConfigureAwait(false);
             signal = await databases.MarketDataDb.GetLatestFuturesEmaSignalForTimeFrameAsync(series, date, frame, ct).ConfigureAwait(false);
             if (signal is not { IsWarm: true, Ema20: > 0, Ema50: > 0, Ema200: > 0, Metadata.IsValid: true }) return false;
             RegimeDiscoverySignalCacheAdapter.Publish(signal);

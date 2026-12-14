@@ -31,6 +31,13 @@ public static class EventSourceActorSchemaSql
         ALTER TABLE public.command_log ADD COLUMN IF NOT EXISTS MessageOriginJson text;
         """;
 
+    /// <summary>CreateActorStreamCatalogIndex persistence statement.</summary>
+    internal const string CreateActorStreamCatalogIndex =
+        """
+        CREATE INDEX IF NOT EXISTS ix_event_stream_actor_catalog ON public.event_stream_id
+        ((split_part(eventstream,'.',1)),(split_part(eventstream,'.',2)),eventstream COLLATE "C");
+        """;
+
     /// <summary>Creates the aggregate checkpoint.</summary>
     internal const string CreateAggregateCheckpoint =
         """
@@ -318,6 +325,13 @@ public static class EventSourceActorSchemaSql
         CREATE SEQUENCE IF NOT EXISTS public.event_log_eventversion_seq;
         """;
 
+    /// <summary>CreateFuturesItiEpochLookupIndex persistence statement.</summary>
+    internal const string CreateFuturesItiEpochLookupIndex =
+        """
+        CREATE INDEX IF NOT EXISTS ix_futures_iti_input_epoch_ordinal
+        ON futures_iti_input_journal (stream, stream_epoch, trade_ordinal);
+        """;
+
     /// <summary>CreateFuturesItiJournal persistence statement.</summary>
     internal const string CreateFuturesItiJournal =
         """
@@ -403,6 +417,12 @@ public static class EventSourceActorSchemaSql
         """
         CREATE INDEX IF NOT EXISTS ix_event_log_stream_name_version
         ON public.event_log (EventStreamId, EventNameId, EventVersion DESC);
+        """;
+
+    /// <summary>DropActorStreamCatalogIndex persistence statement.</summary>
+    internal const string DropActorStreamCatalogIndex =
+        """
+        DROP INDEX IF EXISTS public.ix_event_stream_actor_catalog;
         """;
 
     /// <summary>Drops the aggregate checkpoint.</summary>
@@ -514,6 +534,12 @@ public static class EventSourceActorSchemaSql
         DROP SEQUENCE IF EXISTS public.event_log_eventversion_seq;
         """;
 
+    /// <summary>DropFuturesItiEpochLookupIndex persistence statement.</summary>
+    internal const string DropFuturesItiEpochLookupIndex =
+        """
+        DROP INDEX IF EXISTS ix_futures_iti_input_epoch_ordinal;
+        """;
+
     /// <summary>DropFuturesItiJournal persistence statement.</summary>
     internal const string DropFuturesItiJournal =
         """
@@ -539,5 +565,4 @@ public static class EventSourceActorSchemaSql
         """
         DROP INDEX IF EXISTS public.ix_event_log_stream_name_version;
         """;
-
 }

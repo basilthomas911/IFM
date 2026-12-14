@@ -4,32 +4,56 @@ using TomasAI.IFM.Shared.EventModelActor;
 
 namespace TomasAI.IFM.Domain.Reference.ParameterSets.EsDaily;
 
-public sealed class EsDailyDeploymentStore(IEventSourceActorDbContext source)
+public sealed class EsDailyDeploymentStore(IEventSourceActorDbContext source, IDbContextFactory databases)
 {
     /// <summary>Finds only the committed deployment owning the selected exact root; historical candidates are never repaired.</summary>
     public async Task<EsDailyDeploymentDefinition?> FindByPortfolioAsync(ParameterVersionRef portfolio, CancellationToken token)
     {
-        var ids = new HashSet<EsDailyDeploymentId>();
-        long after = 0;
-        const int maximumPages = 128;
-        var pages = 0;
-        while (true)
-        {
-            token.ThrowIfCancellationRequested();
-            if (++pages > maximumPages) throw new InvalidOperationException("ES_DAILY.DEPLOYMENT_DISCOVERY_LIMIT_EXCEEDED");
-            var rows = await source.ReadEventTypePageAsync(nameof(EsDailyDeploymentStateSnapshottedEvent), after, 256, token).ConfigureAwait(false);
-            foreach (var row in rows)
-                if (row.ToDomainEvent() is EsDailyDeploymentStateSnapshottedEvent fact && fact.Definition.Receipt.Portfolio == portfolio)
-                    ids.Add(fact.EntityId);
-            if (rows.Count < 256) break;
-            after = rows[^1].EventVersion;
-        }
+        var ids = await databases.ConfigurationDb.DbReader.GetEsDailyDeploymentOwnersAsync(portfolio, token).ConfigureAwait(false);
         var owners = new List<EsDailyDeploymentDefinition>();
         foreach (var id in ids)
-            if (await ReadAsync(id, token).ConfigureAwait(false) is { } current && current.Receipt.Portfolio == portfolio)
-                owners.Add(current);
+        {
+            var current = await ReadAsync(new(id), token).ConfigureAwait(false);
+            if (current?.Receipt.Portfolio != portfolio)
+                throw new InvalidOperationException("ES_DAILY.OWNERSHIP_PROJECTION_STALE");
+            owners.Add(current);
+        }
         if (owners.Count > 1) throw new InvalidOperationException("ES_DAILY.ASSIGNED_DEPLOYMENT_AMBIGUOUS");
         return owners.SingleOrDefault();
+    }
+
+    /// <summary>Projects committed ownership only; never publishes profiles, activates sessions or dispatches commands.</summary>
+    public Task ProjectOwnershipAsync(EsDailyDeploymentDefinition definition, CancellationToken token)
+    {
+        if (definition.Id.Value == Guid.Empty || definition.Revision <= 0)
+            throw new ArgumentException("A committed deployment identity and positive revision are required.", nameof(definition));
+        if (!EsDailyDeploymentState.IsComplete(new() { EntityId = definition.Id, Definition = definition }))
+            throw new InvalidDataException("ES_DAILY.OWNERSHIP_SNAPSHOT_INVALID");
+        return databases.ConfigurationDb.DbWriter.ProjectEsDailyDeploymentOwnerAsync(definition.Id.Value,
+            definition.Revision, definition.Receipt.Portfolio, token);
+    }
+
+    /// <summary>Rebuilds only this actor's ownership index from its registered streams and existing complete snapshots.</summary>
+    public async Task RebuildOwnershipAsync(CancellationToken token)
+    {
+        var prefix = $"Command.{BeginEsDailyDeploymentCommand.Actor}.";
+        var after = string.Empty;
+        for (var page = 0; page < 128; page++)
+        {
+            var streams = await source.ReadActorStreamNamesAsync(BeginEsDailyDeploymentCommand.Actor, after, 256, token).ConfigureAwait(false);
+            foreach (var stream in streams)
+            {
+                if (!stream.StartsWith(prefix, StringComparison.Ordinal) || !Guid.TryParseExact(stream[prefix.Length..], "N", out var id))
+                    throw new InvalidDataException("ES_DAILY.OWNERSHIP_STREAM_INVALID");
+                var definition = await ReadAsync(new(id), token).ConfigureAwait(false)
+                    ?? throw new InvalidDataException("ES_DAILY.OWNERSHIP_SNAPSHOT_MISSING");
+                await ProjectOwnershipAsync(definition, token).ConfigureAwait(false);
+            }
+            if (streams.Length < 256) return;
+            if (string.CompareOrdinal(streams[^1], after) <= 0) throw new InvalidDataException("ES_DAILY.OWNERSHIP_CURSOR_INVALID");
+            after = streams[^1];
+        }
+        throw new InvalidOperationException("ES_DAILY.OWNERSHIP_REBUILD_LIMIT_EXCEEDED");
     }
 
     public async Task<EsDailyDeploymentDefinition?> ReadAsync(EsDailyDeploymentId id, CancellationToken token)

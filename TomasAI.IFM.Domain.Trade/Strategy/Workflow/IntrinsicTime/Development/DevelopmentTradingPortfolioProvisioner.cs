@@ -290,8 +290,8 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
                 AggregateRevision = policy.AggregateRevision
             };
             var approvedExtension=additionalDeployments.Length>0
-                && baselineDeployments.ToHashSet().SetEquals(policy.TradeFamilyLimits.Select(row=>row.CatalogDeployment).OfType<CatalogKey>().Except(additionalDeployments))
-                && policy.TradeFamilyLimits.All(row=>row.CatalogDeployment is { } key&&deployments.Contains(key));
+                && policy.TradeFamilyLimits.All(row=>row.CatalogDeployment is not null)
+                && EsDailyPermissionUpgrade.IsAllowed(policy.TradeFamilyLimits.Select(row=>row.CatalogDeployment!).ToArray(),baselineDeployments,additionalDeployments);
             if(approvedExtension)
             {
                 var daily=policy.TradeFamilyLimits.Single(row=>row.CatalogDeployment==new CatalogKey(StrategyCatalogKind.Deployment,
@@ -299,7 +299,7 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
                 // Grant the exact additional identities; preserve every existing
                 // monetary limit and copy the existing Daily limit to new families.
                 expected=expected with { TradeFamilyLimits=deployments.Select(key=>policy.TradeFamilyLimits.SingleOrDefault(row=>row.CatalogDeployment==key)
-                    ?? daily with { CatalogDeployment=key }).ToArray() };
+                    ?? EsDailyPermissionUpgrade.PreserveLimit(policy.TradeFamilyLimits.SingleOrDefault(row=>row.CatalogDeployment is {} old&&old.Kind==key.Kind&&old.Id==key.Id)??daily,key)).ToArray() };
             }
             if (!string.Equals(policy.CanonicalSha256(), expected.CanonicalSha256(), StringComparison.Ordinal))
             {
@@ -362,8 +362,10 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
     };
     async Task<FundMandateReadModel> EnsureFundAsync(PortfolioReadModel portfolio, PortfolioFinancialPolicyReadModel policy, TimeFrameType horizon, CatalogKey[] deployments, TradeSelectionParameterSet selection, SelectionConstructionPolicy construction, CancellationToken token)
     {
-        if(horizon==TimeFrameType.Daily&&esDailyPermissions is not null)
-            deployments=deployments.Concat(await esDailyPermissions.GetAsync(portfolio.PortfolioId,token).ConfigureAwait(false)).Distinct().ToArray();
+        var baselineDeployments=deployments;
+        var additionalDeployments=horizon==TimeFrameType.Daily&&esDailyPermissions is not null
+            ?await esDailyPermissions.GetAsync(portfolio.PortfolioId,token).ConfigureAwait(false):[];
+        deployments=deployments.Concat(additionalDeployments).Distinct().ToArray();
         var year = DateTime.UtcNow.Year;
         var code = $"DEV-{year}-{horizon.ToString().ToUpperInvariant()}";
         var page = await queries.GetFundsAsync(portfolio.PortfolioId, null, 200, cancellationToken: token).ConfigureAwait(false);
@@ -391,7 +393,9 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
                     DevelopmentTradingPortfolioDefaults.DeploymentVersion(horizon)))
                 .ToHashSet();
             if (!LegacyDeployments(fund.PermittedTradeStrategyFamilies.Select(x => x.CatalogDeployment), [horizon])
-                && !currentManifest.SetEquals(fund.PermittedTradeStrategyFamilies.Select(x => x.CatalogDeployment).OfType<CatalogKey>()))
+                && !currentManifest.SetEquals(fund.PermittedTradeStrategyFamilies.Select(x => x.CatalogDeployment).OfType<CatalogKey>())
+                && !(additionalDeployments.Length>0&&fund.PermittedTradeStrategyFamilies.All(x=>x.CatalogDeployment is not null)
+                    &&EsDailyPermissionUpgrade.IsAllowed(fund.PermittedTradeStrategyFamilies.Select(x=>x.CatalogDeployment!).ToArray(),baselineDeployments,additionalDeployments)))
                 throw new InvalidOperationException($"Existing {horizon} Development Fund contains unrelated permissions; cannot migrate automatically.");
             strategyPermissionsChanged = true;
             var approved = Fund(portfolio.PortfolioId, fund.FundId, code, horizon, deployments);
@@ -796,7 +800,7 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
     static string DevelopmentDeploymentCode(CatalogKey key)
     {
         foreach(var kind in Enum.GetValues<TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind>())
-            if(key==TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.ExecutionDeployment(kind))
+            if(TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.IsExecutionDeployment(kind,key))
                 return TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.ExecutionCode(kind);
         foreach (var horizon in DevelopmentTradingPortfolioOptions.Horizons)
             foreach (var family in new[]

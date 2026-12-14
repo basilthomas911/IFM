@@ -7,15 +7,17 @@ namespace TomasAI.IFM.Domain.Portfolio.UnitTests.Financial;
 [Trait("Category", "PortfolioFinancial")]
 public sealed class CapacityPositionCloseTests
 {
+    public static TheoryData<int, decimal, ReservationStatus> CloseFractions => new()
+    { { 4, .6m, ReservationStatus.Filled }, { 10, 0m, ReservationStatus.Released } };
+
     [Theory]
-    [InlineData(4, .6, ReservationStatus.Filled)]
-    [InlineData(10, 0, ReservationStatus.Released)]
-    public void Reconciled_close_reduces_only_open_position_units(int closed, double fraction, ReservationStatus status)
+    [MemberData(nameof(CloseFractions))]
+    public void Reconciled_close_reduces_only_open_position_units(int closed, decimal fraction, ReservationStatus status)
     {
         var state = Filled(); var change = Close(state, closed);
         var next = CapacityLifecycleModel.Apply(state, change, false, DateTime.UtcNow);
         next.Status.Should().Be(status); next.FilledUnits.Should().Be(10); next.ClosedUnits.Should().Be(closed);
-        next.PositionFraction.Should().Be((decimal)fraction); next.WorkingFraction.Should().Be(0);
+        next.PositionFraction.Should().Be(fraction); next.WorkingFraction.Should().Be(0);
     }
     [Theory]
     [InlineData(0)]

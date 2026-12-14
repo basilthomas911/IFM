@@ -404,7 +404,7 @@ public sealed class NewRecoveryCompositionIntegrationTests
         var configuration = typeof(NewRecoveryCompositionIntegrationTests).Assembly
             .GetCustomAttributes(typeof(System.Reflection.AssemblyConfigurationAttribute), false)
             .Cast<System.Reflection.AssemblyConfigurationAttribute>().Single().Configuration;
-        return Path.Combine(repository, worker, "bin", configuration, "net10.0", worker + ".dll");
+        return Path.Combine(repository, worker, "bin", configuration, "net11.0", worker + ".dll");
     }
 
     static bool HasExited(int processId)

@@ -49,7 +49,8 @@ public sealed class CompositionAcceptanceTests
         fixture.Restore(c.WorkflowView with { CompositionExecution = c });
         var command = CompositionFixture.Completion(c, result); command.Execute(fixture.Context, fixture.State);
         var view = fixture.State.CurrentView!;
-        Assert.Equal(StrategyWorkflowStage.RiskManagement, view.CurrentStage);
+        Assert.True(view.CurrentStage == StrategyWorkflowStage.RiskManagement,
+            $"Stage={view.CurrentStage}; Status={view.Status}; Reason={view.StopReasonCode}; Failure={view.OrderComposition.Failure?.ErrorMessage}");
         Assert.Equal(c.InputWorkflowRevision + 1, view.WorkflowRevision);
         Assert.Equal(result.Candidate!.CandidateHash, view.OrderComposition.Result!.ReadCompositionResult().Candidate!.CandidateHash);
         command.Execute(fixture.Context, fixture.State);

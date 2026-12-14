@@ -280,13 +280,36 @@ internal static class ConfigurationDbContextExtensions
                     var key=(row.Id,row.Version);if(!target.TryGetValue(key,out var list))target.Add(key,list=[]);list.Add(row.Row);
                 }
             }
-            foreach(var table in ParameterValueMapping.Descendants(ParameterProjectionMapping.Roots[typeof(ParameterVersionMetadata)]))
-                await ReadRowsAsync(table,ids,versions,metadataRows)
-                .ConfigureAwait(false);
-            foreach(var group in prefix.GroupBy(pair=>heads[pair].Component).Where(group=>group.Key is not null&&ParameterValueMapping.Supports(group.Key)))
-                foreach(var table in ParameterValueMapping.TablesFor(group.Key!))
-                    await ReadRowsAsync(table,group.Select(pair=>pair.SetId).ToArray(),group.Select(pair=>pair.Version).ToArray(),valueRows)
-                .ConfigureAwait(false);
+            var metadataTables=ParameterValueMapping.Descendants(ParameterProjectionMapping.Roots[typeof(ParameterVersionMetadata)]).ToArray();
+            var valueTables=prefix.GroupBy(pair=>heads[pair].Component).Where(group=>group.Key is not null&&ParameterValueMapping.Supports(group.Key))
+                .SelectMany(group=>ParameterValueMapping.TablesFor(group.Key!).Select(table=>
+                    (Table:table,Ids:group.Select(pair=>pair.SetId).ToArray(),Versions:group.Select(pair=>pair.Version).ToArray()))).ToArray();
+            if(tx is ConfigurationDbSession { BatchTypedReads: true } batchSession)
+            {
+                var metadataQueries=metadataTables.Select(table=>new ConfigurationBatchQuery<ConfigurationDbContext.OwnedParameterProjectionRow>(
+                    table.ReadManyTypedParameterRows(),[ids,versions],reader=>ConfigurationDbContext.MapToOwnedParameterProjectionRow(reader,table))).ToArray();
+                var valuesQueries=valueTables.Select(item=>new ConfigurationBatchQuery<ConfigurationDbContext.OwnedParameterProjectionRow>(
+                    item.Table.ReadManyTypedParameterRows(),[item.Ids,item.Versions],reader=>ConfigurationDbContext.MapToOwnedParameterProjectionRow(reader,item.Table))).ToArray();
+                var batches=await batchSession.QueryBatchAsync(metadataQueries.Concat(valuesQueries).ToArray(),token)
+                    .ConfigureAwait(false);
+                for(var index=0;index<batches.Count;index++)
+                {
+                    var target=index<metadataQueries.Length?metadataRows:valueRows;
+                    foreach(var row in batches[index])
+                    {
+                        var key=(row.Id,row.Version);if(!target.TryGetValue(key,out var list))target.Add(key,list=[]);list.Add(row.Row);
+                    }
+                }
+            }
+            else
+            {
+                foreach(var table in metadataTables)
+                    await ReadRowsAsync(table,ids,versions,metadataRows)
+                    .ConfigureAwait(false);
+                foreach(var item in valueTables)
+                    await ReadRowsAsync(item.Table,item.Ids,item.Versions,valueRows)
+                    .ConfigureAwait(false);
+            }
             for(var index=0;index<references.Length;index++)
             {
                 var reference=references[index];var key=(reference.SetId,(long)reference.Version);
@@ -314,11 +337,22 @@ internal static class ConfigurationDbContextExtensions
                 .ConfigureAwait(false);
             if (hash is null) return null;
             var rows = new List<ParameterValueMapping.Row>();
-            foreach (var table in ParameterValueMapping.Descendants(root))
+            if(tx is ConfigurationDbSession { BatchTypedReads: true } batchSession)
             {
-                var batch = await tx.QueryAsync(table.ReadTypedParameterRows(), [id, version], reader => ConfigurationDbContext.MapToParameterProjectionRow(reader, table), token)
+                var queries=ParameterValueMapping.Descendants(root).Select(table=>new ConfigurationBatchQuery<ParameterValueMapping.Row>(
+                    table.ReadTypedParameterRows(),[id,version],reader=>ConfigurationDbContext.MapToParameterProjectionRow(reader,table))).ToArray();
+                var batches=await batchSession.QueryBatchAsync(queries,token)
                     .ConfigureAwait(false);
-                rows.AddRange(batch);
+                foreach(var batch in batches)rows.AddRange(batch);
+            }
+            else
+            {
+                foreach (var table in ParameterValueMapping.Descendants(root))
+                {
+                    var batch = await tx.QueryAsync(table.ReadTypedParameterRows(), [id, version], reader => ConfigurationDbContext.MapToParameterProjectionRow(reader, table), token)
+                        .ConfigureAwait(false);
+                    rows.AddRange(batch);
+                }
             }
             var result = ParameterProjectionMapping.Read<T>(rows);
             if (context.HashCatalogProjection(result) != (string)hash)
@@ -715,13 +749,13 @@ internal static class ConfigurationDbContextExtensions
             var connection = context.CreateConnection().As<NpgsqlConnection>(context.ConnectionString);
             try
             {
-                await connection.OpenAsync(ct)
+                await connection.OpenInstrumentedAsync(ct)
             .ConfigureAwait(false);
                 return connection;
             }
             catch
             {
-                await connection.DisposeAsync()
+                await connection.TrackDisposal().DisposeAsync()
             .ConfigureAwait(false);
                 throw;
             }
@@ -1015,11 +1049,22 @@ internal static class ConfigurationDbContextExtensions
             var header = headers.Single();
             if (header.Codec != ParameterValueCodec.Codec) throw new InvalidOperationException("PARAM.CODEC_UNSUPPORTED");
             var rows = new List<ParameterValueMapping.Row>();
-            foreach (var table in ParameterValueMapping.TablesFor(header.Component))
+            if(transaction is ConfigurationDbSession { BatchTypedReads: true } batchSession)
             {
-                var batch = await transaction.QueryAsync(table.ReadTypedParameterRows(), [setId, version], (reader) => ConfigurationDbContext.MapToReadTypedValueRow2(reader, table), cancellationToken)
-                .ConfigureAwait(false);
-                rows.AddRange(batch);
+                var queries=ParameterValueMapping.TablesFor(header.Component).Select(table=>new ConfigurationBatchQuery<ParameterValueMapping.Row>(
+                    table.ReadTypedParameterRows(),[setId,version],reader=>ConfigurationDbContext.MapToReadTypedValueRow2(reader,table))).ToArray();
+                var batches=await batchSession.QueryBatchAsync(queries,cancellationToken)
+                    .ConfigureAwait(false);
+                foreach(var batch in batches)rows.AddRange(batch);
+            }
+            else
+            {
+                foreach (var table in ParameterValueMapping.TablesFor(header.Component))
+                {
+                    var batch = await transaction.QueryAsync(table.ReadTypedParameterRows(), [setId, version], (reader) => ConfigurationDbContext.MapToReadTypedValueRow2(reader, table), cancellationToken)
+                    .ConfigureAwait(false);
+                    rows.AddRange(batch);
+                }
             }
             var value = ParameterValueMapping.Read(header.Component, rows);
             if (value.SetId != setId || value.Version != version || value.SchemaVersion != header.Schema ||
@@ -1269,16 +1314,66 @@ internal sealed class ParameterWriteLease(NpgsqlConnection connection, NpgsqlTra
         }
         finally
         {
-            await (connection.DisposeAsync())
+            await (connection.TrackDisposal().DisposeAsync())
             .ConfigureAwait(false);
         }
     }
 }
 
 /// <summary>Executes bound statements on a caller-owned configuration connection and transaction.</summary>
-internal sealed class ConfigurationDbSession(NpgsqlConnection connection, NpgsqlTransaction transaction) : IEnlistedPostgresTransaction
+internal sealed class ConfigurationDbSession(NpgsqlConnection connection, NpgsqlTransaction transaction, bool batchTypedReads = false) : IEnlistedPostgresTransaction
 {
     readonly PostgresQueryTimeoutScope timeouts = new(connection, transaction);
+    internal bool BatchTypedReads { get; } = batchTypedReads;
+
+    /// <summary>Sends the existing ordered SELECTs together, retaining result-set boundaries and the caller-owned transaction.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA2100", Justification = "SQL is generated only from the existing allowlisted ConfigurationDb catalogs; each command binds its original values separately.")]
+    internal async Task<IReadOnlyList<IReadOnlyList<T>>> QueryBatchAsync<T>(IReadOnlyList<ConfigurationBatchQuery<T>> queries,CancellationToken token,
+        PostgresQueryTimeout? timeout = null)
+    {
+        token.ThrowIfCancellationRequested();
+        if(queries.Count==0)return [];
+        await timeouts.ApplyAsync(timeout,token)
+                    .ConfigureAwait(false);
+        var batch=new NpgsqlBatch(connection,transaction){Timeout=0};
+        NpgsqlDataReader? reader=null;
+        var failed=false;
+        try
+        {
+            foreach(var query in queries)
+            {
+                var command=new NpgsqlBatchCommand(query.Sql);
+                PostgresValueBinding.AddParameters(command,query.Parameters);
+                batch.BatchCommands.Add(command);
+            }
+            reader=await batch.ExecuteReaderAsync(token)
+                    .ConfigureAwait(false);
+            var results=new List<IReadOnlyList<T>>(queries.Count);
+            for(var index=0;index<queries.Count;index++)
+            {
+                var rows=new List<T>();
+                while(await reader.ReadAsync(token)
+                    .ConfigureAwait(false))rows.Add(queries[index].Map(reader));
+                results.Add(rows);
+                var next=await reader.NextResultAsync(token)
+                    .ConfigureAwait(false);
+                if(next!=(index+1<queries.Count))throw new InvalidDataException("Configuration batch result-set count differs.");
+            }
+            return results;
+        }
+        catch { failed=true;throw; }
+        finally
+        {
+            try
+            {
+                if(reader is not null)
+                    try { await reader.DisposeAsync()
+                    .ConfigureAwait(false); } catch when(failed) { /* Keep the original query, mapper or cancellation failure. */ }
+            }
+            finally { try { await batch.DisposeAsync()
+                    .ConfigureAwait(false); } catch when(failed) { /* Cleanup cannot replace the original failure. */ } }
+        }
+    }
 
     /// <inheritdoc/>
     public async Task<int> ExecuteAsync(string sql, object?[] parameters, CancellationToken token, PostgresQueryTimeout? timeout = null)
@@ -1319,3 +1414,5 @@ internal sealed class ConfigurationDbSession(NpgsqlConnection connection, Npgsql
 }
 
 internal sealed record CatalogChildTable(string Name, string Property, string InsertColumns, string InsertValues, string ReadJson);
+
+internal sealed record ConfigurationBatchQuery<T>(string Sql,object?[] Parameters,Func<System.Data.Common.DbDataReader,T> Map);

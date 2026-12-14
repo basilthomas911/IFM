@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Channels;
@@ -61,6 +62,7 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
     long accepted, processed, batches, lastMarketTicks;
     int pending, failed;
     string failure = string.Empty;
+    Exception? firstFailure;
 
     FuturesItiOrderedRuntime(IFuturesItiSignalRealtimeContext context, FuturesItiInputWal wal,string directory)
     {
@@ -392,6 +394,7 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
 
     async Task RunAsync()
     {
+        Queued? processingSource = null;
         try
         {
             while (await channel.Reader.WaitToReadAsync(lifetime.Token).ConfigureAwait(false))
@@ -399,6 +402,7 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
                 var records = new List<Queued>(64);
                 if (!channel.Reader.TryRead(out var first)) continue;
                 records.Add(first);
+                processingSource = first;
                 // Preserve every trade and its individual evaluation position, including unchanged prices.
                 while (records.Count < 64 && channel.Reader.TryPeek(out var next) && next.Command.StreamId == first.Command.StreamId
                     && next.ReplayFrameId == first.ReplayFrameId
@@ -408,16 +412,42 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
                     ExecutionContext.Run(dispatchContext, _ => execution = ProcessBatchAsync(records), null);
                 else execution = ProcessBatchAsync(records);
                 await execution!.ConfigureAwait(false);
+                processingSource = null;
             }
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception error)
         {
-            Fail(error);
+            Fail(error, processingSource?.Command);
         }
     }
 
     async Task ProcessBatchAsync(List<Queued> records)
+    {
+        try
+        {
+            await ProcessBatchCoreAsync(records).ConfigureAwait(false);
+            // Include telemetry/health and processing-context cleanup in this work.
+            // A completed last ticket permits the next frame to advance immediately.
+            foreach (var record in records) record.ReplayWork?.ConfirmCompleted();
+        }
+        catch (Exception error)
+        {
+            foreach (var record in records)
+            {
+                try { record.ReplayWork?.ReportFailure(error); }
+                catch (Exception reportingError)
+                {
+                    // A secondary settlement/reporting failure must not hide the original
+                    // processing exception or prevent another unfinished member reporting.
+                    context.Logger.LogError(reportingError, "Could not signal failed ordered ITI work. BatchSourceCommandId={SourceCommandId}", record.Command.CommandId);
+                }
+            }
+            throw;
+        }
+    }
+
+    async Task ProcessBatchCoreAsync(List<Queued> records)
     {
         foreach (var record in records) record.ReplayWork?.ConfirmAdmitted(); // A real dequeue proves admission for every batch member.
         using var processingScope = records[0].ReplayWork?.EnterProcessingContext();
@@ -431,7 +461,6 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
         if(preparedSources.Values.All(row=>row.Position.Segment>end.Segment||row.Position.Segment==end.Segment&&row.Position.EndOffset>end.EndOffset))
             await wal.AcknowledgeAsync(end).ConfigureAwait(false);
         await owner.ProcessPreparedAsync(prepared, lifetime.Token).ConfigureAwait(false);
-        foreach (var record in records) record.ReplayWork?.ConfirmCompleted();
         CompletePending(inputs.Length);
         Interlocked.Add(ref processed, inputs.Length);
         for (var index = 0; index < inputs.Length; index++) context.Telemetry.RecordCommandAccepted();
@@ -453,9 +482,11 @@ public sealed class FuturesItiOrderedRuntime : IAsyncDisposable
         return lag >= TimeSpan.Zero && lag <= TimeSpan.FromSeconds(2);
     }
 
-    void Fail(Exception error)
+    void Fail(Exception error, GenerateFuturesItiSignalCommand? source = null)
     {
-        Volatile.Write(ref failure, error.Message);
+        context.Logger.LogError(error, "Ordered ITI intake stopped; unfinished source work remains owned for recovery. BatchFirstSourceCommandId={SourceCommandId}; BatchFirstSourceCursor={SourceCursor}", source?.CommandId, source?.SourceCursor);
+        var original = Interlocked.CompareExchange(ref firstFailure, error, null) ?? error;
+        Volatile.Write(ref failure, original.Message);
         Interlocked.Exchange(ref failed, 1);
         channel.Writer.TryComplete(error);
         idle.TrySetException(error);

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- The actual .NET 10 control and dependency closure were frozen before
+         library promotion. Build only the current candidate from this source. -->
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>14.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../TomasAI.IFM.Domain.Trade/TomasAI.IFM.Domain.Trade.csproj" />
+    <ProjectReference Include="../../../TomasAI.IFM.Domain.MarketData.Analytics/TomasAI.IFM.Domain.MarketData.Analytics.csproj" />
+    <ProjectReference Include="../../../TomasAI.IFM.Domain.Portfolio/TomasAI.IFM.Domain.Portfolio.csproj" />
+  </ItemGroup>
+</Project>

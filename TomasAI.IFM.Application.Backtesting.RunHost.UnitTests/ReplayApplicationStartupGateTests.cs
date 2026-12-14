@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
 using NSubstitute;
 using TomasAI.IFM.Application.Backtesting.Replay;
 using TomasAI.IFM.Application.Backtesting.RunHost;
@@ -9,6 +10,25 @@ namespace TomasAI.IFM.Application.Backtesting.RunHost.UnitTests;
 /// text check or a second implementation of host ordering.</summary>
 public sealed class ReplayApplicationStartupGateTests
 {
+    [Fact]
+    public void Backtesting_audit_override_binds_the_opt_in_without_changing_batch_or_payload_limits()
+    {
+        var normal = new TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit.CommandAuditPersistenceOptions();
+        Assert.False(normal.DrainOnlyAvailableCommands);
+        var configuration = new ConfigurationManager();
+        configuration.AddInMemoryCollection([ReplayApplicationHost.CommandAuditPersistenceOverride]);
+        var replay = configuration.GetSection("CommandAuditPersistence")
+            .Get<TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit.CommandAuditPersistenceOptions>()!.Validate();
+        Assert.True(replay.DrainOnlyAvailableCommands);
+        Assert.Equal(normal.MaximumCommandsPerBatch, replay.MaximumCommandsPerBatch);
+        Assert.Equal(normal.MaximumBatchBytes, replay.MaximumBatchBytes);
+        Assert.Equal(normal.MaximumCommandPayloadBytes, replay.MaximumCommandPayloadBytes);
+        Assert.Equal(normal.WriteMode, replay.WriteMode);
+        configuration[ReplayApplicationHost.CommandAuditPersistenceOverride.Key] = "false";
+        Assert.False(configuration.GetSection("CommandAuditPersistence")
+            .Get<TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit.CommandAuditPersistenceOptions>()!.DrainOnlyAvailableCommands);
+    }
+
     [Fact]
     public async Task RejectedSourcePreflightCannotStartHostedActorsApplicationHistoryCapitalOrReady()
     {

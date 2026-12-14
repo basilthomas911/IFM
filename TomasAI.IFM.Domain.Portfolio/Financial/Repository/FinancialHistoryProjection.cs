@@ -21,6 +21,8 @@ public sealed class FinancialHistoryProjection(IDbContextFactory factory) : IFin
     {
         var revision = completed switch
         {
+            TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily.EsDailyStandingGrantIssuedEvent x => x.Grant.GrantRevision,
+            TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily.EsDailyStandingGrantRetiredEvent x => x.FinancialRevision,
             PortfolioOrderCompositionCompletedEvent x => x.Receipt.FinancialRevision,
             PortfolioCloseOrderCompositionCompletedEvent x => x.Receipt.FinancialRevision,
             EmulatorOrderSubmittedEvent x => x.Receipt.FinancialRevision,

@@ -16,11 +16,19 @@ public sealed record EsDailyScope
     [Key(5)] public decimal Multiplier { get; init; } = 50m;
 }
 
-public enum EsDailyStrategyKind { MorningBull, AfternoonBullFade, AfternoonBearExtension }
+public enum EsDailyStrategyKind { MorningBull = 0, AfternoonBullFade = 1, AfternoonBearExtension = 2, MorningBear = 3 }
 
 public static class EsDailyPolicyIds
 {
+    public static IReadOnlyList<EsDailyStrategyKind> LegacyKinds { get; } = Array.AsReadOnly(new[] { EsDailyStrategyKind.MorningBull, EsDailyStrategyKind.AfternoonBullFade, EsDailyStrategyKind.AfternoonBearExtension });
     public const string Detector = "ES.ITI.OriginalAsymmetric.v1";
+    public const string MorningBear = "ES.Daily.MorningBear.ATR10.Drawdown2000.v1";
+    public static bool SupportedKinds(IEnumerable<EsDailyStrategyKind> kinds)
+    {
+        var actual = kinds.Order().ToArray();
+        return actual.SequenceEqual(new[] { EsDailyStrategyKind.MorningBull, EsDailyStrategyKind.AfternoonBullFade, EsDailyStrategyKind.AfternoonBearExtension })
+            || actual.SequenceEqual(Enum.GetValues<EsDailyStrategyKind>().Order());
+    }
     public const string Morning = "ES.Daily.MorningBull.GuardedEntry.v1";
     public const string BullFade = "ES.Daily.AfternoonBull.ExtensionFade.v1";
     public const string BearExtension = "ES.Daily.AfternoonBear.ExtensionShort.v1";
@@ -30,9 +38,12 @@ public static class EsDailyPolicyIds
     public static TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.CatalogKey ExecutionDeployment(EsDailyStrategyKind kind)
         => new(TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.StrategyCatalogKind.Deployment,
             TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.StrategyCatalogExamples.StableId("ES.Daily.ThreeStrategies.v1/" + ExecutionCode(kind) + "/deployment"), 1);
+    public static bool IsExecutionDeployment(EsDailyStrategyKind kind, TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.CatalogKey key)
+        => key.Version is 1 or 2 && key == (ExecutionDeployment(kind) with { Version = key.Version });
     public static string For(EsDailyStrategyKind kind) => kind switch
     {
         EsDailyStrategyKind.MorningBull => Morning,
+        EsDailyStrategyKind.MorningBear => MorningBear,
         EsDailyStrategyKind.AfternoonBullFade => BullFade,
         EsDailyStrategyKind.AfternoonBearExtension => BearExtension,
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
@@ -44,6 +55,7 @@ public sealed record EsDailyWindow([property: Key(0)] int StartMinute, [property
 
 /// <summary>Immutable typed EsDailyPortfolio parameters, published through the reference actor catalog.</summary>
 [MessagePackObject]
+[MessagePackFormatter(typeof(TomasAI.IFM.Framework.Serialization.NullableTailArrayFormatter<EsDailyPortfolioParameterSet>), 14)]
 public sealed record EsDailyPortfolioParameterSet
 {
     [Key(0)] public Guid ParameterSetId { get; init; } = Guid.Empty;
@@ -60,12 +72,26 @@ public sealed record EsDailyPortfolioParameterSet
     [Key(11)] public ParameterVersionRef? Filter { get; init; } = null;
     [Key(12)] public ParameterVersionRef? Guard { get; init; } = null;
     [Key(13)] public string DetectorPolicy { get; init; } = EsDailyPolicyIds.Detector;
+    [Key(14)]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EsDailySingleActorExecutionProfile? SingleActorExecution { get; init; }
 }
 
 /// <summary>Immutable typed EsDailyStrategy parameters, published through the reference actor catalog.</summary>
 [MessagePackObject]
+[MessagePackFormatter(typeof(TomasAI.IFM.Framework.Serialization.NullableTailArrayFormatter<EsDailyStrategyParameterSet>), 16)]
 public sealed record EsDailyStrategyParameterSet
 {
+    public static EsDailyStrategyParameterSet Create(EsDailyStrategyKind kind) => new()
+    {
+        Kind = kind, EntryFraction = kind == EsDailyStrategyKind.MorningBear ? .5m : .25m,
+        EntryWindows = kind switch {
+            EsDailyStrategyKind.MorningBull or EsDailyStrategyKind.MorningBear => [new(570, 660)],
+            EsDailyStrategyKind.AfternoonBullFade => [new(810, 900)],
+            EsDailyStrategyKind.AfternoonBearExtension => [new(810, 900), new(900, 945)],
+            _ => throw new ArgumentOutOfRangeException(nameof(kind)) },
+        MorningBear = kind == EsDailyStrategyKind.MorningBear ? new() : null
+    };
     [Key(0)] public Guid ParameterSetId { get; init; } = Guid.Empty;
     [Key(1)] public int Version { get; init; } = 0;
     [Key(2)] public int SchemaVersion { get; init; } = 1;
@@ -83,6 +109,9 @@ public sealed record EsDailyStrategyParameterSet
     [Key(14)] public int ShortenedFlattenMinute { get; init; } = 765;
     /// <summary>Required when activating trading; absent in unconfigured draft/default previews.</summary>
     [Key(15)] public TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyWorkflowPolicyReference? Workflow { get; init; }
+    [Key(16)]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyMorningBearPolicy? MorningBear { get; init; }
 }
 
 /// <summary>Immutable typed EsDailyFailureFilter parameters, published through the reference actor catalog.</summary>

@@ -1,0 +1,13 @@
+<Project>
+  <!-- Opt-in M2 comparison: change only the selected test roots in an isolated
+       build. Production libraries keep their declared targets. Never import this
+       file from the repository's normal Directory.Build files or launchers. -->
+  <PropertyGroup>
+    <_Net11PilotRoots>|TomasAI.IFM.Domain.Trade.UnitTests|TomasAI.IFM.Framework.Storage.UnitTests|TomasAI.IFM.Domain.Portfolio.UnitTests|TomasAI.IFM.Domain.SystemAdmin.UnitTests|TomasAI.IFM.Domain.MarketData.UnitTests|TomasAI.IFM.Domain.MarketData.Analytics.UnitTests|TomasAI.IFM.Shared.UnitTests|TomasAI.IFM.Domain.Reference.UnitTests|TomasAI.IFM.Framework.Serialization.UnitTests|TomasAI.IFM.Application.Storage.UnitTests|TomasAI.IFM.Framework.MarketData.DataBento.UnitTests|</_Net11PilotRoots>
+    <_Net11IntegrationPilotRoots>|TomasAI.IFM.Application.Storage.IntegrationTests|TomasAI.IFM.Domain.Trade.IntegratedTests|TomasAI.IFM.Domain.Trade.VerificationTests|</_Net11IntegrationPilotRoots>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Net11RuntimeRootPilot)' == 'true' And ($([System.String]::Copy('$(_Net11PilotRoots)').Contains('|$(MSBuildProjectName)|')) Or $([System.String]::Copy('$(_Net11IntegrationPilotRoots)').Contains('|$(MSBuildProjectName)|'))) And '$(TargetFramework)' == 'net10.0'">
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+  </PropertyGroup>
+</Project>

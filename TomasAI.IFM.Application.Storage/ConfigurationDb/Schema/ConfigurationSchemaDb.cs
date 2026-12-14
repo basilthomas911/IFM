@@ -51,6 +51,7 @@ public sealed class ConfigurationSchemaDb : SchemaDbContext<ConfigurationSchemaD
         =>
         [
             new("reference_configuration", CreateReferenceConfiguration, DropReferenceConfiguration),
+            new("es_daily_deployment_owner", CreateEsDailyDeploymentOwner, DropEsDailyDeploymentOwner),
             new("intrinsic_time_strategy_workflow_parameter_set", CreateIntrinsicTimeStrategyWorkflowParameterSet, DropIntrinsicTimeStrategyWorkflowParameterSet),
             new("regime_discovery_parameter_set", CreateRegimeDiscoveryParameterSet, DropRegimeDiscoveryParameterSet),
             new("market_condition_parameter_set", CreateMarketConditionParameterSet, DropMarketConditionParameterSet),
@@ -157,6 +158,7 @@ public sealed class ConfigurationSchemaDb : SchemaDbContext<ConfigurationSchemaD
             var create = string.Format(CultureInfo.InvariantCulture,
                 table.Parent is null ? CreateEsDailyRootTableTemplate : CreateEsDailyChildTableTemplate,
                 table.Name, columns, table.Parent?.Name);
+            if (table.Name == "parameter_es_daily_strategy") create += "\n" + CreateEsDailyMorningBearPresence;
             yield return new(table.Name, create, string.Format(CultureInfo.InvariantCulture, DropEsDailyTableTemplate, table.Name));
         }
     }

@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using FluentAssertions;
+using TomasAI.IFM.IntegrationTesting;
 using TomasAI.IFM.Shared.DatabaseBackup.Contracts;
 using TomasAI.IFM.Domain.SystemAdmin.Shared.DatabaseBackup.Contracts;
 using TomasAI.IFM.Framework.Storage.DatabaseBackup.LocalWorkstation.Configuration;
@@ -17,20 +18,19 @@ public sealed class ScyllaNativeDockerIntegrationTests : IAsyncLifetime
     readonly string _root = Path.Combine(Path.GetTempPath(), "ifm-gate7-native", Guid.NewGuid().ToString("N"));
     string SourceContainer => $"ifm-gate7-source-{_id}";
     string TargetContainer => $"ifm-gate7-target-{_id}";
-    long _originalAioMaximum;
+    TestContainerLease? containerLease;
 
     public async Task InitializeAsync()
     {
-        _originalAioMaximum = long.Parse(await DockerAsync([
-            "run", "--rm", "--privileged", "--entrypoint", "sysctl", Image, "-n", "fs.aio-max-nr"]));
-        if (_originalAioMaximum < 196_608)
-            await SetAioMaximumAsync(196_608);
-        await StartScyllaAsync(SourceContainer);
+        containerLease=await TestContainerLease.AcquireAsync(_id,[SourceContainer,TargetContainer],2);
+        try {
+        await StartScyllaAsync(SourceContainer,containerLease);
         await WaitForScyllaAsync(SourceContainer);
         await CqlAsync(SourceContainer,
             "CREATE KEYSPACE gate7_keyspace WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1}; " +
             "CREATE TABLE gate7_keyspace.probe(id int PRIMARY KEY, payload text); " +
             "INSERT INTO gate7_keyspace.probe(id, payload) VALUES (1, 'native-scylla-restore-ok');");
+        } catch {await DisposeAsync();throw;}
     }
 
     [Fact]
@@ -39,7 +39,7 @@ public sealed class ScyllaNativeDockerIntegrationTests : IAsyncLifetime
     public async Task Native_snapshot_SSTables_restore_to_fresh_disposable_node_after_host_restart()
     {
         var options = Options();
-        var native = new DockerScyllaAdministrationClient(SourceContainer, TargetContainer);
+        var native = new DockerScyllaAdministrationClient(SourceContainer, TargetContainer,containerLease!);
         var operation = new DatabaseRecoveryOperationId(Guid.NewGuid());
         var firstHost = new ScyllaBackupCapability(options, native);
         await firstHost.ValidateAsync(CancellationToken.None);
@@ -107,22 +107,12 @@ public sealed class ScyllaNativeDockerIntegrationTests : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        await RemoveContainerAsync(TargetContainer);
-        await RemoveContainerAsync(SourceContainer);
-        if (_originalAioMaximum > 0)
-        {
-            try { await SetAioMaximumAsync(_originalAioMaximum); }
-            catch { }
-        }
-        if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
+        try {if(containerLease is {} lease){containerLease=null;await lease.DisposeAsync();}}
+        finally{if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);}
     }
 
-    static Task SetAioMaximumAsync(long value) => DockerAsync([
-        "run", "--rm", "--privileged", "--entrypoint", "sysctl", Image,
-        "-w", $"fs.aio-max-nr={value}"]);
-
-    static Task StartScyllaAsync(string name) => DockerAsync([
-        "run", "--detach", "--name", name, "--memory", "2g", Image,
+    static Task StartScyllaAsync(string name,TestContainerLease lease) => DockerAsync([
+        "run", ..lease.DockerLabels,"--detach", "--name", name, "--memory", "2g", Image,
         "--smp", "1", "--overprovisioned", "1", "--developer-mode", "1",
         "--broadcast-rpc-address", "127.0.0.1"]);
 
@@ -147,12 +137,6 @@ public sealed class ScyllaNativeDockerIntegrationTests : IAsyncLifetime
     static Task<string> CqlAsync(string container, string cql)
         => DockerAsync(["exec", container, "cqlsh", "-e", cql]);
 
-    static async Task RemoveContainerAsync(string name)
-    {
-        try { await DockerAsync(["rm", "--force", name], allowFailure: true); }
-        catch { }
-    }
-
     static async Task<string> DockerAsync(IReadOnlyList<string> arguments, bool allowFailure = false)
     {
         var start = new ProcessStartInfo
@@ -175,7 +159,7 @@ public sealed class ScyllaNativeDockerIntegrationTests : IAsyncLifetime
         return output.Trim();
     }
 
-    sealed class DockerScyllaAdministrationClient(string sourceContainer, string targetContainer)
+    sealed class DockerScyllaAdministrationClient(string sourceContainer, string targetContainer,TestContainerLease lease)
         : IScyllaAdministrationClient
     {
         public int CaptureCount { get; private set; }
@@ -247,8 +231,8 @@ public sealed class ScyllaNativeDockerIntegrationTests : IAsyncLifetime
             CancellationToken cancellationToken)
         {
             var started = Stopwatch.GetTimestamp();
-            await RemoveContainerAsync(sourceContainer);
-            await StartScyllaAsync(targetContainer);
+            await lease.RemoveContainerAsync(sourceContainer);
+            await StartScyllaAsync(targetContainer,lease);
             await WaitForScyllaAsync(targetContainer);
             await CqlAsync(targetContainer,
                 "CREATE KEYSPACE gate7_keyspace WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1};");

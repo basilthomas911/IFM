@@ -357,7 +357,11 @@ public sealed class ActorThreadQueues(
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (_threadQueues.Values.All(queue => queue.Count == 0)
+            // The scheduler retains ownership across the last dequeue and the
+            // handler/acknowledgement. Processing metrics are not a lifecycle
+            // barrier: they may not yet be published in that handoff window.
+            if (_threadQueues.Values.All(queue => queue.Count == 0
+                    && queue is not IScheduledActorThreadQueue { IsScheduled: true })
                 && (_metrics?.CaptureSnapshot().Mailboxes.All(mailbox => !mailbox.IsProcessing) ?? true))
                 return true;
             if (DateTime.UtcNow >= deadline)

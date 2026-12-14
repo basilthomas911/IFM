@@ -7,7 +7,7 @@ using TomasAI.IFM.Domain.Trade.Shared.ViewModels;
 namespace TomasAI.IFM.Domain.Trade.Benchmarks;
 
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 2, iterationCount: 5)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 2, iterationCount: 5)]
 public class PositionLookupBenchmarks
 {
     TradePositionReadModel[] _positions = [];
@@ -48,7 +48,7 @@ public class PositionLookupBenchmarks
 }
 
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 2, iterationCount: 5)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 2, iterationCount: 5)]
 public class PositionDateLookupBenchmarks
 {
     TradePositionReadModel[] _positions = [];

@@ -56,7 +56,7 @@ public sealed class EsDailyExactVersionReadTests
     {
         var source = Substitute.For<IEventSourceActorDbContext>();
         return new(api, Substitute.For<IActorService>(), new(source), Substitute.For<IMarketSessionCalendar>(),
-            TimeProvider.System, Substitute.For<IActorSupervisor>(), new(source));
+            TimeProvider.System, Substitute.For<IActorSupervisor>(), new(source, Substitute.For<IDbContextFactory>()));
     }
     static ParameterAssignmentRevision Assignment(ParameterAssignmentScope scope,ParameterVersionRef reference)
         =>new(EsDailyParameterScopeModel.AssignmentId(scope),scope,1,reference,true,default,DateTime.UnixEpoch,"test");

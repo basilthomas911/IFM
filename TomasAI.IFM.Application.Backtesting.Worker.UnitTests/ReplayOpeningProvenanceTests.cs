@@ -69,5 +69,16 @@ public sealed class ReplayOpeningProvenanceTests
         var verified=await new ReplayTradeRoundTripVerifier(events,trades).ResolveOpeningWorkflowIdAsync(trade,default);
         Assert.Equal(change=="valid"?(Guid?)workflow:null,verified);
         Assert.Null(trade.DailyFuturesEntry.OpeningWorkflowId);
+        if (verified is { } actualWorkflow)
+        {
+            // The grid adapter is downstream of the real accepted-order/component,
+            // committed decision and workflow joins above; it never invents a workflow ID.
+            var position = new StrategyPositionSnapshot { Id = StrategyPositionId.Create(trade.Id, trade.StrategyKind),
+                DailyFuturesEntry = trade.DailyFuturesEntry, AsOfUtc = at, IsOpen = true };
+            var context = global::TomasAI.IFM.Application.Backtesting.Worker.ResultViews.ReplayResultsExecutionContext.Capture(trade, position, actualWorkflow, new(at));
+            Assert.Equal(workflow.ToString("N"), context.Evidence["openingWorkflowId"]);
+            Assert.Equal("Unavailable", context.AtEntry!.Availability);
+            Assert.Equal("Unavailable", context.AtDc!.Availability); // This legacy-shaped fixture captured no DC receipt.
+        }
     }
 }

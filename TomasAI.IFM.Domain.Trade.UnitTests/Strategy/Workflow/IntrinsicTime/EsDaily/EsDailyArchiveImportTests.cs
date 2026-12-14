@@ -44,6 +44,69 @@ public sealed class EsDailyArchiveImportTests
         Assert.Throws<InvalidOperationException>(()=>EsDailySessionCommands.ImportedDuplicate(command with { ManifestSha256=new('d',64) },state));
     }
 
+    static EsDailySessionCommandState Partial(ImportEsDailyArchiveSessionCommand command, EsDailyArchiveImportResult imported,
+        Func<EsDailySessionDefinition, EsDailySessionDefinition>? change = null)
+    {
+        var state = new EsDailySessionCommandState();
+        var current = new EsDailySessionDefinition { Id=command.EntityId, Revision=1, LastOrdinal=17, LastEventNs=1234, LastPrice=7500m,
+            SourceInputsIncomplete=true, Operations=[new(Guid.NewGuid(),new('e',64))],
+            Activation=new() { SourceEpoch=Guid.NewGuid(), RthOpenUtc=imported.RthOpenUtc, FlattenUtc=imported.FlattenUtc,
+                CaptureOnly=false, CalendarVersion="OriginalLiveCalendar" } };
+        Assert.True(state.Update(new EsDailySessionStateSnapshottedEvent { Id=Guid.NewGuid(), EntityId=command.EntityId,
+            Definition=change?.Invoke(current)??current },command));
+        return state;
+    }
+
+    [Fact]
+    public void Explicit_historical_repair_preserves_original_runtime_and_operations_and_is_idempotent()
+    {
+        var (command,result)=Fixture();var state=Partial(command,result);var original=state.Definition!;
+        command=command with {ExistingSessionRevision=1};
+        Assert.True(EsDailySessionCommands.ImportArchive(command,state,result).Success);
+        var repaired=state.Definition!;
+        Assert.True(repaired.Completed);Assert.False(repaired.Activation.CaptureOnly);
+        Assert.Equal(MessagePackSerializer.Serialize(original.Activation),MessagePackSerializer.Serialize(repaired.Activation));
+        Assert.Equal(original.LastOrdinal,repaired.LastOrdinal);Assert.Equal(original.LastEventNs,repaired.LastEventNs);
+        Assert.Equal(original.LastPrice,repaired.LastPrice);Assert.True(repaired.SourceInputsIncomplete);
+        Assert.Equal(original.Operations[0],repaired.Operations[0]);Assert.Equal(2,repaired.Revision);
+        Assert.Equal(result.Provenance,repaired.ArchiveImport);Assert.Empty(repaired.Decisions);
+        Assert.True(EsDailySessionCommands.ImportArchive(command,state,result).Success);
+        Assert.Equal(2,state.Definition!.Revision);
+        Assert.Throws<InvalidOperationException>(()=>EsDailySessionCommands.ImportedDuplicate(command with {ExistingSessionRevision=2},state));
+    }
+
+    [Theory]
+    [InlineData("no-explicit-repair")]
+    [InlineData("stale-revision")]
+    [InlineData("completed")]
+    [InlineData("capacity")]
+    [InlineData("decision")]
+    [InlineData("settlement")]
+    public void Repair_refuses_existing_activity_or_a_missing_revision_fence(string condition)
+    {
+        var (command,result)=Fixture();
+        var state=Partial(command,result,current=>condition switch {
+            "completed"=>current with {Completed=true},
+            "capacity"=>current with {CapacityDecisionId=Guid.NewGuid()},
+            "decision"=>current with {Decisions=[new() {Id=Guid.NewGuid()}]},
+            "settlement"=>current with {Settlements=[new(Guid.NewGuid(),91,3,Guid.NewGuid())]},
+            _=>current });
+        command=command with {ExistingSessionRevision=condition=="no-explicit-repair"?null:condition=="stale-revision"?0:1};
+        var original=MessagePackSerializer.Serialize(state.Definition);
+        Assert.Throws<InvalidOperationException>(()=>EsDailySessionCommands.ImportArchive(command,state,result));
+        Assert.Equal(original,MessagePackSerializer.Serialize(state.Definition));
+    }
+
+    [Fact]
+    public void Legacy_eight_field_import_wire_remains_create_only()
+    {
+        var (command,_)=Fixture();var bytes=MessagePackSerializer.Serialize(command);
+        Assert.Equal(0x99,bytes[0]);Assert.Equal(0xc0,bytes[^1]);
+        var legacy=bytes[..^1];legacy[0]=0x98;
+        var restored=MessagePackSerializer.Deserialize<ImportEsDailyArchiveSessionCommand>(legacy);
+        Assert.Null(restored.ExistingSessionRevision);Assert.Equal(command.CommandId,restored.CommandId);
+    }
+
     [Theory]
     [InlineData("rows")]
     [InlineData("scope")]

@@ -29,11 +29,31 @@ internal sealed class EventProjectorExecutionEngine(
     readonly TimeProvider _businessClock = timeProvider ?? TimeProvider.System;
     readonly ILogger _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
-    public async Task<EventProjectorExecutionStateReadModel> InitializeAsync(
+    public Task<EventProjectorExecutionStateReadModel> InitializeAsync(
         IEvent domainEvent,
         EventProjectionDescriptor descriptor,
         bool isReplay,
         CancellationToken cancellationToken = default)
+    {
+        var started = EventProjectorMetrics.GetAcquireTimestamp();
+        return started == 0 ? InitializeCoreAsync(domainEvent, descriptor, isReplay, cancellationToken)
+            : InitializeMeasuredAsync(domainEvent, descriptor, isReplay, cancellationToken, started);
+    }
+
+    async Task<EventProjectorExecutionStateReadModel> InitializeMeasuredAsync(
+        IEvent domainEvent, EventProjectionDescriptor descriptor, bool isReplay, CancellationToken cancellationToken, long started)
+    {
+        var outcome = "failed";
+        try
+        {
+            var result = await InitializeCoreAsync(domainEvent, descriptor, isReplay, cancellationToken).ConfigureAwait(false);
+            outcome = "completed"; return result;
+        }
+        finally { EventProjectorMetrics.RecordAcquire(_projectorName, "initialize", outcome, started); }
+    }
+
+    async Task<EventProjectorExecutionStateReadModel> InitializeCoreAsync(
+        IEvent domainEvent, EventProjectionDescriptor descriptor, bool isReplay, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(domainEvent);
         ArgumentNullException.ThrowIfNull(descriptor);
@@ -84,22 +104,41 @@ internal sealed class EventProjectorExecutionEngine(
         CancellationToken cancellationToken = default)
     {
         EventProjectorMetrics.RecordEvent(_projectorName, "accepted");
-        var state = await InitializeAsync(domainEvent, descriptor, isReplay: false, cancellationToken).ConfigureAwait(false);
-        if (IsTerminal(state))
-        {
-            EventProjectorMetrics.RecordEvent(_projectorName, "already-completed");
-            return EventProjectorDeliveryResult.Completed;
-        }
+        ArgumentNullException.ThrowIfNull(domainEvent);
+        ArgumentNullException.ThrowIfNull(descriptor);
+        if (domainEvent.EventId <= 0)
+            throw new ArgumentOutOfRangeException(nameof(domainEvent), "A persisted event ID is required.");
 
+        // Admission normally initialized this row already. The atomic claim returns the
+        // current fenced state, so a preceding read would not add any authority.
         var executionToken = Guid.NewGuid();
         var claimAtUtc = DateTime.UtcNow;
-        state = await _eventSource.TryClaimEventProjectorExecutionAsync(
+        var state = await ClaimAsync(
             new EventProjectorLease(domainEvent.EventId, _projectorName, executionToken,
                 claimAtUtc, _options.ClaimLeaseDuration),
             cancellationToken).ConfigureAwait(false);
         if (state is null)
-            return await HandleClaimNotAcquiredAsync(
-                domainEvent.EventId, claimAtUtc, cancellationToken).ConfigureAwait(false);
+        {
+            var current = await _eventSource.GetEventProjectorExecutionStateAsync(
+                new EventProjectorIdentity(domainEvent.EventId, _projectorName), cancellationToken).ConfigureAwait(false);
+            if (current is not null)
+                return await HandleClaimNotAcquiredAsync(
+                    domainEvent.EventId, claimAtUtc, cancellationToken, current).ConfigureAwait(false);
+
+            state = await InitializeAsync(domainEvent, descriptor, isReplay: false, cancellationToken).ConfigureAwait(false);
+            if (IsTerminal(state))
+            {
+                EventProjectorMetrics.RecordEvent(_projectorName, "already-completed");
+                return EventProjectorDeliveryResult.Completed;
+            }
+            claimAtUtc = DateTime.UtcNow;
+            state = await ClaimAsync(
+                new EventProjectorLease(domainEvent.EventId, _projectorName, executionToken,
+                    claimAtUtc, _options.ClaimLeaseDuration), cancellationToken).ConfigureAwait(false);
+            if (state is null)
+                return await HandleClaimNotAcquiredAsync(
+                    domainEvent.EventId, claimAtUtc, cancellationToken).ConfigureAwait(false);
+        }
 
         EventProjectorMetrics.RecordEvent(_projectorName, "claimed");
         EventProjectorMetrics.WorkerBusy(_projectorName);
@@ -160,6 +199,24 @@ internal sealed class EventProjectorExecutionEngine(
         return EventProjectorDeliveryResult.Completed;
     }
 
+    Task<EventProjectorExecutionStateReadModel?> ClaimAsync(EventProjectorLease lease, CancellationToken cancellationToken)
+    {
+        var started = EventProjectorMetrics.GetAcquireTimestamp();
+        return started == 0 ? _eventSource.TryClaimEventProjectorExecutionAsync(lease, cancellationToken)
+            : ClaimMeasuredAsync(lease, cancellationToken, started);
+    }
+
+    async Task<EventProjectorExecutionStateReadModel?> ClaimMeasuredAsync(EventProjectorLease lease, CancellationToken cancellationToken, long started)
+    {
+        var outcome = "failed";
+        try
+        {
+            var result = await _eventSource.TryClaimEventProjectorExecutionAsync(lease, cancellationToken).ConfigureAwait(false);
+            outcome = result is null ? "not-acquired" : "acquired"; return result;
+        }
+        finally { EventProjectorMetrics.RecordAcquire(_projectorName, "claim", outcome, started); }
+    }
+
     public async Task<EventProjectorDeliveryResult> TerminalizeUnregisteredAsync(
         IEvent domainEvent,
         CancellationToken cancellationToken = default)
@@ -170,7 +227,7 @@ internal sealed class EventProjectorExecutionEngine(
             return EventProjectorDeliveryResult.Completed;
 
         var executionToken = Guid.NewGuid();
-        state = await _eventSource.TryClaimEventProjectorExecutionAsync(
+        state = await ClaimAsync(
             new EventProjectorLease(domainEvent.EventId, _projectorName, executionToken,
                 DateTime.UtcNow, _options.ClaimLeaseDuration),
             cancellationToken).ConfigureAwait(false);
@@ -204,7 +261,7 @@ internal sealed class EventProjectorExecutionEngine(
             return EventProjectorDeliveryResult.Deferred("failure-budget-not-exhausted");
 
         var executionToken = Guid.NewGuid();
-        state = await _eventSource.TryClaimEventProjectorExecutionAsync(
+        state = await ClaimAsync(
             new EventProjectorLease(domainEvent.EventId, _projectorName, executionToken,
                 DateTime.UtcNow, _options.ClaimLeaseDuration),
             cancellationToken).ConfigureAwait(false);
@@ -616,9 +673,10 @@ internal sealed class EventProjectorExecutionEngine(
     async Task<EventProjectorDeliveryResult> HandleClaimNotAcquiredAsync(
         long eventId,
         DateTime nowUtc,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        EventProjectorExecutionStateReadModel? observedState = null)
     {
-        var current = await _eventSource.GetEventProjectorExecutionStateAsync(
+        var current = observedState ?? await _eventSource.GetEventProjectorExecutionStateAsync(
             new EventProjectorIdentity(eventId, _projectorName), cancellationToken).ConfigureAwait(false);
         if (current is null || IsTerminal(current))
             return EventProjectorDeliveryResult.Completed;

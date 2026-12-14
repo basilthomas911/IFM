@@ -1,4 +1,4 @@
-﻿using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
 using TomasAI.IFM.Domain.MarketData.Analytics.FuturesRsiSignal.Command.State;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared;
@@ -14,7 +14,7 @@ namespace TomasAI.IFM.Application.Storage.Benchmarks;
 /// by the new SQL query. PostgreSQL selection is verified separately by integration tests.
 /// </summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 public class SnapshotRangeReplayBenchmarks
 {
     const int LastNRange = 60;

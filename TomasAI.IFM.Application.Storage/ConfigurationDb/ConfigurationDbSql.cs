@@ -3,6 +3,8 @@ namespace TomasAI.IFM.Application.Storage.ConfigurationDb;
 /// <summary>Contains the PostgreSQL statements and query templates for ConfigurationDb.</summary>
 public static class ConfigurationDbSql
 {
+
+
     /// <summary>Acquires the named advisory lock.</summary>
     internal const string AcquireNamedAdvisoryLock =
         """
@@ -148,6 +150,14 @@ public static class ConfigurationDbSql
           AND (effective_until_utc IS NULL OR effective_until_utc > $3)
         ORDER BY effective_from_utc DESC, methodology_version DESC
         LIMIT 2;
+        """;
+
+    /// <summary>Reads owners for an exact immutable portfolio publication.</summary>
+    internal const string GetEsDailyDeploymentOwners =
+        """
+        SELECT deployment_id FROM reference_configuration.es_daily_deployment_owner
+        WHERE portfolio_set_id=$1 AND portfolio_version=$2 AND portfolio_component=$3 AND portfolio_sha256=$4
+        ORDER BY deployment_id LIMIT 2;
         """;
 
     /// <summary>Reads the exact Regime Discovery parameter version.</summary>
@@ -598,6 +608,25 @@ public static class ConfigurationDbSql
             'retired_by', NULL
         )), '[]'::jsonb)::text
         FROM jsonb_array_elements ($1::jsonb) j;
+        """;
+
+
+    /// <summary>Projects the committed deployment revision without replacing newer ownership.</summary>
+    internal const string ProjectEsDailyDeploymentOwner =
+        """
+        INSERT INTO reference_configuration.es_daily_deployment_owner AS current
+            (deployment_id,source_revision,portfolio_set_id,portfolio_version,portfolio_component,portfolio_sha256)
+        VALUES ($1,$2,$3,$4,$5,$6)
+        ON CONFLICT(deployment_id) DO UPDATE SET
+            source_revision=GREATEST(current.source_revision,EXCLUDED.source_revision),
+            portfolio_set_id=CASE WHEN EXCLUDED.source_revision>current.source_revision THEN EXCLUDED.portfolio_set_id ELSE current.portfolio_set_id END,
+            portfolio_version=CASE WHEN EXCLUDED.source_revision>current.source_revision THEN EXCLUDED.portfolio_version ELSE current.portfolio_version END,
+            portfolio_component=CASE WHEN EXCLUDED.source_revision>current.source_revision THEN EXCLUDED.portfolio_component ELSE current.portfolio_component END,
+            portfolio_sha256=CASE WHEN EXCLUDED.source_revision>current.source_revision THEN EXCLUDED.portfolio_sha256 ELSE current.portfolio_sha256 END
+        WHERE current.source_revision<>EXCLUDED.source_revision
+            OR ROW(current.portfolio_set_id,current.portfolio_version,current.portfolio_component,current.portfolio_sha256)
+                IS NOT DISTINCT FROM ROW(EXCLUDED.portfolio_set_id,EXCLUDED.portfolio_version,EXCLUDED.portfolio_component,EXCLUDED.portfolio_sha256)
+        RETURNING deployment_id;
         """;
 
     /// <summary>Publishes the Regime Discovery parameter version.</summary>

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "scope": "ActualCSharpWebSerializationSyntheticAcceptedSource_NotHistoricalEvidence",
+  "files": [
+    {
+      "file": "position-page.json",
+      "sha256": "a0ba158f65d0d31a10754090e677886a3d72845bc9787dc6ce31184f449126cc",
+      "bytes": 9456
+    },
+    {
+      "file": "position-detail.json",
+      "sha256": "424e1cd0b5d5c87bb8aff5e610b8326156161d55b8341f83f315c5329ac6ac9a",
+      "bytes": 8955
+    }
+  ],
+  "qualificationReceipt": "application-grid-dc-ema-qualification-v1.json"
+}

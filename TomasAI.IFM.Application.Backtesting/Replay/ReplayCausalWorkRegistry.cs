@@ -59,7 +59,7 @@ public sealed class ReplayCausalWorkRegistry : IReplayCausalMessageTracker, IRep
             foreach(var value in effects.Values)
                 if(!value.Settled)Add("Effect",value.Origin,value.Id,value.Committed?"CommittedAwaitingDispatch":"AwaitingCommitOrRollback");
             foreach(var value in deferred)
-                if(!value.Settled)Add("Deferred",value.Origin,value.Owner,value.Admitted?"AdmittedAwaitingCompletion":"AwaitingAdmissionOrRejection");
+                if(!value.Settled)Add("Deferred",value.Origin,value.Owner,value.Failed?"FailedUnfinished":value.Admitted?"AdmittedAwaitingCompletion":"AwaitingAdmissionOrRejection");
             return new(1,clock.Identity,activeFrame,barrier.OutstandingCount,count,count>items.Count,items);
         }
     }
@@ -222,9 +222,11 @@ public sealed class ReplayCausalWorkRegistry : IReplayCausalMessageTracker, IRep
     sealed class Deferred(ReplayCausalWorkRegistry registry, MessageOrigin origin, string owner, ReplayCausalBarrier.Work work) : IReplayDeferredWork
     {
         bool admitted;
+        bool failed;
         internal MessageOrigin Origin=>origin;
         internal string Owner=>owner;
         internal bool Admitted=>admitted;
+        internal bool Failed=>failed;
         internal bool Settled { get; private set; }
         public void ConfirmAdmitted()
         {
@@ -255,10 +257,22 @@ public sealed class ReplayCausalWorkRegistry : IReplayCausalMessageTracker, IRep
                 catch { scope.Dispose(); throw; }
             }
         }
+        public void ReportFailure(Exception error)
+        {
+            ArgumentNullException.ThrowIfNull(error);
+            lock (registry.sync)
+            {
+                if (Settled) throw new InvalidOperationException("REPLAY.DEFERRED_WORK_COMPLETED");
+                failed = true;
+                work.ReportFailure(new InvalidOperationException(
+                    $"REPLAY.DEFERRED_WORK_FAILED; Owner={owner}; RunId={origin.RunId}; Generation={origin.Generation}; FrameId={origin.ReplayFrameId}; MessageId={origin.ReplayMessageId}", error));
+            }
+        }
         public void ConfirmCompleted()
         {
             lock (registry.sync)
             {
+                if (failed) throw new InvalidOperationException("REPLAY.FAILED_WORK_CANNOT_COMPLETE");
                 if (!admitted) throw new InvalidOperationException("REPLAY.DEFERRED_WORK_NOT_ADMITTED");
                 if (Settled) return;
                 work.CompleteAfterDurableEffectsRegistered(); Settled = true;

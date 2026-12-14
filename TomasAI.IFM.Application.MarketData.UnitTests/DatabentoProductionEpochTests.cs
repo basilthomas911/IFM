@@ -15,6 +15,19 @@ namespace TomasAI.IFM.Application.MarketData.UnitTests;
 
 public sealed class DatabentoProductionEpochTests
 {
+    [Theory]
+    [InlineData(6_500_000_000_000L, 6500d)]
+    [InlineData(6_500_123_456_789L, 6500.123456789d)]
+    [InlineData(250_000_000L, .25d)]
+    public void Configured_strike_retains_original_double_bits(long raw, double expected)
+        => Assert.Equal(BitConverter.DoubleToInt64Bits(expected),
+            BitConverter.DoubleToInt64Bits(DatabentoMarketDataCatalog.MapStrike("ES-option", raw)));
+
+    [Fact]
+    public void Configured_strike_still_rejects_a_fraction_that_loses_legacy_precision()
+        => Assert.Throws<MarketDataContractMappingException>(() =>
+            DatabentoMarketDataCatalog.MapStrike("ES-option", 123_456_789_012_345_678L));
+
     [Fact]
     public async Task Real_epoch_composes_queries_feed_aggregation_routes_and_shutdown()
     {

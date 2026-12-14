@@ -73,7 +73,7 @@ public sealed class G2Configuration
                     "TomasAI.IFM.Api.DatabaseBackup.Host",
                     "bin",
                     "Debug",
-                    "net10.0",
+                    "net11.0",
                     "TomasAI.IFM.Api.DatabaseBackup.Host.exe"))),
             BackupHostReadyUri = new Uri(Read(
                 "IFM_G2_BACKUP_HOST_READY_URI",

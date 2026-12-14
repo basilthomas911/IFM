@@ -18,6 +18,7 @@ using TomasAI.IFM.Framework.Storage;
 using TomasAI.IFM.Shared.Storage;
 using TomasAI.IFM.Framework.Storage.Postgres;
 using TomasAI.IFM.Shared.EventModelActor;
+using TomasAI.IFM.Application.EventSourcing;
 using TomasAI.IFM.Shared.EventSourcing;
 using TomasAI.IFM.Shared.EventSourcing.ViewModels;
 using TomasAI.IFM.Shared.Storage;
@@ -170,6 +171,6 @@ sealed class CutoverResolver(IDbConnectionSettings settings):IDbContextResolver
 
 sealed class OfflineSequences:TomasAI.IFM.Framework.SequenceId.ISequenceIdGenerator
 {
-    public ValueTask<long> GetSequenceIdAsync(TomasAI.IFM.Framework.SequenceId.SequenceName name,CancellationToken token=default)=>throw new NotSupportedException();
-    public ValueTask<long> GetHighWatermarkAsync(TomasAI.IFM.Framework.SequenceId.SequenceName name,CancellationToken token=default)=>throw new NotSupportedException();
+    public ValueTask<long> GetSequenceIdAsync(TomasAI.IFM.Shared.Identity.SequenceName name,CancellationToken token=default)=>throw new NotSupportedException();
+    public ValueTask<long> GetHighWatermarkAsync(TomasAI.IFM.Shared.Identity.SequenceName name,CancellationToken token=default)=>throw new NotSupportedException();
 }

@@ -4,6 +4,12 @@ using TomasAI.IFM.Domain.Portfolio.Shared.Financial;
 using TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model;
 using TomasAI.IFM.Domain.Portfolio.GeneralLedger.Command;
 using TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog;
+using TomasAI.IFM.Domain.Portfolio.GeneralLedger.Query.Actor;
+using TomasAI.IFM.Framework.Messaging.NatsJetStream;
+using TomasAI.IFM.Framework.Messaging.NatsJetStream.Serializers;
+using TomasAI.IFM.Shared.EventModelActor.Contracts;
+using NATS.Net;
+using NSubstitute;
 using static TomasAI.IFM.Domain.Portfolio.IntegrationTests.Persistence.GeneralLedgerPostingIntegrationTests;
 
 namespace TomasAI.IFM.Domain.Portfolio.IntegrationTests.Persistence;
@@ -138,10 +144,29 @@ public sealed class FinancialQueryIntegrationTests(PortfolioEventStoreFixture fi
     }
 
     [Fact]
+    [Trait("Infrastructure", "SelfContained")]
     public async Task Current_UI_metrics_model_reads_report_over_real_NATS_from_running_ledger_actor()
     {
         var (book, date, revision) = await SeedQuarantinedMetricsAsync();
         using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(1));
+        // This read/transport test owns its query actor. It does not activate an otherwise unprepared
+        // application's trading workers merely to bypass the coordinated business-startup barrier.
+        await using var transport = new NatsClient(DomainActorIntegrationInfrastructureFixture.NatsUrl);
+        await transport.ConnectAsync();
+        await using var subscription = await transport.Connection.SubscribeCoreAsync<byte[]>(
+            $"Query.{GeneralLedgerQueryActor.ActorName}.*.{book.PortfolioId}", serializer: new NatsByteArrayMessageSerializer());
+        await transport.Connection.PingAsync(deadline.Token);
+        var context = new GeneralLedgerQueryContext(Substitute.For<IActorSupervisor>());
+        var actor = new GeneralLedgerQueryActor(context, Store(), Microsoft.Extensions.Logging.Abstractions.NullLogger<GeneralLedgerQueryActor>.Instance);
+        using var receiverStop = new CancellationTokenSource();
+        var receiver = Task.Run(async () =>
+        {
+            await foreach (var received in subscription.Msgs.ReadAllAsync(receiverStop.Token))
+            {
+                using var message = new NatsActorMessage(received);
+                await actor.HandleMessageAsync(message, message.Subject.ThreadId, receiverStop.Token);
+            }
+        });
         var producer = new TomasAI.IFM.Framework.Messaging.NatsJetStream.NatsActorProducer(
             new TomasAI.IFM.Framework.Messaging.NatsJetStream.NatsProducerOptions { Url = DomainActorIntegrationInfrastructureFixture.NatsUrl }, Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
         await producer.StartAsync(new(TomasAI.IFM.Shared.EventModelActor.ActorType.Query, "MetricsClient" + Guid.NewGuid().ToString("N")), deadline.Token);
@@ -163,7 +188,14 @@ public sealed class FinancialQueryIntegrationTests(PortfolioEventStoreFixture fi
             var invalid = await api.GetFundPerformanceMetricsAsync(Scope(book), new(date.AddDays(1),date), deadline.Token);
             invalid.Success.Should().BeFalse();
         }
-        finally { await producer.StopAsync(deadline.Token); }
+        finally
+        {
+            receiverStop.Cancel();
+            try { await receiver; } catch (OperationCanceledException) when (receiverStop.IsCancellationRequested) { }
+            // Cleanup must not replace the original query failure with an already-expired token.
+            using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            await producer.StopAsync(cleanup.Token);
+        }
     }
 
     [Fact]

@@ -1,4 +1,5 @@
 using TomasAI.IFM.Application.Storage;
+using TomasAI.IFM.Application.MarketData.Contracts.Historical;
 using TomasAI.IFM.Application.TradeBroker.Contracts;
 using EmulatorEnvironment = TomasAI.IFM.Application.TradeBroker.Contracts.BrokerEnvironment;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.Commands;
@@ -15,14 +16,23 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 public sealed class EsDailyNativeIntake(EsDailyNativeInputQueue queue, EsDailySessionCoordinator coordinator,
     EsDailyNativeSessionIngress ingress, EsDailySourceReadStore sessions, IDbContextFactory databases, ITradeBroker broker,
     IntrinsicTimeStrategyWorkflowOptions options, IActorSupervisor supervisor, TimeProvider clock, ILogger<EsDailyNativeIntake> logger,
+    IMarketSessionCalendar calendar,
     TomasAI.IFM.Domain.MarketData.Analytics.Shared.IEsDailyCalibrationSourceClassifier? calibration = null)
     : BackgroundService, IEsDailyOrderedSourceConsumer, IAsyncDisposable
 {
+    static readonly System.Diagnostics.ActivitySource Trace = new("TomasAI.IFM.EsDaily.Intake");
     string? failure;
     public string? Failure => Volatile.Read(ref failure);
+    string? recoveryFailure;
+    public string? RecoveryFailure => Volatile.Read(ref recoveryFailure) ?? Volatile.Read(ref migrationFailure);
+    string? currentSessionDate, historicalSessionDate;
+    public string? CurrentSessionDate => Volatile.Read(ref currentSessionDate);
+    public string? HistoricalSessionDate => Volatile.Read(ref historicalSessionDate);
+    readonly EsDailyNativeRecovery recovery = new(queue, clock, calendar);
+    string? migrationFailure;
 
     public ValueTask ConsumeAsync(IReadOnlyList<GenerateFuturesItiSignalCommand> sources, CancellationToken token)
-        => broker.Environment == EmulatorEnvironment.Emulator ? queue.AppendAsync(sources, token) : ValueTask.CompletedTask;
+        => broker.Environment == EmulatorEnvironment.Emulator ? recovery.AppendAsync(sources, token) : ValueTask.CompletedTask;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -32,31 +42,81 @@ public sealed class EsDailyNativeIntake(EsDailyNativeInputQueue queue, EsDailySe
         if (!ActorSystemBootstrap.For(supervisor).BusinessIsActive)
             throw new InvalidOperationException("ES_DAILY.APPLICATION_NOT_ACTIVE");
         if (broker.Environment != EmulatorEnvironment.Emulator) return;
+        if (recovery.Historical is { } historical)
+            await Task.WhenAll(RunAsync(queue, false, stoppingToken), RunAsync(historical, true, stoppingToken), MigrateAsync(stoppingToken)).ConfigureAwait(false);
+        else await RunAsync(queue, false, stoppingToken).ConfigureAwait(false);
+    }
+
+    async Task RunAsync(EsDailyNativeInputQueue input, bool historical, CancellationToken stoppingToken)
+    {
         while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
-                var lease = await queue.PeekAsync(stoppingToken).ConfigureAwait(false);
-                if (lease is null) { await queue.WaitForAvailableAsync(stoppingToken).ConfigureAwait(false); continue; }
+                var lease = historical ? await input.PeekAsync(stoppingToken).ConfigureAwait(false)
+                    : await recovery.PeekCurrentAsync(stoppingToken).ConfigureAwait(false);
+                if (lease is null)
+                {
+                    if (historical) await input.WaitForAvailableAsync(stoppingToken).ConfigureAwait(false);
+                    else await recovery.WaitForCurrentAsync(stoppingToken).ConfigureAwait(false);
+                    continue;
+                }
+                if (historical) Volatile.Write(ref historicalSessionDate, lease.Sources[0].ValueDate.ToString("yyyy-MM-dd"));
+                else Volatile.Write(ref currentSessionDate, lease.Sources[0].ValueDate.ToString("yyyy-MM-dd"));
                 string? entryFailure;
                 using (lease.ReplayEffect?.EnterDispatchContext())
-                    entryFailure = await DeliverAsync(lease, stoppingToken).ConfigureAwait(false);
-                await queue.AcknowledgeAsync(lease, stoppingToken).ConfigureAwait(false);
-                if (Interlocked.Exchange(ref failure, entryFailure) != entryFailure && entryFailure is not null)
-                    logger.LogError("ES/Daily new entries are blocked; frozen existing-position monitoring continues: {Reason}", entryFailure);
+                    entryFailure = await DeliverAsync(lease, stoppingToken, historical).ConfigureAwait(false);
+                if (historical) await input.AcknowledgeAsync(lease, stoppingToken).ConfigureAwait(false);
+                else await recovery.AcknowledgeCurrentAsync(lease, stoppingToken).ConfigureAwait(false);
+                SetFailure(historical, entryFailure);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
             catch (Exception error)
             {
-                if (Interlocked.Exchange(ref failure, error.Message) != error.Message)
-                    logger.LogError(error, "ES/Daily native inputs remain durably queued; new strategy processing is not healthy: {Reason}", error.Message);
+                if ((historical ? RecoveryFailure : Failure) != error.Message)
+                    logger.LogError(error, "ES/Daily {Lane} dispatch failed", historical ? "historical" : "current");
+                SetFailure(historical, error.Message);
                 await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken).ConfigureAwait(false);
             }
         }
     }
 
-    async Task<string?> DeliverAsync(EsDailyNativeInputQueue.Lease lease, CancellationToken token)
+    async Task MigrateAsync(CancellationToken token)
     {
+        while (!token.IsCancellationRequested)
+        {
+            try
+            {
+                await recovery.MigratePendingAsync(token).ConfigureAwait(false);
+                Interlocked.Exchange(ref migrationFailure, null);
+                await Task.Delay(TimeSpan.FromSeconds(1), token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { break; }
+            catch (Exception error)
+            {
+                if (Interlocked.Exchange(ref migrationFailure, error.Message) != error.Message)
+                    logger.LogError(error, "ES/Daily legacy migration failed; current-session capture remains independent");
+                await Task.Delay(TimeSpan.FromSeconds(5), token).ConfigureAwait(false);
+            }
+        }
+    }
+
+    void SetFailure(bool historical, string? value)
+    {
+        var previous = historical ? Interlocked.Exchange(ref recoveryFailure, value) : Interlocked.Exchange(ref failure, value);
+        if (previous == value) return;
+        if (value is not null)
+            logger.LogError("ES/Daily {Lane} processing requires recovery; original inputs remain preserved: {Reason}",
+                historical ? "historical (new entries disabled)" : "current-session", value);
+        else if (previous is not null)
+            logger.LogInformation("ES/Daily {Lane} processing recovered from {Reason}", historical ? "historical" : "current-session", previous);
+    }
+
+    async Task<string?> DeliverAsync(EsDailyNativeInputQueue.Lease lease, CancellationToken token, bool historical)
+    {
+        using var deliveryTrace = Trace.StartActivity("esdaily.native.deliver");
+        deliveryTrace?.SetTag("ifm.source.ordinal.first", lease.Sources[0].SourceCursor?.Ordinal);
+        deliveryTrace?.SetTag("ifm.source.ordinal.last", lease.Sources[^1].SourceCursor?.Ordinal);
         var first = lease.Sources[0];
         if (lease.Sources.Any(source => source.ContractId != first.ContractId || source.ValueDate != first.ValueDate))
             throw new InvalidDataException("ES_DAILY.MIXED_NATIVE_SESSION_BATCH");
@@ -67,6 +127,7 @@ public sealed class EsDailyNativeIntake(EsDailyNativeInputQueue queue, EsDailySe
         StrategyPositionId? after = null;
         do
         {
+            using var positionTrace = Trace.StartActivity("esdaily.native.position_routes");
             var positions = await databases.TradeDb.GetOpenPositionsForEndOfDayAsync(after, 64, token).ConfigureAwait(false);
             foreach (var position in positions.Where(position => position.IsOpen
                 && position.DailyFuturesEntry?.EsDaily?.SessionId is { } id && id.Contract == first.ContractId && id.Date == first.ValueDate))
@@ -85,14 +146,19 @@ public sealed class EsDailyNativeIntake(EsDailyNativeInputQueue queue, EsDailySe
         } while (true);
         EsDailySessionDefinition? active;
         string? entryFailure = null;
-        try { active = await coordinator.ResolveAsync(broker.AccountAlias, fund, portfolio, first.ContractId, first.ValueDate, token).ConfigureAwait(false); }
+        try
+        {
+            using var resolutionTrace = Trace.StartActivity("esdaily.native.resolve_owner");
+            active = await coordinator.ResolveAsync(broker.AccountAlias, fund, portfolio, first.ContractId, first.ValueDate, token).ConfigureAwait(false);
+        }
         catch (InvalidOperationException error) when (routes.Count > 0)
         {
             // A publication/assignment outage must not suspend protection of an
             // already funded position under its frozen source and policy owner.
             active = null; entryFailure = error.Message;
         }
-        if (active is not null) routes[active.Id] = (active, options.Enabled && options.OpeningExecutionsEnabled && !options.LocalDecisionRuntimeEnabled);
+        if (active is not null) routes[active.Id] = (active, recovery.AllowsEntries(first.ValueDate, historical)
+            && options.Enabled && options.OpeningExecutionsEnabled && !options.LocalDecisionRuntimeEnabled);
         // No assignment and no existing ES/Daily exposure means this strategy has
         // no business owner for the input. It must not auto-provision one.
         if (routes.Count == 0) return null;
@@ -124,9 +190,13 @@ public sealed class EsDailyNativeIntake(EsDailyNativeInputQueue queue, EsDailySe
             }
             if (sources.Length > 0)
             {
-                var forwarded = await ingress.ForwardAsync(owner.Id, owner.Activation.SourceEpoch, sources, token, entries).ConfigureAwait(false);
-                if (owner.SourceInputsIncomplete || forwarded.NativeCursor!.IndicatorsUnavailable
-                    || forwarded.Frames.Any(frame => DateTime.UnixEpoch.AddTicks(frame.EventNs / 100) >= owner.Activation.RthOpenUtc
+                using var forwardTrace = Trace.StartActivity("esdaily.native.forward");
+                var forwarded = await ingress.ForwardAsync(owner.Id, owner.Activation.SourceEpoch, sources, token, entries, owner,
+                    fundedSessions.Contains(owner.Id)).ConfigureAwait(false);
+                var observed = forwarded.AllowInputRecovery ? await sessions.SessionAsync(owner.Id, token).ConfigureAwait(false)
+                    ?? throw new InvalidOperationException("ES_DAILY.RECOVERY_SESSION_RECEIPT_MISSING") : owner;
+                if (observed.SourceInputsIncomplete || forwarded.NativeCursor!.IndicatorsUnavailable
+                    || !forwarded.AllowInputRecovery && forwarded.Frames.Any(frame => DateTime.UnixEpoch.AddTicks(frame.EventNs / 100) >= owner.Activation.RthOpenUtc
                         && !EsDailyIndicatorCohort.IsCurrent(frame, allowPublicationDelay: true)))
                     entryFailure ??= "ES_DAILY.SESSION_ORIGINAL_INPUTS_INCOMPLETE";
             }
@@ -164,6 +234,7 @@ public sealed class EsDailyNativeIntake(EsDailyNativeInputQueue queue, EsDailySe
     public async ValueTask DisposeAsync()
     {
         Dispose();
+        await recovery.DisposeAsync().ConfigureAwait(false);
         await queue.DisposeAsync().ConfigureAwait(false);
     }
 }

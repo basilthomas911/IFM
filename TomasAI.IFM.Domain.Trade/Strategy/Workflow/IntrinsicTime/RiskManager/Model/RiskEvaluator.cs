@@ -44,11 +44,12 @@ public sealed class RiskEvaluator : IRiskEvaluator
                 && command.EsDailyStopEvidence is not null, "RM.ES_DAILY.STOP_SCOPE_INVALID");
             var evidence = command.EsDailyStopEvidence!;
             var expectedKind = evidence.Decision.Policy switch {
+                TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.MorningBear => TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind.MorningBear,
                 TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.Morning => TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind.MorningBull,
                 TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.BullFade => TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind.AfternoonBullFade,
                 TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.BearExtension => TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind.AfternoonBearExtension,
                 _ => throw new RiskCalculationException("RM.ES_DAILY.STOP_POLICY_INVALID") };
-            RiskUnitModel.Require(candidate.DeploymentKey == TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.ExecutionDeployment(expectedKind)
+            RiskUnitModel.Require(TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.IsExecutionDeployment(expectedKind, candidate.DeploymentKey)
                 && evidence.SessionId.Date == composition.DecisionContext.ValueDate
                 && evidence.Decision.SignalNs / 100 <= (command.EvaluatedAtUtc - DateTime.UnixEpoch).Ticks,
                 "RM.ES_DAILY.STOP_LINEAGE_INVALID");

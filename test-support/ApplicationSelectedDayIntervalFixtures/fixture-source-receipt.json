@@ -1,0 +1,31 @@
+{
+  "Version": 1,
+  "Scope": "CurrentCSharpWebSerialization_OwningDataReader_RecomputedAuthenticEarlyBearFacts_NotOriginalOldHttp",
+  "ContractSource": "C:\\repos\\IFM\\TomasAI.IFM.Application.Backtesting\\Results\\BacktestingResultsContracts.cs",
+  "ContractRawSha256": "db6f7ff0984e5e5ce449acb2ffd9f8e57b5a80d0e8ee55b33e12b21d4841a646",
+  "ContractNormalizedLfUtf8Sha256": "aea7ab90fc80d72af883b26e0a521893672308798479bb5453d9c5c36a4a81c6",
+  "Fixtures": [
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261206\\selected-day-interval-v5-current-web-fixtures-v1\\detail.json",
+      "Bytes": 10834,
+      "Sha256": "65011550d7ff7a8b86c79d054a5614fe16897d495b983801b0a4ffaaa8ed42c5"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261206\\selected-day-interval-v5-current-web-fixtures-v1\\fixture-provenance.json",
+      "Bytes": 965,
+      "Sha256": "b8c7a06f02ee7af46a60a1eebd8c5be01cef325a24d10e68bd2de73611339764"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261206\\selected-day-interval-v5-current-web-fixtures-v1\\index.json",
+      "Bytes": 8058,
+      "Sha256": "9d8bf00150af53d5712c1eb34712866579a8cd4917d09df5a41cd64d97b0356e"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261206\\selected-day-interval-v5-current-web-fixtures-v1\\positions.json",
+      "Bytes": 11808,
+      "Sha256": "06feeece505b8db89893c4aa6c3227d44517fd3f77cd19cd12461cea6f8107e4"
+    }
+  ],
+  "NoTradingFactsChanged": true,
+  "NoDatabaseOrPublicActions": true
+}

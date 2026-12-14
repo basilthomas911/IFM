@@ -28,7 +28,10 @@ public class MessagePackBinarySerializer : IBinarySerializer
     /// <param name="data">The value to serialize.</param>
     /// <returns>The serialized byte array, or null if <paramref name="data"/> is null.</returns>
     public byte[]? Serialize<TData>(TData data)
-        => data is null ? null : MessagePackSerializer.Serialize(data, Options);
+    {
+        using var trace = SerializationTelemetry.Source.StartActivity("serialization.binary.serialize");
+        return data is null ? null : MessagePackSerializer.Serialize(data, Options);
+    }
 
     /// <summary>
     /// Deserializes a MessagePack byte array to a value of type <typeparamref name="TData"/>.
@@ -38,6 +41,7 @@ public class MessagePackBinarySerializer : IBinarySerializer
     /// <returns>The deserialized value, or default if <paramref name="data"/> is null or empty.</returns>
     public TData? Deserialize<TData>(byte[] data)
     {
+        using var trace = SerializationTelemetry.Source.StartActivity("serialization.binary.deserialize");
         TData? result = default!;
         if (data is not null && data.Length > 0)
         {
@@ -50,7 +54,11 @@ public class MessagePackBinarySerializer : IBinarySerializer
     /// <summary>Reads an existing payload buffer using the standard compression-aware decoder.</summary>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1822", Justification = "Preserve the injected serializer instance API and overload call sites.")]
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "S2325", Justification = "Preserve the injected serializer instance API and overload call sites.")]
-    public T? Deserialize<T>(ReadOnlyMemory<byte> data) => data.IsEmpty ? default : MessagePackSerializer.Deserialize<T>(data, Options);
+    public T? Deserialize<T>(ReadOnlyMemory<byte> data)
+    {
+        using var trace = SerializationTelemetry.Source.StartActivity("serialization.binary.deserialize");
+        return data.IsEmpty ? default : MessagePackSerializer.Deserialize<T>(data, Options);
+    }
 
     /// <summary>Shared serializer for boundaries that do not own an injected serializer.</summary>
     public static MessagePackBinarySerializer Shared { get; } = new();
@@ -61,6 +69,7 @@ public class MessagePackBinarySerializer : IBinarySerializer
     /// <summary>Measures uncompressed MessagePack content with the standard resolver, independently of wire compression.</summary>
     public static int MeasureContent<T>(T value)
     {
+        using var trace = SerializationTelemetry.Source.StartActivity("serialization.binary.measure_content");
         var writer = new ArrayBufferWriter<byte>();
         MessagePackSerializer.Serialize(writer, value, ContentOptions);
         return writer.WrittenCount;
@@ -69,6 +78,7 @@ public class MessagePackBinarySerializer : IBinarySerializer
     /// <summary>Measures uncompressed MessagePack content using the value's concrete runtime contract.</summary>
     public static int MeasureContent(Type type, object value)
     {
+        using var trace = SerializationTelemetry.Source.StartActivity("serialization.binary.measure_content");
         ArgumentNullException.ThrowIfNull(type);
         ArgumentNullException.ThrowIfNull(value);
         var writer = new ArrayBufferWriter<byte>();
@@ -77,11 +87,16 @@ public class MessagePackBinarySerializer : IBinarySerializer
     }
 
     /// <summary>Encodes historical uncompressed bytes only for persisted digest compatibility.</summary>
-    public static byte[] SerializeHistoricalContent<T>(T value) => MessagePackSerializer.Serialize(value, ContentOptions);
+    public static byte[] SerializeHistoricalContent<T>(T value)
+    {
+        using var trace = SerializationTelemetry.Source.StartActivity("serialization.binary.serialize_historical");
+        return MessagePackSerializer.Serialize(value, ContentOptions);
+    }
 
     /// <summary>Measures the encoded payload with the exact options used by actor transport.</summary>
     public static int MeasureEncoded<T>(T value)
     {
+        using var trace = SerializationTelemetry.Source.StartActivity("serialization.binary.measure_encoded");
         var writer = new ArrayBufferWriter<byte>();
         MessagePackSerializer.Serialize(writer, value, Options);
         return writer.WrittenCount;

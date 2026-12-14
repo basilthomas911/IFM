@@ -6,6 +6,25 @@ namespace TomasAI.IFM.Application.TradeBroker.Mapping;
 /// <summary>Explicit mapping between application and provider-neutral framework contracts.</summary>
 public static class TradeBrokerMapper
 {
+    public static FrameworkSubmissionIdentity ToFramework(BrokerSubmissionIdentity value) => new(value.OperationId,
+        value.OwnerEpoch, value.Lane, value.DecisionId, value.ConsumptionKey, value.PortfolioId, value.FundId,
+        value.OrderId, value.TradeId, value.GrantId, value.GrantRevision);
+    public static BrokerSubmissionIdentity ToApplication(FrameworkSubmissionIdentity value) => new(value.OperationId,
+        value.OwnerEpoch, value.Lane, value.DecisionId, value.ConsumptionKey, value.PortfolioId, value.FundId,
+        value.OrderId, value.TradeId, value.GrantId, value.GrantRevision);
+    public static BrokerOrderRequest ToApplication(FrameworkOrderRequest value) => new(value.AccountAlias,
+        BrokerEnvironment.Emulator, value.BrokerOrderId, value.OperationId, value.ComponentId, (BrokerOrderShape)value.Shape,
+        value.IsClosing, [.. value.Legs.Select(leg => new BrokerOrderLeg(leg.LegId, leg.ContractId, leg.SignedQuantity,
+            leg.Strike, leg.Expiry, leg.PutCall, leg.CashMultiplier))], value.SignedNetDebitLimit, value.MinimumLimit,
+        value.MaximumLimit, value.TickIncrement, value.ValidUntilUtc, value.ApprovalHash, value.ContractReferenceHash,
+        value.RequiredCapital, value.MaximumLoss, (BrokerOrderType)value.OrderType, (BrokerAlgorithm)value.Algorithm,
+        value.TimeInForce, value.AlgorithmPace);
+    public static BrokerSubmissionRecovery ToApplication(FrameworkSubmissionRecovery value) => new(value.AccountAlias,
+        value.OwnerEpoch, value.BrokerGeneration, value.CommitRevision, value.ObservationSequence, ToApplication(value.Account),
+        [.. value.Orders.Select(order => new BrokerRecoveredSubmission(ToApplication(order.Request),
+            order.Identity is null ? null : ToApplication(order.Identity), order.Revision, order.FilledUnits, order.Filled, order.Cancelled))],
+        [.. value.Observations.Select(ToApplication)], [.. value.Identities.Select(ToApplication)],
+        [.. value.Receipts.Select(ToApplication)]);
     public static FrameworkMarketQuote ToFramework(BrokerMarketQuote value) => new(value.ContractId,
         value.Bid, value.Ask, value.BidSize, value.AskSize, value.MarketTimeUtc,
         value.SourceEpoch, value.SourceSequence, value.MarketDataSource);

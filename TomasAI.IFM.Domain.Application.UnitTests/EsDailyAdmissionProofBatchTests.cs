@@ -67,7 +67,7 @@ public sealed class EsDailyAdmissionProofBatchTests
                 Activation = new() { SourceEpoch = epoch }, Operations = [new(Guid.NewGuid(), "fixture operation")] } };
             var checkpoint = new EventStreamReadModel { EventVersion = 1, StreamVersion = 1, EventTypeName = snapshot.GetType().AssemblyQualifiedName!, EventData = EventLogMessagePackCodec.Shared.Serialize(snapshot) };
             Sessions.GetEventStreamIdFromDbAsync(id.CommandStream).Returns(new EventStreamIdReadModel(17, id.CommandStream));
-            Sessions.MapReduceActorEventStreamFromCreationWithCheckpointAsync<EsDailySessionCommandState, EsDailySessionStateSnapshottedEvent>(17,
+            Sessions.MapReduceActorEventStreamFromCreationWithCheckpointAsync<EsDailySessionCommandState, EsDailySessionStateSnapshottedEvent>(id.CommandStream,
                 Arg.Any<Action<IEnumerable<EventStreamReadModel>>>(), Arg.Any<CancellationToken>()).Returns(call =>
                 { call.ArgAt<Action<IEnumerable<EventStreamReadModel>>>(1)([checkpoint]); return ValueTask.CompletedTask; });
             var audited = data.GetProperty("Audit");

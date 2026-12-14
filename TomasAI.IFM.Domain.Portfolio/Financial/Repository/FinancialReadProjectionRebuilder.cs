@@ -7,7 +7,8 @@ namespace TomasAI.IFM.Domain.Portfolio.Financial.Repository;
 
 /// <summary>Offline reconstruction of financial read tables from complete persisted source facts. No broker or workflow dispatch.</summary>
 public sealed class FinancialReadProjectionRebuilder(LedgerConfigurationProjection configuration,LedgerFinancialProjection ledger,
-    CapacityFinancialProjection capacity,EmulatorExecutionStore emulator,FinancialAuthorityProjection authority,IFinancialHistoryProjection history,AccountingExportStore exports,BrokerAccountingIntentStore intents,FinancialProjectionBaseline baseline,PortfolioOrderCompositionProjection? composition=null)
+    CapacityFinancialProjection capacity,EmulatorExecutionStore emulator,FinancialAuthorityProjection authority,IFinancialHistoryProjection history,AccountingExportStore exports,BrokerAccountingIntentStore intents,FinancialProjectionBaseline baseline,PortfolioOrderCompositionProjection? composition=null,
+    TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Persistence.EsDailyStandingGrantStore? grants=null)
 {
     PortfolioOrderCompositionProjection RequireComposition()=>composition ?? throw new InvalidOperationException("Composition reconstruction service is required.");
 
@@ -38,6 +39,12 @@ public sealed class FinancialReadProjectionRebuilder(LedgerConfigurationProjecti
             if(source.EventId<=previous) throw new InvalidDataException("Persisted financial sources must be in ascending event-log order.");
             switch(source)
             {
+                case TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily.EsDailyStandingGrantIssuedEvent value:
+                    await (grants ?? throw new InvalidOperationException("Standing grant reconstruction service is required.")).ReplayAsync(value,token).ConfigureAwait(false); break;
+                case TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily.EsDailyStandingGrantRetiredEvent value:
+                    await (grants ?? throw new InvalidOperationException("Standing grant reconstruction service is required.")).ReplayAsync(value,token).ConfigureAwait(false); break;
+                case TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily.EsDailyStandingGrantRetirementRequestedEvent:
+                    break; // Technical recovery intent carries no released capacity or completed financial revision.
                 case PortfolioOrderCompositionCompletedEvent value: await (RequireComposition().ReplayAsync(value,token)).ConfigureAwait(false); break;
                 case PortfolioCloseOrderCompositionCompletedEvent value: await (RequireComposition().ReplayAsync(value,token)).ConfigureAwait(false); break;
                 case LedgerConfigurationCompletedEvent value: await (configuration.ReplayAsync(value,token)).ConfigureAwait(false); break;

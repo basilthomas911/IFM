@@ -20,6 +20,7 @@ public sealed class StoredSessionIndicatorWarmup(StoredSessionIndicatorSeedReade
     IMarketDataApi market, IDbContextFactory databases, IMarketSessionCalendar calendar, TimeProvider clock,
     ILogger<StoredSessionIndicatorWarmup> logger, IHostApplicationLifetime? lifetime = null, ApplicationAnalyticsScope? scope = null)
 {
+    internal const int BandSeedCount = 48;
     readonly System.Collections.Concurrent.ConcurrentDictionary<(DateOnly Date, string ContractId, TimeFrameType Frame), DateTimeOffset> completed = new();
     readonly System.Collections.Concurrent.ConcurrentDictionary<(DateOnly Date, string ContractId, TimeFrameType Frame), byte> shortSeeds = new();
     readonly System.Collections.Concurrent.ConcurrentDictionary<(string Contract, TimeFrameType Frame), string> failures = new();
@@ -185,11 +186,27 @@ public sealed class StoredSessionIndicatorWarmup(StoredSessionIndicatorSeedReade
         var id = new FuturesTradeSessionBarEntityId(series, frame);
         foreach (var bar in bars)
             _ = await ((IHistoricalObservationStore)databases.MarketDataDb).TryWriteObservationAsync(bar, token).ConfigureAwait(false);
+        await SeedBandActorsAsync(actors, id, bars, token).ConfigureAwait(false);
+    }
+
+    /// <summary>Commits the complete Bollinger checkpoint before EMA completion events can replay its historical prefix.</summary>
+    internal static async Task SeedBandActorsAsync(IActorService actors, FuturesTradeSessionBarEntityId id,
+        FuturesTradeSessionBarReadModel[] bars, CancellationToken token)
+    {
+        // EMA emits one completed source per historical observation. Their downstream BB
+        // requests must encounter this committed full-history checkpoint, rather than race it.
+        await SeedBandCheckpointAsync(actors, id, bars, token).ConfigureAwait(false);
         Require(await actors.RequestAsync<SeedFuturesEmaSignalsCommand, FuturesTradeSessionBarEntityId>(new()
         {
             CommandId = Guid.CreateVersion7(), PostEvents = true, EntityId = id, Observations = bars,
             Subject = new(ActorType.Command, SeedFuturesEmaSignalsCommand.Actor, SeedFuturesEmaSignalsCommand.Verb, id.Format())
         }, token).ConfigureAwait(false));
+    }
+
+    /// <summary>Awaits the owning full-history BB command before another producer emits historical EMA continuations.</summary>
+    internal static async Task SeedBandCheckpointAsync(IActorService actors, FuturesTradeSessionBarEntityId id,
+        FuturesTradeSessionBarReadModel[] bars, CancellationToken token)
+    {
         Require(await actors.RequestAsync<SeedFuturesBbSignalsCommand, FuturesTradeSessionBarEntityId>(new()
         {
             CommandId = Guid.CreateVersion7(), PostEvents = true, EntityId = id, Observations = bars,
@@ -260,9 +277,9 @@ public sealed class StoredSessionIndicatorWarmup(StoredSessionIndicatorSeedReade
         // A transport gap means local tick persistence may also be incomplete.
         // Repair must use the native owner's qualified full coverage, not aggregate
         // whatever subset of ticks survived the same overloaded realtime path.
-        var bars = acquiredSeed ?? await reader.ReadAtAsync(contractId, frame, 48, cutoff, token,
+        var bars = acquiredSeed ?? await reader.ReadAtAsync(contractId, frame, BandSeedCount, cutoff, token,
             requireQualifiedCurrentSession: requireNativeHistory).ConfigureAwait(false);
-        if (bars.Length != 48 || bars.Any(bar => !bar.IsComplete || !bar.IsValid)) return false;
+        if (bars.Length != BandSeedCount || bars.Any(bar => !bar.IsComplete || !bar.IsValid)) return false;
         var revision = SeedRevision(bars);
         var progress = seedProgress.AddOrUpdate((date, contractId, frame), _ => new(revision),
             (_, previous) => previous.Revision == revision ? previous : new(revision));

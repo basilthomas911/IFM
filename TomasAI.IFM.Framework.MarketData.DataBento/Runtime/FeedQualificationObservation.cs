@@ -9,6 +9,8 @@ public sealed record FeedQualificationObservation
     public required TimeSpan P99Latency { get; init; }
     public required TimeSpan P999Latency { get; init; }
     public long AllocatedBytesAfterWarmup { get; init; }
+    public long ReaderAllocatedBytesAfterWarmup { get; init; }
+    public long DrainAllocatedBytesAfterWarmup { get; init; }
     public long LostRecords { get; init; }
     public long OutOfOrderRecords { get; init; }
     public TimeSpan Duration { get; init; }

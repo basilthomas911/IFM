@@ -3,6 +3,8 @@ namespace TomasAI.IFM.Application.Storage.ConfigurationDb.Schema;
 /// <summary>Contains PostgreSQL schema and seed statements for ConfigurationDb.</summary>
 public static class ConfigurationSchemaSql
 {
+
+
     /// <summary>Creates the configuration baseline application schema objects.</summary>
     internal const string CreateConfigurationBaselineApplication =
         """
@@ -28,6 +30,28 @@ public static class ConfigurationSchemaSql
             FOREIGN KEY(owner_set_id,owner_version) REFERENCES reference_configuration.parameter_value_version(set_id,version),
             FOREIGN KEY(owner_set_id,owner_version,parent_path) REFERENCES reference_configuration.{2}(owner_set_id,owner_version,row_path), CHECK(parent_path IS NOT NULL), UNIQUE(owner_set_id,owner_version,parent_path,ordinal)
         );
+        """;
+
+    /// <summary>Adds the nullable fourth-policy presence bit without rewriting prior parameter payloads.</summary>
+    internal const string CreateEsDailyMorningBearPresence =
+        "ALTER TABLE reference_configuration.parameter_es_daily_strategy ADD COLUMN IF NOT EXISTS has_morning_bear boolean NOT NULL DEFAULT false;";
+
+    /// <summary>Creates a rebuildable exact-publication deployment ownership index.</summary>
+    internal const string CreateEsDailyDeploymentOwner =
+        """
+        CREATE TABLE IF NOT EXISTS reference_configuration.es_daily_deployment_owner (
+            deployment_id uuid PRIMARY KEY,
+            source_revision bigint NOT NULL CHECK (source_revision > 0),
+            portfolio_set_id uuid NULL,
+            portfolio_version integer NULL,
+            portfolio_component text NULL,
+            portfolio_sha256 text NULL,
+            CHECK ((portfolio_set_id IS NULL AND portfolio_version IS NULL AND portfolio_component IS NULL AND portfolio_sha256 IS NULL) OR (portfolio_set_id IS NOT NULL AND portfolio_version IS NOT NULL AND portfolio_version > 0 AND portfolio_component IS NOT NULL AND portfolio_sha256 IS NOT NULL))
+        );
+        CREATE INDEX IF NOT EXISTS ix_es_daily_deployment_owner_publication
+            ON reference_configuration.es_daily_deployment_owner
+            (portfolio_set_id,portfolio_version,portfolio_component,portfolio_sha256,deployment_id)
+            WHERE portfolio_set_id IS NOT NULL;
         """;
 
     /// <summary>Creates the generated ES/Daily parameter table with its ownership constraints.</summary>
@@ -2948,6 +2972,13 @@ public static class ConfigurationSchemaSql
     internal const string DropConfigurationBaselineApplication =
         """
         DROP TABLE IF EXISTS reference_configuration.configuration_baseline_application;
+        """;
+
+
+    /// <summary>Drops the rebuildable deployment ownership index.</summary>
+    internal const string DropEsDailyDeploymentOwner =
+        """
+        DROP TABLE IF EXISTS reference_configuration.es_daily_deployment_owner;
         """;
 
     /// <summary>Drops the supplied generated ES/Daily parameter table.</summary>

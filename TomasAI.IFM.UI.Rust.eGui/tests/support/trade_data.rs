@@ -216,6 +216,16 @@ async fn trade_workspace_publication_matches_hybrid_and_fences_stale_choices() {
         assert_eq!(context.remove(key),Some(if enabled {"True"}else{"False"}.into()));
         context.remove(&format!("{key}Reason")); managed_context.remove(key);
     }
+    // Submission now belongs to the backend-qualified blotter. The legacy
+    // workspace's local canSubmit flag is not a native workspace capability.
+    assert_eq!(managed_context.remove("canSubmit"),Some("True".into()));
+    assert!(!context.contains_key("canSubmit"));
+    // The native Change Trade dialog publishes its selected draft explicitly.
+    // Check those new fields exactly before comparing the shared display contract.
+    for (key, value) in [("changeBaseContract","ESZ6"),("changeEffectiveDate","2026-10-26"),
+        ("changeTradeClosing","false"),("changeTradeReference",""),("changeTradeType","ShortIronCondor")] {
+        assert_eq!(context.remove(key),Some(value.into()));
+    }
     assert_eq!(context, managed_context);
     assert_eq!(first.result.rows.len(), managed.rows.len());
     for (native, source) in first.result.rows.iter().zip(&managed.rows) {

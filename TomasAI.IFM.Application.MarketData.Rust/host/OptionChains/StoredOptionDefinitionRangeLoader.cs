@@ -1,4 +1,4 @@
-﻿// Application persistence/reference policy adapted from the current Host.
+// Application persistence/reference policy adapted from the current Host.
 // Provider acquisition is supplied by the native IMarketDataApi composition.
 ﻿
 using System.Globalization;
@@ -221,7 +221,7 @@ internal static class StoredOptionDefinitionRangeLoader
             definition.Exchange,
             multiplier?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
             expiry,
-            (double)strike,
+            global::TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.ToDouble(strike),
             call ? "Call" : "Put")
         {
             SchemaVersion = 1,

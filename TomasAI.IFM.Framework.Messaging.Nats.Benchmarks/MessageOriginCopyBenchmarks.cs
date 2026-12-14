@@ -8,7 +8,7 @@ namespace TomasAI.IFM.Framework.Messaging.Nats.Benchmarks;
 
 /// <summary>Measures provenance preservation separately from transport and payload serialization.</summary>
 [MemoryDiagnoser, ThreadingDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 public class MessageOriginCopyBenchmarks
 {
     CopyCommand source = null!;

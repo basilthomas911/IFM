@@ -9,7 +9,11 @@ public sealed record ResultFillFact(Guid ExecutionFillId, Guid ExecutionAttemptI
     decimal Price, decimal CommissionUsd, DateTimeOffset FilledAtUtc);
 public sealed record ResultTradeFact(string PositionId, string TradeId, Guid OpeningExecutionAttemptId,
     string Policy, string ContractId, decimal CashMultiplier, Guid DecisionId, Guid OpeningWorkflowId,
-    string DetectorPolicy, DateOnly EntryValueDate, ResultFillFact[] OpeningFills, ResultFillFact[] ClosingFills);
+    string DetectorPolicy, DateOnly EntryValueDate, ResultFillFact[] OpeningFills, ResultFillFact[] ClosingFills)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public BacktestingResultExecutionContext? ExecutionContext { get; init; }
+}
 public sealed record ResultJournalFact(long JournalId, long FinancialRevision, DateOnly ValueDate,
     DateTimeOffset CommittedAtUtc, decimal GrossDeltaUsd, decimal FeeDeltaUsd, decimal CashDeltaUsd = 0, decimal ExternalFlowUsd = 0);
 public sealed record ResultClosedCashflow(string TradeId, DateTimeOffset ClosedAtUtc, decimal GrossUsd, decimal FeesUsd)
@@ -26,6 +30,8 @@ public static class BacktestingResultMetrics
     const string ClosedBasis = "VerifiedAcceptedClosedRoundTrips.v1;wholeTradeAllocatedOnFinalCloseCmeValueDate;feesOnce";
     const string LedgerBasis = "CommittedLedgerValueDate.v1;originalReversalDeltas;fundingExcluded";
     const string DrawdownBasis = "WithinPeriodClosedEquityDrawdown.v1;simultaneousCloseCashflowsBucketed;notMarkedOrTickDrawdown";
+    const string EntryCohortBasis = "AcceptedOpeningPositionEntryCohort.v1;distinctPositionsWithFirstAcceptedOpeningFillAtOrBeforeCutoff;firstFillCmeValueDateInPeriod";
+    const string RemainingQuantityBasis = EntryCohortBasis + ";absoluteRemainingContractsAtCutoff;openingAndClosingFillsThroughCutoffOnly;notCloseDateCohort";
     static string Number(decimal value) => value.ToString("0.############################", CultureInfo.InvariantCulture);
     static BacktestingResultMetric Metric(decimal value, string unit, string basis) => new(Number(value), unit, basis, null);
     static BacktestingResultMetric Missing(string unit, string basis, string reason) => new(null, unit, basis, reason);
@@ -81,6 +87,10 @@ public static class BacktestingResultMetrics
             throw new InvalidDataException("BACKTEST.RESULTS.DUPLICATE_TRADE_OR_FILL");
         var closed = trades.Select(trade => ClosedAt(trade, cutoff)).OfType<ResultClosedCashflow>()
             .Where(trade => InPeriod(operationalDate(trade.ClosedAtUtc))).ToArray();
+        var entryCohort = trades.Select(trade => (Trade: trade, Opening: trade.OpeningFills.Where(fill => fill.FilledAtUtc <= cutoff).ToArray()))
+            .Where(value => value.Opening.Length != 0 && InPeriod(operationalDate(value.Opening.Min(fill => fill.FilledAtUtc)))).ToArray();
+        var remainingQuantity = entryCohort.Sum(value => Math.Abs(value.Opening.Sum(fill => (decimal)fill.SignedQuantity)
+            + value.Trade.ClosingFills.Where(fill => fill.FilledAtUtc <= cutoff).Sum(fill => (decimal)fill.SignedQuantity)));
         var ledger = journals.Where(journal => journal.CommittedAtUtc <= cutoff && InPeriod(journal.ValueDate)).ToArray();
         if (journals.Select(journal => journal.JournalId).Distinct().Count() != journals.Count
             || journals.Any(journal => journal.JournalId <= 0 || journal.FinancialRevision <= 0 || journal.ValueDate == default))
@@ -94,6 +104,8 @@ public static class BacktestingResultMetrics
         }
         var result = new Dictionary<string, BacktestingResultMetric>(StringComparer.Ordinal)
         {
+            ["openedPositions"] = Metric(entryCohort.Length, "count", EntryCohortBasis),
+            ["openQuantity"] = Metric(remainingQuantity, "contracts", RemainingQuantityBasis),
             ["closedTrades"] = Metric(closed.Length, "count", ClosedBasis),
             ["wins"] = Metric(wins, "count", ClosedBasis), ["losses"] = Metric(losses, "count", ClosedBasis),
             ["breakevens"] = Metric(closed.Length - wins - losses, "count", ClosedBasis),

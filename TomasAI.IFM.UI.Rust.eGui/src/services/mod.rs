@@ -11,6 +11,7 @@ pub mod broker_preview_display;
 pub mod broker_market_display;
 pub mod broker_market_metrics;
 pub mod business_context;
+mod candidate_canonical;
 pub mod composer_market;
 pub mod dashboard_health;
 pub mod database_backup;

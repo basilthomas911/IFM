@@ -218,5 +218,85 @@ public sealed class ReplayRequiredProjectionReconciliationTests
         Assert.False(result.Summary.Reconciled);
         Assert.Contains(result.Summary.Differences, item => item.Contains("changed", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public void FullDayCapacityRemainsAnExplicitBound()
+        => Assert.Equal(4_194_304, ReplayRequiredProjectionReconciliation.MaximumPages * 128);
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(32769)]
+    public void InternalBudgetCannotDisableOrExpandTheProductionBound(int budget)
+        => Assert.Throws<ArgumentOutOfRangeException>(() => new ReplayRequiredProjectionReconciliation(
+            Substitute.For<IEventSourceActorDbReadContext>(), () => Plan, budget));
+
+    static RequiredProjectionAuditRow[] FullPage(long fence)
+        => Enumerable.Range(1, 128).Select(id => Row(id) with { SourceFence = fence }).ToArray();
+
+    [Fact]
+    public async Task FullPageNeedsAnObservedEndBeforeItCanPass()
+    {
+        var db = Substitute.For<IEventSourceActorDbReadContext>();
+        db.ReadRequiredProjectionAuditPageAsync(0, long.MaxValue, 128, Arg.Any<CancellationToken>()).Returns(FullPage(128));
+        db.ReadRequiredProjectionAuditPageAsync(128, 128, 128, Arg.Any<CancellationToken>()).Returns(Array.Empty<RequiredProjectionAuditRow>());
+        db.ReadRequiredProjectionAuditPageAsync(128, long.MaxValue, 1, Arg.Any<CancellationToken>()).Returns(Array.Empty<RequiredProjectionAuditRow>());
+        var result = await new ReplayRequiredProjectionReconciliation(db, () => Plan, 2).CaptureAsync(default);
+        Assert.True(result.Summary.Reconciled, string.Join("; ", result.Summary.Differences));
+        Assert.Equal(128, result.Summary.SourcesInspected);
+        Assert.Equal(128, result.Summary.Completed);
+        Assert.Equal(3, db.ReceivedCalls().Count());
+    }
+
+    [Fact]
+    public async Task BudgetExhaustionFailsEvenWhenEveryInspectedDispositionIsSuccessful()
+    {
+        var db = Substitute.For<IEventSourceActorDbReadContext>();
+        db.ReadRequiredProjectionAuditPageAsync(0, long.MaxValue, 128, Arg.Any<CancellationToken>()).Returns(FullPage(129));
+        var result = await new ReplayRequiredProjectionReconciliation(db, () => Plan, 1).CaptureAsync(default);
+        Assert.False(result.Summary.Reconciled);
+        Assert.Equal(128, result.Summary.Completed);
+        Assert.Contains(result.Summary.Differences, item => item.Contains("page bound", StringComparison.Ordinal));
+        Assert.Single(db.ReceivedCalls());
+    }
+
+    [Fact]
+    public async Task PagedReadStillRejectsAChangedSourceFence()
+    {
+        var db = Substitute.For<IEventSourceActorDbReadContext>();
+        db.ReadRequiredProjectionAuditPageAsync(0, long.MaxValue, 128, Arg.Any<CancellationToken>()).Returns(FullPage(129));
+        db.ReadRequiredProjectionAuditPageAsync(128, 129, 128, Arg.Any<CancellationToken>()).Returns(new[] { Row(129) with { SourceFence = 130 } });
+        var error = await Assert.ThrowsAsync<InvalidDataException>(() =>
+            new ReplayRequiredProjectionReconciliation(db, () => Plan, 2).CaptureAsync(default));
+        Assert.Equal("BACKTEST.REQUIRED_PROJECTIONS.SOURCE_FENCE_CHANGED", error.Message);
+    }
+
+    [Fact]
+    public async Task CancellationBetweenPagesCannotBecomeAnIncompleteSuccess()
+    {
+        using var cancellation = new CancellationTokenSource();
+        var db = Substitute.For<IEventSourceActorDbReadContext>();
+        db.ReadRequiredProjectionAuditPageAsync(0, long.MaxValue, 128, cancellation.Token).Returns(_ =>
+        {
+            cancellation.Cancel();
+            return FullPage(129);
+        });
+        var error = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            new ReplayRequiredProjectionReconciliation(db, () => Plan, 2).CaptureAsync(cancellation.Token));
+        Assert.Equal(cancellation.Token, error.CancellationToken);
+        Assert.Single(db.ReceivedCalls());
+    }
+
+    [Fact]
+    public async Task ObservedEndDoesNotBypassTheAdvancedFenceProbe()
+    {
+        var db = Substitute.For<IEventSourceActorDbReadContext>();
+        db.ReadRequiredProjectionAuditPageAsync(0, long.MaxValue, 128, Arg.Any<CancellationToken>()).Returns(FullPage(128));
+        db.ReadRequiredProjectionAuditPageAsync(128, 128, 128, Arg.Any<CancellationToken>()).Returns(Array.Empty<RequiredProjectionAuditRow>());
+        db.ReadRequiredProjectionAuditPageAsync(128, long.MaxValue, 1, Arg.Any<CancellationToken>()).Returns(new[] { Row(129) with { SourceFence = 129 } });
+        var result = await new ReplayRequiredProjectionReconciliation(db, () => Plan, 2).CaptureAsync(default);
+        Assert.False(result.Summary.Reconciled);
+        Assert.Contains(result.Summary.Differences, item => item.Contains("advanced", StringComparison.Ordinal));
+    }
 }
 

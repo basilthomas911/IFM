@@ -11,6 +11,24 @@ namespace TomasAI.IFM.UI.Net.Views.App;
 /// </summary>
 public partial class MarketDataView : DarkTradingView
 {
+        static void ConfigureLine(
+            System.Windows.Forms.DataVisualization.Charting.Series series,
+            string name,
+            System.Drawing.Color color,
+            bool visibleInLegend)
+        {
+            series.BorderWidth = 2;
+            series.ChartArea = "ChartArea1";
+            series.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line;
+            series.Color = color;
+            series.IsVisibleInLegend = visibleInLegend;
+            series.Legend = "Legend1";
+            series.Name = name;
+            series.XValueType = System.Windows.Forms.DataVisualization.Charting.ChartValueType.Date;
+            series.YAxisType = System.Windows.Forms.DataVisualization.Charting.AxisType.Secondary;
+            series.YValueType = System.Windows.Forms.DataVisualization.Charting.ChartValueType.Double;
+        }
+
     public MarketDataView()
     {
         InitializeComponent();

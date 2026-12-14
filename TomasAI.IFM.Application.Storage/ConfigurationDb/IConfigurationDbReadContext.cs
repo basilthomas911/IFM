@@ -16,6 +16,12 @@ namespace TomasAI.IFM.Application.Storage.ConfigurationDb;
 /// </summary>
 public interface IConfigurationDbReadContext
 {
+    /// <summary>Reads at most two deployment owners for one exact immutable portfolio publication.</summary>
+    /// <param name="portfolio">The exact published portfolio reference.</param>
+    /// <param name="token">Cancels the database read.</param>
+    /// <returns>The matching committed deployment identities, capped at two to detect ambiguity.</returns>
+    Task<Guid[]> GetEsDailyDeploymentOwnersAsync(ParameterVersionRef portfolio, CancellationToken token = default);
+
     /// <summary>Captures the locked configuration tables, event-log cut, and lookup sequence state.</summary>
     /// <param name="transaction">The caller's enlisted event transaction.</param>
     /// <param name="cancellationToken">Cancels the database operation.</param>

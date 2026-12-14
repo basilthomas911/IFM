@@ -30,7 +30,7 @@ if (args.Contains("--file-cold-consumer-benchmarks", StringComparer.Ordinal))
 {
     var root = Environment.GetEnvironmentVariable("IFM_RT_COLD_BENCH_ROOT") ?? throw new InvalidOperationException("Explicit benchmark directory required.");
     var config = DefaultConfig.Instance.WithArtifactsPath(Path.Combine(root,"bdn")).AddJob(Job.Default.WithId("FileCold3000")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(1).WithIterationCount(10).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.FileColdConsumerBenchmarks>(config);
     return;
@@ -56,7 +56,7 @@ if (args.Contains("--verify-workflow-boundary-coverage", StringComparer.Ordinal)
 if (args.Contains("--workflow-boundary-coverage-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("WorkflowBoundaryCoverage")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(2).WithIterationCount(5).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.WorkflowBoundaryCoverageBenchmarks>(configuration);
     return;
@@ -105,7 +105,7 @@ if (args.Length == 5 && args[0] == "--profile-durable-mailbox")
 if (args.Contains("--iti-ordered-source-batch-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("ItiOrderedSourceBatch")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(2).WithIterationCount(5).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.ItiOrderedSourceBatchBenchmarks>(configuration);
     return;
@@ -130,7 +130,7 @@ if (args.Contains("--measure-durable-mailbox-ownership", StringComparer.Ordinal)
 if (args.Contains("--dataset-source-admission-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("DatasetSourceAdmission")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(4096).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.DatasetSourceAdmissionBenchmarks>(configuration);
     return;
@@ -138,7 +138,7 @@ if (args.Contains("--dataset-source-admission-benchmarks", StringComparer.Ordina
 if (args.Contains("--durable-mailbox-ownership-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("DurableMailboxOwnership")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(2).WithIterationCount(5).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.DurableMailboxOwnershipBenchmarks>(configuration);
     return;
@@ -146,7 +146,7 @@ if (args.Contains("--durable-mailbox-ownership-benchmarks", StringComparer.Ordin
 if (args.Contains("--workflow-publication-replay-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("WorkflowPublicationReplay")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(2).WithIterationCount(5).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.WorkflowPublicationReplayBenchmarks>(configuration);
     return;
@@ -154,7 +154,7 @@ if (args.Contains("--workflow-publication-replay-benchmarks", StringComparer.Ord
 if (args.Contains("--destination-plan-replay-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("DestinationPlanReplay")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(2).WithIterationCount(5).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.DestinationPlanReplayBenchmarks>(configuration);
     return;
@@ -175,7 +175,7 @@ if (args.Contains("--workflow-regime-completion-benchmarks",StringComparer.Ordin
         SmallRequestBytes=MessagePack.MessagePackSerializer.Serialize(TomasAI.IFM.TestSupport.WorkflowDispatchDeliveryFixture.RegimeFunctionInput()).Length};
     File.WriteAllText("C:/repos/IFM/.artifacts/realtime-mailboxes/20261125-safety/workflow-regime-completion-request-sizes.json",System.Text.Json.JsonSerializer.Serialize(sizes));
     var configuration=DefaultConfig.Instance.AddJob(Job.Default.WithId("WorkflowRegimeCompletion")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(5).WithIterationCount(8).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.WorkflowRegimeCompletionBenchmarks>(configuration);return;
 }
@@ -196,7 +196,7 @@ if (args.Contains("--workflow-regime-function-benchmarks",StringComparer.Ordinal
         SmallRequestBytes=MessagePack.MessagePackSerializer.Serialize(TomasAI.IFM.TestSupport.WorkflowDispatchDeliveryFixture.RegimeFunctionInput()).Length};
     File.WriteAllText("C:/repos/IFM/.artifacts/realtime-mailboxes/20261125-safety/workflow-regime-function-request-sizes.json",System.Text.Json.JsonSerializer.Serialize(sizes));
     var configuration=DefaultConfig.Instance.AddJob(Job.Default.WithId("WorkflowRegimeFunction")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(5).WithIterationCount(8).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.WorkflowRegimeFunctionBenchmarks>(configuration);return;
 }
@@ -217,7 +217,7 @@ if (args.Contains("--workflow-assessment-function-benchmarks",StringComparer.Ord
         SmallRequestBytes=MessagePack.MessagePackSerializer.Serialize(TomasAI.IFM.TestSupport.WorkflowDispatchDeliveryFixture.AssessmentFunctionInput()).Length};
     File.WriteAllText("C:/repos/IFM/.artifacts/realtime-mailboxes/20261124-safety/workflow-assessment-function-request-sizes.json",System.Text.Json.JsonSerializer.Serialize(sizes));
     var configuration=DefaultConfig.Instance.AddJob(Job.Default.WithId("WorkflowAssessmentFunction")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(5).WithIterationCount(8).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.WorkflowAssessmentFunctionBenchmarks>(configuration);return;
 }
@@ -238,7 +238,7 @@ if (args.Contains("--workflow-selection-function-benchmarks",StringComparer.Ordi
         SmallRequestBytes=MessagePack.MessagePackSerializer.Serialize(TomasAI.IFM.TestSupport.WorkflowDispatchDeliveryFixture.SelectionFunctionInput().State.SelectionDispatch!).Length};
     File.WriteAllText("C:/repos/IFM/.artifacts/realtime-mailboxes/20261124-safety/workflow-selection-function-request-sizes.json",System.Text.Json.JsonSerializer.Serialize(sizes));
     var configuration=DefaultConfig.Instance.AddJob(Job.Default.WithId("WorkflowSelectionFunction")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(5).WithIterationCount(8).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.WorkflowSelectionFunctionBenchmarks>(configuration);return;
 }
@@ -259,7 +259,7 @@ if (args.Contains("--workflow-composition-function-benchmarks",StringComparer.Or
         SmallRequestBytes=MessagePack.MessagePackSerializer.Serialize(TomasAI.IFM.TestSupport.WorkflowDispatchDeliveryFixture.CompositionFunctionInput().State.CompositionExecution!).Length};
     File.WriteAllText("C:/repos/IFM/.artifacts/realtime-mailboxes/20261124-safety/workflow-composition-function-request-sizes.json",System.Text.Json.JsonSerializer.Serialize(sizes));
     var configuration=DefaultConfig.Instance.AddJob(Job.Default.WithId("WorkflowCompositionFunction")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(5).WithIterationCount(8).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.WorkflowCompositionFunctionBenchmarks>(configuration);return;
 }
@@ -275,7 +275,7 @@ if (args.Contains("--verify-workflow-reservation",StringComparer.Ordinal))
 if (args.Contains("--workflow-reservation-benchmarks",StringComparer.Ordinal))
 {
     var configuration=DefaultConfig.Instance.AddJob(Job.Default.WithId("WorkflowReservation")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(5).WithIterationCount(8).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.WorkflowReservationBenchmarks>(configuration);return;
 }
@@ -291,7 +291,7 @@ if (args.Contains("--verify-workflow-market-condition",StringComparer.Ordinal))
 if (args.Contains("--workflow-market-condition-benchmarks",StringComparer.Ordinal))
 {
     var configuration=DefaultConfig.Instance.AddJob(Job.Default.WithId("WorkflowMarketCondition")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(5).WithIterationCount(8).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.WorkflowMarketConditionBenchmarks>(configuration);return;
 }
@@ -307,7 +307,7 @@ if (args.Contains("--verify-workflow-composition",StringComparer.Ordinal))
 if (args.Contains("--workflow-composition-benchmarks",StringComparer.Ordinal))
 {
     var configuration=DefaultConfig.Instance.AddJob(Job.Default.WithId("WorkflowComposition")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(5).WithIterationCount(8).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.WorkflowCompositionBenchmarks>(configuration);return;
 }
@@ -324,7 +324,7 @@ if (args.Contains("--verify-workflow-initialization",StringComparer.Ordinal))
 if (args.Contains("--workflow-initialization-benchmarks",StringComparer.Ordinal))
 {
     var configuration=DefaultConfig.Instance.AddJob(Job.Default.WithId("WorkflowInitialization")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(5).WithIterationCount(8).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.WorkflowInitializationBenchmarks>(configuration);return;
 }
@@ -341,7 +341,7 @@ if (args.Contains("--verify-workflow-dispatch",StringComparer.Ordinal))
 if (args.Contains("--workflow-dispatch-benchmarks",StringComparer.Ordinal))
 {
     var configuration=DefaultConfig.Instance.AddJob(Job.Default.WithId("WorkflowDispatchSettlement")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(5).WithIterationCount(8).WithInvocationCount(2048).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.WorkflowDispatchBenchmarks>(configuration);return;
 }
@@ -358,7 +358,7 @@ if (args.Contains("--verify-broker-observations",StringComparer.Ordinal))
 if (args.Contains("--broker-observation-benchmarks",StringComparer.Ordinal))
 {
     var configuration=DefaultConfig.Instance.AddJob(Job.Default.WithId("BrokerObservationPublication")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(5).WithIterationCount(8).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.BrokerObservationBenchmarks>(configuration);return;
 }
@@ -374,7 +374,7 @@ if (args.Contains("--verify-emulator-checkpoint",StringComparer.Ordinal))
 if (args.Contains("--emulator-checkpoint-benchmarks",StringComparer.Ordinal))
 {
     var configuration=DefaultConfig.Instance.AddJob(Job.Default.WithId("EmulatorCheckpoint")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(5).WithIterationCount(8).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.EmulatorCheckpointBenchmarks>(configuration);return;
 }
@@ -389,7 +389,7 @@ if (args.Contains("--verify-broker-order-settlement",StringComparer.Ordinal))
 if (args.Contains("--broker-order-settlement-benchmarks",StringComparer.Ordinal))
 {
     var configuration=DefaultConfig.Instance.AddJob(Job.Default.WithId("BrokerOrderSettlement")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(10).WithIterationCount(8).WithInvocationCount(4096).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.BrokerOrderSettlementBenchmarks>(configuration);return;
 }
@@ -404,7 +404,7 @@ if (args.Contains("--verify-option-routing",StringComparer.Ordinal))
 if (args.Contains("--option-routing-benchmarks", StringComparer.Ordinal))
 {
     var configuration=DefaultConfig.Instance.AddJob(Job.Default.WithId("FuturesOptionRouting")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(10).WithIterationCount(8).WithInvocationCount(64).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.FuturesOptionRoutingBenchmarks>(configuration);return;
 }
@@ -419,7 +419,7 @@ if (args.Contains("--verify-futures-routing",StringComparer.Ordinal))
 if (args.Contains("--futures-routing-benchmarks", StringComparer.Ordinal))
 {
     var configuration=DefaultConfig.Instance.AddJob(Job.Default.WithId("FuturesRouting")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(10).WithIterationCount(8).WithInvocationCount(64).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.FuturesRoutingBenchmarks>(configuration);return;
 }
@@ -434,7 +434,7 @@ if (args.Contains("--verify-daily-exit-intents",StringComparer.Ordinal))
 if (args.Contains("--daily-exit-intent-benchmarks",StringComparer.Ordinal))
 {
     var configuration=DefaultConfig.Instance.AddJob(Job.Default.WithId("DailyFuturesExitIntent")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(10).WithIterationCount(8).WithInvocationCount(64).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.DailyFuturesExitIntentBenchmarks>(configuration);return;
 }
@@ -449,7 +449,7 @@ if (args.Contains("--verify-futures-position-settlement", StringComparer.Ordinal
 if (args.Contains("--futures-position-settlement-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("FuturesPositionSettlement")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(10).WithIterationCount(8).WithInvocationCount(4096).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.FuturesPositionSettlementBenchmarks>(configuration);
     return;
@@ -465,7 +465,7 @@ if (args.Contains("--verify-vertical-position-settlement", StringComparer.Ordina
 if (args.Contains("--vertical-position-settlement-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("VerticalSpreadPositionSettlement")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(10).WithIterationCount(8).WithInvocationCount(4096).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.VerticalSpreadPositionSettlementBenchmarks>(configuration);
     return;
@@ -481,7 +481,7 @@ if (args.Contains("--verify-iron-condor-plan-publication", StringComparer.Ordina
 if (args.Contains("--iron-condor-plan-publication-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("IronCondorPlanPublication")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(10).WithIterationCount(8).WithInvocationCount(64).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.IronCondorPlanPublicationBenchmarks>(configuration);
     return;
@@ -497,7 +497,7 @@ if (args.Contains("--verify-iron-condor-position-replay", StringComparer.Ordinal
 if (args.Contains("--iron-condor-position-replay-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("IronCondorPositionReplay")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(10).WithIterationCount(8).WithInvocationCount(64).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.IronCondorPositionReplayBenchmarks>(configuration);
     return;
@@ -513,7 +513,7 @@ if (args.Contains("--verify-iron-condor-position-settlement", StringComparer.Ord
 if (args.Contains("--iron-condor-position-settlement-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("IronCondorPositionSettlement")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(10).WithIterationCount(8).WithInvocationCount(4096).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.IronCondorPositionSettlementBenchmarks>(configuration);
     return;
@@ -533,7 +533,7 @@ if (args.Contains("--verify-tick-storage-settlement", StringComparer.Ordinal))
 if (args.Contains("--tick-storage-settlement-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("TickStorageSettlement")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(5).WithIterationCount(8).WithInvocationCount(4096).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.TickStorageSettlementBenchmarks>(configuration);
     return;
@@ -549,7 +549,7 @@ if (args.Contains("--verify-option-trade-settlement", StringComparer.Ordinal))
 if (args.Contains("--option-trade-settlement-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("OptionTradeSettlement")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(5).WithIterationCount(8).WithInvocationCount(4096).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.OptionTradeSettlementBenchmarks>(configuration);
     return;
@@ -565,7 +565,7 @@ if (args.Contains("--verify-buffered-eod", StringComparer.Ordinal))
 if (args.Contains("--buffered-eod-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("BufferedEod")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(3).WithIterationCount(10).WithInvocationCount(1).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkRunner.Run<TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.BufferedEodBenchmarks>(configuration);
     return;
@@ -583,7 +583,7 @@ if (args.Contains("--verify-eod-settlement", StringComparer.Ordinal))
 if (args.Contains("--eod-settlement-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("EodSettlement")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(5).WithIterationCount(8).WithInvocationCount(8192).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkSwitcher.FromTypes([
         typeof(TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.EodWorkerSettlementBenchmarks),
@@ -605,7 +605,7 @@ if (args.Contains("--verify-iti-settlement", StringComparer.Ordinal))
 if (args.Contains("--iti-settlement-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("ItiSettlement")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(8).WithIterationCount(8).WithInvocationCount(64).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkSwitcher.FromTypes([typeof(TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.ItiSettlementBenchmarks)])
         .Run(args.Where(arg => arg != "--iti-settlement-benchmarks").ToArray(), configuration);
@@ -620,7 +620,7 @@ if (args.Length == 4 && args[0] == "--indicator-settlement-crash-child")
 if (args.Contains("--indicator-settlement-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("IndicatorSettlement")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(8).WithIterationCount(8).WithInvocationCount(4096).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkSwitcher.FromTypes([typeof(TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.IndicatorSettlementBenchmarks)])
         .Run(args.Where(arg => arg != "--indicator-settlement-benchmarks").ToArray(), configuration);
@@ -653,7 +653,7 @@ if (args.Contains("--verify-tdi-receipts", StringComparer.Ordinal))
 if (args.Contains("--tdi-receipt-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("TdiReceipt")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(8).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkSwitcher.FromTypes([typeof(TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.TdiReceiptBenchmarks)])
         .Run(args.Where(arg => arg != "--tdi-receipt-benchmarks").ToArray(), configuration);
@@ -689,7 +689,7 @@ if (args.Contains("--verify-bar-recovery-crash", StringComparer.Ordinal))
 if (args.Contains("--bar-scheduler-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("BarScheduler")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(8).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkSwitcher.FromTypes([typeof(TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.BarSchedulerBenchmarks)])
         .Run(args.Where(arg => arg != "--bar-scheduler-benchmarks").ToArray(), configuration);
@@ -706,7 +706,7 @@ if (args.Contains("--verify-bar-scheduler-benchmarks", StringComparer.Ordinal))
 if (args.Contains("--bar-checkpoint-benchmarks", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("BarCheckpoint")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(16).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkSwitcher.FromTypes([typeof(TomasAI.IFM.Application.Api.Server.Benchmarks.RealtimeMailboxes.BarCheckpointBenchmarks)])
         .Run(args.Where(arg => arg != "--bar-checkpoint-benchmarks").ToArray(), configuration);
@@ -716,7 +716,7 @@ if (args.Contains("--bar-checkpoint-benchmarks", StringComparer.Ordinal))
 if (args.Contains("--realtime-mailbox-transport-probe", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("RealtimeMailboxTransportProbe")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(8).WithUnrollFactor(1).WithGcForce(false));
     try
     {
@@ -768,7 +768,7 @@ if (args.Contains("--verify-tradeplan-wave", StringComparer.Ordinal))
 if (args.Contains("--tradeplan-live-wave", StringComparer.Ordinal))
 {
     var configuration = DefaultConfig.Instance.AddJob(Job.Default.WithId("TradePlanLiveWave")
-        .WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(8).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkSwitcher.FromTypes([typeof(TomasAI.IFM.Application.Api.Server.Benchmarks.PerformanceWave.TradePlanPageWaveBenchmarks)])
         .Run(args.Where(arg => arg != "--tradeplan-live-wave").ToArray(), configuration);
@@ -778,7 +778,7 @@ if (args.Contains("--tradeplan-live-wave", StringComparer.Ordinal))
 if (args.Contains("--performance-wave", StringComparer.Ordinal))
 {
     var configuration = BenchmarkDotNet.Configs.DefaultConfig.Instance.AddJob(BenchmarkDotNet.Jobs.Job.Default
-        .WithId("ApiPerformanceWave").WithToolchain(BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.Instance)
+        .WithId("ApiPerformanceWave").WithToolchain(BenchmarkToolchains.InProcess)
         .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(16).WithUnrollFactor(1).WithGcForce(false));
     BenchmarkSwitcher.FromTypes([
         typeof(TomasAI.IFM.Application.Api.Server.Benchmarks.PerformanceWave.OriginWaveBenchmarks),
@@ -1019,3 +1019,12 @@ if (args.Contains("--verify-resident-process-restart", StringComparer.Ordinal))
     return;
 }
 BenchmarkSwitcher.FromAssembly(typeof(TomasAI.IFM.Application.Api.Server.Benchmarks.ActorHealthJsonBenchmarks).Assembly).Run(args);
+
+
+static class BenchmarkToolchains
+{
+    internal static readonly BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain InProcess =
+        BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitToolchain.From(
+            BenchmarkDotNet.Environments.CoreRuntime.Core11_0,
+            new BenchmarkDotNet.Toolchains.InProcess.NoEmit.InProcessNoEmitSettings());
+}

@@ -34,7 +34,17 @@ public sealed class ReplayRequiredProjectionReconciliation(IEventSourceActorDbRe
     Func<SupervisorProjectionContractPlan> capturePlan)
 {
     const int PageSize = 128;
-    const int MaximumPages = 8192;
+    // Explicit single-run capacity: 4,194,304 source instances, not an unlimited scan.
+    // Keep page materialization bounded; hitting this budget still fails reconciliation.
+    internal const int MaximumPages = 32768;
+    readonly int pageBudget = MaximumPages;
+
+    internal ReplayRequiredProjectionReconciliation(IEventSourceActorDbReadContext source,
+        Func<SupervisorProjectionContractPlan> capturePlan, int pageBudget) : this(source, capturePlan)
+    {
+        if (pageBudget is < 1 or > MaximumPages) throw new ArgumentOutOfRangeException(nameof(pageBudget));
+        this.pageBudget = pageBudget;
+    }
 
     public async Task<ReplayRequiredProjectionEvidence> CaptureAsync(CancellationToken token)
     {
@@ -47,7 +57,7 @@ public sealed class ReplayRequiredProjectionReconciliation(IEventSourceActorDbRe
         long cursor = 0, fence = long.MaxValue;
         var inspected = 0;
         var exhausted = false;
-        for (var page = 0; page < MaximumPages; page++)
+        for (var page = 0; page < pageBudget; page++)
         {
             token.ThrowIfCancellationRequested();
             var rows = await source.ReadRequiredProjectionAuditPageAsync(cursor, fence, PageSize, token).ConfigureAwait(false);

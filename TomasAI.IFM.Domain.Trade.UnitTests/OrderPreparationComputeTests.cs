@@ -60,9 +60,11 @@ public class OrderPreparationComputeTests
             new(2026,10,23,12,0,0,DateTimeKind.Utc),.05m,.65m,default!,"Manual","test");
         MessagePack.MessagePackSerializer.Deserialize<TradeOrderPreparation>(MessagePack.MessagePackSerializer.Serialize(value)).Should().BeEquivalentTo(value);
     }
+    public static TheoryData<int, decimal, decimal, decimal, decimal> CreditVerticalCases => new()
+    { { 1, -2m, -100m, 400m, 1.30m }, { 2, -2m, -200m, 800m, 2.60m } };
+
     [Theory]
-    [InlineData(1, -2, -100, 400, 1.30)]
-    [InlineData(2, -2, -200, 800, 2.60)]
+    [MemberData(nameof(CreditVerticalCases))]
     public void Credit_vertical_has_cash_sign_quantity_scaling_and_preserved_risk_basis(int quantity, decimal price,
         decimal cash, decimal loss, decimal fee)
     {

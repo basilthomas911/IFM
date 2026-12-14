@@ -54,6 +54,15 @@ The first live-enabled configure requires network access. Offline Phase 1/2 buil
 
 ## Native prerequisites
 
+On Windows, `build-native.ps1` discovers Visual Studio's bundled CMake and x64
+compiler even when a cancelled Installer update leaves the registration marked
+incomplete. It prefers healthy installations, checks compiler/header/library
+files before selecting a fallback, and passes the selected installation path and
+recorded build version explicitly to CMake. The incomplete registration remains
+visible as a warning; successful configuration/build/tests determine whether the
+installed tools are usable. The script does not repair Installer state or install
+components. Discovery regression tests are in `tests/build-tools.Tests.ps1`.
+
 Databento `v0.62.1` requires OpenSSL 3 and Zstandard. The checked-in `vcpkg.json` records those dependencies and pins an immutable vcpkg registry commit. That baseline currently resolves OpenSSL 3.6.3 and Zstandard 1.5.7.
 
 After installing CMake 3.24 or later and vcpkg, configure with the vcpkg toolchain. For example:

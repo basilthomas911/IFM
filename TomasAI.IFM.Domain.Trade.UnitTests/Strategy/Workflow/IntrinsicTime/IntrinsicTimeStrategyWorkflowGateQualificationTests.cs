@@ -146,14 +146,15 @@ public sealed class IntrinsicTimeStrategyWorkflowGateQualificationTests
             .GetField("ExternalRoutes", BindingFlags.NonPublic | BindingFlags.Static).Should().BeNull();
     }
 
-    /// <summary>Confirms the workflow projector accepts only complete authoritative snapshots.</summary>
+    /// <summary>Confirms the exact snapshot and committed ownership event contracts.</summary>
     [Fact]
-    public void Workflow_projector_projects_only_state_update_snapshots()
+    public void Workflow_projector_projects_state_snapshots_and_committed_ownership()
     {
         var projector = (IntrinsicTimeStrategyWorkflowEventProjector)RuntimeHelpers.GetUninitializedObject(
             typeof(IntrinsicTimeStrategyWorkflowEventProjector));
 
-        projector.ProjectedEventTypes.Should().Equal(typeof(WorkflowStrategyStateUpdatedEvent));
+        projector.ProjectedEventTypes.Should().Equal(typeof(WorkflowStrategyStateUpdatedEvent),
+            typeof(TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution.WorkflowSubscriptionOwnershipTransferredEvent));
     }
 
     /// <summary>Confirms workflow admission is an Execute command in every exact dispatch map.</summary>

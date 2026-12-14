@@ -4,7 +4,7 @@ if([string]::IsNullOrWhiteSpace($RepositoryRoot)){$RepositoryRoot=(Resolve-Path 
 $ErrorActionPreference='Stop'
 $env:DOTNET_ENVIRONMENT='Development';$env:ASPNETCORE_ENVIRONMENT='Development'
 $artifacts=Join-Path $RepositoryRoot '.artifacts/rust-ui'
-$api=Join-Path $RepositoryRoot 'TomasAI.IFM.Application.Api.Server/bin/Debug/net10.0/TomasAI.IFM.Application.Api.Server.exe'
+$api=Join-Path $RepositoryRoot 'TomasAI.IFM.Application.Api.Server/bin/Debug/net11.0/TomasAI.IFM.Application.Api.Server.exe'
 $workflowBefore=$env:AppSettings__IntrinsicTimeStrategyWorkflow__Enabled
 $simulationBefore=$env:TradeBroker__Emulator__OfflineSimulation__Enabled
 try {

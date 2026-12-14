@@ -12,15 +12,18 @@ internal static class BacktestingHostProgram
 {
     public static async Task<int> RunAsync(string[] args)
     {
-        if (args.Length != 2 || args[0] != "--configuration" || !Path.IsPathFullyQualified(args[1]))
+        if ((args.Length != 2 && (args.Length != 5 || args[2] != "--external-ui")) || args[0] != "--configuration" || !Path.IsPathFullyQualified(args[1]))
         { Console.Error.WriteLine("Usage: IFM.Backtesting.Host --configuration <absolute backend-owned configuration.json>"); return 2; }
         BacktestingHostLifecycleDiagnostics? diagnostics = null;
         try
         {
             var options = await BacktestingControlEvidence.ReadAsync<BacktestingHostOptions>(args[1], default);
             Validate(options);
+            using var externalUi = OpenExternalUi(args, options);
+            var externalUiIdentity = externalUi is null ? null : StackProcessIdentity.Capture(externalUi);
             using (var hostProcess = Process.GetCurrentProcess()) diagnostics = new(options.StateRoot, StackProcessIdentity.Capture(hostProcess));
             diagnostics.Record("ConfigurationValidated");
+            if (externalUi is not null) diagnostics.Record("ExternalUiAttached", ui: externalUi);
             Environment.SetEnvironmentVariable("DOTNET_ENVIRONMENT", "Backtesting");
             Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Backtesting");
             using var secrets = JsonDocument.Parse(await BacktestingControlEvidence.ReadAsync(options.CredentialsPath, default));
@@ -62,13 +65,11 @@ internal static class BacktestingHostProgram
                 provider.GetRequiredService<BacktestingRunCoordinator>(), joinBudget: options.WorkerStopTimeout + TimeSpan.FromSeconds(20)));
             builder.Services.AddSingleton<BacktestingControlOutput>();
             await using var app = builder.Build();
+            BacktestingHostOwnership.UseOwnerFence(app, access, lease.Token);
             app.MapBacktestingControl(access);
-            app.MapPost("/api/backtesting/host/stop", (HttpContext http, IHostApplicationLifetime lifetime) =>
-            {
-                if (!access.Allows(http)) return Results.Unauthorized();
-                diagnostics.Record("HostStopRequested");
-                lifetime.StopApplication(); return Results.Accepted(value: new { Mode = "Backtesting", Stopping = true });
-            });
+            using var controllerProcess = Process.GetCurrentProcess();
+            BacktestingHostOwnership.MapStop(app, access, lease.Token, StackProcessIdentity.Capture(controllerProcess),
+                app.Lifetime.StopApplication, () => diagnostics.Record("HostStopRequested"));
             var runtime = app.Services.GetRequiredService<BacktestingControlRuntime>();
             await runtime.StartAsync(default);
             diagnostics.Record("AdministrativeRuntimeStarted");
@@ -76,7 +77,7 @@ internal static class BacktestingHostProgram
             using var controlStop = new CancellationTokenSource();
             var controller = supervisor.RunAsync(controlStop.Token);
             diagnostics.Record("SupervisorStarted", controller: controller);
-            Task? uiExit = null; Process? ui = null;
+            Task? uiExit = externalUi?.WaitForExitAsync(); Process? ui = null;
             using var uiJob = new BacktestingChildProcessJob();
             try
             {
@@ -98,12 +99,11 @@ internal static class BacktestingHostProgram
                 diagnostics.Record("HttpStarted", controller: controller);
                 using var stoppingObservation = app.Lifetime.ApplicationStopping.Register(() => diagnostics.Record("ApplicationStopping", controller: controller));
                 using var current = Process.GetCurrentProcess();
-                var discovery = JsonSerializer.SerializeToUtf8Bytes(new { Version = 1, Mode = "Backtesting", BaseUrl = $"http://127.0.0.1:{options.Port}",
-                    ControlTokenPath = options.ControlTokenPath, Controller = StackProcessIdentity.Capture(current), StackOwnerToken = lease.Token });
+                var discovery = BacktestingHostOwnership.Discovery(options, lease, StackProcessIdentity.Capture(current), externalUiIdentity);
                 var discoveryPath = Path.Combine(options.StateRoot, "control", "host.json"); Directory.CreateDirectory(Path.GetDirectoryName(discoveryPath)!);
                 var temporary = discoveryPath + "." + Guid.NewGuid().ToString("N") + ".pending";
                 await File.WriteAllBytesAsync(temporary, discovery); File.Move(temporary, discoveryPath, true);
-                if (options.UiExecutablePath is { } uiPath)
+                if (externalUi is null && options.UiExecutablePath is { } uiPath)
                 {
                     var start = new ProcessStartInfo(uiPath) { UseShellExecute = false, CreateNoWindow = true,
                         WorkingDirectory = options.UiWorkingDirectory ?? Path.GetDirectoryName(uiPath)! };
@@ -172,6 +172,18 @@ internal static class BacktestingHostProgram
             Console.Error.WriteLine("BACKTEST.HOST.START_OR_LIFECYCLE_FAILED: " + safeReason);
             return 1;
         }
+    }
+
+    static Process? OpenExternalUi(string[] args, BacktestingHostOptions options)
+    {
+        if (args.Length == 2) return null;
+        if (!int.TryParse(args[3], out var pid) || !long.TryParse(args[4], out var ticks) || options.UiExecutablePath is null)
+            throw new InvalidDataException("BACKTEST.SHELL.UI_IDENTITY_REQUIRED");
+        var identity = new StackProcessIdentity(pid, ticks, Path.GetFullPath(options.UiExecutablePath));
+        var process = Process.GetProcessById(pid);
+        if (new StackProcessInspector().Inspect(identity) == ProcessIdentityStatus.Live) return process;
+        process.Dispose();
+        throw new InvalidDataException("BACKTEST.SHELL.UI_IDENTITY_CHANGED");
     }
 
     static void Validate(BacktestingHostOptions options)

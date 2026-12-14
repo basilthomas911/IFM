@@ -1,6 +1,6 @@
 {
   "Version": 1,
-  "ReviewedOn": "2026-12-07",
+  "ReviewedOn": "2026-12-10",
   "Scope": {
     "Prefixes": [
       "TomasAI.IFM.Shared",
@@ -3690,28 +3690,6 @@
       "Reason": "Opaque command/event/correlation/transport epoch, temporary-file, run or probe identity; not a business-time, market feature or price sample."
     },
     {
-      "Key": "d970c07cc3c7c13b16241860f595a0129d60ac773f6897d546e66f3968f5fbca",
-      "File": "scripts/Backtesting/Verify-IFMBacktestingRun.ps1",
-      "Line": 51,
-      "Kind": "ClockOrPhysicalOperation",
-      "Expression": "[DateTime]::UtcNow",
-      "Statement": "$deadline = [DateTime]::UtcNow.AddMinutes($PhysicalTimeoutMinutes)",
-      "Count": 1,
-      "Role": "PhysicalQualificationControl",
-      "Reason": "Infrastructure/qualification process deadline, lifecycle observation or polling; these control receipts do not advance the business replay clock."
-    },
-    {
-      "Key": "ec1253f13cc91cc712a9f3921f7dd54d37de4b68f1656a72819caf3fe20af4cd",
-      "File": "scripts/Backtesting/Verify-IFMBacktestingRun.ps1",
-      "Line": 57,
-      "Kind": "ClockOrPhysicalOperation",
-      "Expression": "[DateTime]::UtcNow",
-      "Statement": "if ([DateTime]::UtcNow -ge $deadline) { throw 'The actual worker exceeded its physical qualification deadline.' }",
-      "Count": 1,
-      "Role": "PhysicalQualificationControl",
-      "Reason": "Infrastructure/qualification process deadline, lifecycle observation or polling; these control receipts do not advance the business replay clock."
-    },
-    {
       "Key": "3a78b62cdbb2a17d616370468fba5f6cc692174734b0784f213b1030b88d4c63",
       "File": "scripts/Backtesting/Verify-IFMBacktestingRun.ps1",
       "Line": 58,
@@ -3870,6 +3848,138 @@
       "Count": 1,
       "Role": "PhysicalDiagnostic",
       "Reason": "Run-owned bounded physical elapsed timing start/end only; enabled after actual replay admission. Does not influence logical timestamps, eligibility, scheduling, deadlines, source identity or acknowledgements. Independently reviewed by financial_emulator."
+    },
+    {
+      "Key": "7350dc44cc64da734caabaafccecfa6187b3e7a4429ff0f124b55e1ab4614670",
+      "File": "TomasAI.IFM.Application.Backtesting.Research.Runner/Program.cs",
+      "Line": 31,
+      "Kind": "ClockOrPhysicalOperation",
+      "Expression": "Guid.NewGuid(",
+      "Statement": "var identity = new ResearchRunIdentity(Guid.NewGuid(), 1, sourceHash, configHash, engineHash);",
+      "Count": 1,
+      "Role": "PhysicalProcessIdentity",
+      "Reason": "Per-run Research output identity only. Strategy/source/decision identities derive from the frozen SourceSha256 rather than this run UUID; no business timestamp, policy or fill behavior depends on it."
+    },
+    {
+      "Key": "1d5405a903b25cb5962de17e7c46dee8c636252fdc285975bb68765825b8d5d1",
+      "File": "TomasAI.IFM.Application.Backtesting.Research.Runner/Program.cs",
+      "Line": 42,
+      "Kind": "ClockOrPhysicalOperation",
+      "Expression": "Stopwatch.StartNew(",
+      "Statement": "var timer = Stopwatch.StartNew();",
+      "Count": 1,
+      "Role": "PhysicalDiagnostic",
+      "Reason": "Physical end-to-end Research elapsed-time diagnostics only; does not alter source ordering, strategy clocks, indicators, fills or accounting."
+    },
+    {
+      "Key": "6d607865a7229c0d4e1eca44c99ff7ddbc9a3d4a397f090897451def393d1090",
+      "File": "TomasAI.IFM.Application.Backtesting.Research.Runner/ResearchReplay.cs",
+      "Line": 37,
+      "Kind": "ClockOrPhysicalOperation",
+      "Expression": "Stopwatch.StartNew(",
+      "Statement": "readonly Stopwatch wall = Stopwatch.StartNew();",
+      "Count": 1,
+      "Role": "PhysicalPresentationPacing",
+      "Reason": "Physical one-second Research snapshot/stop polling cadence and elapsed diagnostics only. Business clock, indicators, decisions and execution times remain derived from source EventNs; no strategy inputs are dropped."
+    },
+    {
+      "Key": "724f6f85603d868bbda457fa9459b3f3cb14080b38df22bb2e524344fbe642c9",
+      "File": "scripts/Backtesting/Collect-BacktestingApplicationOriginals.py",
+      "Line": 191,
+      "Kind": "ClockOrPhysicalOperation",
+      "Expression": "time.monotonic(",
+      "Statement": "until=time.monotonic()+deadline",
+      "Role": "PhysicalPreservationWatchdog",
+      "Reason": "Root-reviewed physical preservation deadline only: supervises the one owned read-only PostgreSQL export/verification subprocess and bounded stderr. Does not set business/source timestamps, advance replay, change trading expiry or acknowledge business work. A timeout preserves partial evidence and cannot certify completion.",
+      "Count": 1
+    },
+    {
+      "Key": "f3b26f0b0250b3cdfe0c43f9afc4847604a339663fc5322054fd6c43fb18d5e2",
+      "File": "scripts/Backtesting/Collect-BacktestingApplicationOriginals.py",
+      "Line": 193,
+      "Kind": "ClockOrPhysicalOperation",
+      "Expression": "time.monotonic(",
+      "Statement": "if time.monotonic()>until or errors.tell()>1024**2:",
+      "Role": "PhysicalPreservationWatchdog",
+      "Reason": "Root-reviewed physical preservation deadline only: supervises the one owned read-only PostgreSQL export/verification subprocess and bounded stderr. Does not set business/source timestamps, advance replay, change trading expiry or acknowledge business work. A timeout preserves partial evidence and cannot certify completion.",
+      "Count": 1
+    },
+    {
+      "Key": "41102e89e5fdda36fd796624a8bb8f3028791a7ae8c1c7cb23aa09c986ee47a7",
+      "File": "TomasAI.IFM.Application.EventProjector/EventProjectorMetrics.cs",
+      "Line": 45,
+      "Kind": "ClockOrPhysicalOperation",
+      "Expression": "Stopwatch.GetTimestamp(",
+      "Statement": "public static long GetAcquireTimestamp() => AcquireDuration.Enabled ? Stopwatch.GetTimestamp() : 0;",
+      "Count": 1,
+      "Role": "PhysicalElapsedMeasurement",
+      "Reason": "Optional fixed-cardinality projector initialize/claim elapsed telemetry; samples monotonic physical time only when MeterListener enables the histogram. Never used for source UTC, leases, admission, event timestamps or strategy decisions."
+    },
+    {
+      "Key": "54d80d5a7dbf0189fbc4e770c7c600cdb755b97af24725f9bee1d1f31cb090b6",
+      "File": "TomasAI.IFM.Application.EventProjector/EventProjectorExecutionEngine.cs",
+      "Line": 134,
+      "Kind": "ClockOrPhysicalOperation",
+      "Expression": "DateTime.UtcNow",
+      "Statement": "claimAtUtc = DateTime.UtcNow;",
+      "Count": 1,
+      "Role": "PhysicalProjectionLifecycle",
+      "Reason": "Refresh the physical CAS lease timestamp only after absent-row projector initialization; claim leases remain physical lifecycle state and never become event business/source timestamps or indicator inputs."
+    },
+    {
+      "Key": "8145e998b03853b262623797c41a5880464b6952ff843f5cbab658e8515297a1",
+      "File": "scripts/Backtesting/Verify-IFMBacktestingRun.ps1",
+      "Line": 19,
+      "Kind": "ClockOrPhysicalOperation",
+      "Expression": "[Diagnostics.Stopwatch]::StartNew(",
+      "Statement": "$verificationClock = [Diagnostics.Stopwatch]::StartNew()",
+      "Count": 1,
+      "Role": "PhysicalWatchdog",
+      "Reason": "Operator-only total qualification monotonic watchdog; includes charged preparation and bounds cleanup; never selects business timestamps or ordering."
+    },
+    {
+      "Key": "df620aa9443d4bb55416210f7276c51c13dedbe669e648ddac4335ccc3403afd",
+      "File": "scripts/Backtesting/Verify-IFMBacktestingRun.ps1",
+      "Line": 92,
+      "Kind": "ClockOrPhysicalOperation",
+      "Expression": "[Guid]::NewGuid(",
+      "Statement": "$report['SafetyStop']=Post-Control '/stop' @{RunId=$accepted.RunId;Generation=$accepted.Generation;ExpectedRevision=$run.Revision;OperationId=[Guid]::NewGuid()}",
+      "Count": 1,
+      "Role": "NonBusinessOperationIdentity",
+      "Reason": "Fresh operator Stop command idempotency identity at the physical cleanup-reserve boundary; not a strategy/source/authority identifier."
+    },
+    {
+      "Key": "9a5f33818fe5667b623f60db98e4e4a8e8ffa6e92c8fe51f0163f8c42d8e163b",
+      "File": "TomasAI.IFM.Framework.MarketData.DataBento/Runtime/MonitorPreparation.cs",
+      "Line": 33,
+      "Kind": "ClockOrPhysicalOperation",
+      "Expression": "Stopwatch.GetTimestamp(",
+      "Statement": "var started = Stopwatch.GetTimestamp();",
+      "Count": 1,
+      "Role": "PhysicalWatchdog",
+      "Reason": "Bounded physical infrastructure-only monitor preparation before publication; no replay/business timestamp, source ordering, or strategy decision."
+    },
+    {
+      "Key": "11b003f86f21d123ff6dc0a84f11417454eaaea0f177159dc84c9583b924929d",
+      "File": "TomasAI.IFM.Framework.Storage/Postgres/PostgresTelemetry.cs",
+      "Line": 19,
+      "Kind": "ClockOrPhysicalOperation",
+      "Expression": "Guid.NewGuid(",
+      "Statement": "sealed class Identity { public string Id { get; } = Guid.NewGuid().ToString(\"N\"); public bool Confirmed; }",
+      "Count": 1,
+      "Role": "NonBusinessOperationIdentity",
+      "Reason": "Non-persisted optional telemetry correlation for one logical provider transaction; never a journal, event, command, replay provenance, or business identity."
+    },
+    {
+      "Key": "3db39608dd2cec3c26ae24b32c9f99a5938f582dc02108c14c76b752499ae293",
+      "File": "TomasAI.IFM.Framework.Storage/Postgres/PostgresTelemetry.cs",
+      "Line": 104,
+      "Kind": "ClockOrPhysicalOperation",
+      "Expression": "Stopwatch.GetTimestamp(",
+      "Statement": "readonly long started = Stopwatch.GetTimestamp();",
+      "Count": 1,
+      "Role": "PhysicalInstrumentation",
+      "Reason": "Optional PostgreSQL provider operation latency measurement; elapsed wall-clock telemetry does not select business timestamps or change transaction results."
     }
   ]
 }

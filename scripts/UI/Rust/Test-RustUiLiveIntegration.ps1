@@ -14,7 +14,7 @@ if(-not $ready){
    & dotnet build (Join-Path $repoRoot 'TomasAI.IFM.Application.Api.Server/TomasAI.IFM.Application.Api.Server.csproj') -c Debug -m:1 --nologo
    if($LASTEXITCODE -ne 0){throw 'Development API build failed'}
   }
-  $api=Join-Path $repoRoot 'TomasAI.IFM.Application.Api.Server/bin/Debug/net10.0/TomasAI.IFM.Application.Api.Server.exe'
+  $api=Join-Path $repoRoot 'TomasAI.IFM.Application.Api.Server/bin/Debug/net11.0/TomasAI.IFM.Application.Api.Server.exe'
   if(-not (Test-Path -LiteralPath $api)){throw 'Build the Development API before using -NoBuild'}
   & "$PSScriptRoot/Start-RecoveryDevelopmentApi.ps1" -RepositoryRoot $repoRoot -WorkflowDelivery
   Write-Host 'Started owned Development API with workflow delivery and offline broker emulator enabled. It remains running after testing.'

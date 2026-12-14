@@ -18,6 +18,8 @@ internal static class RegisterPortfolioFinancialServices
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Financial.Repository.LedgerFinancialProjection>();
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Financial.Repository.LedgerConfigurationProjection>();
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Financial.Repository.CapacityFinancialProjection>();
+        // Reader/rebuild support only. This does not register or activate the opt-in execution actor/profile.
+        services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Persistence.EsDailyStandingGrantStore>();
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Financial.Repository.FinancialAuthorityProjection>();
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Financial.Repository.PortfolioOrderCompositionProjection>();
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Financial.Repository.FinancialReadProjectionRebuilder>();

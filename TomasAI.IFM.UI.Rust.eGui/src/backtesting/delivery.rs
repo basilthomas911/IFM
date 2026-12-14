@@ -35,5 +35,5 @@ impl NonblockingPublications {
 }
 fn key(value:&Publication)->u8 {match value {
     Publication::Status(..)=>0,Publication::Inputs(..)=>1,Publication::Outcome(..)=>2,
-    Publication::Output(..)=>3,Publication::Readonly(..)=>4,Publication::ProjectionError(..)=>5,Publication::Error(..)=>6,Publication::Charts(..)=>7,Publication::ChartError(..)=>8,
+    Publication::Output(..)=>3,Publication::Readonly(..)=>4,Publication::ProjectionError(failure)=>match failure.source {super::ProjectionSource::ControllerOutput=>5,super::ProjectionSource::LiveWorker=>9},Publication::Error(..)=>6,Publication::Charts(..)=>7,Publication::ChartError(..)=>8,
 }}

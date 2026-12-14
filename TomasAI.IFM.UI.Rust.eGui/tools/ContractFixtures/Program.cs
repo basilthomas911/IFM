@@ -137,11 +137,11 @@ var reviewDisplayContract=providerContract with{EffectiveFromUtc=new(2026,10,26,
 Write("provider-contract-review-display",reviewDisplayContract);
 FixtureFiles.WriteAllText(Path.Combine(output,"contract-review-display.json"),JsonSerializer.Serialize(TomasAI.IFM.UI.Rust.Bridge.Net.ReferenceReviewMapping.Row(new TomasAI.IFM.UI.Rust.Bridge.Net.ContractEditorRow("fixture",new()),reviewDisplayContract).Fields));
 var strikeSamples=new[]{"6500.2500","0006500.25","10000","0.0000000000000000000000000001","79228162514264337593543950335","1.00000000000000000000000000000"};
-FixtureFiles.WriteAllText(Path.Combine(output,"option-identity.json"),JsonSerializer.Serialize(strikeSamples.Select(text=>{if(!FuturesOptionContractId.TryParseStrike(text,out var strike))throw new InvalidDataException(text);return new{text,payload=strike.ToString(System.Globalization.CultureInfo.InvariantCulture),id=FuturesOptionContractId.Create("ES",date,OptionType.Put,strike),legacy=(double)strike};})));
+FixtureFiles.WriteAllText(Path.Combine(output,"option-identity.json"),JsonSerializer.Serialize(strikeSamples.Select(text=>{if(!FuturesOptionContractId.TryParseStrike(text,out var strike))throw new InvalidDataException(text);return new{text,payload=strike.ToString(System.Globalization.CultureInfo.InvariantCulture),id=FuturesOptionContractId.Create("ES",date,OptionType.Put,strike),legacy=global::TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.ToDouble(strike)};})));
 var decimalRandom=new Random(741);var decimalCases=new List<object>();
 for(byte scale=0;scale<=28;scale++)for(int sample=0;sample<8;sample++){
     var value=new decimal(unchecked((int)decimalRandom.NextInt64(1L<<32)),unchecked((int)decimalRandom.NextInt64(1L<<32)),unchecked((int)decimalRandom.NextInt64(1L<<32)),sample%2==0,scale);
-    decimalCases.Add(new{text=value.ToString(System.Globalization.CultureInfo.InvariantCulture),bits=BitConverter.DoubleToUInt64Bits((double)value)});
+    decimalCases.Add(new{text=value.ToString(System.Globalization.CultureInfo.InvariantCulture),bits=BitConverter.DoubleToUInt64Bits(global::TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.ToDouble(value))});
 }
 FixtureFiles.WriteAllText(Path.Combine(output,"decimal-legacy-double.json"),JsonSerializer.Serialize(decimalCases));
 var optionFields=new Dictionary<string,string>{{"symbol","ES"},{"description","Legacy option"},{"localSymbol","ES fixture"},{"securityType","FOP"},{"currency","USD"},{"exchange","CME"},{"multiplier","50"},{"contractMonth","2026-10-26"},{"optionType","Put"},{"strikePrice","6500.2500"}};

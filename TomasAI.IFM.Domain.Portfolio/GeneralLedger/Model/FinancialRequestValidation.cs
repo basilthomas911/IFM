@@ -31,6 +31,10 @@ public static class FinancialRequestValidation
             Add(request.Body is not null, "A typed financial payload is required.");
             var identity = request switch
             {
+                TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily.IssueEsDailyStandingGrantCommand { EntityId: not null } x
+                    when x.EntityId.PortfolioId == x.PortfolioId && x.EntityId.OperationId == x.OperationId => x.EntityId.Format(),
+                TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily.RetireEsDailyStandingGrantCommand { EntityId: not null } x
+                    when x.EntityId.PortfolioId == x.PortfolioId && x.EntityId.OperationId == x.OperationId => x.EntityId.Format(),
                 SubmitEmulatorOrderCommand { EntityId: not null } x when x.EntityId.PortfolioId == x.PortfolioId => x.EntityId.Format(),
                 PostFundTransactionCommand { EntityId: not null } x when x.EntityId.PortfolioId == x.PortfolioId => x.EntityId.Format(),
                 PostFundTransactionsCommand { EntityId: not null } x when x.EntityId.PortfolioId == x.PortfolioId => x.EntityId.Format(),
@@ -46,6 +50,8 @@ public static class FinancialRequestValidation
             Add(request.PostEvents == (actorType == ActorType.Command), "Only financial Commands publish durable notifications.");
             var permission = request switch
             {
+                TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily.IssueEsDailyStandingGrantCommand => "EsDailyGrantIssue",
+                TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily.RetireEsDailyStandingGrantCommand => "EsDailyGrantRetire",
                 SubmitEmulatorOrderCommand => "EmulatorSubmit",
                 ReservePortfolioTradeRiskCommand => "CapacityReserve",
                 ConsumeCapacityReservationCommand => "CapacityConsume",

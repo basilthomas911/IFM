@@ -10,7 +10,7 @@ namespace TomasAI.IFM.Domain.Trade.Benchmarks;
 
 /// <summary>Allocation and throughput probes for the emulator paths used by broker actors.</summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 2, iterationCount: 5)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 2, iterationCount: 5)]
 public class TradeBrokerEmulatorBenchmarks
 {
     private readonly DateTime _now = new(2026, 9, 16, 14, 0, 0, DateTimeKind.Utc);

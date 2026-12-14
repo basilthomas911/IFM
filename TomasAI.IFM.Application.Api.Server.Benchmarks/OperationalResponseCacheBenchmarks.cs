@@ -5,7 +5,7 @@ using BenchmarkDotNet.Jobs;
 namespace TomasAI.IFM.Application.Api.Server.Benchmarks;
 
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 public class OperationalResponseCacheBenchmarks
 {
     readonly TomasAI.IFM.Shared.EventModelActor.SupervisorRuntimeSnapshot snapshot =

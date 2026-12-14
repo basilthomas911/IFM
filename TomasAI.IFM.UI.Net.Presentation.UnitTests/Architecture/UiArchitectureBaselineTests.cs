@@ -70,7 +70,7 @@ public class UiArchitectureBaselineTests
                 $"{projectName}.csproj");
             var project = File.ReadAllText(projectPath);
 
-            project.Should().Contain("<TargetFramework>net10.0</TargetFramework>");
+            project.Should().Contain("<TargetFramework>net11.0</TargetFramework>");
             project.Should().NotContain("<UseWindowsForms>true</UseWindowsForms>");
             project.Should().NotContain("<UseWPF>true</UseWPF>");
         }
@@ -395,7 +395,7 @@ public class UiArchitectureBaselineTests
         var composition = File.ReadAllText(Path.Combine(SolutionSource.RootPath,
             "TomasAI.IFM.UI.Net.Composition", "UiClientServiceRegistration.cs"));
         composition.Should().Contain("RegisterSingleton<IActorProducer>");
-        composition.Should().Contain("RegisterSingleton<NatsConnectionManager>");
+        composition.Should().Contain("RegisterSingleton(() => new NatsConnectionManager())");
         startup.Should().Contain("RegisterSingleton<YieldCurveRateEditViewModel>");
         composition.Should().Contain("RegisterInstance(TimeProvider.System)");
         startup.Should().NotContain("CommandServiceApiClient");

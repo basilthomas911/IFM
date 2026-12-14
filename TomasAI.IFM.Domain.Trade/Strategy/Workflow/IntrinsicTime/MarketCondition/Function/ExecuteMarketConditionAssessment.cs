@@ -31,7 +31,9 @@ public static class ExecuteMarketConditionAssessment
             MarketConditionExecutionCompleted outcome;
             try
             {
-                var snapshot = c.CalculationPolicy == DailyFuturesGatePolicy.LegacyVersion
+                MarketConditionAssessmentSnapshot snapshot;
+                using (MarketConditionTelemetry.Start("market-condition.capture"))
+                snapshot = c.CalculationPolicy == DailyFuturesGatePolicy.LegacyVersion
                     ? await context.SnapshotProvider.CaptureDailyFuturesLegacyAsync(c.ParameterSet, context.TimeProvider.GetUtcNow().UtcDateTime, cancellationToken).ConfigureAwait(false)
                     : c.CalculationPolicy == DailyFuturesGatePolicy.Version
                     ? await context.SnapshotProvider.CaptureDailyFuturesMarketAsync(c.ParameterSet, context.TimeProvider.GetUtcNow().UtcDateTime, cancellationToken).ConfigureAwait(false)
@@ -46,7 +48,9 @@ public static class ExecuteMarketConditionAssessment
                 if (context.TimeProvider.GetUtcNow().UtcDateTime >= c.ExpiresAtUtc)
                     throw new TimeoutException();
                 stage = MarketConditionFailureCategory.CalculationFailed;
-                var result = context.CalculationModel.Calculate(c, snapshot, c.CommandId);
+                MarketConditionAssessmentResult result;
+                using (MarketConditionTelemetry.Start("market-condition.calculate"))
+                    result = context.CalculationModel.Calculate(c, snapshot, c.CommandId);
                 cancellationToken.ThrowIfCancellationRequested();
                 if (context.TimeProvider.GetUtcNow().UtcDateTime >= c.ExpiresAtUtc)
                     throw new TimeoutException();

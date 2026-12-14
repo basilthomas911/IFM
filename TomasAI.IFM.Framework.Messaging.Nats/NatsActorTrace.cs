@@ -3,6 +3,8 @@ using NATS.Client.Core;
 namespace TomasAI.IFM.Framework.Messaging.Nats;
 public static class NatsActorTrace
 {
+    /// <summary>Optional transport spans; message bodies remain outside diagnostics.</summary>
+    public static readonly ActivitySource Source = new("TomasAI.IFM.Nats.Transport");
     public static NatsHeaders? Headers()
     {
         if (Activity.Current is not { IdFormat: ActivityIdFormat.W3C } activity) return null;

@@ -5,7 +5,7 @@ using TomasAI.IFM.Domain.MarketData.Securities.FuturesOptionContract.Command.Mod
 namespace TomasAI.IFM.Domain.MarketData.Securities.Benchmarks;
 
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 public class ContractIdBenchmarks
 {
     readonly BeforeContract _before = new("ES", new DateOnly(2026, 12, 18), "Call", 5000);

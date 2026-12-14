@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "artifact": "research-cme-equity-calendar-v1.json",
+  "bytes": 6319,
+  "sha256": "035e4363f7dab4936c4c43b5ead3cb7a6eb6fdaf33d700e0ce901a11980160cb",
+  "weekdayNonTradingDates": 14,
+  "earlyCloseDates": 57,
+  "scheduledSessions": 1551,
+  "crosschecks": {
+    "2025-01-09": "09:30:00",
+    "2025-11-27": "13:00:00",
+    "2025-11-28": "13:15:00",
+    "2026-04-03": "09:15:00",
+    "2024-07-03": "13:15:00",
+    "2025-12-24": "13:15:00"
+  },
+  "noMarketDataOrOutcomesImported": true,
+  "noGlobalLibraryInstallation": true,
+  "privatePinnedToolPath": "E:\\IFM\\Backtesting\\calendar-tools\\cme-globex-equity-5.7.1-v1",
+  "sourceReferences": [
+    "https://pypi.org/project/pandas_market_calendars/5.7.1/",
+    "https://github.com/rsheftel/pandas_market_calendars/blob/5.7.1/pandas_market_calendars/calendars/cme_globex_equities.py",
+    "https://www.cmegroup.com/trading-hours",
+    "https://investor.cmegroup.com/news-releases/news-release-details/cme-group-announces-trading-hours-us-national-day-mourning-honor",
+    "https://www.cmegroup.com/trading-hours/files/day-of-mourning-january-9-2024.pdf",
+    "https://support.ninjatrader.com/s/article/2026-Holiday-Trading-Hours?language=en_US",
+    "https://itc-m.objects.xtenit.com/itc/ITC_-_Holiday_Calendar.pdf",
+    "https://www.paragonglobalmarkets.com/wp-content/uploads/2024/07/PGM_Independence-Day-Holiday-Schedule_2024.pdf",
+    "https://www.paragonglobalmarkets.com/wp-content/uploads/2024/12/PGM_Christmas-Day-Holiday-Schedule_2024.pdf"
+  ],
+  "sourceHashes": [
+    {
+      "packageRelativePath": "calendars/cme_globex_equities.py",
+      "bytes": 3934,
+      "sha256": "a46952e32dbe3d5eb48e4993d35b8df21f7ac5ee7a85b95d8a808e4e2f4c8a6e"
+    },
+    {
+      "packageRelativePath": "calendars/cme_globex_base.py",
+      "bytes": 3254,
+      "sha256": "ba3779f53c26fe34d82a3d99d51aa6975a3d82e2c7c2fb9d7f5a8941b02a6f26"
+    },
+    {
+      "packageRelativePath": "holidays/cme.py",
+      "bytes": 11653,
+      "sha256": "576a465eaf565347518ac49ad2944e644425ffb5d46b97b479c35f7f301c5d6c"
+    },
+    {
+      "packageRelativePath": "holidays/us.py",
+      "bytes": 11619,
+      "sha256": "abef37bf4de4864e7053c7926de7775a4c292a5545bf0954f35fac03c1c506f7"
+    },
+    {
+      "packageRelativePath": "market_calendar.py",
+      "bytes": 47030,
+      "sha256": "12c494a5562695d3b300991593db9d264f4f95a5e068438fb5963fdf99dcb803"
+    }
+  ]
+}

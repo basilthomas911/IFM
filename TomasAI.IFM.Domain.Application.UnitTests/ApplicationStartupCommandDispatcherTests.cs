@@ -46,7 +46,9 @@ public sealed class ApplicationStartupCommandDispatcherTests
         Assert.Equal(1, api.Count);
         readiness.Healthy = true;
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(4));
-        while (api.Count < 2) await Task.Delay(20, deadline.Token);
+        while (api.Count < 2 || status.Current.ValueDate != reopenedDate
+            || status.Current.State != ApplicationLifecycleState.Running)
+            await Task.Delay(20, deadline.Token);
         Assert.Equal(reopenedDate, status.Current.ValueDate);
         Assert.Equal(ApplicationLifecycleState.Running, status.Current.State);
         await Task.Delay(1100);

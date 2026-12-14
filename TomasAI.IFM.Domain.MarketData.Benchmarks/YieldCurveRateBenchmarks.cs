@@ -9,7 +9,7 @@ namespace TomasAI.IFM.Domain.MarketData.Benchmarks;
 
 [MemoryDiagnoser]
 [ThreadingDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 public class YieldCurveRateStateBenchmarks
 {
     IEvent[] _events = null!;
@@ -42,7 +42,7 @@ public class YieldCurveRateStateBenchmarks
 
 [MemoryDiagnoser]
 [ThreadingDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 public class YieldCurveRateValidationBenchmarks
 {
     YieldCurveRateReadModel[] _rates = null!;

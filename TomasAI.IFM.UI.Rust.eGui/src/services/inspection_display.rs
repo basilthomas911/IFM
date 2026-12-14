@@ -1,5 +1,6 @@
 //! Inspection formatting of backend evidence. Amounts stay exact decimal text;
-//! no sizing, authorization, return or risk calculation is performed here.
+//! Computed contract getters are projected only for signature parity; they do
+//! not make strategy, sizing or authorization decisions.
 use crate::backend::{contracts::utc_roundtrip, schema::Registry};
 use rmpv::Value;
 use serde_json::Value as Json;
@@ -11,6 +12,7 @@ pub fn semantic_document(registry: &Registry, kind: &str, wire: &Value) -> Resul
     if wire.is_nil() {
         return Ok(Json::Null);
     }
+    super::parameters::validate_candidate_wire(kind,wire)?;
     let kind = kind
         .strip_prefix("System.Nullable`1[")
         .and_then(|s| s.strip_suffix(']'))
@@ -72,9 +74,8 @@ pub fn semantic_document(registry: &Registry, kind: &str, wire: &Value) -> Resul
         for (name, index, inner) in shape.members {
             // Preserve the canonical intent of the complete pre-assignment
             // candidate layout. Do not rewrite or infer a fund for saved orders.
-            if kind == "TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition.PortfolioOrderCandidate"
-                && name == "AssignedFundId" && index == 35
-                && wire.as_array().is_some_and(|slots| slots.len() == 35)
+            if wire.as_array().is_some_and(|slots|
+                super::parameters::absent_candidate_tail(kind, &name, index, slots.len()))
             {
                 continue;
             }
@@ -89,6 +90,9 @@ pub fn semantic_document(registry: &Registry, kind: &str, wire: &Value) -> Resul
             }
             let value = crate::services::strategy::member(registry, kind, wire, &name)?;
             output.insert(name, semantic_document(registry, &inner, &value)?);
+        }
+        if kind == "TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition.PortfolioFuturesStopRisk" {
+            super::candidate_canonical::append_stop_risk_json(&mut output)?;
         }
         return Ok(Json::Object(output));
     }

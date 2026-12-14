@@ -7,12 +7,15 @@ namespace TomasAI.IFM.Application.Storage.Benchmarks;
 
 internal static class Program
 {
+    static readonly InProcessNoEmitToolchain InProcessToolchain = InProcessNoEmitToolchain.From(
+        BenchmarkDotNet.Environments.CoreRuntime.Core11_0, new InProcessNoEmitSettings());
+
     public static async Task Main(string[] args)
     {
         if (args.FirstOrDefault() == "--raw-futures-buffer")
         {
             var config = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("RawFuturesRows").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("RawFuturesRows").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(32).WithUnrollFactor(1));
             var result = BenchmarkRunner.Run<RawFuturesRowBufferBenchmarks>(config: config, args: args.Skip(1).ToArray());
             if (result.Reports.Count() != 8 || result.Reports.Any(report => report.ResultStatistics is null))
@@ -22,7 +25,7 @@ internal static class Program
         if (args.FirstOrDefault() == "--trade-buffer")
         {
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("TradeBuffer").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("TradeBuffer").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(64).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<TradeBufferScyllaBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Any(report => report.ResultStatistics is null))
@@ -38,7 +41,7 @@ internal static class Program
             // copies under the repository's artifact junction. Each arm still starts a new
             // Release host and uses the same isolated, fully durable database configuration.
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("ContextQualification").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("ContextQualification").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(focused ? 6 : 3).WithIterationCount(focused ? 20 : 8).WithInvocationCount(focused ? 128 : 16).WithUnrollFactor(1));
             if (focused) configuration.AddFilter(new BenchmarkDotNet.Filters.SimpleFilter(benchmark =>
                 benchmark.Descriptor.WorkloadMethod.Name == nameof(SequenceContextConventionBenchmarks.AllocateBlock)
@@ -57,7 +60,7 @@ internal static class Program
             };
             await BackupPhaseProgressFirstBenchmarks.PrepareAsync(indexed);
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("BackupPhaseProgressFirst").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("BackupPhaseProgressFirst").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(5).WithIterationCount(16).WithInvocationCount(48).WithUnrollFactor(1));
             configuration.AddFilter(new BenchmarkDotNet.Filters.SimpleFilter(benchmark =>
                 benchmark.Parameters.Items.Any(parameter => Equals(parameter.Value, "Max"))
@@ -80,7 +83,7 @@ internal static class Program
             };
             await BackupPhasePagingBenchmarks.PrepareAsync(indexed);
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("BackupPhasePriorMax").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("BackupPhasePriorMax").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithInvocationCount(12).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<BackupPhasePagingBenchmarks>(config: configuration, args: args.Skip(2).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 4)
@@ -99,7 +102,7 @@ internal static class Program
                 _ => throw new ArgumentException("Specify baseline or indexed.")
             };
             await SystemAdminOperationPagingBenchmarks.PrepareAsync(indexed);
-            var job = Job.Default.WithToolchain(InProcessNoEmitToolchain.Instance)
+            var job = Job.Default.WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithUnrollFactor(1);
             var configuration = ManualConfig.Create(DefaultConfig.Instance)
                 .AddJob(job.WithId("OperationPaging").WithInvocationCount(indexed ? 64 : 8));
@@ -112,7 +115,7 @@ internal static class Program
             await new SystemAdminContextConventionBenchmarks { ColdConnection = false }.Setup();
             await new SystemAdminContextConventionBenchmarks { ColdConnection = true }.Setup();
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("ContextQualification").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("ContextQualification").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(16).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<SystemAdminContextConventionBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 10)
@@ -123,7 +126,7 @@ internal static class Program
             await new ScheduledTaskContextConventionBenchmarks { ColdConnection = false }.Setup();
             await new ScheduledTaskContextConventionBenchmarks { ColdConnection = true }.Setup();
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("ContextQualification").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("ContextQualification").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(16).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<ScheduledTaskContextConventionBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 16)
@@ -133,7 +136,7 @@ internal static class Program
         {
             var querySplit = args[0] == "--securities-option-page-query-split";
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("SecuritiesOptionPageIndex").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("SecuritiesOptionPageIndex").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(12).WithInvocationCount(64).WithUnrollFactor(1));
             if (querySplit)
                 configuration.AddFilter(new BenchmarkDotNet.Filters.SimpleFilter(benchmark =>
@@ -147,7 +150,7 @@ internal static class Program
             await new SecuritiesContextConventionBenchmarks { ColdConnection = false }.Setup();
             await new SecuritiesContextConventionBenchmarks { ColdConnection = true }.Setup();
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("ContextQualification").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("ContextQualification").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(16).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<SecuritiesContextConventionBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 6)
@@ -160,7 +163,7 @@ internal static class Program
         else if (args.FirstOrDefault() == "--parameter-version-per-set-probes")
         {
             await ParameterVersionPagingBenchmarks.PrepareAsync();
-            var job = Job.Default.WithToolchain(InProcessNoEmitToolchain.Instance)
+            var job = Job.Default.WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithUnrollFactor(1);
             var configuration = ManualConfig.Create(DefaultConfig.Instance)
                 .AddJob(job.WithId("ParameterPageBaseline").WithInvocationCount(12),
@@ -184,7 +187,7 @@ internal static class Program
         {
             await ScheduledTaskHistoryBenchmarks.PrepareAsync();
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("ScheduledTaskHistorySplit").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("ScheduledTaskHistorySplit").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithInvocationCount(96).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<ScheduledTaskHistoryBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 4)
@@ -198,7 +201,7 @@ internal static class Program
         {
             await RiskHistoryPagingBenchmarks.PrepareAsync();
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("RiskHistoryBoundedRanges").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("RiskHistoryBoundedRanges").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithInvocationCount(64).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<RiskHistoryPagingBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 4)
@@ -208,7 +211,7 @@ internal static class Program
         {
             await WatchdogStatusBenchmarks.PrepareAsync();
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("WatchdogStatusSpecific").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("WatchdogStatusSpecific").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithInvocationCount(96).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<WatchdogStatusBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 6)
@@ -222,7 +225,7 @@ internal static class Program
         {
             await WatchdogObservationFilterBenchmarks.PrepareFixture();
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("WatchdogObservationFilterSplit").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("WatchdogObservationFilterSplit").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithInvocationCount(64).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<WatchdogObservationFilterBenchmarks>(config: configuration,
                 args: args.Skip(1).ToArray());
@@ -244,7 +247,7 @@ internal static class Program
             };
             await RecoveryLogIndexBenchmarks.PrepareAsync(withIndex: true, splitExperiment: !writeOnly, withDatasetIndex: withDatasetIndex);
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("RecoveryLogFilterSplit").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("RecoveryLogFilterSplit").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithInvocationCount(32).WithUnrollFactor(1));
             if (writeOnly)
                 configuration.AddFilter(new BenchmarkDotNet.Filters.SimpleFilter(benchmark =>
@@ -274,7 +277,7 @@ internal static class Program
             };
             await RecoveryLogIndexBenchmarks.PrepareAsync(withIndex);
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("RecoveryLogIndex").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("RecoveryLogIndex").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(5).WithIterationCount(20).WithInvocationCount(64).WithUnrollFactor(1));
             if (writeOnly)
                 configuration.AddFilter(new BenchmarkDotNet.Filters.SimpleFilter(benchmark =>
@@ -288,7 +291,7 @@ internal static class Program
             await new MarketDataServiceContextConventionBenchmarks { ColdConnection = false }.Setup();
             await new MarketDataServiceContextConventionBenchmarks { ColdConnection = true }.Setup();
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("ContextQualification").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("ContextQualification").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(16).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<MarketDataServiceContextConventionBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 8)
@@ -299,7 +302,7 @@ internal static class Program
             await new PortfolioContextConventionBenchmarks { ColdConnection = false }.Setup();
             await new PortfolioContextConventionBenchmarks { ColdConnection = true }.Setup();
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("ContextQualification").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("ContextQualification").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(16).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<PortfolioContextConventionBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 6)
@@ -312,7 +315,7 @@ internal static class Program
         else if (args.FirstOrDefault() == "--trade-plan-chart-buckets")
         {
             await TradePlanChartBucketBenchmarks.PrepareAsync();
-            var job = Job.Default.WithToolchain(InProcessNoEmitToolchain.Instance)
+            var job = Job.Default.WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithUnrollFactor(1);
             var configuration = ManualConfig.Create(DefaultConfig.Instance)
                 .AddJob(job.WithId("ChartBucketBaseline").WithInvocationCount(4),
@@ -332,7 +335,7 @@ internal static class Program
         {
             var older = args[0] == "--trade-plan-history-metadata-older";
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("TradePlanHistoryMetadata").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("TradePlanHistoryMetadata").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithInvocationCount(24).WithUnrollFactor(1));
             configuration.AddFilter(new BenchmarkDotNet.Filters.SimpleFilter(benchmark =>
                 older ? benchmark.Descriptor.WorkloadMethod.Name.Contains("Older", StringComparison.Ordinal)
@@ -346,7 +349,7 @@ internal static class Program
         else if (args.FirstOrDefault() == "--trade-plan-history-paging")
         {
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("TradePlanHistoryPaging").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("TradePlanHistoryPaging").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(12).WithInvocationCount(32).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<TradePlanHistoryPagingBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 9)
@@ -357,7 +360,7 @@ internal static class Program
             await new TradePlanContextConventionBenchmarks { ColdConnection = false }.Setup();
             await new TradePlanContextConventionBenchmarks { ColdConnection = true }.Setup();
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("ContextQualification").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("ContextQualification").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(16).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<TradePlanContextConventionBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 4)
@@ -366,7 +369,7 @@ internal static class Program
         else if (args.FirstOrDefault() == "--intraday-indicator-index")
         {
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("IntradayIndicatorIndex").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("IntradayIndicatorIndex").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(12).WithInvocationCount(64).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<IntradayIndicatorIndexBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 24)
@@ -375,7 +378,7 @@ internal static class Program
         else if (args.FirstOrDefault() == "--rsi-daily-index")
         {
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("RsiDailyIndex").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("RsiDailyIndex").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(5).WithIterationCount(20).WithInvocationCount(128).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<RsiDailyIndexBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 4)
@@ -386,7 +389,7 @@ internal static class Program
             await new MarketDataContextConventionBenchmarks { ColdConnection = false }.Setup();
             await new MarketDataContextConventionBenchmarks { ColdConnection = true }.Setup();
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("ContextQualification").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("ContextQualification").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(16).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<MarketDataContextConventionBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 4)
@@ -407,7 +410,7 @@ internal static class Program
             });
             await FundOrderFillsIndexBenchmarks.PrepareAsync(withIndex, compareSplit);
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("FundOrderFillsIndex").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("FundOrderFillsIndex").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(5).WithIterationCount(20).WithInvocationCount(64).WithUnrollFactor(1));
             configuration.AddFilter(new BenchmarkDotNet.Filters.SimpleFilter(benchmark =>
             {
@@ -426,7 +429,7 @@ internal static class Program
             await new TradeContextConventionBenchmarks { ColdConnection = false }.Setup();
             await new TradeContextConventionBenchmarks { ColdConnection = true }.Setup();
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("ContextQualification").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("ContextQualification").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(16).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<TradeContextConventionBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 4)
@@ -435,7 +438,7 @@ internal static class Program
         else if (args.FirstOrDefault() == "--latest-tick-id")
         {
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("LatestTickId").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("LatestTickId").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(5).WithIterationCount(20).WithInvocationCount(128).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<LatestTickIdBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 4)
@@ -447,7 +450,7 @@ internal static class Program
             await new TradeTickQuoteContextConventionBenchmarks { RowCount = 512 }.Setup();
             var extended = args[0] == "--trade-tick-quote-context-long";
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("ContextQualification").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("ContextQualification").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(extended ? 5 : 3).WithIterationCount(extended ? 12 : 8)
                 .WithInvocationCount(extended ? 96 : 16).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<TradeTickQuoteContextConventionBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
@@ -469,7 +472,7 @@ internal static class Program
             };
             await DuplicateIndexBenchmarks.PrepareAsync(remove);
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("DuplicateIndexRemoval").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("DuplicateIndexRemoval").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithInvocationCount(48).WithUnrollFactor(1));
             if (countryOnly)
                 configuration.AddFilter(new BenchmarkDotNet.Filters.SimpleFilter(benchmark =>
@@ -485,7 +488,7 @@ internal static class Program
         else if (args.FirstOrDefault() == "--portfolio-available-cash")
         {
             await AvailableCashBenchmarks.PrepareAsync();
-            var job = Job.Default.WithToolchain(InProcessNoEmitToolchain.Instance)
+            var job = Job.Default.WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithUnrollFactor(1);
             var configuration = ManualConfig.Create(DefaultConfig.Instance)
                 .AddJob(job.WithId("AvailableCash").WithInvocationCount(32),
@@ -530,7 +533,7 @@ internal static class Program
         else if (args.FirstOrDefault() == "--option-chain-quote-fillfactor")
         {
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("OptionChainQuoteFillfactor").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("OptionChainQuoteFillfactor").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithInvocationCount(48).WithUnrollFactor(1));
             configuration.AddFilter(new BenchmarkDotNet.Filters.SimpleFilter(benchmark =>
                 benchmark.Parameters.Items.Any(parameter =>
@@ -543,7 +546,7 @@ internal static class Program
         else if (args.FirstOrDefault() == "--option-chain-statistics-writes")
         {
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("OptionChainStatisticsWrites").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("OptionChainStatisticsWrites").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithInvocationCount(48).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<OptionChainStatisticsWriteBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 8)
@@ -558,7 +561,7 @@ internal static class Program
             await OptionChainStatisticsBenchmarks.PrepareAsync(withIndexes: true);
             await OptionChainStatisticsBenchmarks.VerifyContractDiscoveryAsync();
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("OptionChainStatisticsDiscovery").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("OptionChainStatisticsDiscovery").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithInvocationCount(16).WithUnrollFactor(1));
             configuration.AddFilter(new BenchmarkDotNet.Filters.SimpleFilter(benchmark =>
                 benchmark.Descriptor.WorkloadMethod.Name != nameof(OptionChainStatisticsBenchmarks.Baseline)));
@@ -581,7 +584,7 @@ internal static class Program
             };
             await OptionChainStatisticsBenchmarks.PrepareAsync(indexed);
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("OptionChainStatisticsSeeks").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("OptionChainStatisticsSeeks").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithInvocationCount(16).WithUnrollFactor(1));
             configuration.AddFilter(new BenchmarkDotNet.Filters.SimpleFilter(benchmark =>
                 benchmark.Descriptor.WorkloadMethod.Name == nameof(OptionChainStatisticsBenchmarks.Baseline)
@@ -597,7 +600,7 @@ internal static class Program
         else if (args.FirstOrDefault() == "--pending-business-handoffs")
         {
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("PendingBusinessHandoffs").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("PendingBusinessHandoffs").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithInvocationCount(24).WithUnrollFactor(1));
             configuration.AddFilter(new BenchmarkDotNet.Filters.SimpleFilter(benchmark =>
                 benchmark.Parameters.Items.Any(parameter => Equals(parameter.Value, HandoffWorkload.Read)) ||
@@ -615,7 +618,7 @@ internal static class Program
         {
             await ReceiptAntiJoinBenchmarks.PrepareAsync(earlyPending: args[0] == "--receipt-anti-joins-early-backlog");
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("ReceiptAntiJoins").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("ReceiptAntiJoins").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(4).WithIterationCount(14).WithInvocationCount(16).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<ReceiptAntiJoinBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 9)
@@ -637,7 +640,7 @@ internal static class Program
             ProjectorOutboxIndexBenchmarks.UseOrderedClaim = compareOrder && withIndexes;
             await ProjectorOutboxIndexBenchmarks.PrepareAsync(compareOrder || withIndexes, compareOrder: compareOrder);
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("ProjectorOutboxIndex").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("ProjectorOutboxIndex").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(5).WithIterationCount(20).WithInvocationCount(32).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<ProjectorOutboxIndexBenchmarks>(config: configuration, args: args.Skip(2).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 2)
@@ -648,7 +651,7 @@ internal static class Program
             await new EventSourceContextConventionBenchmarks { ColdConnection = false }.Setup();
             await new EventSourceContextConventionBenchmarks { ColdConnection = true }.Setup();
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("ContextQualification").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("ContextQualification").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(16).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<EventSourceContextConventionBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 4)
@@ -659,7 +662,7 @@ internal static class Program
             await new ReferenceContextConventionBenchmarks { ColdConnection = false }.Setup();
             await new ReferenceContextConventionBenchmarks { ColdConnection = true }.Setup();
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("ContextQualification").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("ContextQualification").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(16).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<ReferenceContextConventionBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 4)
@@ -670,7 +673,7 @@ internal static class Program
             await new ConfigurationContextConventionBenchmarks { ColdConnection = false }.Setup();
             await new ConfigurationContextConventionBenchmarks { ColdConnection = true }.Setup();
             var configuration = ManualConfig.Create(DefaultConfig.Instance).AddJob(Job.Default
-                .WithId("ContextQualification").WithToolchain(InProcessNoEmitToolchain.Instance)
+                .WithId("ContextQualification").WithToolchain(InProcessToolchain)
                 .WithWarmupCount(3).WithIterationCount(8).WithInvocationCount(16).WithUnrollFactor(1));
             var summary = BenchmarkRunner.Run<ConfigurationContextConventionBenchmarks>(config: configuration, args: args.Skip(1).ToArray());
             if (summary.Reports.Count(report => report.ResultStatistics is not null) != 4)

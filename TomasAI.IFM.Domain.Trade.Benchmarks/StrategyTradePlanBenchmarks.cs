@@ -12,7 +12,7 @@ using TomasAI.IFM.Domain.Trade.Model.Position.Workflow.Model;
 namespace TomasAI.IFM.Domain.Trade.Benchmarks;
 
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 2, iterationCount: 5)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 2, iterationCount: 5)]
 public class StrategyTradePlanBenchmarks
 {
     readonly DateTime now = new(2026, 9, 14, 14, 30, 0, DateTimeKind.Utc);

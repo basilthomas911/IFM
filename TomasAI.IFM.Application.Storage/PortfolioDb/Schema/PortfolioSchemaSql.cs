@@ -286,6 +286,9 @@ public static class PortfolioSchemaSql
             FOREIGN KEY(book_id,portfolio_id) REFERENCES portfolio_financial.ledger_book(book_id,portfolio_id)
 
             );
+        CREATE INDEX IF NOT EXISTS ix_financial_pending_es_daily_grants
+            ON portfolio_financial.financial_encumbrance(portfolio_id)
+            WHERE kind='EsDailyStandingGrant' AND status='Pending';
         CREATE TABLE IF NOT EXISTS portfolio_financial.capacity_reservation (
             reservation_id uuid PRIMARY KEY,
             portfolio_id int NOT NULL,

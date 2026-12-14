@@ -1,0 +1,26 @@
+{
+  "OriginalQualifiedV2Sha256": "9838c3740aa20fdf954c05e989d0917f629daed33131f557e11ece984ba000f9",
+  "SyntheticFixtureOnly": true,
+  "RawSha256": "e6a9ec78ba9ae8072dce3cf5d8da929856ed1b757f1e1f1a18d7a8b7617c21fc",
+  "CompressedSha256": "1d148582d575bcf3e9d739aaf2a89b1a5b1f7708be8b892c75df225fae332be8",
+  "Result": {
+    "Counts": {
+      "OriginalSource": 1,
+      "OriginalCommand": 1,
+      "ExactCurrentProjectorState": 1,
+      "OriginalOutbox": 1,
+      "OriginalFinancialJournal": 0,
+      "OriginalFinancialBalances": 0,
+      "OriginalCapacity": 0
+    },
+    "PayloadBytes": {
+      "OriginalSource": 24,
+      "OriginalCommand": 24,
+      "OriginalOutbox": 24
+    },
+    "UncompressedBytes": 1032,
+    "UncompressedSha256": "e6a9ec78ba9ae8072dce3cf5d8da929856ed1b757f1e1f1a18d7a8b7617c21fc",
+    "CompressedBytes": 344,
+    "CompressedSha256": "1d148582d575bcf3e9d739aaf2a89b1a5b1f7708be8b892c75df225fae332be8"
+  }
+}

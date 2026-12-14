@@ -6,7 +6,7 @@ param(
 )
 $ErrorActionPreference='Stop'
 $repoRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
-$hostDirectory=Join-Path $repoRoot 'TomasAI.IFM.Application.Api.Server\bin\Release\net10.0'
+$hostDirectory=Join-Path $repoRoot 'TomasAI.IFM.Application.Api.Server\bin\Release\net11.0'
 $artifactDirectory=Join-Path $repoRoot ("BenchmarkDotNet.Artifacts\event-log-v2\acceptance-"+$RunId)
 $database="ifm_eventlog_bench_${RunId}_synthetic_host"
 $containers=@("ifm-acceptance-$RunId-postgres","ifm-acceptance-$RunId-scylla","ifm-acceptance-$RunId-nats")

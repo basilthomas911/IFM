@@ -1,5 +1,6 @@
 ﻿using ForwardPriceSessionId = TomasAI.IFM.Domain.Trade.Shared.Trade.Position.Plan.IronCondorTradePlanId;
 using TomasAI.IFM.Domain.Trade.Shared.Trade.Position.Plan;
+using TomasAI.IFM.Shared.AlgoMath;
 
 namespace TomasAI.IFM.Domain.Trade.Shared.Futures.Option.Position.IronCondor.ForwardPrice;
 
@@ -54,10 +55,10 @@ public static class IronCondorForwardPriceCalculation
         var putRisk = 1 - Math.Abs(putShort.Delta) <= 1 - Math.Abs(callShort.Delta);
         double Forward(IronCondorForwardPriceLeg[] pair, bool risk) => AdjustSpread(
             pair.Single(l => l.SignedQuantity < 0).TheoreticalPrice - pair.Single(l => l.SignedQuantity > 0).TheoreticalPrice,
-            (double)Math.Abs(pair.Sum(l => Math.Sign(l.SignedQuantity) * l.MarkPrice)),
+            DecimalCompatibility.ToDouble(Math.Abs(pair.Sum(l => Math.Sign(l.SignedQuantity) * l.MarkPrice))),
             pair.Single(l => l.SignedQuantity < 0).Delta, remaining, total, risk);
-        var putForward = checked((decimal)Forward(put, putRisk));
-        var callForward = checked((decimal)Forward(call, !putRisk));
+        var putForward = DecimalCompatibility.FromDouble(Forward(put, putRisk));
+        var callForward = DecimalCompatibility.FromDouble(Forward(call, !putRisk));
         return new()
         {
             ForwardPrice = putForward + callForward, PutForwardPricePoints = putForward, CallForwardPricePoints = callForward,
@@ -82,7 +83,7 @@ public static class IronCondorForwardPriceCalculation
         var forwardPnl = checked((entryCreditPoints - price.ForwardPrice) * price.ContractMultiplier * price.StrategyQuantity);
         var loss = Math.Min(0m, forwardPnl);
         return new() { IronCondorForwardPrice = price, ForwardLoss = loss, MaxLossLimit = maxLossLimit,
-            ForwardLossRatio = loss < 0 ? (double)(loss / -maxLossLimit) : 0,
+            ForwardLossRatio = loss < 0 ? DecimalCompatibility.ToDouble(loss / -maxLossLimit) : 0,
             ForwardLossHeadroom = maxLossLimit + Math.Min(loss, 0), ExitRecommended = loss <= -maxLossLimit,
             ForwardPriceCommandId = completed.CommandId, EntryCreditPoints = entryCreditPoints, ForwardPnl = forwardPnl,
             CalculationVersion = IronCondorForwardRisk.EntryCreditCalculationVersion };

@@ -17,6 +17,7 @@ internal static class PositionProjectionActions
 
     public static async Task ProjectAsync(ICommandActorContext context, IDbContextFactory dbFactory, PositionChangedEvent changed, string positionActor, string realtimeActor, string tradePlanRealtimeActor, bool deferCloseCleanup = false)
     {
+        changed = PositionPublicationIdentity.ForProjection(changed);
         if (!string.Equals(dbFactory.TradeDb.ProviderName, "System.Data.Postgres", StringComparison.Ordinal))
             await WritePositionAsync(dbFactory, changed.State).ConfigureAwait(false);
         await PublishTradePlanUpdateAsync(context, changed, tradePlanRealtimeActor).ConfigureAwait(false);

@@ -119,8 +119,11 @@ public sealed class IronCondorOptionCalculatorTests
             new() { ContractId="short-put", TradeLegId=Guid.NewGuid(), Strike=4900, PutCall=2, SignedQuantity=-1, CashMultiplier=50, Expiry=DateOnly.FromDateTime(expiryAt.UtcDateTime) },
             new() { ContractId="long-put", TradeLegId=Guid.NewGuid(), Strike=4800, PutCall=2, SignedQuantity=1, CashMultiplier=50, Expiry=DateOnly.FromDateTime(expiryAt.UtcDateTime) }
         ];
-        var calendar = new OptionPricingCalendar("fixture-calendar/v1", "America/New_York", new(2026,1,1), new(2026,12,31), new(18,0),
-            Enumerable.Range(0,365).Select(index => new DateOnly(2026,1,1).AddDays(index)).Where(date => date.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday)).ToImmutableArray());
+        var calendarStart = new DateOnly(at.Year, 1, 1);
+        var calendarEnd = new DateOnly(expiryAt.Year, 12, 31);
+        var calendar = new OptionPricingCalendar("fixture-calendar/v1", "America/New_York", calendarStart, calendarEnd, new(18,0),
+            Enumerable.Range(0, calendarEnd.DayNumber - calendarStart.DayNumber + 1).Select(index => calendarStart.AddDays(index))
+                .Where(date => date.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday)).ToImmutableArray());
         var conversion = new TreasuryRateConversionPolicy("FinancialModelingPrep", "fixture:CMT", TreasuryRateConvention.UsTreasuryCmtNominalSemiannual, "test/v1", "synthetic-evidence");
         var curve = new TreasuryCurveSnapshot(DateOnly.FromDateTime(at.UtcDateTime), [new(TreasuryTenor.OneMonth,5m)], at, "FinancialModelingPrep");
         var rate = TreasuryRateConversion.Convert(curve, TreasuryTenor.OneMonth, conversion).Value!;

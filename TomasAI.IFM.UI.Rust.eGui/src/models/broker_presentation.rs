@@ -38,6 +38,11 @@ pub struct MarketDisplay {
     pub last_underlying_price: Option<DecimalText>,
     /// Optional last underlying trade at utc; `None` represents an absent value.
     pub last_underlying_trade_at_utc: Option<OffsetText>,
+    /// Backend-provided optional display facts; decimal scale is retained.
+    pub atm_implied_volatility: Option<DecimalText>,
+    pub daily_price_change: Option<DecimalText>,
+    pub daily_price_change_fraction: Option<DecimalText>,
+    pub days_to_expiry: Option<i32>,
     /// Optional contracts; `None` represents an absent value.
     pub contracts: Option<Vec<EvaluatedOptionContractReadModel>>,
 }
@@ -59,6 +64,10 @@ impl Cells for MarketDisplay {
             "bollingerAsOfUtc" => self.bollinger_as_of_utc.scalar_cell(),
             "lastUnderlyingPrice" => self.last_underlying_price.scalar_cell(),
             "lastUnderlyingTradeAtUtc" => self.last_underlying_trade_at_utc.scalar_cell(),
+            "atmImpliedVolatility" => self.atm_implied_volatility.scalar_cell(),
+            "dailyPriceChange" => self.daily_price_change.scalar_cell(),
+            "dailyPriceChangeFraction" => self.daily_price_change_fraction.scalar_cell(),
+            "daysToExpiry" => self.days_to_expiry.scalar_cell(),
             _ => Cell::Missing,
         }
     }

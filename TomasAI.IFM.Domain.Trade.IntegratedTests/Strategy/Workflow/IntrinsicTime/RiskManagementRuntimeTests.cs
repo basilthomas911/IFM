@@ -99,6 +99,11 @@ public sealed partial class TradeSelectionRuntimeTests
 
             // A legacy completion is reconstructed from verified committed history.
             var postgres = host.Services.GetRequiredService<TomasAI.IFM.Application.Storage.EventSourceDb.IPostgresEventTransaction>();
+            // The shared qualification database can contain more than one
+            // recovery page from preceding cases. Drain those receipts before
+            // fault-injecting this case's two adjacent completion facts.
+            using (var recoveryDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(30)))
+                while (await recovery.ProjectCompletionPageAsync(recoveryDeadline.Token) > 0) { }
             var sourceIds = new[] { first.EventId, second.EventId };
             sourceIds.Should().OnlyContain(id => id > 0);
             const string receiptConstraint = "test_reject_second_risk_completion_receipt";

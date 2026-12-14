@@ -5,7 +5,7 @@ using BenchmarkDotNet.Jobs;
 namespace TomasAI.IFM.Domain.Reference.Benchmarks;
 
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 public class ReferenceLookupBenchmarks
 {
     Dictionary<string, List<string>> _before = default!;

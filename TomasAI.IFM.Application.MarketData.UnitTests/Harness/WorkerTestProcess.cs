@@ -26,7 +26,7 @@ internal static class WorkerTestProcess
         // --artifacts-path puts sibling executables outside the source checkout.
         var sibling = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", project, configuration.ToLowerInvariant(), project + ".dll"));
         if (File.Exists(sibling)) return RequireAssembly(sibling);
-        return RequireAssembly(Path.Combine(RepositoryRoot(), project, "bin", configuration, "net10.0", project + ".dll"));
+        return RequireAssembly(Path.Combine(RepositoryRoot(), project, "bin", configuration, "net11.0", project + ".dll"));
     }
 
     internal static string RepositoryRoot([System.Runtime.CompilerServices.CallerFilePath] string source = "")

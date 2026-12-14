@@ -100,7 +100,7 @@ internal static class FrozenEmulatorOptionChain
             definition.ExerciseStyle == ReferenceExerciseStyle.American ? ExerciseKind.American : ExerciseKind.European,
             definition.PremiumStyle == ReferencePremiumStyle.FuturesStyleVariation ? PremiumKind.FuturesStyle : PremiumKind.PaidUpfront,
             isCall ? OptionSide.Call : OptionSide.Put, (double)underlyingPrice,
-            (double)strike, years, 0);
+            global::TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.ToDouble(strike), years, 0);
         if (years > 0 && observedQuote && stored is not { ImpliedVolatility: > 0 and < 4 })
         {
             var implied = calculator.ImpliedVolatility(request,

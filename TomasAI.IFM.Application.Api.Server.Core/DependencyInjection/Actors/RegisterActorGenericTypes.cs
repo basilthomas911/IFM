@@ -246,8 +246,10 @@ public static partial class CoreServiceRegistration
         var systemAdminRegistration = Lifestyle.Singleton.CreateRegistration<SystemAdminDbContext>(siContainer);
         siContainer.AddRegistration<ISystemAdminDbContext>(systemAdminRegistration);
         siContainer.AddRegistration<IObjectRepository<SystemAdminDbContext>>(systemAdminRegistration);
-        siContainer.Register(typeof(IActor<>), actorAssemblies, Lifestyle.Singleton);
-        siContainer.Register(typeof(ICommandActorContext<>), domainAssemblies, Lifestyle.Singleton);
+        siContainer.Register(typeof(IActor<>), siContainer.GetTypesToRegister(typeof(IActor<>), actorAssemblies)
+            .Where(type => !EsDailyExecutionProfileBoundary.RequiresExplicitProfile(type)), Lifestyle.Singleton);
+        siContainer.Register(typeof(ICommandActorContext<>), siContainer.GetTypesToRegister(typeof(ICommandActorContext<>), domainAssemblies)
+            .Where(type => !EsDailyExecutionProfileBoundary.RequiresExplicitProfile(type)), Lifestyle.Singleton);
         siContainer.Register(typeof(IFunctionActorContext<>), domainAssemblies, Lifestyle.Singleton);
         // Both context contracts share the same singleton registration.
         siContainer.AddRegistration<TomasAI.IFM.Domain.Portfolio.CapacityReservation.Function.Actor.ICapacityReservationFunctionContext>(

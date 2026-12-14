@@ -1,3 +1,4 @@
+using TomasAI.IFM.Framework.Storage.Postgres;
 using TomasAI.IFM.Application.EventSourcing;
 using TomasAI.IFM.Shared.EventModelActor;
 using Microsoft.Extensions.Logging;
@@ -43,6 +44,28 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     public IConfigurationDbReadContext DbReader => this;
     /// <summary>Gets the configuration database write capability.</summary>
     public IConfigurationDbWriteContext DbWriter => this;
+
+    /// <inheritdoc/>
+    public async Task<Guid[]> GetEsDailyDeploymentOwnersAsync(ParameterVersionRef portfolio, CancellationToken token = default)
+    {
+        var rows = await Use(nameof(ConfigurationDbSql.GetEsDailyDeploymentOwners), ConfigurationDbSql.GetEsDailyDeploymentOwners)
+            .SetParameters(new EsDailyDeploymentOwnerKey(portfolio.SetId, portfolio.Version, portfolio.ComponentCode, portfolio.PayloadSha256))
+            .ExecuteQueryAsync<Guid>(MapToEsDailyDeploymentOwner, token)
+            .ConfigureAwait(false);
+        return rows.ToArray();
+    }
+
+    /// <inheritdoc/>
+    public async Task ProjectEsDailyDeploymentOwnerAsync(Guid deploymentId, long revision, ParameterVersionRef? portfolio, CancellationToken token = default)
+    {
+        var rows = await Use(nameof(ConfigurationDbSql.ProjectEsDailyDeploymentOwner), ConfigurationDbSql.ProjectEsDailyDeploymentOwner)
+            .SetParameters(new EsDailyDeploymentOwnerValues(deploymentId, revision, portfolio?.SetId, portfolio?.Version, portfolio?.ComponentCode, portfolio?.PayloadSha256))
+            .ExecuteQueryAsync<Guid>(MapToEsDailyDeploymentOwner, token)
+            .ConfigureAwait(false);
+        if (!rows.Any()) throw new InvalidDataException("ES_DAILY.OWNERSHIP_PROJECTION_CONFLICT");
+    }
+
+    static Guid MapToEsDailyDeploymentOwner(IObjectDataRecord row) => row.GetGuid(0);
 
     internal sealed record BaselineColumnLayout(
         string Name, string TypeSchema, string TypeName, string Nullable, string Default, string Identity, string? IdentityGeneration);
@@ -455,13 +478,15 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         var connection = await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var connectionDisposal = connection.ConfigureAwait(false);
-        var transaction = await connection.BeginTransactionAsync(cancellationToken)
+        await using var connectionDisposal = connection.TrackDisposal()
+                .ConfigureAwait(false);
+        var transaction = await connection.BeginInstrumentedTransactionAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var transactionDisposal = transaction.ConfigureAwait(false);
+        await using var transactionDisposal = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         var hash = await this.InsertStrategyCatalogDraftCoreAsync(connection, transaction, draft, expectedPreviousVersion, createdBy, cancellationToken)
             .ConfigureAwait(false);
-        await transaction.CommitAsync(cancellationToken)
+        await transaction.CommitInstrumentedAsync(cancellationToken)
             .ConfigureAwait(false);
         return hash;
     }
@@ -478,7 +503,8 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         var connection = await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var connectionDisposal = connection.ConfigureAwait(false);
+        await using var connectionDisposal = connection.TrackDisposal()
+                .ConfigureAwait(false);
         return await this.ReadCatalog(connection, null, key, false, cancellationToken)
             .ConfigureAwait(false);
     }
@@ -493,7 +519,8 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         var connection = await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var connectionDisposal = connection.ConfigureAwait(false);
+        await using var connectionDisposal = connection.TrackDisposal()
+                .ConfigureAwait(false);
         var command = this.Command(connection, null, ConfigurationDbSql.GetStrategyCatalogs, new ListCatalogs((short)kind, afterCode ?? "", limit));
         await using var commandDisposal = command.ConfigureAwait(false);
         var reader = await command.ExecuteReaderAsync(cancellationToken)
@@ -512,12 +539,14 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         await using var connection = await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken)
+        var transaction = await connection.BeginInstrumentedTransactionAsync(cancellationToken)
             .ConfigureAwait(false);
+        await using var transactionDisposalTrace = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         await this.PublishPreparedStrategyCatalogCoreAsync(connection, transaction, proof, expectedContentHash, publishedBy,
             cancellationToken)
                 .ConfigureAwait(false);
-        await transaction.CommitAsync(cancellationToken)
+        await transaction.CommitInstrumentedAsync(cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -532,13 +561,15 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         var connection = await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var connectionDisposal = connection.ConfigureAwait(false);
-        var transaction = await connection.BeginTransactionAsync(cancellationToken)
+        await using var connectionDisposal = connection.TrackDisposal()
+                .ConfigureAwait(false);
+        var transaction = await connection.BeginInstrumentedTransactionAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var transactionDisposal = transaction.ConfigureAwait(false);
+        await using var transactionDisposal = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         await this.RetireStrategyCatalogCoreAsync(connection, transaction, key, expectedContentHash, retiredAtUtc, retiredBy, cancellationToken)
             .ConfigureAwait(false);
-        await transaction.CommitAsync(cancellationToken)
+        await transaction.CommitInstrumentedAsync(cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -721,12 +752,14 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         await using var connection = await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken)
+        var transaction = await connection.BeginInstrumentedTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken)
             .ConfigureAwait(false);
+        await using var transactionDisposalTrace = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         var facts = await this.ReadStrategyCatalogQualificationCoreAsync(connection, transaction, root, asOfUtc,
             allowRootDraft, lockRows: false, cancellationToken)
                 .ConfigureAwait(false);
-        await transaction.CommitAsync(cancellationToken)
+        await transaction.CommitInstrumentedAsync(cancellationToken)
             .ConfigureAwait(false);
         return facts;
     }
@@ -910,13 +943,15 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         var connection = await this.OpenCatalogAsync(token)
             .ConfigureAwait(false);
-        await using var connectionDisposal = connection.ConfigureAwait(false);
-        var transaction = await connection.BeginTransactionAsync(token)
+        await using var connectionDisposal = connection.TrackDisposal()
+                .ConfigureAwait(false);
+        var transaction = await connection.BeginInstrumentedTransactionAsync(token)
             .ConfigureAwait(false);
-        await using var transactionDisposal = transaction.ConfigureAwait(false);
+        await using var transactionDisposal = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         await this.ProjectCatalogAssignmentAsync(new ConfigurationDbSession(connection,transaction),fact,token)
             .ConfigureAwait(false);
-        await transaction.CommitAsync(token)
+        await transaction.CommitInstrumentedAsync(token)
             .ConfigureAwait(false);
     }
 
@@ -1002,13 +1037,15 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         var connection = await this.OpenCatalogAsync(token)
             .ConfigureAwait(false);
-        await using var connectionDisposal = connection.ConfigureAwait(false);
-        var transaction = await connection.BeginTransactionAsync(token)
+        await using var connectionDisposal = connection.TrackDisposal()
+                .ConfigureAwait(false);
+        var transaction = await connection.BeginInstrumentedTransactionAsync(token)
             .ConfigureAwait(false);
-        await using var transactionDisposal = transaction.ConfigureAwait(false);
+        await using var transactionDisposal = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         await this.ProjectCatalogSetAsync(new ConfigurationDbSession(connection,transaction),fact,token)
             .ConfigureAwait(false);
-        await transaction.CommitAsync(token)
+        await transaction.CommitInstrumentedAsync(token)
             .ConfigureAwait(false);
     }
 
@@ -1044,7 +1081,7 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         await using var connection=await this.OpenCatalogAsync(token)
             .ConfigureAwait(false);
-        await using var transaction=await connection.BeginTransactionAsync(token)
+        await using var transaction=await connection.BeginInstrumentedTransactionAsync(token)
             .ConfigureAwait(false);
         var session=new ConfigurationDbSession(connection,transaction);
         var page=await session.QueryAsync(ConfigurationDbSql.VersionPage, [componentCode, setId, afterName, afterSetId, afterVersion, limit], MapToGetParameterSetsRow2, token)
@@ -1060,7 +1097,7 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
                 ??throw new InvalidDataException("Missing typed parameter values");
             result.Add(metadata.Restore(values) with{Name=row.Name,Description=row.Description,CatalogRevision=row.Revision});
         }
-        await transaction.CommitAsync(token)
+        await transaction.CommitInstrumentedAsync(token)
             .ConfigureAwait(false);
         return result.ToArray();
     }
@@ -1077,13 +1114,15 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         var connection = await this.OpenCatalogAsync(token)
             .ConfigureAwait(false);
-        await using var connectionDisposal = connection.ConfigureAwait(false);
-        var transaction = await connection.BeginTransactionAsync(token)
+        await using var connectionDisposal = connection.TrackDisposal()
+                .ConfigureAwait(false);
+        var transaction = await connection.BeginInstrumentedTransactionAsync(token)
             .ConfigureAwait(false);
-        await using var transactionDisposal = transaction.ConfigureAwait(false);
+        await using var transactionDisposal = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         await this.ProjectCatalogStartupAsync(new ConfigurationDbSession(connection,transaction),fact,token)
             .ConfigureAwait(false);
-        await transaction.CommitAsync(token)
+        await transaction.CommitInstrumentedAsync(token)
             .ConfigureAwait(false);
     }
 
@@ -1111,7 +1150,7 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
         NpgsqlTransaction? transaction = null;
         try
         {
-            transaction = await (connection.BeginTransactionAsync(token))
+            transaction = await (connection.BeginInstrumentedTransactionAsync(token))
             .ConfigureAwait(false);
             await (this.Execute(connection, transaction, ConfigurationDbSql.SetParameterWriterLockTimeout, token))
             .ConfigureAwait(false);
@@ -1124,7 +1163,7 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
             if (transaction is not null)
                 await (transaction.DisposeAsync())
             .ConfigureAwait(false);
-            await (connection.DisposeAsync())
+            await (connection.TrackDisposal().DisposeAsync())
             .ConfigureAwait(false);
             throw;
         }
@@ -1168,8 +1207,10 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         await using var connection = await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken)
+        var transaction = await connection.BeginInstrumentedTransactionAsync(cancellationToken)
             .ConfigureAwait(false);
+        await using var transactionDisposalTrace = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         var session = new ConfigurationDbSession(connection, transaction);
         var revision = await session.ScalarAsync(ConfigurationDbSql.ReadRevisionFence, [], cancellationToken)
             .ConfigureAwait(false);
@@ -1183,8 +1224,10 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         await using var connection = await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken)
+        var transaction = await connection.BeginInstrumentedTransactionAsync(cancellationToken)
             .ConfigureAwait(false);
+        await using var transactionDisposalTrace = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         var session = new ConfigurationDbSession(connection, transaction);
         return await session.ScalarAsync(ConfigurationDbSql.ReadProjectedRevision, [], cancellationToken)
             .ConfigureAwait(false) as long?;
@@ -1238,8 +1281,10 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         await using var connection = await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken)
+        var transaction = await connection.BeginInstrumentedTransactionAsync(cancellationToken)
             .ConfigureAwait(false);
+        await using var transactionDisposalTrace = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         var session = new ConfigurationDbSession(connection, transaction);
         var ids = await session.QueryAsync(ConfigurationDbSql.StartupPage, [afterCreatedAtUtc?.ToBinary(), afterRunId ?? Guid.Empty, Math.Clamp(limit, 1, 25)], MapToGetParameterStartupRunIdsRow3, cancellationToken)
             .ConfigureAwait(false);
@@ -1255,8 +1300,10 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         await using var connection = await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken)
+        var transaction = await connection.BeginInstrumentedTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken)
             .ConfigureAwait(false);
+        await using var transactionDisposalTrace = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         var session = new ConfigurationDbSession(connection, transaction);
         return await this.ReadExactParameterVersionCoreAsync(session,setId,version,cancellationToken)
             .ConfigureAwait(false);
@@ -1272,9 +1319,9 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         await using var connection=await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var transaction=await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead,cancellationToken)
+        await using var transaction=await connection.BeginInstrumentedTransactionAsync(IsolationLevel.RepeatableRead,cancellationToken)
             .ConfigureAwait(false);
-        var session=new ConfigurationDbSession(connection,transaction);
+        var session=new ConfigurationDbSession(connection,transaction,batchTypedReads:true);
         var revisions=await session.QueryAsync(ConfigurationDbSql.LatestAssignmentRevision,[identity.AssignmentId],MapToAssignmentHeadRevision,cancellationToken)
             .ConfigureAwait(false);
         if(revisions.Count==0)return new(null,null);
@@ -1300,9 +1347,9 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         await using var connection=await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var transaction=await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead,cancellationToken)
+        await using var transaction=await connection.BeginInstrumentedTransactionAsync(IsolationLevel.RepeatableRead,cancellationToken)
             .ConfigureAwait(false);
-        return await this.ReadExactParameterVersionsCoreAsync(new ConfigurationDbSession(connection,transaction),references,cancellationToken)
+        return await this.ReadExactParameterVersionsCoreAsync(new ConfigurationDbSession(connection,transaction,batchTypedReads:true),references,cancellationToken)
             .ConfigureAwait(false);
     }
 
@@ -1330,8 +1377,10 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         await using var connection = await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken)
+        var transaction = await connection.BeginInstrumentedTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken)
             .ConfigureAwait(false);
+        await using var transactionDisposalTrace = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         var session = new ConfigurationDbSession(connection, transaction);
         var rows = await session.QueryAsync(ConfigurationDbSql.SetSnapshotVersions, [setId], MapToGetParameterSetSnapshotRow4, cancellationToken)
             .ConfigureAwait(false);
@@ -1370,8 +1419,10 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         await using var connection = await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken)
+        var transaction = await connection.BeginInstrumentedTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken)
             .ConfigureAwait(false);
+        await using var transactionDisposalTrace = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         var session = new ConfigurationDbSession(connection, transaction);
         var operations = await session.QueryAsync(ConfigurationDbSql.OwnerOperations, ["assignment", identity.AssignmentId], MapToGetParameterAssignmentSnapshotRow6, cancellationToken)
             .ConfigureAwait(false);
@@ -1401,8 +1452,10 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         await using var connection = await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken)
+        var transaction = await connection.BeginInstrumentedTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken)
             .ConfigureAwait(false);
+        await using var transactionDisposalTrace = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         var session = new ConfigurationDbSession(connection, transaction);
         var assignments = new List<ParameterAssignmentRevision>(assignmentIds.Length);
         foreach (var id in assignmentIds)
@@ -1439,8 +1492,10 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         await using var connection = await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var transaction = await connection.BeginTransactionAsync(cancellationToken)
+        var transaction = await connection.BeginInstrumentedTransactionAsync(cancellationToken)
             .ConfigureAwait(false);
+        await using var transactionDisposalTrace = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         var session = new ConfigurationDbSession(connection, transaction);
         return await session.ScalarAsync(ConfigurationDbSql.HasStartup, [runId], cancellationToken)
             .ConfigureAwait(false) is true;
@@ -1455,8 +1510,10 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         await using var connection = await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken)
+        var transaction = await connection.BeginInstrumentedTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken)
             .ConfigureAwait(false);
+        await using var transactionDisposalTrace = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         var session = new ConfigurationDbSession(connection, transaction);
         var active = await session.QueryAsync(ConfigurationDbSql.ActiveStartup, [runId], MapToGetActiveParameterStartupRow7, cancellationToken)
             .ConfigureAwait(false);
@@ -1481,8 +1538,10 @@ public sealed class ConfigurationDbContext(IDbConnectionSettings connectionSetti
     {
         await using var connection = await this.OpenCatalogAsync(cancellationToken)
             .ConfigureAwait(false);
-        await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken)
+        var transaction = await connection.BeginInstrumentedTransactionAsync(IsolationLevel.RepeatableRead, cancellationToken)
             .ConfigureAwait(false);
+        await using var transactionDisposalTrace = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         var session = new ConfigurationDbSession(connection, transaction);
         var ids = await session.QueryAsync(ConfigurationDbSql.StartupPage, [afterCreatedAtUtc?.ToBinary(), afterRunId ?? Guid.Empty, Math.Clamp(limit, 1, 25)], MapToGetActiveParameterStartupPageRow8, cancellationToken)
             .ConfigureAwait(false);

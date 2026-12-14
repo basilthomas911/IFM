@@ -32,7 +32,7 @@ public sealed class EsDailyDevelopmentPermissions(IParameterSetsApi parameters, 
                 throw new InvalidOperationException("ES_DAILY.DEVELOPMENT_PERMISSION_DEPENDENCY_INVALID");
             keys.Add(workflow.Deployment);
         }
-        if(keys.Distinct().Count()!=3)throw new InvalidOperationException("ES_DAILY.THREE_EXECUTION_DEPLOYMENTS_REQUIRED");
+        if(keys.Distinct().Count()!=value.Value.Strategies.Length || keys.Count is not (3 or 4))throw new InvalidOperationException("ES_DAILY.THREE_EXECUTION_DEPLOYMENTS_REQUIRED");
         return keys.ToArray();
     }
 }

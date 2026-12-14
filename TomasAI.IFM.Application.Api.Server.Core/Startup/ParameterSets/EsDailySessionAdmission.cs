@@ -71,6 +71,8 @@ public sealed class EsDailySessionAdmission(IParameterSetsApi parameters, IMarke
             children.Add(child);
         }
         _ = EsDailyPublishedBundle.Validate(root, children, command.EntityId.Date, clock.GetUtcNow().UtcDateTime);
+        var morningBear = children.Select(v => v.Parameters).OfType<EsDailyStrategyParameterValue>().SingleOrDefault(v => v.Value.Kind == EsDailyStrategyKind.MorningBear)?.Value.MorningBear;
+        if (a.MorningBear != morningBear) return "ES_DAILY.MORNING_BEAR_PUBLICATION_MISMATCH";
         if (children.Select(value => value.Parameters).OfType<EsDailyStrategyParameterValue>().Any(value =>
             value.Value.Workflow is not { ActivationId: var activationId, ActivationVersion: > 0, ActivationSha256.Length: 64 } workflow
                 || activationId == Guid.Empty || workflow.Deployment.Id == Guid.Empty || workflow.Deployment.Version <= 0))
@@ -103,6 +105,8 @@ public sealed class EsDailySessionAdmission(IParameterSetsApi parameters, IMarke
     public async ValueTask<string?> SourceRejectionAsync(ObserveEsDailyFramesCommand command, CancellationToken token)
     {
         if (command.Frames is not { Length: > 0 and <= 4096 }) return "ES_DAILY.SOURCE_BATCH_INVALID";
+        if (command.AllowInputRecovery && (command.NativeCursor is null || clock is TomasAI.IFM.Shared.Time.IMessageClockIdentity))
+            return "ES_DAILY.LIVE_INPUT_RECOVERY_ONLY";
         var maximumNs = Ns(clock.GetUtcNow());
         var session = await sessions.SessionAsync(command.EntityId, token).ConfigureAwait(false);
         if (session is null || session.Activation.SourceEpoch != command.SourceEpoch) return "ES_DAILY.SOURCE_SESSION_MISMATCH";

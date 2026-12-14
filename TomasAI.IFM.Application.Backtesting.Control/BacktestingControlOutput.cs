@@ -7,11 +7,14 @@ namespace TomasAI.IFM.Application.Backtesting.Control;
 public sealed record BacktestingWorkerEndpoint(Guid RunId, long Generation, string BaseUrl, string CapabilityFile);
 public sealed record BacktestingCompletionUnavailable(string Code, string OriginalReceiptPath, string RejectionEvidencePath,
     string RejectionSha256);
+public sealed record BacktestingFailureUnavailable(string Code, string OriginalReceiptPath, string RetainedReceiptPath);
 public sealed record BacktestingRunOutput(BacktestingRunReceipt Run, BacktestingStartInput EffectiveInput,
     JsonElement EffectiveSettings, BacktestingWorkerReadiness? Readiness, BacktestingWorkerCompletion? Completion,
     BacktestingWorkerEndpoint? Worker, JsonElement? Results = null, BacktestingWorkerFailure? Failure = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    BacktestingCompletionUnavailable? CompletionUnavailable = null);
+    BacktestingCompletionUnavailable? CompletionUnavailable = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    BacktestingFailureUnavailable? FailureUnavailable = null);
 
 /// <summary>Read-only current-generation output. Missing worker discovery remains
 /// absent; reconnect never starts or resumes a run.</summary>
@@ -46,12 +49,21 @@ public sealed class BacktestingControlOutput(BacktestingFrozenInputPreparation i
         BacktestingWorkerReadiness? ready = null; BacktestingWorkerCompletion? complete = null; BacktestingWorkerEndpoint? endpoint = null;
         JsonElement? results = null;
         BacktestingWorkerFailure? failure = null;
+        BacktestingFailureUnavailable? failureUnavailable = null;
         var unavailable = await ReadCompletionUnavailableAsync(run, token).ConfigureAwait(false);
         var invocationPath = Path.Combine(options.StateRoot, "control", "workers", run.Id.Value.ToString("N"), "invocation.json");
         if (File.Exists(invocationPath))
         {
             var invocation = await effects.ReadInvocationAsync(run, token).ConfigureAwait(false);
-            failure = await BacktestingOwnedWorkerProcess.ReadFailureAsync(invocation, token).ConfigureAwait(false);
+            try { failure = await BacktestingRetainedWorkerFailure.ReadAsync(invocation, Path.GetDirectoryName(invocationPath)!, token).ConfigureAwait(false); }
+            catch (Exception error) when (error is InvalidDataException or JsonException or IOException or UnauthorizedAccessException
+                or KeyNotFoundException or FormatException or InvalidOperationException or ArgumentException)
+            {
+                var code = error.Message.StartsWith("BACKTEST.", StringComparison.Ordinal) && error.Message.Length <= 128
+                    ? error.Message : "BACKTEST.WORKER.RETAINED_FAILURE_UNREADABLE";
+                failureUnavailable = new(code, BacktestingOwnedWorkerProcess.FailurePath(invocation),
+                    Path.Combine(Path.GetDirectoryName(invocationPath)!, "worker-failure.retained.json"));
+            }
             if (File.Exists(invocation.ReadinessReceiptPath))
             {
                 ready = await BacktestingControlEvidence.ReadAsync<BacktestingWorkerReadiness>(invocation.ReadinessReceiptPath, token).ConfigureAwait(false);
@@ -80,7 +92,7 @@ public sealed class BacktestingControlOutput(BacktestingFrozenInputPreparation i
                 }
             }
         }
-        return new(BacktestingRunReceipt.From(run)!, frozen.Input, preset.RootElement.Clone(), ready, complete, endpoint, results, failure, unavailable);
+        return new(BacktestingRunReceipt.From(run)!, frozen.Input, preset.RootElement.Clone(), ready, complete, endpoint, results, failure, unavailable, failureUnavailable);
     }
 
     async Task<BacktestingCompletionUnavailable?> ReadCompletionUnavailableAsync(BacktestingRun run, CancellationToken token)

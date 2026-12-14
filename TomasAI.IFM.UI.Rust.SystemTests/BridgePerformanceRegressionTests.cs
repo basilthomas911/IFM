@@ -32,12 +32,17 @@ public sealed class BridgePerformanceRegressionTests
         Assert.Throws<InvalidOperationException>(()=>{_=owner.Enqueue(()=>Task.CompletedTask);});
         release.SetResult();await Task.WhenAll(first,second);
     }
-    [Fact] public void Generated_market_contract_preserves_the_existing_display_schema() {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Generated_market_contract_preserves_the_existing_display_schema(bool populatedContext) {
         var now=DateTimeOffset.Parse("2026-10-15T20:00:00Z");
         var contract=new TomasAI.IFM.Domain.MarketData.Shared.ViewModels.EvaluatedOptionContractReadModel(
             "ES-C",5000m,true,2m,2.5m,1,2,2.25m,1,.2,2.3,.16,.01,.2,-.1,.01,123,456,true,false,now,now,now,
             new DateOnly(2026,10,15),new DateOnly(2026,10,14));
         var chain=new TomasAI.IFM.Domain.MarketData.Shared.ViewModels.EvaluatedOptionChainReadModel("ES",new(2026,11,20),4900m,4800m,5200m,"Live",now,[contract]);
+        if(populatedContext) chain=chain with { AtmImpliedVolatility=.123450m,DailyPriceChange=-12.50m,
+            DailyPriceChangeFraction=-.00250m,DaysToExpiry=36 };
         AssertEquivalent(BridgeDocument.Encode(chain,true,true),BridgeWire.Serialize(OptionChainDisplay.From(chain)));
         var leg=new TomasAI.IFM.UI.Net.ViewModels.Trade.BrokerTradeLegData("ES-C","-SC",5000m,2m,2.5m,.16,true,QuoteAtUtc:now);
         AssertEquivalent(BridgeDocument.Encode(leg,true,true),BridgeWire.Serialize(SelectedLegDisplay.From(leg)));

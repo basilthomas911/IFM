@@ -204,7 +204,7 @@ impl Incident {
             };
             self.notices.push(serde_json::json!({"Version":1,"RecordId":record,"OperationId":self.operation,
                 "Role":self.context.lane.role(),"Dataset":self.context.lane.dataset(),"ValueDate":self.context.date.to_string(),
-                "OccurredAtUtc":utc(at),"Severity":"success","MonitoringReady":ready,
+                "OccurredAtUtc":utc(at),"Severity":if ready {"success"}else{"warning"},"MonitoringReady":ready,
                 "Message":format!("{}/{}: {detail} OperationId: {}.",self.context.lane.role(),self.context.lane.dataset(),self.operation)}).to_string());
         }
         let payload=serde_json::json!({"Version":1,"RecordId":record,

@@ -33,7 +33,7 @@ public sealed class EsDailyOpeningMonitorHandoff(IDbContextFactory databases, Es
         var eligible = journal.Where(value => value.Ordinal > evidence.Decision.SignalOrdinal && value.EventNs >= fillNs).ToArray();
         var first = eligible.FirstOrDefault()?.Ordinal ?? journal[^1].Ordinal + 1;
         var monitor = EsDailyMonitoring.Start(evidence, fill.ExecutionFillId, fill.Price, fillNs, first,
-            execution.Order.RequiredCapital / 50, true, execution.Order.ValidUntilUtc);
+            execution.Order.RequiredCapital / 50, true, execution.Order.ValidUntilUtc, fill.Commission);
         if ((await source.SessionAsync(evidence.SessionId, token).ConfigureAwait(false))?.SourceInputsIncomplete == true)
             monitor = monitor with { ExitReason = "ENTRY.PROTECTION.SOURCE_INPUTS_UNAVAILABLE", ExitNs = fillNs };
         foreach (var frame in eligible)

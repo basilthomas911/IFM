@@ -84,6 +84,7 @@ public static class EndOfDayIronCondorPosition
         /// <returns>The event ready for state application.</returns>
         internal IronCondorPositionChangedEvent CreateIronCondorPositionChangedEvent(StrategyPositionSnapshot positionSnapshot, StrategyPositionSnapshot? recovered = null) => new()
         {
+            Id = global::TomasAI.IFM.Domain.Trade.Futures.Option.Position.Model.OptionPositionSourceIdentity.Create(command, positionSnapshot),
             CommandId = command.CommandId,
             Subject = new(ActorType.Event, "FuturesIronCondorTradePositionEvent", IronCondorPositionChangedEvent.Verb, command.EntityId.Format()),
 

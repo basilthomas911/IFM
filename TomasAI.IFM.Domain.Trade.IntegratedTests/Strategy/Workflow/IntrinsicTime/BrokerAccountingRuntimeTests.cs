@@ -16,19 +16,22 @@ namespace TomasAI.IFM.Domain.Trade.IntegratedTests.Strategy.Workflow.IntrinsicTi
 public sealed partial class TradeSelectionRuntimeTests
 {
     [Theory, Trait("Category", "EventLogBrokerAccounting")]
-    [InlineData(OrderExecutionStatus.Filled, false, 0, false)]
-    [InlineData(OrderExecutionStatus.Cancelled, false, 0, false)]
-    [InlineData(OrderExecutionStatus.Filled, true, 0, false)]
-    [InlineData(OrderExecutionStatus.Cancelled, true, 0, false)]
-    [InlineData(OrderExecutionStatus.Filled, true, 1000, false)]
-    [InlineData(OrderExecutionStatus.Cancelled, true, -1000, false)]
-    [InlineData(OrderExecutionStatus.Filled, false, 1000, false)]
-    [InlineData(OrderExecutionStatus.Cancelled, false, -1000, false)]
-    [InlineData(OrderExecutionStatus.Filled, true, 0.01, true)]
-    [InlineData(OrderExecutionStatus.Filled, false, 1000, true)]
+    [InlineData(OrderExecutionStatus.Filled, false, "0", false)]
+    [InlineData(OrderExecutionStatus.Cancelled, false, "0", false)]
+    [InlineData(OrderExecutionStatus.Filled, true, "0", false)]
+    [InlineData(OrderExecutionStatus.Cancelled, true, "0", false)]
+    [InlineData(OrderExecutionStatus.Filled, true, "1000", false)]
+    [InlineData(OrderExecutionStatus.Cancelled, true, "-1000", false)]
+    [InlineData(OrderExecutionStatus.Filled, false, "1000", false)]
+    [InlineData(OrderExecutionStatus.Cancelled, false, "-1000", false)]
+    [InlineData(OrderExecutionStatus.Filled, true, "0.01", true)]
+    [InlineData(OrderExecutionStatus.Filled, false, "1000", true)]
     public async Task Completed_fill_posts_through_real_accounting_API_and_ledger_actor_then_replays(
-        OrderExecutionStatus status, bool partialClose, decimal initialMtm, bool breakEven)
+        OrderExecutionStatus status, bool partialClose, string initialMtmText, bool breakEven)
     {
+        // Attribute doubles no longer convert to exact decimal cents on .NET 11.
+        // Encode the intended money literally; retain the ledger's cents guard.
+        var initialMtm = decimal.Parse(initialMtmText, System.Globalization.CultureInfo.InvariantCulture);
         if (EventLogEngineQualification.Validate() is null)
             throw new InvalidOperationException("This test requires the owned event-log qualification fixture.");
         await using var host = Host(brokerUrl: Environment.GetEnvironmentVariable("IFM_FINANCIAL_TEST_NATS_URL"), actualPortfolio: true);

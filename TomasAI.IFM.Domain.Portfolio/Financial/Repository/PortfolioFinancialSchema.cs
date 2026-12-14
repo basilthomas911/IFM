@@ -20,6 +20,8 @@ public sealed class PortfolioFinancialSchema(IPostgresEventTransaction transacti
         var version = await db.ScalarAsync(PortfolioDbSql.Financial_PortfolioFinancialSchema_Select01, [], token).ConfigureAwait(false);
         if (version is not int value || value != 2) throw new InvalidOperationException("Unsupported Portfolio financial schema version; expected version 2.");
         foreach (var type in new[] { typeof(LedgerPostingCompletedEvent),typeof(LedgerPostingBatchCompletedEvent),
+            typeof(TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily.EsDailyStandingGrantIssuedEvent),
+            typeof(TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily.EsDailyStandingGrantRetiredEvent),
             typeof(CapacityReservationCompletedEvent),typeof(CapacityConsumptionCompletedEvent),typeof(CapacityLifecycleCompletedEvent),typeof(LedgerConfigurationCompletedEvent),typeof(EmulatorOrderSubmittedEvent),
             typeof(TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition.PortfolioOrderCompositionCompletedEvent),
             typeof(TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition.PortfolioCloseOrderCompositionCompletedEvent) })

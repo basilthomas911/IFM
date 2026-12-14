@@ -28,11 +28,12 @@ public sealed class TcpFaultProxy : IAsyncDisposable
         _listener = new TcpListener(IPAddress.Loopback, 0);
         _listener.Start();
         Port = ((IPEndPoint)_listener.LocalEndpoint).Port;
+        Uri = new Uri($"nats://127.0.0.1:{Port}");
         _acceptLoop = AcceptLoopAsync(_lifetime.Token);
     }
 
     public int Port { get; }
-    public Uri Uri => new($"nats://127.0.0.1:{Port}");
+    public Uri Uri { get; }
     public long ForwardedConnectionCount => Interlocked.Read(ref _forwardedConnectionCount);
     public int ActiveConnectionCount => _connections.Count;
     public bool IsPaused => Volatile.Read(ref _paused) != 0;

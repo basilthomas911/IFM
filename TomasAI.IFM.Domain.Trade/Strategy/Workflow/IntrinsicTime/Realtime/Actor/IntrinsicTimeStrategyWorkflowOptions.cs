@@ -19,6 +19,8 @@ public sealed class IntrinsicTimeStrategyWorkflowOptions : TomasAI.IFM.Domain.Tr
     public bool Enabled { get; set; }
     /// <summary>Explicit resident ES/Daily workload; excludes legacy automatic analysis and all-horizon preparation.</summary>
     public bool EsDailyOnly { get; set; }
+    /// <summary>Publishes read-only ITI analysis workflows for Strategy Updates while ES/Daily retains exclusive order authority.</summary>
+    public bool PublishAnalysisUpdates { get; set; }
     /// <summary>Activated only after prepared-input, entry-commit and restart qualification.</summary>
     public bool LocalDecisionRuntimeEnabled { get; set; }
     /// <summary>Opt-in Development emulator opening. Existing accepted executions remain recoverable when disabled.</summary>

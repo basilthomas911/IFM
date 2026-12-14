@@ -13,8 +13,20 @@ namespace TomasAI.IFM.Domain.MarketData.Analytics.Shared.Commands;
 /// price information. The command is designed for use with message-based workflows and supports serialization for
 /// transport between services.</remarks>
 [MessagePackObject(AllowPrivate = true)]
-public record GenerateFuturesItiSignalCommand : ICommand<FuturesItiSignalEntityId>, TomasAI.IFM.Shared.EventModelActor.IMessageOriginOwner
+public record GenerateFuturesItiSignalCommand : ICommand<FuturesItiSignalEntityId>, TomasAI.IFM.Shared.EventModelActor.IMessageOriginOwner, ICommandRetryDefaultSuffix
 {
+    // Keep every business and source-evidence field in retry identity. Historical
+    // audits ended before keys 19..22 existed; absent fields mean only these defaults.
+    ICommand ICommandRetryIdentity.ForRetryIdentity() => this;
+    bool ICommandRetryDefaultSuffix.HasDefaultAppendedFields(int storedFieldCount, int currentFieldCount) => currentFieldCount == 23 && (storedFieldCount switch
+    {
+        19 => !SourceCaptureRequired && SourceEventId == Guid.Empty && MorningObservation is null && EsDailyInputs is null,
+        20 => SourceEventId == Guid.Empty && MorningObservation is null && EsDailyInputs is null,
+        21 => MorningObservation is null && EsDailyInputs is null,
+        22 => EsDailyInputs is null,
+        _ => false
+    });
+
     [MessagePack.IgnoreMember]
     TomasAI.IFM.Shared.EventModelActor.MessageOriginSlot originSlot;
     [MessagePack.IgnoreMember]

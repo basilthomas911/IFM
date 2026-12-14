@@ -221,7 +221,7 @@ public partial class FuturesOptionContractEditorControl
                         multiplier: _viewModel.GetMultiplier(ddlMultiplier.SelectedIndex).ShortCode,
                         contractMonth: DateOnly.FromDateTime(dtmContractMonth.Value),
                         optionType: _viewModel.GetOptionType(ddlOptionType.SelectedIndex).ShortCode,
-                        strikePrice: (double)strikePrice,
+                        strikePrice: global::TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.ToDouble(strikePrice),
                         description: txtDescription.Text
                     )
                     { StrikePriceDecimal = strikePrice };

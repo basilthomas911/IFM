@@ -414,6 +414,50 @@ public static class EventSourceActorDbSql
         ORDER BY el.streamversion;
         """;
 
+    /// <summary>Reads fresh named-stream metadata, alias candidates and a checkpoint window at one statement snapshot.</summary>
+    internal const string GetEventLogFromCreationWithNamedCheckpoint =
+        """
+        WITH snapshot_head AS MATERIALIZED (
+            SELECT eventstreamid,currentversion FROM event_stream_id WHERE eventstream=$1
+        ), names AS MATERIALIZED (
+            SELECT eventnameid,eventtypename FROM event_name_id
+            WHERE eventname=$2 OR eventtypename=ANY($3::text[])
+        ), checkpoint AS MATERIALIZED (
+            SELECT COALESCE(MAX(latest.streamversion),1) AS streamversion
+            FROM names CROSS JOIN snapshot_head
+            CROSS JOIN LATERAL (
+                SELECT el.streamversion FROM event_log el
+                WHERE el.eventstreamid=snapshot_head.eventstreamid AND el.eventnameid=names.eventnameid
+                    AND el.streamversion<=snapshot_head.currentversion
+                ORDER BY el.eventversion DESC LIMIT 1
+            ) latest
+            WHERE names.eventtypename=ANY($3::text[])
+        )
+        SELECT snapshot_head.eventstreamid,NULL::text AS eventname,names.eventtypename,
+            NULL::bigint AS eventversion,NULL::bytea AS eventpayload,NULL::uuid AS commandid,
+            NULL::text AS eventtimestamp,NULL::bigint AS streamversion,
+            snapshot_head.currentversion AS snapshothead,0::bigint AS checkpointversion,
+            NULL::text AS messageoriginjson,names.eventnameid AS candidateid
+        FROM snapshot_head CROSS JOIN names
+        UNION ALL
+        SELECT snapshot_head.eventstreamid,en.eventname,en.eventtypename,el.eventversion,
+            el.eventpayload,el.commandid,el.eventtimestamp,el.streamversion,
+            snapshot_head.currentversion,checkpoint.streamversion,el.messageoriginjson,0
+        FROM snapshot_head CROSS JOIN checkpoint
+        LEFT JOIN LATERAL (
+            SELECT * FROM event_log creation
+            WHERE creation.eventstreamid=snapshot_head.eventstreamid AND creation.streamversion=1
+                AND creation.streamversion<=snapshot_head.currentversion
+            UNION ALL
+            SELECT * FROM event_log tail
+            WHERE tail.eventstreamid=snapshot_head.eventstreamid AND tail.streamversion>1
+                AND tail.streamversion>=checkpoint.streamversion
+                AND tail.streamversion<=snapshot_head.currentversion
+        ) el ON TRUE
+        LEFT JOIN event_name_id en ON en.eventnameid=el.eventnameid
+        ORDER BY candidateid DESC,streamversion;
+        """;
+
     /// <summary>Reads creation, the latest replacement for each declared component, and the captured head without scanning superseded payloads.</summary>
     internal const string GetEventLogFromLatestComponentSnapshots =
         """
@@ -1131,6 +1175,16 @@ public static class EventSourceActorDbSql
         SELECT set_config('statement_timeout',$1,TRUE), set_config('lock_timeout',$2,TRUE);
         """;
 
+    /// <summary>ReadActorStreamNames persistence statement.</summary>
+    internal const string ReadActorStreamNames =
+        """
+        SELECT eventstream FROM event_stream_id
+        WHERE split_part(eventstream,'.',1)='Command' AND split_part(eventstream,'.',2)=$1
+            AND currentversion>0 AND split_part(eventstream,'.',4)=''
+            AND eventstream COLLATE "C" > $2 COLLATE "C"
+        ORDER BY eventstream COLLATE "C" LIMIT $3;
+        """;
+
     /// <summary>SQL for read aggregate checkpoint head.</summary>
     internal const string ReadAggregateCheckpointHead =
         """
@@ -1355,6 +1409,14 @@ public static class EventSourceActorDbSql
         """
         SELECT input_id,stream,payload FROM futures_iti_input_journal
         WHERE stream=$1 AND stream_epoch=$2 AND trade_ordinal=$3;
+        """;
+
+    /// <summary>ReadOriginalFuturesItiJournalRange persistence statement.</summary>
+    internal const string ReadOriginalFuturesItiJournalRange =
+        """
+        SELECT input_id,stream,payload FROM futures_iti_input_journal
+        WHERE stream=$1 AND stream_epoch=$2 AND trade_ordinal>$3 AND trade_ordinal<=$4
+        ORDER BY trade_ordinal LIMIT $5;
         """;
 
     /// <summary>Reads the oldest business events without a receipt.</summary>
@@ -2289,5 +2351,4 @@ public static class EventSourceActorDbSql
         ON CONFLICT(stream) DO UPDATE SET input_id=EXCLUDED.input_id,
             stream_version=EXCLUDED.stream_version, updated_at=now();
         """;
-
 }

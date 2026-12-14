@@ -5,7 +5,7 @@ namespace TomasAI.IFM.Domain.MarketData.Securities.Benchmarks;
 
 [MemoryDiagnoser]
 [ThreadingDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8, invocationCount: 1)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8, invocationCount: 1)]
 public class BatchIoBenchmarks
 {
     const int Concurrency = 8;

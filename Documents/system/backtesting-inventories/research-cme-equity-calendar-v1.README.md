@@ -1,0 +1,13 @@
+# Frozen CME Globex equity indicator-continuity calendar
+
+The adjacent JSON is a bounded 2021–2026 product calendar for ES indicator continuity. It contains 14 full weekday closures and 57 early closes in America/New_York. Ordinary weekends and the regular 17:00–18:00 maintenance break remain the owning calendar convention.
+
+Generation used the pinned pandas_market_calendars 5.7.1 wheel, specifically **CME Globex Equity**, with an explicit CME-published January 9, 2025 early-close override (08:30 Central / 09:30 Eastern; regular evening reopen). Generic CME_Equity and exchange_calendars CMES are unsuitable substitutes: their generic holiday rules can give different Black Friday, Good Friday, or mourning-day results. Wheel URL/hash, source-file hashes, tool versions, sources and limits are recorded in the JSON and sources receipt. No global installation or input/outcome changes occurred.
+
+The January 9 override comes from CME's December 30, 2024 announcement and its linked schedule. The PDF filename says 2024, but its body explicitly identifies January 9, 2025. Product-specific package rules give Thanksgiving close 13:00 Eastern and Black Friday close 13:15 Eastern. Good Friday 2026 closes 09:15 Eastern; Good Friday 2024 and 2025 are full closures. These values were crosschecked against the linked published schedules. Ordinary entries are generated from the pinned rule implementation, not claimed independently authenticated against original exchange notices for every date.
+
+Only an exact previous session end to exact next trading-session start may preserve the indicator checkpoint. Do not treat all gaps touching a holiday as scheduled. In particular, the November 28, 2025 overnight outage is not encoded and must still reset continuity. No missing bars are filled. This calendar is neither scored-session eligibility nor proof that any archived source is complete. It does not authorize replacing unknown coverage with zero-volume bars or suppressing readiness failures.
+
+The file deliberately preserves the existing Research Eastern value-date convention, which differs from exchange clearing trade-date labels around holidays. It is not a clearing/settlement calendar. Dates outside coverage require an explicit newer frozen calendar; they are not inferred from prices or the archived EarlyClose boolean.
+
+The private generation dependencies and original wheel bytes are retained under E:/IFM/Backtesting/calendar-tools/cme-globex-equity-5.7.1-v1. The official CME original download attempts timed out; web-read official evidence is distinguished from downloaded document bytes in provenance.

@@ -5,7 +5,7 @@ using TomasAI.IFM.Domain.Trade.Shared;
 namespace TomasAI.IFM.Domain.Trade.Benchmarks;
 
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 2, iterationCount: 5)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 2, iterationCount: 5)]
 public class TradeHistoryOrderingBenchmarks
 {
     HistoryRow[] _trades = [];
@@ -55,7 +55,7 @@ public class TradeHistoryOrderingBenchmarks
 }
 
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 2, iterationCount: 5)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 2, iterationCount: 5)]
 public class SnapshotLegJoinBenchmarks
 {
     string[] _legIds = [];
@@ -93,7 +93,7 @@ public class SnapshotLegJoinBenchmarks
 
 [MemoryDiagnoser]
 [ThreadingDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 2, iterationCount: 5)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 2, iterationCount: 5)]
 public class GraphHydrationFanOutBenchmarks
 {
     [Params(4, 8)]

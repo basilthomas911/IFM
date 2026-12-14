@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <!-- CLR namespaces stay stable; the compatibility catalogs preserve persisted assembly identities. -->
     <RootNamespace>TomasAI.IFM.Domain.Portfolio.Shared</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -2,13 +2,14 @@ param([switch]$Start,[string]$PackageDirectory,[string]$NatsUrl,
     [ValidateSet('Debug','Release')][string]$ApiConfiguration='Release',
     [string]$ManagerDirectory,
     [string]$ApiDirectory,
-    [string]$ApiContentRootDirectory)
+    [string]$ApiContentRootDirectory,
+    [string]$ManagerSourceDirectory)
 $ErrorActionPreference='Stop'
 $implementation=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $repository=(Resolve-Path (Join-Path $implementation '..')).Path
-$managerSource=Join-Path $repository 'TomasAI.IFM.Application.ServerManager/bin/Debug/net10.0-windows7.0'
+$managerSource=if($ManagerSourceDirectory){[IO.Path]::GetFullPath($ManagerSourceDirectory)}else{Join-Path $repository 'TomasAI.IFM.Application.ServerManager/bin/Debug/net11.0-windows7.0'}
 $package=if($PackageDirectory){[IO.Path]::GetFullPath($PackageDirectory)}else{Join-Path $repository '.artifacts/rust-marketdata-package/Release'}
-$api=if($ApiDirectory){[IO.Path]::GetFullPath($ApiDirectory)}else{Join-Path $repository ('TomasAI.IFM.Application.Api.Server/bin/'+$ApiConfiguration+'/net10.0')}
+$api=if($ApiDirectory){[IO.Path]::GetFullPath($ApiDirectory)}else{Join-Path $repository ('TomasAI.IFM.Application.Api.Server/bin/'+$ApiConfiguration+'/net11.0')}
 $destination=if($ManagerDirectory){[IO.Path]::GetFullPath($ManagerDirectory)}else{Join-Path $repository '.artifacts/rust-marketdata-acceptance/Manager'}
 $profile=Join-Path $repository 'TomasAI.IFM.UI.Net/appsettings.Development.json'
 foreach($file in @((Join-Path $managerSource 'IFMServerManager.exe'),(Join-Path $package 'TomasAI.IFM.Application.MarketData.Host.exe'),(Join-Path $api 'TomasAI.IFM.Application.Api.Server.exe'),$profile,(Join-Path $repository '.artifacts/standalone-rust-ui/app/TomasAI.IFM.UI.Rust.eGui.exe'))){if(!(Test-Path -LiteralPath $file)){throw ('Required acceptance artifact is absent: '+$file)}}
@@ -19,11 +20,24 @@ New-Item -ItemType Directory -Path $destination -Force | Out-Null
 Get-ChildItem -LiteralPath $managerSource | Copy-Item -Destination $destination -Recurse -Force
 $configuration=Join-Path $destination 'appsettings.Development.json'
 $settings=Get-Content -LiteralPath $configuration -Raw | ConvertFrom-Json
+$owners=& (Join-Path $repository 'scripts/Development/Read-IFMDevelopmentStorageOwners.ps1') -RepositoryRoot $repository
+if($owners){
+    # The Development JSON is an overlay: the API environment normally comes
+    # from appsettings.json and may be absent/null in this published overlay.
+    if(!$settings.ServerManager.Processes[0].EnvironmentVariables){
+        $settings.ServerManager.Processes[0] | Add-Member -NotePropertyName EnvironmentVariables -NotePropertyValue ([pscustomobject]@{}) -Force
+    }
+    foreach($owner in $owners.OwnerPaths.GetEnumerator()){
+        $key=$owner.Key.Replace(':','__')
+        $settings.ServerManager.Processes[0].EnvironmentVariables | Add-Member -NotePropertyName $key -NotePropertyValue $owner.Value -Force
+    }
+    if(!$ApiContentRootDirectory){$ApiContentRootDirectory=$owners.ContentRootDirectory}
+}
 $settings.ServerManager.Processes[0].WorkingDirectory=$api
-if($ApiDirectory){
+if($ApiDirectory -or $ApiContentRootDirectory){
     # Binary staging must not move configuration, indicator history, or other
     # existing ContentRoot-relative owners into the immutable runtime package.
-    $contentRoot=if($ApiContentRootDirectory){[IO.Path]::GetFullPath($ApiContentRootDirectory)}else{Join-Path $repository ('TomasAI.IFM.Application.Api.Server/bin/'+$ApiConfiguration+'/net10.0')}
+    $contentRoot=if($ApiContentRootDirectory){[IO.Path]::GetFullPath($ApiContentRootDirectory)}else{Join-Path $repository ('TomasAI.IFM.Application.Api.Server/bin/'+$ApiConfiguration+'/net11.0')}
     if(!(Test-Path -LiteralPath $contentRoot -PathType Container)){throw 'Existing API content root is absent.'}
     $arguments=@($settings.ServerManager.Processes[0].Arguments | Where-Object { $_ -and $_ -notlike '--contentRoot=*' })+@('--contentRoot='+$contentRoot)
     $settings.ServerManager.Processes[0] | Add-Member -NotePropertyName Arguments -NotePropertyValue $arguments -Force

@@ -7,7 +7,7 @@ using TomasAI.IFM.Domain.Application.Shared;
 namespace TomasAI.IFM.Application.Api.Server.Benchmarks;
 
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, launchCount: 1, warmupCount: 3, iterationCount: 8, invocationCount: 1)]
+[SimpleJob(RuntimeMoniker.Net11_0, launchCount: 1, warmupCount: 3, iterationCount: 8, invocationCount: 1)]
 public class PollingTimerThreadingBenchmarks
 {
     static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(100);

@@ -1,3 +1,4 @@
+using TomasAI.IFM.Framework.Storage.Postgres;
 using TomasAI.IFM.Application.Storage.ConfigurationDb;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.HistoricalDataLoader;
 using System.Text.Json;
@@ -3747,9 +3748,9 @@ public async Task<FuturesEmaSignalReadModel?> GetLatestFuturesEmaSignalForTimeFr
     /// <returns>The typed result of the market-data query or mutation.</returns>
     public async Task<ImmutableArray<StrategyOptionChainParameterSet>> ReadPublishedAsync(string environment, CancellationToken token)
     {
-        await using var connection=CreateConnection().As<Npgsql.NpgsqlConnection>(ConnectionString);await connection.OpenAsync(token)
+        await using var connection=CreateConnection().As<Npgsql.NpgsqlConnection>(ConnectionString);await connection.OpenInstrumentedAsync(token)
             .ConfigureAwait(false);
-        await using var transaction=await connection.BeginTransactionAsync(token)
+        await using var transaction=await connection.BeginInstrumentedTransactionAsync(token)
             .ConfigureAwait(false);
         var session=new ConfigurationDb.ConfigurationDbSession(connection,transaction);
         var rows=await session.QueryAsync(MarketDataDbSql.MarketDataDbContext_ReadPublishedAsync_1, [environment], MapToReadPublishedRow6, token)
@@ -3765,7 +3766,7 @@ public async Task<FuturesEmaSignalReadModel?> GetLatestFuturesEmaSignalForTimeFr
             if(policy.Hash()!=row.Hash)throw new InvalidDataException("Option-chain parameter hash mismatch");
             if(policy.Enabled)result.Add(policy);
         }
-        await transaction.CommitAsync(token)
+        await transaction.CommitInstrumentedAsync(token)
             .ConfigureAwait(false);return result.ToImmutable();
     }
 
@@ -3776,9 +3777,9 @@ public async Task<FuturesEmaSignalReadModel?> GetLatestFuturesEmaSignalForTimeFr
     /// <returns>The selected row, or null when no matching published row exists.</returns>
     public async Task<StrategyOptionChainParameterSet?> ReadVersionAsync(Guid setId,int version,CancellationToken token)
     {
-        await using var connection=CreateConnection().As<Npgsql.NpgsqlConnection>(ConnectionString);await connection.OpenAsync(token)
+        await using var connection=CreateConnection().As<Npgsql.NpgsqlConnection>(ConnectionString);await connection.OpenInstrumentedAsync(token)
             .ConfigureAwait(false);
-        await using var transaction=await connection.BeginTransactionAsync(token)
+        await using var transaction=await connection.BeginInstrumentedTransactionAsync(token)
             .ConfigureAwait(false);
         var session=new ConfigurationDb.ConfigurationDbSession(connection,transaction);
         var hash=await session.ScalarAsync(MarketDataDbSql.GetOptionChainParameterVersion, [setId, version], token)
@@ -3789,7 +3790,7 @@ public async Task<FuturesEmaSignalReadModel?> GetLatestFuturesEmaSignalForTimeFr
             ??throw new InvalidDataException("Missing option-chain parameter values");
         var policy=value.Get<StrategyOptionChainParameterSet>();
         if(policy.Hash()!=(string)hash)throw new InvalidDataException("Option-chain parameter hash mismatch");
-        await transaction.CommitAsync(token)
+        await transaction.CommitInstrumentedAsync(token)
             .ConfigureAwait(false);return policy;
     }
     /// <inheritdoc/>

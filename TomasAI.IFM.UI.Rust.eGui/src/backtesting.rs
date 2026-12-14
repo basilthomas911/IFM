@@ -9,11 +9,16 @@ use std::{
     sync::mpsc,
     time::Duration,
 };
+pub mod application_launcher;
 pub mod charts;
 pub mod delivery;
+pub mod execution_grid;
 pub mod financial_review;
 pub mod observation;
+pub mod process_identity;
+pub mod research;
 pub mod results;
+pub mod workspace_mode;
 
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
@@ -30,6 +35,45 @@ pub struct RunReceipt {
     pub accepted_at_utc: String,
     pub updated_at_utc: String,
     pub is_terminal: bool,
+}
+
+/// Bounded original failure and protocol rejection remain separate from financial completion.
+pub fn run_failure_diagnostics(run: &RunReceipt, output: &serde_json::Value) -> Vec<(String, String)> {
+    if output["run"]["runId"].as_str() != Some(&run.run_id)
+        || output["run"]["generation"].as_i64() != Some(run.generation)
+        || output["run"]["requestSha256"].as_str() != Some(&run.request_sha256)
+        || output["run"]["targetRegistrySha256"].as_str() != Some(&run.target_registry_sha256)
+    { return Vec::new(); }
+    fn code(value: &serde_json::Value) -> Option<&str> { value.as_str().filter(|s| !s.is_empty() && s.len() <= 128
+        && s.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'.' || c == b'_')) }
+    let mut rows = Vec::new();
+    let failure = &output["failure"];
+    if !failure.is_null() {
+        let scoped = failure["version"].as_i64() == Some(1)
+            && failure["runId"].as_str() == Some(&run.run_id)
+            && failure["generation"].as_i64() == Some(run.generation)
+            && failure["requestSha256"].as_str() == Some(&run.request_sha256)
+            && failure["targetRegistrySha256"].as_str() == Some(&run.target_registry_sha256);
+        if let (true, Some(code), Some(detail)) = (scoped, code(&failure["code"]), failure["detail"].as_str().filter(|s| s.chars().count() <= 4096)) {
+            rows.push(("Worker failure".into(), format!("{code}\n{detail}")));
+        } else {
+            rows.push(("Worker failure evidence".into(), "Unavailable: failure identity or bounded payload does not match this run.".into()));
+        }
+    }
+    if let Some(value) = code(&output["failureUnavailable"]["code"]) {
+        rows.push(("Worker failure evidence unavailable".into(), value.into()));
+    }
+    if let Some(value) = code(&output["completionUnavailable"]["code"]) {
+        rows.push(("Completion evidence rejected".into(), value.into()));
+    }
+    rows
+}
+
+pub fn draw_run_failure_diagnostics(ui: &mut egui::Ui, run: &RunReceipt, output: &serde_json::Value) {
+    for (label, value) in run_failure_diagnostics(run, output) {
+        ui.colored_label(egui::Color32::LIGHT_RED, &label);
+        egui::CollapsingHeader::new(format!("{label} details")).default_open(true).show(ui, |ui| { ui.label(value); });
+    }
 }
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
@@ -115,8 +159,37 @@ pub enum Publication {
         std::sync::Arc<charts::ChartPage>,
     ),
     ChartError(String, i64, Option<String>, String),
-    ProjectionError(String),
+    ProjectionError(ProjectionFailure),
     Error(String),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum ProjectionSource { ControllerOutput, LiveWorker }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ProjectionFailureKind { ConnectionUnavailable, ReadFailure }
+#[derive(Clone, Debug)]
+pub struct ProjectionFailure {
+    pub run_id: String, pub generation: i64, pub source: ProjectionSource,
+    pub kind: ProjectionFailureKind, pub error: String,
+}
+impl ProjectionFailure {
+    pub fn read(run_id: String, generation: i64, source: ProjectionSource, error: String) -> Self {
+        Self { run_id, generation, source, kind: ProjectionFailureKind::ReadFailure, error }
+    }
+    fn request(run_id: String, generation: i64, source: ProjectionSource, error: ControlRequestError) -> Self {
+        let kind = if matches!(error, ControlRequestError::ConnectionUnavailable { .. }) { ProjectionFailureKind::ConnectionUnavailable } else { ProjectionFailureKind::ReadFailure };
+        Self { run_id, generation, source, kind, error: error.message() }
+    }
+}
+enum ControlRequestError { Message(String), ConnectionUnavailable { worker: bool } }
+impl From<&str> for ControlRequestError { fn from(value: &str) -> Self { Self::Message(value.into()) } }
+impl From<String> for ControlRequestError { fn from(value: String) -> Self { Self::Message(value) } }
+impl ControlRequestError {
+    fn message(self) -> String { match self {
+        Self::Message(error) => error,
+        Self::ConnectionUnavailable { worker: true } => "Backtesting run worker endpoint is unavailable; no Development fallback was attempted.".into(),
+        Self::ConnectionUnavailable { worker: false } => "Backtesting controller is unavailable; no Development fallback was attempted.".into(),
+    } }
 }
 
 /// Capability is never formatted, embedded in a URL, or returned in errors.
@@ -125,6 +198,8 @@ pub struct ControlClient {
     address: SocketAddr,
     token: String,
     run_fence: Option<(String, i64)>,
+    stack_owner: Option<String>,
+    worker_endpoint: bool,
 }
 impl ControlClient {
     pub fn new(base_url: &str, token: String) -> Result<Self, String> {
@@ -165,7 +240,19 @@ impl ControlClient {
             address,
             token,
             run_fence: None,
+            stack_owner: None,
+            worker_endpoint: false,
         })
+    }
+    pub fn for_stack_owner(&self, owner: &str) -> Result<Self, String> {
+        let owner =
+            uuid::Uuid::parse_str(owner).map_err(|_| "Invalid Application ownership fence.")?;
+        if owner.is_nil() {
+            return Err("Application ownership fence cannot be empty.".into());
+        }
+        let mut client = self.clone();
+        client.stack_owner = Some(owner.to_string());
+        Ok(client)
     }
     pub fn for_run(endpoint: &WorkerEndpoint) -> Result<Self, String> {
         if uuid::Uuid::parse_str(&endpoint.run_id).is_err()
@@ -185,6 +272,7 @@ impl ControlClient {
             .map_err(|_| "Cannot read the current run observer capability.")?;
         let mut client = Self::new(&endpoint.base_url, token.trim().into())?;
         client.run_fence = Some((endpoint.run_id.clone(), endpoint.generation));
+        client.worker_endpoint = true;
         Ok(client)
     }
     /// Narrows the controller capability to one run's GET-only charts and Results.
@@ -197,6 +285,11 @@ impl ControlClient {
         Ok(scoped)
     }
     pub fn from_environment() -> Result<Self, String> {
+        if std::env::var("IFM_BACKTEST_SHELL").as_deref() == Ok("1") {
+            return Err(
+                "Application observer requires its positively owned controller binding.".into(),
+            );
+        }
         let endpoint = std::env::var("IFM_BACKTEST_CONTROL_URL")
             .map_err(|_| "Launch the Backtesting profile to connect its isolated controller.")?;
         let path = std::env::var("IFM_BACKTEST_CONTROL_TOKEN_FILE")
@@ -221,6 +314,9 @@ impl ControlClient {
         route: &str,
         body: Option<&serde_json::Value>,
     ) -> Result<serde_json::Value, String> {
+        self.request_typed(method, route, body).map_err(ControlRequestError::message)
+    }
+    fn request_typed(&self, method: &str, route: &str, body: Option<&serde_json::Value>) -> Result<serde_json::Value, ControlRequestError> {
         if !matches!(method, "GET" | "POST")
             || !route.starts_with("/api/backtesting/")
             || route.contains(['\r', '\n'])
@@ -246,9 +342,7 @@ impl ControlClient {
             .map_err(|_| "Invalid Backtesting input.")?
             .unwrap_or_default();
         let mut stream = TcpStream::connect_timeout(&self.address, Duration::from_secs(2))
-            .map_err(
-                |_| "Backtesting controller is unavailable; no Development fallback was attempted.",
-            )?;
+            .map_err(|_| ControlRequestError::ConnectionUnavailable { worker: self.worker_endpoint })?;
         stream
             .set_read_timeout(Some(Duration::from_secs(if method == "POST" {
                 125
@@ -268,8 +362,13 @@ impl ControlClient {
                 )
             })
             .unwrap_or_default();
+        let owner = self
+            .stack_owner
+            .as_ref()
+            .map(|owner| format!("X-IFM-Backtesting-Stack-Owner: {owner}\r\n"))
+            .unwrap_or_default();
         let header = format!(
-            "{method} {route} HTTP/1.1\r\nHost: {}\r\nAuthorization: Bearer {}\r\n{fence}Content-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+            "{method} {route} HTTP/1.1\r\nHost: {}\r\nAuthorization: Bearer {}\r\n{fence}{owner}Content-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
             self.address,
             self.token,
             payload.len()
@@ -282,7 +381,7 @@ impl ControlClient {
             )?;
         let mut response = Vec::new();
         stream.take(2*1024*1024+1).read_to_end(&mut response).map_err(|_|"Backtesting response is unavailable; reconcile the same operation ID before retrying.")?;
-        decode_response(&response)
+        decode_response(&response).map_err(ControlRequestError::Message)
     }
 }
 pub fn decode_response(response: &[u8]) -> Result<serde_json::Value, String> {
@@ -467,7 +566,7 @@ pub fn run_control_worker(
                 }
                 let output = status.current_run.clone();
                 let retained = output.as_ref().filter(|run| run.is_terminal).cloned();
-                let observer = status.worker.clone();
+                let observer = status.worker.clone().filter(|_| !output.as_ref().is_some_and(|run| run.is_terminal));
                 if publications
                     .send(Publication::Status(sequence, status))
                     .is_err()
@@ -477,7 +576,7 @@ pub fn run_control_worker(
                 if let Some(run) = output {
                     let key = (run.run_id.clone(), run.generation, run.revision);
                     if last_output.as_ref() != Some(&key) {
-                        match client.request(
+                        match client.request_typed(
                             "GET",
                             &format!("/api/backtesting/runs/{}/output", run.run_id),
                             None,
@@ -492,7 +591,7 @@ pub fn run_control_worker(
                                 last_output = Some(key);
                             }
                             Err(error) => {
-                                let _ = publications.send(Publication::ProjectionError(error));
+                                let _ = publications.send(Publication::ProjectionError(ProjectionFailure::request(run.run_id, run.generation, ProjectionSource::ControllerOutput, error)));
                             }
                         }
                     }
@@ -508,9 +607,10 @@ pub fn run_control_worker(
                     }
                     cache.bind(&endpoint.run_id, endpoint.generation);
                     chart_cache.bind(&endpoint.run_id, endpoint.generation);
-                    let outcome = ControlClient::for_run(&endpoint).and_then(|observer| {
+                    let outcome = (|| -> Result<serde_json::Value, ControlRequestError> {
+                        let observer = ControlClient::for_run(&endpoint)?;
                         if let Some((id, revision)) = &selected {
-                            let detail = observer.request(
+                            let detail = observer.request_typed(
                                 "GET",
                                 &format!("/api/backtesting/run/workflows/{id}"),
                                 None,
@@ -524,15 +624,15 @@ pub fn run_control_worker(
                             "/api/backtesting/run/publications".into()
                         };
                         more = false;
-                        cache.merge(observer.request("GET", &route, None)?, append)
-                    });
+                        Ok(cache.merge(observer.request_typed("GET", &route, None)?, append)?)
+                    })();
                     let value = match outcome {
                         Ok(value) => Publication::Readonly(
                             endpoint.run_id.clone(),
                             endpoint.generation,
                             value,
                         ),
-                        Err(error) => Publication::ProjectionError(error),
+                        Err(error) => Publication::ProjectionError(ProjectionFailure::request(endpoint.run_id.clone(), endpoint.generation, ProjectionSource::LiveWorker, error)),
                     };
                     if publications.send(value).is_err() {
                         break;
@@ -654,6 +754,12 @@ fn publish_charts(
 
 #[derive(Default)]
 pub struct Workspace {
+    pub workspace_mode: workspace_mode::BacktestMode,
+    pub research: research::Workspace,
+    pub application_launch_requested: bool,
+    pub application_launch_pending: bool,
+    pub application_services_owned: bool,
+    pub application_view_initialized: bool,
     pub visible: bool,
     pub status: ControlStatus,
     pub choices: Vec<InputChoice>,
@@ -672,6 +778,8 @@ pub struct Workspace {
     pub readonly_sequence: u64,
     pub start_predecessor: Option<(String, i64)>,
     pub projection_error: String,
+    pub projection_failures: std::collections::BTreeMap<ProjectionSource, ProjectionFailure>,
+    pub retired_worker_warning: Option<ProjectionFailure>,
     pub transport_error: bool,
     pub charts: charts::ChartCache,
     pub chart_error: String,
@@ -681,7 +789,28 @@ pub struct Workspace {
 impl Workspace {
     /// Controller lifecycle text for the isolated mode. No managed Development
     /// bridge exists here; a missing run worker is an ordinary explicit state.
+    fn projection_caption(&mut self) {
+        self.projection_error = self.projection_failures.values().map(|failure| format!("{}: {}", match failure.source { ProjectionSource::ControllerOutput => "Run output", ProjectionSource::LiveWorker => "Live run observer" }, failure.error)).collect::<Vec<_>>().join("\n");
+    }
+    fn retire_obsolete_worker_connection(&mut self) {
+        let retire = self.projection_failures.get(&ProjectionSource::LiveWorker).is_some_and(|failure| {
+            failure.kind == ProjectionFailureKind::ConnectionUnavailable && self.status.worker.is_none()
+                && self.status.current_run.as_ref().is_some_and(|run| run.is_terminal && run.run_id == failure.run_id && run.generation == failure.generation)
+        });
+        if retire { self.retired_worker_warning = self.projection_failures.remove(&ProjectionSource::LiveWorker); }
+        self.projection_caption();
+    }
     pub fn shell_status(&self) -> String {
+        if self.workspace_mode == workspace_mode::BacktestMode::Research {
+            return format!(
+                "Research Backtest — {}",
+                if self.research.state.is_empty() {
+                    "not started"
+                } else {
+                    &self.research.state
+                }
+            );
+        }
         if self.transport_error {
             return format!("Backtesting controller unavailable: {}", self.error);
         }
@@ -809,7 +938,9 @@ impl Workspace {
                     self.readonly = None;
                     self.readonly_sequence = 0;
                     self.retry_stop = None;
-                    self.projection_error.clear();
+                    self.projection_failures.clear();
+                    self.retired_worker_warning = None;
+                    self.projection_caption();
                     self.charts = Default::default();
                     self.chart_error.clear();
                 }
@@ -817,11 +948,12 @@ impl Workspace {
                     self.charts.bind(&run.run_id, run.generation);
                     self.results.bind(&run.run_id, run.generation);
                 }
-                if status.worker.is_none() {
+                if status.worker.is_none() || status.current_run.as_ref().is_some_and(|run| run.is_terminal) {
                     self.readonly = None;
                     self.readonly_sequence = 0;
                 }
                 self.status = status;
+                self.retire_obsolete_worker_connection();
                 if self
                     .status
                     .current_run
@@ -905,7 +1037,8 @@ impl Workspace {
                     && value["run"]["generation"].as_i64() == Some(generation)
                 {
                     self.result = Some(value);
-                    self.projection_error.clear();
+                    self.projection_failures.remove(&ProjectionSource::ControllerOutput);
+                    self.projection_caption();
                 }
             }
             Publication::Readonly(id, generation, value) => {
@@ -913,7 +1046,7 @@ impl Workspace {
                     .status
                     .current_run
                     .as_ref()
-                    .is_some_and(|run| run.run_id == id && run.generation == generation)
+                    .is_some_and(|run| run.run_id == id && run.generation == generation && !run.is_terminal)
                     && self.status.worker.as_ref().is_some_and(|worker| {
                         worker.run_id == id && worker.generation == generation
                     })
@@ -922,10 +1055,16 @@ impl Workspace {
                 {
                     self.readonly = Some(value);
                     self.readonly_sequence += 1;
-                    self.projection_error.clear();
+                    self.projection_failures.remove(&ProjectionSource::LiveWorker);
+                    self.projection_caption();
                 }
             }
-            Publication::ProjectionError(error) => self.projection_error = error,
+            Publication::ProjectionError(failure) => {
+                if self.status.current_run.as_ref().is_some_and(|run| run.run_id == failure.run_id && run.generation == failure.generation) {
+                    self.projection_failures.insert(failure.source, failure);
+                    self.retire_obsolete_worker_connection();
+                }
+            },
             Publication::Charts(id, generation, date, value) => {
                 if self
                     .status
@@ -954,12 +1093,62 @@ impl Workspace {
         }
     }
     pub fn draw(&mut self, ui: &mut egui::Ui) -> Option<Command> {
+        ui.horizontal(|ui| {
+            for mode in [
+                workspace_mode::BacktestMode::Research,
+                workspace_mode::BacktestMode::Application,
+            ] {
+                ui.selectable_value(&mut self.workspace_mode, mode, mode.label());
+            }
+        });
+        ui.small("Selecting a workspace does not start, stop or redirect either run.");
+        if self.workspace_mode == workspace_mode::BacktestMode::Research {
+            if self.active() {
+                ui.label("Application remains active in its own workspace; switching views does not stop it.");
+            }
+            if !self.error.is_empty() {
+                ui.small(format!("Application status: {}", self.error));
+            }
+            self.research.draw(ui);
+            return None;
+        }
+        if self.status.mode != "Backtesting"
+            && std::env::var("IFM_BACKTEST_SHELL").as_deref() == Ok("1")
+        {
+            ui.label("Application Backtest uses the complete isolated actor system and emulator for one trading day.");
+            if ui
+                .add_enabled(
+                    !self.application_launch_pending && !self.application_services_owned,
+                    egui::Button::new("Start Application services"),
+                )
+                .clicked()
+            {
+                self.application_launch_requested = true;
+                self.application_launch_pending = true;
+            }
+            if self.application_launch_pending {
+                ui.label("Starting owned Application services; Research remains separate.");
+            } else if self.application_services_owned {
+                ui.label("Application launcher ownership is retained. Close the window for authenticated joined shutdown before retrying.");
+            }
+            if !self.error.is_empty() {
+                ui.colored_label(egui::Color32::LIGHT_RED, &self.error);
+            }
+            return None;
+        }
+        if !self.application_view_initialized {
+            self.results_tab = true;
+            self.application_view_initialized = true;
+        }
         let mut action = None;
         if !self.error.is_empty() {
             ui.colored_label(egui::Color32::LIGHT_RED, &self.error);
         }
         if !self.projection_error.is_empty() {
             ui.colored_label(egui::Color32::LIGHT_RED, &self.projection_error);
+        }
+        if let Some(warning) = &self.retired_worker_warning {
+            ui.small(format!("Historical worker connectivity warning for retired run {} / generation {}: {}", warning.run_id, warning.generation, warning.error));
         }
         if !self.chart_error.is_empty() {
             ui.colored_label(egui::Color32::LIGHT_RED, &self.chart_error);
@@ -973,15 +1162,18 @@ impl Workspace {
         // Both panes remain in the existing center workspace. Resizing this
         // divider never changes the application's surrounding shell splitters.
         egui::TopBottomPanel::top("backtesting-input-pane").resizable(true)
-            .default_height(270.0).min_height(160.0).show_inside(ui,|ui|{
+            .default_height(190.0).min_height(140.0).show_inside(ui,|ui|{
                 ui.strong("Input");
-                egui::ScrollArea::vertical().id_salt("backtesting-input-scroll").show(ui,|ui|{
+                egui::ScrollArea::vertical().max_height((ui.available_height()-32.0).max(40.0)).id_salt("backtesting-input-scroll").show(ui,|ui|{
             ui.label("Every Start replaces prior mutable Backtesting state. Development history is preserved.");
             ui.label("ES / Daily • one contract • emulator only • local historical data");
             let locked=self.active()||self.pending.is_some();
             if self.active() {
                 ui.label("Current run configuration • read-only controller evidence");
                 if let Some(input)=self.active_run_input() {
+                    ui.label(input.choice_name.unwrap_or("Unlisted frozen source / strategy preset"));
+                    ui.small(format!("CME {} • starting capital USD {} • generation {}",input.start_date,input.initial_capital_usd,input.generation));
+                    egui::CollapsingHeader::new("Run input provenance and frozen settings").default_open(false).show(ui,|ui|{
                     egui::Grid::new("backtesting-active-input").spacing([20.0,8.0]).show(ui,|ui|{
                         for (label,value) in [("Run",input.run_id.to_owned()),("Generation",input.generation.to_string()),
                             ("Frozen source / strategy preset",input.choice_name.unwrap_or("Unlisted frozen input; exact hashes below").to_owned()),
@@ -995,6 +1187,7 @@ impl Workspace {
                         if input.effective_settings.is_null(){ui.label("Not published for this run.");}
                         else{ui.monospace(serde_json::to_string_pretty(input.effective_settings).unwrap_or_default());}
                     });
+                    });
                 }else{ui.label("Waiting for this run's authoritative input; the next-run draft is not its configuration.");}
             }else{
                 ui.label("Next run draft");
@@ -1003,8 +1196,7 @@ impl Workspace {
                     ui.label("Frozen source / strategy preset");
                     egui::ComboBox::from_id_salt("backtesting-preset").selected_text(self.choices.get(self.selected).map(|c|c.name.as_str()).unwrap_or("No qualified local inputs"))
                         .show_ui(ui,|ui|{for (index,choice) in self.choices.iter().enumerate(){ui.selectable_value(&mut self.selected,index,&choice.name);}});ui.end_row();
-                    ui.label("First date (YYYY-MM-DD)");date_input(ui,&mut self.start_date,"backtesting-first-date",self.choices.get(self.selected).map(|choice|choice.first_date.as_str()));ui.end_row();
-                    ui.label("Last date (YYYY-MM-DD)");date_input(ui,&mut self.end_date,"backtesting-last-date",self.choices.get(self.selected).map(|choice|choice.last_date.as_str()));ui.end_row();
+                    ui.label("CME trading day (YYYY-MM-DD)");date_input(ui,&mut self.start_date,"backtesting-first-date",self.choices.get(self.selected).map(|choice|choice.first_date.as_str()));ui.end_row();
                     ui.label("Starting capital (USD)");ui.text_edit_singleline(&mut self.initial_capital);ui.end_row();
                 });
             });
@@ -1013,16 +1205,16 @@ impl Workspace {
                 if let Some(settings)=&choice.effective_settings {egui::CollapsingHeader::new("Effective frozen settings").show(ui,|ui|{ui.monospace(serde_json::to_string_pretty(settings).unwrap_or_default());});}
             }
             }
-        ui.add_space(12.0);
+                });
+        ui.add_space(4.0);
         ui.horizontal(|ui|{
             ui.add_space((ui.available_width()-220.0-ui.spacing().item_spacing.x).max(0.0)/2.0);
             let retry=self.retry_start.is_some();
-            let dates=chrono::NaiveDate::parse_from_str(&self.start_date,"%Y-%m-%d").ok().zip(chrono::NaiveDate::parse_from_str(&self.end_date,"%Y-%m-%d").ok());
-            let complete=dates.is_some_and(|(first,last)|first<=last)&&serde_json::from_str::<serde_json::Value>(&self.initial_capital).is_ok_and(|value|value.is_number());
+            let complete=workspace_mode::application_dates(&self.start_date).is_ok()&&serde_json::from_str::<serde_json::Value>(&self.initial_capital).is_ok_and(|value|value.is_number());
             let can_start=self.pending.is_none()&&(retry||self.status.can_start&&!self.choices.is_empty()&&complete);
             if ui.add_enabled(can_start,egui::Button::new(if retry{"Retry same Start"}else{"Start"}).min_size(egui::vec2(110.0,24.0))).clicked(){
                 let input=if let Some(prior)=&self.retry_start{prior.clone()}else{
-                    let choice=&self.choices[self.selected];self.start_predecessor=self.status.current_run.as_ref().map(|run|(run.run_id.clone(),run.generation));StartInput{operation_id:operation_id(),start_date:self.start_date.clone(),end_date_inclusive:self.end_date.clone(),initial_capital_usd:self.initial_capital.clone(),source_manifest_sha256:choice.source_manifest_sha256.clone(),strategy_preset_sha256:choice.strategy_preset_sha256.clone()}
+                    let choice=&self.choices[self.selected];self.start_predecessor=self.status.current_run.as_ref().map(|run|(run.run_id.clone(),run.generation));StartInput{operation_id:operation_id(),start_date:self.start_date.clone(),end_date_inclusive:self.start_date.clone(),initial_capital_usd:self.initial_capital.clone(),source_manifest_sha256:choice.source_manifest_sha256.clone(),strategy_preset_sha256:choice.strategy_preset_sha256.clone()}
                 };
                 self.pending=Some(input.operation_id.clone());self.retry_start=Some(input.clone());action=Some(Command::Start(input));
             }
@@ -1031,13 +1223,15 @@ impl Workspace {
                 if let Some(input)=input{self.pending=Some(input.operation_id.clone());self.retry_stop=Some(input.clone());action=Some(Command::Stop(input));}
             }
         });
-                });
             });
         egui::CentralPanel::default().show_inside(ui,|ui|{
             ui.strong("Output");
-            ui.horizontal(|ui|{ui.selectable_value(&mut self.results_tab,false,"Charts and run");ui.selectable_value(&mut self.results_tab,true,"Results");});
+            if let (Some(run), Some(output)) = (&self.status.current_run, &self.result) {
+                draw_run_failure_diagnostics(ui, run, output);
+            }
+            ui.horizontal(|ui|{ui.selectable_value(&mut self.results_tab,false,"Charts and system validation");ui.selectable_value(&mut self.results_tab,true,"Executed positions");});
             if self.results_tab {
-                if let Some(run)=&self.status.current_run{ui.strong(format!("Run state: {}",run.stage));ui.label(&run.detail);ui.small("Published financial results are observations; overall run acceptance is separate.");self.results.bind(&run.run_id,run.generation);egui::ScrollArea::both().id_salt("backtesting-results-scroll").show(ui,|ui|self.results.draw(ui));}else{ui.label("No Backtesting run has been accepted.");}
+                if let Some(run)=&self.status.current_run{ui.horizontal(|ui|{ui.strong(format!("Run state: {}",run.stage)).on_hover_text(format!("{}\nPublished financial results are observations; overall run acceptance is separate.",run.detail));ui.small(format!("Run {} / generation {}",run.run_id,run.generation));});if run.stage=="Failed"{ui.colored_label(egui::Color32::LIGHT_RED,&run.detail);ui.small("Published financial results are observations; overall run acceptance is separate.");}self.results.bind(&run.run_id,run.generation);egui::ScrollArea::both().id_salt("backtesting-results-scroll").show(ui,|ui|{let day=self.result.as_ref().and_then(|value|value["effectiveInput"]["startDate"].as_str()).unwrap_or(&self.start_date).to_owned();self.results.draw_application(ui,&day);});}else{ui.label("No Backtesting run has been accepted.");}
                 return;
             }
             egui::ScrollArea::both().id_salt("backtesting-output-scroll").show(ui,|ui|{
@@ -1081,8 +1275,11 @@ pub fn start_body(input: &StartInput) -> Result<serde_json::Value, String> {
     Ok(value)
 }
 fn date_input(ui: &mut egui::Ui, text: &mut String, salt: &str, available: Option<&str>) {
+    date_input_width(ui, text, salt, available, 110.0);
+}
+fn date_input_width(ui: &mut egui::Ui, text: &mut String, salt: &str, available: Option<&str>, width: f32) -> egui::Response {
     ui.horizontal(|ui| {
-        ui.add(egui::TextEdit::singleline(text).desired_width(110.0));
+        let response = ui.add(egui::TextEdit::singleline(text).desired_width(width));
         let seed = chrono::NaiveDate::parse_from_str(text, "%Y-%m-%d")
             .ok()
             .or_else(|| {
@@ -1097,5 +1294,9 @@ fn date_input(ui: &mut egui::Ui, text: &mut String, salt: &str, available: Optio
                 *text = date.format("%Y-%m-%d").to_string();
             }
         }
-    });
+        response
+    }).inner
 }
+
+#[cfg(test)]
+mod projection_lifecycle_tests;

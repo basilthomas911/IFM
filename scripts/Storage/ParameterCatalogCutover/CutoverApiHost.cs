@@ -6,7 +6,7 @@ using TomasAI.IFM.Application.Api.Server;
 using TomasAI.IFM.IntegrationTesting;
 using TomasAI.IFM.Shared.EventModelActor.Contracts;
 
-/// <summary>Runs the actual API entry point against Development data with private broker/cache and no background writers.</summary>
+/// <summary>Runs the actual API entry point against Development data with a private broker and no background writers.</summary>
 sealed class CutoverApiHost:IAsyncDisposable
 {
     readonly KestrelWebApplicationFactory<ApiServerEntryPoint> source=new();
@@ -19,7 +19,7 @@ sealed class CutoverApiHost:IAsyncDisposable
         {
             var nats=Environment.GetEnvironmentVariable("IFM_PARAMETER_CUTOVER_NATS")??throw new InvalidOperationException("A private cutover NATS endpoint is required.");
 
-            if(!nats.StartsWith("nats://127.0.0.1:",StringComparison.Ordinal)||!redis.StartsWith("127.0.0.1:",StringComparison.Ordinal))
+            if(!nats.StartsWith("nats://127.0.0.1:",StringComparison.Ordinal))
                 throw new InvalidOperationException("Cutover transport endpoints must be private loopback listeners.");
             owner.host=owner.source.WithWebHostBuilder(builder=>
             {

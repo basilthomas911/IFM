@@ -2,6 +2,16 @@ using TomasAI.IFM.UI.Rust.Bridge.Net;
 using TomasAI.IFM.Domain.MarketData.Shared.ViewModels;
 public class ContractEditorTests
 {
+ [Theory]
+ [InlineData("0.0000000000000000000000000001",4188260752279232538UL)]
+ [InlineData("1451466568613876287825221336.7",5013283190251810963UL)]
+ public void Option_editor_retains_original_net10_legacy_double_bits_and_exact_strike(string strike,ulong bits)
+ {
+  var input=new ContractEditorIntent(1,Guid.NewGuid(),"option-contract","add",0,null,new(){["symbol"]="ES",["contractMonth"]="2026-12-18",["strikePrice"]=strike,["optionType"]="Put"});
+  var option=ContractDraftMapping.Option(input,null);
+  Assert.Equal(bits,BitConverter.DoubleToUInt64Bits(option.StrikePrice));
+  Assert.Equal(decimal.Parse(strike,System.Globalization.CultureInfo.InvariantCulture),option.StrikePriceDecimal);
+ }
  static ContractEditorIntent Request(string action,long generation=0,string? original=null)=>new(1,Guid.NewGuid(),"futures-contract",action,generation,original,new(){["symbol"]="ES"});
  [Fact] public async Task Mutation_requires_current_snapshot_identity_and_duplicate_executes_once()
  {

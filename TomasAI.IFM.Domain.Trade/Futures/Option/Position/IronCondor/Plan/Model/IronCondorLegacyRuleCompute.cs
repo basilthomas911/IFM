@@ -1,5 +1,6 @@
 using TomasAI.IFM.Domain.Trade.Shared;
 using TomasAI.IFM.Domain.Trade.Shared.Trade.Position.Plan;
+using TomasAI.IFM.Shared.AlgoMath;
 
 namespace TomasAI.IFM.Domain.Trade.Futures.Option.Position.IronCondor.Plan.Model;
 /// <summary>Evaluates the recovered first-match monitoring rules; it never places or closes an order.</summary>
@@ -45,13 +46,13 @@ public static class IronCondorLegacyRuleCompute
     /// <param name = "stop">The accepted trailing-stop fraction.</param>
     /// <returns>Whether the next trailing-stop step is earned; equality does not raise it.</returns>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "S1244", Justification = "Exact zero is the legacy unset trailing-stop sentinel; an epsilon would change when the initial 20 percent stop is selected.")]
-    public static bool ShouldRaiseTrailingStop(decimal averageProfit, decimal maximumProfit, double stop) => averageProfit > (decimal)(stop == 0 ? 0.20 : stop + 0.05) * maximumProfit;
+    public static bool ShouldRaiseTrailingStop(decimal averageProfit, decimal maximumProfit, double stop) => averageProfit > DecimalCompatibility.FromDouble(stop == 0 ? 0.20 : stop + 0.05) * maximumProfit;
     /// <summary>Calculates reached = averageProfit &lt; (stop - 0.05) * maximumProfit; equality does not trigger.</summary>
     /// <param name = "averageProfit">Current position profit in currency for monitoring; callers may supply the legacy ten-observation average for parity tests.</param>
     /// <param name = "maximumProfit">Configured maximum profit in currency.</param>
     /// <param name = "stop">The accepted trailing-stop fraction.</param>
     /// <returns>Whether the active trailing threshold has been breached.</returns>
-    public static bool TrailingStopReached(decimal averageProfit, decimal maximumProfit, double stop) => averageProfit < ((decimal)stop - 0.05m) * maximumProfit;
+    public static bool TrailingStopReached(decimal averageProfit, decimal maximumProfit, double stop) => averageProfit < (DecimalCompatibility.FromDouble(stop) - 0.05m) * maximumProfit;
     /// <summary>Copies the calculated business action and proposed stop fraction; mutation occurs only when its event is applied.</summary>
     /// <param name = "snapshot">The immutable proposed snapshot.</param>
     /// <param name = "action">The business action recommendation.</param>

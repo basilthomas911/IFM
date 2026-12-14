@@ -3,6 +3,42 @@ namespace TomasAI.IFM.Application.Storage.PortfolioDb;
 /// <summary>SQL statements and query templates for Portfolio storage.</summary>
 public static class PortfolioDbSql
 {
+    /// <summary>Reads retained ES/Daily grant encumbrances; expiry never releases unknown exposure.</summary>
+    internal const string Financial_EsDailyStandingGrant_ReadActive =
+        """
+        SELECT obligation_id,evidence::text FROM portfolio_financial.financial_encumbrance
+        WHERE portfolio_id=$1 AND kind='EsDailyStandingGrant' AND status='Pending';
+        """;
+
+    /// <summary>Creates a standing financial envelope without inventing a per-order reservation.</summary>
+    internal const string Financial_EsDailyStandingGrant_Insert =
+        """
+        INSERT INTO portfolio_financial.financial_encumbrance
+        (obligation_id,portfolio_id,book_id,fund_id,source_identity,kind,amount,currency,status,revision,evidence)
+        VALUES($1,$2,$3,$4,$5,'EsDailyStandingGrant',$6,'USD','Pending',$7,$8);
+        """;
+
+    /// <summary>Records the committed grant source identity in its rebuildable encumbrance projection.</summary>
+    internal const string Financial_EsDailyStandingGrant_UpdateEvidence =
+        """
+        UPDATE portfolio_financial.financial_encumbrance SET evidence=$3
+        WHERE portfolio_id=$1 AND obligation_id=$2 AND kind='EsDailyStandingGrant' AND status='Pending';
+        """;
+
+    /// <summary>Releases a reconciled standing envelope; it never deletes its original evidence.</summary>
+    internal const string Financial_EsDailyStandingGrant_Release =
+        """
+        UPDATE portfolio_financial.financial_encumbrance SET status='Cancelled',revision=$3
+        WHERE portfolio_id=$1 AND obligation_id=$2 AND kind='EsDailyStandingGrant' AND status='Pending';
+        """;
+
+    /// <summary>Reads the financial book's actual USD cash to compare with the fenced broker account.</summary>
+    internal const string Financial_EsDailyStandingGrant_BookCash =
+        """
+        SELECT COALESCE(SUM(b.balance),0) FROM portfolio_financial.ledger_account_balance b
+        JOIN portfolio_financial.ledger_account a ON a.book_id=b.book_id AND a.account_id=b.account_id
+        WHERE b.book_id=$1 AND a.category='Cash';
+        """;
     /// <summary>SQL for disable fund projection.</summary>
     internal const string DisableFundProjection =
         """

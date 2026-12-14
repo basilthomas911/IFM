@@ -8,14 +8,16 @@ namespace TomasAI.IFM.Domain.Reference.UnitTests.ParameterSets;
 
 public sealed class EsDailyDeploymentTests
 {
-    [Fact]
-    public void Saga_resumes_from_every_committed_checkpoint_without_reinterpreting_guard_or_history()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Saga_resumes_from_every_committed_checkpoint_without_reinterpreting_guard_or_history(bool four)
     {
-        var state = new EsDailyDeploymentState(); var begin = Begin();
+        var state = new EsDailyDeploymentState(); var begin = Begin(four);
         Assert.True(begin.Execute(state).Success);
         var guard = new EsDailyGuardSnapshot { CalculationEventId = Guid.NewGuid(), CalculationEventLogId = 91,
             ForecastMonth = new(2026, 12, 1), HistoryFenceHash = new('a', 64) };
-        var children = Enumerable.Range(0, 5).Select(_ => new ParameterVersionRef(Guid.NewGuid(), 1, "fixture", new('a', 64))).ToArray();
+        var children = Enumerable.Range(0, begin.Request.Strategies.Length + 2).Select(_ => new ParameterVersionRef(Guid.NewGuid(), 1, "fixture", new('a', 64))).ToArray();
         var root = new ParameterVersionRef(begin.Request.Portfolio.ParameterSetId, 1, ParameterSchemaRegistry.EsDailyPortfolioComponent, new('b', 64));
         var receipt = new EsDailyDeploymentReceipt { Phase = EsDailyDeploymentPhase.GuardCalculated, Guard = guard };
         foreach (var phase in Enum.GetValues<EsDailyDeploymentPhase>().Skip(1))
@@ -147,7 +149,7 @@ public sealed class EsDailyDeploymentTests
         CommandId = Guid.NewGuid(), EntityId = state.Definition!.Id, ExpectedRevision = state.Definition.Revision, Receipt = receipt,
         Subject = new(ActorType.Command, AdvanceEsDailyDeploymentCommand.Actor, AdvanceEsDailyDeploymentCommand.Verb, state.Definition.Id.Format())
     };
-    static BeginEsDailyDeploymentCommand Begin()
+    static BeginEsDailyDeploymentCommand Begin(bool four = false)
     {
         var id = new EsDailyDeploymentId(Guid.NewGuid()); var scope = Guid.NewGuid();
         var session = new EsDailySessionEntityId(scope, new(2026, 12, 4), "ES20261218", "RawWithInitialBarCalibration.v1");
@@ -157,7 +159,7 @@ public sealed class EsDailyDeploymentTests
             Request = new()
             {
                 SessionId = session, Portfolio = new() { ParameterSetId = scope, Version = 1, Enabled = true, PortfolioId = 7, FundId = 101, AccountAlias = "Isolated-ES" },
-                Strategies = Enum.GetValues<EsDailyStrategyKind>().Select(kind => new EsDailyStrategyParameterSet
+                Strategies = (four ? Enum.GetValues<EsDailyStrategyKind>() : EsDailyPolicyIds.LegacyKinds).Select(kind => EsDailyStrategyParameterSet.Create(kind) with
                 { Kind = kind, ParameterSetId = Guid.NewGuid(), Version = 1, Workflow = new(Guid.NewGuid(), 1, new('a', 64), default) }).ToArray(),
                 Filter = new() { ParameterSetId = Guid.NewGuid(), Version = 1 }, GuardSetId = Guid.NewGuid(), GuardVersion = 1,
                 GuardCalculation = new() { CommandId = Guid.NewGuid(), EntityId = session.HistoryId, ForecastMonth = new(2026, 12, 1),

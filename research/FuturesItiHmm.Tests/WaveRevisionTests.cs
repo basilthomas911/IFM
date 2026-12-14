@@ -206,9 +206,9 @@ public sealed class WaveRevisionTests
     internal static WaveArtifact Artifact()=>new(WaveProtocol.Schema,new('a',64),new('b',64),new('c',64),ParameterData.From(Model()),
         new double[7],Enumerable.Repeat(1.0,7).ToArray(),[.3,.4,.3],47,Environment.Version.ToString(),HeadFamily.GOnly,
         [new(HeadFamily.GOnly,["logRatio"],new([0],[1],[0]),new(.1,[1],.1,1,.4,0,true))],["source|"+new string('a',64)],WaveProtocol.SnapshotClock,WaveProtocol.Weighting,WaveProtocol.RealClock);
-    internal static string Find(string relative)
+    internal static string Find(string relative, [System.Runtime.CompilerServices.CallerFilePath] string source = "")
     {
-        var p=new DirectoryInfo(AppContext.BaseDirectory);while(p is not null){var f=Path.Combine(p.FullName,relative);if(File.Exists(f))return f;p=p.Parent;}
+        var p=new DirectoryInfo(Path.GetDirectoryName(source)!);while(p is not null){var f=Path.Combine(p.FullName,relative);if(File.Exists(f))return f;p=p.Parent;}
         throw new FileNotFoundException(relative);
     }
     static double Logit(double p)=>Math.Log(p)-Math.Log(1-p);

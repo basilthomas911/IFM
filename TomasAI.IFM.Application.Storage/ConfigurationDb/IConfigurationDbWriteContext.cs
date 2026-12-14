@@ -16,6 +16,14 @@ namespace TomasAI.IFM.Application.Storage.ConfigurationDb;
 /// </summary>
 public interface IConfigurationDbWriteContext
 {
+    /// <summary>Idempotently materializes a committed deployment snapshot; older revisions cannot replace newer ownership.</summary>
+    /// <param name="deploymentId">The committed deployment identity.</param>
+    /// <param name="revision">The committed positive source revision.</param>
+    /// <param name="portfolio">The exact portfolio publication, or null to clear ownership.</param>
+    /// <param name="token">Cancels the database write.</param>
+    /// <returns>Completion after the row is applied or an integrity conflict is reported.</returns>
+    Task ProjectEsDailyDeploymentOwnerAsync(Guid deploymentId, long revision, ParameterVersionRef? portfolio, CancellationToken token = default);
+
     /// <summary>Records a baseline application or checks the identity of a previous application.</summary>
     /// <param name="transaction">The caller's transaction holding the baseline table locks.</param>
     /// <param name="baselineId">The baseline identity.</param>

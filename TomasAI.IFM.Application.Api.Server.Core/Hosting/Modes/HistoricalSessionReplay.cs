@@ -130,7 +130,7 @@ public sealed class HistoricalSessionReplay
         Settings=settings;
     }
 
-    public static readonly string[] OwnerPathKeys = ["Actors:RealtimeMailboxes:Directory","RawFuturesStorage:Directory","TradeBroker:Emulator:LedgerPath","ResidentActorPilots:FuturesItiJournalDirectory",
+    public static readonly string[] OwnerPathKeys = ["Actors:RealtimeMailboxes:Directory","RawFuturesStorage:Directory","TradeBroker:Emulator:LedgerPath","ResidentActorPilots:FuturesItiJournalDirectory","MarketData:FuturesEodHistorySpoolPath",
         ..new[]{"FuturesOptionRouting","FuturesRouting","DailyFuturesExit","WorkflowInitialization","WorkflowComposition","WorkflowMarketCondition","WorkflowReservation","WorkflowCompositionFunction","WorkflowSelectionFunction","WorkflowAssessmentFunction","WorkflowRegimeFunction","WorkflowPublication","TradeSessionBar","ItiIngress","TdiResult","IronCondorPosition"}.Select(x=>"AppSettings:"+x+"Recovery:Directory")];
 
     public void MapControlEndpoints(WebApplication app)

@@ -4,6 +4,17 @@ using static TomasAI.IFM.Shared.Storage.BindValues;
 
 namespace TomasAI.IFM.Application.Storage.ConfigurationDb;
 [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
+internal readonly record struct EsDailyDeploymentOwnerKey(Guid SetId, int Version, string Component, string Hash) : IBindValue
+{
+    public object Bind() => Values(Uuid(SetId), Integer(Version), Text(Component), Text(Hash));
+}
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
+internal readonly record struct EsDailyDeploymentOwnerValues(Guid Id, long Revision, Guid? SetId, int? Version, string? Component, string? Hash) : IBindValue
+{
+    public object Bind() => new object?[] { Id, Revision, SetId, Version, Component, Hash };
+}
+
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Auto)]
 internal readonly record struct CatalogIdentity(short Kind, Guid Id) : IBindValue
 {
     public object Bind() => Values(Smallint(Kind), Uuid(Id));

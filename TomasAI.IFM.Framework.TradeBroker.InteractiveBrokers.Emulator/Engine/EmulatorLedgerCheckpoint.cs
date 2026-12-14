@@ -20,4 +20,8 @@ public sealed record EmulatorLedgerCheckpoint(decimal Cash, long Sequence, long 
     [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] decimal? IntradayFuturesMarginPerContractUsd = null,
     [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] int? ReplaySlippageTicks = null,
     [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] long? ReplayBrokerResponseLatencyTicks = null,
-    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] EmulatorPendingBrokerOperation[]? PendingReplayOperations = null);
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] EmulatorPendingBrokerOperation[]? PendingReplayOperations = null,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] long SubmissionOwnerEpoch = 0,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] FrameworkSubmissionIdentity[]? SubmissionIdentities = null,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] FrameworkSubmissionRecoveryFence[]? SubmissionRecoveryFences = null,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] long ReleasedSubmissionEpoch = 0);

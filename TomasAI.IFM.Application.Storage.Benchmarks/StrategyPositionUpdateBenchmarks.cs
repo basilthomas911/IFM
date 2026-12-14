@@ -7,7 +7,7 @@ namespace TomasAI.IFM.Application.Storage.Benchmarks;
 
 /// <summary>Measures the actor-local calculation performed before the asynchronous durability stage.</summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 public class StrategyPositionUpdateBenchmarks
 {
     readonly StrategyPositionActorStateMachine state = new();

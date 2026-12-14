@@ -55,8 +55,7 @@ public sealed class PostgresPositionalParameterCatalogTests
             .ToArray();
 
         Assert.NotEmpty(bindTypes);
-        foreach (var bindType in bindTypes)
-            AssertBinding(bindType, sqlType);
+        Assert.Multiple(bindTypes.Select(bindType => (Action)(() => AssertBinding(bindType, sqlType))).ToArray());
     }
 
     [Fact]

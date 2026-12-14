@@ -39,16 +39,18 @@ internal static class ScheduledTaskDbContextExtensions
         internal async Task WriteSnapshotAsync(Func<IEnlistedPostgresTransaction, Task> operation, CancellationToken token)
         {
             var connection = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(context.ConnectionString);
-            await using var connectionDisposal = connection.ConfigureAwait(false);
-            await (connection.OpenAsync(token))
+            await using var connectionDisposal = connection.TrackDisposal()
+                .ConfigureAwait(false);
+            await (connection.OpenInstrumentedAsync(token))
             .ConfigureAwait(false);
-            var transaction = await (connection.BeginTransactionAsync(token))
+            var transaction = await (connection.BeginInstrumentedTransactionAsync(token))
             .ConfigureAwait(false);
-            await using var transactionDisposal = transaction.ConfigureAwait(false);
+            await using var transactionDisposal = transaction.TrackDisposal()
+                .ConfigureAwait(false);
             var enlisted = new ScheduledTaskLocalTransaction(connection, transaction);
             await (operation(enlisted))
             .ConfigureAwait(false);
-            await (transaction.CommitAsync(token))
+            await (transaction.CommitInstrumentedAsync(token))
             .ConfigureAwait(false);
         }
     }

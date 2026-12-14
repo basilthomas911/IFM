@@ -137,7 +137,17 @@ async fn broker_order_submission_restores_uncertain_bytes_then_reconciles_withou
             .await
             .unwrap();
         assert_eq!(current.outcomes[0].state, "Failed");
+        if failure != "None" {
+            let before=control(&b,"OrderPreparationCount",Value::Nil).await;
+            current=reopened.execute(&b,&r,&intent(current.generation,"refresh-execution",json!({}),json!("123"))).await.unwrap();
+            assert_eq!(current.outcomes[0].state,"Completed","{}",current.outcomes[0].message);
+            assert_eq!(current.result.context["submissionUnconfirmed"],"True");
+            assert_eq!(control(&b,"OrderPreparationCount",Value::Nil).await,before,"A read refresh must not replay financial commands");
+        }
         control(&b, "OrderPreparationReleaseReceipt", Value::Nil).await;
+        // Recovery is an explicit user action; a Fund fills refresh only reads.
+        current=reopened.execute(&b,&r,&intent(current.generation,"recover-submission",json!({}),json!("123"))).await.unwrap();
+        assert_eq!(current.outcomes[0].state,"Completed","{}",current.outcomes[0].message);
         current = reopened
             .execute(
                 &b,
@@ -158,13 +168,16 @@ async fn broker_order_submission_restores_uncertain_bytes_then_reconciles_withou
         );
         assert_eq!(current.result.context["submissionUnconfirmed"], "False");
         assert_eq!(current.result.context["submitted"], "True");
-        assert!(
-            current
-                .result
-                .rows
-                .iter()
-                .any(|row| row.id.starts_with("broker-order:1.2.701."))
-        );
+        // The current UI publishes execution rows in the Fund Order Fills
+        // document, rather than the retired broker rows in the composer grid.
+        let fills:Json=wire::decode(&current.result.documents["blotter-fund-fills"]).unwrap();
+        let orders=fills.get("orders").or_else(||fills.get(1)).and_then(Json::as_array).unwrap();
+        assert!(orders.iter().any(|row|
+            row.get("order_id").or_else(||row.get(0))==Some(&json!(701))
+            && row.get("status").or_else(||row.get(3))==Some(&json!("Submitted"))
+            && row.get("filled_quantity").or_else(||row.get(7))==Some(&json!(0))
+            && row.get("fills").or_else(||row.get(10)).and_then(Json::as_array).is_some_and(|fills|fills.is_empty())
+        ));
         assert_eq!(
             control(&b, "OrderPreparationCount", Value::Nil)
                 .await

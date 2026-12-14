@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -16,6 +16,7 @@
     <InternalsVisibleTo Include="TomasAI.IFM.Domain.Application.Benchmarks" />
     <InternalsVisibleTo Include="TomasAI.IFM.LivePipeline.IntegrationTests" />
     <InternalsVisibleTo Include="TomasAI.IFM.Application.Backtesting.UnitTests" />
+    <InternalsVisibleTo Include="TomasAI.IFM.Application.Storage.IntegrationTests" />
   </ItemGroup>
 
   <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.EventSourcing.Persistence/TomasAI.IFM.Application.EventSourcing.Persistence.csproj" /></ItemGroup>

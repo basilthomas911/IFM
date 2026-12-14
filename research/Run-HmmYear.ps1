@@ -137,7 +137,7 @@ try {
     Invoke-Checked $python @('research/pilots/hmm-year-v1/check_metadata.py') 'Metadata audit'
     $project = Join-Path $repo 'research/FuturesItiHmm.HmmYear.Runner'
     Invoke-Checked $dotnet @('build',$project,'--configuration','Release','--nologo','-v','quiet') 'Research build'
-    $dll = Join-Path $project 'bin/Release/net10.0/FuturesItiHmm.HmmYear.Runner.dll'
+    $dll = Join-Path $project 'bin/Release/net11.0/FuturesItiHmm.HmmYear.Runner.dll'
     Invoke-Checked $dotnet @('test','research/FuturesItiHmm.Tests','--configuration','Release','--nologo','-v','quiet') 'Independent numerical and research regression suite'
     Invoke-Checked $dotnet @($dll,'--self-test') 'Runner self-test'
     Invoke-Checked $python @('research/verify_hmm_year.py','--self-test') 'Independent auditor self-test'

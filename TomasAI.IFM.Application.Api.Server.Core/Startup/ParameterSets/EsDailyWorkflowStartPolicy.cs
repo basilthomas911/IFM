@@ -13,7 +13,7 @@ public sealed class EsDailyWorkflowStartPolicy(IntrinsicTimeStrategyWorkflowOpti
 {
     // This policy controls only the legacy Generate-completion bridge. The resident
     // ES/Daily intake and explicitly prepared opening commands retain options.Enabled.
-    public bool Enabled => options.Enabled && !esDailyOnly;
+    public bool Enabled => options.Enabled && (!esDailyOnly || options.PublishAnalysisUpdates);
     public bool RequiresAssignment => options.RequiresAssignment;
     public IntrinsicTimeFundAssignment? ResolveAssignment(FuturesItiSignalEntityId signal, DateTime now) => options.ResolveAssignment(signal, now);
 

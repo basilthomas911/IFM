@@ -33,7 +33,7 @@ public static class GetAssignedEsDailyPublicationBundle
             if(portfolio.AccountAlias!=ownership.AccountAlias||portfolio.FundId!=ownership.FundId||portfolio.PortfolioId!=ownership.PortfolioId)
                 return new(assignment,root,[],AssignedEsDailyBundleFailure.AssignedOwnershipMismatch);
             var references=portfolio.Strategies.Concat([portfolio.Filter!,portfolio.Guard!]).ToArray();
-            if(references.Length>5||references.Any(reference=>reference is null||reference.SetId==Guid.Empty||reference.Version<=0))
+            if(portfolio.Strategies.Length is not (3 or 4)||references.Length>6||references.Distinct().Count()!=references.Length||references.Any(reference=>reference is null||reference.SetId==Guid.Empty||reference.Version<=0))
                 return new(assignment,root,[],AssignedEsDailyBundleFailure.ParameterOwnerUnavailable);
             ParameterSetVersion?[] children;
             try{children=await context.ConfigurationDb.GetExactParameterVersionsAsync(references,token).ConfigureAwait(false);}

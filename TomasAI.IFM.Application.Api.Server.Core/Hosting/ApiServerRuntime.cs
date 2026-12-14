@@ -64,6 +64,8 @@ public sealed partial class ApiServerLifecycle
                 using var schemaDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
                 await app.Services.GetRequiredService<EventSourceSchemaDb>()
                     .EnsureAggregateCheckpointSchemaAsync(schemaDeadline.Token);
+                await app.Services.GetRequiredService<EventSourceSchemaDb>()
+                    .CreateAsync(["actor_stream_catalog_index"], schemaDeadline.Token);
             }),
             RunPreflightAsync("Recovery schema", async () =>
             {
@@ -121,7 +123,7 @@ public sealed partial class ApiServerLifecycle
             {
                 using var schemaDeadline = new CancellationTokenSource(TimeSpan.FromSeconds(30));
                 await app.Services.GetRequiredService<MarketDataSchemaDb>().CreateAsync(
-                    ["indicator_seed_coverage", "iti_trend_velocity"], schemaDeadline.Token);
+                    ["indicator_calculation_metadata", "indicator_seed_coverage", "iti_trend_velocity"], schemaDeadline.Token);
             }, marketDataNamespace),
             RunPreflightAsync("Configuration schema and parameter migration", async () =>
             {
@@ -137,6 +139,11 @@ public sealed partial class ApiServerLifecycle
             logger.LogError("API startup blocked HTTP and actor startup because prerequisite checks failed.");
             throw new AggregateException("API startup prerequisites failed.", preflightFailures);
         }
+
+        // Rebuild this derived keyed index from bounded actor-stream registry pages
+        // and existing snapshots before any business intake can query ownership.
+        await app.Services.GetRequiredService<TomasAI.IFM.Domain.Reference.ParameterSets.EsDaily.EsDailyDeploymentStore>()
+            .RebuildOwnershipAsync(app.Lifetime.ApplicationStopping).ConfigureAwait(false);
 
         async Task<bool> RunPreflightAsync(string step, Func<Task> operation, Task<bool>? prerequisite = null)
         {

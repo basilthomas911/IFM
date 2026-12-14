@@ -55,7 +55,7 @@ public sealed class EsDailyDecisionSourceVerifier(IEventSourceActorDbContext sou
     {
         var minutes = policy switch
         {
-            "ES.Daily.MorningBull.GuardedEntry.v1" => 90,
+            "ES.Daily.MorningBull.GuardedEntry.v1" or "ES.Daily.MorningBear.ATR10.Drawdown2000.v1" => 90,
             "ES.Daily.AfternoonBull.ExtensionFade.v1" => 330,
             "ES.Daily.AfternoonBear.ExtensionShort.v1" => 375,
             _ => -1

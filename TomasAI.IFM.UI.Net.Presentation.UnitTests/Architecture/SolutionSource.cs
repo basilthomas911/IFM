@@ -4,7 +4,7 @@ namespace TomasAI.IFM.UI.Net.Presentation.UnitTests.Architecture;
 
 internal static class SolutionSource
 {
-    static readonly Lazy<DirectoryInfo> SolutionRoot = new(FindSolutionRoot);
+    static readonly Lazy<DirectoryInfo> SolutionRoot = new(() => FindSolutionRoot());
 
     public static string RootPath => SolutionRoot.Value.FullName;
 
@@ -44,9 +44,9 @@ internal static class SolutionSource
         => path.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
             .Contains(directoryName, StringComparer.OrdinalIgnoreCase);
 
-    static DirectoryInfo FindSolutionRoot()
+    static DirectoryInfo FindSolutionRoot([System.Runtime.CompilerServices.CallerFilePath] string source = "")
     {
-        for (var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        for (var directory = new DirectoryInfo(Path.GetDirectoryName(source)!);
              directory is not null;
              directory = directory.Parent)
         {

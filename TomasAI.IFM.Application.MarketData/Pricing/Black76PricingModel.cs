@@ -1,4 +1,4 @@
-﻿using MessagePack;
+using MessagePack;
 using TomasAI.IFM.Shared.MarketData.Contracts.Pricing;
 using TomasAI.IFM.Shared.MarketData.Pricing;
 using TomasAI.IFM.Framework.MarketData.ReferenceData;
@@ -95,7 +95,7 @@ public static partial class Black76PricingModel
             contract.ExerciseStyle == OptionExerciseStyle.American ? global::TomasAI.IFM.Shared.OptionPricing.ExerciseKind.American : global::TomasAI.IFM.Shared.OptionPricing.ExerciseKind.European,
             contract.SchemaVersion < 3 || contract.PremiumStyle == OptionPremiumStyle.PaidUpfront
                 ? global::TomasAI.IFM.Shared.OptionPricing.PremiumKind.PaidUpfront : global::TomasAI.IFM.Shared.OptionPricing.PremiumKind.FuturesStyle,
-            isCall ? global::TomasAI.IFM.Shared.OptionPricing.OptionSide.Call : global::TomasAI.IFM.Shared.OptionPricing.OptionSide.Put, forward, (double)strike, time, rate);
+            isCall ? global::TomasAI.IFM.Shared.OptionPricing.OptionSide.Call : global::TomasAI.IFM.Shared.OptionPricing.OptionSide.Put, forward, global::TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.ToDouble(strike), time, rate);
     }
 
     /// <summary>Validates immutable reference inputs before worker feed allocation and on each pricing pass.</summary>

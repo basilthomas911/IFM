@@ -39,9 +39,7 @@ public sealed class BrokerTradePreviewQueryTests
                     new TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionContractReadModel { UnderlyingContractId="ES" });
                 securities.GetFuturesContractAsync("ES", Arg.Any<CancellationToken>()).Returns(
                     new TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel { ContractId="ES",Symbol="ES",TickSize=.25m });
-                ServiceResult<TradeOrderPreview>? reply = null;
-                context.ReplyAsync(query.Subject.ThreadId, query.Subject.Verb, Arg.Do<ServiceResult<TradeOrderPreview>>(value => reply = value));
-                await query.ExecuteAsync(context, call.Arg<CancellationToken>());
+                var reply = await query.ExecuteAsync(context, call.Arg<CancellationToken>());
                 return MessagePackSerializer.Deserialize<ServiceResult<TradeOrderPreview>>(MessagePackSerializer.Serialize(reply!));
         }
         var owner = new BrokerTradePreviewQuery(new TradeQueryService(new OptionTradeQueryApi(producer)));

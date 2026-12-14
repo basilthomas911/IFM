@@ -181,7 +181,7 @@ public sealed partial class TradeSelectionRuntimeTests
                 PublishExecutionCatalog = publishExecutionCatalog,
                 SessionId = target,
                 Portfolio = new() { ParameterSetId = scope, Version = 1, Enabled = true, PortfolioId = 7, FundId = 101, AccountAlias = $"Isolated-Deployment-{scope:N}" },
-                Strategies = Enum.GetValues<EsDailyStrategyKind>().Select(kind => new EsDailyStrategyParameterSet
+                Strategies = EsDailyPolicyIds.LegacyKinds.Select(kind => new EsDailyStrategyParameterSet
                 { ParameterSetId = Guid.NewGuid(), Version = 1, Kind = kind,
                     EntryWindows = kind switch
                     {

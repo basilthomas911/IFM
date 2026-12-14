@@ -81,6 +81,7 @@ public static class FuturesBbAccumulator
         var data = values.ToArray();
         var mean = data.Average();
         var variance = data.Average(value => (value - mean) * (value - mean));
-        return (decimal)Math.Sqrt((double)variance);
+        return TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.FromDouble(
+            Math.Sqrt(TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.ToDouble(variance)));
     }
 }

@@ -9,6 +9,9 @@ namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily;
 /// <summary>Copies original raw trades without deriving identities from a mutable session head.</summary>
 public static class EsDailyNativeCommandFactory
 {
+    public static Guid BatchIdentity(EsDailySessionEntityId id, FuturesItiSourceCursor first, FuturesItiSourceCursor last)
+        => TradeHandoffIdentity.Create("es-daily-native-batch", id.Format(), first.Epoch.ToString("N"),
+            first.Ordinal.ToString(System.Globalization.CultureInfo.InvariantCulture), last.Ordinal.ToString(System.Globalization.CultureInfo.InvariantCulture));
     public static Guid SourceIdentity(string contract, DateOnly date, FuturesItiSourceCursor cursor)
     {
         var text = FormattableString.Invariant($"ITI|{contract}|{date:yyyyMMdd}|{cursor.Dataset}|{cursor.PublisherId}|{cursor.InstrumentId}|{cursor.Epoch:N}|{cursor.Ordinal}");
@@ -41,8 +44,7 @@ public static class EsDailyNativeCommandFactory
             frames[index] = new(cursor.Ordinal, raw.EventTimestampNanoseconds, (decimal)source.FuturesPrice, raw.Size, indicators[index]);
         }
         var last = sources[^1].SourceCursor!;
-        var identity = TradeHandoffIdentity.Create("es-daily-native-batch", id.Format(), first.Epoch.ToString("N"),
-            first.Ordinal.ToString(System.Globalization.CultureInfo.InvariantCulture), last.Ordinal.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        var identity = BatchIdentity(id, first, last);
         return new()
         {
             CommandId = identity, EntityId = id, SourceEpoch = sourceEpoch, ExpectedRevision = 0, Frames = frames,

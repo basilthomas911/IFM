@@ -230,6 +230,7 @@ public static partial class CoreServiceRegistration
                 .GetValue("AppSettings:IntrinsicTimeStrategyWorkflow:ExecuteDevelopmentOpenings", false),
             MarketConditionAssessmentProfileId = provider.GetRequiredService<IConfiguration>().GetValue("AppSettings:IntrinsicTimeStrategyWorkflow:MarketConditionAssessmentProfileId", "ES.Standard")!,
             EsDailyOnly = config.GetValue("AppSettings:IntrinsicTimeStrategyWorkflow:EsDailyOnly", false),
+            PublishAnalysisUpdates = config.GetValue("AppSettings:IntrinsicTimeStrategyWorkflow:PublishAnalysisUpdates", false),
             ProvisionDevelopmentMarketConditionAssessmentDefaults = provider.GetRequiredService<IConfiguration>().GetValue(
             "AppSettings:IntrinsicTimeStrategyWorkflow:ProvisionDevelopmentMarketConditionAssessmentDefaults", false),
             FundId = provider.GetRequiredService<IConfiguration>().GetValue("AppSettings:IntrinsicTimeStrategyWorkflow:FundId", 1),
@@ -268,8 +269,10 @@ public static partial class CoreServiceRegistration
             var broker = siContainer.GetInstance<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>();
             var account = Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(broker.AccountAlias)));
             return new TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeInputQueue(Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "IFM", "EsDailyNativeInputs", account));
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "IFM", "EsDailyNativeInputs", account),
+                allowLiveRecovery: provider.GetRequiredService<TimeProvider>() is not TomasAI.IFM.Shared.Time.IMessageClockIdentity);
         });
+        services.AddSingleton<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyInputRecoveryJournal>();
         services.AddSingleton(provider => ActivatorUtilities.CreateInstance<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeIntake>(provider,
             siContainer.GetInstance<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>()));
         services.AddSingleton<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.IEsDailyOrderedSourceConsumer>(

@@ -56,6 +56,34 @@ public class SequenceIdDbTests : IClassFixture<SequenceIdFixture>
     }
 
     [Fact]
+    public async Task PrewarmedLanePoolsAndLegacyWritersUseDisjointRealPostgresReservations()
+    {
+        using var generator = new PostgresSequenceIdGenerator(_testFixture.Db);
+        var facade = new global::TomasAI.IFM.Application.Identity.SequenceIdApi(generator);
+        var options = new SequenceIdPoolOptions(2, 100);
+        var opening = facade.GetOrCreatePool("isolated/open", SequenceName.Trade_OrderId, options);
+        var closing = facade.GetOrCreatePool("isolated/close", SequenceName.Trade_OrderId, options);
+        await opening.ReplenishAsync();
+        await closing.ReplenishAsync();
+        var ids = new List<long>();
+        for (var index = 0; index < 200; index++)
+        {
+            Assert.True(opening.TryGetNext(out var openId));
+            Assert.True(closing.TryGetNext(out var closeId));
+            ids.Add(openId);
+            ids.Add(closeId);
+            ids.Add(await generator.GetSequenceIdAsync(SequenceName.Trade_OrderId));
+        }
+        Assert.False(opening.TryGetNext(out _));
+        Assert.False(closing.TryGetNext(out _));
+        Assert.Equal(600, ids.Distinct().Count());
+        await opening.ReplenishAsync();
+        Assert.True(opening.TryGetNext(out var replenished));
+        Assert.DoesNotContain(replenished, ids);
+        Assert.Equal(0, closing.Available);
+    }
+
+    [Fact]
     public async Task GetNextSequenceId_Ok()
     {
         var db = _testFixture.DbFactory.SequenceIdDb as ISequenceIdDbContext;

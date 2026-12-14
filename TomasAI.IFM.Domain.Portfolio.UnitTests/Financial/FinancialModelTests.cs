@@ -10,9 +10,11 @@ public sealed class FinancialModelTests
 {
     static readonly LedgerAccountBinding Cash = new(101, 1), Equity = new(102, 1);
 
+    public static TheoryData<decimal, decimal, bool> JournalAmounts => new()
+    { { 100m, 100m, true }, { 100m, 99.99m, false } };
+
     [Theory]
-    [InlineData(100, 100, true)]
-    [InlineData(100, 99.99, false)]
+    [MemberData(nameof(JournalAmounts))]
     public void Journal_balancing_uses_exact_cents(decimal debit, decimal credit, bool valid)
     {
         PlannedLedgerLine[] lines = [new(1, Cash, 1, debit, 0, null, null, "a"), new(2, Equity, 1, 0, credit, null, null, "b")];

@@ -43,19 +43,19 @@ try {
         '--filter', 'FullyQualifiedName~EsDaily_|FullyQualifiedName~Production_Function_over_NATS_projects_and_appends_Postgres_with_idempotent_replay', '--logger', 'trx;LogFileName=es-daily-full-host.trx', '--results-directory', $results)
     [xml] $roundTrips = Get-Content -LiteralPath (Join-Path $results 'es-daily-full-host.trx') -Raw
     $cases = @($roundTrips.TestRun.Results.UnitTestResult | Where-Object { $_.testName -like '*EsDaily_committed_strategy_automatically_opens_and_closes_one_emulator_contract*' })
-    $coverage = Get-EsDailyExecutionCaseSummary -Cases $cases
+    $coverage = Get-EsDailyExecutionCaseSummary -Cases $cases -ExpectedOwnershipRecoveryCases 2
     $normal = @($coverage.Normal)
     $ownershipFaults = @($coverage.OwnershipRecoveryFaults)
-    if ($normal.Count -ne 12 -or @($cases | Where-Object outcome -ne 'Passed').Count -ne 0) {
-        throw 'Automatic opening/closing qualification requires all twelve normal strategy/exit/window cases to pass.'
+    if ($normal.Count -ne 15 -or @($cases | Where-Object outcome -ne 'Passed').Count -ne 0) {
+        throw 'Automatic opening/closing qualification requires all fifteen normal strategy/exit/window cases to pass.'
     }
-    if (@($cases | Where-Object testName -Match 'Pressure').Count -ne 6 -or @($cases | Where-Object testName -Match 'ShortCutoff').Count -ne 1) {
+    if (@($cases | Where-Object testName -Match 'Pressure').Count -ne 6 -or @($cases | Where-Object testName -Match 'ShortCutoff').Count -ne 2) {
         throw 'Qualification also requires all six active H2 acceptance/rejection cases and the shortened-session cutoff.'
     }
-    if (@($cases | Where-Object testName -Match 'SourceUnavailable').Count -ne 3 -or @($cases | Where-Object testName -Match 'Entry15|DownsideFallback').Count -ne 2) {
-        throw 'Qualification requires three source-loss protective closures and both morning entry-choice variations.'
+    if (@($cases | Where-Object testName -Match 'SourceUnavailable').Count -ne 4 -or @($cases | Where-Object testName -Match 'Entry15|DownsideFallback').Count -ne 2) {
+        throw 'Qualification requires four source-loss protective closures and both morning entry-choice variations.'
     }
-    if (@($cases | Where-Object testName -Match 'MonthRollover').Count -ne 1) {
+    if (@($cases | Where-Object testName -Match 'MonthRollover').Count -ne 2) {
         throw 'Qualification requires automatic daily activation and month publication after history/session actor restart.'
     }
     Invoke-Check 'rust-ui' 'cargo' @('test', '--manifest-path', 'TomasAI.IFM.UI.Rust.eGui/Cargo.toml', '--locked', '--offline', '--jobs', '4', '--lib', '--tests', '--', '--test-threads=1')

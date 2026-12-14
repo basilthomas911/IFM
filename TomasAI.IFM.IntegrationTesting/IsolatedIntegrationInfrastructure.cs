@@ -28,6 +28,7 @@ public sealed class IsolatedIntegrationInfrastructure : IAsyncDisposable
     readonly string runId = Guid.NewGuid().ToString("N")[..12];
     readonly Dictionary<string, string?> previousEnvironment = new(StringComparer.Ordinal);
     bool started;
+    TestContainerLease? containerLease;
 
     /// <summary>Creates an isolated infrastructure owner for the named test scope.</summary>
     public IsolatedIntegrationInfrastructure(string scope, bool includeCql = true, bool includeRedis = false,
@@ -101,6 +102,7 @@ public sealed class IsolatedIntegrationInfrastructure : IAsyncDisposable
         if (started) throw new InvalidOperationException("The isolated integration infrastructure has already been started.");
         try
         {
+            containerLease=await TestContainerLease.AcquireAsync(runId,[NatsContainer],0).ConfigureAwait(false);
             await DockerAsync(["run", "--detach", "--rm", "--name", NatsContainer, "--label", $"ifm.integration.run={runId}",
                 "--publish", "127.0.0.1::4222", NatsImage, "--jetstream"]).ConfigureAwait(false);
             var port = await MappedPortAsync(NatsContainer, "4222/tcp").ConfigureAwait(false);
@@ -119,6 +121,8 @@ public sealed class IsolatedIntegrationInfrastructure : IAsyncDisposable
 
         try
         {
+            containerLease=await TestContainerLease.AcquireAsync(runId,
+                [PostgresContainer,NatsContainer,AuxiliaryNatsContainer,RedisContainer,CqlContainer],includeCql&&useScylla?1:0).ConfigureAwait(false);
             await (DockerAsync(["run", "--detach", "--rm", "--name", PostgresContainer, "--label", $"ifm.integration.run={runId}",
                 "--publish", "127.0.0.1::5432", "--env", $"POSTGRES_USER={PostgresUser}",
                 "--env", $"POSTGRES_PASSWORD={PostgresPassword}", "--env", $"POSTGRES_DB={PostgresDatabase}", PostgresImage])).ConfigureAwait(false);
@@ -215,15 +219,13 @@ public sealed class IsolatedIntegrationInfrastructure : IAsyncDisposable
     // --rm also covers a container exiting before the fixture reaches DisposeAsync.
     public async ValueTask DisposeAsync()
     {
-        if (includeCql) await (DockerAsync(["rm", "--force", "--volumes", CqlContainer], allowFailure: true)).ConfigureAwait(false);
-        await (DockerAsync(["rm", "--force", "--volumes", NatsContainer], allowFailure: true)).ConfigureAwait(false);
-        if (includeRedis) await (DockerAsync(["rm", "--force", "--volumes", RedisContainer], allowFailure: true)).ConfigureAwait(false);
-        await (DockerAsync(["rm", "--force", "--volumes", PostgresContainer], allowFailure: true)).ConfigureAwait(false);
-        await (DockerAsync(["rm", "--force", "--volumes", AuxiliaryNatsContainer], allowFailure: true)).ConfigureAwait(false);
-        foreach (var (name, value) in previousEnvironment)
-            Environment.SetEnvironmentVariable(name, value);
-        previousEnvironment.Clear();
-        started = false;
+        var lease=containerLease;containerLease=null;
+        try {if(lease is not null)await lease.DisposeAsync().ConfigureAwait(false);}
+        finally
+        {
+            foreach (var (name, value) in previousEnvironment) Environment.SetEnvironmentVariable(name, value);
+            previousEnvironment.Clear();started = false;
+        }
     }
 
     void SetCredentialEnvironment(string name, string userId, string password)
@@ -301,15 +303,17 @@ public sealed class IsolatedIntegrationInfrastructure : IAsyncDisposable
         throw new TimeoutException($"The disposable {service} container on port {port} did not become ready.");
     }
 
-    static async Task<int> MappedPortAsync(string container, string containerPort)
+    async Task<int> MappedPortAsync(string container, string containerPort)
     {
         var output = await (DockerAsync(["port", container, containerPort])).ConfigureAwait(false);
         var endpoint = output.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Single();
         return int.Parse(endpoint[(endpoint.LastIndexOf(':') + 1)..], System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    static async Task<string> DockerAsync(IReadOnlyList<string> arguments, bool allowFailure = false)
+    async Task<string> DockerAsync(IReadOnlyList<string> arguments, bool allowFailure = false)
     {
+        if(arguments[0]=="run" && containerLease is not null)
+            arguments=["run",..containerLease.DockerLabels,..arguments.Skip(1)];
         var start = new ProcessStartInfo
         {
             FileName = "docker",

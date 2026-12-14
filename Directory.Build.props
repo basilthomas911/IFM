@@ -1,5 +1,5 @@
 <Project>
- <PropertyGroup Condition="'$(MSBuildProjectName)' == 'TomasAI.IFM.Application.Storage' And '$(UseArtifactsOutput)' != 'true'">
+ <PropertyGroup Condition="'$(MSBuildProjectName)' == 'TomasAI.IFM.Application.Storage' And '$(UseArtifactsOutput)' != 'true' And '$(ArtifactsPath)' == ''">
    <!-- Keep generated folders out of Storage's database-only source layout. -->
    <BaseOutputPath Condition="'$(BaseOutputPath)' == ''">$(MSBuildThisFileDirectory).artifacts/build/$(MSBuildProjectName)/bin/</BaseOutputPath>
    <BaseIntermediateOutputPath Condition="'$(BaseIntermediateOutputPath)' == ''">$(MSBuildThisFileDirectory).artifacts/build/$(MSBuildProjectName)/obj/</BaseIntermediateOutputPath>
@@ -22,6 +22,9 @@
 	<Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- Keep the current language level while migrating the runtime separately.
+         Explicit project language settings (including the generator/vendor) win. -->
+    <LangVersion Condition="'$(LangVersion)' == '' And $([System.String]::Copy('$(MSBuildProjectName)').StartsWith('TomasAI.IFM.')) And '$(MSBuildProjectName)' != 'TomasAI.IFM.UI.Rust.Generators'">14.0</LangVersion>
  </PropertyGroup>
 
  <ItemGroup Condition="'$(IFMSerialIntegrationTests)' == 'true'">

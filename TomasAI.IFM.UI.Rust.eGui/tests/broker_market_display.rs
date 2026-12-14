@@ -5,6 +5,24 @@ use ifm_ui_egui::{
 };
 use serde_json::Value as Json;
 
+#[test]
+fn populated_chain_summary_retains_backend_decimal_scale_and_days() {
+    use ifm_ui_egui::models::{trade_contracts::EvaluatedOptionChainReadModel, wire_types::DecimalText};
+    let row=EvaluatedOptionChainReadModel {
+        contracts:Some(vec![]),
+        atm_implied_volatility:Some(DecimalText("0.22100".into())),
+        daily_price_change:Some(DecimalText("-12.50".into())),
+        daily_price_change_fraction:Some(DecimalText("-0.00200".into())),
+        days_to_expiry:Some(35),
+        ..Default::default()
+    };
+    let display=serde_json::to_value(broker_market_display::market(&row).unwrap()).unwrap();
+    assert_eq!(display["atmImpliedVolatility"],"0.22100");
+    assert_eq!(display["dailyPriceChange"],"-12.50");
+    assert_eq!(display["dailyPriceChangeFraction"],"-0.00200");
+    assert_eq!(display["daysToExpiry"],35);
+}
+
 
 /// Verifies that copied grid documents match hybrid decimal text offsets and fields.
 #[test]

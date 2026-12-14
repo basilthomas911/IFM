@@ -10,6 +10,7 @@ namespace TomasAI.IFM.Application.TradeBroker;
 /// <summary>Application facade over an order port and account port from the same synthetic ledger.</summary>
 public sealed class InteractiveBrokersEmulatorTradeBroker : ITradeBroker
 {
+    static readonly ActivitySource Trace = new("TomasAI.IFM.TradeBroker");
     private readonly IFrameworkOrderExecutionBroker _orders;
     private readonly IFrameworkBrokerAccount _account;
     readonly ILogger logger;
@@ -42,6 +43,40 @@ public sealed class InteractiveBrokersEmulatorTradeBroker : ITradeBroker
     public long Generation => _account.Generation;
     public BrokerCapabilities Capabilities => BrokerCapabilities.Emulator(AccountAlias);
     public bool HasRecoverableOrderObservations => _orders.HasRecoverableOrderObservations;
+    public bool SupportsAcknowledgedSubmissionRecovery => _orders.SupportsAcknowledgedSubmissionRecovery;
+    public ValueTask ReleaseSubmissionOwnershipAsync(long ownerEpoch, CancellationToken cancellationToken = default)
+        => _orders.ReleaseSubmissionOwnershipAsync(ownerEpoch, cancellationToken);
+    public async ValueTask<BrokerAcknowledgedSubmissionReceipt> SubmitAcknowledgedAsync(BrokerOrderRequest request,
+        BrokerSubmissionIdentity identity, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(identity);
+        using var trace = Trace.StartActivity("broker.emulator.submit_acknowledged", ActivityKind.Client);
+        trace?.SetTag("ifm.broker.operation_id", request.OperationId.ToString("N"));
+        if (request.Environment != Environment || request.AccountAlias != AccountAlias || Capabilities.Validate(request) is not null)
+            return new(false, request.OperationId, request.BrokerOrderId, identity.OwnerEpoch, "TB.SUBMISSION.INVALID", clock.GetUtcNow().UtcDateTime);
+        var receipt = await _orders.SubmitAcknowledgedAsync(TradeBrokerMapper.ToFramework(request),
+            TradeBrokerMapper.ToFramework(identity), cancellationToken).ConfigureAwait(false);
+        trace?.SetTag("ifm.broker.accepted_for_processing", receipt.AcceptedForProcessing);
+        return new(receipt.AcceptedForProcessing, receipt.OperationId, receipt.BrokerOrderId, receipt.OwnerEpoch,
+            receipt.Category, receipt.AcknowledgedAtUtc);
+    }
+    public bool SupportsSubmissionOwnershipInspection => _orders.SupportsSubmissionOwnershipInspection;
+    public async ValueTask<BrokerSubmissionOwnership> ReadSubmissionOwnershipAsync(CancellationToken cancellationToken = default)
+    {
+        var value = await _orders.ReadSubmissionOwnershipAsync(cancellationToken).ConfigureAwait(false);
+        return new(value.AccountAlias, value.OwnerEpoch, value.BrokerGeneration, value.CommitRevision, value.ExclusiveOwnerActive, value.ObservedAtUtc);
+    }
+
+    public async ValueTask<BrokerSubmissionRecovery> CaptureSubmissionRecoveryAsync(BrokerSubmissionRecoveryRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (request.AccountAlias != AccountAlias) throw new ArgumentException("Recovery account mismatch.", nameof(request));
+        var value = await _orders.CaptureSubmissionRecoveryAsync(new(request.AccountAlias, request.ExpectedOwnerEpoch,
+            request.LastDurableCommitRevision, request.MaximumRecords) { RecoveryOperationId = request.RecoveryOperationId }, cancellationToken).ConfigureAwait(false);
+        return TradeBrokerMapper.ToApplication(value);
+    }
     public ValueTask AcknowledgeOrderObservationAsync(Guid observationId, CancellationToken cancellationToken = default)
         => _orders.AcknowledgeOrderObservationAsync(observationId, cancellationToken);
 
@@ -59,10 +94,14 @@ public sealed class InteractiveBrokersEmulatorTradeBroker : ITradeBroker
     public async ValueTask<BrokerDispatchReceipt> PlaceAsync(BrokerOrderRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
+        using var trace = Trace.StartActivity("broker.emulator.place", ActivityKind.Client);
+        trace?.SetTag("ifm.broker.operation_id", request.OperationId.ToString());
+        trace?.SetTag("ifm.broker.order_id", request.BrokerOrderId);
         var started = Stopwatch.GetTimestamp();
         try
         {
             var receipt = await PlaceCoreAsync(request, cancellationToken).ConfigureAwait(false);
+            trace?.SetTag("ifm.broker.dispatch_outcome", receipt.Outcome.ToString());
             if (logger.IsEnabled(LogLevel.Information))
                 BrokerDispatchLogging.Completed(logger, nameof(PlaceAsync), request.OperationId, request.BrokerOrderId,
                 request.AccountAlias, request.Legs.Length, request.SignedNetDebitLimit, 0, receipt.Outcome.ToString(),
@@ -71,6 +110,7 @@ public sealed class InteractiveBrokersEmulatorTradeBroker : ITradeBroker
         }
         catch (Exception exception)
         {
+            trace?.SetStatus(ActivityStatusCode.Error, exception.GetType().Name);
             BrokerDispatchLogging.Failed(logger, nameof(PlaceAsync), request.OperationId, request.BrokerOrderId, exception);
             throw;
         }

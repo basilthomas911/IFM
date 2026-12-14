@@ -98,7 +98,7 @@ public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActo
     {
         var receipt = current.Receipt;
         return receipt.Phase >= EsDailyDeploymentPhase.PortfolioPublished && receipt.Portfolio is not null
-            && receipt.Children.Length == 5
+            && receipt.Children.Length == current.Request.Strategies.Length + 2
             && await PublishedAsync(receipt.Portfolio, ParameterSetValue.From(Root(current.Request, receipt.Children)), token).ConfigureAwait(false)
             && executionCatalog is not null
             && await executionCatalog.VerifyMarketPermissionsAsync(current, receipt.Portfolio, token).ConfigureAwait(false);
@@ -109,7 +109,7 @@ public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActo
         if (receipt.Guard is null || !Equal(receipt.Guard, await GuardAsync(current.Request, token).ConfigureAwait(false))) return false;
         if (receipt.Phase >= EsDailyDeploymentPhase.ChildrenPublished)
         {
-            if (receipt.Children.Length != 5) return false;
+            if (receipt.Children.Length != current.Request.Strategies.Length + 2) return false;
             ParameterSetValue[] values = [.. current.Request.Strategies.OrderBy(value => value.Kind).Select(ParameterSetValue.From),
                 ParameterSetValue.From(current.Request.Filter), ParameterSetValue.From(GuardParameters(current.Request, receipt.Guard))];
             for (var index = 0; index < values.Length; index++)
@@ -178,6 +178,7 @@ public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActo
             History = TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.History.EsDailyPressureHistoryContext.Select(history.Definition, roster),
             PressureHistoryOnly = true, HistorySnapshotEventLogId = history.EventLogId, HistorySnapshotStreamVersion = history.StreamVersion,
             PriorEligibleSessions = roster.Order().ToArray(), AssignmentId = receipt.AssignmentId, AssignmentRevision = receipt.AssignmentRevision,
+            MorningBear = r.Strategies.SingleOrDefault(v => v.Kind == EsDailyStrategyKind.MorningBear)?.MorningBear,
             AccountAlias = r.Portfolio.AccountAlias, FundId = r.Portfolio.FundId, PortfolioId = r.Portfolio.PortfolioId
         };
         return new() { CommandId = EsDailyDeploymentCommands.Operation(current.Id, "activate"), EntityId = r.SessionId, Activation = activation,
@@ -244,7 +245,7 @@ public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActo
             && candidate.Reference.PayloadSha256 == ParameterValueCodec.Hash(value));
     }
     static EsDailyPortfolioParameterSet Root(EsDailyDeploymentRequest request, ParameterVersionRef[] children) => request.Portfolio with
-    { Strategies = children[..3], Filter = children[3], Guard = children[4] };
+    { Strategies = children[..request.Strategies.Length], Filter = children[request.Strategies.Length], Guard = children[request.Strategies.Length + 1] };
     static EsDailyMorningGuardParameterSet GuardParameters(EsDailyDeploymentRequest request, EsDailyGuardSnapshot guard) => new()
     {
         ParameterSetId = request.GuardSetId, Version = request.GuardVersion, ForecastMonth = guard.ForecastMonth,

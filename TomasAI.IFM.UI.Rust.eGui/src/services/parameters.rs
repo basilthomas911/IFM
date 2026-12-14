@@ -6,6 +6,22 @@ use rmpv::Value;
 use std::collections::BTreeMap;
 pub const ROOT: &str = "TomasAI.IFM.Domain.Reference.Shared.ParameterSets";
 
+pub(super) const ORDER_CANDIDATE: &str = "TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition.PortfolioOrderCandidate";
+
+// Only the explicitly versioned nullable tail may be absent. The complete
+// 0..34 prefix remains mandatory; reading never pads or rewrites saved wire.
+pub(super) fn absent_candidate_tail(kind: &str, name: &str, index: usize, length: usize) -> bool {
+    kind == ORDER_CANDIDATE && (35..=index).contains(&length)
+        && matches!((name, index), ("AssignedFundId", 35) | ("FuturesStopRisk", 36) | ("FuturesFunding", 37))
+}
+
+pub(super) fn validate_candidate_wire(kind: &str, wire: &Value) -> Result<(), String> {
+    if kind == ORDER_CANDIDATE && !wire.as_array().is_some_and(|slots| (35..=38).contains(&slots.len())) {
+        return Err("Incomplete or unreviewed candidate wire layout".into());
+    }
+    Ok(())
+}
+
 
 /// Provides kind for the parameters implementation.
 pub fn kind(name: &str) -> String {
@@ -67,7 +83,16 @@ pub fn from_document(
                 Ok((name.clone(), from_document(registry, &member.2, value)?))
             })
             .collect::<Result<BTreeMap<_, _>, String>>()?;
-        return registry.encode(kind, &fields);
+        let mut encoded = registry.encode(kind, &fields)?;
+        // Match PortfolioOrderCandidateFormatter for newly constructed requests.
+        // AssignedFundId remains an explicit nullable slot in new candidates.
+        if kind == ORDER_CANDIDATE {
+            let Value::Array(slots) = &mut encoded else { return Err("Invalid candidate encoding".into()); };
+            if slots.len() != 38 { return Err("Unreviewed candidate schema".into()); }
+            let length = if !slots[37].is_nil() { 38 } else if !slots[36].is_nil() { 37 } else { 36 };
+            slots.truncate(length);
+        }
+        return Ok(encoded);
     }
     registry.value_from_json(kind, json)
 }
@@ -84,6 +109,7 @@ pub fn document(
     if wire.is_nil() {
         return Ok(Json::Null);
     }
+    validate_candidate_wire(kind,wire)?;
     let kind = kind
         .strip_prefix("System.Nullable`1[")
         .filter(|_| !kind.ends_with("[]"))
@@ -169,8 +195,7 @@ pub fn document(
             }).or_else(|| {
                 // A candidate written before assignment was appended has the
                 // complete 0..34 prefix. Its missing nullable tail is unassigned.
-                (kind == "TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition.PortfolioOrderCandidate"
-                    && name == "AssignedFundId" && index == 35 && slots.len() == 35)
+                absent_candidate_tail(kind, &name, index, slots.len())
                     .then_some(&absent_futures_watermark)
             }).ok_or_else(|| format!("Missing parameter document slot {kind}.{name}"))?;
             json.insert(

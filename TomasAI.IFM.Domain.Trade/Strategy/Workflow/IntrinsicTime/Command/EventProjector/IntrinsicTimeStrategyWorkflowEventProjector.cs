@@ -156,6 +156,7 @@ public sealed class IntrinsicTimeStrategyWorkflowEventProjector : ConventionalEv
             if (!snapshot.SkipPipelineDispatch && snapshot.RequiresDurableProjection && !snapshot.DispatchRegimeDiscovery)
             foreach (var opening in TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.Model.StrategyOpeningIntentFactory.Create(snapshot, _actorContext.TimeProvider.GetUtcNow().UtcDateTime))
             {
+                using var authorizationTrace = WorkflowTrace.Start("execution.authorized_dispatch", snapshot.State);
                 var accepted = await _actorContext.ActorService.RequestAsync<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution.BeginStrategyExecutionHandoffCommand, OrderExecutionId>(opening, cancellationToken).ConfigureAwait(false);
                 if (!accepted.Success)
                     throw new InvalidOperationException("EXECUTION.INTENT.DELIVERY_FAILED: " + accepted.ErrorMessage);

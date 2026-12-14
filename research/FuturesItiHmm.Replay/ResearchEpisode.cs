@@ -30,7 +30,8 @@ public sealed class ResearchEpisode
         long dcNs, long cutoffNs, DailyItiAtrThreshold atr)
     {
         if (direction is not (-1 or 1) || price <= 0 || threshold <= 0 || cutoffNs <= dcNs
-            || !atr.IsUsableAt(contract, QualifiedIndicators.Utc(dcNs)) || (decimal)atr.Value != threshold)
+            || !atr.IsUsableAt(contract, QualifiedIndicators.Utc(dcNs))
+            || TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.FromDouble(atr.Value) != threshold)
             throw new ArgumentException("Genuine DC with usable matching ATR and positive virtual geometry required.");
         Id = QualifiedIndicators.Identity(sourceDcIdentity); Direction = direction; DcPrice = price;
         DcSourceId=sourceDcIdentity;

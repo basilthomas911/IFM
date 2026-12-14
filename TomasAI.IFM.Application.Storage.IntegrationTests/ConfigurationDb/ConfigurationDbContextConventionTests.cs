@@ -216,7 +216,7 @@ public sealed class ConfigurationDbContextConventionTests
     {
         var catalog = Path.Combine(GetFolder(), "Schema", "ConfigurationSchemaSql.cs");
         var findings = StorageConventionAudit.InspectSchemaSqlFormat(StorageSource.Parse(catalog, File.ReadAllText(catalog)));
-        Assert.Empty(findings);
+        if (findings.Count != 0) Assert.Fail(string.Join(Environment.NewLine, findings));
     }
 
     private static bool SameSignature(

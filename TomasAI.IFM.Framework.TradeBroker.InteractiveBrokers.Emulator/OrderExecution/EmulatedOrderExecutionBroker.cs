@@ -8,6 +8,31 @@ public sealed class EmulatedOrderExecutionBroker(EmulatorLedger ledger) : IFrame
 {
     public string AccountAlias => ledger.AccountAlias;
     public long Generation => ledger.Generation;
+    public bool SupportsAcknowledgedSubmissionRecovery => true;
+    public bool SupportsSubmissionOwnershipInspection => true;
+    public ValueTask<FrameworkSubmissionOwnership> ReadSubmissionOwnershipAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return ValueTask.FromResult(ledger.ReadSubmissionOwnership());
+    }
+    public ValueTask ReleaseSubmissionOwnershipAsync(long ownerEpoch, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ledger.ReleaseSubmissionOwnership(ownerEpoch);
+        return ValueTask.CompletedTask;
+    }
+    public ValueTask<FrameworkAcknowledgedSubmissionReceipt> SubmitAcknowledgedAsync(FrameworkOrderRequest request,
+        FrameworkSubmissionIdentity identity, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return ValueTask.FromResult(ledger.SubmitAcknowledged(request, identity));
+    }
+    public ValueTask<FrameworkSubmissionRecovery> CaptureSubmissionRecoveryAsync(FrameworkSubmissionRecoveryRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return ValueTask.FromResult(ledger.CaptureSubmissionRecovery(request));
+    }
     public bool HasRecoverableOrderObservations => true;
     public ValueTask AcknowledgeOrderObservationAsync(Guid observationId, CancellationToken cancellationToken = default)
     {

@@ -94,7 +94,7 @@ public static class TradeSelectionPolicy
                 {
                     "ES.Daily.MorningBull.GuardedEntry.v1" => ("Long", "Bullish", RegimeDirection.Up),
                     "ES.Daily.AfternoonBull.ExtensionFade.v1" => ("Short", "Bearish", RegimeDirection.Up),
-                    "ES.Daily.AfternoonBear.ExtensionShort.v1" => ("Short", "Bearish", RegimeDirection.Down),
+                    "ES.Daily.AfternoonBear.ExtensionShort.v1" or "ES.Daily.MorningBear.ATR10.Drawdown2000.v1" => ("Short", "Bearish", RegimeDirection.Down),
                     _ => throw new ArgumentException("Unsupported ES/Daily policy binding.")
                 };
                 Require(r.BuilderCapabilityCode == "Future" && r.Side == expected.Item1 && r.Bias == expected.Item2,

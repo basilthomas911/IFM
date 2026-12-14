@@ -5,6 +5,7 @@ using BenchmarkDotNet.Loggers;
 using BenchmarkDotNet.Running;
 using BenchmarkDotNet.Toolchains;
 using BenchmarkDotNet.Toolchains.CsProj;
+using BenchmarkDotNet.Toolchains.NetCoreApp;
 using System.Runtime.CompilerServices;
 
 namespace TomasAI.IFM.Application.Api.Server.Benchmarks;
@@ -29,18 +30,19 @@ public sealed class ApiServerPerformanceConfig : ManualConfig
 
     static Job CreateJob(string buildRoot)
     {
-        var standard = CsProjCoreToolchain.NetCoreApp10_0;
-        var toolchain = new Toolchain("Pinned-ApiServerPerformance-Net10", new PinnedGenerator(buildRoot), standard.Builder, standard.Executor);
-        return Job.Default.WithId("ApiServerPerformance-Net10-ServerGC")
-            .WithRuntime(CoreRuntime.Core10_0).WithGcServer(true)
-            .WithToolchain(toolchain)
+        return Job.Default.WithId("ApiServerPerformance-Net11-ServerGC")
+            .WithGcServer(true)
+            .WithToolchain(new PinnedToolchain(buildRoot))
             .WithLaunchCount(2).WithWarmupCount(3).WithIterationCount(10)
-            .WithArguments([new MsBuildArgument("/p:ArtifactsPath=" + buildRoot),
-                new MsBuildArgument("/p:DatabentoNativeImplementation=Rust"),
+            .WithArguments([new MsBuildArgument("/p:DatabentoNativeImplementation=Rust"),
                 new MsBuildArgument("/p:DatabentoNativeConfiguration=Debug"), new MsBuildArgument("/m:2")]);
     }
 
-    sealed class PinnedGenerator(string buildRoot) : CsProjGenerator("net10.0", null!, null!, null!)
+    sealed class PinnedToolchain(string buildRoot) : Toolchain(
+        "Pinned-ApiServerPerformance-Net11", CoreRuntime.Core11_0,
+        new PinnedBuilder(buildRoot), CsProjCoreToolchain.NetCoreApp11_0.Executor);
+
+    sealed class PinnedBuilder(string buildRoot) : CsProjBuilder(new NetCoreAppSettings { TargetFrameworkMoniker = "net11.0" })
     {
         // Source exports intentionally contain duplicate project names. Discovery
         // must not search the repository or follow its .artifacts junction.

@@ -34,8 +34,8 @@ try {
     foreach($helper in @('OwnerBrowserBridge','OwnerPreparationBridge','NativeOwnershipBridge','FacadeContract','HostCompositionBridge','HostExecutableBridge')){
         Invoke-Checked 'dotnet' @('build',('qualification/'+$helper+'/'+$helper+'.csproj'),'-v','quiet',('-p:NativeProfile='+$NativeProfile))
     }
-    Invoke-Checked 'dotnet' @('qualification/FacadeContract/bin/Debug/net10.0/FacadeContract.dll')
-    Invoke-Checked 'dotnet' @('qualification/HostCompositionBridge/bin/Debug/net10.0/HostCompositionBridge.dll',$library)
+    Invoke-Checked 'dotnet' @('qualification/FacadeContract/bin/Debug/net11.0/FacadeContract.dll')
+    Invoke-Checked 'dotnet' @('qualification/HostCompositionBridge/bin/Debug/net11.0/HostCompositionBridge.dll',$library)
     Invoke-Checked 'cargo' @('clippy','--locked','--all-targets','--','-D','warnings')
     # Limit simultaneous socket fixtures for reproducible workstation scheduling;
     # individual tests still exercise actual concurrent sources/tasks/consumers.
@@ -56,7 +56,7 @@ try {
         # own Host child is joined/killed in finally; it never takes over a Host.
         $output=Join-Path $repository ('.artifacts/rust-marketdata-qualification-host/'+$NativeProfile+'-'+[Guid]::NewGuid().ToString('N'))
         Invoke-Checked 'dotnet' @('publish','host','-c','Debug','--self-contained','false',('-p:NativeProfile='+$NativeProfile),'-o',$output,'-v','quiet')
-        Invoke-Checked 'dotnet' @('qualification/HostExecutableBridge/bin/Debug/net10.0/HostExecutableBridge.dll',(Join-Path $output 'TomasAI.IFM.Application.MarketData.Host.exe'),$BrokerUrl)
+        Invoke-Checked 'dotnet' @('qualification/HostExecutableBridge/bin/Debug/net11.0/HostExecutableBridge.dll',(Join-Path $output 'TomasAI.IFM.Application.MarketData.Host.exe'),$BrokerUrl)
     }
     Write-Host ('Native ownership qualification passed for '+$NativeProfile+'. Real-store/API/UI live acceptance remains a separate gate.')
 } finally {

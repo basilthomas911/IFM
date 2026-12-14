@@ -70,6 +70,13 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
             internal Task<IReadOnlyList<FuturesItiStoredInput>> ReadOriginalJournalSourceAsync(EnlistedEventTransaction transaction, string stream, Guid epoch, long ordinal, CancellationToken token = default)
                 => transaction.QueryAsync(EventSourceActorDbSql.ReadOriginalFuturesItiJournalInput, new ReadFuturesItiSource(stream, epoch, ordinal).Values, EventSourceActorDbContext.MapToFuturesItiStoredInput, token);
 
+            internal Task<IReadOnlyList<FuturesItiStoredInput>> ReadOriginalJournalRangeAsync(EnlistedEventTransaction transaction, string stream, Guid epoch,
+                long after, long through, int maximum, CancellationToken token)
+            {
+                return transaction.QueryAsync(EventSourceActorDbSql.ReadOriginalFuturesItiJournalRange,
+                    new ReadOriginalFuturesItiJournalRange(stream, epoch, after, through, maximum).Values, EventSourceActorDbContext.MapToFuturesItiStoredInput, token);
+            }
+
             internal Task CheckpointJournalAsync(EnlistedEventTransaction transaction, string stream, long inputId, long version, CancellationToken token)
                 => transaction.ExecuteAsync(EventSourceActorDbSql.UpsertFuturesItiInputCheckpoint, new CheckpointFuturesItiInput(stream, inputId, version).Values, token);
 
@@ -116,7 +123,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
                 [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken token)
             {
                 await using var readConnection = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(context.ConnectionString);
-                await readConnection.OpenAsync(token)
+                await readConnection.OpenInstrumentedAsync(token)
             .ConfigureAwait(false);
                 await using var command = new NpgsqlCommand(EventSourceActorDbSql.FuturesItiPendingInputs, readConnection) { CommandTimeout = 0 };
                 await using var reader = await command.ExecuteReaderAsync(CommandBehavior.SequentialAccess, token)
@@ -476,22 +483,28 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
             internal async ValueTask ReadCreationSnapshotAsync(long eventStreamId,
                 Action<IEnumerable<EventStreamReadModel>> reducerAction, int[]? checkpointNames,
                 CancellationToken cancellationToken, bool stateless = false, bool components = false,
-                string[]? checkpointIdentities = null)
+                string[]? checkpointIdentities = null, string? streamName = null, Type? checkpointType = null)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 long head = 0;
                 long replayedVersion = 0;
-                var sql = components ? EventSourceActorDbSql.GetEventLogFromLatestComponentSnapshots
+                List<int>? compatibleNames = streamName is null ? null : [];
+                var compatibilityFallback = false;
+                var sql = streamName is not null ? EventSourceActorDbSql.GetEventLogFromCreationWithNamedCheckpoint
+                    : components ? EventSourceActorDbSql.GetEventLogFromLatestComponentSnapshots
                     : stateless ? EventSourceActorDbSql.GetStatelessEventLogFromCreationSnapshot
                     : checkpointIdentities is not null ? EventSourceActorDbSql.GetEventLogFromCreationWithCheckpointIdentities
                     : checkpointNames is null ? EventSourceActorDbSql.GetEventLogFromCreationSnapshot : EventSourceActorDbSql.GetEventLogFromCreationWithCheckpoint;
-                var statementName = components ? nameof(EventSourceActorDbSql.GetEventLogFromLatestComponentSnapshots)
+                var statementName = streamName is not null ? nameof(EventSourceActorDbSql.GetEventLogFromCreationWithNamedCheckpoint)
+                    : components ? nameof(EventSourceActorDbSql.GetEventLogFromLatestComponentSnapshots)
                     : stateless ? nameof(EventSourceActorDbSql.GetStatelessEventLogFromCreationSnapshot)
                     : checkpointIdentities is not null ? nameof(EventSourceActorDbSql.GetEventLogFromCreationWithCheckpointIdentities)
                     : checkpointNames is null ? nameof(EventSourceActorDbSql.GetEventLogFromCreationSnapshot)
                     : nameof(EventSourceActorDbSql.GetEventLogFromCreationWithCheckpoint);
                 var query = context._dbFactory.ActorEventSourceDb.Use($"{nameof(EventSourceActorDbSql)}.{statementName}", context.EventLogSql(sql));
-                if (checkpointIdentities is not null)
+                if (streamName is not null)
+                    query.SetParameters(new GetEventLogFromCreationWithNamedCheckpoint(streamName, checkpointType!.Name, checkpointIdentities!));
+                else if (checkpointIdentities is not null)
                     query.SetParameters(new GetCheckpointEventLogByIdentity(eventStreamId, checkpointIdentities));
                 else if (checkpointNames is null)
                     query.SetParameters(new GetEventLogByEventStreamId(eventStreamId));
@@ -499,14 +512,48 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
                     query.SetParameters(new GetMaxEventVersion(eventStreamId, checkpointNames));
                 var allowCheckpoint = stateless || checkpointNames is not null || checkpointIdentities is not null;
                 var hasCheckpointColumn = components || allowCheckpoint;
-                await query.ExecuteMapReduceAsync(row => EventSourceActorDbContext.MapToCreationReplayRow(row, hasCheckpointColumn), ReduceAndValidate, cancellationToken)
-                .ConfigureAwait(false);
+                if (streamName is not null)
+                    await query.ExecuteMapReduceAsync(EventSourceActorDbContext.MapToNamedCreationReplayRow, ReduceAndValidate, cancellationToken)
+                        .ConfigureAwait(false);
+                else
+                    await query.ExecuteMapReduceAsync(row => EventSourceActorDbContext.MapToCreationReplayRow(row, hasCheckpointColumn), ReduceAndValidate, cancellationToken)
+                        .ConfigureAwait(false);
+                if (compatibilityFallback)
+                {
+                    // A short-name candidate may resolve through CLR version/case compatibility
+                    // without being an enumerated registry alias. Resolve every fresh candidate,
+                    // then reuse the ID-qualified read; never guess its type in PostgreSQL or cache it.
+                    await context.ReadCreationSnapshotAsync(eventStreamId, reducerAction, compatibleNames!.ToArray(), cancellationToken)
+                        .ConfigureAwait(false);
+                    return;
+                }
                 if (replayedVersion != head)
                     throw new InvalidDataException($"Creation snapshot replay for stream {eventStreamId} ended at {replayedVersion}, expected {head}.");
 
                 void ReduceAndValidate(IEnumerable<CreationReplayRow> rows)
                 {
                     using var iterator = rows.GetEnumerator();
+                    CreationReplayRow? firstSource = null;
+                    if (streamName is not null)
+                    {
+                        while (iterator.MoveNext())
+                        {
+                            var row = iterator.Current;
+                            eventStreamId = row.StreamId;
+                            if (row.CandidateId == 0) { firstSource = row; break; }
+                            if (EventTypeRegistry.Default.Resolve(row.CandidateIdentity!) != checkpointType) continue;
+                            compatibleNames!.Add(row.CandidateId);
+                            if (!checkpointIdentities!.Contains(row.CandidateIdentity!, StringComparer.Ordinal))
+                                compatibilityFallback = true;
+                        }
+                        if (compatibilityFallback)
+                        {
+                            // Fully join/dispose the original reader before opening the fallback.
+                            while (iterator.MoveNext()) { }
+                            return;
+                        }
+                        if (firstSource is { } initial) Validate(initial);
+                    }
                     reducerAction(ReadRows());
                     // Validate the remaining rows even when a reducer stops reading early.
                     while (iterator.MoveNext())
@@ -514,6 +561,10 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
 
                     IEnumerable<EventStreamReadModel> ReadRows()
                     {
+                        if (firstSource is { } first)
+                        {
+                            if (first.Event is { EventVersion: > 0 } fact) yield return fact;
+                        }
                         while (iterator.MoveNext())
                         {
                             var row = iterator.Current;
@@ -542,6 +593,13 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
                     replayedVersion = version;
                 }
             }
+            /// <summary>Initializes the same immutable frozen write spelling as the legacy reader, without allocating database metadata.</summary>
+            internal string[] GetNamedCheckpointReadIdentities<TEvent>() where TEvent : IEvent
+            {
+                _ = EventWriteIdentityRegistry.Default.GetIdentity(typeof(TEvent));
+                return EventTypeRegistry.Default.GetReadIdentities(typeof(TEvent));
+            }
+
             /// <summary>Executes repository preparation under the owning context or caller transaction.</summary>
             internal async Task<int[]> GetCompatibleEventNameIdsAsync<TEvent>(CancellationToken cancellationToken) where TEvent : IEvent
             {
@@ -579,7 +637,8 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
         }
     }
 
-    internal readonly record struct CreationReplayRow(long Head, long CheckpointVersion, EventStreamReadModel? Event);
+    internal readonly record struct CreationReplayRow(long Head, long CheckpointVersion, EventStreamReadModel? Event,
+        int CandidateId = 0, string? CandidateIdentity = null, long StreamId = 0);
 
     internal sealed class AtomicPreparationLane
     {
@@ -924,14 +983,16 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
             IsolationLevel isolationLevel = IsolationLevel.ReadCommitted, bool readOnly = false)
         {
             var connection = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(connectionString);
-            await using var connectionDisposal = connection.ConfigureAwait(false);
+            await using var connectionDisposal = connection.TrackDisposal()
+                .ConfigureAwait(false);
             using (FinancialTelemetry.ActivitySource.StartActivity("financial.transaction.open_connection"))
-                await connection.OpenAsync(cancellationToken)
+                await connection.OpenInstrumentedAsync(cancellationToken)
                 .ConfigureAwait(false);
             using var beginTrace = FinancialTelemetry.ActivitySource.StartActivity("financial.transaction.begin");
-            var transaction = await connection.BeginTransactionAsync(isolationLevel, cancellationToken)
+            var transaction = await connection.BeginInstrumentedTransactionAsync(isolationLevel, cancellationToken)
                 .ConfigureAwait(false);
-            await using var transactionDisposal = transaction.ConfigureAwait(false);
+            await using var transactionDisposal = transaction.TrackDisposal()
+                .ConfigureAwait(false);
             beginTrace?.Stop();
             if (readOnly)
             {
@@ -959,7 +1020,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
                 try
                 {
                     using var rollbackTrace = FinancialTelemetry.ActivitySource.StartActivity("financial.transaction.rollback");
-                    await transaction.RollbackAsync(CancellationToken.None)
+                    await transaction.RollbackInstrumentedAsync(CancellationToken.None)
                 .ConfigureAwait(false);
                 }
                 catch { /* Preserve the original database failure; cleanup is best effort. */ }
@@ -972,7 +1033,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
             try
             {
                 using var commitTrace = FinancialTelemetry.ActivitySource.StartActivity("financial.transaction.commit");
-                await transaction.CommitAsync(cancellationToken)
+                await transaction.CommitInstrumentedAsync(cancellationToken)
                 .ConfigureAwait(false);
             }
             catch (PostgresException)
@@ -1104,8 +1165,9 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
         public async Task<IReadOnlyList<CommittedBusinessProjectionIssue>> ReadIssuesAsync(IReadOnlyList<string> eventNames, CancellationToken cancellationToken)
         {
             var db = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(connection);
-            await using var dbDisposal = db.ConfigureAwait(false);
-            await db.OpenAsync(cancellationToken)
+            await using var dbDisposal = db.TrackDisposal()
+                .ConfigureAwait(false);
+            await db.OpenInstrumentedAsync(cancellationToken)
                 .ConfigureAwait(false);
             var command = new NpgsqlCommand(issuesSql, db) { CommandTimeout = 10 };
             await using var commandDisposal = command.ConfigureAwait(false);
@@ -1123,8 +1185,9 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
         public async Task CompleteHandoffAsync(long eventId, CancellationToken cancellationToken)
         {
             var db = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(connection);
-            await using var dbDisposal = db.ConfigureAwait(false);
-            await db.OpenAsync(cancellationToken)
+            await using var dbDisposal = db.TrackDisposal()
+                .ConfigureAwait(false);
+            await db.OpenInstrumentedAsync(cancellationToken)
                 .ConfigureAwait(false);
             var command = new NpgsqlCommand(EventSourceActorDbSql.PostgresCommittedBusinessEventJournal_CompleteHandoffAsync_1, db) { CommandTimeout = 10 };
             await using var commandDisposal = command.ConfigureAwait(false);
@@ -1142,8 +1205,9 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
         async Task<IReadOnlyList<EventLogReadModel>> ReadAsync(string sql, object[] arguments, CancellationToken cancellationToken)
         {
             var db = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(connection);
-            await using var dbDisposal = db.ConfigureAwait(false);
-            await db.OpenAsync(cancellationToken)
+            await using var dbDisposal = db.TrackDisposal()
+                .ConfigureAwait(false);
+            await db.OpenInstrumentedAsync(cancellationToken)
                 .ConfigureAwait(false);
             var command = new NpgsqlCommand(sql, db) { CommandTimeout = 10 };
             await using var commandDisposal = command.ConfigureAwait(false);
@@ -1169,12 +1233,14 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
             if (eventId <= 0 || string.IsNullOrWhiteSpace(reasonCode) || reasonCode.Length > 128 || string.IsNullOrWhiteSpace(detail) || detail.Length > 4096)
                 throw new ArgumentException("A bounded committed-event rejection is required.",nameof(eventId));
             var db = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(connection);
-            await using var dbDisposal = db.ConfigureAwait(false);
-            await db.OpenAsync(cancellationToken)
+            await using var dbDisposal = db.TrackDisposal()
                 .ConfigureAwait(false);
-            var transaction = await db.BeginTransactionAsync(cancellationToken)
+            await db.OpenInstrumentedAsync(cancellationToken)
                 .ConfigureAwait(false);
-            await using var transactionDisposal = transaction.ConfigureAwait(false);
+            var transaction = await db.BeginInstrumentedTransactionAsync(cancellationToken)
+                .ConfigureAwait(false);
+            await using var transactionDisposal = transaction.TrackDisposal()
+                .ConfigureAwait(false);
             using (var issue = new NpgsqlCommand(EventSourceActorDbSql.PostgresCommittedBusinessEventJournal_RejectAsync_1, db, transaction) { CommandTimeout = 10 })
             {
                 PostgresValueBinding.AddParameter(issue, eventId); PostgresValueBinding.AddParameter(issue, reasonCode); PostgresValueBinding.AddParameter(issue, detail);
@@ -1187,14 +1253,15 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
                 await receipt.ExecuteNonQueryAsync(cancellationToken)
                 .ConfigureAwait(false);
             }
-            await transaction.CommitAsync(cancellationToken)
+            await transaction.CommitInstrumentedAsync(cancellationToken)
                 .ConfigureAwait(false);
         }
         public async Task AcknowledgeAsync(long eventId, CancellationToken cancellationToken)
         {
             var db = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(connection);
-            await using var dbDisposal = db.ConfigureAwait(false);
-            await db.OpenAsync(cancellationToken)
+            await using var dbDisposal = db.TrackDisposal()
+                .ConfigureAwait(false);
+            await db.OpenInstrumentedAsync(cancellationToken)
                 .ConfigureAwait(false);
             var command = new NpgsqlCommand(EventSourceActorDbSql.PostgresCommittedBusinessEventJournal_RejectAsync_2, db) { CommandTimeout = 10 };
             await using var commandDisposal = command.ConfigureAwait(false);
@@ -1282,6 +1349,8 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
 namespace TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit
 {
     using System.Data;
+    using System.Diagnostics;
+    using System.Diagnostics.Metrics;
     using System.Threading.Channels;
     using Npgsql;
     using TomasAI.IFM.Framework.Storage.Postgres;
@@ -1303,12 +1372,15 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit
         readonly Task _consumer;
         NpgsqlConnection? _connection;
         int _disposed;
+        readonly string _metricsMode;
 
         public PostgresCommandAuditWriter(string connectionString, CommandAuditPersistenceOptions options)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
             _connectionString = connectionString;
             _options = (options ?? throw new ArgumentNullException(nameof(options))).Validate();
+            _metricsMode = _options.WriteMode != CommandAuditWriteMode.WindowedMessagePack || _options.MaximumCommandsPerBatch == 1
+                ? "Single" : _options.DrainOnlyAvailableCommands ? "ImmediateDrain" : "Windowed";
             _queue = Channel.CreateBounded<PendingAudit>(new BoundedChannelOptions(_options.QueueCommandCapacity)
             {
                 FullMode = BoundedChannelFullMode.Wait,
@@ -1346,12 +1418,27 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit
                     carry = null;
                     if (first is null) continue;
 
+                    CommandAuditPersistenceMetrics.Record(CommandAuditPersistenceMetrics.QueueWait, first.QueuedTimestamp, _metricsMode, true);
                     var batch = new List<PendingAudit> { first };
                     var bytes = first.Envelope.PayloadBytes;
                     var maximumCommands = _options.WriteMode == CommandAuditWriteMode.WindowedMessagePack
                         ? _options.MaximumCommandsPerBatch
                         : 1;
-                    if (maximumCommands > 1)
+                    var collectionStarted = CommandAuditPersistenceMetrics.Start(CommandAuditPersistenceMetrics.Collection);
+                    var collectionSucceeded = false;
+                    try
+                    {
+                    if (maximumCommands > 1 && _options.DrainOnlyAvailableCommands)
+                    {
+                        while (batch.Count < maximumCommands && bytes < _options.MaximumBatchBytes && _queue.Reader.TryRead(out var next))
+                        {
+                            if (bytes + next.Envelope.PayloadBytes > _options.MaximumBatchBytes) { carry = next; break; }
+                            CommandAuditPersistenceMetrics.Record(CommandAuditPersistenceMetrics.QueueWait, next.QueuedTimestamp, _metricsMode, true);
+                            batch.Add(next);
+                            bytes += next.Envelope.PayloadBytes;
+                        }
+                    }
+                    else if (maximumCommands > 1)
                     {
                         using var deadlineCancellation = new CancellationTokenSource();
                         var deadline = Task.Delay(_options.MaximumOldestRequestDelay, deadlineCancellation.Token);
@@ -1364,6 +1451,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit
                                     carry = next;
                                     break;
                                 }
+                                CommandAuditPersistenceMetrics.Record(CommandAuditPersistenceMetrics.QueueWait, next.QueuedTimestamp, _metricsMode, true);
                                 batch.Add(next);
                                 bytes += next.Envelope.PayloadBytes;
                                 continue;
@@ -1378,7 +1466,11 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit
     await                    deadlineCancellation.CancelAsync()
                 .ConfigureAwait(false);
                     }
+                    collectionSucceeded = true;
+                    }
+                    finally { CommandAuditPersistenceMetrics.Record(CommandAuditPersistenceMetrics.Collection, collectionStarted, _metricsMode, collectionSucceeded); }
 
+                    CommandAuditPersistenceMetrics.RecordBatch(batch.Count, _metricsMode);
                     await PersistAsync(batch, cancellationToken)
                 .ConfigureAwait(false);
                 }
@@ -1399,20 +1491,33 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Retain the existing bounded persistence failure boundary: complete cleanup or report failure while preserving ambiguous commit/recovery evidence and the original cause.")]
         async Task PersistAsync(IReadOnlyList<PendingAudit> batch, CancellationToken cancellationToken)
         {
+            var persistenceStarted = CommandAuditPersistenceMetrics.Start(CommandAuditPersistenceMetrics.Persistence);
+            var persistenceSucceeded = false;
             try
             {
                 var connection = await GetOpenConnectionAsync(cancellationToken)
                 .ConfigureAwait(false);
-                var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken)
+                var transaction = await connection.BeginInstrumentedTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken)
                 .ConfigureAwait(false);
-            await using var transactionDisposal = transaction.ConfigureAwait(false);
+            await using var transactionDisposal = transaction.TrackDisposal()
+                .ConfigureAwait(false);
                 try
                 {
-                    var results = await CommandAuditPostgres.ReserveAsync(
-                        connection, transaction, batch.Select(static item => item.Envelope).ToArray(), cancellationToken)
-                .ConfigureAwait(false);
-                    await transaction.CommitAsync(cancellationToken)
-                .ConfigureAwait(false);
+                    CommandAuditWriteResult[] results;
+                    var sqlStarted = CommandAuditPersistenceMetrics.Start(CommandAuditPersistenceMetrics.Sql);
+                    var sqlSucceeded = false;
+                    try
+                    {
+                        results = await CommandAuditPostgres.ReserveAsync(
+                            connection, transaction, batch.Select(static item => item.Envelope).ToArray(), cancellationToken).ConfigureAwait(false);
+                        sqlSucceeded = true;
+                    }
+                    finally { CommandAuditPersistenceMetrics.Record(CommandAuditPersistenceMetrics.Sql, sqlStarted, _metricsMode, sqlSucceeded); }
+                    var commitStarted = CommandAuditPersistenceMetrics.Start(CommandAuditPersistenceMetrics.Commit);
+                    var commitSucceeded = false;
+                    try { await transaction.CommitInstrumentedAsync(cancellationToken).ConfigureAwait(false); commitSucceeded = true; }
+                    finally { CommandAuditPersistenceMetrics.Record(CommandAuditPersistenceMetrics.Commit, commitStarted, _metricsMode, commitSucceeded); }
+                    persistenceSucceeded = true;
                     for (var index = 0; index < batch.Count; index++)
                     {
                         if (results[index].PayloadConflict)
@@ -1427,7 +1532,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit
                 }
                 catch
                 {
-                    try { await transaction.RollbackAsync(CancellationToken.None)
+                    try { await transaction.RollbackInstrumentedAsync(CancellationToken.None)
                 .ConfigureAwait(false); } catch { /* Preserve the original database failure; cleanup is best effort. */ }
                     throw;
                 }
@@ -1436,21 +1541,22 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit
             {
                 if (_connection is not { FullState: ConnectionState.Open })
                 {
-                    if (_connection is not null) await _connection.DisposeAsync()
+                    if (_connection is not null) await _connection.TrackDisposal().DisposeAsync()
                 .ConfigureAwait(false);
                     _connection = null;
                 }
                 foreach (var pending in batch) pending.Completion.TrySetException(exception);
             }
+            finally { CommandAuditPersistenceMetrics.Record(CommandAuditPersistenceMetrics.Persistence, persistenceStarted, _metricsMode, persistenceSucceeded); }
         }
 
         async Task<NpgsqlConnection> GetOpenConnectionAsync(CancellationToken cancellationToken)
         {
             if (_connection is { FullState: ConnectionState.Open }) return _connection;
-            if (_connection is not null) await _connection.DisposeAsync()
+            if (_connection is not null) await _connection.TrackDisposal().DisposeAsync()
                 .ConfigureAwait(false);
             _connection = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(_connectionString);
-            await _connection.OpenAsync(cancellationToken)
+            await _connection.OpenInstrumentedAsync(cancellationToken)
                 .ConfigureAwait(false);
             return _connection;
         }
@@ -1471,7 +1577,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit
             {
                 await _consumer.ConfigureAwait(false);
             }
-            if (_connection is not null) await _connection.DisposeAsync()
+            if (_connection is not null) await _connection.TrackDisposal().DisposeAsync()
                 .ConfigureAwait(false);
             _lifetime.Dispose();
         }
@@ -1479,6 +1585,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit
         sealed class PendingAudit(CommandAuditEnvelope envelope)
         {
             public CommandAuditEnvelope Envelope { get; } = envelope;
+            public long QueuedTimestamp { get; } = CommandAuditPersistenceMetrics.Start(CommandAuditPersistenceMetrics.QueueWait);
             public TaskCompletionSource<CommandAuditWriteResult> Completion { get; } =
                 new(TaskCreationOptions.RunContinuationsAsynchronously);
         }
@@ -1630,12 +1737,12 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit
             return CryptographicOperations.FixedTimeEquals(candidate.Sha256, expectedHash);
         }
 
-        /// <summary>Checks exact stored fields, permitting only newly appended null fields.</summary>
+        /// <summary>Checks exact stored fields and only explicitly permitted appended defaults.</summary>
         public bool MatchesStoredEncoding(ICommand command, ReadOnlyMemory<byte> stored)
         {
             var rewritten = Serialize(command).Bytes;
             if (stored.Span.SequenceEqual(rewritten)) return true;
-            if (command is not IAppendOnlyCommandRetryIdentity) return false;
+            if (command is not IAppendOnlyCommandRetryIdentity && command is not ICommandRetryDefaultSuffix) return false;
             var originalReader = new MessagePackReader(stored);
             var currentReader = new MessagePackReader(rewritten);
             var originalCount = originalReader.ReadArrayHeader();
@@ -1647,9 +1754,49 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit
                 var after = currentReader.ReadRaw();
                 if (!before.IsSingleSegment || !after.IsSingleSegment || !before.FirstSpan.SequenceEqual(after.FirstSpan)) return false;
             }
+            var knownDefaults = command is ICommandRetryDefaultSuffix suffix && suffix.HasDefaultAppendedFields(originalCount, currentCount);
+            if (command is ICommandRetryDefaultSuffix && !knownDefaults) return false;
             for (var index = originalCount; index < currentCount; index++)
-                if (!currentReader.TryReadNil()) return false;
+            {
+                if (knownDefaults) currentReader.Skip();
+                else if (!currentReader.TryReadNil()) return false;
+            }
             return originalReader.End && currentReader.End;
+        }
+    }
+
+    /// <summary>Physical diagnostics only; fixed tags, no I/O, and no clock read without an enabled listener.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "A diagnostic listener must never strand dequeued reservations, mask a persistence error, or alter committed business outcomes. Failures remain observable through the diagnostic counter.")]
+    internal static class CommandAuditPersistenceMetrics
+    {
+        internal const string MeterName = "TomasAI.IFM.CommandAuditPersistence";
+        static readonly Meter Meter = new(MeterName);
+        internal static readonly Histogram<double> QueueWait = Meter.CreateHistogram<double>("ifm.command_audit.queue_wait.duration", "ms");
+        internal static readonly Histogram<double> Collection = Meter.CreateHistogram<double>("ifm.command_audit.collection.duration", "ms");
+        internal static readonly Histogram<double> Sql = Meter.CreateHistogram<double>("ifm.command_audit.sql.duration", "ms");
+        internal static readonly Histogram<double> Commit = Meter.CreateHistogram<double>("ifm.command_audit.commit.duration", "ms");
+        internal static readonly Histogram<double> Persistence = Meter.CreateHistogram<double>("ifm.command_audit.persist.duration", "ms");
+        internal static readonly Histogram<long> BatchCommands = Meter.CreateHistogram<long>("ifm.command_audit.batch.commands");
+        static long listenerFailures;
+        static CommandAuditPersistenceMetrics()
+            => Meter.CreateObservableCounter<long>("ifm.command_audit.listener.failures", () => Interlocked.Read(ref listenerFailures));
+        internal static long ListenerFailures => Interlocked.Read(ref listenerFailures);
+        internal static long Start(Instrument instrument) => instrument.Enabled ? Stopwatch.GetTimestamp() : 0;
+        internal static void Record(Histogram<double> instrument, long started, string mode, bool success)
+        {
+            if (started == 0) return;
+            try
+            {
+                instrument.Record(Stopwatch.GetElapsedTime(started).TotalMilliseconds,
+                    new KeyValuePair<string, object?>("batch_mode", mode), new KeyValuePair<string, object?>("outcome", success ? "completed" : "failed"));
+            }
+            catch (Exception) { Interlocked.Increment(ref listenerFailures); }
+        }
+        internal static void RecordBatch(int commands, string mode)
+        {
+            if (!BatchCommands.Enabled) return;
+            try { BatchCommands.Record(commands, new KeyValuePair<string, object?>("batch_mode", mode)); }
+            catch (Exception) { Interlocked.Increment(ref listenerFailures); }
         }
     }
 
@@ -1660,6 +1807,8 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit
         public CommandAuditWriteMode WriteMode { get; set; } = CommandAuditWriteMode.WindowedMessagePack;
         public int QueueCommandCapacity { get; set; } = 8192;
         public int MaximumCommandsPerBatch { get; set; } = 64;
+        /// <summary>Collect only already queued commands. Defaults to the existing timed window.</summary>
+        public bool DrainOnlyAvailableCommands { get; set; }
         public int MaximumBatchBytes { get; set; } = 256 * 1024;
         public int MaximumCommandPayloadBytes { get; set; } = 1024 * 1024;
         public TimeSpan MaximumOldestRequestDelay { get; set; } = TimeSpan.FromMilliseconds(1);
@@ -1947,9 +2096,10 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.EventLog
             {
                 var connection = await GetOpenConnectionAsync(cancellationToken)
                 .ConfigureAwait(false);
-                var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken)
+                var transaction = await connection.BeginInstrumentedTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken)
                 .ConfigureAwait(false);
-            await using var transactionDisposal = transaction.ConfigureAwait(false);
+            await using var transactionDisposal = transaction.TrackDisposal()
+                .ConfigureAwait(false);
                 try
                 {
                     var audited = batch.Where(static item => item.Request.CommandAudit is not null)
@@ -1999,7 +2149,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.EventLog
                 .ConfigureAwait(false);
                     try
                     {
-                        await transaction.CommitAsync(cancellationToken)
+                        await transaction.CommitInstrumentedAsync(cancellationToken)
                 .ConfigureAwait(false);
                     }
                     catch (Exception exception)
@@ -2019,7 +2169,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.EventLog
                 }
                 catch
                 {
-                    try { await transaction.RollbackAsync(CancellationToken.None)
+                    try { await transaction.RollbackInstrumentedAsync(CancellationToken.None)
                 .ConfigureAwait(false); } catch { /* Preserve the original database failure; cleanup is best effort. */ }
                     throw;
                 }
@@ -2029,7 +2179,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.EventLog
                 EventLogPersistenceMetrics.Failed(_metricTags, started);
                 if (_connection is not { FullState: ConnectionState.Open })
                 {
-                    if (_connection is not null) await _connection.DisposeAsync()
+                    if (_connection is not null) await _connection.TrackDisposal().DisposeAsync()
                 .ConfigureAwait(false);
                     _connection = null;
                 }
@@ -2050,10 +2200,10 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.EventLog
         async Task<NpgsqlConnection> GetOpenConnectionAsync(CancellationToken cancellationToken)
         {
             if (_connection is { FullState: ConnectionState.Open }) return _connection;
-            if (_connection is not null) await _connection.DisposeAsync()
+            if (_connection is not null) await _connection.TrackDisposal().DisposeAsync()
                 .ConfigureAwait(false);
             _connection = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(_connectionString);
-            await _connection.OpenAsync(cancellationToken)
+            await _connection.OpenInstrumentedAsync(cancellationToken)
                 .ConfigureAwait(false);
             return _connection;
         }
@@ -2181,7 +2331,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.EventLog
                 .ConfigureAwait(false) != _consumer) await _lifetime.CancelAsync()
                 .ConfigureAwait(false);
             try { await _consumer.ConfigureAwait(false); } catch (OperationCanceledException) { /* Cancellation is the expected shutdown outcome. */ }
-            if (_connection is not null) await _connection.DisposeAsync()
+            if (_connection is not null) await _connection.TrackDisposal().DisposeAsync()
                 .ConfigureAwait(false);
             _lifetime.Dispose();
         }
@@ -2258,12 +2408,14 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.EventLog
                 .ConfigureAwait(false);
 
             var connection = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(_connectionString);
-            await using var connectionDisposal = connection.ConfigureAwait(false);
-            await connection.OpenAsync(cancellationToken)
+            await using var connectionDisposal = connection.TrackDisposal()
                 .ConfigureAwait(false);
-            var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken)
+            await connection.OpenInstrumentedAsync(cancellationToken)
                 .ConfigureAwait(false);
-            await using var transactionDisposal = transaction.ConfigureAwait(false);
+            var transaction = await connection.BeginInstrumentedTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken)
+                .ConfigureAwait(false);
+            await using var transactionDisposal = transaction.TrackDisposal()
+                .ConfigureAwait(false);
             var assignments = new EventLogAssignment[prepared.Events.Count];
             try
             {
@@ -2281,7 +2433,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.EventLog
                 }
                 try
                 {
-                    await transaction.CommitAsync(cancellationToken)
+                    await transaction.CommitInstrumentedAsync(cancellationToken)
                 .ConfigureAwait(false);
                 }
                 catch (Exception exception)
@@ -2295,7 +2447,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.EventLog
             catch
             {
                 EventLogPersistenceMetrics.Failed(tags, started);
-                try { await transaction.RollbackAsync(CancellationToken.None)
+                try { await transaction.RollbackInstrumentedAsync(CancellationToken.None)
                 .ConfigureAwait(false); } catch { /* Preserve the original database failure; cleanup is best effort. */ }
                 throw;
             }
@@ -2311,7 +2463,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.EventLog
             try
             {
                 connection = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(_connectionString);
-                await connection.OpenAsync(cancellationToken)
+                await connection.OpenInstrumentedAsync(cancellationToken)
                 .ConfigureAwait(false);
             }
             catch
@@ -2320,7 +2472,8 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb.EventLog
                 throw;
             }
 
-            await using (connection.ConfigureAwait(false))
+            await using (connection.TrackDisposal()
+                .ConfigureAwait(false))
             {
                 try
                 {
@@ -2720,7 +2873,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
                 new NpgsqlConnectionStringBuilder(database.ConnectionString) { Pooling = false, KeepAlive = 1 }.ConnectionString);
             try
             {
-                await connection.OpenAsync(token)
+                await connection.OpenInstrumentedAsync(token)
             .ConfigureAwait(false);
                 await using var command = new NpgsqlCommand(EventSourceActorDbSql.ResidentAcquireFence, connection);
                 PostgresValueBinding.AddParameters(command, new ResidentFenceValues(fence).Values);
@@ -2729,7 +2882,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
                     throw new InvalidOperationException("Another API owns the resident writer fence.");
                 return new EventSourceResidentSession(database, connection);
             }
-            catch { await connection.DisposeAsync()
+            catch { await connection.TrackDisposal().DisposeAsync()
             .ConfigureAwait(false); throw; }
         }
         public async Task<T> ExecuteAsync<T>(Func<EnlistedEventTransaction, CancellationToken, Task<T>> operation, CancellationToken token)
@@ -2737,21 +2890,23 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
             if (!IsUsable) throw new InvalidOperationException("Resident database session is unavailable; reconcile before reopening.");
             try
             {
-                await using var transaction = await connection.BeginTransactionAsync(token)
+                var transaction = await connection.BeginInstrumentedTransactionAsync(token)
             .ConfigureAwait(false);
+                await using var transactionDisposalTrace = transaction.TrackDisposal()
+                .ConfigureAwait(false);
                 var enlisted = new EnlistedEventTransaction(connection, transaction, codec, database._eventLogSqlLayout, timeProvider: database.BusinessClock);
                 T value;
                 try { value = await operation(enlisted, token)
             .ConfigureAwait(false); token.ThrowIfCancellationRequested(); }
                 catch
                 {
-                    try { await transaction.RollbackAsync(CancellationToken.None)
+                    try { await transaction.RollbackInstrumentedAsync(CancellationToken.None)
             .ConfigureAwait(false); }
                     catch { Interlocked.Exchange(ref failed, 1); }
                     throw;
                 }
                 finally { enlisted.Complete(); }
-                try { await transaction.CommitAsync(token)
+                try { await transaction.CommitInstrumentedAsync(token)
             .ConfigureAwait(false); }
                 catch (PostgresException) { Interlocked.Exchange(ref failed, 1); throw; }
                 catch (Exception error)
@@ -2776,7 +2931,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
         }
         public async ValueTask DisposeAsync()
         {
-            if (Interlocked.Exchange(ref disposed, 1) == 0) await connection.DisposeAsync()
+            if (Interlocked.Exchange(ref disposed, 1) == 0) await connection.TrackDisposal().DisposeAsync()
             .ConfigureAwait(false);
         }
     }

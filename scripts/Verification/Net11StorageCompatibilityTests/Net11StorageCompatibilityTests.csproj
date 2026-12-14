@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>14.0</LangVersion>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+    <TestTfmsInParallel>false</TestTfmsInParallel>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.8.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageReference Include="NSubstitute" Version="6.0.0" />
+    <ProjectReference Include="../../../TomasAI.IFM.Application.Api.Server.Core/TomasAI.IFM.Application.Api.Server.Core.csproj" />
+    <ProjectReference Include="../../../TomasAI.IFM.Application.Storage/TomasAI.IFM.Application.Storage.csproj" />
+    <ProjectReference Include="../../../TomasAI.IFM.Domain.Trade/TomasAI.IFM.Domain.Trade.csproj" />
+    <ProjectReference Include="../../../TomasAI.IFM.Framework.Messaging.Nats/TomasAI.IFM.Framework.Messaging.Nats.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The genuine .NET 10 control and its dependency closure were frozen before
+         production roots moved. This project now builds only the candidate;
+         comparison runs execute the retained control rather than rebuilding it. -->
+    <Compile Include="../../../TomasAI.IFM.Framework.Serialization.UnitTests/PreserveArrayShapeFormatterTests.cs" Link="PreserveArrayShapeFormatterTests.cs" />
+    <Compile Include="../../../TomasAI.IFM.Shared.UnitTests/DoubleRoundingCompatibilityTests.cs" Link="DoubleRoundingCompatibilityTests.cs" />
+    <Compile Include="../../../TomasAI.IFM.LivePipeline.IntegrationTests/CoordinatedBootstrapTests.cs" Link="CoordinatedBootstrapTests.cs" />
+    <Compile Include="../../../TomasAI.IFM.LivePipeline.IntegrationTests/SessionCaptureConfigurationTests.cs" Link="SessionCaptureConfigurationTests.cs" />
+    <Compile Include="../../../TomasAI.IFM.Application.Storage.IntegrationTests/EventSourceDb/EsDailyDurableContractWireTests.cs" Link="EsDailyDurableContractWireTests.cs" />
+    <None Include="../../../test-support/backtesting/es-session-v10-original-wire-v1.json"
+          Link="Fixtures/es-session-v10-original-wire-v1.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -61,9 +61,11 @@ public sealed class BrokerExecutionAccountingModelTests
         batch.Items.Single(item => item.TransactionKind == LedgerTransactionKind.Commission).Amount.Should().Be(2.50m);
     }
 
+    public static TheoryData<bool, decimal> HistoricalMultiplierDeltas => new()
+    { { false, -561.05m }, { true, -377.30m } };
+
     [Theory]
-    [InlineData(false, -561.05)]
-    [InlineData(true, -377.30)]
+    [MemberData(nameof(HistoricalMultiplierDeltas))]
     public void Historical_multiplier_delta_links_original_journals_without_reposting_fills_or_commissions(bool trade1001, decimal expectedDelta)
     {
         var configuration = Fixture(TradeOrderPositionType.Opening, -1, 12.45m, .65m).Input.Configuration;

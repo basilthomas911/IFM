@@ -59,11 +59,9 @@ public sealed class EsDailySourceReadStore(IEventSourceActorDbContext source)
     }
     public async Task<EsDailySessionDefinition?> SessionAsync(EsDailySessionEntityId id, CancellationToken token = default)
     {
-        var stream = await source.GetEventStreamIdFromDbAsync(id.CommandStream).ConfigureAwait(false);
-        if (stream is null) return null;
         var state = new EsDailySessionCommandState();
         await source.MapReduceActorEventStreamFromCreationWithCheckpointAsync<EsDailySessionCommandState, EsDailySessionStateSnapshottedEvent>(
-            stream.EventStreamId, state.ReplayEvents, token).ConfigureAwait(false);
+            id.CommandStream, state.ReplayEvents, token).ConfigureAwait(false);
         return state.Definition;
     }
 

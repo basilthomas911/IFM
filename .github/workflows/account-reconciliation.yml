@@ -26,7 +26,7 @@ jobs:
         with:
           dotnet-version: |
             10.0.x
-            11.0.x
+            11.0.101
       - name: Run isolated ledger, emulator and backend projection tests
         run: ./scripts/Verification/Test-AccountReconciliation.ps1 -Stage Integration -EvidenceDirectory ./ci-results/integration -ContractDirectory ./ci-results/contracts
       - name: Publish this run's typed C# contracts
@@ -62,7 +62,7 @@ jobs:
         with:
           dotnet-version: |
             10.0.x
-            11.0.x
+            11.0.101
       - name: Install repository-pinned Rust toolchain
         working-directory: TomasAI.IFM.UI.Rust.eGui
         run: rustup show active-toolchain
@@ -103,7 +103,7 @@ jobs:
           # Keep the native broker in the same Windows process step as its clients.
           ./scripts/Verification/Start-CiNats.ps1 -ResultsDirectory ./ci-results/rust-ui/nats
           foreach($scenario in 'assigned-fund-mismatch','assigned-fund-order-confirmation'){
-            ./scripts/UI/Rust/Test-StandaloneDesktopParity.ps1 -Scenario "TomasAI.IFM.UI.Rust.eGui/tests/desktop/$scenario.json" -Variant Standalone -StandaloneExe TomasAI.IFM.UI.Rust.eGui/target/debug/ifm-ui-egui.exe -ContractTool TomasAI.IFM.UI.Rust.eGui/tools/ContractFixtures/bin/Debug/net10.0/ContractFixtures.dll -NatsUrl $env:IFM_CI_NATS_URL
+            ./scripts/UI/Rust/Test-StandaloneDesktopParity.ps1 -Scenario "TomasAI.IFM.UI.Rust.eGui/tests/desktop/$scenario.json" -Variant Standalone -StandaloneExe TomasAI.IFM.UI.Rust.eGui/target/debug/ifm-ui-egui.exe -ContractTool TomasAI.IFM.UI.Rust.eGui/tools/ContractFixtures/bin/Debug/net11.0/ContractFixtures.dll -NatsUrl $env:IFM_CI_NATS_URL
           }
       - name: Publish Rust UI diagnostics
         if: always()

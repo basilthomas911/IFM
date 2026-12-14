@@ -69,17 +69,21 @@ public sealed class EsDailyParameterModel(string component) : IParameterComponen
                 Require(p.Environment == BrokerEnvironment.Emulator && p.MaximumContracts == 1, "Execution", "Emulator-only, one-contract cap required");
                 Require(p.DetectorPolicy == EsDailyPolicyIds.Detector, "DetectorPolicy", "Original asymmetric detector required");
                 Require(!string.IsNullOrWhiteSpace(p.AccountAlias) && p.FundId > 0 && p.PortfolioId > 0, "Account", "Exact funded account/portfolio ownership required");
-                Require(p.Strategies is { Length: 3 } && p.Strategies.All(r => Reference(r, ParameterSchemaRegistry.EsDailyStrategyComponent))
-                    && p.Strategies.Select(r => r.SetId).Distinct().Count() == 3, "Strategies", "Three distinct exact strategy versions required");
+                Require(p.Strategies is { Length: 3 or 4 } && p.Strategies.All(r => Reference(r, ParameterSchemaRegistry.EsDailyStrategyComponent))
+                    && p.Strategies.Select(r => r.SetId).Distinct().Count() == p.Strategies.Length, "Strategies", "Three legacy or four distinct exact strategy versions required");
                 Require(Reference(p.Filter, ParameterSchemaRegistry.EsDailyFailureFilterComponent) && Reference(p.Guard, ParameterSchemaRegistry.EsDailyMorningGuardComponent), "Dependencies", "Exact filter and guard versions required");
+                errors.AddRange(EsDailyExecutionProfileModel.Validate(p));
                 break;
             case EsDailyStrategyParameterValue x:
                 var s = x.Value;
                 Require(Enum.IsDefined(s.Kind) && s.DetectorPolicy == EsDailyPolicyIds.Detector, "Policy", "Known strategy and original asymmetric calculation required");
-                Require(s.BullishAtrFloor == 10 && s.BearishThreshold == 15 && s.EarlyEntryFraction == .15m && s.EntryFraction == .25m
+                Require(s.BullishAtrFloor == 10 && s.BearishThreshold == 15 && s.EarlyEntryFraction == .15m && s.EntryFraction == (s.Kind == EsDailyStrategyKind.MorningBear ? .5m : .25m)
                     && s.TrailFraction == 1 && s.TargetFraction == .5m, "Geometry", "v1 must preserve tested thresholds, entries and full-threshold trails");
+                Require(s.Kind == EsDailyStrategyKind.MorningBear ? s.MorningBear is { IsResearchedPolicy: true } : s.MorningBear is null,
+                    "MorningBear", "Only the morning bearish policy accepts the researched ATR10/cash drawdown2000 parameters");
                 var expected = s.Kind switch
                 {
+                    EsDailyStrategyKind.MorningBear => new[] { new EsDailyWindow(570, 660) },
                     EsDailyStrategyKind.MorningBull => new[] { new EsDailyWindow(570, 660) },
                     EsDailyStrategyKind.AfternoonBullFade => [new(810, 900)],
                     EsDailyStrategyKind.AfternoonBearExtension => [new(810, 900), new(900, 945)],

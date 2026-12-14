@@ -17,12 +17,14 @@ public sealed class SchedulerPostgresFactAttribute : FactAttribute
     public SchedulerPostgresFactAttribute() { if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("IFM_SCHEDULER_TEST_PG"))) Skip = "Requires an isolated disposable PostgreSQL database."; }
 }
 /// <summary>Proves actual Quartz persistence and revision readback on either supported platform.</summary>
+[Collection("Shared PostgreSQL credential environment")]
 public sealed class QuartzPersistenceTests
 {
     [SchedulerPostgresFact]
     public async Task Trigger_survives_restart_missing_trigger_is_repaired_and_disable_removes_it()
     {
         using var logging = LoggerFactory.Create(builder => builder.AddConsole().SetMinimumLevel(LogLevel.Warning));
+        using var resetLogging = new ResetQuartzLogging();
         Quartz.Logging.LogContext.SetCurrentLogProvider(logging);
         var connection = Environment.GetEnvironmentVariable("IFM_SCHEDULER_TEST_PG")!;
         await using var data = NpgsqlDataSource.Create(connection);
@@ -57,6 +59,12 @@ public sealed class QuartzPersistenceTests
             Assert.False(await scheduler.CheckExists(new JobKey(definition.Id.Format(), "ifm-schedules"), token));
         }
         finally { await scheduler.Shutdown(false, CancellationToken.None); }
+    }
+    sealed class ResetQuartzLogging : IDisposable
+    {
+        // Quartz's provider is process-wide. Never retain this fixture's
+        // disposed factory for a later host-construction test.
+        public void Dispose() => Quartz.Logging.LogContext.SetCurrentLogProvider(NullLoggerFactory.Instance);
     }
     private static NameValueCollection Properties(string connection, string name)
     {

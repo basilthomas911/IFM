@@ -1,5 +1,6 @@
 using TomasAI.IFM.Domain.Reference.Configuration;
 using TomasAI.IFM.Application.Storage;
+using TomasAI.IFM.Application.Storage.ConfigurationDb;
 using TomasAI.IFM.Application.Strategy.StrategyCatalog;
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Configuration.TradeSelection;
 using TomasAI.IFM.Application.MarketData.Contracts;
@@ -20,8 +21,22 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 
 /// <summary>Idempotent effect of a committed initial deployment request; never runs at actor construction/startup.</summary>
 public sealed class EsDailyExecutionCatalogPublisher(IDbContextFactory databases, IReferenceCommandApi catalog,
-    IInstrumentDefinitionStore instruments, ILogger<EsDailyExecutionCatalogPublisher> logger)
+    IInstrumentDefinitionStore instruments, ILogger<EsDailyExecutionCatalogPublisher> logger, IConfiguration? configuration = null, TimeProvider? clock = null)
 {
+    public static DateTime EffectivePublicationUtc(DateTime rthOpenUtc,DateTime nowUtc)
+        => rthOpenUtc.AddDays(-2)<nowUtc.AddMinutes(-1)?rthOpenUtc.AddDays(-2):nowUtc.AddMinutes(-1);
+
+    public static async Task<CatalogCommandRequest> PrepareCatalogDraftAsync(IConfigurationDbReadContext database,EsDailyDeploymentId deployment,
+        StrategyCatalogDefinition definition,CancellationToken token)
+    {
+        var previous=definition.Key.Version>1?await database.GetStrategyCatalogAsync(definition.Key with {Version=definition.Key.Version-1},token).ConfigureAwait(false):null;
+        var expected=previous?.Definition.Key.Version??0;
+        var operation=definition.Key.Version==1?"execution-draft/"+definition.Key.Id
+            :$"execution-draft/{definition.Key.Kind}/{definition.Key.Id}/{definition.Key.Version}/after/{expected}";
+        return new(TomasAI.IFM.Domain.Reference.ParameterSets.EsDaily.EsDailyDeploymentCommands.Operation(deployment,operation),
+            CatalogCommandOperation.SaveDraft,Definition:definition,ExpectedPreviousVersion:expected);
+    }
+
     /// <summary>Frozen isolated host authoring choice; ordinary auto-composition leaves legacy policy unchanged.</summary>
     public EsDailyStopRiskPolicy? StopRiskPolicy { get; init; }
     /// <summary>Read-only resume verification. A committed deployment receipt does
@@ -49,7 +64,7 @@ public sealed class EsDailyExecutionCatalogPublisher(IDbContextFactory databases
     {
         var reference = new EsDailyParameterReference(portfolio.SetId, portfolio.Version, portfolio.ComponentCode, portfolio.PayloadSha256);
         var db = databases.ConfigurationDb;
-        var effective = deployment.Request.Activation.RthOpenUtc.AddDays(-2);
+        var effective = EffectivePublicationUtc(deployment.Request.Activation.RthOpenUtc,(clock??TimeProvider.System).GetUtcNow().UtcDateTime);
         foreach (var strategy in deployment.Request.Strategies)
         {
             var expected = EsDailyMarketPermission.Create(reference, EsDailyPolicyIds.For(strategy.Kind));
@@ -82,11 +97,16 @@ public sealed class EsDailyExecutionCatalogPublisher(IDbContextFactory databases
         if(products.Length!=1)throw new InvalidOperationException("ES_DAILY.EXACT_ES_USD_CME_PRODUCT_REQUIRED");
         var product=products[0];
         logger.LogInformation("ES/Daily deployment {Deployment}: authoring execution graphs for product {Product} at {Exchange}",deployment.Id,product.Id,product.Exchange);
-        var effective=deployment.Request.Activation.RthOpenUtc.AddDays(-2);
+        var effective=EffectivePublicationUtc(deployment.Request.Activation.RthOpenUtc,(clock??TimeProvider.System).GetUtcNow().UtcDateTime);
         var db=databases.ConfigurationDb;
         foreach(var strategy in deployment.Request.Strategies)
         {
-            var draft=EsDailyExecutionCatalog.Create(strategy.Kind,product.Id,product.Exchange,StopRiskPolicy);
+            var graphVersion = strategy.Workflow?.Deployment.Version ?? 1;
+            var stopPolicy = StopRiskPolicy;
+            if (graphVersion > 1 && stopPolicy is null)
+                stopPolicy = configuration?.GetSection("EsDailyExecutionAuthoring:StopRiskPolicy").Get<EsDailyStopRiskPolicy>()
+                    ?? throw new InvalidOperationException("ES_DAILY.EXPLICIT_STOP_RISK_AUTHORING_REQUIRED");
+            var draft=EsDailyExecutionCatalog.Create(strategy.Kind,product.Id,product.Exchange,stopPolicy,graphVersion);
             if(strategy.Workflow!=draft.Reference)throw new InvalidOperationException("ES_DAILY.EXECUTION_AUTHORING_REFERENCE_MISMATCH");
             async Task Policy(CatalogPipelineParameterKind kind, Guid id, string hash, Func<Task> create, StrategyParameterSetKind storage, int version = 1)
             {
@@ -99,12 +119,15 @@ public sealed class EsDailyExecutionCatalogPublisher(IDbContextFactory databases
                 }
                 if(existing?.PayloadSha256!=hash||existing.Status is not (CatalogLifecycleStatus.Draft or CatalogLifecycleStatus.Published))
                     throw new InvalidOperationException("ES_DAILY.EXECUTION_POLICY_CONTENT_CONFLICT");
+                // Resume uses the original immutable effective boundary of any already-published dependency.
+                if(existing.Status==CatalogLifecycleStatus.Published && existing.EffectiveFromUtc is {} priorEffective && priorEffective>effective)
+                    effective=priorEffective;
                 if(existing.Status==CatalogLifecycleStatus.Draft)await db.PublishQualifiedAsync(storage,id,version,effective,token).ConfigureAwait(false);
             }
             await Policy(CatalogPipelineParameterKind.TradeSelection,draft.Selection.ParameterSetId,TradeSelectionPolicy.Hash(draft.Selection),
-                ()=>db.InsertTradeSelectionDraftAsync(draft.Selection,"ES Daily committed emulator deployment","ES Daily deployment",token),StrategyParameterSetKind.TradeSelection).ConfigureAwait(false);
+                ()=>db.InsertTradeSelectionDraftAsync(draft.Selection,"ES Daily committed emulator deployment","ES Daily deployment",token),StrategyParameterSetKind.TradeSelection,draft.Selection.Version).ConfigureAwait(false);
             await Policy(CatalogPipelineParameterKind.OrderComposition,draft.Construction.ParameterSetId,draft.Construction.Hash(),
-                ()=>db.InsertSelectionConstructionDraftAsync(draft.Construction,"ES Daily committed emulator deployment","ES Daily deployment",token),StrategyParameterSetKind.OrderComposition).ConfigureAwait(false);
+                ()=>db.InsertSelectionConstructionDraftAsync(draft.Construction,"ES Daily committed emulator deployment","ES Daily deployment",token),StrategyParameterSetKind.OrderComposition,draft.Construction.Version).ConfigureAwait(false);
             await Policy(CatalogPipelineParameterKind.RiskManagement,draft.Risk.ParameterSetId,draft.Risk.Hash(),
                 ()=>db.InsertRiskManagementDraftAsync(draft.Risk,"ES Daily committed emulator deployment","ES Daily deployment",token),StrategyParameterSetKind.RiskManagement,draft.Risk.Version).ConfigureAwait(false);
             foreach(var definition in draft.Definitions)
@@ -114,8 +137,8 @@ public sealed class EsDailyExecutionCatalogPublisher(IDbContextFactory databases
                 var existing=await db.GetStrategyCatalogAsync(definition.Key,token).ConfigureAwait(false);
                 if(existing is null)
                 {
-                    var result=await catalog.ExecuteStrategyCatalogAsync(new(EsDailyDeploymentCommands.Operation(deployment.Id,"execution-draft/"+definition.Key.Id),
-                        CatalogCommandOperation.SaveDraft,Definition:definition),token).ConfigureAwait(false);
+                    var draftRequest=await PrepareCatalogDraftAsync(db,deployment.Id,definition,token).ConfigureAwait(false);
+                    var result=await catalog.ExecuteStrategyCatalogAsync(draftRequest,token).ConfigureAwait(false);
                     if(!result.Success)throw new InvalidOperationException("ES_DAILY.EXECUTION_CATALOG_DRAFT_FAILED: "+result.ErrorMessage);
                 }
                 var wait=System.Diagnostics.Stopwatch.StartNew();
@@ -132,7 +155,7 @@ public sealed class EsDailyExecutionCatalogPublisher(IDbContextFactory databases
                 { if(wait.Elapsed>TimeSpan.FromSeconds(30))throw new TimeoutException("ES Daily catalog publication projection.");await Task.Delay(50,token).ConfigureAwait(false); }
             }
             await Policy(CatalogPipelineParameterKind.IntrinsicTimeStrategyWorkflow,draft.Activation.ParameterSetId,draft.Activation.Hash(),
-                ()=>db.InsertTradeSelectionActivationDraftAsync(draft.Activation,"ES Daily committed emulator deployment","ES Daily deployment",token),StrategyParameterSetKind.IntrinsicTimeStrategyWorkflow).ConfigureAwait(false);
+                ()=>db.InsertTradeSelectionActivationDraftAsync(draft.Activation,"ES Daily committed emulator deployment","ES Daily deployment",token),StrategyParameterSetKind.IntrinsicTimeStrategyWorkflow,draft.Activation.Version).ConfigureAwait(false);
         }
     }
 }

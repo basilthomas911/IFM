@@ -7,7 +7,7 @@ namespace TomasAI.IFM.Application.Storage.Benchmarks;
 
 /// <summary>Measures the MessagePack quote-segment ingress allocation left after CQL encoding.</summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 public class TickQuoteIngressBenchmarks
 {
     private byte[] _payload = null!;

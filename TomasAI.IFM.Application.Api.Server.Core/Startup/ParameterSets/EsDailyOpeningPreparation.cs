@@ -52,6 +52,7 @@ public sealed class EsDailyOpeningPreparation(IParameterSetsApi parameters, IDbC
         var root = await VersionAsync(a.Portfolio, token).ConfigureAwait(false);
         if (root.Parameters is not EsDailyPortfolioParameterValue rootValue)
             throw new InvalidOperationException("ES_DAILY.OPENING_PORTFOLIO_MISSING");
+        DependencyInjection.EsDailyExecutionProfileBoundary.DemandLegacySubmissionRoute(rootValue.Value);
         var children = new List<ParameterSetVersion>();
         foreach (var reference in rootValue.Value.Strategies.Concat([rootValue.Value.Filter!, rootValue.Value.Guard!]))
             children.Add(await VersionAsync(Neutral(reference), token).ConfigureAwait(false));
@@ -98,7 +99,7 @@ public sealed class EsDailyOpeningPreparation(IParameterSetsApi parameters, IDbC
                 IntrinsicTime = signalAt, IntrinsicPrice = (double)evidence.Decision.SignalPrice, SequenceId = evidence.Decision.SignalOrdinal,
                 Threshold = evidence.Decision.Threshold,
                 IntrinsicTimeTrend = evidence.Decision.WaveDirection == 1 ? IntrinsicTimeTrendType.UpTrend : IntrinsicTimeTrendType.DownTrend,
-                IntrinsicTimeMode = evidence.Decision.Policy == EsDailyPolicyIds.Morning ? IntrinsicTimeModeType.Trending : IntrinsicTimeModeType.TrendOvershootExtended
+                IntrinsicTimeMode = evidence.Decision.Policy is EsDailyPolicyIds.Morning or EsDailyPolicyIds.MorningBear ? IntrinsicTimeModeType.Trending : IntrinsicTimeModeType.TrendOvershootExtended
             }
         };
         return new()

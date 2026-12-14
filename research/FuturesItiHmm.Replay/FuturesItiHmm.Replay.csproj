@@ -1,9 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+  <PropertyGroup><LangVersion>14.0</LangVersion><TargetFramework>net11.0</TargetFramework></PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../FuturesItiHmm/FuturesItiHmm.csproj" />
     <ProjectReference Include="../../TomasAI.IFM.Application.Contracts.MarketData.Analytics/TomasAI.IFM.Application.Contracts.MarketData.Analytics.csproj" />
     <ProjectReference Include="../../TomasAI.IFM.Application.Contracts.Trade/TomasAI.IFM.Application.Contracts.Trade.csproj" />
+    <ProjectReference Include="../../TomasAI.IFM.Application.Contracts.Reference/TomasAI.IFM.Application.Contracts.Reference.csproj" />
     <!-- Compile the actual pure calculations; no production actors or host are loaded. -->
     <Compile Include="../../TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Command/Model/FuturesItiSignalCompute.cs" Link="Source/FuturesItiSignalCompute.cs" />
     <Compile Include="../../TomasAI.IFM.Domain.MarketData.Analytics/FuturesEmaSignal/Command/Model/FuturesEmaAccumulator.cs" Link="Source/FuturesEmaAccumulator.cs" />
@@ -11,6 +12,7 @@
     <Compile Include="../../TomasAI.IFM.Domain.MarketData.Analytics/FuturesAtrSignal/Command/Model/FuturesAtrWilderAccumulator.cs" Link="Source/FuturesAtrWilderAccumulator.cs" />
     <Compile Include="../../TomasAI.IFM.Domain.MarketData.Analytics/FuturesAtrSignal/Command/Model/FuturesAtrWilderResult.cs" Link="Source/FuturesAtrWilderResult.cs" />
     <Compile Include="../../TomasAI.IFM.Domain.Trade/Futures/Position/Plan/Model/FuturesTrailingStopModel.cs" Link="Source/FuturesTrailingStopModel.cs" />
+    <Compile Include="../../TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailyMonitoring.cs" Link="Source/EsDailyMonitoring.cs" />
     <!-- The shared stop calculation also recognizes persisted morning policies. -->
     <Compile Include="../../TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Morning/EsMorningMonitoring.cs" Link="Source/EsMorningMonitoring.cs" />
     <Compile Include="../../TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Morning/EsMorningPolicy.cs" Link="Source/EsMorningPolicy.cs" />

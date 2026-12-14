@@ -22,6 +22,7 @@ public sealed class NatsMessagePackSerializer<T> : INatsSerializer<T>
 
     public T? Deserialize(in ReadOnlySequence<byte> buffer)
     {
+        using var trace = TomasAI.IFM.Framework.Serialization.SerializationTelemetry.Source.StartActivity("serialization.nats.deserialize");
         if (buffer.IsEmpty)
             return default;
         try
@@ -39,6 +40,7 @@ public sealed class NatsMessagePackSerializer<T> : INatsSerializer<T>
 
     public void Serialize(IBufferWriter<byte> bufferWriter, T value)
     {
+        using var trace = TomasAI.IFM.Framework.Serialization.SerializationTelemetry.Source.StartActivity("serialization.nats.serialize");
         try
         {
             MessagePackSerializer.Serialize(bufferWriter, value, Options);

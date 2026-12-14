@@ -21,7 +21,7 @@ namespace TomasAI.IFM.Application.Api.Server.Benchmarks;
 /// <summary>Before = frozen 51075e3eb code; After = actual production entry points. No network, broker or database access.</summary>
 [MemoryDiagnoser, ThreadingDiagnoser, CategoriesColumn]
 [GroupBenchmarksBy(BenchmarkLogicalGroupRule.ByCategory)]
-[SimpleJob(RuntimeMoniker.Net10_0, launchCount: 1, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, launchCount: 1, warmupCount: 3, iterationCount: 8)]
 [GcServer(true)]
 public class ApiHotPathOptimizationBenchmarks
 {

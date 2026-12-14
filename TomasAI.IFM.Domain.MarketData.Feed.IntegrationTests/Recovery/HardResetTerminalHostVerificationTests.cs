@@ -94,7 +94,7 @@ public sealed class HardResetTerminalHostVerificationTests(ITestOutputHelper out
         Assert.NotNull(root);
         var configuration = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
         var assembly = Path.Combine(root.FullName, "TomasAI.IFM.Application.Api.Server.RecoveryChildProbe",
-            "bin", configuration, "net10.0", "TomasAI.IFM.Application.Api.Server.RecoveryChildProbe.dll");
+            "bin", configuration, "net11.0", "TomasAI.IFM.Application.Api.Server.RecoveryChildProbe.dll");
         var outputDirectory = new DirectoryInfo(AppContext.BaseDirectory);
         if (!File.Exists(assembly) && outputDirectory.Parent?.Parent is { Name: "bin" } artifactBin)
             assembly = Path.Combine(artifactBin.FullName, "TomasAI.IFM.Application.Api.Server.RecoveryChildProbe",

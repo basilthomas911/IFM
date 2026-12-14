@@ -13,16 +13,18 @@ public sealed class MarketOutlookCombinationVerificationTests
 {
     static readonly MarketOutlookEntityId Id = new("ESZ26", new DateOnly(2026, 9, 1));
 
-    [Theory]
-    [InlineData(-0.1, 0, FuturesMDITrendType.DownTrending)]
-    [InlineData(.2999, 29.99, FuturesMDITrendType.DownTrending)]
-    [InlineData(.30, 30, FuturesMDITrendType.RangeBound)]
-    [InlineData(.5999, 59.99, FuturesMDITrendType.RangeBound)]
-    [InlineData(.60, 60, FuturesMDITrendType.UpTrending)]
-    [InlineData(1.1, 100, FuturesMDITrendType.UpTrending)]
-    public void Server_composer_returns_clamped_MDI_and_threshold_classification(double position, decimal expected, FuturesMDITrendType classification)
+    public static TheoryData<decimal, decimal, FuturesMDITrendType> MdiThresholds => new()
     {
-        var state = State(64) with { FuturesBbSignal = new() { Position20 = (decimal)position } };
+        { -.1m, 0m, FuturesMDITrendType.DownTrending }, { .2999m, 29.99m, FuturesMDITrendType.DownTrending },
+        { .30m, 30m, FuturesMDITrendType.RangeBound }, { .5999m, 59.99m, FuturesMDITrendType.RangeBound },
+        { .60m, 60m, FuturesMDITrendType.UpTrending }, { 1.1m, 100m, FuturesMDITrendType.UpTrending }
+    };
+
+    [Theory]
+    [MemberData(nameof(MdiThresholds))]
+    public void Server_composer_returns_clamped_MDI_and_threshold_classification(decimal position, decimal expected, FuturesMDITrendType classification)
+    {
+        var state = State(64) with { FuturesBbSignal = new() { Position20 = position } };
         var snapshot = MarketOutlookComposer.Compose(state, MarketOutlookRefreshTrigger.Component, DateTime.UtcNow);
         snapshot.MdiPercent.Should().Be(expected); snapshot.MdiClassification.Should().Be(classification);
     }

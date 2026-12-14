@@ -19,6 +19,8 @@ internal static class Program
                     ? await TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackSessionLease.ReceiveHandoffAsync(stackRoot, mode, stackRoot,
                         handoffPipe, Guid.Parse(options["stack-handoff-nonce"]), GetInt(options, "stack-handoff-parent"), CancellationToken.None)
                     : TomasAI.IFM.Application.HostLifecycle.StackOwnership.StackSessionLease.Acquire(stackRoot, mode, stackRoot);
+                if (options.ContainsKey("stack-launch-owner-proof"))
+                    Console.WriteLine("STACK_LAUNCH_OWNER:" + System.Text.Json.JsonSerializer.Serialize(lease.LaunchOwner));
                 Console.WriteLine("STACK_LEASE_READY");
                 if (options.ContainsKey("stack-handoff-wait")) await Console.In.ReadLineAsync();
                 else await Task.Delay(GetInt(options, "delay-ms"));

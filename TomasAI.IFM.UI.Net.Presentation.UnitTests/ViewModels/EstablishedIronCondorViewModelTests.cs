@@ -355,14 +355,18 @@ public sealed class EstablishedIronCondorViewModelTests
             Id = new(101,701,1701,1101), StrategyKind = TradeStrategyKind.IronCondor,
             EstablishedAtUtc = date.ToDateTime(new TimeOnly(14,0),DateTimeKind.Utc),
             Legs = Enumerable.Range(0,4).Select(i => new TradeLegDefinition {
-                TradeLegId = Guid.NewGuid(),ContractId = $"option-{i}", Expiry = date.AddDays(30), SignedQuantity = i%2==0 ? 1 : -1
+                TradeLegId = Guid.NewGuid(),ContractId = $"option-{i}", Expiry = date.AddDays(30), SignedQuantity = i%2==0 ? 1 : -1,
+                CashMultiplier = 50m
             }).ToArray()
         };
         var id = StrategyPositionId.Create(trade.Id,TradeStrategyKind.IronCondor);
         StrategyPositionSnapshot Position(int day,long sequence,StrategyPositionPhase phase) => StrategyPositionHistoryProjection.EnrichPosition(new() {
             Id = id, StrategyKind = TradeStrategyKind.IronCondor, ValueDate = date.AddDays(day),
             PositionSequence = sequence, Phase = phase, RouteGeneration = 1,
-            AsOfUtc = date.AddDays(day).ToDateTime(new TimeOnly(20,0),DateTimeKind.Utc), DailyPnl = sequence
+            AsOfUtc = date.AddDays(day).ToDateTime(new TimeOnly(20,0),DateTimeKind.Utc), DailyPnlPoints = sequence / 50m,
+            ContractCashMultiplier = 50m,
+            Legs = trade.Legs.Select(leg => new StrategyPositionLeg { TradeLegId = leg.TradeLegId,
+                SignedQuantity = leg.SignedQuantity, CashMultiplier = 50m }).ToArray()
         }, trade);
         var queries = Substitute.For<IEstablishedTradeQueryApi>();
         queries.GetAsync(trade.Id,TradeStrategyKind.IronCondor,Arg.Any<CancellationToken>())
@@ -405,7 +409,9 @@ public sealed class EstablishedIronCondorViewModelTests
         vm.TradeHistory.Select(row => row.TradeStatus).Should().Equal(TradeStatus.Open,TradeStatus.IntraDay,TradeStatus.EndOfDay,TradeStatus.Close);
         vm.TradeHistory[2].TradePnl.Should().Be(20);
         await vm.LoadSavedPositionDataAsync(2);
-        vm.TradeHistory[2].TradePnl.Should().Be(997.40m);
+        // A separately loaded plan must not replace the sealed position's
+        // authoritative currency P&L with its different legacy plan estimate.
+        vm.TradeHistory[2].TradePnl.Should().Be(20m);
         vm.SelectedSavedPosition!.Phase.Should().Be(StrategyPositionPhase.EndOfDay);
         vm.SavedLegObservations.Should().HaveCount(4);
         vm.SavedLegObservations.Values.Should().OnlyContain(quote => quote.ValueDate == date.AddDays(1) && quote.BidPrice == 2.5);
@@ -432,7 +438,8 @@ public sealed class EstablishedIronCondorViewModelTests
         vm.TradeHistory.Should().BeSameAs(liveRows, "unchanged row values do not invalidate history");
         vm.ApplyIronCondorTradePlan(new() { Position = current with { PositionSequence = 32 }, ValueDate = current.ValueDate,
             PlanRevision = 1, IronCondorTradePlanSnapshot = new() { ContractMultiplier = 50, DailyPnl = -250 } }).Should().BeTrue();
-        vm.TradeHistory.Last().TradePnl.Should().Be(-250);
+        vm.TradeHistory.Last().TradePnl.Should().Be(31m,
+            "a live plan estimate must not replace the position's qualified currency P&L");
         for (var i = 0; i < historicalRows.Length; i++) vm.TradeHistory[i].Should().BeSameAs(historicalRows[i]);
         vm.ApplyIronCondorPosition(current with { ValueDate = liveDate.AddDays(-1), PositionSequence = 100 }).Should().BeFalse();
         vm.ApplyIronCondorPosition(current with { PositionSequence = 33, Phase = StrategyPositionPhase.EndOfDay }).Should().BeTrue();

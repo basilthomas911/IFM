@@ -608,6 +608,10 @@
         "value": 1
       },
       {
+        "name": "FileReplay",
+        "value": 2
+      },
+      {
         "name": "Unknown",
         "value": -1
       }
@@ -5109,6 +5113,27 @@
       {
         "name": "Limit",
         "value": 2
+      }
+    ],
+    "members": [],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Application.TradeBroker.Contracts.BrokerQuoteIngressOwner",
+    "isEnum": true,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": [
+      {
+        "name": "DomainRealtime",
+        "value": 0
+      },
+      {
+        "name": "NativeReplay",
+        "value": 1
       }
     ],
     "members": [],
@@ -70836,6 +70861,10 @@
       {
         "name": "QualifyDevelopmentBook",
         "value": 11
+      },
+      {
+        "name": "QualifyBacktestingBook",
+        "value": 12
       }
     ],
     "members": [],
@@ -76797,6 +76826,170 @@
     "verb": null
   },
   {
+    "type": "TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition.PortfolioFuturesFunding",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Basis",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "StrategyUnits",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "SettlementPrincipalUsd",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "MarginRequirementUsd",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "MarginFundingUsd",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "EntryFeeReserveUsd",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "VariationReserveUsd",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "PolicyId",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "PolicyVersion",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "PolicyHash",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "CompositionHash",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ExecutionAccount",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Evidence",
+        "index": 12,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Portfolio.Shared.Financial.FinancialEvidenceReference"
+      },
+      {
+        "name": "ContentHash",
+        "index": 13,
+        "mapKey": null,
+        "type": "System.String"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition.PortfolioFuturesStopRisk",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Basis",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "InitialTrailingStopDistance",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "Multiplier",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "RoundTripCommissionUsd",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "ExecutionAllowanceUsd",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "IncrementalLossReserveUsd",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "PolicyId",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "PolicyVersion",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "PolicyHash",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.String"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
     "type": "TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition.PortfolioOrderCandidate",
     "isEnum": false,
     "errorId": null,
@@ -77020,6 +77213,18 @@
         "index": 35,
         "mapKey": null,
         "type": "System.Nullable\u00601[System.Int32]"
+      },
+      {
+        "name": "FuturesStopRisk",
+        "index": 36,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition.PortfolioFuturesStopRisk"
+      },
+      {
+        "name": "FuturesFunding",
+        "index": 37,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition.PortfolioFuturesFunding"
       }
     ],
     "actor": null,
@@ -84936,6 +85141,107 @@
     "verb": "ApplySignalStartupPlan"
   },
   {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.AssignedEsDailyBundleFailure",
+    "isEnum": true,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": [
+      {
+        "name": "None",
+        "value": 0
+      },
+      {
+        "name": "AssignmentOwnerUnavailable",
+        "value": 1
+      },
+      {
+        "name": "ParameterOwnerUnavailable",
+        "value": 2
+      },
+      {
+        "name": "ExactPublicationMissing",
+        "value": 3
+      },
+      {
+        "name": "AssignedOwnershipMismatch",
+        "value": 4
+      }
+    ],
+    "members": [],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.AssignedEsDailyPublicationBundle",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Assignment",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.ParameterAssignmentRevision"
+      },
+      {
+        "name": "Root",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.ParameterSetVersion"
+      },
+      {
+        "name": "Children",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.ParameterSetVersion[]"
+      },
+      {
+        "name": "Failure",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.AssignedEsDailyBundleFailure"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.AssignedParameterRootRead",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Assignment",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.ParameterAssignmentRevision"
+      },
+      {
+        "name": "Root",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.ParameterSetVersion"
+      },
+      {
+        "name": "RootUnavailable",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
     "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.AssignParameterVersionCommand",
     "isEnum": false,
     "errorId": null,
@@ -85583,6 +85889,18 @@
         "index": 7,
         "mapKey": null,
         "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionActivation"
+      },
+      {
+        "name": "MarketPermissionPreparationRequested",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "MarketPermissionVersion",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Int32"
       }
     ],
     "actor": null,
@@ -85650,6 +85968,12 @@
         "index": 8,
         "mapKey": null,
         "type": "System.Int64"
+      },
+      {
+        "name": "PublishExecutionCatalog",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Boolean"
       }
     ],
     "actor": null,
@@ -85717,6 +86041,12 @@
         "index": 8,
         "mapKey": null,
         "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyDeploymentDefinition"
+      },
+      {
+        "name": "MarketPermissionPreparationOnly",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.Boolean"
       }
     ],
     "actor": "EsDailyDeployment",
@@ -86180,6 +86510,10 @@
       {
         "name": "AfternoonBearExtension",
         "value": 2
+      },
+      {
+        "name": "MorningBear",
+        "value": 3
       }
     ],
     "members": [],
@@ -86290,6 +86624,12 @@
         "index": 15,
         "mapKey": null,
         "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyWorkflowPolicyReference"
+      },
+      {
+        "name": "MorningBear",
+        "index": 16,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyMorningBearPolicy"
       }
     ],
     "actor": null,
@@ -86357,6 +86697,37 @@
     ],
     "actor": null,
     "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.GetAssignedEsDailyPublicationBundleQuery",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EntityId",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.Contracts.IActorEntityId"
+      },
+      {
+        "name": "Scope",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.ParameterAssignmentScope"
+      }
+    ],
+    "actor": "ParameterSetQuery",
+    "verb": "GetAssignedEsDailyPublicationBundle"
   },
   {
     "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.GetParameterAssignmentQuery",
@@ -86499,6 +86870,37 @@
     ],
     "actor": "ParameterSetQuery",
     "verb": "GetParameterSetState"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.GetParameterSetVersionQuery",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EntityId",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.Contracts.IActorEntityId"
+      },
+      {
+        "name": "Reference",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.ParameterVersionRef"
+      }
+    ],
+    "actor": "ParameterSetQuery",
+    "verb": "GetParameterSetVersion"
   },
   {
     "type": "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.GetParameterSignalMonitoringQuery",
@@ -91272,6 +91674,12 @@
         "index": 6,
         "mapKey": null,
         "type": "System.Int64"
+      },
+      {
+        "name": "PrepareMarketPermissions",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Boolean"
       }
     ],
     "actor": "EsDailyDeploymentCommand",
@@ -101023,6 +101431,1483 @@
     "members": [],
     "actor": null,
     "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Commands.BeginSystemAdminBacktestingReplayCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "ExpectedRevision",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Generation",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "EvidenceSha256",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Detail",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "RequestedAtUtc",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTimeOffset"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunCommand",
+    "verb": "BeginSystemAdminBacktestingReplay"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Commands.CompleteSystemAdminBacktestingRunCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "ExpectedRevision",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Generation",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "EvidenceSha256",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Detail",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "RequestedAtUtc",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTimeOffset"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunCommand",
+    "verb": "CompleteSystemAdminBacktestingRun"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Commands.FailSystemAdminBacktestingRunCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "ExpectedRevision",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Generation",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "EvidenceSha256",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Detail",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "RequestedAtUtc",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTimeOffset"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunCommand",
+    "verb": "FailSystemAdminBacktestingRun"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Commands.RecordSystemAdminBacktestingRunPreparationCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "ExpectedRevision",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Generation",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "EvidenceSha256",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Detail",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "RequestedAtUtc",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTimeOffset"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunCommand",
+    "verb": "RecordSystemAdminBacktestingRunPreparation"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Commands.RecordSystemAdminBacktestingRunQuiescenceCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "ExpectedRevision",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Generation",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "EvidenceSha256",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Detail",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "RequestedAtUtc",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTimeOffset"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunCommand",
+    "verb": "RecordSystemAdminBacktestingRunQuiescence"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Commands.RecordSystemAdminBacktestingRunResetCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "ExpectedRevision",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Generation",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "EvidenceSha256",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Detail",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "RequestedAtUtc",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTimeOffset"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunCommand",
+    "verb": "RecordSystemAdminBacktestingRunReset"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Commands.RecordSystemAdminBacktestingRunStoppedCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "ExpectedRevision",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Generation",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "EvidenceSha256",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Detail",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "RequestedAtUtc",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTimeOffset"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunCommand",
+    "verb": "RecordSystemAdminBacktestingRunStopped"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Commands.StartSystemAdminBacktestingRunCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "ExpectedRevision",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Generation",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "EvidenceSha256",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Detail",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "RequestedAtUtc",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTimeOffset"
+      },
+      {
+        "name": "OperationId",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "RequestSha256",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "InfrastructureInstance",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "TargetRegistrySha256",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "PredecessorFenceRequired",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "PreviousRunId",
+        "index": 13,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Guid]"
+      },
+      {
+        "name": "PreviousTargetSha256",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.String"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunCommand",
+    "verb": "StartSystemAdminBacktestingRun"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Commands.StopSystemAdminBacktestingRunCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "ExpectedRevision",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Generation",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "EvidenceSha256",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Detail",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "RequestedAtUtc",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTimeOffset"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunCommand",
+    "verb": "StopSystemAdminBacktestingRun"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingControlStatus",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "ActiveRun",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRun"
+      },
+      {
+        "name": "CurrentRun",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRun"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRun",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Id",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "Revision",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "Generation",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "OperationId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "RequestSha256",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "InfrastructureInstance",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "TargetRegistrySha256",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Stage",
+        "index": 7,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunStage"
+      },
+      {
+        "name": "EvidenceSha256",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "Detail",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "LastCommandId",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "AcceptedAtUtc",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.DateTimeOffset"
+      },
+      {
+        "name": "UpdatedAtUtc",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.DateTimeOffset"
+      },
+      {
+        "name": "PredecessorFenceRequired",
+        "index": 13,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "PreviousRunId",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Guid]"
+      },
+      {
+        "name": "PreviousTargetSha256",
+        "index": 15,
+        "mapKey": null,
+        "type": "System.String"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Value",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunStage",
+    "isEnum": true,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": [
+      {
+        "name": "Accepted",
+        "value": 0
+      },
+      {
+        "name": "Quiesced",
+        "value": 1
+      },
+      {
+        "name": "Reset",
+        "value": 2
+      },
+      {
+        "name": "Prepared",
+        "value": 3
+      },
+      {
+        "name": "Replaying",
+        "value": 4
+      },
+      {
+        "name": "Stopping",
+        "value": 5
+      },
+      {
+        "name": "Stopped",
+        "value": 6
+      },
+      {
+        "name": "Completed",
+        "value": 7
+      },
+      {
+        "name": "Failed",
+        "value": 8
+      }
+    ],
+    "members": [],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Events.Domain.SystemAdminBacktestingRunAcceptedEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EventId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 4,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Run",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRun"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunEvent",
+    "verb": "SystemAdminBacktestingRunAccepted"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Events.Domain.SystemAdminBacktestingRunCompletedEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EventId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 4,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Run",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRun"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunEvent",
+    "verb": "SystemAdminBacktestingRunCompleted"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Events.Domain.SystemAdminBacktestingRunFailedEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EventId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 4,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Run",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRun"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunEvent",
+    "verb": "SystemAdminBacktestingRunFailed"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Events.Domain.SystemAdminBacktestingRunPreparationRecordedEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EventId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 4,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Run",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRun"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunEvent",
+    "verb": "SystemAdminBacktestingRunPreparationRecorded"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Events.Domain.SystemAdminBacktestingRunQuiescenceRecordedEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EventId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 4,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Run",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRun"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunEvent",
+    "verb": "SystemAdminBacktestingRunQuiescenceRecorded"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Events.Domain.SystemAdminBacktestingRunReplayStartedEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EventId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 4,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Run",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRun"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunEvent",
+    "verb": "SystemAdminBacktestingRunReplayStarted"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Events.Domain.SystemAdminBacktestingRunResetRecordedEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EventId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 4,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Run",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRun"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunEvent",
+    "verb": "SystemAdminBacktestingRunResetRecorded"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Events.Domain.SystemAdminBacktestingRunStoppedEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EventId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 4,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Run",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRun"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunEvent",
+    "verb": "SystemAdminBacktestingRunStopped"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Events.Domain.SystemAdminBacktestingRunStopRequestedEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EventId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 4,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Run",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRun"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunEvent",
+    "verb": "SystemAdminBacktestingRunStopRequested"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Queries.GetSystemAdminBacktestingOperationQuery",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EntityId",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      },
+      {
+        "name": "OperationId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Guid"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunQuery",
+    "verb": "GetSystemAdminBacktestingOperation"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Queries.GetSystemAdminBacktestingRunQuery",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EntityId",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunQuery",
+    "verb": "GetSystemAdminBacktestingRun"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Queries.GetSystemAdminBacktestingStatusQuery",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "EntityId",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.Backtesting.Run.Contracts.BacktestingRunId"
+      }
+    ],
+    "actor": "SystemAdminBacktestingRunQuery",
+    "verb": "GetSystemAdminBacktestingStatus"
   },
   {
     "type": "TomasAI.IFM.Domain.SystemAdmin.Shared.DatabaseBackup.Commands.ApproveDatabaseCutoverCommand",
@@ -156280,6 +158165,12 @@
         "index": 21,
         "mapKey": null,
         "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence"
+      },
+      {
+        "name": "AnalysisOnly",
+        "index": 22,
+        "mapKey": null,
+        "type": "System.Boolean"
       }
     ],
     "actor": "IntrinsicTimeStrategyWorkflowCommand",
@@ -157604,6 +159495,85 @@
     "verb": "CalculateEsDailyGuard"
   },
   {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyArchiveProvenance",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "ManifestSha256",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EntryKey",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "TradesSha256",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "WarmupSha256",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "OriginalRows",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "WarmupBars",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CalculationVersion",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "SimulatedPublicationTiming",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "OriginalArchiveSha256s",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.String[]"
+      },
+      {
+        "name": "OriginalProofSha256",
+        "index": 9,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "SourceFormat",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.String"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
     "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyCapacitySettlement",
     "isEnum": false,
     "errorId": null,
@@ -157635,6 +159605,37 @@
         "index": 3,
         "mapKey": null,
         "type": "System.Guid"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyCashDrawdown",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "MaximumUsd",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "OpeningCostsUsd",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "PeakMarkedPnl",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Decimal"
       }
     ],
     "actor": null,
@@ -157762,6 +159763,12 @@
         "index": 18,
         "mapKey": null,
         "type": "System.String"
+      },
+      {
+        "name": "MorningBear",
+        "index": 19,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyMorningBearEntry"
       }
     ],
     "actor": null,
@@ -158685,6 +160692,105 @@
     "verb": null
   },
   {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyInputRecovery",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Episode",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "FirstUnavailableNs",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "LastUnavailableNs",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "QualifiedFromNs",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "VerifiedAtNs",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "HadRthUnavailable",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Boolean"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyMorningBearEntry",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "SignalIndicators",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyIndicatorEvidence"
+      },
+      {
+        "name": "Policy",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyMorningBearPolicy"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyMorningBearPolicy",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "MinimumSignalAtr",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Decimal"
+      },
+      {
+        "name": "TrailingDrawdownUsd",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Decimal"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
     "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyMorningHistoryRow",
     "isEnum": false,
     "errorId": null,
@@ -158971,6 +161077,12 @@
         "index": 20,
         "mapKey": null,
         "type": "System.Guid"
+      },
+      {
+        "name": "CashDrawdown",
+        "index": 21,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyCashDrawdown"
       }
     ],
     "actor": null,
@@ -159221,6 +161333,12 @@
         "index": 17,
         "mapKey": null,
         "type": "System.Boolean"
+      },
+      {
+        "name": "MorningBear",
+        "index": 18,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyMorningBearPolicy"
       }
     ],
     "actor": null,
@@ -159414,6 +161532,18 @@
         "index": 29,
         "mapKey": null,
         "type": "System.Int64"
+      },
+      {
+        "name": "ArchiveImport",
+        "index": 30,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyArchiveProvenance"
+      },
+      {
+        "name": "InputRecovery",
+        "index": 31,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyInputRecovery"
       }
     ],
     "actor": null,
@@ -159830,6 +161960,73 @@
     "verb": "GetEsDailySession"
   },
   {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.ImportEsDailyArchiveSessionCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "PostEvents",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "EntityId",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailySessionEntityId"
+      },
+      {
+        "name": "ErrorCode",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "RouteTo",
+        "index": 5,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventSourcing.BoundedContextName"
+      },
+      {
+        "name": "ManifestSha256",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EntryKey",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ExistingSessionRevision",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Int64]"
+      }
+    ],
+    "actor": null,
+    "verb": "ImportEsDailyArchiveSession"
+  },
+  {
     "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.ObserveEsDailyFramesCommand",
     "isEnum": false,
     "errorId": null,
@@ -159897,6 +162094,18 @@
         "index": 9,
         "mapKey": null,
         "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyNativeSourceCursor"
+      },
+      {
+        "name": "VerifiedEpochStart",
+        "index": 10,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "AllowInputRecovery",
+        "index": 11,
+        "mapKey": null,
+        "type": "System.Boolean"
       }
     ],
     "actor": "EsDailyStrategySessionCommand",
@@ -163319,6 +165528,140 @@
     "verb": "Begin"
   },
   {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution.CanonicalSubscriptionHandoffProof",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Version",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "AuthorizationEventLogId",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "AuthorizationEventId",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "CanonicalEventLogId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CanonicalEventId",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "ExecutionId",
+        "index": 5,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.OrderExecutionId"
+      },
+      {
+        "name": "PositionId",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "PositionRouteGeneration",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "PositionSequence",
+        "index": 8,
+        "mapKey": null,
+        "type": "System.Int64"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution.OrderSubscriptionOwnershipTransferredEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.OrderExecutionId"
+      },
+      {
+        "name": "EventId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Proof",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution.CanonicalSubscriptionHandoffProof"
+      }
+    ],
+    "actor": "OrderExecutionEvent",
+    "verb": "SubscriptionOwnershipTransferred"
+  },
+  {
     "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution.StrategyExecutionHandoffDefinition",
     "isEnum": false,
     "errorId": null,
@@ -163644,6 +165987,195 @@
     ],
     "actor": null,
     "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution.TransferOrderSubscriptionOwnershipCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "PostEvents",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "EntityId",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.OrderExecutionId"
+      },
+      {
+        "name": "ErrorCode",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "RouteTo",
+        "index": 5,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventSourcing.BoundedContextName"
+      },
+      {
+        "name": "Proof",
+        "index": 6,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution.CanonicalSubscriptionHandoffProof"
+      }
+    ],
+    "actor": "OrderExecutionCommand",
+    "verb": "TransferOrderSubscriptionOwnership"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution.TransferWorkflowSubscriptionOwnershipCommand",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "CommandId",
+        "index": 0,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "Subject",
+        "index": 1,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "PostEvents",
+        "index": 2,
+        "mapKey": null,
+        "type": "System.Boolean"
+      },
+      {
+        "name": "EntityId",
+        "index": 3,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.IntrinsicTimeStrategyWorkflowEntityId"
+      },
+      {
+        "name": "ErrorCode",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Int32"
+      },
+      {
+        "name": "RouteTo",
+        "index": 5,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventSourcing.BoundedContextName"
+      },
+      {
+        "name": "OriginalWorkflowId",
+        "index": 6,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.StrategyWorkflowId"
+      },
+      {
+        "name": "Proof",
+        "index": 7,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution.CanonicalSubscriptionHandoffProof"
+      }
+    ],
+    "actor": "IntrinsicTimeStrategyWorkflowCommand",
+    "verb": "TransferWorkflowSubscriptionOwnership"
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution.WorkflowSubscriptionOwnershipTransferredEvent",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": false,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "Subject",
+        "index": 0,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Shared.EventModelActor.ActorSubject"
+      },
+      {
+        "name": "Id",
+        "index": 1,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "EntityId",
+        "index": 2,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.IntrinsicTimeStrategyWorkflowEntityId"
+      },
+      {
+        "name": "EventId",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.Int64"
+      },
+      {
+        "name": "CommandId",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Guid"
+      },
+      {
+        "name": "AggregateId",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "EventSource",
+        "index": 6,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "ReceivedOn",
+        "index": 7,
+        "mapKey": null,
+        "type": "System.DateTime"
+      },
+      {
+        "name": "WorkflowId",
+        "index": 8,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.StrategyWorkflowId"
+      },
+      {
+        "name": "Proof",
+        "index": 9,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Execution.CanonicalSubscriptionHandoffProof"
+      }
+    ],
+    "actor": "IntrinsicTimeStrategyWorkflow",
+    "verb": "SubscriptionOwnershipTransferred"
   },
   {
     "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Identity.IntrinsicTimeFundAssignment",
@@ -164263,6 +166795,12 @@
         "index": 44,
         "mapKey": null,
         "type": "System.Guid"
+      },
+      {
+        "name": "AnalysisOnly",
+        "index": 45,
+        "mapKey": null,
+        "type": "System.Boolean"
       }
     ],
     "actor": null,
@@ -165557,6 +168095,12 @@
         "index": 27,
         "mapKey": null,
         "type": "System.String"
+      },
+      {
+        "name": "EsDailyStopEvidence",
+        "index": 28,
+        "mapKey": null,
+        "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyEntryEvidence"
       }
     ],
     "actor": "RiskManagementPipelineFunction",
@@ -180125,6 +182669,24 @@
         "index": 2,
         "mapKey": null,
         "type": "System.Decimal"
+      },
+      {
+        "name": "FuturesLossBasis",
+        "index": 3,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "FuturesRoundTripCommissionUsd",
+        "index": 4,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Decimal]"
+      },
+      {
+        "name": "FuturesExecutionAllowanceTicks",
+        "index": 5,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Int32]"
       }
     ],
     "actor": null,
@@ -180247,6 +182809,30 @@
         "index": 11,
         "mapKey": null,
         "type": "System.Decimal"
+      },
+      {
+        "name": "LossBasis",
+        "index": 12,
+        "mapKey": null,
+        "type": "System.String"
+      },
+      {
+        "name": "InitialTrailingStopDistance",
+        "index": 13,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Decimal]"
+      },
+      {
+        "name": "RoundTripCommissionUsd",
+        "index": 14,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Decimal]"
+      },
+      {
+        "name": "ExecutionAllowanceUsd",
+        "index": 15,
+        "mapKey": null,
+        "type": "System.Nullable\u00601[System.Decimal]"
       }
     ],
     "actor": null,
@@ -183751,6 +186337,49 @@
         "index": null,
         "mapKey": "OccurredAtUtc",
         "type": "System.DateTime"
+      }
+    ],
+    "actor": null,
+    "verb": null
+  },
+  {
+    "type": "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.ViewModels.StrategyUpdatesQueueRow",
+    "isEnum": false,
+    "errorId": null,
+    "mapByName": true,
+    "genericParameters": [],
+    "unions": [],
+    "enumValues": null,
+    "members": [
+      {
+        "name": "WorkflowId",
+        "index": null,
+        "mapKey": "WorkflowId",
+        "type": "System.Guid"
+      },
+      {
+        "name": "Revision",
+        "index": null,
+        "mapKey": "Revision",
+        "type": "System.Int64"
+      },
+      {
+        "name": "OrderAtUtc",
+        "index": null,
+        "mapKey": "OrderAtUtc",
+        "type": "System.DateTime"
+      },
+      {
+        "name": "Sequence",
+        "index": null,
+        "mapKey": "Sequence",
+        "type": "System.Int64"
+      },
+      {
+        "name": "LegacyUnassigned",
+        "index": null,
+        "mapKey": "LegacyUnassigned",
+        "type": "System.Boolean"
       }
     ],
     "actor": null,

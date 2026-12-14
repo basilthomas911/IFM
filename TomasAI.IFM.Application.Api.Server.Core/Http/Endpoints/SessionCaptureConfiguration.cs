@@ -12,7 +12,8 @@ public static class SessionCaptureConfiguration
         var defaults=new Dictionary<string,string>{["Actors:RealtimeMailboxes:Directory"]=new TomasAI.IFM.Shared.EventModelActor.RealtimeMailboxOptions().Directory,
             ["RawFuturesStorage:Directory"]=new TomasAI.IFM.Application.MarketData.Storage.RawFuturesStorageOptions().Directory,
             ["TradeBroker:Emulator:LedgerPath"]=Path.Combine(AppContext.BaseDirectory,"data","trade-broker","emulator-ledger.json"),
-            ["ResidentActorPilots:FuturesItiJournalDirectory"]=new TomasAI.IFM.Shared.EventModelActor.ResidentActorPilotOptions().FuturesItiJournalDirectory};
+            ["ResidentActorPilots:FuturesItiJournalDirectory"]=new TomasAI.IFM.Shared.EventModelActor.ResidentActorPilotOptions().FuturesItiJournalDirectory,
+            ["MarketData:FuturesEodHistorySpoolPath"]=Path.Combine(AppContext.BaseDirectory,"History","FuturesEod")};
         string[] names=["FuturesOptionRouting","FuturesRouting","DailyFuturesExit","WorkflowInitialization","WorkflowComposition","WorkflowMarketCondition","WorkflowReservation","WorkflowCompositionFunction","WorkflowSelectionFunction","WorkflowAssessmentFunction","WorkflowRegimeFunction","WorkflowPublication","TradeSessionBar","ItiIngress","TdiResult","IronCondorPosition"];
         string[] paths=["futures-option-routing-receipts","futures-routing-receipts","daily-futures-exit-intents","workflow-initialization-terminals","workflow-composition-failures","workflow-market-condition-failures","workflow-reservation-failures","workflow-composition-function-terminals","workflow-selection-function-failures","workflow-assessment-function-failures","workflow-regime-function-failures","workflow-publications","trade-session-bars","iti-ingress","tdi-results","iron-condor-position-requests"];
         for(var i=0;i<names.Length;i++)defaults["AppSettings:"+names[i]+"Recovery:Directory"]=Local(paths[i]);

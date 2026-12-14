@@ -7,7 +7,7 @@ namespace TomasAI.IFM.Application.Storage.Benchmarks;
 
 /// <summary>Measures the quote writer's fresh 21-slot parameter handoff with and without the binder copy.</summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 public class TickQuoteBindAllocationBenchmarks
 {
     private readonly object _udtValue = new();

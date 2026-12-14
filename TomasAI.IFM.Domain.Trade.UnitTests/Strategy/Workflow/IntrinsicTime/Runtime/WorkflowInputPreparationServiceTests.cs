@@ -18,6 +18,25 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime.Run
 
 public sealed class WorkflowInputPreparationServiceTests
 {
+    [Theory]
+    [InlineData(TimeFrameType.Daily)]
+    [InlineData(TimeFrameType.Weekly)]
+    [InlineData(TimeFrameType.Monthly)]
+    public async Task Analysis_updates_prepare_real_configuration_while_execution_remains_ES_only(TimeFrameType horizon)
+    {
+        var options = new IntrinsicTimeStrategyWorkflowOptions { Enabled = true, EsDailyOnly = true, PublishAnalysisUpdates = true };
+        var parameters = Substitute.For<IParameterRuntimeSnapshot>();
+        parameters.Resolve(Arg.Any<string>(), Arg.Any<TimeFrameType>()).Returns(new ParameterRuntimeResolution(false, false, null));
+        var configuration = Substitute.For<IConfigurationDbContext>();
+        var expected = new InvalidOperationException("Recorded configuration-provider failure");
+        configuration.GetEffectiveRegimeDiscoveryAsync(Arg.Any<DateTime>(), horizon, Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Configuration.RegimeDiscovery.ResolvedRegimeDiscoveryParameterSet?>(expected));
+        var logger = new RecordingLogger(); using var service = Create(options, parameters, configuration, logger);
+        await service.PrepareAsync(horizon, default);
+        await configuration.Received(1).GetEffectiveRegimeDiscoveryAsync(Arg.Any<DateTime>(), horizon, Arg.Any<CancellationToken>());
+        Assert.Same(expected, Assert.Single(logger.Failures));
+        Assert.True(options.EsDailyOnly);
+    }
     [Fact]
     public async Task Es_only_resident_workload_never_runs_legacy_all_horizon_preparation()
     {

@@ -33,6 +33,23 @@ internal static class AssignedFundFixtures
             File.WriteAllBytes(Path.Combine(directory, $"assigned-fund-{fund?.ToString() ?? "null"}.msgpack"), bytes);
             if (fund is null)
             {
+                var policy = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+                var stop = new PortfolioFuturesStopRisk(PortfolioFuturesStopRisk.Version, 15.25m, 50m,
+                    5.20m, 12.50m, 0m, policy, 2, new string('a',64));
+                var funding = new PortfolioFuturesFunding(PortfolioFuturesFunding.Version,1,0m,24000m,24000m,2.60m,3000m,
+                    policy,2,new string('a',64),new string('b',64),"IFM-EMULATOR-PAPER",new()
+                    { EvidenceId=policy,Version=1,ContentHash=new string('c',64),Source="IBKR-Emulator/GrossContractMargin/v1",
+                      Environment="Emulator",ObservedAtUtc=request.RequestedAtUtc,ValidUntilUtc=request.ExpiresAtUtc },"").Seal();
+                foreach (var (name,risk,capital) in new (string,PortfolioFuturesStopRisk,PortfolioFuturesFunding?)[] {
+                    ("risk",stop,null),("funding",stop,funding),
+                    ("invalid-risk",stop with{PolicyHash=new string('A',64)},null),
+                    ("fractional-risk",stop with{InitialTrailingStopDistance=.25m,RoundTripCommissionUsd=.0000000000000000000000000001m,ExecutionAllowanceUsd=0m},null),
+                    ("large-risk",stop with{InitialTrailingStopDistance=1000000.25m,RoundTripCommissionUsd=.0000000000000000000000000001m},null) })
+                {
+                    var current=request with{Body=request.Body with{FuturesStopRisk=risk,FuturesFunding=capital}};
+                    current=current with{InputSha256=FinancialCanonicalHash.Request(current)};
+                    File.WriteAllBytes(Path.Combine(directory,$"assigned-fund-{name}.msgpack"),MessagePackSerializer.Serialize(current,MessagePackBinarySerializer.ContentOptions));
+                }
                 var buffer = new ArrayBufferWriter<byte>();
                 var writer = new MessagePackWriter(buffer);
                 var reader = new MessagePackReader(bytes);

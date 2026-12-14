@@ -30,6 +30,7 @@ public static class EsDailyFrozenRegime
             || reference.ComponentCode != "strategy-workflow.es-daily-portfolio"
             || reference.PayloadSha256 is not { Length: 64 } || !reference.PayloadSha256.All(Uri.IsHexDigit)
             || decisionPolicy is not (Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.Morning
+                or Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.MorningBear
                 or Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.BullFade or Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.BearExtension))
             throw new ArgumentException("RD.ES_DAILY.FROZEN_POLICY_AUTHORITY_INVALID");
         var identity = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(

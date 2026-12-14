@@ -1,4 +1,4 @@
-﻿using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
 using TomasAI.IFM.Domain.Application.Command.State;
 using TomasAI.IFM.Domain.Application.Shared.Commands;
@@ -13,7 +13,7 @@ namespace TomasAI.IFM.Domain.Application.Benchmarks;
 
 [MemoryDiagnoser]
 [ThreadingDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 public class ApplicationStateReplayBenchmarks
 {
     IEvent[] _events = null!;
@@ -78,7 +78,7 @@ public class ApplicationStateReplayBenchmarks
 }
 
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 12)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 12)]
 public class ApplicationCommandDispatchBenchmarks
 {
     static readonly Dictionary<string, Func<ICommand, ICommand>> FormerRoutes = new()
@@ -132,7 +132,7 @@ public class ApplicationCommandDispatchBenchmarks
 }
 
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 12)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 12)]
 public class ApplicationCommandValidationBenchmarks
 {
     readonly Guid _commandId = Guid.Parse("8d86137a-c2c3-49f3-b00f-0ec72c91058b");

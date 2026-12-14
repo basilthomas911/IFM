@@ -11,6 +11,14 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb;
 /// </summary>
 public interface IEventSourceActorDbReadContext
 {
+    /// <summary>Reads one bounded lexical page of committed command streams with single-token entity identities, excluding snapshot sidecars and without reading event payloads.</summary>
+    /// <param name="actorName">The caller-validated canonical actor name.</param>
+    /// <param name="afterStream">Exclusive lexical stream cursor.</param>
+    /// <param name="limit">Caller-validated bounded page size.</param>
+    /// <param name="token">Cancels the query.</param>
+    /// <returns>Committed stream names in lexical order.</returns>
+    Task<string[]> ReadActorStreamNamesAsync(string actorName, string afterStream, int limit, CancellationToken token = default);
+
     /// <summary>Reads at most two exact original event identities and their actual owning streams in one command.</summary>
     /// <param name="firstEventId">The first original event-log identity, validated positive by the owning caller.</param>
     /// <param name="secondEventId">The second caller-validated positive identity; it may equal the first.</param>
@@ -53,6 +61,17 @@ public interface IEventSourceActorDbReadContext
         /// <param name="token">The caller-supplied token.</param>
         /// <returns>The database operation result.</returns>
         Task<IReadOnlyList<FuturesItiStoredInput>> ReadOriginalFuturesItiSourceAsync(EnlistedEventTransaction transaction, string stream, Guid epoch, long ordinal, CancellationToken token);
+        /// <summary>Reads one bounded page of immutable originals within an exact, caller-proven sealed epoch.</summary>
+        /// <param name="transaction">The owning transaction.</param>
+        /// <param name="stream">Exact source stream.</param>
+        /// <param name="epoch">Exact source epoch.</param>
+        /// <param name="after">Exclusive committed ordinal.</param>
+        /// <param name="through">Inclusive sealed ordinal.</param>
+        /// <param name="maximum">Caller-validated page limit.</param>
+        /// <param name="token">Cancels the query.</param>
+        /// <returns>Original journal rows in ordinal order.</returns>
+        Task<IReadOnlyList<FuturesItiStoredInput>> ReadOriginalFuturesItiRangeAsync(EnlistedEventTransaction transaction, string stream, Guid epoch,
+            long after, long through, int maximum, CancellationToken token) => throw new NotSupportedException();
         /// <summary>Performs the ReadFuturesItiRetiredEpochsAsync persistence operation without actor coordination.</summary>
         /// <param name="transaction">The caller-supplied transaction.</param>
         /// <param name="token">The caller-supplied token.</param>
@@ -148,6 +167,20 @@ public interface IEventSourceActorDbReadContext
     /// <returns>Completion of the database operation.</returns>
     ValueTask MapReduceActorEventStreamFromCreationWithCheckpointAsync<TState, TCheckpoint>(
         long eventStreamId, Action<IEnumerable<EventStreamReadModel>> reducerAction,
+        CancellationToken cancellationToken = default)
+        where TState : IActorState<TState>
+        where TCheckpoint : IEvent;
+
+    /// <summary>Resolves a named stream, fresh checkpoint aliases and its committed replay window together.</summary>
+    /// <remarks>Unknown compatible CLR spellings retain the exact registry-resolved compatibility read. No metadata is created by this read.</remarks>
+    /// <typeparam name="TState">The owning reducer state.</typeparam>
+    /// <typeparam name="TCheckpoint">The complete replacement checkpoint event.</typeparam>
+    /// <param name="eventStream">The exact persisted stream name.</param>
+    /// <param name="reducerAction">Consumes the creation, newest checkpoint and ordered tail.</param>
+    /// <param name="cancellationToken">Cancels the actual database reads.</param>
+    /// <returns>Completion of the fresh read and reduction.</returns>
+    ValueTask MapReduceActorEventStreamFromCreationWithCheckpointAsync<TState, TCheckpoint>(
+        string eventStream, Action<IEnumerable<EventStreamReadModel>> reducerAction,
         CancellationToken cancellationToken = default)
         where TState : IActorState<TState>
         where TCheckpoint : IEvent;

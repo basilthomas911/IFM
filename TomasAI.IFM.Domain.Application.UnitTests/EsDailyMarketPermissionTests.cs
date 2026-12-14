@@ -150,6 +150,7 @@ public sealed class EsDailyMarketPermissionTests
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
+    [InlineData(3)]
     public async Task Resume_verifies_every_selected_policy_and_does_not_republish_missing_configuration(int missingIndex)
     {
         var database = Substitute.For<IConfigurationDbContext>();
@@ -176,6 +177,6 @@ public sealed class EsDailyMarketPermissionTests
             new(Portfolio.SetId, Portfolio.Version, Portfolio.ComponentCode, Portfolio.PayloadSha256), default);
         Assert.Equal(missingIndex < 0, valid);
         Assert.All(database.ReceivedCalls(), call => Assert.Equal(nameof(IConfigurationDbReadContext.GetEffectiveMarketConditionAssessmentAsync), call.GetMethodInfo().Name));
-        if (missingIndex < 0) Assert.Equal(3, database.ReceivedCalls().Count());
+        if (missingIndex < 0) Assert.Equal(kinds.Length, database.ReceivedCalls().Count());
     }
 }

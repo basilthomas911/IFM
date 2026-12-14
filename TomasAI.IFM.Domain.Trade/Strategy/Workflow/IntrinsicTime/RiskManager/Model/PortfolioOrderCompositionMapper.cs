@@ -28,11 +28,12 @@ public static class PortfolioOrderCompositionMapper
         if (policy.FuturesLossBasis is null) return (null,null);
         var evidence = view.DailyFuturesEntry?.EsDaily ?? throw new RiskCalculationException("RM.ES_DAILY.STOP_EVIDENCE_REQUIRED");
         var kind = evidence.Decision.Policy switch {
-            TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.Morning => TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind.MorningBull,
+            TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.MorningBear => TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind.MorningBear,
+                TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.Morning => TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind.MorningBull,
             TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.BullFade => TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind.AfternoonBullFade,
             TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.BearExtension => TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind.AfternoonBearExtension,
             _ => throw new RiskCalculationException("RM.ES_DAILY.STOP_POLICY_INVALID") };
-        RiskUnitModel.Require(candidate.DeploymentKey == TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.ExecutionDeployment(kind)
+        RiskUnitModel.Require(TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.IsExecutionDeployment(kind, candidate.DeploymentKey)
             && candidate.TargetHorizon == TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType.Daily
             && candidate.Product.Symbol == "ES" && candidate.Product.Currency == "USD"
             && evidence.SessionId.Date == result.DecisionContext.ValueDate,

@@ -8,16 +8,16 @@ using F=TomasAI.IFM.Tests.Support.ExpiryFixingTestScenario;
 namespace TomasAI.IFM.Domain.Trade.UnitTests.TradeFlow;
 public sealed class VerifiedExpiryFixingTests
 {
+    public static TheoryData<int, bool, decimal> FixingValues => new()
+    { { 7525, false, 589.93m }, { 7475, false, 539.93m }, { 7450, true, 0m }, { 6900, true, 35.07m } };
+
     [Theory]
-    [InlineData(7525,false,589.93)]
-    [InlineData(7475,false,539.93)]
-    [InlineData(7450,true,0)]
-    [InlineData(6900,true,35.07)]
-    public void Official_fixing_values_expiry_exactly_without_bid_ask_or_fills(int strike,bool call,double expected)
+    [MemberData(nameof(FixingValues))]
+    public void Official_fixing_values_expiry_exactly_without_bid_ask_or_fills(int strike,bool call,decimal expected)
     {
         var acquired=F.Quote(F.Convention(strike,call));var q=acquired.Quote;
         VerifiedExpiryFixing.Verify(q,acquired.OriginalRecord);
-        Assert.True(q.ExpiryFixing!.Covers(q,F.Boundary));Assert.Equal((decimal)expected,q.MarkPrice);
+        Assert.True(q.ExpiryFixing!.Covers(q,F.Boundary));Assert.Equal(expected,q.MarkPrice);
         Assert.Equal(0,q.Bid);Assert.Equal(0,q.Ask);Assert.Equal(0u,q.BidSize);Assert.Equal(0u,q.AskSize);Assert.False(q.HasBid);
         Assert.Equal(q,MessagePackBinarySerializer.Shared.Deserialize<StoredPositionClosingQuote>(MessagePackBinarySerializer.Shared.Serialize(q)));
     }

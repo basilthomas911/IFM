@@ -1,5 +1,7 @@
 ﻿using TomasAI.IFM.Domain.Trade.Shared;
 
+using TomasAI.IFM.Shared.AlgoMath;
+
 namespace TomasAI.IFM.Domain.Trade.Futures.Option.Position.IronCondor.Plan.Model;
 
 /// <summary>Calculates recovered legacy Iron Condor monitoring values without mutating actor state.</summary>
@@ -23,7 +25,7 @@ public static class IronCondorLegacyValueInitializers
         var movingAverage = dailyClosingPrices.Take(5).Sum() / 5m;
         for (var index = 5; index < dailyClosingPrices.Count; index++)
             movingAverage = dailyClosingPrices[index] / 3m + movingAverage * 2m / 3m;
-        return Convert.ToDouble(movingAverage);
+        return DecimalCompatibility.ToDouble(movingAverage);
     }
 
     /// <summary>Calculates ForwardDelta = sum(sign(signedLegQuantity) * qualifiedOptionDelta) for four legs,
@@ -66,7 +68,7 @@ public static class IronCondorLegacyValueInitializers
     {
         ArgumentOutOfRangeException.ThrowIfNegative(forwardPrice);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limitPrice);
-        return (double)(forwardPrice / limitPrice);
+        return DecimalCompatibility.ToDouble(forwardPrice / limitPrice);
     }
 
     /// <summary>Calculates MScore = sqrt(currentRatio) / (median(sqrt(ratios)) + 3.5 * MAD(sqrt(ratios))).</summary>
@@ -132,7 +134,7 @@ public static class IronCondorLegacyValueInitializers
             TradeType.LongIronCondor => 0.52m,
             _ => throw new ArgumentOutOfRangeException(nameof(tradeType), "Iron Condor strategy required.")
         };
-        return (double)(basis + band * 0.01m);
+        return DecimalCompatibility.ToDouble(basis + band * 0.01m);
     }
 
     /// <summary>Calculates the MDI limit ratio: short warning + 0.03; long warning - 0.03.</summary>
@@ -140,7 +142,7 @@ public static class IronCondorLegacyValueInitializers
     /// <param name="marketDirectionIndex">The MDI used to initialize the warning ratio.</param>
     /// <returns>The legacy forward-loss limit ratio.</returns>
     public static double CalculateMdiLimitRatio(TradeType tradeType, double marketDirectionIndex)
-        => (double)((decimal)CalculateMdiWarningRatio(tradeType, marketDirectionIndex)
+        => DecimalCompatibility.ToDouble(DecimalCompatibility.FromDouble(CalculateMdiWarningRatio(tradeType, marketDirectionIndex))
             + (tradeType == TradeType.ShortIronCondor ? 0.03m : -0.03m));
 
     /// <summary>Calculates the short-condor MDI price threshold = ratio * 2 * abs(openingNetSpread).</summary>
@@ -150,7 +152,7 @@ public static class IronCondorLegacyValueInitializers
     public static decimal CalculateMdiPriceThreshold(double mdiRatio, decimal openingNetSpread)
     {
         RequireNonnegativeFinite(mdiRatio, nameof(mdiRatio));
-        return (decimal)mdiRatio * 2 * Math.Abs(openingNetSpread);
+        return DecimalCompatibility.FromDouble(mdiRatio) * 2 * Math.Abs(openingNetSpread);
     }
 
     /// <summary>Classifies gamma using abs(round(callGamma*100000) - round(putGamma*100000)): >=30 High, >=20 Low, else None.</summary>
@@ -181,7 +183,7 @@ public static class IronCondorLegacyValueInitializers
     public static double CalculateNextTrailingStopRatio(double currentStopLossRatio)
     {
         RequireNonnegativeFinite(currentStopLossRatio, nameof(currentStopLossRatio));
-        return currentStopLossRatio == 0 ? 0.20 : (double)((decimal)currentStopLossRatio + 0.05m);
+        return currentStopLossRatio == 0 ? 0.20 : DecimalCompatibility.ToDouble(DecimalCompatibility.FromDouble(currentStopLossRatio) + 0.05m);
     }
 
     /// <summary>Calculates the active trailing-stop money threshold = (stopLossRatio - 0.05) * maximumProfit.</summary>
@@ -194,7 +196,7 @@ public static class IronCondorLegacyValueInitializers
         if (stopLossRatio < 0.20)
             throw new ArgumentOutOfRangeException(nameof(stopLossRatio), "An active trailing stop is required.");
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumProfit);
-        return ((decimal)stopLossRatio - 0.05m) * maximumProfit;
+        return (DecimalCompatibility.FromDouble(stopLossRatio) - 0.05m) * maximumProfit;
     }
 
     /// <summary>Validates that a formula input is finite and nonnegative rather than substituting a default value.</summary>

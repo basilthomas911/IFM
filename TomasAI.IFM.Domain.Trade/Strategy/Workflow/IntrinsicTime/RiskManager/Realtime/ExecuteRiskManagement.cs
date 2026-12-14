@@ -165,7 +165,9 @@ public static class ExecuteRiskManagement
         }
 
         using var timeout = new CancellationTokenSource((request.ExpiresAtUtc > now ? request.ExpiresAtUtc - now : TimeSpan.Zero) + TimeSpan.FromSeconds(5));
+        using var authorizationTrace = WorkflowTrace.Start("risk.portfolio.evaluate", view);
         var reply = await context.PortfolioOrderComposition.EvaluateAsync(request, timeout.Token).ConfigureAwait(false);
+        authorizationTrace?.Stop();
         if (!reply.Success || reply.Value is null)
         {
             // A transport refusal or missing reply is not proof that the financial

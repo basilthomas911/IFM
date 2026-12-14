@@ -43,6 +43,10 @@ pub fn market(row: &EvaluatedOptionChainReadModel) -> Result<MarketDisplay, Stri
         bollinger_as_of_utc: row.bollinger_as_of_utc.clone(),
         last_underlying_price: row.last_underlying_price.clone(),
         last_underlying_trade_at_utc: row.last_underlying_trade_at_utc.clone(),
+        atm_implied_volatility: row.atm_implied_volatility.clone(),
+        daily_price_change: row.daily_price_change.clone(),
+        daily_price_change_fraction: row.daily_price_change_fraction.clone(),
+        days_to_expiry: row.days_to_expiry,
         contracts: row.contracts.clone(),
     };
     result.as_of_utc = stamp(result.as_of_utc.as_ref())?;

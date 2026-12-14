@@ -12,17 +12,28 @@ public static class EsDailySessionCalculation
     const long Second = 1_000_000_000;
     static readonly TimeZoneInfo Eastern = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
 
-    public static EsDailySessionDefinition ObserveUnavailable(EsDailySessionDefinition current, EsDailySourceFrame frame)
+    public static EsDailySessionDefinition ObserveUnavailable(EsDailySessionDefinition current, EsDailySourceFrame frame, bool allowRecovery = false)
     {
         if (frame.Ordinal != current.LastOrdinal + 1 || frame.EventNs <= 0 || frame.EventNs < current.LastEventNs
             || frame.Price <= 0 || frame.Price % .25m != 0 || frame.Size <= 0)
             throw new ArgumentException("ES_DAILY.SOURCE_FRAME_INVALID");
-        return current with { LastOrdinal = frame.Ordinal, LastEventNs = frame.EventNs, LastPrice = frame.Price,
-            SourceInputsIncomplete = true, Completed = DateTime.UnixEpoch.AddTicks(frame.EventNs / 100) >= current.Activation.FlattenUtc };
+        var now = DateTime.UnixEpoch.AddTicks(frame.EventNs / 100);
+        var next = current with { LastOrdinal = frame.Ordinal, LastEventNs = frame.EventNs, LastPrice = frame.Price,
+            SourceInputsIncomplete = true, Completed = now >= current.Activation.FlattenUtc };
+        if (!allowRecovery) return next;
+        var previous = current.InputRecovery;
+        var starting = previous is null || previous.VerifiedAtNs > 0;
+        next = ResetPath(next) with { InputRecovery = new(
+            starting ? (previous?.Episode ?? 0) + 1 : previous!.Episode,
+            starting ? frame.EventNs : previous!.FirstUnavailableNs, frame.EventNs, 0, 0,
+            previous?.HadRthUnavailable == true || now >= current.Activation.RthOpenUtc) };
+        // Prices remain genuine and ordered even when EMA/ATR receipts are not
+        // qualified. Preserve actual RTH open/VWAP and volume response context.
+        return PriceContext(next, frame, now);
     }
 
     public static EsDailySessionDefinition Observe(EsDailySessionDefinition current, EsDailySourceFrame frame, IEsDailyNativeDetector detector,
-        bool requireCurrentCohort = false, bool entryAllowed = true)
+        bool requireCurrentCohort = false, bool entryAllowed = true, bool allowRecovery = false)
     {
         var indicators = frame.Indicators;
         if (frame.Ordinal != current.LastOrdinal + 1 || frame.EventNs <= 0 || frame.EventNs < current.LastEventNs
@@ -33,8 +44,28 @@ public static class EsDailySessionCalculation
             || new[] { indicators.Ema20, indicators.Ema50, indicators.Ema200, indicators.Atr14 }.Any(value => !double.IsFinite(value) || value <= 0))
             throw new ArgumentException("ES_DAILY.SOURCE_FRAME_INVALID");
         var now = DateTime.UnixEpoch.AddTicks(frame.EventNs / 100);
+        var currentCohort = EsDailyIndicatorCohort.IsCurrent(frame, allowPublicationDelay: true);
+        if (allowRecovery && requireCurrentCohort && !currentCohort)
+        {
+            if (current.SourceInputsIncomplete) return ObserveUnavailable(current, frame, true);
+            // A proven preceding cohort during independent publication is causal
+            // data, not a missing source. Keep wave/price state but reject entry
+            // at this observation; never bridge a real gap with this exception.
+            entryAllowed = false;
+        }
+        if (allowRecovery && current.SourceInputsIncomplete && requireCurrentCohort)
+        {
+            var recovery = current.InputRecovery ?? new EsDailyInputRecovery(1, current.LastEventNs, current.LastEventNs, 0, 0,
+                DateTime.UnixEpoch.AddTicks(current.LastEventNs / 100) >= current.Activation.RthOpenUtc);
+            // A gap cannot produce a DC/extension by connecting prices across
+            // unknown indicator state. Initialize both clocks from qualified data.
+            if (recovery.QualifiedFromNs == 0) current = ResetPath(current);
+            current = current with { SourceInputsIncomplete = !entryAllowed,
+                InputRecovery = recovery with { QualifiedFromNs = recovery.QualifiedFromNs == 0 ? frame.EventNs : recovery.QualifiedFromNs,
+                    VerifiedAtNs = entryAllowed ? frame.EventNs : 0 } };
+        }
         var next = current with { LastOrdinal = frame.Ordinal, LastEventNs = frame.EventNs, LastPrice = frame.Price,
-            SourceInputsIncomplete = current.SourceInputsIncomplete || requireCurrentCohort && now >= current.Activation.RthOpenUtc
+            SourceInputsIncomplete = current.SourceInputsIncomplete || !allowRecovery && requireCurrentCohort && now >= current.Activation.RthOpenUtc
                 && !EsDailyIndicatorCohort.IsCurrent(frame, allowPublicationDelay: true) };
         if (current.Completed) return next;
         if (now >= current.Activation.FlattenUtc)
@@ -43,10 +74,7 @@ public static class EsDailySessionCalculation
             next = FinishWave(next, current.BearWave, EsDailyHistoryClock.Bear, current.LastEventNs, false);
             return next with { Completed = true };
         }
-        next = Pressure(next, frame);
-        if (now >= next.Activation.RthOpenUtc)
-            next = next with { RthFirstPrice = next.RthFirstPrice ?? frame.Price,
-                RthPriceVolume = next.RthPriceVolume + (double)frame.Price * frame.Size, RthVolume = next.RthVolume + frame.Size };
+        next = PriceContext(next, frame, now);
         if (current.HasPrecedingDownDc)
             next = frame.Price < current.DownDcPathLow
                 ? next with { DownDcPathLow = frame.Price, VariationFromDownLow = 0 }
@@ -68,6 +96,18 @@ public static class EsDailySessionCalculation
                     : eligible > 1 ? "ES_DAILY.SIMULTANEOUS_CONFLICT" : value.Reason }).ToList();
         return next with { Decisions = next.Decisions.Concat(candidates).ToArray(),
             CapacityDecisionId = candidates.SingleOrDefault(value => value.Accepted)?.Id ?? next.CapacityDecisionId };
+    }
+
+    static EsDailySessionDefinition ResetPath(EsDailySessionDefinition state) => state with {
+        BullNative = null, BearNative = null, BullWave = null, BearWave = null,
+        HasPrecedingDownDc = false, DownDcPathLow = 0, VariationFromDownLow = 0 };
+
+    static EsDailySessionDefinition PriceContext(EsDailySessionDefinition state, EsDailySourceFrame frame, DateTime now)
+    {
+        state = Pressure(state, frame);
+        return now < state.Activation.RthOpenUtc ? state : state with {
+            RthFirstPrice = state.RthFirstPrice ?? frame.Price,
+            RthPriceVolume = state.RthPriceVolume + (double)frame.Price * frame.Size, RthVolume = state.RthVolume + frame.Size };
     }
 
     static EsDailySessionDefinition Pressure(EsDailySessionDefinition state, EsDailySourceFrame frame)
@@ -146,6 +186,21 @@ public static class EsDailySessionCalculation
                     wave = wave with { MorningConsumed = true };
                 }
             }
+        }
+        if (clock == EsDailyHistoryClock.Bear && state.Activation.MorningBear is { IsResearchedPolicy: true } policy
+            && wave is { Direction: -1, StrongEmaAtDc: true, RthDc: true, FirstExtensionObserved: false, MorningConsumed: false }
+            && LocalMinute(now) >= 570 && LocalMinute(now) < 660 && frame.Ordinal > wave.DcOrdinal
+            && (double)frame.Price <= (double)wave.DcPrice - .5 * wave.Threshold)
+        {
+            // Consume the original crossing even when ATR/capacity rejects it: no late entry or same-wave retry.
+            if (!state.Activation.CaptureOnly)
+            {
+                var decision = Decision(state, frame, wave, clock, EsDailyPolicyIds.MorningBear, -1, .5m, null);
+                candidates.Add(decision with { MorningBear = new(frame.Indicators, policy), TrailDistance = policy.TrailingDrawdownUsd / 50m,
+                    Accepted = frame.Indicators.Atr14 >= (double)policy.MinimumSignalAtr,
+                    Reason = frame.Indicators.Atr14 >= (double)policy.MinimumSignalAtr ? "BaselineMorningBearAtrQualified" : "ES_DAILY.MORNING_BEAR_ATR_BELOW_MINIMUM" });
+            }
+            wave = wave with { MorningConsumed = true };
         }
         return clock == EsDailyHistoryClock.Bull ? state with { BullWave = wave } : state with { BearWave = wave };
     }

@@ -76,12 +76,12 @@ public class PostgresObjectDataRepositoryProvider : IObjectRepositoryProvider
 
             ownedConnection = ctx.Repository.CreateConnection()
                 .As<NpgsqlConnection>(ctx.Repository.ConnectionString);
-            await ownedConnection.OpenAsync(cancellationToken).ConfigureAwait(false);
+            await ownedConnection.OpenInstrumentedAsync(cancellationToken).ConfigureAwait(false);
 
             // A single PostgreSQL statement is already atomic. Use an explicit transaction only when
             // several parameter payloads must retain the context's all-or-nothing contract.
             if (hasSecond && ctx.UseTransaction)
-                ownedTransaction = await ownedConnection.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+                ownedTransaction = await ownedConnection.BeginInstrumentedTransactionAsync(cancellationToken).ConfigureAwait(false);
 
             var result = await ExecuteCoreAsync(
                 ownedConnection,
@@ -91,7 +91,7 @@ public class PostgresObjectDataRepositoryProvider : IObjectRepositoryProvider
                 hasSecond,
                 second).ConfigureAwait(false);
             if (ownedTransaction is not null)
-                await ownedTransaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+                await ownedTransaction.CommitInstrumentedAsync(cancellationToken).ConfigureAwait(false);
             return result;
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -114,7 +114,7 @@ public class PostgresObjectDataRepositoryProvider : IObjectRepositoryProvider
             if (ownedTransaction is not null)
                 await ownedTransaction.DisposeAsync().ConfigureAwait(false);
             if (ownedConnection is not null)
-                await ownedConnection.DisposeAsync().ConfigureAwait(false);
+                await ownedConnection.TrackDisposal().DisposeAsync().ConfigureAwait(false);
         }
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "MA0051", Justification = "Validation and persistence orchestration remain together to preserve execution ordering.")]
@@ -312,12 +312,12 @@ public class PostgresObjectDataRepositoryProvider : IObjectRepositoryProvider
         var commandLogText = string.Empty;
         var batchCommandLogs = new Dictionary<NpgsqlBatchCommand, string>();
         var conn = _ctx.Repository.CreateConnection().As<NpgsqlConnection>(_ctx.Repository.ConnectionString);
-        await using var connDisposal = conn.ConfigureAwait(false);
-        await conn.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await using var connDisposal = conn.TrackDisposal().ConfigureAwait(false);
+        await conn.OpenInstrumentedAsync(cancellationToken).ConfigureAwait(false);
         var tx = useTransaction
-            ? await conn.BeginTransactionAsync(cancellationToken).ConfigureAwait(false)
+            ? await conn.BeginInstrumentedTransactionAsync(cancellationToken).ConfigureAwait(false)
             : null;
-        await using var txDisposal = new NullableAsyncDisposable(tx).ConfigureAwait(false);
+        await using var txDisposal = tx.TrackDisposal().ConfigureAwait(false);
         try
         {
             var batch = new NpgsqlBatch(conn, tx);
@@ -360,7 +360,7 @@ public class PostgresObjectDataRepositoryProvider : IObjectRepositoryProvider
             }
 
             if (tx is not null)
-                await tx.CommitAsync(cancellationToken).ConfigureAwait(false);
+                await tx.CommitInstrumentedAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -389,7 +389,7 @@ public class PostgresObjectDataRepositoryProvider : IObjectRepositoryProvider
         try
         {
             if (transaction.Connection is not null)
-                await transaction.RollbackAsync().ConfigureAwait(false);
+                await transaction.RollbackInstrumentedAsync().ConfigureAwait(false);
         }
         catch
         {
@@ -430,8 +430,8 @@ public class PostgresObjectDataRepositoryProvider : IObjectRepositoryProvider
         if (ctx.ParameterValues.Count > 1)
             throw new StorageException($"{ProviderTypeName}.ExecuteMapReduceAsync: only single parameter value accepted");
         var conn = _ctx.Repository.CreateConnection().As<NpgsqlConnection>(_ctx.Repository.ConnectionString);
-        await using var connDisposal = conn.ConfigureAwait(false);
-        await conn.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await using var connDisposal = conn.TrackDisposal().ConfigureAwait(false);
+        await conn.OpenInstrumentedAsync(cancellationToken).ConfigureAwait(false);
         var cmd = conn.CreateCommand();
         await using var cmdDisposal = cmd.ConfigureAwait(false);
         ctx.SetCommand(cmd);
@@ -510,8 +510,8 @@ public class PostgresObjectDataRepositoryProvider : IObjectRepositoryProvider
 
         cancellationToken.ThrowIfCancellationRequested();
         var conn = _ctx.Repository.CreateConnection().As<NpgsqlConnection>(_ctx.Repository.ConnectionString);
-        await using var connDisposal = conn.ConfigureAwait(false);
-        await conn.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await using var connDisposal = conn.TrackDisposal().ConfigureAwait(false);
+        await conn.OpenInstrumentedAsync(cancellationToken).ConfigureAwait(false);
         var cmd = conn.CreateCommand();
         await using var cmdDisposal = cmd.ConfigureAwait(false);
         ctx.SetCommand(cmd);
@@ -555,8 +555,8 @@ public class PostgresObjectDataRepositoryProvider : IObjectRepositoryProvider
         if (ctx.ParameterValues.Count > 1)
             throw new StorageException($"{ProviderTypeName}.GetObjectsAsync: only single parameter value accepted");
         var conn = _ctx.Repository.CreateConnection().As<NpgsqlConnection>(_ctx.Repository.ConnectionString);
-        await using var connDisposal = conn.ConfigureAwait(false);
-        await conn.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await using var connDisposal = conn.TrackDisposal().ConfigureAwait(false);
+        await conn.OpenInstrumentedAsync(cancellationToken).ConfigureAwait(false);
         var cmd = conn.CreateCommand();
         await using var cmdDisposal = cmd.ConfigureAwait(false);
         ctx.SetCommand(cmd);
@@ -594,8 +594,8 @@ public class PostgresObjectDataRepositoryProvider : IObjectRepositoryProvider
         if (ctx.ParameterValues.Count > 1)
             throw new StorageException($"{ProviderTypeName}.GetImmutableObjectsAsync: only single parameter value accepted");
         var conn = _ctx.Repository.CreateConnection().As<NpgsqlConnection>(_ctx.Repository.ConnectionString);
-        await using var connDisposal = conn.ConfigureAwait(false);
-        await conn.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await using var connDisposal = conn.TrackDisposal().ConfigureAwait(false);
+        await conn.OpenInstrumentedAsync(cancellationToken).ConfigureAwait(false);
         var cmd = conn.CreateCommand();
         await using var cmdDisposal = cmd.ConfigureAwait(false);
         ctx.SetCommand(cmd);
@@ -643,8 +643,8 @@ public class PostgresObjectDataRepositoryProvider : IObjectRepositoryProvider
         if (ambientCommand is not null)
             return await ReadSingleInTransactionAsync(ctx, ambientCommand, dataMapper, cancellationToken).ConfigureAwait(false);
         var conn = _ctx.Repository.CreateConnection().As<NpgsqlConnection>(_ctx.Repository.ConnectionString);
-        await using var connDisposal = conn.ConfigureAwait(false);
-        await conn.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await using var connDisposal = conn.TrackDisposal().ConfigureAwait(false);
+        await conn.OpenInstrumentedAsync(cancellationToken).ConfigureAwait(false);
         var cmd = conn.CreateCommand();
         await using var cmdDisposal = cmd.ConfigureAwait(false);
         _ctx.SetCommand(cmd);
@@ -679,8 +679,8 @@ public class PostgresObjectDataRepositoryProvider : IObjectRepositoryProvider
         if (ambientCommand is not null)
             return await ReadSingleInTransactionAsync(ctx, ambientCommand, dataMapper, cancellationToken).ConfigureAwait(false);
         var conn = _ctx.Repository.CreateConnection().As<NpgsqlConnection>(ctx.Repository.ConnectionString);
-        await using var connDisposal = conn.ConfigureAwait(false);
-        await conn.OpenAsync(cancellationToken).ConfigureAwait(false);
+        await using var connDisposal = conn.TrackDisposal().ConfigureAwait(false);
+        await conn.OpenInstrumentedAsync(cancellationToken).ConfigureAwait(false);
         var cmd = conn.CreateCommand();
         await using var cmdDisposal = cmd.ConfigureAwait(false);
         ctx.SetCommand(cmd);

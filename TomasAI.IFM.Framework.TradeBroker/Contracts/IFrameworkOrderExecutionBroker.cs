@@ -5,6 +5,18 @@ public interface IFrameworkOrderExecutionBroker
 {
     string AccountAlias { get; }
     long Generation { get; }
+    bool SupportsAcknowledgedSubmissionRecovery => false;
+    bool SupportsSubmissionOwnershipInspection => false;
+    ValueTask<FrameworkSubmissionOwnership> ReadSubmissionOwnershipAsync(CancellationToken cancellationToken = default)
+        => ValueTask.FromException<FrameworkSubmissionOwnership>(new NotSupportedException("Submission ownership inspection is unavailable."));
+    ValueTask<FrameworkAcknowledgedSubmissionReceipt> SubmitAcknowledgedAsync(FrameworkOrderRequest request,
+        FrameworkSubmissionIdentity identity, CancellationToken cancellationToken = default)
+        => ValueTask.FromException<FrameworkAcknowledgedSubmissionReceipt>(new NotSupportedException("Acknowledged submission is unavailable."));
+    ValueTask<FrameworkSubmissionRecovery> CaptureSubmissionRecoveryAsync(FrameworkSubmissionRecoveryRequest request,
+        CancellationToken cancellationToken = default)
+        => ValueTask.FromException<FrameworkSubmissionRecovery>(new NotSupportedException("Covered submission recovery is unavailable."));
+    ValueTask ReleaseSubmissionOwnershipAsync(long ownerEpoch, CancellationToken cancellationToken = default)
+        => ValueTask.FromException(new NotSupportedException("Submission ownership release is unavailable."));
     ValueTask<FrameworkDispatchReceipt> PlaceAsync(FrameworkOrderRequest request, CancellationToken cancellationToken = default);
     ValueTask<FrameworkDispatchReceipt> ModifyLimitAsync(FrameworkLimitUpdate request, CancellationToken cancellationToken = default);
     ValueTask<FrameworkDispatchReceipt> CancelAsync(FrameworkCancelRequest request, CancellationToken cancellationToken = default);

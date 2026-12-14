@@ -53,6 +53,8 @@ public sealed class MarketDataSchemaDb(IDbConnectionSettings connectionSettings,
         new("historical_data_loader", CreateHistoricalDataLoader, DropHistoricalDataLoader),
         new("historical_analytics_attempt_projection", CreateHistoricalAnalyticsAttemptProjection, DropHistoricalAnalyticsAttemptProjection),
         new("market_data", CreateStatement, DropMarketData),
+        // An additive normal-startup upgrade; removing it must not erase indicator history.
+        new("indicator_calculation_metadata", UpgradeIndicatorCalculationMetadata, RetainIndicatorCalculationMetadata),
         new("position_eod_quote_evidence", PositionEodQuoteEvidenceCreate, MarketDataSchemaSql.PersistenceMarketDataSchemaDbStatement1),
         new("iti_trend_velocity", ItiTrendVelocityCreate, ItiTrendVelocityDrop),
         new("indicator_seed_coverage", IndicatorSeedCoverageCreate, DropIndicatorSeedCoverage),

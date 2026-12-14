@@ -142,7 +142,7 @@ try {
     $project = Join-Path $repo 'research/FuturesItiHmm.IndicatorYear.Runner'
     & $dotnet build $project --configuration Release --nologo -v quiet
     if ($LASTEXITCODE -ne 0) { throw 'Year research runner build failed.' }
-    $dll = Join-Path $project 'bin/Release/net10.0/FuturesItiHmm.IndicatorYear.Runner.dll'
+    $dll = Join-Path $project 'bin/Release/net11.0/FuturesItiHmm.IndicatorYear.Runner.dll'
     & $dotnet $dll --self-test
     if ($LASTEXITCODE -ne 0) { throw 'Year runner self-test failed.' }
     & python research/verify_indicator_year.py --self-test

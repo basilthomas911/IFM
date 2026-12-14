@@ -22,7 +22,7 @@ internal static class MarketDataServiceDbContextExtensions
         internal async Task WriteRecoveryLogRowAsync(RecoveryLogRow row, CancellationToken token)
         {
             await using var connection = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(context.ConnectionString);
-            await connection.OpenAsync(token)
+            await connection.OpenInstrumentedAsync(token)
             .ConfigureAwait(false);
             await using var command = new NpgsqlCommand(MarketDataServiceDbSql.InsertRecoveryLog, connection) { CommandTimeout = 120 };
             PostgresValueBinding.AddParameters(command, (object?[])new RecoveryLogInsertParameter(row).Bind());
@@ -35,7 +35,7 @@ internal static class MarketDataServiceDbContextExtensions
         internal async Task<IReadOnlyList<string>> ReadRecoveryLogRowsAsync(RecoveryLogReadParameter selection, CancellationToken token)
         {
             await using var connection = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(context.ConnectionString);
-            await connection.OpenAsync(token)
+            await connection.OpenInstrumentedAsync(token)
             .ConfigureAwait(false);
             await using var command = new NpgsqlCommand(selection.Statement, connection) { CommandTimeout = 120 };
             PostgresValueBinding.AddParameters(command, (object?[])selection.Bind());
@@ -271,7 +271,7 @@ internal static class MarketDataServiceDbContextExtensions
                 // Never replace the original database/cancellation exception with a cleanup failure.
                 try { if (transaction.Transaction is { } ownedTransaction) await ownedTransaction.DisposeAsync()
                     .ConfigureAwait(false); } catch { /* Preserve the original database failure; cleanup is best effort. */ }
-                try { if (transaction.Connection is { } ownedConnection) await ownedConnection.DisposeAsync()
+                try { if (transaction.Connection is { } ownedConnection) await ownedConnection.TrackDisposal().DisposeAsync()
                     .ConfigureAwait(false); } catch { /* Preserve the original database failure; cleanup is best effort. */ }
             }
         }

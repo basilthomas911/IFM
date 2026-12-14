@@ -9,6 +9,35 @@ namespace TomasAI.IFM.Domain.Reference.UnitTests.ParameterSets;
 
 public sealed class EsDailyParameterSetTests
 {
+    [Fact]
+    public void Absent_single_actor_profile_preserves_the_legacy_fourteen_key_wire_shape()
+    {
+        var root = Portfolio();
+        var bytes = MessagePack.MessagePackSerializer.Serialize(root);
+        var reader = new MessagePack.MessagePackReader(bytes);
+        Assert.Equal(14, reader.ReadArrayHeader());
+        Assert.DoesNotContain("SingleActorExecution", JsonSerializer.Serialize(root));
+        Assert.Null(MessagePack.MessagePackSerializer.Deserialize<EsDailyPortfolioParameterSet>(bytes).SingleActorExecution);
+    }
+
+    [Fact]
+    public void Single_actor_profile_binds_four_policies_and_never_changes_existing_assignments_implicitly()
+    {
+        var root = Portfolio() with { Enabled = true, Strategies = Enumerable.Range(0, 4)
+            .Select(_ => Ref(ParameterSchemaRegistry.EsDailyStrategyComponent)).ToArray() };
+        var profile = new EsDailySingleActorExecutionProfile { Enabled = true, GrantId = Guid.NewGuid(), OwnerGeneration = Guid.NewGuid(),
+            MinimumGrantRevision = 1, PublishedPolicySourceEventId = 10, ExactContract = "ES20261218",
+            PolicyManifestHash = EsDailyExecutionProfileModel.ManifestHash(root) };
+        root = root with { SingleActorExecution = profile };
+        Assert.Empty(Model(ParameterSchemaRegistry.EsDailyPortfolioComponent).ValidateTyped(ParameterSetValue.From(root), 1));
+        var decoded = ParameterValueCodec.Decode(ParameterValueCodec.Encode(ParameterSetValue.From(root)));
+        Assert.Equal(profile, Assert.IsType<EsDailyPortfolioParameterValue>(decoded).Value.SingleActorExecution);
+        Assert.NotEmpty(EsDailyExecutionProfileModel.Validate(root with { FundId = root.FundId + 1 }));
+        Assert.NotEmpty(EsDailyExecutionProfileModel.Validate(root with { SingleActorExecution = profile with { IdentifierBlocksPerPool = 2, IdentifierLowWatermark = 101 } }));
+        Assert.NotEmpty(EsDailyExecutionProfileModel.Validate(root with { SingleActorExecution = profile with { GateToBrokerOptimizationTargetMicroseconds = 250_000 } }));
+        Assert.False(new EsDailySingleActorExecutionProfile().Enabled);
+    }
+
     static ParameterVersionRef Ref(string component) => new(Guid.NewGuid(), 1, component, new('a', 64));
     static EsDailyPortfolioParameterSet Portfolio() => new()
     {

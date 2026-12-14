@@ -29,7 +29,7 @@ fn completion_is_deduplicated_and_only_the_latest_outcome_is_retained() {
     assert_eq!(n.publication.error_sequence, sequence);
     assert_eq!(n.publication.error, error);
     assert_eq!(n.publication.outcome_dialogs.len(), 1);
-    assert_eq!(n.publication.outcome_dialogs[0].severity, Severity::Success);
+    assert_eq!(n.publication.outcome_dialogs[0].severity, Severity::Warning);
     assert!(
         n.publication.outcome_dialogs[0]
             .message
@@ -49,15 +49,15 @@ fn completion_is_deduplicated_and_only_the_latest_outcome_is_retained() {
 
 
 #[test]
-fn successful_options_recovery_leaves_the_status_console_and_warning_untouched() {
+fn an_unverified_options_completion_keeps_a_warning_and_records_the_outcome() {
     let registry = Registry::compiled().unwrap();
     let mut notifications = Notifications::default();
     let subject = "Notify.MarketDataRecoveryOutcome.2026-10-29";
     let warning = outcome(uuid::Uuid::from_u128(1), "Options", "warning");
     assert!(notifications.event(&registry, subject, &warning).unwrap());
     let success = outcome(uuid::Uuid::from_u128(2), "Options", "success");
-    assert!(!notifications.event(&registry, subject, &success).unwrap());
-    assert_eq!(notifications.publication.status_rows.len(), 1);
+    assert!(notifications.event(&registry, subject, &success).unwrap());
+    assert_eq!(notifications.publication.status_rows.len(), 2);
     assert_eq!(notifications.publication.outcome_dialogs.len(), 1);
     assert_eq!(notifications.publication.outcome_dialogs[0].severity, Severity::Warning);
 }
@@ -327,7 +327,7 @@ async fn actual_nats_push_reaches_the_dialog_while_queries_are_unavailable() {
     assert_eq!(completed.outcome_dialogs.len(), 1);
     assert_eq!(completed.outcome_dialogs[0].severity, Severity::Warning);
     assert!(completed.error_history.iter().any(|(_, message)| message == &failure.error));
-    assert!(!completed.status_rows.iter().any(|row| row.id == "outcome:00000000-0000-0000-0000-000000000001"));
+    assert!(completed.status_rows.iter().any(|row| row.id == "outcome:00000000-0000-0000-0000-000000000001"));
     task.abort();
     let _ = task.await;
 }

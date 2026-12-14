@@ -38,6 +38,9 @@ public sealed record ImportEsDailyArchiveSessionCommand : ICommand<EsDailySessio
     [Key(5)] public BoundedContextName RouteTo { get; init; } = BoundedContextName.IntrinsicTimeStrategyWorkflowBoundedContext;
     [Key(6)] public string ManifestSha256 { get; init; } = "";
     [Key(7)] public string EntryKey { get; init; } = "";
+    /// <summary>Explicit repair of an incomplete, historical session with no trading activity.
+    /// Null retains the original create-only import contract.</summary>
+    [Key(8)] public long? ExistingSessionRevision { get; init; }
     [IgnoreMember] public string CommandName => nameof(ImportEsDailyArchiveSessionCommand);
     [IgnoreMember] public string StreamId => Subject.StreamId;
     [IgnoreMember] public string EventSource => ActivateEsDailySessionCommand.Actor;

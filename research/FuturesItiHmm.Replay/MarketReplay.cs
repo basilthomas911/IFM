@@ -136,7 +136,7 @@ public static class MarketReplay
             var id = $"{tickHash}:{tick.SourceRow}";
             if (isDc && tick.EventNs >= predictionOpenNs)
             {
-                episode = new(contract, id, sign, tick.Price, (decimal)signal.Threshold,
+                episode = new(contract, id, sign, tick.Price, TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.FromDouble(signal.Threshold),
                     tick.EventNs, cutoffNs, signal.DailyAtr!);
                 episode.Advance(tick.EventNs, tick.Price);
             }

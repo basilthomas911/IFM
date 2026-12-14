@@ -23,26 +23,27 @@ public sealed record EsDailyExecutionDraft(TradeSelectionParameterSet Selection,
 public static class EsDailyExecutionCatalog
 {
     public static Guid Id(string value) => StrategyCatalogExamples.StableId("ES.Daily.ThreeStrategies.v1/"+value);
-    static TradeSelectionParameterSet Selection(EsDailyStrategyKind kind)
+    static TradeSelectionParameterSet Selection(EsDailyStrategyKind kind, int version = 1)
         => EsDailySelectionProfiles.Bind(TradeSelectionDefaultProfiles.Create(Id(EsDailyPolicyIds.ExecutionCode(kind)+"/selection"),TimeFrameType.Daily),
-            Id(EsDailyPolicyIds.ExecutionCode(kind)+"/selection"),1,EsDailyPolicyIds.For(kind));
-    static TradeSelectionActivation Activation(EsDailyStrategyKind kind,TradeSelectionParameterSet policy)
-        => new() { SchemaVersion=2,ParameterSetId=Id(EsDailyPolicyIds.ExecutionCode(kind)+"/activation"),Version=1,InstrumentRoot="ES",TargetHorizon=TimeFrameType.Daily,
-            SelectionPolicyReference=new() { Kind=CatalogPipelineParameterKind.TradeSelection,Id=policy.ParameterSetId,Version=1,PayloadSha256=TradeSelectionPolicy.Hash(policy) },DeploymentKeys=[EsDailyPolicyIds.ExecutionDeployment(kind)] };
-    public static EsDailyWorkflowPolicyReference Workflow(EsDailyStrategyKind kind, EsDailyStopRiskPolicy? stopRiskPolicy = null)
+            Id(EsDailyPolicyIds.ExecutionCode(kind)+"/selection"),version,EsDailyPolicyIds.For(kind));
+    static TradeSelectionActivation Activation(EsDailyStrategyKind kind,TradeSelectionParameterSet policy, int version = 1)
+        => new() { SchemaVersion=2,ParameterSetId=Id(EsDailyPolicyIds.ExecutionCode(kind)+"/activation"),Version=version,InstrumentRoot="ES",TargetHorizon=TimeFrameType.Daily,
+            SelectionPolicyReference=new() { Kind=CatalogPipelineParameterKind.TradeSelection,Id=policy.ParameterSetId,Version=policy.Version,PayloadSha256=TradeSelectionPolicy.Hash(policy) },DeploymentKeys=[EsDailyPolicyIds.ExecutionDeployment(kind) with { Version=version }] };
+    public static EsDailyWorkflowPolicyReference Workflow(EsDailyStrategyKind kind, EsDailyStopRiskPolicy? stopRiskPolicy = null, int catalogVersion = 1)
     {
-        if (stopRiskPolicy is not null) return Create(kind, 1, stopRiskPolicy: stopRiskPolicy).Reference;
+        if (stopRiskPolicy is not null || catalogVersion != 1) return Create(kind, 1, stopRiskPolicy: stopRiskPolicy, catalogVersion: catalogVersion).Reference;
         var activation=Activation(kind,Selection(kind));
         return new(activation.ParameterSetId,activation.Version,activation.Hash(),activation.DeploymentKeys.Single());
     }
-    public static EsDailyExecutionDraft Create(EsDailyStrategyKind kind, int esProductId, string exchange = "CME", EsDailyStopRiskPolicy? stopRiskPolicy = null)
+    public static EsDailyExecutionDraft Create(EsDailyStrategyKind kind, int esProductId, string exchange = "CME", EsDailyStopRiskPolicy? stopRiskPolicy = null, int catalogVersion = 1)
     {
+        if (catalogVersion < 1 || catalogVersion > 1 && stopRiskPolicy is null) throw new ArgumentException("Explicit stop-risk policy required for a new execution graph version.");
         if(exchange is not ("CME" or "XCME"))throw new ArgumentException("An ES CME venue is required.",nameof(exchange));
         var prefix=EsDailyPolicyIds.ExecutionCode(kind);
-        CatalogKey Key(StrategyCatalogKind type,string role)=>new(type,Id(prefix+"/"+role),1);
-        var policy=Selection(kind);
-        var construction=new SelectionConstructionPolicy { SchemaVersion=1,ParameterSetId=Id(prefix+"/construction"),Version=1,
-            MaximumLegs=1,MinimumDaysToExpiry=7,MaximumDaysToExpiry=90,MinimumWingWidth=0,MaximumWingWidth=0,DeltaUnits="UnderlyingEquivalent",MaximumDeltaTolerance=.1m };
+        CatalogKey Key(StrategyCatalogKind type,string role)=>new(type,Id(prefix+"/"+role),catalogVersion);
+        var policy=Selection(kind,catalogVersion);
+        var construction=new SelectionConstructionPolicy { SchemaVersion=1,ParameterSetId=Id(prefix+"/construction"),Version=catalogVersion,
+            MaximumLegs=1,MinimumDaysToExpiry=catalogVersion>1?1:7,MaximumDaysToExpiry=catalogVersion>1?120:90,MinimumWingWidth=0,MaximumWingWidth=0,DeltaUnits="UnderlyingEquivalent",MaximumDeltaTolerance=.1m };
         var risk=RiskParameterSet.Default(TimeFrameType.Daily) with { ParameterSetId=Id(prefix+"/risk"),MaximumUnits=1 };
         if (stopRiskPolicy is not null)
         {
@@ -64,17 +65,17 @@ public static class EsDailyExecutionCatalog
             Description="ES/Daily emulator policy with committed DC evidence and full-threshold exits.",Families=[family.Key],Structures=[structure.Key] };
         var rules=CompositionDefaultProfiles.Create([variant],TimeFrameType.Daily,new Black76ComposerPricer().Version);
         rules=rules with { VariantRules=rules.VariantRules.Select(row=>row with { BaseParameters=row.BaseParameters with
-        { MinimumDaysToExpiry=7,MaximumDaysToExpiry=90,LoadingMilliseconds=15000,ExecutionMilliseconds=15000,CandidateLifetimeMilliseconds=30000,MaximumQuoteAgeMilliseconds=5000,
+        { MinimumDaysToExpiry=catalogVersion>1?1:7,MaximumDaysToExpiry=catalogVersion>1?120:90,LoadingMilliseconds=15000,ExecutionMilliseconds=15000,CandidateLifetimeMilliseconds=30000,MaximumQuoteAgeMilliseconds=5000,
             FeePerContract=stopRiskPolicy is null?row.BaseParameters.FeePerContract:stopRiskPolicy.RoundTripCommissionUsd/2 } }).ToImmutableArray() };
         var schema=new StrategyCatalogDefinition { Key=Key(StrategyCatalogKind.ParameterSchema,"composition-schema"),Code=prefix+"CompositionSchema",Name=prefix+" composition schema",
             Settings=CompositionRulesSchema.Settings(),Capabilities=[new("validator","OrderCompositionRules",1)] };
         var parameters=new StrategyCatalogDefinition { Key=Key(StrategyCatalogKind.ParameterSet,"composition-rules"),Parent=schema.Key,Code=prefix+"CompositionRules",Name=prefix+" composition rules",Settings=JsonSerializer.SerializeToElement(rules) };
         var deployment=new StrategyCatalogDefinition { Key=Key(StrategyCatalogKind.Deployment,"deployment"),Parent=strategy.Key,Code=prefix,Name=EsDailyPolicyIds.For(kind),
             Horizon=TimeFrameType.Daily,Variants=[variant.Key],Products=[new(esProductId,"ES",exchange,"USD")],Capabilities=[new("validator","StructureVariant",1)],
-            Parameters=[new("OrderCompositionRules",parameters.Key)],PipelineParameters=[new("selection-policy",CatalogPipelineParameterKind.TradeSelection,policy.ParameterSetId,1,TradeSelectionPolicy.Hash(policy)),
-                new("composition-policy",CatalogPipelineParameterKind.OrderComposition,construction.ParameterSetId,1,construction.Hash()),
+            Parameters=[new("OrderCompositionRules",parameters.Key)],PipelineParameters=[new("selection-policy",CatalogPipelineParameterKind.TradeSelection,policy.ParameterSetId,policy.Version,TradeSelectionPolicy.Hash(policy)),
+                new("composition-policy",CatalogPipelineParameterKind.OrderComposition,construction.ParameterSetId,construction.Version,construction.Hash()),
                 new("risk-policy",CatalogPipelineParameterKind.RiskManagement,risk.ParameterSetId,risk.Version,risk.Hash())] };
-        var activation=Activation(kind,policy);
+        var activation=Activation(kind,policy,catalogVersion);
         return new(policy,construction,risk,activation,[family,structure,strategy,variant,schema,parameters,deployment]);
     }
 }

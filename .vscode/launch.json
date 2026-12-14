@@ -53,7 +53,7 @@
       "request": "launch",
       "preLaunchTask": "IFM: Prepare API Server Debug",
       "postDebugTask": "IFM: Stop API + UI (Development)",
-      "program": "${workspaceFolder}/TomasAI.IFM.Application.Api.Server/bin/Debug/net10.0/TomasAI.IFM.Application.Api.Server.dll",
+      "program": "${workspaceFolder}/TomasAI.IFM.Application.Api.Server/bin/Debug/net11.0/TomasAI.IFM.Application.Api.Server.dll",
       "cwd": "${workspaceFolder}/TomasAI.IFM.Application.Api.Server",
       "console": "integratedTerminal",
       "stopAtEntry": false,
@@ -71,7 +71,7 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "IFM: Prepare UI.Net (Development)",
-      "program": "${workspaceFolder}/TomasAI.IFM.UI.Net/bin/Debug/net10.0-windows10.0.17763.0/TomasAI.IFM.UI.Net.dll",
+      "program": "${workspaceFolder}/TomasAI.IFM.UI.Net/bin/Debug/net11.0-windows10.0.17763.0/TomasAI.IFM.UI.Net.dll",
       "cwd": "${workspaceFolder}/TomasAI.IFM.UI.Net",
       "console": "internalConsole",
       "stopAtEntry": false,
@@ -90,7 +90,7 @@
       "name": "_IFM: API Server (compound)",
       "type": "coreclr",
       "request": "launch",
-      "program": "${workspaceFolder}/TomasAI.IFM.Application.Api.Server/bin/Debug/net10.0/TomasAI.IFM.Application.Api.Server.dll",
+      "program": "${workspaceFolder}/TomasAI.IFM.Application.Api.Server/bin/Debug/net11.0/TomasAI.IFM.Application.Api.Server.dll",
       "cwd": "${workspaceFolder}/TomasAI.IFM.Application.Api.Server",
       "console": "integratedTerminal",
       "stopAtEntry": false,
@@ -109,7 +109,7 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "IFM: Wait for Development API",
-      "program": "${workspaceFolder}/TomasAI.IFM.UI.Net/bin/Debug/net10.0-windows10.0.17763.0/TomasAI.IFM.UI.Net.dll",
+      "program": "${workspaceFolder}/TomasAI.IFM.UI.Net/bin/Debug/net11.0-windows10.0.17763.0/TomasAI.IFM.UI.Net.dll",
       "cwd": "${workspaceFolder}/TomasAI.IFM.UI.Net",
       "console": "internalConsole",
       "stopAtEntry": false,
@@ -126,8 +126,8 @@
       "name": "_IFM: Server Manager (compound)",
       "type": "coreclr",
       "request": "launch",
-      "program": "${workspaceFolder}/TomasAI.IFM.Application.ServerManager/bin/Debug/net10.0-windows7.0/IFMServerManager.dll",
-      "cwd": "${workspaceFolder}/TomasAI.IFM.Application.ServerManager/bin/Debug/net10.0-windows7.0",
+      "program": "${workspaceFolder}/TomasAI.IFM.Application.ServerManager/bin/Debug/net11.0-windows7.0/IFMServerManager.dll",
+      "cwd": "${workspaceFolder}/TomasAI.IFM.Application.ServerManager/bin/Debug/net11.0-windows7.0",
       "console": "internalConsole",
       "stopAtEntry": false,
       "justMyCode": true,
@@ -144,8 +144,8 @@
       "name": "_IFM: Server Manager + Rust (compound)",
       "type": "coreclr",
       "request": "launch",
-      "program": "${workspaceFolder}/TomasAI.IFM.Application.ServerManager/bin/Debug/net10.0-windows7.0/IFMServerManager.dll",
-      "cwd": "${workspaceFolder}/TomasAI.IFM.Application.ServerManager/bin/Debug/net10.0-windows7.0",
+      "program": "${workspaceFolder}/TomasAI.IFM.Application.ServerManager/bin/Debug/net11.0-windows7.0/IFMServerManager.dll",
+      "cwd": "${workspaceFolder}/TomasAI.IFM.Application.ServerManager/bin/Debug/net11.0-windows7.0",
       "console": "internalConsole",
       "stopAtEntry": false,
       "justMyCode": true,
@@ -163,8 +163,8 @@
       "name": "_IFM: Server Manager + eGui Rust (compound)",
       "type": "coreclr",
       "request": "launch",
-      "program": "${workspaceFolder}/TomasAI.IFM.Application.ServerManager/bin/Debug/net10.0-windows7.0/IFMServerManager.dll",
-      "cwd": "${workspaceFolder}/TomasAI.IFM.Application.ServerManager/bin/Debug/net10.0-windows7.0",
+      "program": "${workspaceFolder}/TomasAI.IFM.Application.ServerManager/bin/Debug/net11.0-windows7.0/IFMServerManager.dll",
+      "cwd": "${workspaceFolder}/TomasAI.IFM.Application.ServerManager/bin/Debug/net11.0-windows7.0",
       "console": "internalConsole",
       "stopAtEntry": false,
       "justMyCode": true,
@@ -222,6 +222,27 @@
       }
     },
     {
+      "name": "_IFM: Backtesting shell (compound)",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "E:/IFM/Backtesting/launcher/Launcher/TomasAI.IFM.Application.Backtesting.Launcher.exe",
+      "args": [
+        "--shell",
+        "E:/IFM/Backtesting/launcher/host-config.json",
+        "${env:ProgramFiles}/dotnet/dotnet.exe"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "internalConsole",
+      "stopAtEntry": false,
+      "justMyCode": true,
+      "env": {
+        "DOTNET_ENVIRONMENT": "Backtesting"
+      },
+      "presentation": {
+        "hidden": true
+      }
+    },
+    {
       "name": "_IFM: Backtesting control host (compound)",
       "type": "coreclr",
       "request": "launch",
@@ -234,13 +255,13 @@
       "console": "internalConsole",
       "stopAtEntry": false,
       "justMyCode": true,
-      "envFile": "E:/IFM/Backtesting/launcher/debug-private/handoff.env",
       "env": {
         "DOTNET_ENVIRONMENT": "Backtesting"
       },
       "presentation": {
         "hidden": true
       },
+      "envFile": "E:/IFM/Backtesting/launcher/debug-private/handoff.env",
       "postDebugTask": "Backtesting: Stop API + Rust eGui + Rust Market Data"
     }
   ],
@@ -248,9 +269,9 @@
     {
       "name": "Backtesting: API + Rust eGui + Rust Market Data",
       "configurations": [
-        "_IFM: Backtesting control host (compound)"
+        "_IFM: Backtesting shell (compound)"
       ],
-      "preLaunchTask": "Backtesting: Prepare API + Rust eGui + Rust Market Data",
+      "preLaunchTask": "Backtesting: Prepare lightweight shell",
       "stopAll": true,
       "presentation": {
         "group": "IFM Development",

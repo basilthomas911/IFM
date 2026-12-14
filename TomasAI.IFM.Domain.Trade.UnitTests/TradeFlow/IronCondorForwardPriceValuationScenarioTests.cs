@@ -104,7 +104,7 @@ public sealed class IronCondorForwardPriceValuationScenarioTests(ITestOutputHelp
         var current = Value(future,volatility,CurrentAt);
         decimal Cost(Valuation[] values) => values[0].Price-values[1].Price+values[2].Price-values[3].Price;
         var entryCost = Cost(entry); var baselineCost = Cost(baseline); var currentCost = Cost(current);
-        var discount = (decimal)Math.Exp(-Rate * (ExpiryAt-CurrentAt).TotalDays/365d);
+        var discount = TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.FromDouble(Math.Exp(-Rate * (ExpiryAt-CurrentAt).TotalDays/365d));
         Assert.InRange(current[0].Price-current[1].Price,0m,50m*discount);
         Assert.InRange(current[2].Price-current[3].Price,0m,50m*discount);
         Assert.InRange(currentCost,0m,50m*discount);
@@ -128,7 +128,7 @@ public sealed class IronCondorForwardPriceValuationScenarioTests(ITestOutputHelp
             Subject=new(ActorType.Function,CalculateIronCondorForwardPriceCommand.Actor,CalculateIronCondorForwardPriceCommand.Verb,id.Format()),
             IronCondorForwardPriceInputs = new() { TradeDate=DateOnly.FromDateTime(EntryAt),MaturityDate=DateOnly.FromDateTime(ExpiryAt),
                 OptionLegs=legs.Select((leg,i) => new IronCondorForwardPriceLeg(leg.TradeLegId,leg.ContractId,i>=2,leg.SignedQuantity,
-                    (double)current[i].Price,current[i].Delta,current[i].Price,Multiplier,Currency)).ToArray() } };
+                    TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.ToDouble(current[i].Price),current[i].Delta,current[i].Price,Multiplier,Currency)).ToArray() } };
         var price = IronCondorForwardPriceCalculation.Calculate(request);
         Assert.Equal(price.ForwardPrice,IronCondorLegacyValueInitializers.CalculateForwardPrice(price.PutForwardPricePoints,price.CallForwardPricePoints));
         var completed = new FunctionEventContext<CalculateIronCondorForwardPriceCommand>(typeof(IronCondorForwardPriceCalculatedEvent),request,price).Complete(TimeProvider.System).Completed!;
@@ -179,7 +179,8 @@ public sealed class IronCondorForwardPriceValuationScenarioTests(ITestOutputHelp
             var call=i<2?opposite.Price!.Value:value.Price;
             var put=i<2?value.Price:opposite.Price!.Value;
             Assert.InRange(Math.Abs(call-put-Math.Exp(-Rate*years)*(future-(double)strike)),0,1e-8);
-            return new Valuation((decimal)value.Price,value.Delta,years,result.EngineVersion);
+            // Keep the original fixture's 15-significant-digit prices on either runtime.
+            return new Valuation(TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.FromDouble(value.Price),value.Delta,years,result.EngineVersion);
         }).ToArray();
     }
 

@@ -80,9 +80,9 @@ public sealed class SyntheticLearningTests(ITestOutputHelper output)
             Enumerable.Range(0, k).Select(i => Enumerable.Range(0, d).Select(j => model.Variance(i, j)).ToArray()).ToArray());
     }
 
-    static string EvidenceDirectory()
+    static string EvidenceDirectory([System.Runtime.CompilerServices.CallerFilePath] string source = "")
     {
-        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        var root = new DirectoryInfo(Path.GetDirectoryName(source)!);
         while (root is not null && !File.Exists(Path.Combine(root.FullName, "Documents", "system", "Futures-ITI-Signal-HMM-Design-v0.1.md"))) root = root.Parent;
         if (root is null) throw new InvalidOperationException("Could not find the research workspace for isolated evidence.");
         return Directory.CreateDirectory(Path.Combine(root.FullName, ".test-results", "hmm-c1")).FullName;

@@ -21,7 +21,7 @@ try {
     $runs = if ($VerifyReproducibility) { @('first','repeat') } else { @('first') }
     foreach ($run in $runs) {
         $runPath = Join-Path $destination $run
-        & dotnet research/FuturesItiHmm.Replay.Runner/bin/Release/net10.0/FuturesItiHmm.Replay.Runner.dll --dynamic $Manifest $runPath
+        & dotnet research/FuturesItiHmm.Replay.Runner/bin/Release/net11.0/FuturesItiHmm.Replay.Runner.dll --dynamic $Manifest $runPath
         $runExit = $LASTEXITCODE
         if ($runExit -notin @(0,3)) { throw "Research implementation/fit failed with exit $runExit." }
         Copy-Item -LiteralPath research/pilots/dynamic-v2/calculation-provenance.json -Destination (Join-Path $runPath 'calculation-provenance.json')

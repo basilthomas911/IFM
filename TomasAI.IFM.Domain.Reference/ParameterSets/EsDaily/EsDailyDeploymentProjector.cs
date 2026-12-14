@@ -20,6 +20,7 @@ public sealed class EsDailyDeploymentProjector : ConventionalEventProjector<EsDa
             async (source, execution) =>
             {
                 var fact = (EsDailyDeploymentStateSnapshottedEvent)source;
+                await Typed(context).Store.ProjectOwnershipAsync(fact.Definition, execution.CancellationToken).ConfigureAwait(false);
                 if (fact.MarketPermissionPreparationOnly) return new EventProjectionApplyResult(EventProjectionApplyOutcome.Applied);
                 var offered = fact.Definition;
                 var current = await Typed(context).Store.ReadAsync(offered.Id, execution.CancellationToken).ConfigureAwait(false);
@@ -36,7 +37,8 @@ public sealed class EsDailyDeploymentProjector : ConventionalEventProjector<EsDa
                 if (!result.Success) throw new InvalidOperationException($"ES_DAILY.DEPLOYMENT_ADVANCE_PENDING: {result.ErrorMessage}");
                 return new EventProjectionApplyResult(EventProjectionApplyOutcome.Applied);
             }, _ => null, (_, _) => null, publishProcessingEvent: false, useDurableReplay: true, publishTerminalEvent: false)
-            .WithReadModelRebuild(static (_, _) => Task.CompletedTask)];
+            .WithReadModelRebuild((source, token) => Typed(context).Store.ProjectOwnershipAsync(
+                ((EsDailyDeploymentStateSnapshottedEvent)source).Definition, token))];
     }
     public override IReadOnlyCollection<EventProjectionDescriptor> ProjectionDescriptors => descriptors;
     static IEsDailyDeploymentContext Typed(ICommandActorContext<EsDailyDeploymentCommandActor> context)

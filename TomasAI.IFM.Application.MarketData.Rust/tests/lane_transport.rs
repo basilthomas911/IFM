@@ -6498,16 +6498,16 @@ async fn native_options_group_case(
         let output = std::fs::File::create(&log).unwrap();
         let mut command = std::process::Command::new("dotnet");
         if discovery_mode == 5 {
-            command.arg(project.join("qualification/NativeOwnershipBridge/bin/Debug/net10.0/NativeOwnershipBridge.dll")).arg("--owner-live-discovery");
+            command.arg(project.join("qualification/NativeOwnershipBridge/bin/Debug/net11.0/NativeOwnershipBridge.dll")).arg("--owner-live-discovery");
         } else if discovery_mode == 9 {
             command.arg(
                 project.join(
-                    "qualification/OwnerBrowserBridge/bin/Debug/net10.0/OwnerBrowserBridge.dll",
+                    "qualification/OwnerBrowserBridge/bin/Debug/net11.0/OwnerBrowserBridge.dll",
                 ),
             );
         } else {
             command.arg(project.join(
-                "qualification/OwnerPreparationBridge/bin/Debug/net10.0/OwnerPreparationBridge.dll",
+                "qualification/OwnerPreparationBridge/bin/Debug/net11.0/OwnerPreparationBridge.dll",
             ));
         }
         // Qualification can exercise the exact packaged release DLL without

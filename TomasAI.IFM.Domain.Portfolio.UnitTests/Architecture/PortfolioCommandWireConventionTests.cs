@@ -2,6 +2,7 @@ using System.Reflection;
 using FluentAssertions;
 using MessagePack;
 using TomasAI.IFM.Domain.Portfolio.Shared.Commands;
+using TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily;
 
 namespace TomasAI.IFM.Domain.Portfolio.UnitTests.Architecture;
 
@@ -10,6 +11,15 @@ public sealed class PortfolioCommandWireConventionTests
 {
     public static TheoryData<Type> CommandTypes => new()
     {
+        typeof(ArmEsDailyExecutionCommand),
+        typeof(PrepareEsDailyExecutionGrantCommand),
+        typeof(SubmitEsDailyOpeningCommand),
+        typeof(SubmitEsDailyClosingCommand),
+        typeof(RecordEsDailySubmissionOutcomeCommand),
+        typeof(AbortEsDailySubmissionCommand),
+        typeof(AdoptEsDailyExposureEvidenceCommand),
+        typeof(AdoptEsDailySubmissionRecoveryCommand),
+        typeof(DisarmEsDailyExecutionCommand),
         typeof(RetirePortfolioCommand),
         typeof(AddFundToPortfolioCommand),
         typeof(DeleteDraftPortfolioCommand),

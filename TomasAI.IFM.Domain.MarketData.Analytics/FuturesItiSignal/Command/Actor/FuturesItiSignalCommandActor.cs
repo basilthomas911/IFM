@@ -470,6 +470,15 @@ public class FuturesItiSignalCommandActor(ICommandActorContext<FuturesItiSignalC
         return await ResidentStore!.ProveEpochHandoffAsync(stream, priorEpoch, priorOrdinal, nextEpoch, token).ConfigureAwait(false);
     }
 
+    /// <summary>Read-only downstream recovery from the original sealed source journal, in bounded pages.</summary>
+    public async ValueTask<IReadOnlyList<TomasAI.IFM.Domain.MarketData.Analytics.Shared.Commands.GenerateFuturesItiSignalCommand>> ReadProcessedEpochTailAsync(
+        string stream, Guid prior, long after, Guid next, CancellationToken token)
+    {
+        if (ResidentStore is null || prior == next) return [];
+        return !retiredSources.TryGetValue((stream, prior), out var final) ? []
+            : await ResidentStore.ReadSealedTailAsync(stream, prior, after, final, next, token).ConfigureAwait(false);
+    }
+
     /// <summary>Positive original-source proof used only to settle retained upstream recovery deliveries.</summary>
     public async ValueTask<bool> ProveProcessedOriginalAsync(
         TomasAI.IFM.Domain.MarketData.Feed.Shared.FuturesMarketPrice.Events.FuturesMarketPriceUpdatedRealtimeEvent source,

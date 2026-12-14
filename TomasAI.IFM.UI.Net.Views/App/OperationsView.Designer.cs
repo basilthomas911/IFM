@@ -159,7 +159,7 @@ partial class OperationsView
         //
         lstStrategyWorkflows.BackColor = Color.Black;
         lstStrategyWorkflows.BorderStyle = BorderStyle.None;
-        lstStrategyWorkflows.Columns.AddRange([colTime, colSignalEvent, colTrend, colPrice, colPipelineState, colWorkflowEndState]);
+        lstStrategyWorkflows.Columns.AddRange(new ColumnHeader[] { colTime, colSignalEvent, colTrend, colPrice, colPipelineState, colWorkflowEndState });
         lstStrategyWorkflows.Dock = DockStyle.Fill;
         lstStrategyWorkflows.ForeColor = Color.White;
         lstStrategyWorkflows.FullRowSelect = true;
@@ -262,19 +262,7 @@ partial class OperationsView
         ResumeLayout(false);
     }
 
-    static void ConfigurePlaceholder(TabPage page, string title, string message)
-    {
-        page.BackColor = Color.Black;
-        page.Text = title;
-        var label = new Label
-        {
-            Dock = DockStyle.Fill,
-            ForeColor = Color.Silver,
-            Text = message,
-            TextAlign = ContentAlignment.MiddleCenter
-        };
-        page.Controls.Add(label);
-    }
+
 
     TabControl operationsTabs = null!;
     TabPage tabStrategy = null!;

@@ -74,6 +74,13 @@ public sealed class PortfolioAuthorityFence(IPostgresEventTransaction transactio
         using var lockTrace = FinancialTelemetry.ActivitySource.StartActivity("financial.portfolio_fence.lock_authority");
         var rows = await (db.QueryAsync(PortfolioDbSql.Financial_PortfolioAuthorityFence_Select02, [portfolioId], r => (Book: Decode<FinancialBookConfiguration>(r.GetString(0)), Epoch: r.GetInt64(1), Revision: r.GetInt64(2), State: r.GetString(3)), ct)).ConfigureAwait(false);
         lockTrace?.Stop();
+        if (changesAuthority)
+        {
+            var grants = await db.QueryAsync(PortfolioDbSql.Financial_EsDailyStandingGrant_ReadActive, [portfolioId],
+                row => row.GetGuid(0), ct).ConfigureAwait(false);
+            Require(grants.Count == 0, FinancialReasons.AuthorityRevoked,
+                "Disarm, fence and reconcile the standing execution grant before replacing Portfolio/Fund authority.");
+        }
         if (domainEvent is IFundRiskAuthorizedEvent { FinancialAuthorization: { } authorization })
         {
             using var validateTrace = FinancialTelemetry.ActivitySource.StartActivity("financial.portfolio_fence.validate_authorization");

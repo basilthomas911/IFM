@@ -55,7 +55,7 @@ internal static class HostRecoveryVerificationRunner
             .GetCustomAttributes(typeof(System.Reflection.AssemblyConfigurationAttribute), false)
             .Cast<System.Reflection.AssemblyConfigurationAttribute>().Single().Configuration;
         var workerPath = Path.Combine(root.FullName, "TomasAI.IFM.Application.MarketData.Host.Worker",
-            "bin", configuration, "net10.0", "TomasAI.IFM.Application.MarketData.Host.Worker.dll");
+            "bin", configuration, "net11.0", "TomasAI.IFM.Application.MarketData.Host.Worker.dll");
 
         await using var owner = new KestrelWebApplicationFactory<ApiServerEntryPoint>();
         var factory = owner.WithWebHostBuilder(builder => builder

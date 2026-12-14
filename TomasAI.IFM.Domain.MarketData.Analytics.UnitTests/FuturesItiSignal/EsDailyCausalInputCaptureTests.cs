@@ -27,6 +27,27 @@ public sealed class EsDailyCausalInputCaptureTests
     }
 
     [Fact]
+    public void Continuous_EMA_and_contract_ATR_freeze_a_common_bar_candidate_without_equating_their_UUIDs()
+    {
+        var pair=Pair(End,7);
+        var continuous=MarketSeriesIdentity.ForFuturesSeries(new("ES","calendar-front","unadjusted",1));
+        var ema=pair.Ema with {Price=6000,Metadata=pair.Ema.Metadata with {SignalKey=pair.Ema.Metadata.SignalKey with {MarketSeriesIdentity=continuous}}};
+        var atr=pair.Atr with {FuturesPrice=6000,Metadata=pair.Atr.Metadata! with {ObservationId=new(Guid.NewGuid())}};
+        var capture=new EsDailyCausalInputCapture();
+        var candidate=capture.Capture(Contract,Date,End.AddSeconds(2),Raw(End.AddSeconds(2)),ema,atr);
+        Assert.NotNull(candidate);Assert.Equal(ema.Metadata.ObservationId.Value,candidate.Observation.EmaObservationId);
+        Assert.Equal(atr.Metadata!.SourceSequence,candidate.Atr.SourceSequence);
+        Assert.NotEqual(ema.Metadata.ObservationId,atr.Metadata.ObservationId);
+        var original=new GenerateFuturesItiSignalCommand {EsDailyInputs=candidate};
+        var wire=TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.State.FuturesItiJournalEnvelope.Encode(original);
+        Assert.Equal(candidate,TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.State.FuturesItiJournalEnvelope.Decode(wire,0).EsDailyInputs);
+        Assert.Null(new EsDailyCausalInputCapture().Capture(Contract,Date,End.AddSeconds(2),Raw(End.AddSeconds(2)),ema,
+            atr with {Metadata=atr.Metadata with {SourceSequence=8}}));
+        Assert.Null(new EsDailyCausalInputCapture().Capture(Contract,Date,End.AddSeconds(2),Raw(End.AddSeconds(2)),ema,
+            atr with {FuturesPrice=6001}));
+    }
+
+    [Fact]
     public void Newly_published_common_cohort_is_retained_during_legacy_morning_one_second_delay_without_changing_legacy_admission()
     {
         var capture = new EsDailyCausalInputCapture(); var pair = Pair(End, 1); var at = End.AddMilliseconds(500); var legacy = Raw(at);

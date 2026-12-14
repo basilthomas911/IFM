@@ -10,10 +10,19 @@ param(
     [Parameter(Mandatory=$true)][string]$ReportPath,
     [Guid]$OperationId = [Guid]::NewGuid(),
     [ValidateRange(1,1440)][int]$PhysicalTimeoutMinutes = 180,
+    [ValidateRange(0,86400)][double]$PreparationElapsedSeconds = 0,
+    [ValidateRange(0,60)][int]$CleanupReserveMinutes = 0,
     [ValidateSet('Historical','SyntheticControlled')][string]$EvidenceKind = 'Historical'
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+$verificationClock = [Diagnostics.Stopwatch]::StartNew()
+. (Join-Path $PSScriptRoot 'Get-BacktestingVerificationBudget.ps1')
+function Get-VerificationBudget {
+    Get-BacktestingVerificationBudget -ElapsedSeconds $verificationClock.Elapsed.TotalSeconds -TotalSeconds ($PhysicalTimeoutMinutes * 60) -PreparationElapsedSeconds $PreparationElapsedSeconds -CleanupReserveSeconds ($CleanupReserveMinutes * 60)
+}
+function Assert-VerificationBudget { if ((Get-VerificationBudget).Expired) { throw 'BACKTEST.VERIFICATION.TOTAL_DEADLINE_EXCEEDED' } }
+if ((Get-VerificationBudget).StopRequired) { throw 'Insufficient total verification budget for admission and joined cleanup.' }
 if (-not [IO.Path]::IsPathRooted($ConfigurationPath) -or -not [IO.Path]::IsPathRooted($ReportPath)) { throw 'Absolute configuration and evidence paths are required.' }
 if ($InitialCapitalUsd -le 0 -or $OperationId -eq [Guid]::Empty -or $RequiredClosedPolicies.Count -eq 0) { throw 'Explicit positive capital, operation and required policy coverage are required.' }
 foreach ($hash in @($SourceManifestSha256,$StrategyPresetSha256)) {
@@ -31,8 +40,14 @@ $evidenceRoot = [IO.Path]::GetFullPath((Join-Path $config.StateRoot 'qualificati
 if (-not [IO.Path]::GetFullPath($ReportPath).StartsWith($evidenceRoot,[StringComparison]::OrdinalIgnoreCase) -or (Test-Path -LiteralPath $ReportPath)) { throw 'Evidence must be a new file inside the dedicated qualification directory.' }
 $headers = @{ Authorization = 'Bearer ' + ([IO.File]::ReadAllText($config.ControlTokenPath)).Trim() }
 $base = 'http://127.0.0.1:' + $config.Port + '/api/backtesting'
-function Get-Control([string]$Path) { Invoke-RestMethod -Method Get -Uri ($base + $Path) -Headers $headers -TimeoutSec 30 }
-function Post-Control([string]$Path, $Body) { Invoke-RestMethod -Method Post -Uri ($base + $Path) -Headers $headers -ContentType 'application/json' -Body ($Body | ConvertTo-Json -Depth 10 -Compress) -TimeoutSec 30 }
+function Get-Control([string]$Path) { Assert-VerificationBudget; Invoke-RestMethod -Method Get -Uri ($base + $Path) -Headers $headers -TimeoutSec ([Math]::Max(1, [Math]::Min(30, [Math]::Floor((Get-VerificationBudget).RemainingSeconds)))) }
+function Post-Control([string]$Path, $Body) { Assert-VerificationBudget; Invoke-RestMethod -Method Post -Uri ($base + $Path) -Headers $headers -ContentType 'application/json' -Body ($Body | ConvertTo-Json -Depth 10 -Compress) -TimeoutSec ([Math]::Max(1, [Math]::Min(30, [Math]::Floor((Get-VerificationBudget).RemainingSeconds)))) }
+function Assert-AcceptedIdentity($Current) {
+    if ($null -eq $Current -or $Current.RunId -ne $accepted.RunId -or $Current.Generation -ne $accepted.Generation -or
+        $Current.RequestSha256 -cne $accepted.RequestSha256 -or $Current.TargetRegistrySha256 -cne $accepted.TargetRegistrySha256) {
+        throw 'The accepted run changed during total-budget supervision.'
+    }
+}
 function Test-NonemptyGuid($Value) {
     $parsed=[Guid]::Empty
     return $null -ne $Value -and [Guid]::TryParse([string]$Value,[ref]$parsed) -and $parsed -ne [Guid]::Empty
@@ -54,26 +69,37 @@ try {
         throw 'Synthetic controlled inputs require an explicitly labelled controlled execution report.'
     }
     $input = [ordered]@{OperationId=$OperationId;StartDate=$StartDate;EndDateInclusive=$EndDateInclusive;InitialCapitalUsd=$InitialCapitalUsd;SourceManifestSha256=$SourceManifestSha256;StrategyPresetSha256=$StrategyPresetSha256}
+    if ((Get-VerificationBudget).StopRequired) { throw 'Insufficient total verification budget before admission.' }
     $accepted = Post-Control '/start' $input
     $runId = [string]$accepted.RunId
     if ([Guid]::Parse($runId) -eq [Guid]::Empty) { throw 'Start did not return an actual run identity.' }
     $retry = Post-Control '/start' $input
     if ($retry.RunId -ne $accepted.RunId -or $retry.Generation -ne $accepted.Generation -or $retry.RequestSha256 -cne $accepted.RequestSha256) { throw 'Retrying the accepted operation changed its run identity.' }
     $report['Input']=$input; $report['Accepted']=$accepted; $report['IdempotentStartRetry']=$true
-    $deadline = [DateTime]::UtcNow.AddMinutes($PhysicalTimeoutMinutes)
+    $report['BudgetStopRequested']=$false
+    $report['WorkerBudgetRemainingSecondsAtAdmission']=(Get-VerificationBudget).WorkerRemainingSeconds
     $previous = ''
     do {
         $run = Get-Control ('/runs/' + $runId)
+        Assert-AcceptedIdentity $run
+        Assert-VerificationBudget
         $report['LastObservedRun']=$run
         if ($run.Stage -ne $previous) { Write-Output ('Backtesting ' + $runId + ': ' + $run.Stage); $previous=$run.Stage }
         if ($run.IsTerminal) { break }
-        if ([DateTime]::UtcNow -ge $deadline) { throw 'The actual worker exceeded its physical qualification deadline.' }
+        if ((Get-VerificationBudget).StopRequired -and -not $report['BudgetStopRequested']) {
+            $report['BudgetStopRequested']=$true
+            if ($run.Stage -ne 'Stopping') {
+                $report['SafetyStop']=Post-Control '/stop' @{RunId=$accepted.RunId;Generation=$accepted.Generation;ExpectedRevision=$run.Revision;OperationId=[Guid]::NewGuid()}
+            }
+        }
         Start-Sleep -Milliseconds 1000
     } while ($true)
-    Wait-BacktestingWorkerJoin -ReadStatus { Get-Control '/status' } -Accepted $accepted -DeadlineUtc $deadline
+    Wait-BacktestingWorkerJoin -ReadStatus { Get-Control '/status' } -Accepted $accepted -DeadlineUtc ([DateTime]::MinValue.AddSeconds($PhysicalTimeoutMinutes * 60 - $PreparationElapsedSeconds)) -UtcNow { [DateTime]::MinValue.AddSeconds($verificationClock.Elapsed.TotalSeconds) }
     $report['WorkerJoined']=$true
     $output = Get-Control ('/runs/' + $runId + '/output')
     $report['Terminal']=$run; $report['Output']=$output
+    Assert-VerificationBudget
+    if ($report['BudgetStopRequested']) { throw 'The total verification budget required Stop; this attempt cannot pass.' }
     Assert-BacktestingRuntimePackagesUnchanged $report['RuntimePackages'] $config
     if ($run.Stage -ne 'Completed' -or $null -eq $output.Completion -or -not $output.Completion.FinancialReconciled) { throw 'The actual run did not complete with all required reconciliations; inspect retained failure and subscription evidence.' }
     $financial = $output.Results.Financial
@@ -97,6 +123,7 @@ try {
         if ($closed.Count -eq 0) { throw ('No actual fully opened and closed strategy trade proves policy ' + $policy) }
     }
     $report['Result']='Passed'
+    Assert-VerificationBudget
 }
 catch {
     $report['Error']=$_.Exception.Message
@@ -105,6 +132,7 @@ catch {
     if ($runId) {
         try {
             $current=Get-Control ('/runs/' + $runId)
+            Assert-AcceptedIdentity $current
             if (-not $current.IsTerminal -and $current.Stage -ne 'Stopping') {
                 $report['SafetyStop']=Post-Control '/stop' @{RunId=$runId;Generation=$current.Generation;ExpectedRevision=$current.Revision;OperationId=[Guid]::NewGuid()}
             }
@@ -113,9 +141,12 @@ catch {
     throw
 }
 finally {
+    $report['TotalBudget']=Get-VerificationBudget
+    if ($report['TotalBudget'].Expired) { $report['Result']='Failed'; $report['Error']='BACKTEST.VERIFICATION.TOTAL_DEADLINE_EXCEEDED' }
     [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($ReportPath)) | Out-Null
     $bytes=[Text.UTF8Encoding]::new($false).GetBytes(($report | ConvertTo-Json -Depth 60))
     $file=[IO.File]::Open($ReportPath,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::Read)
     try { $file.Write($bytes,0,$bytes.Length); $file.Flush($true) } finally { $file.Dispose() }
 }
+if ($report['Result'] -ne 'Passed') { throw 'The verification did not finish within its total physical budget.' }
 Write-Output ("Actual public {0} policy opening/closing and financial/subscription reconciliation passed." -f $EvidenceKind)

@@ -23,6 +23,7 @@ public sealed record EsDailyEntryEvidence
 
 /// <summary>Ordered full-threshold monitoring checkpoint; exit intent is latched until actual closure settles.</summary>
 [MessagePackObject]
+[MessagePackFormatter(typeof(TomasAI.IFM.Framework.Serialization.NullableTailArrayFormatter<EsDailyPositionMonitoring>), 21)]
 public sealed record EsDailyPositionMonitoring
 {
     [Key(0)] public Guid DecisionId { get; init; }
@@ -46,4 +47,7 @@ public sealed record EsDailyPositionMonitoring
     [Key(18)] public long? ExitNs { get; init; }
     [Key(19)] public DateTime FlattenUtc { get; init; }
     [Key(20)] public Guid SourceEpoch { get; init; }
+    [Key(21)]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EsDailyCashDrawdown? CashDrawdown { get; init; }
 }

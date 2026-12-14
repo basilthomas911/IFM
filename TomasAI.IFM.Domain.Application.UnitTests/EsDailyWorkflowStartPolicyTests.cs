@@ -11,6 +11,25 @@ namespace TomasAI.IFM.Domain.Application.UnitTests;
 public sealed class EsDailyWorkflowStartPolicyTests
 {
     [Theory]
+    [InlineData(TimeFrameType.Daily)]
+    [InlineData(TimeFrameType.Weekly)]
+    [InlineData(TimeFrameType.Monthly)]
+    public async Task Selected_ES_execution_keeps_analysis_updates_visible_without_authorizing_legacy_orders(TimeFrameType horizon)
+    {
+        var options = new IntrinsicTimeStrategyWorkflowOptions { Enabled = true, EsDailyOnly = true, PublishAnalysisUpdates = true,
+            ExecuteDevelopmentOpenings = true };
+        var api = DispatchProxy.Create<IParameterSetsApi, AssignmentProxy>();
+        var policy = new EsDailyWorkflowStartPolicy(options, api, () => throw new InvalidOperationException("Analysis does not resolve a trading assignment."), esDailyOnly: true);
+        Assert.True(policy.Enabled);
+        // The completion bridge turns this suppression result into AnalysisOnly,
+        // which clears opening evidence and is refused by the opening factory.
+        Assert.True(await policy.SuppressLegacyTriggerAsync(new("ES20261218", new(2026,12,10), horizon), DateTime.UnixEpoch));
+        Assert.Equal(0, ((AssignmentProxy)(object)api).Calls);
+        Assert.True(options.EsDailyOnly); Assert.True(options.OpeningExecutionsEnabled);
+        options.Enabled = false;
+        Assert.False(policy.Enabled);
+    }
+    [Theory]
     [InlineData("ES20261218", TimeFrameType.Daily)]
     [InlineData("ES20261218", TimeFrameType.Weekly)]
     [InlineData("ES20261218", TimeFrameType.Monthly)]

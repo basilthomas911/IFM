@@ -1,3 +1,4 @@
+using TomasAI.IFM.Shared.AlgoMath;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.Common;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesBbSignal;
@@ -81,9 +82,9 @@ public static class RegimeDiscoverySignalCacheAdapter
         ArgumentNullException.ThrowIfNull(signal);
         var metadata = Metadata(signal.Metadata, signal.ContractId, signal.TimePeriod, signal.ValueDate,
             signal.Timestamp, "adx-v1", timeProvider);
-        Publish(metadata, RegimeDiscoverySignalMetric.Adx14, (decimal)signal.AdxValue, true);
-        Publish(metadata, RegimeDiscoverySignalMetric.PlusDi14, (decimal)signal.PlusDI, true);
-        Publish(metadata, RegimeDiscoverySignalMetric.MinusDi14, (decimal)signal.MinusDI, true);
+        Publish(metadata, RegimeDiscoverySignalMetric.Adx14, DecimalCompatibility.FromDouble(signal.AdxValue), true);
+        Publish(metadata, RegimeDiscoverySignalMetric.PlusDi14, DecimalCompatibility.FromDouble(signal.PlusDI), true);
+        Publish(metadata, RegimeDiscoverySignalMetric.MinusDi14, DecimalCompatibility.FromDouble(signal.MinusDI), true);
     }
 
     /// <summary>Publishes Wilder ATR14 and its warm baseline ratio.</summary>
@@ -96,10 +97,10 @@ public static class RegimeDiscoverySignalCacheAdapter
             LatestAtrSignals.AddOrUpdate((signal.ContractId, signal.TimePeriod), signal with { Metadata = metadata },
                 (_, current) => metadata.MarketDataAsOfUtc >= current.Metadata!.MarketDataAsOfUtc ? signal with { Metadata = metadata } : current);
         var qualified = signal is { IsWarm: true, AtrValue: > 0, AtrBaseline: > 0, AtrRatio: > 0, Metadata.IsValid: true };
-        Publish(metadata, RegimeDiscoverySignalMetric.Atr14, (decimal)signal.AtrValue, qualified);
-        if (qualified) LatestAtr[(signal.ContractId, signal.TimePeriod)] = (decimal)signal.AtrValue;
+        Publish(metadata, RegimeDiscoverySignalMetric.Atr14, DecimalCompatibility.FromDouble(signal.AtrValue), qualified);
+        if (qualified) LatestAtr[(signal.ContractId, signal.TimePeriod)] = DecimalCompatibility.FromDouble(signal.AtrValue);
         PublishNullable(metadata, RegimeDiscoverySignalMetric.AtrBaselineRatio,
-            signal.AtrRatio is { } ratio ? (decimal)ratio : null, qualified);
+            signal.AtrRatio is { } ratio ? DecimalCompatibility.FromDouble(ratio) : null, qualified);
     }
 
     /// <summary>Publishes RSI14 and its slope.</summary>
@@ -111,8 +112,8 @@ public static class RegimeDiscoverySignalCacheAdapter
             return;
         var metadata = Metadata(signal.Metadata, signal.ContractId, signal.TimePeriod, signal.ValueDate,
             signal.Timestamp, "rsi-v1", timeProvider);
-        Publish(metadata, RegimeDiscoverySignalMetric.Rsi14, (decimal)signal.RSI, true);
-        Publish(metadata, RegimeDiscoverySignalMetric.Rsi14Slope, (decimal)signal.RSISlope, true);
+        Publish(metadata, RegimeDiscoverySignalMetric.Rsi14, DecimalCompatibility.FromDouble(signal.RSI), true);
+        Publish(metadata, RegimeDiscoverySignalMetric.Rsi14Slope, DecimalCompatibility.FromDouble(signal.RSISlope), true);
     }
 
     /// <summary>Publishes the conventional MACD histogram.</summary>
@@ -122,7 +123,7 @@ public static class RegimeDiscoverySignalCacheAdapter
         var metadata = Metadata(signal.Metadata, signal.ContractId, signal.TimePeriod, signal.ValueDate,
             signal.Timestamp, "macd-v1", timeProvider);
         Publish(metadata, RegimeDiscoverySignalMetric.MacdHistogram,
-            (decimal)(signal.MacdLine - signal.SignalLine), true);
+            DecimalCompatibility.FromDouble(signal.MacdLine - signal.SignalLine), true);
     }
 
     /// <summary>Publishes current ITI direction, threshold progress, reversal progress, and price.</summary>
@@ -132,11 +133,11 @@ public static class RegimeDiscoverySignalCacheAdapter
         ArgumentNullException.ThrowIfNull(signal);
         var metadata = Synthetic(signal.ContractId, signal.TimePeriod, signal.ValueDate,
             signal.IntrinsicTime, calculatedAtUtc, sourceSequence, MarketAnalyticsSignalKind.Iti, "iti-v1");
-        Publish(metadata, RegimeDiscoverySignalMetric.CurrentPrice, (decimal)signal.IntrinsicPrice, true);
+        Publish(metadata, RegimeDiscoverySignalMetric.CurrentPrice, DecimalCompatibility.FromDouble(signal.IntrinsicPrice), true);
         Publish(metadata, RegimeDiscoverySignalMetric.ItiDirection,
             signal.IntrinsicTimeTrend.ToString().Contains("Up", StringComparison.OrdinalIgnoreCase) ? 1m : -1m, true);
-        Publish(metadata, RegimeDiscoverySignalMetric.ItiBandLevel, (decimal)signal.BandLevel, true);
-        Publish(metadata, RegimeDiscoverySignalMetric.ItiReversalLevel, (decimal)signal.ReversalLevel, true);
+        Publish(metadata, RegimeDiscoverySignalMetric.ItiBandLevel, DecimalCompatibility.FromDouble(signal.BandLevel), true);
+        Publish(metadata, RegimeDiscoverySignalMetric.ItiReversalLevel, DecimalCompatibility.FromDouble(signal.ReversalLevel), true);
     }
 
     /// <summary>Publishes optional signed TDI confirmation evidence.</summary>

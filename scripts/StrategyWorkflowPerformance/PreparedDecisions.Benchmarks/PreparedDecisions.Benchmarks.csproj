@@ -1,13 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14.0</LangVersion><TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="BenchmarkDotNet" Version="0.15.8" />
+    <PackageReference Include="BenchmarkDotNet" Version="0.16.0-preview.2" />
     <ProjectReference Include="../../../TomasAI.IFM.Domain.Trade/TomasAI.IFM.Domain.Trade.csproj" />
     <Compile Include="../../../TomasAI.IFM.Domain.Trade.Benchmarks/Program.cs" Link="Program.cs" />
     <Compile Include="../../../TomasAI.IFM.Domain.Trade.Benchmarks/PreparedWorkflowSelectionBenchmarks.cs" Link="PreparedWorkflowSelectionBenchmarks.cs" />

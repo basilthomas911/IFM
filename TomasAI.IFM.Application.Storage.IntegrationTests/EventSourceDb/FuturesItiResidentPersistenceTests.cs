@@ -56,6 +56,26 @@ public sealed class FuturesItiResidentPersistenceTests(ResidentActorPilotFixture
     }
 
     [Fact]
+    public async Task Original_tail_pages_are_keyed_ordered_bounded_and_survive_writer_restart()
+    {
+        var database = fixture.Database.Events;
+        var seed = Input();
+        var originals = Enumerable.Range(1, 90).Select(i => seed with
+            { CommandId = Guid.NewGuid(), Ordinal = i, Payload = BitConverter.GetBytes(i) }).ToArray();
+        await using (var owner = await FuturesItiResidentCoordinator.OpenAsync(database))
+        {
+            await owner.AppendInputsAsync(originals.Reverse().ToArray());
+            await owner.AppendInputsAsync([seed with { CommandId = Guid.NewGuid(), Epoch = Guid.NewGuid(), Ordinal = 11, Payload = [99] }]);
+            var first = await owner.ExecuteAsync((tx, token) => database.ReadOriginalFuturesItiRangeAsync(tx, seed.Stream, seed.Epoch, 10, 90, 64, token));
+            Assert.Equal(Enumerable.Range(11, 64), first.Select(row => BitConverter.ToInt32(row.Payload)));
+        }
+        await using var restarted = await FuturesItiResidentCoordinator.OpenAsync(database);
+        var final = await restarted.ExecuteAsync((tx, token) => database.ReadOriginalFuturesItiRangeAsync(tx, seed.Stream, seed.Epoch, 74, 90, 64, token));
+        Assert.Equal(Enumerable.Range(75, 16), final.Select(row => BitConverter.ToInt32(row.Payload)));
+        Assert.Equal(originals[10].Payload, (await restarted.ReadOriginalSourceAsync(seed.Stream, seed.Epoch, 11)).Single().Payload);
+    }
+
+    [Fact]
     public async Task Exclusive_writer_fences_ordinary_transactions_and_releases_on_disposal()
     {
         var database = fixture.Database.Events;

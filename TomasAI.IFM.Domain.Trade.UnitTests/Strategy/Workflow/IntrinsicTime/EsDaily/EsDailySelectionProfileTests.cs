@@ -8,6 +8,7 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime.EsD
 public sealed class EsDailySelectionProfileTests
 {
     [Theory]
+    [InlineData(EsDailyPolicyIds.MorningBear, "Short", RegimeDirection.Down)]
     [InlineData(EsDailyPolicyIds.Morning, "Long", RegimeDirection.Up)]
     [InlineData(EsDailyPolicyIds.BullFade, "Short", RegimeDirection.Up)]
     [InlineData(EsDailyPolicyIds.BearExtension, "Short", RegimeDirection.Down)]

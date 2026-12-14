@@ -23,6 +23,7 @@ public sealed class ReplayCausalBarrier
     Work? activeRoot;
     long sequence;
     bool fenced;
+    Exception? failure;
     Guid frameId;
     public ReplayGeneration Identity { get; }
 
@@ -85,6 +86,7 @@ public sealed class ReplayCausalBarrier
     {
         lock (sync)
         {
+            if (failure is not null) return Task.FromException(failure);
             if (fenced) return Task.FromException(new InvalidOperationException("REPLAY.GENERATION_FENCED"));
             return quiescent.Task.WaitAsync(physicalCancellation);
         }
@@ -103,6 +105,7 @@ public sealed class ReplayCausalBarrier
             Task signal;
             lock (sync)
             {
+                if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
                 root.RequireOwner(this);
                 if (!ReferenceEquals(activeRoot, root) || !outstanding.Contains(root))
                     throw new InvalidOperationException("REPLAY.BOUNDARY_REQUIRES_ACTIVE_ROOT");
@@ -133,6 +136,7 @@ public sealed class ReplayCausalBarrier
 
     void RequireGeneration(ReplayGeneration identity)
     {
+        if (failure is not null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
         if (fenced || identity != Identity) throw new InvalidOperationException("REPLAY.GENERATION_FENCED");
     }
 
@@ -158,6 +162,7 @@ public sealed class ReplayCausalBarrier
     {
         readonly ReplayCausalBarrier owner;
         bool completed;
+        bool failed;
         internal Work(ReplayCausalBarrier owner) => (this.owner, FrameId, FrameSequence) = (owner, owner.frameId, owner.sequence);
         /// <summary>Stable root identity shared by children and persisted message origins.</summary>
         public Guid FrameId { get; }
@@ -205,11 +210,26 @@ public sealed class ReplayCausalBarrier
             }
         }
 
+        /// <summary>Preserves this outstanding ticket and faults current/future waits; never certifies completion.</summary>
+        public void ReportFailure(Exception error)
+        {
+            ArgumentNullException.ThrowIfNull(error);
+            lock (owner.sync)
+            {
+                if (completed) throw new InvalidOperationException("REPLAY.COMPLETED_WORK_CANNOT_FAIL");
+                failed = true;
+                owner.failure ??= error;
+                owner.quiescent.TrySetException(owner.failure);
+                owner.NotifyChanged();
+            }
+        }
+
         /// <summary>Call only after durable commit and registration of all downstream effects.</summary>
         public void CompleteAfterDurableEffectsRegistered()
         {
             lock (owner.sync)
             {
+                if (failed) throw new InvalidOperationException("REPLAY.FAILED_WORK_CANNOT_COMPLETE", owner.failure);
                 if (completed) return; // Transport acknowledgement retries are idempotent.
                 completed = true;
                 owner.outstanding.Remove(this);

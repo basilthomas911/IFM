@@ -332,3 +332,29 @@ fn unnamed_enum_labels_remain_strings_in_monitor_publications_recursively() {
         999
     );
 }
+
+/// Morning bearish appends evidence and cash high-water state without changing old positions.
+#[test]
+fn morning_bear_entry_and_drawdown_decode_with_legacy_slots_preserved() {
+    let legacy_decision = EsDailyEntryDecision::from_backend(&rmpv::Value::Array(vec![rmpv::Value::Nil; 19])).unwrap();
+    assert!(legacy_decision.morning_bear.is_none());
+    let mut fields = vec![rmpv::Value::Nil; 19];
+    fields.push(rmpv::Value::Array(vec![
+        rmpv::Value::Array(vec![rmpv::Value::Nil; 10]),
+        rmpv::Value::Array(vec!["10".into(), "2000".into()]),
+    ]));
+    let decision = EsDailyEntryDecision::from_backend(&rmpv::Value::Array(fields)).unwrap();
+    let policy = decision.morning_bear.unwrap().policy.unwrap();
+    assert_eq!(policy.minimum_signal_atr.unwrap().0, "10");
+    assert_eq!(policy.trailing_drawdown_usd.unwrap().0, "2000");
+
+    let legacy = EsDailyPositionMonitoring::from_backend(&rmpv::Value::Array(vec![rmpv::Value::Nil; 21])).unwrap();
+    assert!(legacy.cash_drawdown.is_none());
+    let mut fields = vec![rmpv::Value::Nil; 21];
+    fields.push(rmpv::Value::Array(vec!["2000".into(), "2.60".into(), "500".into()]));
+    let current = EsDailyPositionMonitoring::from_backend(&rmpv::Value::Array(fields)).unwrap();
+    let cash = current.cash_drawdown.unwrap();
+    assert_eq!(cash.maximum_usd.unwrap().0, "2000");
+    assert_eq!(cash.opening_costs_usd.unwrap().0, "2.60");
+    assert_eq!(cash.peak_marked_pnl.unwrap().0, "500");
+}

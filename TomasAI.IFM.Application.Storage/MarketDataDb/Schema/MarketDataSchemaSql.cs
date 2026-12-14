@@ -3,6 +3,7 @@ namespace TomasAI.IFM.Application.Storage.MarketDataDb.Schema;
 /// <summary>Contains PostgreSQL schema statements for MarketDataDb.</summary>
 public static class MarketDataSchemaSql
 {
+
     /// <summary>Creates the historical analytics attempt projection.</summary>
     internal const string CreateHistoricalAnalyticsAttemptProjection =
         """
@@ -1440,6 +1441,22 @@ public static class MarketDataSchemaSql
         REINDEX INDEX market_data.vix_futures_eod_data_ordered;
         REINDEX INDEX market_data.vix_futures_eod_value_date;
         REINDEX INDEX market_data.futures_iti_signal_ordered;
+        """;
+
+    /// <summary>Retains additive calculation provenance when dropping owned projections.</summary>
+    internal const string RetainIndicatorCalculationMetadata =
+        """
+        SELECT 1;
+        """;
+
+    /// <summary>Adds calculation provenance to existing indicator tables without replacing observations.</summary>
+    internal const string UpgradeIndicatorCalculationMetadata =
+        """
+        ALTER TABLE market_data.futures_adx_signal ADD COLUMN IF NOT EXISTS isWarm BOOLEAN;
+        ALTER TABLE market_data.futures_adx_signal ADD COLUMN IF NOT EXISTS calculatedAt timestamptz;
+        ALTER TABLE market_data.futures_adx_signal ADD COLUMN IF NOT EXISTS calculatedAtUtcTicks bigint;
+        ALTER TABLE market_data.futures_atr_signal ADD COLUMN IF NOT EXISTS calculatedAt timestamptz;
+        ALTER TABLE market_data.futures_atr_signal ADD COLUMN IF NOT EXISTS calculatedAtUtcTicks bigint;
         """;
 
 }

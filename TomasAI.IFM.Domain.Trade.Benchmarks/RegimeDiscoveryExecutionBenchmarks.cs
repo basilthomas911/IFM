@@ -13,7 +13,7 @@ namespace TomasAI.IFM.Domain.Trade.Benchmarks;
 
 /// <summary>Measures deterministic Regime Discovery scheduling for the supported workflow horizons.</summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 3, iterationCount: 8)]
 public class RegimeDiscoveryExecutionBenchmarks
 {
     readonly RegimeDiscoveryCalculationModel calculation = new();

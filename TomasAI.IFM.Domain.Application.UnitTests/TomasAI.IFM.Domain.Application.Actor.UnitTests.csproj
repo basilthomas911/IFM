@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <None Include="../test-support/backtesting/captured-startup-bb-seed-race-v1.json" Link="captured-startup-bb-seed-race-v1.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../test-support/backtesting/genuine-es-20261104-indicator-receipts-v1.json" Link="genuine-es-20261104-indicator-receipts-v1.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../test-support/backtesting/genuine-es-20261104-projection-publication-mismatch-v1.json" Link="genuine-es-20261104-projection-publication-mismatch-v1.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

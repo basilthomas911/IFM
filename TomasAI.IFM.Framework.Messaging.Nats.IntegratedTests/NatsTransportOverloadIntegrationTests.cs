@@ -154,11 +154,13 @@ await using var clientDisposal = client.ConfigureAwait(true);
         }
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(ActorAdmissionReason.MailboxLimit, false)]
+    [InlineData(ActorAdmissionReason.Stopping, true)]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design","CA1707",Justification="Keep descriptive xUnit test names consistent with the repository test convention.")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design","CA2000",Justification="The test deliberately exercises transferred resource ownership and explicit disposal assertions.")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design","CA2012",Justification="This ValueTask invocation configures or verifies an NSubstitute call, rather than executing asynchronous work.")]
-    public async Task JetStreamOverload_DelaysNakAndRedeliversAfterAdmissionRecovers()
+    public async Task JetStream_retains_capacity_rejections_but_delays_failed_handoff_redelivery(ActorAdmissionReason rejection, bool brokerRedelivery)
     {
         var resourceId = Guid.NewGuid().ToString("N");
         var streamName = $"IFM_OVERLOAD_{resourceId}";
@@ -181,7 +183,7 @@ await using var clientDisposal = client.ConfigureAwait(true);
                 {
                     firstAttemptTimestamp = Stopwatch.GetTimestamp();
                     return ValueTask.FromResult(
-                        ActorAdmissionResult.Rejected(ActorAdmissionReason.MailboxLimit));
+                        ActorAdmissionResult.Rejected(rejection));
                 }
 
                 secondAttemptTimestamp = Stopwatch.GetTimestamp();
@@ -232,10 +234,19 @@ await using var clientDisposal = client.ConfigureAwait(true);
             await recovered.Task.WaitAsync(TestTimeout);
 
             attempts.Should().Be(2);
-            Stopwatch.GetElapsedTime(firstAttemptTimestamp, secondAttemptTimestamp)
-                .Should().BeGreaterThanOrEqualTo(TimeSpan.FromMilliseconds(100));
             var serverConsumer = await jetStream.GetConsumerAsync(consumer.StreamName, consumer.ConsumerName);
-            serverConsumer.Info.Delivered.ConsumerSeq.Should().BeGreaterThanOrEqualTo(2);
+            if (brokerRedelivery)
+            {
+                Stopwatch.GetElapsedTime(firstAttemptTimestamp, secondAttemptTimestamp)
+                    .Should().BeGreaterThanOrEqualTo(TimeSpan.FromMilliseconds(100));
+                serverConsumer.Info.Delivered.ConsumerSeq.Should().BeGreaterThanOrEqualTo(2);
+            }
+            else
+            {
+                // Capacity pressure retries the same bounded owned branch;
+                // no broker redelivery or early ACK is needed to recover.
+                serverConsumer.Info.Delivered.ConsumerSeq.Should().Be(1);
+            }
         }
         finally
         {

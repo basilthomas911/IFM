@@ -164,13 +164,15 @@ struct ReadWorker {
     pending: Option<Request>,
 }
 impl ReadWorker {
-    fn spawn(repaint: egui::Context) -> Result<Self, String> {
+    fn spawn(repaint: egui::Context, owned_client: Option<ControlClient>) -> Result<Self, String> {
         let (tx, rx) = mpsc::sync_channel::<Request>(1);
         let (out, received) = mpsc::sync_channel::<Reply>(1);
         std::thread::Builder::new()
             .name("ifm-backtesting-results-observer".into())
             .spawn(move || {
-                let client = ControlClient::from_environment();
+                let client = owned_client
+                    .map(Ok)
+                    .unwrap_or_else(ControlClient::from_environment);
                 let mut next = Instant::now();
                 let mut pending_reply = None;
                 loop {
@@ -277,6 +279,23 @@ fn metrics(ui: &mut egui::Ui, values: &Metrics, id: &str) {
     ui.small("Period totals and closed-round-trip totals use the published basis. Closed-equity drawdown is not tick-exact intratrade drawdown. Missing statistics are never inferred from charts.");
 }
 
+fn application_metrics(ui: &mut egui::Ui, values: &Metrics) {
+    let pairs = super::research::metric_pairs(ui.available_width());
+    egui::Grid::new("application-position-summary").num_columns(pairs * 2).striped(true).show(ui, |ui| {
+        for (index, (key, label)) in [
+            ("openedPositions", "Opened positions"), ("closedTrades", "Fully closed positions"),
+            ("openQuantity", "Open quantity"), ("grossPnlUsd", "Gross P&L USD"),
+            ("feesUsd", "Commissions / fees USD"), ("netPnlUsd", "Net P&L USD"),
+        ].into_iter().enumerate() {
+            ui.label(label);
+            if let Some(value) = values.get(key) { ui.label(value.display()).on_hover_text(&value.basis); }
+            else { ui.label("Unavailable — not published"); }
+            if (index + 1) % pairs == 0 { ui.end_row(); }
+        }
+        if 6 % pairs != 0 { ui.end_row(); }
+    });
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Node {
@@ -307,6 +326,8 @@ pub struct Position {
     pub entry_value_date: String,
     pub close_value_date: Option<String>,
     pub metrics: Metrics,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub execution_context: Option<super::execution_grid::ExecutionContext>,
 }
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -319,6 +340,28 @@ pub struct IndexPage {
     pub nodes: Vec<Node>,
     pub next_cursor: Option<String>,
 }
+/// Exact frozen business interval supplied by the Results owner, not inferred exchange hours.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct SelectedDayInterval {
+    pub value_date: String,
+    pub start_utc: String,
+    pub end_exclusive_utc: String,
+}
+impl SelectedDayInterval {
+    fn valid(&self, period: &str, through: &str) -> bool {
+        let date = chrono::NaiveDate::parse_from_str(&self.value_date, "%Y-%m-%d").ok();
+        if self.value_date.len() != 10 || date.is_none_or(|date| date.format("%Y-%m-%d").to_string() != self.value_date)
+            || !(period == "run" || matches!(period.len(),4|7|10) && self.value_date.starts_with(period))
+            || self.start_utc.len() > 64 || self.end_exclusive_utc.len() > 64 { return false; }
+        let utc = |value: &str| chrono::DateTime::parse_from_rfc3339(value).ok().filter(|at| at.offset().local_minus_utc() == 0);
+        match (utc(&self.start_utc), utc(&self.end_exclusive_utc), utc(through)) {
+            (Some(start), Some(end), Some(through)) => start < end && start <= through,
+            _ => false,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PositionPage {
@@ -331,6 +374,8 @@ pub struct PositionPage {
     pub metrics: Metrics,
     pub positions: Vec<Position>,
     pub next_cursor: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub selected_day_interval: Option<SelectedDayInterval>,
 }
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -433,6 +478,13 @@ impl Page {
                     || !available(&p.availability)
                     || p.period != *period
                     || p.state != state.wire()
+                    || p.selected_day_interval.as_ref().is_some_and(|interval| !interval.valid(&p.period, &p.scope.through_logical_utc))
+                    || p.positions.iter().any(|position| {
+                        position
+                            .execution_context
+                            .as_ref()
+                            .is_some_and(|context| !context.valid())
+                    })
                     || p.positions.len() > PAGE_LIMIT
                     || !unique(p.positions.iter().map(|n| n.position_id.as_str()))
                 {
@@ -444,6 +496,10 @@ impl Page {
                     || !available(&p.availability)
                     || p.period != *period
                     || p.position.position_id != *id
+                    || p.position
+                        .execution_context
+                        .as_ref()
+                        .is_some_and(|context| !context.valid())
                     || p.fills.len() > 512
                     || !unique(p.fills.iter().map(|n| n.execution_fill_id.as_str()))
                 {
@@ -480,6 +536,7 @@ fn unique<'a>(values: impl Iterator<Item = &'a str>) -> bool {
 #[derive(Default)]
 pub struct ResultsWorkspace {
     identity: Option<(String, i64)>,
+    owned_client: Option<ControlClient>,
     worker: Option<ReadWorker>,
     serial: u64,
     pages: BTreeMap<Selection, Page>,
@@ -501,8 +558,14 @@ pub struct ResultsWorkspace {
     )>,
     last_poll: Option<Instant>,
     expanded: std::collections::BTreeSet<String>,
+    application_day: Option<String>,
+    execution_columns: super::execution_grid::Columns,
 }
 impl ResultsWorkspace {
+    pub fn set_owned_client(&mut self, client: ControlClient) {
+        self.owned_client = Some(client);
+        self.worker = None;
+    }
     pub fn bind(&mut self, run: &str, generation: i64) {
         if self.identity.as_ref() != Some(&(run.into(), generation)) {
             self.identity = Some((run.into(), generation));
@@ -517,6 +580,7 @@ impl ResultsWorkspace {
             self.frozen_scope = None;
             self.error.clear();
             self.last_poll = None;
+            self.application_day = None;
         }
     }
     fn request(&mut self, selection: Selection) {
@@ -718,13 +782,29 @@ impl ResultsWorkspace {
             }
         }
     }
+    pub fn draw_application(&mut self, ui: &mut egui::Ui, day: &str) {
+        if chrono::NaiveDate::parse_from_str(day, "%Y-%m-%d").is_err() {
+            ui.label("Waiting for the authoritative Application trading day.");
+            return;
+        }
+        if self.application_day.as_deref() != Some(day) {
+            self.application_day = Some(day.to_owned());
+            self.selected_period = day.to_owned();
+            self.selected_state = Some(PositionState::All);
+            self.selected_position = None;
+            self.pinned = false;
+            self.latest_request = None;
+            self.last_poll = None;
+        }
+        self.draw(ui);
+    }
     pub fn draw(&mut self, ui: &mut egui::Ui) {
         if self.identity.is_none() {
             ui.label("No Backtesting run is selected.");
             return;
         }
         if self.worker.is_none() {
-            match ReadWorker::spawn(ui.ctx().clone()) {
+            match ReadWorker::spawn(ui.ctx().clone(), self.owned_client.clone()) {
                 Ok(worker) => self.worker = Some(worker),
                 Err(error) => {
                     ui.colored_label(egui::Color32::LIGHT_RED, error);
@@ -735,16 +815,30 @@ impl ResultsWorkspace {
         self.receive();
         let root = Selection::Index("root".into(), None);
         if self.pages.is_empty() && self.latest_request.is_none() {
-            self.request(root.clone());
+            let initial = self
+                .application_day
+                .as_ref()
+                .map(|day| Selection::Positions(day.clone(), PositionState::All, None))
+                .unwrap_or(root.clone());
+            self.request(initial);
         }
         ui.horizontal(|ui| {
-            ui.heading("Results");
+            ui.heading(if self.application_day.is_some() {
+                "Executed Application positions"
+            } else {
+                "Results"
+            });
             if ui.button("Latest snapshot").clicked() {
                 self.pages.clear();
                 self.order.clear();
                 self.pinned = false;
                 self.selected_position = None;
-                self.request(root.clone());
+                let selection = self
+                    .application_day
+                    .as_ref()
+                    .map(|day| Selection::Positions(day.clone(), PositionState::All, None))
+                    .unwrap_or(root.clone());
+                self.request(selection);
             }
         });
         if let Some(selection) = self.follow_latest_selection(Instant::now()) {
@@ -768,22 +862,28 @@ impl ResultsWorkspace {
             }
         }
         let root_page = self.pages.get(&root).cloned();
-        if let Some(Page::Index(page)) = root_page {
-            scope_caption(ui, &page.scope);
-            if !availability_caption(ui, &page.availability, page.availability_reason.as_deref()) {
-                return;
+        if self.application_day.is_none() {
+            if let Some(Page::Index(page)) = root_page {
+                scope_caption(ui, &page.scope);
+                if !availability_caption(
+                    ui,
+                    &page.availability,
+                    page.availability_reason.as_deref(),
+                ) {
+                    return;
+                }
+                ui.strong("Run snapshot metrics");
+                metrics(ui, &page.metrics, "run");
+                ui.separator();
+                ui.strong("Year / month / CME day");
+                let mut action = None;
+                self.draw_nodes(ui, &page, "root", 0, &mut action);
+                if let Some((selection, revision)) = action {
+                    self.request_at(selection, Some(revision));
+                }
+            } else {
+                ui.label("Waiting for a committed Results snapshot…");
             }
-            ui.strong("Run snapshot metrics");
-            metrics(ui, &page.metrics, "run");
-            ui.separator();
-            ui.strong("Year / month / CME day");
-            let mut action = None;
-            self.draw_nodes(ui, &page, "root", 0, &mut action);
-            if let Some((selection, revision)) = action {
-                self.request_at(selection, Some(revision));
-            }
-        } else {
-            ui.label("Waiting for a committed Results snapshot…");
         }
         if !self.selected_period.is_empty() {
             let mut state = self.selected_state.unwrap_or(PositionState::All);
@@ -803,7 +903,8 @@ impl ResultsWorkspace {
             }
             let key = Selection::Positions(self.selected_period.clone(), state, None);
             if let Some(Page::Positions(page)) = self.pages.get(&key).cloned() {
-                scope_caption(ui, &page.scope);
+                if self.application_day.is_some() { application_scope_caption(ui, &page.scope); }
+                else { scope_caption(ui, &page.scope); }
                 if !availability_caption(
                     ui,
                     &page.availability,
@@ -811,25 +912,23 @@ impl ResultsWorkspace {
                 ) {
                     return;
                 }
-                metrics(ui, &page.metrics, "period");
+                if self.application_day.is_some() {
+                    selected_day_interval_caption(ui, page.selected_day_interval.as_ref());
+                    application_metrics(ui, &page.metrics);
+                } else {
+                    metrics(ui, &page.metrics, "period");
+                }
                 let mut detail = None;
+                self.execution_columns.picker(ui);
                 egui::ScrollArea::horizontal()
                     .id_salt("results-position-list")
                     .show(ui, |ui| {
                         egui::Grid::new("results-positions-grid")
                             .striped(true)
                             .show(ui, |ui| {
-                                for label in [
-                                    "Position",
-                                    "Status at period end",
-                                    "Contract",
-                                    "Side",
-                                    "Opened units",
-                                    "Open units at period end",
-                                    "Entry CME date",
-                                    "Close CME date",
-                                ] {
-                                    ui.strong(label);
+                                ui.strong("Position / trade details");
+                                for column in &self.execution_columns.0 {
+                                    ui.strong(column.label());
                                 }
                                 ui.end_row();
                                 for position in &page.positions {
@@ -837,25 +936,20 @@ impl ResultsWorkspace {
                                         .selectable_label(
                                             self.selected_position.as_ref()
                                                 == Some(&position.position_id),
-                                            &position.position_id,
+                                            format!(
+                                                "{} / {}",
+                                                position.position_id, position.trade_id
+                                            ),
                                         )
                                         .clicked()
                                     {
                                         detail = Some(position.position_id.clone());
                                     }
-                                    for value in [
-                                        position.status.clone(),
-                                        position.contract_id.clone(),
-                                        position.side.clone(),
-                                        position.quantity.to_string(),
-                                        position.open_quantity.to_string(),
-                                        position.entry_value_date.clone(),
-                                        position
-                                            .close_value_date
-                                            .clone()
-                                            .unwrap_or_else(|| "Unavailable".into()),
-                                    ] {
-                                        ui.label(value);
+                                    for column in &self.execution_columns.0 {
+                                        ui.label(super::execution_grid::cell(position, *column))
+                                            .on_hover_text(super::execution_grid::tooltip(
+                                                position, *column,
+                                            ));
                                     }
                                     ui.end_row();
                                 }
@@ -904,7 +998,9 @@ impl ResultsWorkspace {
                 ] {
                     ui.label(format!("{name}: {value}"));
                 }
+                unsupported_entity_links_caption(ui);
                 metrics(ui, &page.position.metrics, "position");
+                super::execution_grid::details(ui, page.position.execution_context.as_ref());
                 egui::ScrollArea::horizontal()
                     .id_salt("results-fills")
                     .show(ui, |ui| {
@@ -1083,6 +1179,29 @@ fn availability_caption(ui: &mut egui::Ui, availability: &str, reason: Option<&s
     true
 }
 
+fn eastern_interval_time(value: &str) -> Option<String> {
+    chrono::DateTime::parse_from_rfc3339(value).ok().map(|at| at.with_timezone(&chrono_tz::America::New_York).format("%Y-%m-%d %H:%M:%S%.f %Z").to_string())
+}
+fn selected_day_interval_caption(ui: &mut egui::Ui, interval: Option<&SelectedDayInterval>) {
+    let Some(interval) = interval else {
+        ui.small("Recorded business interval: Unavailable — exact selected-day bounds were not published.");
+        return;
+    };
+    ui.small(format!("Recorded business interval • CME {} • ET [{}, {})", interval.value_date,
+        eastern_interval_time(&interval.start_utc).unwrap_or_else(|| "Unavailable".into()),
+        eastern_interval_time(&interval.end_exclusive_utc).unwrap_or_else(|| "Unavailable".into())))
+        .on_hover_text("ET is America/New_York with DST. Frozen source business bounds, not inferred full exchange-session hours.");
+    ui.small(format!("UTC [{}, {}) • end exclusive", interval.start_utc, interval.end_exclusive_utc));
+}
+fn unsupported_entity_links_caption(ui: &mut egui::Ui) {
+    ui.small("Individual accepted fills are shown below. Separate workflow/order/fill-event/position-event/ledger navigation is unsupported in this view; identifiers are provenance, not links.");
+}
+
+fn application_scope_caption(ui: &mut egui::Ui, scope: &Scope) {
+    ui.small(format!("Run {} / gen {} • financial rev {} • as of UTC {}", scope.run_id, scope.generation, scope.financial_revision, scope.through_logical_utc)).on_hover_text(format!("Publication revision {}", scope.revision));
+    egui::CollapsingHeader::new("Publication provenance and coverage").default_open(false).show(ui, |ui| { scope_caption(ui, scope); });
+}
+
 fn scope_caption(ui: &mut egui::Ui, scope: &Scope) {
     ui.small(format!(
         "Run {} / generation {} · publication cutoff UTC {} · financial revision {} · publication {}",
@@ -1152,6 +1271,133 @@ mod tests {
         assert!(!labels.iter().any(|label| label == "Completed"));
     }
 
+    #[test]
+    fn application_scope_keeps_raw_coverage_collapsed_and_summary_uses_two_rows_on_wide_layout() {
+        let ctx = egui::Context::default();
+        let mut owner_scope = scope();
+        owner_scope.coverage.insert("PrivateRawCoverageMarker".into(), "Detailed source guard explanation".into());
+        let mut values = Metrics::new();
+        for key in ["openedPositions", "closedTrades", "openQuantity", "grossPnlUsd", "feesUsd", "netPnlUsd"] {
+            values.insert(key.into(), Metric { value: Some("1".into()), unit: "count".into(), basis: "Owner published".into(), unavailable_reason: None });
+        }
+        let output = ctx.run(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1280.0,800.0))), ..Default::default() }, |ctx| {
+            egui::CentralPanel::default().show(ctx, |ui| { application_scope_caption(ui, &owner_scope); application_metrics(ui, &values); });
+        });
+        let text: Vec<_> = output.shapes.iter().filter_map(|shape| match &shape.shape { egui::Shape::Text(text) => Some((text.galley.text().to_owned(), text.pos.y)), _ => None }).collect();
+        assert!(!text.iter().any(|(text,_)| text.contains("PrivateRawCoverageMarker")));
+        assert!(text.iter().any(|(text,_)| text.contains(&owner_scope.run_id)));
+        let label_y = |label: &str| text.iter().find(|(text,_)| text == label).unwrap().1;
+        assert_eq!(label_y("Opened positions"),label_y("Fully closed positions"));
+        assert_eq!(label_y("Opened positions"),label_y("Open quantity"));
+        assert_eq!(label_y("Gross P&L USD"),label_y("Net P&L USD"));
+        assert!(label_y("Gross P&L USD") > label_y("Opened positions"));
+        assert_eq!(values["openedPositions"].value.as_deref(),Some("1"));
+    }
+
+    fn selected_day_interval_page() -> PositionPage {
+        PositionPage { version: 1, scope: scope(), availability: "Ready".into(), availability_reason: None,
+            period: "2026-11-04".into(), state: "all".into(), metrics: Metrics::new(), positions: vec![], next_cursor: None,
+            selected_day_interval: Some(SelectedDayInterval { value_date: "2026-11-04".into(), start_utc: "2026-11-03T23:05:00.1234567Z".into(), end_exclusive_utc: "2026-11-04T22:00:00Z".into() }) }
+    }
+    fn painted_labels(draw: impl FnOnce(&mut egui::Ui)) -> Vec<String> {
+        let ctx = egui::Context::default();
+        let mut draw = Some(draw);
+        let output = ctx.run(egui::RawInput { screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO,egui::vec2(1800.0,900.0))), ..Default::default() }, |ctx| {
+            egui::CentralPanel::default().show(ctx, |ui| { draw.take().unwrap()(ui); });
+        });
+        output.shapes.iter().filter_map(|shape| match &shape.shape { egui::Shape::Text(text) => Some(text.galley.text().to_owned()), _ => None }).collect()
+    }
+    #[test]
+    fn selected_day_interval_uses_exact_owner_utc_and_dst_aware_eastern_without_calendar_inference() {
+        let page = selected_day_interval_page();
+        let interval = page.selected_day_interval.as_ref().unwrap();
+        assert!(Page::parse(&Selection::Positions(page.period.clone(),PositionState::All,None),serde_json::to_value(&page).unwrap()).is_ok());
+        let labels = painted_labels(|ui| selected_day_interval_caption(ui,Some(interval)));
+        assert!(labels.iter().any(|text| text.contains("CME 2026-11-04") && text.contains("2026-11-03 18:05:00.123456700 EST") && text.contains("2026-11-04 17:00:00 EST")));
+        assert!(labels.iter().any(|text| text.contains(&interval.start_utc) && text.contains(&interval.end_exclusive_utc) && text.contains("end exclusive")));
+        assert_eq!(eastern_interval_time("2026-07-05T22:00:00Z").as_deref(),Some("2026-07-05 18:00:00 EDT"));
+        assert_eq!(eastern_interval_time("2026-07-06T17:00:00Z").as_deref(),Some("2026-07-06 13:00:00 EDT"));
+    }
+    #[test]
+    fn selected_day_interval_accepts_known_future_end_and_singleton_run_or_period_without_relabeling() {
+        let mut page = selected_day_interval_page();
+        assert!(page.selected_day_interval.as_ref().unwrap().end_exclusive_utc > page.scope.through_logical_utc);
+        for period in ["run","2026","2026-11","2026-11-04"] {
+            page.period = period.into();
+            assert!(Page::parse(&Selection::Positions(period.into(),PositionState::All,None),serde_json::to_value(&page).unwrap()).is_ok());
+            assert_eq!(page.selected_day_interval.as_ref().unwrap().value_date,"2026-11-04");
+        }
+    }
+    #[test]
+    fn selected_day_interval_rejects_foreign_date_non_utc_reversed_or_unobserved_start() {
+        let base = selected_day_interval_page();
+        for interval in [
+            SelectedDayInterval { value_date:"2026-11-05".into(), ..base.selected_day_interval.clone().unwrap() },
+            SelectedDayInterval { value_date:"2026-02-30".into(), ..base.selected_day_interval.clone().unwrap() },
+            SelectedDayInterval { start_utc:"2026-11-03T23:05:00-05:00".into(), ..base.selected_day_interval.clone().unwrap() },
+            SelectedDayInterval { end_exclusive_utc:"2026-11-03T22:00:00Z".into(), ..base.selected_day_interval.clone().unwrap() },
+            SelectedDayInterval { start_utc:"2026-11-04T21:30:00Z".into(), ..base.selected_day_interval.clone().unwrap() },
+            SelectedDayInterval { start_utc:"not-a-timestamp".into(), ..base.selected_day_interval.clone().unwrap() },
+        ] {
+            let mut page = base.clone();page.selected_day_interval=Some(interval);
+            assert!(Page::parse(&Selection::Positions(page.period.clone(),PositionState::All,None),serde_json::to_value(&page).unwrap()).is_err());
+        }
+    }
+    #[test]
+    fn selected_day_interval_legacy_absence_stays_unavailable_and_null_field_is_not_added() {
+        let mut page = selected_day_interval_page();page.selected_day_interval=None;
+        let value = serde_json::to_value(&page).unwrap();assert!(value.get("selectedDayInterval").is_none());
+        assert!(Page::parse(&Selection::Positions(page.period.clone(),PositionState::All,None),value).is_ok());
+        let labels = painted_labels(|ui| selected_day_interval_caption(ui,None));
+        assert!(labels.iter().any(|text| text.contains("Unavailable") && text.contains("not published")));
+        assert!(!labels.iter().any(|text| text.contains("17:00")));
+    }
+    #[test]
+    fn selected_day_interval_foreign_scope_or_revision_cannot_replace_current_page() {
+        for mismatch in 0..3 {
+            let (mut workspace, requests, responses) = live_selected_period();
+            let selection = Selection::Positions("2026-11-04".into(),PositionState::All,None);
+            workspace.request_at(selection.clone(),Some(scope().revision));let request=requests.try_recv().unwrap();
+            let mut page = selected_day_interval_page();
+            match mismatch { 0=>page.scope.run_id=uuid::Uuid::new_v4().to_string(),1=>page.scope.generation+=1,_=>page.scope.revision="f".repeat(64) }
+            if mismatch == 2 { assert_ne!(page.scope.revision,scope().revision); }
+            responses.send(Reply{request,outcome:Ok(serde_json::to_value(page).unwrap())}).unwrap();workspace.receive();
+            if mismatch == 2 { assert!(workspace.error.contains("revision differs")); }
+            else { assert!(workspace.error.is_empty(), "Late foreign scopes are ignored without replacing the current view"); }
+            let Page::Positions(retained)=workspace.pages.get(&selection).unwrap() else {panic!("expected retained page")};
+            assert_eq!(retained.scope.run_id,scope().run_id);
+            assert_eq!(retained.scope.generation,scope().generation);
+            assert_eq!(retained.scope.revision,scope().revision);
+            assert!(retained.selected_day_interval.is_none());
+        }
+    }
+    #[test]
+    fn unsupported_entity_navigation_is_explicit_without_fake_links_or_missing_fill_evidence() {
+        let labels=painted_labels(unsupported_entity_links_caption);
+        assert!(labels.iter().any(|text| text.contains("accepted fills are shown below") && text.contains("unsupported") && text.contains("provenance, not links")));
+    }
+
+    #[test]
+    fn selected_day_interval_actual_csharp_web_response_preserves_original_source_bounds_and_accounting() {
+        use sha2::{Digest,Sha256};
+        let bytes=include_bytes!("../../../test-support/ApplicationSelectedDayIntervalFixtures/positions.json");
+        let proof:serde_json::Value=serde_json::from_str(include_str!("../../../test-support/ApplicationSelectedDayIntervalFixtures/wire-file-proof.json")).unwrap();
+        assert_eq!(proof["files"][0]["sha256"],format!("{:x}",Sha256::digest(bytes)));
+        let value:serde_json::Value=serde_json::from_slice(bytes).unwrap();
+        let Page::Positions(page)=Page::parse(&Selection::Positions("run".into(),PositionState::All,None),value.clone()).unwrap() else {panic!("positions page")};
+        let interval=page.selected_day_interval.as_ref().unwrap();
+        assert_eq!(interval.value_date,"2026-11-04");
+        assert_eq!(interval.start_utc,"2026-11-04T17:55:00.1+00:00");
+        assert_eq!(interval.end_exclusive_utc,"2026-11-04T18:38:00+00:00");
+        assert_eq!(serde_json::to_value(page.as_ref()).unwrap(),value);
+        let labels=painted_labels(|ui|selected_day_interval_caption(ui,Some(interval)));
+        assert!(labels.iter().any(|text|text.contains("12:55:00.100 EST")&&text.contains("13:38:00 EST")));
+        assert!(labels.iter().any(|text|text.contains(&interval.start_utc)&&text.contains(&interval.end_exclusive_utc)));
+        let provenance:serde_json::Value=serde_json::from_str(include_str!("../../../test-support/ApplicationSelectedDayIntervalFixtures/fixture-provenance.json")).unwrap();
+        assert_eq!(provenance["tradingFactsChanged"],false);
+        assert_eq!(provenance["originalFilesChanged"],false);
+    }
+
     fn live_selected_period() -> (
         ResultsWorkspace,
         mpsc::Receiver<Request>,
@@ -1186,6 +1432,7 @@ mod tests {
             metrics: Metrics::new(),
             positions: vec![],
             next_cursor: None,
+            selected_day_interval: None,
         };
         responses
             .send(Reply {
@@ -1292,6 +1539,7 @@ mod tests {
             metrics: current_metrics,
             positions: vec![],
             next_cursor: None,
+            selected_day_interval: None,
         };
         responses
             .send(Reply {
@@ -1436,6 +1684,7 @@ mod tests {
             metrics: Metrics::new(),
             positions: vec![],
             next_cursor: None,
+            selected_day_interval: None,
         };
         assert!(
             Page::parse(

@@ -881,6 +881,7 @@ internal sealed unsafe class SyntheticTickerFeed : IDatabentoTickerFeed
         try
         {
             ApplyManagedDrainSettings();
+            MonitorPreparation.PrepareCurrentThread();
             NativeStatus.ThrowIfFailed(
                 NativeMethods.FeedAllocateReadBuffer(
                     _handle!,

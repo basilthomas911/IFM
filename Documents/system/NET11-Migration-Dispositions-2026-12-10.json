@@ -1,0 +1,2836 @@
+{
+  "Date": "2026-12-10",
+  "Head": "ec6c9d45de9ebe617cd33121f6091fc32adaf62c",
+  "Projects": 312,
+  "Counts": {
+    "migrate": 303,
+    "retain-vendor": 1,
+    "migrate-with-old-fixture-target": 2,
+    "retain-generator": 1,
+    "archive-in-place": 3,
+    "temporary-runtime-control": 1,
+    "retain-original-runtime-fixture": 1
+  },
+  "Scope": "Reviewed source dispositions including the two-library old-reader closure; evaluated targets and runtime acceptance are separately recorded.",
+  "ProjectsReviewed": [
+    {
+      "Path": "Black76OptionPricer.TestApp/Black76OptionPricer.TestApp.csproj",
+      "Owner": "Black76OptionPricer.TestApp",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "67791ea66a270bedaa4ee25de938ffafb5ac071b536b3d5935d94d2bedc93ef8"
+    },
+    {
+      "Path": "Docker/GreptimeDb/SmokeTest/SmokeTest.csproj",
+      "Owner": "Docker",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "0426c828414f7b820aeb08ed3f8aaf1179fed93b080b1d035f4b44a83fdcce0a"
+    },
+    {
+      "Path": "TWS API/9.76/source/CSharpClient/client.net/CSharpNetAPI.csproj",
+      "Owner": "TWS API",
+      "Disposition": "retain-vendor",
+      "Phase": "M6",
+      "Reason": "Included IBKR compatibility library stays netstandard2.0 with vendor language settings.",
+      "Targets": "netstandard2.0",
+      "SourceSha256": "53df4c43bb0067a8fd3061b0e7a704a14d93a8fdf4abea96c9132e5986c4bdee"
+    },
+    {
+      "Path": "TomasAI.IFM.Api.DatabaseBackup.Host/TomasAI.IFM.Api.DatabaseBackup.Host.csproj",
+      "Owner": "TomasAI.IFM.Api.DatabaseBackup.Host",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "828256c88c690fc4b1f9b993a82ced5d81248db6c88043e4331acb5a33cdc7db"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Actor.Client/TomasAI.IFM.Application.Actor.csproj",
+      "Owner": "TomasAI.IFM.Application.Actor.Client",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "fd398e740b237387da99281f2ee29a18a8918f360a020005ef40cf54becac22a"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Actor.IntegrationTests/TomasAI.IFM.Application.Actor.IntegrationTests.csproj",
+      "Owner": "TomasAI.IFM.Application.Actor.IntegrationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e922bde2b546135888647d2e07218cbb4e5f7acd2f8c38ee3cd1fb404995da24"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Nats.Client/TomasAI.IFM.Application.Api.Nats.Client.csproj",
+      "Owner": "TomasAI.IFM.Application.Api.Nats.Client",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "1349a77045f1f0f8dad145aeedba2c8291929205886bb4eff810b9f48650e5f5"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Benchmarks/TomasAI.IFM.Application.Api.Server.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.Application.Api.Server.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "84cd528ba188e7ca6af6bd6eab65ccb5b75141b1a4ea65244995c4372c5e3555"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/TomasAI.IFM.Application.Api.Server.Core.csproj",
+      "Owner": "TomasAI.IFM.Application.Api.Server.Core",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "d71e753a0000f2f5a60ca5620ce254bae64e5f590c9b79038135d9221aaec3e5"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.RecoveryChildProbe/TomasAI.IFM.Application.Api.Server.RecoveryChildProbe.csproj",
+      "Owner": "TomasAI.IFM.Application.Api.Server.RecoveryChildProbe",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "6893855a36a35971463a84b97a305c56c3e7dba0806e54cbac3eab3d9396452b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server/TomasAI.IFM.Application.Api.Server.csproj",
+      "Owner": "TomasAI.IFM.Application.Api.Server",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "b73cee00ad1d8ae74342b4cfd1f90e39408894873d58e3f29a4bf1a2c592ff6a"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Control/TomasAI.IFM.Application.Backtesting.Control.csproj",
+      "Owner": "TomasAI.IFM.Application.Backtesting.Control",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "3c6bed0cafe1866db49ed29c387b69b609371b5593146950102f513183c43839"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Host.UnitTests/TomasAI.IFM.Application.Backtesting.Host.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Application.Backtesting.Host.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a8123767025d246cc5cf7ae73aa6616ef6e8b250251ddd2ec27b8a81b527daec"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Host/TomasAI.IFM.Application.Backtesting.Host.csproj",
+      "Owner": "TomasAI.IFM.Application.Backtesting.Host",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "7fddda0d11edcf18434670e96f7279983f73441bff3288d362af2fc2c6aff332"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Launcher/TomasAI.IFM.Application.Backtesting.Launcher.csproj",
+      "Owner": "TomasAI.IFM.Application.Backtesting.Launcher",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e38dea1c86d92be0cb410243f6da183eccca4537c30e3d9ab25bb20e3461dcd8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Research.Runner.UnitTests/TomasAI.IFM.Application.Backtesting.Research.Runner.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Application.Backtesting.Research.Runner.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "af767aa302f712e80db55ae1247cebf2030eb3bb841942a886f80f7f137893f6"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Research.Runner/TomasAI.IFM.Application.Backtesting.Research.Runner.csproj",
+      "Owner": "TomasAI.IFM.Application.Backtesting.Research.Runner",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a70a1bf1829611de9fe22e0a50d54464a70f3c35afa863539506a131dcc5074a"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Research.UnitTests/TomasAI.IFM.Application.Backtesting.Research.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Application.Backtesting.Research.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "cf0f2f0e8ac80d2065c3279d1b35b04163d8f3e6411ef27ba2d399cad7695f7c"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Research/TomasAI.IFM.Application.Backtesting.Research.csproj",
+      "Owner": "TomasAI.IFM.Application.Backtesting.Research",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e1a91ad3b17614202de10e44136c7dbcc5e9cf97d5dea39cdae0418edeb2e8b9"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/TomasAI.IFM.Application.Backtesting.RunHost.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "81ad7b6ebcc9d7155b9624ac136d7460ac1291262dcd75de0ba9784632e0bab7"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/TomasAI.IFM.Application.Backtesting.RunHost.csproj",
+      "Owner": "TomasAI.IFM.Application.Backtesting.RunHost",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "282227a3c1694d25df5129d41ec0b5e4885b9c0e5365a65099ee94a77a840664"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/TomasAI.IFM.Application.Backtesting.Tools.csproj",
+      "Owner": "TomasAI.IFM.Application.Backtesting.Tools",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "6e443e4eba37692251f79340c359598098b0685ec1607c41ce0ca059baf36548"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.UnitTests/TomasAI.IFM.Application.Backtesting.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Application.Backtesting.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "55763e63820c67f7055bacf1169a12b9667f7080ef1cd0bd748792ba48177a7c"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Worker.UnitTests/TomasAI.IFM.Application.Backtesting.Worker.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Application.Backtesting.Worker.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "97786e0feea73db0cae838de786a5b6904b801f17c052af7708c303b2e5f092f"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Worker/TomasAI.IFM.Application.Backtesting.Worker.csproj",
+      "Owner": "TomasAI.IFM.Application.Backtesting.Worker",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "f9d5bceba7371af7aa6f31d0a12f354b969a66a412cf209b4945b67f3a7c9b0c"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting/TomasAI.IFM.Application.Backtesting.csproj",
+      "Owner": "TomasAI.IFM.Application.Backtesting",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "d19479ea080fd8af1931200305e38b363c5ec191a9f40ad89ee033e3e47ecf9b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.CommandPipeline/TomasAI.IFM.Application.CommandPipeline.csproj",
+      "Owner": "TomasAI.IFM.Application.CommandPipeline",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "4ecd29b30e11d87b5c79e2d6be0570d2edfd260d0ac78bce4120a77dd8b4348c"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Application/TomasAI.IFM.Application.Contracts.Application.csproj",
+      "Owner": "TomasAI.IFM.Application.Contracts.Application",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "316854a914fbc62f9721f9c00a3ec2f27efba891b94ab4b84757d0bfdaf14bf8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.BrokerAccount/TomasAI.IFM.Application.Contracts.BrokerAccount.csproj",
+      "Owner": "TomasAI.IFM.Application.Contracts.BrokerAccount",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "76973f781603409e670986afdfd2bbe34de776adf7fbca0c3c898e7012e4a7ec"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.MarketData.Analytics/TomasAI.IFM.Application.Contracts.MarketData.Analytics.csproj",
+      "Owner": "TomasAI.IFM.Application.Contracts.MarketData.Analytics",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "aa952d329234c58e55cc30764eb5ab44b5a599849a81e7fcf9c3312c13cbd5d0"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.MarketData.Feed/TomasAI.IFM.Application.Contracts.MarketData.Feed.csproj",
+      "Owner": "TomasAI.IFM.Application.Contracts.MarketData.Feed",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "0ebddc8f27abacb0d60ea3e8ac0f3980d8ce288507fc69b5f53c4f33c0ef598a"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.MarketData/TomasAI.IFM.Application.Contracts.MarketData.csproj",
+      "Owner": "TomasAI.IFM.Application.Contracts.MarketData",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "20ca10d129f5f3dc42cb6e606c2f31db444b9ec86c7d4156d86b4a9afcd07e55"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Portfolio/TomasAI.IFM.Application.Contracts.Portfolio.csproj",
+      "Owner": "TomasAI.IFM.Application.Contracts.Portfolio",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a3d337de6c1222fb773780dfdc2d3cbdd8a39e338c68f4f328c6a5e00f910fce"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Reference/TomasAI.IFM.Application.Contracts.Reference.csproj",
+      "Owner": "TomasAI.IFM.Application.Contracts.Reference",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "039f3c65df7361eaded94ce6eb924ac64013135f3399588a08060475a94d0e1e"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Strategy/TomasAI.IFM.Application.Contracts.Strategy.csproj",
+      "Owner": "TomasAI.IFM.Application.Contracts.Strategy",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e2c9bd76b534025d73277873db1e7d4270d2ef3ffabe1d9ea68c41e4e5e2e657"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Supervisor/TomasAI.IFM.Application.Contracts.Supervisor.csproj",
+      "Owner": "TomasAI.IFM.Application.Contracts.Supervisor",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "8b788d01c9c04236c5405e0738d287e4b595248281e5ca355c5d08f87b8b1f24"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.SystemAdmin/TomasAI.IFM.Application.Contracts.SystemAdmin.csproj",
+      "Owner": "TomasAI.IFM.Application.Contracts.SystemAdmin",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "8f162c263d3f8f626ebce0e5fe3cf4a51286357c77dc773cb2db6e374f6d6f3a"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/TomasAI.IFM.Application.Contracts.Trade.csproj",
+      "Owner": "TomasAI.IFM.Application.Contracts.Trade",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "d589ca3e1e6fb7b71702be8e513790ac428b7c55a6411752a50351521bd3b3e8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.DatabaseBackup.Adapters.AwsCloud/TomasAI.IFM.Application.DatabaseBackup.Adapters.AwsCloud.csproj",
+      "Owner": "TomasAI.IFM.Application.DatabaseBackup.Adapters.AwsCloud",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "72ccac6ed658218af0b5776555ff3a7b78e3c03af1280cff713d7bda2ab1796c"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.DatabaseBackup.Adapters.LocalWorkstation/TomasAI.IFM.Application.DatabaseBackup.Adapters.LocalWorkstation.csproj",
+      "Owner": "TomasAI.IFM.Application.DatabaseBackup.Adapters.LocalWorkstation",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "1015b0b3a8caef2dab49afeed0f806710fa97ae1c9d68c8224c4c52d5e34c063"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.DatabaseBackup.Console/TomasAI.IFM.Application.DatabaseBackup.Console.csproj",
+      "Owner": "TomasAI.IFM.Application.DatabaseBackup.Console",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "bd1959e596b22d634213e4e9357fc7d4a3e689eccbfac05f991b8796ed8f8c17"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.DatabaseBackup/TomasAI.IFM.Application.DatabaseBackup.csproj",
+      "Owner": "TomasAI.IFM.Application.DatabaseBackup",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "b107ff6fec90a288daf1f2eda26df250cef172f656e02b64354fddd72ce0707e"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventModelActor/TomasAI.IFM.Application.EventModelActor.csproj",
+      "Owner": "TomasAI.IFM.Application.EventModelActor",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "960368ccd399289a1391dedc585af00f9254c649787655da3de23d03c7df2da5"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventProjector/TomasAI.IFM.Application.EventProjector.csproj",
+      "Owner": "TomasAI.IFM.Application.EventProjector",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "4fcdfa0bc4c506f162a1c5cc766adf35e98c042d723f6f2e97ba6a7c9c635124"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventServices/TomasAI.IFM.Application.EventServices.csproj",
+      "Owner": "TomasAI.IFM.Application.EventServices",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "aa02b127241e85375a929d3a8817e6eb60bee2f0bf829224c81a2b70827b886e"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventSourcing.Persistence/TomasAI.IFM.Application.EventSourcing.Persistence.csproj",
+      "Owner": "TomasAI.IFM.Application.EventSourcing.Persistence",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "d24fc2d39c03e715e1c240b0588a39868a10506bb6c7fa44d245941733258f18"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventSourcing.Projections/TomasAI.IFM.Application.EventSourcing.Projections.csproj",
+      "Owner": "TomasAI.IFM.Application.EventSourcing.Projections",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "d24fc2d39c03e715e1c240b0588a39868a10506bb6c7fa44d245941733258f18"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventSourcing/TomasAI.IFM.Application.EventSourcing.csproj",
+      "Owner": "TomasAI.IFM.Application.EventSourcing",
+      "Disposition": "migrate-with-old-fixture-target",
+      "Phase": "M5",
+      "Reason": "Narrow net10.0/net11.0 closure required by the genuine old-runtime event-identity producer/reader; no production host remains on .NET 10 after cutover. Remove net10 only when this rollback fixture is formally retired.",
+      "Targets": "net10.0",
+      "SourceSha256": "e8e728b6f838f4b9dcf7839ca2e8cec45f8dd6f8dcac4072321c5e80cb6b253d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.HostLifecycle.UnitTests/TomasAI.IFM.Application.HostLifecycle.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Application.HostLifecycle.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "33ca466198af2d41288365ed10d7cf4026f179904f97e7eb78072c227a41daa3"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.HostLifecycle/TomasAI.IFM.Application.HostLifecycle.csproj",
+      "Owner": "TomasAI.IFM.Application.HostLifecycle",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e1a91ad3b17614202de10e44136c7dbcc5e9cf97d5dea39cdae0418edeb2e8b9"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Identity/TomasAI.IFM.Application.Identity.csproj",
+      "Owner": "TomasAI.IFM.Application.Identity",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e0091560f98484ce8cc2427de0b277c68a8f60f46c3a7f2f3e1b6d519ff05454"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Host.Worker/TomasAI.IFM.Application.MarketData.Host.Worker.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Host.Worker",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "06d386f0be45083fa2d73307350312161cb2cf84a860ca768925026dab020f68"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Host/TomasAI.IFM.Application.MarketData.Host.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Host",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "16291c3b213d6f5b30556d98d11c6400f95c3b343883eefe954c206ab27292cc"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.QualificationHost/TomasAI.IFM.Application.MarketData.QualificationHost.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.QualificationHost",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "7ce1c1e8416f8b278bce31d18ae9c429b61c28e6b0acd3d791582ae43d9c6c1b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust.Host.Tests/TomasAI.IFM.Application.MarketData.Rust.Host.Tests.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust.Host.Tests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "767b632e80062dc2442c266555a548d973f7a7d1850971cc2cf8cfcf666d5733"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/host/TomasAI.IFM.Application.MarketData.Rust.Host.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "66ad85693cdd5c06c3a11396d9e4181cb9be686eb4bfe81da656f03cfd3d5def"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/managed/TomasAI.IFM.Application.MarketData.Rust.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "2adf7560fba4b23ad32b9112b5061dbef7df60f0506612f202e01c1887c8c1d5"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/ApiFacadeGenerator/ApiFacadeGenerator.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "5b4e88ca0d0aea27725efc2e9a8fb21c530156373a8858933f7b559bf4e7dd0d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/ApplicationPricingBridge/ApplicationPricingBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "247370995219d7e400f7eaffee59ed390d39959c4a9e8d7d79c47c9094975e1e"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/AtmIvOracle/AtmIvOracle.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "3ccdcc5e69691c5cc821c6428b36663ec89a4ae729af608006e08a8c7344128e"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/BackendRecoveryAcceptance/BackendRecoveryAcceptance.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "7b395f41643f18c3cd4ff3d621db98d34ff40402a0ae7a2f6f876fd0155ce802"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/BrowserInputsOracle/BrowserInputsOracle.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a16f2be8531bec1d978f73b31d4ab94e0c3c0b7cc701ab09159be4a9cb9267a8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/CalendarBridge/CalendarBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e244fafff1e44b777a02e62f062a704fa3920acdc7af8cf77908efd4a6efbec6"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/CatalogBridge/CatalogBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "7b395f41643f18c3cd4ff3d621db98d34ff40402a0ae7a2f6f876fd0155ce802"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/ContextPreparationBridge/ContextPreparationBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e244fafff1e44b777a02e62f062a704fa3920acdc7af8cf77908efd4a6efbec6"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/ContextWireBridge/ContextWireBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "91932ecc5b1822f470e2dd5628f2a52ce1761874563ab00cd3d74b0adfb4151d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/ContractQueryOracle/ContractQueryOracle.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "43c68b997a9108ca05b9eb21390a9c1cefc8dd199c4fbc5f56a95a34dc94ab65"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/CurrentBackendOracle/CurrentBackendOracle.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "935c91daf8fafe130307d2c2c39f4d5b7e9e1c0f229caf02681bacd2b5cf6e62"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/CurrentFuturesBridge/CurrentFuturesBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "beafe2ec3f2664a9031bc3ef73ae077115a87cd5c9366d56cf63b11f406de8c4"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/DefinitionBridge/DefinitionBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "beafe2ec3f2664a9031bc3ef73ae077115a87cd5c9366d56cf63b11f406de8c4"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/DefinitionFactsBridge/DefinitionFactsBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a16f2be8531bec1d978f73b31d4ab94e0c3c0b7cc701ab09159be4a9cb9267a8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/DefinitionOracle/DefinitionOracle.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "19108c847c1edda4ef0567c13414518bba1a549a6cf762bd4c1ea6f3e1d8a83e"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/DeliveryBridge/DeliveryBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "91932ecc5b1822f470e2dd5628f2a52ce1761874563ab00cd3d74b0adfb4151d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/EpochResourcesBridge/EpochResourcesBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "9cb7e11b36cffb7873a7fa38321705e7863d190a92e00e02450123f67d12869a"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/EventWireBridge/EventWireBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e244fafff1e44b777a02e62f062a704fa3920acdc7af8cf77908efd4a6efbec6"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/EvidenceStorageBridge/EvidenceStorageBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e244fafff1e44b777a02e62f062a704fa3920acdc7af8cf77908efd4a6efbec6"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/FacadeContract/FacadeContract.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e244fafff1e44b777a02e62f062a704fa3920acdc7af8cf77908efd4a6efbec6"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/FmpBridge/FmpBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "beafe2ec3f2664a9031bc3ef73ae077115a87cd5c9366d56cf63b11f406de8c4"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/FuturesBarBridge/FuturesBarBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "3152b759c0802042381d01e4b06e2faeffbe3eb6c38ce91a8a613c47212299f7"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/FuturesPublicationBridge/FuturesPublicationBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "f0785fc6b57ccef6d5a1d92ed5a916ed296f7222d037b08c73fbdcd09a1abce5"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/HistoricalBridge/HistoricalBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "beafe2ec3f2664a9031bc3ef73ae077115a87cd5c9366d56cf63b11f406de8c4"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/HostCompositionBridge/HostCompositionBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a16f2be8531bec1d978f73b31d4ab94e0c3c0b7cc701ab09159be4a9cb9267a8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/HostExecutableBridge/HostExecutableBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "beafe2ec3f2664a9031bc3ef73ae077115a87cd5c9366d56cf63b11f406de8c4"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/HostRecoveryBridge/HostRecoveryBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a16f2be8531bec1d978f73b31d4ab94e0c3c0b7cc701ab09159be4a9cb9267a8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/HostStateBridge/HostStateBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a16f2be8531bec1d978f73b31d4ab94e0c3c0b7cc701ab09159be4a9cb9267a8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/JournalFactsBridge/JournalFactsBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a16f2be8531bec1d978f73b31d4ab94e0c3c0b7cc701ab09159be4a9cb9267a8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/LatestOracle/LatestOracle.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "04d7b16cd90332d432bec9bc7c71d1b35e3eba86511a76b79480fc799fdbe3b6"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/LiveBridge/LiveBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "742ca409eeb4f620e724a55c7aa2f931c68c67ac8494c155cdb2e8774057f362"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/LiveProviderProbe/LiveProviderProbe.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "7b395f41643f18c3cd4ff3d621db98d34ff40402a0ae7a2f6f876fd0155ce802"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/MarketPriceOracle/MarketPriceOracle.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "f9801f6348887a45dcec9bb2074b1b827c41d9d41daeb3d72d9894c5f9282262"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/MidpointOracle/MidpointOracle.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e3c0e9d10498016e187f024ef6ce7fb97b92250c53c78734d7eb918218b7a7c5"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/NativeLeaseCancellationBridge/NativeLeaseCancellationBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a16f2be8531bec1d978f73b31d4ab94e0c3c0b7cc701ab09159be4a9cb9267a8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/NativeOwnershipBridge/NativeOwnershipBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "91932ecc5b1822f470e2dd5628f2a52ce1761874563ab00cd3d74b0adfb4151d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/NativeStoreBridge/NativeStoreBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a16f2be8531bec1d978f73b31d4ab94e0c3c0b7cc701ab09159be4a9cb9267a8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/NatsControlBridge/NatsControlBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a16f2be8531bec1d978f73b31d4ab94e0c3c0b7cc701ab09159be4a9cb9267a8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/NatsPublicationBridge/NatsPublicationBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "3b9f14f1666443bef21d049befdb1e43b79a1632c79b4e4795ac73e6ff61ea15"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/NormalizationOracle/NormalizationOracle.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "4e0bac9efb0b9c4720306bc9d80b4ea0aadcaa1ecbee9b855c162e96bdd1e5f0"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/OptionStatisticsOracle/OptionStatisticsOracle.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e244fafff1e44b777a02e62f062a704fa3920acdc7af8cf77908efd4a6efbec6"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/OwnerBrowserBridge/OwnerBrowserBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a16f2be8531bec1d978f73b31d4ab94e0c3c0b7cc701ab09159be4a9cb9267a8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/OwnerPreparationBridge/OwnerPreparationBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a16f2be8531bec1d978f73b31d4ab94e0c3c0b7cc701ab09159be4a9cb9267a8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/OwnerReplacementBridge/OwnerReplacementBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "91932ecc5b1822f470e2dd5628f2a52ce1761874563ab00cd3d74b0adfb4151d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/PricingBridge/PricingBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e244fafff1e44b777a02e62f062a704fa3920acdc7af8cf77908efd4a6efbec6"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/PricingOracle/PricingOracle.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e3c0e9d10498016e187f024ef6ce7fb97b92250c53c78734d7eb918218b7a7c5"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/ReferencePreparationBridge/ReferencePreparationBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e244fafff1e44b777a02e62f062a704fa3920acdc7af8cf77908efd4a6efbec6"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/ReplayBridge/ReplayBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "beafe2ec3f2664a9031bc3ef73ae077115a87cd5c9366d56cf63b11f406de8c4"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/ResolverBridge/ResolverBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "91932ecc5b1822f470e2dd5628f2a52ce1761874563ab00cd3d74b0adfb4151d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/RuntimeQualification/RuntimeQualification.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "71c816443bc70083819cdee18681b1d77d5caca33d1eda9d60c4f82637c0b243"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/ScopeBridge/ScopeBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "7b395f41643f18c3cd4ff3d621db98d34ff40402a0ae7a2f6f876fd0155ce802"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/ScopeLeaseBridge/ScopeLeaseBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e244fafff1e44b777a02e62f062a704fa3920acdc7af8cf77908efd4a6efbec6"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/ScopePricingBridge/ScopePricingBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e244fafff1e44b777a02e62f062a704fa3920acdc7af8cf77908efd4a6efbec6"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/ScopeReceiptBridge/ScopeReceiptBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "beafe2ec3f2664a9031bc3ef73ae077115a87cd5c9366d56cf63b11f406de8c4"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/SelectionOracle/SelectionOracle.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "f9801f6348887a45dcec9bb2074b1b827c41d9d41daeb3d72d9894c5f9282262"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/SemanticHashBridge/SemanticHashBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e244fafff1e44b777a02e62f062a704fa3920acdc7af8cf77908efd4a6efbec6"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/SessionOracle/SessionOracle.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "04d7b16cd90332d432bec9bc7c71d1b35e3eba86511a76b79480fc799fdbe3b6"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/StopStarvation/StopStarvation.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "7b395f41643f18c3cd4ff3d621db98d34ff40402a0ae7a2f6f876fd0155ce802"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/StreamingWireBridge/StreamingWireBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e244fafff1e44b777a02e62f062a704fa3920acdc7af8cf77908efd4a6efbec6"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/TradeDemandBridge/TradeDemandBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "fdeb44faa1d6fb127df4a43f37d86a3a3f7f865db10ddd83242a239ce53b8cbf"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/TreasuryBridge/TreasuryBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "91932ecc5b1822f470e2dd5628f2a52ce1761874563ab00cd3d74b0adfb4151d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/TreasuryOracle/TreasuryOracle.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "91932ecc5b1822f470e2dd5628f2a52ce1761874563ab00cd3d74b0adfb4151d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/VwapOracle/VwapOracle.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "f9801f6348887a45dcec9bb2074b1b827c41d9d41daeb3d72d9894c5f9282262"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/VxBootstrapBridge/VxBootstrapBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "59b48547b83871d5bd29e0f0947b04e18705bb9f1f16945d4d05f340004c500f"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/VxBootstrapOracle/VxBootstrapOracle.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "d9393b779d6ac5cb511754554ff777bc24879b57af7565949c87873177ade244"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/VxBootstrapServiceBridge/VxBootstrapServiceBridge.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "b9d09a91b6322bc879f90b9960b394cafd17dc3a93c4c5cd7e15d8c7b74a3584"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/qualification/WindowOracle/WindowOracle.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.Rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a16f2be8531bec1d978f73b31d4ab94e0c3c0b7cc701ab09159be4a9cb9267a8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.UnitTests/TomasAI.IFM.Application.MarketData.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "4283efff6d983d49f43b5abe1e4548c3b16de9d2daa3dede5cb6d216b82b2379"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData/TomasAI.IFM.Application.MarketData.csproj",
+      "Owner": "TomasAI.IFM.Application.MarketData",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "566a07b6a45e682ef07f48e9392a54099fdece4337b03758517b8b8cf3f4754e"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.OptionPricing/TomasAI.IFM.Application.OptionPricing.csproj",
+      "Owner": "TomasAI.IFM.Application.OptionPricing",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "557cd2b671b6d02d52b556f419c1fc4111efcbb6fc0f04d318fe6bb1e30a7110"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ScheduledTask.Administration/TomasAI.IFM.Application.ScheduledTask.Administration.csproj",
+      "Owner": "TomasAI.IFM.Application.ScheduledTask.Administration",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "6da9f6187aed20a68258fc109fdd4eeb9e65ecead33489263afe42f08d0c1911"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ScheduledTask.FuturesMarketClose/TomasAI.IFM.Application.ScheduledTask.FuturesMarketClose.csproj",
+      "Owner": "TomasAI.IFM.Application.ScheduledTask.FuturesMarketClose",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "7a9846b7281d437afe1c17571a1eb86fbc1dc2929d589ea326bc85456e57a02e"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ScheduledTask.FuturesMarketOpen/TomasAI.IFM.Application.ScheduledTask.FuturesMarketOpen.csproj",
+      "Owner": "TomasAI.IFM.Application.ScheduledTask.FuturesMarketOpen",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "693b4e73594fc2ac6a1d899c02d012ab62bfb442fe2e59d95abaea10d4bb8da9"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ScheduledTask.SetClosingPrice/TomasAI.IFM.Application.ScheduledTask.SetClosingPrice.csproj",
+      "Owner": "TomasAI.IFM.Application.ScheduledTask.SetClosingPrice",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "35971e3aa0518c80cc63474f93d7e7727c4668d5904033b1819cb0248cffb201"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ScheduledTask.Shared/TomasAI.IFM.Application.ScheduledTask.Shared.csproj",
+      "Owner": "TomasAI.IFM.Application.ScheduledTask.Shared",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "5c397065c0ebb816a16fd94b57e850426d72fcd6e51470146fb03cefa85f05b8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Serialization/TomasAI.IFM.Application.Serialization.csproj",
+      "Owner": "TomasAI.IFM.Application.Serialization",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "653f4298198cb9f098bcb87f5b3f9eb93bada5d6f5332a043311ed941e14a4e0"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ServerManager.Contracts/TomasAI.IFM.Application.ServerManager.Contracts.csproj",
+      "Owner": "TomasAI.IFM.Application.ServerManager.Contracts",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "2c82dae7a6492e5dc0d99b6b5a5d1c89a4702b892f71757981e46302949d6115"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ServerManager.IntegrationTests/TomasAI.IFM.Application.ServerManager.IntegrationTests.csproj",
+      "Owner": "TomasAI.IFM.Application.ServerManager.IntegrationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0-windows7.0",
+      "SourceSha256": "6072ce9b41a05fac06849b9d14dff788532f855c1ccfd99d9fe663cf39e72c39"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ServerManager.SchedulerHost.PortableTests/TomasAI.IFM.Application.ServerManager.SchedulerHost.PortableTests.csproj",
+      "Owner": "TomasAI.IFM.Application.ServerManager.SchedulerHost.PortableTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "fc05d974319e1fa803033fc46c0e2aee871e9d518ab291b3eceb61fe0dedfde6"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ServerManager.SchedulerHost/TomasAI.IFM.Application.ServerManager.SchedulerHost.csproj",
+      "Owner": "TomasAI.IFM.Application.ServerManager.SchedulerHost",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "980783401a4e7a36561e79cba28186b3b740e335652d266835ab78a622284dd0"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ServerManager.SchedulerPrototype.IntegrationTests/TomasAI.IFM.Application.ServerManager.SchedulerPrototype.IntegrationTests.csproj",
+      "Owner": "TomasAI.IFM.Application.ServerManager.SchedulerPrototype.IntegrationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "c768c7ba744a4ece7ec72c33d87a965560457892679fbc9f1265d8e345f5dea6"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ServerManager.TestProcess/TomasAI.IFM.Application.ServerManager.TestProcess.csproj",
+      "Owner": "TomasAI.IFM.Application.ServerManager.TestProcess",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "53660d5da47af463c8803d0b4112f0fb3e1255f98ce8bca2d5c5bfcefcc6731a"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ServerManager.UnitTests/TomasAI.IFM.Application.ServerManager.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Application.ServerManager.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0-windows7.0",
+      "SourceSha256": "c67fe2f705d95e96ed3c09981b6ba8985d342d727a410d035e432aad40024860"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ServerManager/TomasAI.IFM.Application.ServerManager.csproj",
+      "Owner": "TomasAI.IFM.Application.ServerManager",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0-windows7.0",
+      "SourceSha256": "5da5806052c47f92883dbb5d62c0e0d76fea9b8567e235410ce3d8aac4a60a22"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Storage.BDDTests/TomasAI.IFM.Application.Storage.BDDTests.csproj",
+      "Owner": "TomasAI.IFM.Application.Storage.BDDTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "c30ecbe0829967f0b33cb60190774d7c3459c79db6f5bc457c54d2d9837c8f41"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Storage.Benchmarks/TomasAI.IFM.Application.Storage.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.Application.Storage.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "b3afb81138eb65559605867031344769cc7548dc22d8c6b6fd980cee493f0322"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Storage.Composition/TomasAI.IFM.Application.Storage.Composition.csproj",
+      "Owner": "TomasAI.IFM.Application.Storage.Composition",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "c923ac25c4aca7cbce2f505aa858377ebe2ab5ad5171d4fd2cea30f1a0d600df"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Storage.DevelopmentData/TomasAI.IFM.Application.Storage.DevelopmentData.csproj",
+      "Owner": "TomasAI.IFM.Application.Storage.DevelopmentData",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "0f5bdb713d46221909401bcf01fc006f9e09a3119318002ac773da71ad0664fb"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Storage.IntegrationTests/TomasAI.IFM.Application.Storage.IntegrationTests.csproj",
+      "Owner": "TomasAI.IFM.Application.Storage.IntegrationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "8a4ba983ce6dffd14b984c84ab3e119201a02e41a5cbde26d40447f4a90d164e"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Storage.LoadTests/TomasAI.IFM.Application.Storage.LoadTests.csproj",
+      "Owner": "TomasAI.IFM.Application.Storage.LoadTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "ebd1f17b34ee507b76129794b2948c012399e7b65e9c418873c93870a3a201a0"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Storage.Postgres.Benchmarks/TomasAI.IFM.Application.Storage.Postgres.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.Application.Storage.Postgres.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "f378efa1617fbcaaba27b14850483179565377cadd4e502022f71276096802d4"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Storage.ProjectionMigration/TomasAI.IFM.Application.Storage.ProjectionMigration.csproj",
+      "Owner": "TomasAI.IFM.Application.Storage.ProjectionMigration",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "d0547d894fd3b18779d94a30f4a798d04985135c9f5e0d4cedf45f2f8cde4ada"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Storage.Scylla.Benchmarks/TomasAI.IFM.Application.Storage.Scylla.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.Application.Storage.Scylla.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "14faed34fb33b38df688ee02fc013d9c09a8a352866880da71bd85bb9228e5e4"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Storage.UnitTests/TomasAI.IFM.Application.Storage.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Application.Storage.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e836269857f2c9d30b6b884f07366ede0b3d9789ee979e3489f9a478994b811c"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Storage/TomasAI.IFM.Application.Storage.csproj",
+      "Owner": "TomasAI.IFM.Application.Storage",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "480075be5de10a760baeff35a45aa648b9b73f4163c350f75a8351e8d9e52a40"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Strategy/TomasAI.IFM.Application.Strategy.csproj",
+      "Owner": "TomasAI.IFM.Application.Strategy",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "d2746adf42c30a0faa314ad0f413f6b9b599e323cd76764039b9a1172ea56dff"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.SystemAdmin/TomasAI.IFM.Application.SystemAdmin.csproj",
+      "Owner": "TomasAI.IFM.Application.SystemAdmin",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "3ab2e0e7a0b72b6cc701f8cc042b21f8b8308271c31b5b7f04e870b2be39d496"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.TradeBroker.UnitTests/TomasAI.IFM.Application.TradeBroker.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Application.TradeBroker.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "9e1eb180fcf79d0fbe56789f8dd6874b21d66cfc9d8e7f6bbf50ec9ee9eac2e5"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.TradeBroker/TomasAI.IFM.Application.TradeBroker.csproj",
+      "Owner": "TomasAI.IFM.Application.TradeBroker",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "c5d3a5852fe181ae59b1b78d2590e5b91ad6cc40267e1c3c5f6aeb760cf1da9b"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Application.BDDTests/TomasAI.IFM.Domain.Application.Actor.BDDTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.Application.BDDTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "5f9dea58207eba813b3e96c65b66f5f0cc55908cda87865b9b51fbae5379c843"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Application.Benchmarks/TomasAI.IFM.Domain.Application.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.Domain.Application.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "0a5f790f6822756749b70043ed11c323fda07d149dafe3e1a3a77d143c84c2c6"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Application.IntegratedTests/TomasAI.IFM.Domain.Application.Actor.IntegratedTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.Application.IntegratedTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "c675ee9b3904633225fc961cef86f478557bc6a8a001bbf11b5d6b915625b565"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Application.UnitTests/TomasAI.IFM.Domain.Application.Actor.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.Application.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "6424de86e5086caba0a73a75e548103a04c990bf1fd8e3e44f651922fde96209"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Application/TomasAI.IFM.Domain.Application.Actor.csproj",
+      "Owner": "TomasAI.IFM.Domain.Application",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "cc9ed38e3bb4dd0da0c26acfffd84aa82d4450503a841846d2f35ceadc5e60e0"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.BDDTests/TomasAI.IFM.Domain.BDDTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.BDDTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "b9719db9d12f0ba321b3a9a9989f220465f3cd7195f21f25dc5082f293d896ae"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.BrokerAccount.BDDTests/TomasAI.IFM.Domain.BrokerAccount.BDDTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.BrokerAccount.BDDTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "d38b6438146a56324ce42997f97e5c46c4c415a8984294f55e1f9290ed43cb41"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.BrokerAccount.IntegrationTests/TomasAI.IFM.Domain.BrokerAccount.IntegrationTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.BrokerAccount.IntegrationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "4a52550facce24815c30192e1bfbe7768830587f8625b36cf0ea87ecda473f01"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.BrokerAccount.UnitTests/TomasAI.IFM.Domain.BrokerAccount.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.BrokerAccount.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "5207e871f9541ab265d4dee8a30337c22a1c542e83eaaf80d01eaef33035a639"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.BrokerAccount/TomasAI.IFM.Domain.BrokerAccount.csproj",
+      "Owner": "TomasAI.IFM.Domain.BrokerAccount",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "3b20f2aca54eb14e9361a5b87b81b0c5d8201ee00a42bdbe811923abedb363ca"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics.BDDTests/TomasAI.IFM.Domain.MarketData.Analytics.BDDTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.Analytics.BDDTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "61826241cb75e1541b9e8c1f3b442391bbe18b284e2a5eb0fa7548404746eede"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics.Benchmarks/TomasAI.IFM.Domain.MarketData.Analytics.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.Analytics.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "115de4c5734a977761d08ace58ac83f09ed6eba0251fc18832d7c84013bb1667"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics.IntegrationTests/TomasAI.IFM.Domain.MarketData.Analytics.IntegrationTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.Analytics.IntegrationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "5e01dacce2f1659d7a4e35e309eb869707f2b60c9ac6bdf130806efef28f7e67"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics.UnitTests/TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.Analytics.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "748a89e185304bc5a960214bf39ca5fa97181079907aee6cd0e1352a6727ded7"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/TomasAI.IFM.Domain.MarketData.Analytics.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.Analytics",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "2551298279b960013c39bbcc2f0f3e6b2115f7b0a6486befb84cd006c399eabd"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Benchmarks/TomasAI.IFM.Domain.MarketData.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "95383140cea03c92b4cb24df819c08bedeee83ddc71d6a16f0d0f88e686a2b9f"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Feed.BDDTests/TomasAI.IFM.Domain.MarketData.Feed.BDDTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.Feed.BDDTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "7e3dad345ea6c410d700c8a4b1dd91f0d1825704917bf1a3fad8c21c605aa17e"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Feed.Benchmarks/TomasAI.IFM.Domain.MarketData.Feed.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.Feed.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "121a3ab90abe7d3aa5529bfd72945de9486954a22d773d48b274bdae36aa68de"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Feed.IntegrationTests/TomasAI.IFM.Domain.MarketData.Feed.IntegrationTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.Feed.IntegrationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "4d9f44dc044c8da1b7e3d412716966fc7ad6c0ed3c1b5e657baca7c02315cd25"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Feed.Recovery.IntegrationTests/TomasAI.IFM.Domain.MarketData.Feed.Recovery.IntegrationTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.Feed.Recovery.IntegrationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "0cef84088b215f339fb7cae6219693672e9242c633708d1829ebf71a191d4c97"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Feed.UnitTests/TomasAI.IFM.Domain.MarketData.Feed.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.Feed.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "f5cdceed89f06952062e6274d26efd672abc32db5aa244acf4d7ecad82af8f84"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Feed/TomasAI.IFM.Domain.MarketData.Feed.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.Feed",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "243765e5f13b13f8e72e0bd52cefd15c57bdcec767b993de7e27348c71bc6cd2"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.IntegrationTests/TomasAI.IFM.Domain.MarketData.IntegrationTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.IntegrationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "f99a6195b7b8b41e0c9ff7543b14d6fad6a4f5b872a2f4ff89473533f67e47a2"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Securities.BDDTests/TomasAI.IFM.Domain.MarketData.Securities.BDDTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.Securities.BDDTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "c0999fdf364ed0bb963be3fac3cb0e8b3aa1fee2c228a10de635e24b46f2a902"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Securities.Benchmarks/TomasAI.IFM.Domain.MarketData.Securities.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.Securities.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "deffab9db5741466f70e79e82d6fed4d9ef684ad38eda52f0cbe039b68e71c74"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Securities.IntegrationTests/TomasAI.IFM.Domain.MarketData.Securities.IntegrationTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.Securities.IntegrationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "64356621e68571c0491f41ea95c061e233818b9435738a29cbd59d5c6152f657"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Securities.UnitTests/TomasAI.IFM.Domain.MarketData.Securities.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.Securities.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "1aa8c8ca0a8d2478e651e1dc808aecdbf2c47236f3466e6743eb85dbbf67c6a1"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Securities/TomasAI.IFM.Domain.MarketData.Securities.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.Securities",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a58706f9c2c68daedcb0a4fffb925e5486ef4003bff6a7f2601cdb5077b3569e"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.UnitTests/TomasAI.IFM.Domain.MarketData.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "b084c1b8427726c120987d102b1501c397b36743d105fef0545219e7c85d7976"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData/TomasAI.IFM.Domain.MarketData.csproj",
+      "Owner": "TomasAI.IFM.Domain.MarketData",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "86f8146aa51bf69335bac4bca0527022411ddb704a454ebb01e0a5dc31d92a03"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Portfolio.BDDTests/TomasAI.IFM.Domain.Portfolio.BDDTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.Portfolio.BDDTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "4ee097405975c0c4f6f9e5475116f1cee0e7a9f657eda624a66fc29a576cd3bb"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Portfolio.IntegrationTests/TomasAI.IFM.Domain.Portfolio.IntegrationTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.Portfolio.IntegrationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "71961e594d9c7ec403c5ab9056c09dd56ef6e36e53fc03064e9caaaf03bbcf67"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Portfolio.UnitTests/TomasAI.IFM.Domain.Portfolio.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.Portfolio.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a4f066360ad9811ab8ebfb3181fa13b2b9f841fad94500a95f3762242c8a18ea"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Portfolio.VerificationTests/TomasAI.IFM.Domain.Portfolio.VerificationTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.Portfolio.VerificationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "1e4302da6fc08ab82fb02eee0a5a6b71309ef2627c444b3d4767863018f14296"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Portfolio/TomasAI.IFM.Domain.Portfolio.csproj",
+      "Owner": "TomasAI.IFM.Domain.Portfolio",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "13477f2dc48fb97c129de424c777af860303371698e735cbe3cf0661083aedbe"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Reference.BDDTests/TomasAI.IFM.Domain.Reference.BDDTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.Reference.BDDTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "6a4e861d24a42004f1cbea1c6a06ba6f64491e0102f6e48c79f572121d8b831f"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Reference.Benchmarks/TomasAI.IFM.Domain.Reference.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.Domain.Reference.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "679f8023dad289b425892703616d6c88f2bee7ad8c7bab62b24e16243474e84d"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Reference.IntegrationTests/TomasAI.IFM.Domain.Reference.IntegrationTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.Reference.IntegrationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "25482782dbec79dc998ec23ab783f4a55a48c2e967e5b951810593e9763840cc"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Reference.UnitTests/TomasAI.IFM.Domain.Reference.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.Reference.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "df0c3d5c1b6c882258c4d0036944e1ada13ae712d1d651d8b1fd2c39c498549b"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Reference/TomasAI.IFM.Domain.Reference.csproj",
+      "Owner": "TomasAI.IFM.Domain.Reference",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a1bcc87ec5447a566bd3da005e75184822f4bca6682931889f715856b8c75533"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Supervisor.UnitTests/TomasAI.IFM.Domain.Supervisor.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.Supervisor.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "ce81269eafd7a734b4286f2967b30be7f17696b5b4a36bd428c5c4a8017369c5"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Supervisor/TomasAI.IFM.Domain.Supervisor.csproj",
+      "Owner": "TomasAI.IFM.Domain.Supervisor",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "b2039e035185fa88f6029a1c3a21ef7fea11a4abc283893c63fc3101191962bc"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.SystemAdmin.BDDTests/TomasAI.IFM.Domain.SystemAdmin.BDDTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.SystemAdmin.BDDTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "b5ec050401d51e2ebd2d7f5e7ed2668b3262c4af6e9d406a7e3cd7d54ce43e68"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.SystemAdmin.Backtesting/TomasAI.IFM.Domain.SystemAdmin.Backtesting.csproj",
+      "Owner": "TomasAI.IFM.Domain.SystemAdmin.Backtesting",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "c7ef0fe22e9f43d1b184db94f8ab37b3df90cda4fe8229f6916e80f58c07eac9"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.SystemAdmin.Benchmarks/TomasAI.IFM.Domain.SystemAdmin.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.Domain.SystemAdmin.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "4d3655af2c7e040c37bc5cb7266ab42bf8d9f13bd54332a62877e54182664e66"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.SystemAdmin.IntegrationTests/TomasAI.IFM.Domain.SystemAdmin.IntegrationTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.SystemAdmin.IntegrationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a5441d087d43e537435fb1e2a19ecc43de62d8d4579a51c848bc44b9de2ade66"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.SystemAdmin.UnitTests/TomasAI.IFM.Domain.SystemAdmin.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.SystemAdmin.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "37ce02ce990dea11076ca2195ab1c6e9fcb3452b308cbd57c8b8e50168c40669"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.SystemAdmin/TomasAI.IFM.Domain.SystemAdmin.csproj",
+      "Owner": "TomasAI.IFM.Domain.SystemAdmin",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "d79737caa4e7af7a4fcc5612f2199bada472300d3aed0b21520f1db476941ca6"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade.BDDTests/TomasAI.IFM.Domain.Trade.BDDTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.Trade.BDDTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "ea0352bab4fda83d5b4764d1a92f7483be51d024ef2366bee482cff3dcb88d5d"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade.Benchmarks/TomasAI.IFM.Domain.Trade.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.Domain.Trade.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a539af5374f4ef5e7755c7a74aacd15bc279e46983cf6370efc5c4e568e4b701"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade.IntegratedTests/TomasAI.IFM.Domain.Trade.IntegratedTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.Trade.IntegratedTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "664316a021afaaf42df62c4881e16be80a4e64ff456a29d5418d4f44d0fba4bb"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade.UnitTests/TomasAI.IFM.Domain.Trade.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.Trade.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "4b0808a713161434cf5a9362a71ce21e6f4542f9d1df773a580b4edc17126c38"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade.VerificationTests/TomasAI.IFM.Domain.Trade.VerificationTests.csproj",
+      "Owner": "TomasAI.IFM.Domain.Trade.VerificationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "65c23dd844aa4bc484b084898e5ed8ce3195fbaad4bfdb7ab5d4307a823c1be5"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/TomasAI.IFM.Domain.Trade.csproj",
+      "Owner": "TomasAI.IFM.Domain.Trade",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "c8fd3904b6ed4f7e102e96b16dcb2e9e0256e7c2fb1a32b58ba83d380f3e6a6f"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Caching.Benchmarks/TomasAI.IFM.Framework.Caching.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.Framework.Caching.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e645099db85b9796631b1bc769b72f0ae385ba053f57e5b8f68eb88bb44da66f"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Caching.UnitTests/TomasAI.IFM.Framework.Caching.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Framework.Caching.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "4eac737daccdb97cb9dcfedb56a1f4909fcc888cfb8a8b1821ae5862cf43cef7"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Caching/TomasAI.IFM.Framework.Caching.csproj",
+      "Owner": "TomasAI.IFM.Framework.Caching",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "10d814942a3fe1cc2dc4c997a6ba01baff9ce8c03b5b7637ea842e60dd09d992"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.MarketData.DataBento.Benchmarks/TomasAI.IFM.Framework.MarketData.DataBento.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.Framework.MarketData.DataBento.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "04c687770fa8d1e32cb0ab322462de8f936ca006bf07ad6c317f3999d9447417"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.MarketData.DataBento.IntegrationTests/TomasAI.IFM.Framework.MarketData.DataBento.IntegrationTests.csproj",
+      "Owner": "TomasAI.IFM.Framework.MarketData.DataBento.IntegrationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "b430e8e18e1a9650673828cdbccee34bdf68fd44f411a07cca59f9559c493eaf"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.MarketData.DataBento.SmokeTests/TomasAI.IFM.Framework.MarketData.DataBento.SmokeTests.csproj",
+      "Owner": "TomasAI.IFM.Framework.MarketData.DataBento.SmokeTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "b430e8e18e1a9650673828cdbccee34bdf68fd44f411a07cca59f9559c493eaf"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.MarketData.DataBento.UnitTests/TomasAI.IFM.Framework.MarketData.DataBento.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Framework.MarketData.DataBento.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "18ccc1b12a35189a342b9fb0f86bae6499de4824bac8518a6a277dd7e3f90fd3"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.MarketData.DataBento/TomasAI.IFM.Framework.MarketData.DataBento.csproj",
+      "Owner": "TomasAI.IFM.Framework.MarketData.DataBento",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "b50eec5600e799edba0886ccb15df681d5d922ddf330a3cc08e9b3f37ff668b6"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.MarketData.FinancialModelingPrep.UnitTests/TomasAI.IFM.Framework.MarketData.FinancialModelingPrep.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Framework.MarketData.FinancialModelingPrep.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "d77d7effedc6184f9f0a65db4d16eab38de0cc369081d6b4cb8f714e876baf6a"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.MarketData.FinancialModelingPrep/TomasAI.IFM.Framework.MarketData.FinancialModelingPrep.csproj",
+      "Owner": "TomasAI.IFM.Framework.MarketData.FinancialModelingPrep",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "595a497da3f3bb7e3320827364e5b6cc8fd9a846c7360a3d6d304c06bfe2e2e2"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.MarketData.UnitTests/TomasAI.IFM.Framework.MarketData.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Framework.MarketData.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e7114420ade7b1009a900048ba20e0c4e4141e1343fb1b113bf10dce86df1ab4"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.MarketData/TomasAI.IFM.Framework.MarketData.csproj",
+      "Owner": "TomasAI.IFM.Framework.MarketData",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "5737f48db384a7075f5f33a582ec7c217ef462967acc6860f1df0151cc8a6780"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Messaging.Nats.Benchmarks/TomasAI.IFM.Framework.Messaging.Nats.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.Framework.Messaging.Nats.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "990765650b0de49d43f11ec88a54a301ecb718ebd927768f14ac7e54ffa6760e"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Messaging.Nats.IntegratedTests/TomasAI.IFM.Framework.Messaging.Nats.IntegratedTests.csproj",
+      "Owner": "TomasAI.IFM.Framework.Messaging.Nats.IntegratedTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "5c078a4539b5fab1e05012156cb9bde380da38cc645c39fdda5f638505df60ff"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Messaging.Nats.UnitTests/TomasAI.IFM.Framework.Messaging.Nats.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Framework.Messaging.Nats.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "f782cccf06fe439972f7f5bff9f717ee2b706c791e1ee2984f1500a9644d938c"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Messaging.Nats/TomasAI.IFM.Framework.Messaging.Nats.csproj",
+      "Owner": "TomasAI.IFM.Framework.Messaging.Nats",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "461e97885303ea16e23eb98ebdeac566759f50709675680486f32f2d2b6d2e7e"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Messaging/TomasAI.IFM.Framework.Messaging.csproj",
+      "Owner": "TomasAI.IFM.Framework.Messaging",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e73d879a820d630770c72c23de4a96bd5310c758597a932fd07bcdf542f57d9e"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.OptionPricer.UnitTests/TomasAI.IFM.Framework.OptionPricer.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Framework.OptionPricer.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "f1615454b381d52155a601d9223c915716dc2894c2d4b086a8555c9278f1fa9d"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.OptionPricer/TomasAI.IFM.Framework.OptionPricer.csproj",
+      "Owner": "TomasAI.IFM.Framework.OptionPricer",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "fe4f3c875763a23fed91b20719f6e178960c6e137036a5b0a825347e11bea0eb"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.SequenceId.Postgres/TomasAI.IFM.Framework.SequenceId.Postgres.csproj",
+      "Owner": "TomasAI.IFM.Framework.SequenceId.Postgres",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "0cc519ed2288cce3983cc8eaec06e2cde2a39343582c6360eb64e017ed9ffedc"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.SequenceId/TomasAI.IFM.Framework.SequenceId.csproj",
+      "Owner": "TomasAI.IFM.Framework.SequenceId",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "0778ff9306ea3634731bfb9c0ff8e9c9bd74668b324c57b04045756c65bea231"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Serialization.UnitTests/TomasAI.IFM.Framework.Serialization.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Framework.Serialization.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "49610dc97da9402985aabd131ea57920708bdc62271d9e2c9db0f0a43e954e13"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Serialization/TomasAI.IFM.Framework.Serialization.csproj",
+      "Owner": "TomasAI.IFM.Framework.Serialization",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "c180f30c0fd4281b3c4581689787c9a2932d34bf25278bc519c3033318bf6eea"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Statistics.Markov/TomasAI.IFM.Framework.Statistics.Markov.csproj",
+      "Owner": "TomasAI.IFM.Framework.Statistics.Markov",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "61e3f2d043e37f0db4be1d8083dd31bebbfbb8fde2cf027327db2556c16bc385"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Storage.Azure/TomasAI.IFM.Framework.Storage.Azure.csproj",
+      "Owner": "TomasAI.IFM.Framework.Storage.Azure",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "944bcbc1d3eb4a07ef7a9c05f14982750cce53cd3e2b42382a2bf557b138c35c"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Storage.Benchmarks/TomasAI.IFM.Framework.Storage.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.Framework.Storage.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "c9d6c8ec2ce8735fc914cd6283421ee28febc3a7058d727306a0d4e36115dcc6"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Storage.DatabaseBackup.AwsCloud.Benchmarks/TomasAI.IFM.Framework.Storage.DatabaseBackup.AwsCloud.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.Framework.Storage.DatabaseBackup.AwsCloud.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "edfc23bb9bbd18471cde1203093c10823037de0cc842c8fa429cded4dffdb428"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Storage.DatabaseBackup.AwsCloud.IntegrationTests/TomasAI.IFM.Framework.Storage.DatabaseBackup.AwsCloud.IntegrationTests.csproj",
+      "Owner": "TomasAI.IFM.Framework.Storage.DatabaseBackup.AwsCloud.IntegrationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "04a6afde9459ba518d992bd0958043dbdba91117e1045e13832d8735975bb721"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Storage.DatabaseBackup.AwsCloud.UnitTests/TomasAI.IFM.Framework.Storage.DatabaseBackup.AwsCloud.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Framework.Storage.DatabaseBackup.AwsCloud.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "c7f74c12198368cf684ef9c12eb640c10b0a50b52fd9bdc527dca1503dfbea94"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Storage.DatabaseBackup.AwsCloud/TomasAI.IFM.Framework.Storage.DatabaseBackup.AwsCloud.csproj",
+      "Owner": "TomasAI.IFM.Framework.Storage.DatabaseBackup.AwsCloud",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "09b7f7db61235c6e77615bcbdc1588837d9e7bea5f7ffbd7ba117cef53ebf21b"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Storage.DatabaseBackup.LocalWorkstation/TomasAI.IFM.Framework.Storage.DatabaseBackup.LocalWorkstation.csproj",
+      "Owner": "TomasAI.IFM.Framework.Storage.DatabaseBackup.LocalWorkstation",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "17f639f17e1111f43654d3743ca99a9388266b9420f7fce4d3016805e1a78aba"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Storage.IntegrationTests/TomasAI.IFM.Framework.Storage.IntegratedTests.csproj",
+      "Owner": "TomasAI.IFM.Framework.Storage.IntegrationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "529888eca96004642908b6faa7b146aa8bba7d65d7ba06e48bec90a4a2a63de6"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Storage.UnitTests/TomasAI.IFM.Framework.Storage.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Framework.Storage.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "26909fd8df1c1bd25aff0541667f41b9f61afbac2066cc23c94a3adec19e81e0"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Storage/TomasAI.IFM.Framework.Storage.csproj",
+      "Owner": "TomasAI.IFM.Framework.Storage",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "2b30458fb0fce31550c0cef98d8e02a1132f2e794f2f95f8086a27cd4a82a00b"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Telemetry.UnitTests/TomasAI.IFM.Framework.Telemetry.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Framework.Telemetry.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "b237d8f42eb6d4a5202ac9f6f13c9aa2f9b61a5f97470d95d9782900f898e425"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Telemetry/TomasAI.IFM.Framework.Telemetry.csproj",
+      "Owner": "TomasAI.IFM.Framework.Telemetry",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a6678fb32388b348367e66ebe9a2045552d5fcd8c041927842f7dee7afcf0243"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator/TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.csproj",
+      "Owner": "TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "6a72823a4f1011fdd7e9f9aaf21ee59a4f1d1303f7ad6599d0d9e23043c6444a"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers/TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.csproj",
+      "Owner": "TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "089f10c9006d5b5844061f7a76dc19d1e1353569427aebf2f2ed06e1f6f350f8"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.TradeBroker/TomasAI.IFM.Framework.TradeBroker.csproj",
+      "Owner": "TomasAI.IFM.Framework.TradeBroker",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "61e3f2d043e37f0db4be1d8083dd31bebbfbb8fde2cf027327db2556c16bc385"
+    },
+    {
+      "Path": "TomasAI.IFM.IntegrationTesting/TomasAI.IFM.IntegrationTesting.csproj",
+      "Owner": "TomasAI.IFM.IntegrationTesting",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "901eb952fbd6094643af6ee055a83aae7546f6c501fab561ba2cc5037904c494"
+    },
+    {
+      "Path": "TomasAI.IFM.LivePipeline.IntegrationTests/TomasAI.IFM.LivePipeline.IntegrationTests.csproj",
+      "Owner": "TomasAI.IFM.LivePipeline.IntegrationTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "4cb1de55a7bb2032b6f80dc992451c28991b03c4a9e78e08249cd3d153bb3c29"
+    },
+    {
+      "Path": "TomasAI.IFM.Service.StatusConsole/TomasAI.IFM.Service.StatusConsole.csproj",
+      "Owner": "TomasAI.IFM.Service.StatusConsole",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "6676fa60648565eb4d67a547e231ae2108e2867ec0394be4e879ba407f27008c"
+    },
+    {
+      "Path": "TomasAI.IFM.Shared.Contracts/TomasAI.IFM.Shared.Contracts.csproj",
+      "Owner": "TomasAI.IFM.Shared.Contracts",
+      "Disposition": "migrate-with-old-fixture-target",
+      "Phase": "M5",
+      "Reason": "Narrow net10.0/net11.0 closure required by the genuine old-runtime event-identity producer/reader; no production host remains on .NET 10 after cutover. Remove net10 only when this rollback fixture is formally retired.",
+      "Targets": "net10.0",
+      "SourceSha256": "f87846b1a5787a19aeaa0eb312ce91eb1eb20733d0615c3c42a28fbc2140c65f"
+    },
+    {
+      "Path": "TomasAI.IFM.Shared.Domain.BDDTests/TomasAI.IFM.Shared.Domain.BDDTests.csproj",
+      "Owner": "TomasAI.IFM.Shared.Domain.BDDTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "098dfc36ba539ae9386a0ada2dbac8a325efca605584d63fc2008e9a2eff23c2"
+    },
+    {
+      "Path": "TomasAI.IFM.Shared.EventService/TomasAI.IFM.Shared.EventService.csproj",
+      "Owner": "TomasAI.IFM.Shared.EventService",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "10d814942a3fe1cc2dc4c997a6ba01baff9ce8c03b5b7637ea842e60dd09d992"
+    },
+    {
+      "Path": "TomasAI.IFM.Shared.UnitTests/TomasAI.IFM.Shared.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.Shared.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a0ba362110d623b1de96cba9e54825beda1b326482d632d05a01294708c94dc2"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.EventConsumer/TomasAI.IFM.UI.EventConsumer.csproj",
+      "Owner": "TomasAI.IFM.UI.EventConsumer",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "98fd40370f1a786b1aca23413063848e500a7ac9d1e556413a55e7a0d73b7b57"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Net.Composition/TomasAI.IFM.UI.Net.Composition.csproj",
+      "Owner": "TomasAI.IFM.UI.Net.Composition",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "2012a3300e0a092c429e47640d516f739041210b0703a86a07c7bebb8533399c"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Net.Models/TomasAI.IFM.UI.Net.Models.csproj",
+      "Owner": "TomasAI.IFM.UI.Net.Models",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "f411e6ebb86d7b5af12b4bf39c6f2c1fb959154e23cc6fe487d3df9f46ebac3e"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Net.Presentation.UnitTests/TomasAI.IFM.UI.Net.Presentation.UnitTests.csproj",
+      "Owner": "TomasAI.IFM.UI.Net.Presentation.UnitTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "76863c3e713d5f558c10a5b77fb876e1b9b272d99dc6e7ce98d61399b2d87e58"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Net.Services/TomasAI.IFM.UI.Net.Services.csproj",
+      "Owner": "TomasAI.IFM.UI.Net.Services",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "aefd2876a70f74201d5abf0125434c4b55e2fe132f9b2ea20baa1b77ba954311"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Net.SystemTests/TomasAI.IFM.UI.Net.SystemTests.csproj",
+      "Owner": "TomasAI.IFM.UI.Net.SystemTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0-windows10.0.17763.0",
+      "SourceSha256": "e104b5149d99be591c9551044857732eb5cba49e47b46c5cd7b8bdcc1be68ae9"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Net.ViewModels/TomasAI.IFM.UI.Net.ViewModels.csproj",
+      "Owner": "TomasAI.IFM.UI.Net.ViewModels",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "21371569e51d36a807fba43a30321ec570b868501bb76783f1ee4730509d0788"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Net.Views/TomasAI.IFM.UI.Net.Views.csproj",
+      "Owner": "TomasAI.IFM.UI.Net.Views",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0-windows10.0.17763.0",
+      "SourceSha256": "43ecae9c492b6d327338f551cf53c075a6c98108c0b0a3b5f7b316de74faa437"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Net/TomasAI.IFM.UI.Net.csproj",
+      "Owner": "TomasAI.IFM.UI.Net",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0-windows10.0.17763.0",
+      "SourceSha256": "a7c47e67c816c8059ad05a2229f26431e2455fc6222c15ce7e1f9362712b119c"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Rust.Benchmarks/TomasAI.IFM.UI.Rust.Benchmarks.csproj",
+      "Owner": "TomasAI.IFM.UI.Rust.Benchmarks",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "65f70160583b36b00e981910d47b59abd9eacdb6d32b0325818caf66ee45bb6f"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Rust.Bridge.Net/TomasAI.IFM.UI.Rust.Bridge.Net.csproj",
+      "Owner": "TomasAI.IFM.UI.Rust.Bridge.Net",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "1f64dc0ad1aaab3fb6e32094a2746fbc27d4936f29b35b30471f37955932ab1c"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Rust.Generators/TomasAI.IFM.UI.Rust.Generators.csproj",
+      "Owner": "TomasAI.IFM.UI.Rust.Generators",
+      "Disposition": "retain-generator",
+      "Phase": "M6",
+      "Reason": "Compiler-host compatibility requires netstandard2.0; qualify generated output under SDK 11.",
+      "Targets": "netstandard2.0",
+      "SourceSha256": "adcd9f495e6f03f291300ae1d2a7d92d4969d6050c9ded1daa0869e323cf12c5"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Rust.SystemTests/TomasAI.IFM.UI.Rust.SystemTests.csproj",
+      "Owner": "TomasAI.IFM.UI.Rust.SystemTests",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0-windows10.0.17763.0",
+      "SourceSha256": "186fae3c1ac5b83c11903a00094dcaae0c850e63c86e48297e4b64d6c3ee8495"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Rust.eGui/tools/ContractFixtures/ContractFixtures.csproj",
+      "Owner": "TomasAI.IFM.UI.Rust.eGui",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "39fbccac5d7bbba9f3339556bdb0526450817fdd314637512a99abec54ea0d8e"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Rust.eGui/tools/DesktopAcceptance/DesktopAcceptance.csproj",
+      "Owner": "TomasAI.IFM.UI.Rust.eGui",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0-windows10.0.17763.0",
+      "SourceSha256": "db14de101b293dc32d30f9f36a51c735bdf0462e3354d6e4740e5ddb718db944"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Wpf/TomasAI.IFM.UI.csproj",
+      "Owner": "TomasAI.IFM.UI.Wpf",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0-windows10.0.17763.0",
+      "SourceSha256": "ec468a1192861e6ae5c00ba5e91d1b48d38e77cab456bd45b321a71b4920f992"
+    },
+    {
+      "Path": "TomasAI.ScheduledTasks/TomasAI.ScheduledTasks.csproj",
+      "Owner": "TomasAI.ScheduledTasks",
+      "Disposition": "archive-in-place",
+      "Phase": "M0",
+      "Reason": "Unreferenced netcoreapp3.1 template only logs once per second; current scheduling is Application.ServerManager.SchedulerHost. Preserve source; do not execute the obsolete host.",
+      "Targets": "netcoreapp3.1",
+      "SourceSha256": "042f14b1760e83951cf95d4be7bbb2c2276b26d795282546339073baca334954"
+    },
+    {
+      "Path": "native.rust/DatabentoFeed.Rust/dotnet/DatabentoFeed.Native.Benchmarks/DatabentoFeed.Native.Benchmarks.csproj",
+      "Owner": "native.rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "ab769e37ebbc0ff8862d5f8e0bd8fbfbc9a5f18315aa4b888ab6e2c50342e4cf"
+    },
+    {
+      "Path": "native.rust/DatabentoFeed.Rust/dotnet/DatabentoFeed.Native.ComparisonTests/DatabentoFeed.Native.ComparisonTests.csproj",
+      "Owner": "native.rust",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "81fb65ea76b1e24656950c28237882974199fb47fe866fb5be86bf8473c05818"
+    },
+    {
+      "Path": "native.rust/DatabentoFeed.Rust/dotnet/DatabentoFeed.Native.Interop/DatabentoFeed.Native.Interop.csproj",
+      "Owner": "native.rust",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "7e204bea70ef3f2b5b02b34944b16b9d11d06bffd725ae7ec3f710ea71a360e8"
+    },
+    {
+      "Path": "outputs/aait-flipped-year-2026/Replay.csproj",
+      "Owner": "outputs",
+      "Disposition": "archive-in-place",
+      "Phase": "M0",
+      "Reason": "Saved result reproducer, with no project consumers or launcher references in scripts/research/.vscode; retain original source and outputs.",
+      "Targets": "net10.0",
+      "SourceSha256": "f96edd48e1681b3d7d5856d09fa89da9230c419ff4071b1f9341b10c8dfc0be1"
+    },
+    {
+      "Path": "outputs/monthly-iti-replay/MonthlyItiReplay.csproj",
+      "Owner": "outputs",
+      "Disposition": "archive-in-place",
+      "Phase": "M0",
+      "Reason": "Saved result reproducer, with no project consumers or launcher references in scripts/research/.vscode; retain original source and outputs.",
+      "Targets": "net10.0",
+      "SourceSha256": "f3f6ac8b8a64fc6b1db0aa40733b2f8dc15c5c033b036b3eab90704523c28b0d"
+    },
+    {
+      "Path": "research/EsDailyParity.Runner/EsDailyParity.Runner.csproj",
+      "Owner": "research",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "52f7d096a8aed2eef7b09868753d56b25d0c93997b205946174e988d6465a6dc"
+    },
+    {
+      "Path": "research/FuturesItiHmm.Ablation.Runner/FuturesItiHmm.Ablation.Runner.csproj",
+      "Owner": "research",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "ce8a29664ff84128f5a85068283db70377fce01f5890df9d765cdd1b48301eaf"
+    },
+    {
+      "Path": "research/FuturesItiHmm.Ablation.TickAudit/FuturesItiHmm.Ablation.TickAudit.csproj",
+      "Owner": "research",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "ce8a29664ff84128f5a85068283db70377fce01f5890df9d765cdd1b48301eaf"
+    },
+    {
+      "Path": "research/FuturesItiHmm.HmmYear.Runner/FuturesItiHmm.HmmYear.Runner.csproj",
+      "Owner": "research",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e89800ce9d575a09f72bead87e2590ebc94c2b18bfe60564128fcffe4b9cd025"
+    },
+    {
+      "Path": "research/FuturesItiHmm.IndicatorYear.Runner/FuturesItiHmm.IndicatorYear.Runner.csproj",
+      "Owner": "research",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "4c183f6f0f4de646b2ef56c44ba8b5d82d7139243991b14773d7c9ec3060dbeb"
+    },
+    {
+      "Path": "research/FuturesItiHmm.Replay.Runner/FuturesItiHmm.Replay.Runner.csproj",
+      "Owner": "research",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "ce8a29664ff84128f5a85068283db70377fce01f5890df9d765cdd1b48301eaf"
+    },
+    {
+      "Path": "research/FuturesItiHmm.Replay/FuturesItiHmm.Replay.csproj",
+      "Owner": "research",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "7dbd2cefbcaa7b1e9a877c3c672e3b85ee6a5e8cd902bd4fa9adec3bf85172c5"
+    },
+    {
+      "Path": "research/FuturesItiHmm.Runner/FuturesItiHmm.Runner.csproj",
+      "Owner": "research",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "3925041a509b4b6a2837f1891dab7f3834c10dc3d99db3a584a97104843c18f6"
+    },
+    {
+      "Path": "research/FuturesItiHmm.Tests/FuturesItiHmm.Tests.csproj",
+      "Owner": "research",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "46e416214533895d323aead5dc5267e751a3080b09a16c258888cf8923a5d24a"
+    },
+    {
+      "Path": "research/FuturesItiHmm/FuturesItiHmm.csproj",
+      "Owner": "research",
+      "Disposition": "migrate",
+      "Phase": "M5",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "d1b44ffd18ec0f343f33bd112c1f72181c0788f4bc54ccaff25fc7974ed06fe4"
+    },
+    {
+      "Path": "scripts/Architecture/CSharp14Extensions/CSharp14Extensions.csproj",
+      "Owner": "scripts",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "da3a6b1fc7c2c4bd654e1da7b703d46cecd3ece97c9b6ad3f0b35f2502d95b55"
+    },
+    {
+      "Path": "scripts/Benchmarks/TraceMetrics/TraceMetrics.csproj",
+      "Owner": "scripts",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "76c4dd71c2270625fe090c282dabcc13b88515e45874cee6a1856f85ca9b7225"
+    },
+    {
+      "Path": "scripts/Development/EsDailyBootstrap/EsDailyBootstrap.csproj",
+      "Owner": "scripts",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "a401b79e71df9bc402e9b035b7e01f6f6c47da8dd024c2db7694a69bc2b9b79f"
+    },
+    {
+      "Path": "scripts/Development/TradeFixtureIsolation/IFM.TradeFixtureIsolation.csproj",
+      "Owner": "scripts",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "997faca29b0143e7617b454bb06c8cecc73198174984767ccbe97089dc3ad844"
+    },
+    {
+      "Path": "scripts/Storage/ConfigurationBaselineMigration/ConfigurationBaselineMigration.csproj",
+      "Owner": "scripts",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "e220dfee35061d04a85f5cb393975eb552e2f31b65c4efb2c47bd3df7e2fa215"
+    },
+    {
+      "Path": "scripts/Storage/ExitWorkflowBaselineMigration/ExitWorkflowBaselineMigration.csproj",
+      "Owner": "scripts",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "d6a60d93c9a768bec6b5d488e25d5cf1dd563c0890eeeb133441e576f35a8ddc"
+    },
+    {
+      "Path": "scripts/Storage/FinancialBaselineMigration/FinancialBaselineMigration.csproj",
+      "Owner": "scripts",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "6776eadb06c7bf668f6ca38b5037c9d9cbc99c1affff45aa25ccb93740a06a4a"
+    },
+    {
+      "Path": "scripts/Storage/OfflineMigration/OfflineMigration.csproj",
+      "Owner": "scripts",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "846080e3cfcdda8f90572de16e89d71799896a08eb4b4c3b51c4d0fc74d83e60"
+    },
+    {
+      "Path": "scripts/Storage/ParameterCatalogCutover/ParameterCatalogCutover.csproj",
+      "Owner": "scripts",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "0678f1dbdc94f10592157e9b3c80c8c93a22168b36d03403fc6aa87f6f53f112"
+    },
+    {
+      "Path": "scripts/Storage/RawTradeSchemaMigration/RawTradeSchemaMigration.csproj",
+      "Owner": "scripts",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "536537fd30d373b05e7f3d22cda0be1f888b0b33c4d2cabc74ecbc550754ead4"
+    },
+    {
+      "Path": "scripts/StrategyWorkflowPerformance/PreparedDecisions.Benchmarks/PreparedDecisions.Benchmarks.csproj",
+      "Owner": "scripts",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "ffafcbb7b9685c7329e1560bae912285b2b8b96713a8dd9a851087ea7a04636f"
+    },
+    {
+      "Path": "scripts/Verification/Net11CompatibilityProbe/Net11CompatibilityProbe.csproj",
+      "Owner": "scripts",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Candidate source targets .NET 11; complete immutable original .NET 10 packages are retained outside the checkout for independent comparisons.",
+      "Targets": "net10.0;net11.0",
+      "SourceSha256": "bedd9096ca051f901e03c6d30bec312d35fee6f6fda2c47fa4c6ad35e5f5837d"
+    },
+    {
+      "Path": "scripts/Verification/Net11HostCompatibilityProbe/Net11HostCompatibilityProbe.csproj",
+      "Owner": "scripts",
+      "Disposition": "temporary-runtime-control",
+      "Phase": "M2/M5",
+      "Reason": "Isolated comparison only. Preserve built .NET 10 controls before moving dependencies; compile future candidate side on .NET 11.",
+      "Targets": "net10.0;net11.0",
+      "SourceSha256": "72d2c56faf768e1ebe090baf8b80fab68d048083bb2e92d3b3ba883b4da345fc"
+    },
+    {
+      "Path": "scripts/Verification/Net11StorageCompatibilityTests/Net11StorageCompatibilityTests.csproj",
+      "Owner": "scripts",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Candidate source targets .NET 11; complete immutable original .NET 10 packages are retained outside the checkout for independent comparisons.",
+      "Targets": "net10.0;net11.0",
+      "SourceSha256": "78fe3e472928c5a73880ef65efbb71fffa81b649c13a63169cfd269fa698f5cf"
+    },
+    {
+      "Path": "test-support/EventIdentityRelocation/Original/Original.csproj",
+      "Owner": "test-support",
+      "Disposition": "retain-original-runtime-fixture",
+      "Phase": "M2/M5",
+      "Reason": "Genuine CLR-lookup old reader/producer. Freeze its .NET 10 dependency closure before libraries move; retain old-to-new and new-to-old replay checks.",
+      "Targets": "net10.0",
+      "SourceSha256": "a29662731a97c58ecc619526ef45aae355abe26734f699e1f5c220ab2325476c"
+    },
+    {
+      "Path": "test-support/EventIdentityRelocation/Relocated/Relocated.csproj",
+      "Owner": "test-support",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "2d2f02ad79f50e7948724e158e8194b17981ac868fdcc570dd7d79dd2aed7c71"
+    },
+    {
+      "Path": "test-support/backtesting-shell/IFM.Backtesting.ShellProbe.csproj",
+      "Owner": "test-support",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "bad68ac8b21e4fe06b4042bc0e972d2d9a403f237982728ffcf4760effe8b46f"
+    },
+    {
+      "Path": "tools/ActorMessageFileSplitter/ActorMessageFileSplitter.csproj",
+      "Owner": "tools",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "085b239eda5a89374fbd7ef818f5415b515bd4e7dd7c6638e57e74264cef9fc1"
+    },
+    {
+      "Path": "tools/BacktestingChartImpact/BacktestingChartImpact.csproj",
+      "Owner": "tools",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "7610f44224bdebf68ee5f73ccd07c26b173570ff17f6a7e266a631d8649960c1"
+    },
+    {
+      "Path": "tools/BacktestingControlPipeProbe/BacktestingControlPipeProbe.csproj",
+      "Owner": "tools",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "9d0d9c61d3db1b38467c9b4b8ee69500d90dd061d93c63d00935d2f031f3cb95"
+    },
+    {
+      "Path": "tools/DevelopmentReferenceRestore/DevelopmentReferenceRestore.csproj",
+      "Owner": "tools",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "83da6220af87bc277aa78ad84c2eb7ab3b540bed0cf61df18ea8bb0709acd793"
+    },
+    {
+      "Path": "tools/LayerAssemblyAudit/LayerAssemblyAudit.csproj",
+      "Owner": "tools",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "099acc6a5d77b39b9b8f1e7beeb4a0ecc8e00f48f2f4999b7c7277ba86f6dd03"
+    },
+    {
+      "Path": "tools/PersistedEventIdentityInventory/PersistedEventIdentityInventory.csproj",
+      "Owner": "tools",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "70cb84ab19c6d7e639a758adb594c62cd2364d7290f286103f71d8fd5eb6d9fd"
+    },
+    {
+      "Path": "tools/TradeLimitRecovery/TradeLimitRecovery.csproj",
+      "Owner": "tools",
+      "Disposition": "migrate",
+      "Phase": "M4",
+      "Reason": "Owned active project; preserve platform suffix, assembly identity and C# 14.",
+      "Targets": "net10.0",
+      "SourceSha256": "c18bb6409a59351bcfafb9fcc79acb5545532408b150b4c4de2757ead45734f3"
+    }
+  ],
+  "CurrentAcceptance": {
+    "Date": "2026-12-11",
+    "Status": "Complete: M9 Development cutover accepted",
+    "Runtime": "11.0.1",
+    "ActiveManagedBuildProjects": 309,
+    "EvaluatedProjectsReviewed": 312,
+    "EvaluatedPlatformConfigurations": 624,
+    "Evidence": ".test-results/net11-storage-gate-fixes-2026-12-10/m9-final-acceptance.json",
+    "OriginalDispositionInventoryRetained": true,
+    "RetainedTargets": "Vendor/generator/archived projects and genuine original-runtime fixture targets remain explicitly classified."
+  }
+}

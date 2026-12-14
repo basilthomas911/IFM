@@ -28,7 +28,7 @@ namespace TomasAI.IFM.Application.Storage.Benchmarks;
 
 /// <summary>Real atomic plan writes alongside actual ledger posting transactions in an isolated database.</summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, launchCount: 1, warmupCount: 3, iterationCount: 8)]
+[SimpleJob(RuntimeMoniker.Net11_0, launchCount: 1, warmupCount: 3, iterationCount: 8)]
 public class PostgresPlanBusinessBenchmarks
 {
     public string Connection => Environment.GetEnvironmentVariable("IFM_PLAN_BENCHMARK_CONNECTION")

@@ -72,7 +72,7 @@ $nativeRoot = if ($Implementation -eq 'Rust') {
     Join-Path $repoRoot 'native\DatabentoFeed.Native'
 }
 $sourceNativeDirectory = Join-Path $nativeRoot 'out\live-build\Release'
-$runtimeNativeDirectory = Join-Path $repoRoot 'TomasAI.IFM.Framework.MarketData.DataBento.SmokeTests\bin\Release\net10.0\runtimes\win-x64\native'
+$runtimeNativeDirectory = Join-Path $repoRoot 'TomasAI.IFM.Framework.MarketData.DataBento.SmokeTests\bin\Release\net11.0\runtimes\win-x64\native'
 $sourceDll = Join-Path $sourceNativeDirectory 'databento_feed_native.dll'
 $runtimeDll = Join-Path $runtimeNativeDirectory 'databento_feed_native.dll'
 if (-not (Test-Path -LiteralPath $sourceDll) -or -not (Test-Path -LiteralPath $runtimeDll)) {

@@ -29,6 +29,10 @@ public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSource
       IEventSourceActorDbContext
 {
     /// <inheritdoc/>
+    public Task<IReadOnlyList<TomasAI.IFM.Shared.EventSourcing.ViewModels.FuturesItiStoredInput>> ReadOriginalFuturesItiRangeAsync(
+        EnlistedEventTransaction transaction, string stream, Guid epoch, long after, long through, int maximum, CancellationToken token)
+        => this.ReadOriginalJournalRangeAsync(transaction, stream, epoch, after, through, maximum, token);
+    /// <inheritdoc/>
     public Task<Guid?> ReadFuturesItiEpochSuccessorAsync(EnlistedEventTransaction transaction, string stream, Guid prior, long ordinal, long sequence, CancellationToken token)
         => this.ReadJournalEpochSuccessorAsync(transaction, stream, prior, ordinal, sequence, token);
     /// <inheritdoc/>
@@ -408,6 +412,12 @@ public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSource
         return new(head, hasCheckpointColumn ? row.GetLong(9) : 0, MapToEventStream(row));
     }
 
+    /// <summary>Maps candidate metadata before the named stream's ordered source rows.</summary>
+    internal static CreationReplayRow MapToNamedCreationReplayRow(IObjectDataRecord row)
+        => row.GetInt(11) is > 0 and var candidate
+            ? new(row.GetLong(8), 0, null, candidate, row.GetString(2), row.GetLong(0))
+            : MapToCreationReplayRow(row, true) with { StreamId = row.GetLong(0) };
+
     /// <summary>Maps the common committed journal columns and a payload already read by the caller.</summary>
     internal static EventLogReadModel MapToJournalEvent(System.Data.Common.DbDataReader row, byte[] payload)
         => new(row.GetInt64(0), row.GetString(1), row.GetString(2), row.GetInt64(3),
@@ -746,6 +756,19 @@ public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSource
             .ConfigureAwait(false);
         return rows.ToArray();
     }
+
+    /// <inheritdoc/>
+    public async Task<string[]> ReadActorStreamNamesAsync(string actorName, string afterStream, int limit, CancellationToken token = default)
+    {
+        var rows = await _dbFactory.ActorEventSourceDb
+            .Use(nameof(EventSourceActorDbSql.ReadActorStreamNames), EventSourceActorDbSql.ReadActorStreamNames)
+            .SetParameters(new ReadActorStreamNames(actorName, afterStream, limit))
+            .ExecuteQueryAsync<string>(MapToActorStreamName, token)
+            .ConfigureAwait(false);
+        return rows.ToArray();
+    }
+
+    internal static string MapToActorStreamName(IObjectDataRecord row) => row.GetString(0);
 
     /// <inheritdoc/>
     public async Task<IReadOnlyList<EventLogOwnershipReadModel>> ReadEventLogOwnershipPairAsync(long firstEventId, long secondEventId, CancellationToken token)
@@ -1593,6 +1616,22 @@ public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSource
         await this.ReadCreationSnapshotAsync(eventStreamId, reducerAction, names, cancellationToken)
             .ConfigureAwait(false);
     }
+
+    /// <summary>Reads a named stream and fresh compatible checkpoint metadata without separate identity lookups.</summary>
+    /// <typeparam name="TState">The owning reducer state.</typeparam>
+    /// <typeparam name="TCheckpoint">The complete replacement checkpoint event.</typeparam>
+    /// <param name="eventStream">The exact persisted stream name.</param>
+    /// <param name="reducerAction">The reducer receiving ordered original rows.</param>
+    /// <param name="cancellationToken">Cancels the actual database reads.</param>
+    /// <returns>Completion of the database operation.</returns>
+    public async ValueTask MapReduceActorEventStreamFromCreationWithCheckpointAsync<TState, TCheckpoint>(
+        string eventStream, Action<IEnumerable<EventStreamReadModel>> reducerAction,
+        CancellationToken cancellationToken = default)
+        where TState : IActorState<TState>
+        where TCheckpoint : IEvent
+        => await this.ReadCreationSnapshotAsync(0, reducerAction, null, cancellationToken,
+            checkpointIdentities: this.GetNamedCheckpointReadIdentities<TCheckpoint>(),
+            streamName: eventStream, checkpointType: typeof(TCheckpoint)).ConfigureAwait(false);
 
     /// <summary>Reads only creation/head when the state contract declares no retained business fields.</summary>
     /// <param name="eventStreamId">The numeric identity of the resolved event stream.</param>

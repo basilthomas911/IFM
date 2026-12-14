@@ -149,6 +149,9 @@ public sealed record PortfolioFundOrderTradeEditorModel
     public int ExecutionOrderId { get; init; }
     public int ExecutionTradeId { get; init; }
     public Guid ExecutionAttemptId { get; init; }
+    public string TradeStatus { get; init; } = string.Empty;
+    public string TradeReference { get; init; } = string.Empty;
+    public long DraftRevision { get; init; }
     public bool? HasFillEvidence { get; init; }
     public PortfolioFundOrderTradeEditorId Id => new(FundId, OrderId, TradeId);
     /// <summary>Gets underlying contract identifiers encoded by the reference.</summary>

@@ -8,7 +8,7 @@ namespace TomasAI.IFM.Domain.MarketData.Analytics.Benchmarks;
 
 /// <summary>Measures the pure Stage 4 IV Rank/Percentile calculation over configured prior-session windows.</summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 2, iterationCount: 5)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 2, iterationCount: 5)]
 public class Stage4VolatilityCalculationBenchmarks
 {
     VolatilityMetricPolicy policy = null!;
@@ -63,7 +63,7 @@ public class Stage4VolatilityCalculationBenchmarks
 
 /// <summary>Measures bounded in-memory metric history paging through the production asynchronous API.</summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 2, iterationCount: 5)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 2, iterationCount: 5)]
 public class Stage4VolatilityMetricHistoryBenchmarks
 {
     const int StoredMetricCount = 256;

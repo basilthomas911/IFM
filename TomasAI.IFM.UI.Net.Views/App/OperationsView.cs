@@ -14,6 +14,20 @@ namespace TomasAI.IFM.UI.Net.Views.App;
 /// <summary>WinForms adapter for the framework-neutral Operations presentation state.</summary>
 public partial class OperationsView : DarkTradingView
 {
+    static void ConfigurePlaceholder(TabPage page, string title, string message)
+    {
+        page.BackColor = Color.Black;
+        page.Text = title;
+        var label = new Label
+        {
+            Dock = DockStyle.Fill,
+            ForeColor = Color.Silver,
+            Text = message,
+            TextAlign = ContentAlignment.MiddleCenter
+        };
+        page.Controls.Add(label);
+    }
+
     const double StrategyWorkspaceHeightRatio = 2.0 / 3.0;
     const string PriceSeriesName = "ITI Price";
     const string OtherEventSeriesName = "Other ITI Event";

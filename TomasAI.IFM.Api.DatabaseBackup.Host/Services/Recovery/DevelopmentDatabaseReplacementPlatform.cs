@@ -25,7 +25,7 @@ public sealed class DevelopmentDatabaseReplacementPlatform(
         DockerDatabaseReplacementPlan Plan);
     readonly HttpClient _health = new() { Timeout = TimeSpan.FromSeconds(5) };
     string ApiExe => Path.Combine(options.RepositoryRoot,
-        "TomasAI.IFM.Application.Api.Server", "bin", "Debug", "net10.0", "TomasAI.IFM.Application.Api.Server.exe");
+        "TomasAI.IFM.Application.Api.Server", "bin", "Debug", "net11.0", "TomasAI.IFM.Application.Api.Server.exe");
     string OperationRoot(DatabaseCutoverRequest request) => Path.Combine(options.PersistentRoot, request.OperationId.Format());
 
     public async ValueTask<string> PrepareAsync(DatabaseCutoverRequest request, CancellationToken token)

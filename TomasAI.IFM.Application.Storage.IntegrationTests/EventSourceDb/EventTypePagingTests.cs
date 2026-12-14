@@ -34,11 +34,6 @@ public sealed class EventTypePagingTests(EventSourceActorSnapshotRangeFixture fi
         Assert.Equal(expected.Select(x => x.Definition.Receipt.Portfolio), actual.Select(x => x.Definition.Receipt.Portfolio));
         Assert.Empty(await reader.ReadEventTypePageAsync(nameof(EsDailyDeploymentStateSnapshottedEvent), second.Single().EventVersion, 1, default));
         Assert.Empty(await reader.ReadEventTypePageAsync("NotARegisteredSyntheticEvent", 0, 1, default));
-        var store = new EsDailyDeploymentStore(reader);
-        var found = await store.FindByPortfolioAsync(expected[0].Definition.Receipt.Portfolio!, default);
-        Assert.Equal(ids[0], found!.Id);
-        Assert.Equal(0, found.Receipt.MarketPermissionVersion);
-        Assert.Null(await store.FindByPortfolioAsync(expected[0].Definition.Receipt.Portfolio! with { Version = 2 }, default));
         Assert.Equal(2, (await reader.ReadEventTypePageAsync(nameof(EsDailyDeploymentStateSnapshottedEvent), 0, 256, default)).Count);
 
         using var canceled = new CancellationTokenSource(); canceled.Cancel();

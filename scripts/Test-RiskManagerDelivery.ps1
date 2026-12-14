@@ -49,7 +49,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'API build failed.' }
     Push-Location (Join-Path $repositoryRoot 'TomasAI.IFM.Application.Api.Server')
     try {
-        & dotnet 'bin/Debug/net10.0/TomasAI.IFM.Application.Api.Server.dll' --verify-startup-only *> (Join-Path $runRoot 'startup.log')
+        & dotnet 'bin/Debug/net11.0/TomasAI.IFM.Application.Api.Server.dll' --verify-startup-only *> (Join-Path $runRoot 'startup.log')
         if ($LASTEXITCODE -ne 0) { throw 'Development composition-root verification failed.' }
     }
     finally { Pop-Location }

@@ -211,6 +211,30 @@ fn drain(receiver: &mut tokio::sync::mpsc::Receiver<outbox::Captured>) -> Vec<se
     }
     values
 }
+
+#[tokio::test(start_paused = true)]
+async fn explicit_restart_after_exhaustion_emits_new_verified_outcome_and_keeps_failed_history() {
+    let (health, mut receiver) = configured();
+    health.provider_fault(health.status().ticket, "reference request stalled");
+    tokio::time::advance(std::time::Duration::from_secs(120)).await;
+    health.status();
+    let failed = drain(&mut receiver);
+    let terminal = failed.iter().find(|record| record["Kind"] == "Failed").unwrap();
+    let original_operation = terminal["OperationId"].clone();
+    let original_failure = terminal.clone();
+    let requirements = Requirements::new(&[Proof::Transport, Proof::Reference, Proof::Pricing, Proof::Publication, Proof::Persistence]);
+    let ticket = health.replace(requirements, Deadline::recovery()).unwrap();
+    for proof in [Proof::Retired, Proof::Transport, Proof::Reference, Proof::Pricing, Proof::Publication, Proof::Persistence] {
+        health.prove(ticket, proof);
+    }
+    let records = drain(&mut receiver);
+    assert!(records.iter().any(|record| record["Kind"] == "Started" && record["OperationId"] != original_operation));
+    let outcomes: Vec<serde_json::Value> = health.outcomes().iter().map(|value| serde_json::from_str(value).unwrap()).collect();
+    let verified = outcomes.iter().find(|record| record["MonitoringReady"] == true).expect("An exhausted incident must not swallow later verified restoration");
+    assert_eq!(verified["Severity"], "success");
+    assert_ne!(verified["OperationId"], original_operation);
+    assert_eq!(terminal, &original_failure);
+}
 #[tokio::test]
 async fn soft_recovery_preserves_identity_and_distinguishes_transport_from_monitoring() {
     let (health, mut receiver) = configured();
@@ -318,6 +342,7 @@ async fn reset_outcome_retains_record_identity_and_distinguishes_transport_and_m
     assert_eq!(outcomes.len(), 1);
     let first: serde_json::Value = serde_json::from_str(&outcomes[0]).unwrap();
     assert_eq!(first["MonitoringReady"], false);
+    assert_eq!(first["Severity"], "warning");
     assert!(
         first["Message"]
             .as_str()
@@ -340,6 +365,7 @@ async fn reset_outcome_retains_record_identity_and_distinguishes_transport_and_m
     assert_eq!(outcomes.len(), 2);
     let second: serde_json::Value = serde_json::from_str(&outcomes[1]).unwrap();
     assert_eq!(second["MonitoringReady"], true);
+    assert_eq!(second["Severity"], "success");
     assert_ne!(second["RecordId"], first["RecordId"]);
     health.prove(ticket, Proof::Transport);
     assert_eq!(health.outcomes(), outcomes);
@@ -772,6 +798,8 @@ async fn immediate_reset_notice_reuses_the_actual_reset_fact_id_and_original_occ
         Some(crate::messaging::wire::guid(record.unwrap()).as_str())
     );
     assert_eq!(fields[5].as_str(), operation.as_deref());
+    assert!(fields[7].as_str().unwrap().contains("Automatic recovery is continuing"));
+    assert!(fields[10].as_str().unwrap().split(';').any(|field| field == "resetting=true"));
 }
 
 #[tokio::test]

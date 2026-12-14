@@ -84,10 +84,23 @@ public static class CapacityAdmissionModel
             FinancialReasons.ReservationExpired, "Reservation evidence expired.");
         Require(request.ReservationId != Guid.Empty && request.FundId > 0 && request.BookId > 0 && request.OrderId > 0 && request.StrategyUnits > 0,
             FinancialReasons.InvalidContract, "Reservation identities and whole strategy units are required.");
-        var proposed = request.Requirements;
+        ValidateEnvelope(request.Requirements, independentlyDerived, settledCash, pendingWithdrawals, reservedFunding, limits, usage);
+    }
+
+    /// <summary>Shared financial vector admission for a standing envelope; no invented per-order identity is required.</summary>
+    public static void ValidateEnvelope(CapacityRequirements proposed, CapacityRequirements independentlyDerived,
+        decimal settledCash, decimal pendingWithdrawals, decimal reservedFunding,
+        IReadOnlyList<CapacityLimit> limits, IReadOnlyList<CapacityUsed> usage)
+    {
+        ArgumentNullException.ThrowIfNull(proposed);
+        ArgumentNullException.ThrowIfNull(independentlyDerived);
+        ArgumentNullException.ThrowIfNull(limits);
+        ArgumentNullException.ThrowIfNull(usage);
         Require(string.Equals(proposed.Currency,"USD",StringComparison.Ordinal) && string.Equals(independentlyDerived.Currency,"USD",StringComparison.Ordinal),
             FinancialReasons.UnsupportedCurrency, "Only USD capacity is supported.");
-        Require(proposed.AccountingMethodVersion > 0 && string.Equals(proposed.ContentHash,Hash(proposed),StringComparison.Ordinal) && string.Equals(Hash(proposed),Hash(independentlyDerived),StringComparison.Ordinal),
+        var proposedHash = Hash(proposed);
+        Require(proposed.AccountingMethodVersion > 0 && string.Equals(proposed.ContentHash,proposedHash,StringComparison.Ordinal) &&
+            (ReferenceEquals(proposed, independentlyDerived) || string.Equals(proposedHash,Hash(independentlyDerived),StringComparison.Ordinal)),
             FinancialReasons.RequestMismatch, "Requirement vector must match independent qualified risk/accounting calculation.");
         Require(new[] { proposed.SettlementCash, proposed.MarginFunding, proposed.FeeReserve, proposed.VariationReserve,
             proposed.LossCharge, proposed.MarginRequirement, proposed.GrossNotional }.All(x => x >= 0) &&

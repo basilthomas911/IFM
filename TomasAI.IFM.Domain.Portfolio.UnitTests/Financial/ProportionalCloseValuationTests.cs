@@ -5,12 +5,11 @@ namespace TomasAI.IFM.Domain.Portfolio.UnitTests.Financial;
 
 public sealed class ProportionalCloseValuationTests
 {
+    public static TheoryData<decimal, decimal> ProportionalValues => new()
+    { { 1000m, 500m }, { -1000m, -500m }, { 0m, 0m }, { .01m, .01m }, { -.01m, -.01m } };
+
     [Theory]
-    [InlineData(1000, 500)]
-    [InlineData(-1000, -500)]
-    [InlineData(0, 0)]
-    [InlineData(0.01, 0.01)]
-    [InlineData(-0.01, -0.01)]
+    [MemberData(nameof(ProportionalValues))]
     public void Partial_close_retains_proportional_signed_MTM_and_final_close_clears_remainder(decimal prior, decimal expected)
     {
         var remaining = ProportionalCloseValuation.Remaining(prior, [new(2, 1)]);

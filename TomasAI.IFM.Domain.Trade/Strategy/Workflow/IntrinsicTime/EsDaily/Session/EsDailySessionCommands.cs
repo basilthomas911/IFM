@@ -14,14 +14,19 @@ namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.Sessi
 public static class EsDailySessionCommands
 {
     public static bool ImportedDuplicate(ImportEsDailyArchiveSessionCommand command, EsDailySessionCommandState state)
-        => Duplicate(state.Definition, command.CommandId, Hash((command.EntityId, command.ManifestSha256, command.EntryKey)));
+        => Duplicate(state.Definition, command.CommandId, ImportHash(command));
+
+    // Keep the original hash for legacy create-only commands and stored retries.
+    static string ImportHash(ImportEsDailyArchiveSessionCommand command) => command.ExistingSessionRevision is { } revision
+        ? Hash((command.EntityId, command.ManifestSha256, command.EntryKey, revision))
+        : Hash((command.EntityId, command.ManifestSha256, command.EntryKey));
 
     public static ServiceResult<GuidResult> ImportArchive(ImportEsDailyArchiveSessionCommand command,
         EsDailySessionCommandState state, EsDailyArchiveImportResult imported)
     {
         if (ImportedDuplicate(command, state)) return Ok(command);
         var s = imported.Summary; var p = imported.Provenance;
-        if (state.Definition is not null || command.CommandId == Guid.Empty || !command.EntityId.HistoryId.IsValid
+        if (command.CommandId == Guid.Empty || !command.EntityId.HistoryId.IsValid
             || command.Subject.EntityId != command.EntityId.Format() || command.ManifestSha256.Length != 64
             || p.ManifestSha256 != command.ManifestSha256 || p.EntryKey != command.EntryKey || p.OriginalRows <= 0
             || p.TradesSha256.Length != 64 || p.WarmupSha256.Length != 64 || p.WarmupBars < 200
@@ -30,7 +35,20 @@ public static class EsDailySessionCommands
             || s.SourceResolution != "RawTrades.v1" || s.SourceOrdinal != p.OriginalRows || s.CompletedThroughNs <= 0
             || imported.RthOpenUtc.Kind != DateTimeKind.Utc || imported.FlattenUtc.Kind != DateTimeKind.Utc)
             throw new InvalidOperationException("ES_DAILY.ARCHIVE_IMPORT_INVALID_OR_ALREADY_ACTIVATED");
-        var next = new EsDailySessionDefinition
+        var current = state.Definition;
+        if (current is not null && (current.Id != command.EntityId || command.ExistingSessionRevision != current.Revision || current.Completed
+            || current.ArchiveImport is not null || current.CapacityDecisionId is not null
+            || current.Decisions.Length != 0 || current.Settlements.Length != 0))
+            throw new InvalidOperationException("ES_DAILY.ARCHIVE_REPAIR_REQUIRES_EXACT_INACTIVE_UNTRADED_SESSION");
+        if (current is null && command.ExistingSessionRevision is not null)
+            throw new InvalidOperationException("ES_DAILY.ARCHIVE_REPAIR_SESSION_MISSING");
+        // Reader admission requires a fully closed historical date, emulator mode
+        // and the exact pinned original tape. Preserve the partial runtime cursor,
+        // activation, operations and diagnostic flags; append qualified history only.
+        var next = current is not null ? current with
+        {
+            Completed = true, HistoricalWaves = s.Waves, MorningRows = s.MorningRows, ArchiveImport = p
+        } : new EsDailySessionDefinition
         {
             Id = command.EntityId, Completed = true, LastOrdinal = s.SourceOrdinal, LastEventNs = s.CompletedThroughNs,
             HistoricalWaves = s.Waves, MorningRows = s.MorningRows, ArchiveImport = p, SourceInputsIncomplete = !s.Eligible,
@@ -38,7 +56,7 @@ public static class EsDailySessionCommands
                 History = new(command.EntityId.HistoryId, 0, [], []), RthOpenUtc = imported.RthOpenUtc,
                 FlattenUtc = imported.FlattenUtc, CalendarVersion = "ES.Daily.LocalArchiveCalendar.v1" }
         };
-        var result = Commit(state, command, next, Hash((command.EntityId, command.ManifestSha256, command.EntryKey)));
+        var result = Commit(state, command, next, ImportHash(command));
         if (!state.Update(new EsDailySessionHistoryCompletedEvent
         {
             Id = global::TomasAI.IFM.Domain.Trade.Model.TradeHandoffIdentity.Create("es-daily-archive-history", command.EntityId.Format(), command.CommandId.ToString("N")),
@@ -84,6 +102,7 @@ public static class EsDailySessionCommands
                 || !System.Text.RegularExpressions.Regex.IsMatch(command.EntityId.Contract ?? "", "^ES[0-9]{8}$")
                 || command.Subject.EntityId != command.EntityId.Format() || a is null || a.SourceEpoch == Guid.Empty
                 || a.RthOpenUtc.Kind != DateTimeKind.Utc || a.FlattenUtc.Kind != DateTimeKind.Utc || a.RthOpenUtc >= a.FlattenUtc
+                || a.MorningBear is not null && !a.MorningBear.IsResearchedPolicy
                 || string.IsNullOrWhiteSpace(a.CalendarVersion) || a.History is null || a.History.Id != command.EntityId.HistoryId)
                 throw new ArgumentException("ES_DAILY.SESSION_ACTIVATION_INVALID");
             if (a.SourceResolution is not ("RawTrades.v1" or "CompletedSecondBars.v1")
@@ -145,9 +164,9 @@ public static class EsDailySessionCommands
                 var frame = native is null ? supplied : supplied with { Ordinal = next.LastOrdinal + 1 };
                 var previousBull = next.BullNative;
                 var previousBear = next.BearNative;
-                next = native is { IndicatorsUnavailable: true } ? EsDailySessionCalculation.ObserveUnavailable(next, frame)
+                next = native is { IndicatorsUnavailable: true } ? EsDailySessionCalculation.ObserveUnavailable(next, frame, command.AllowInputRecovery)
                     : EsDailySessionCalculation.Observe(next, frame, detector, requireCurrentCohort: native is not null,
-                        entryAllowed: native?.EntryAllowed ?? true);
+                        entryAllowed: native?.EntryAllowed ?? true, allowRecovery: command.AllowInputRecovery);
                 exitFrames.Add(new(frame.Ordinal, frame.EventNs, frame.Price, frame.Size,
                     !ReferenceEquals(previousBull, next.BullNative) && next.BullNative?.IntrinsicTimeMode == IntrinsicTimeModeType.TrendOvershootExtended,
                     next.BullNative?.IntrinsicTimeTrend == IntrinsicTimeTrendType.UpTrend ? 1 : -1,
@@ -170,7 +189,8 @@ public static class EsDailySessionCommands
                 {
                     Date = next.Id.Date, Contract = next.Id.Contract, SourceLineage = next.Id.SourceLineage,
                     SourceResolution = next.Activation.SourceResolution,
-                    Eligible = !next.SourceInputsIncomplete, EligibilityReason = next.SourceInputsIncomplete ? "UnqualifiedOriginalIndicatorInputs" : "QualifiedCompletedSession", SourceOrdinal = next.LastOrdinal,
+                    Eligible = !next.SourceInputsIncomplete && next.InputRecovery?.HadRthUnavailable != true,
+                    EligibilityReason = next.SourceInputsIncomplete || next.InputRecovery?.HadRthUnavailable == true ? "UnqualifiedOriginalIndicatorInputs" : "QualifiedCompletedSession", SourceOrdinal = next.LastOrdinal,
                     CompletedThroughNs = next.LastEventNs, Waves = next.HistoricalWaves, MorningRows = next.MorningRows
                 };
                 state.Update(new EsDailySessionHistoryCompletedEvent
@@ -206,6 +226,8 @@ public static class EsDailySessionCommands
         return Ok(command);
     }
     public static string SourceFingerprint(ObserveEsDailyFramesCommand command)
+        // Recovery is delivery/admission policy, like EntryAllowed. Changing it
+        // must never reinterpret an already committed original source operation.
         => command.NativeCursor is not { } native ? Hash((command.EntityId, command.ExpectedRevision, command.SourceEpoch, command.Frames))
             : Hash((command.EntityId, command.SourceEpoch, native with { EntryAllowed = true }, command.Frames));
     static ServiceResult<GuidResult> Ok(ICommand command) => new ServiceOk<GuidResult>(new(command.CommandId));

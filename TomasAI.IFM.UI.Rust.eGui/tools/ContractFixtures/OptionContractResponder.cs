@@ -24,7 +24,7 @@ internal sealed class OptionContractResponder
         var expiry=new DateOnly(2027,3,19);
         for(int index=0;index<300;index++){
             var strike=100m+index;var id=FuturesOptionContractId.Create("ES",expiry,OptionType.Call,strike);
-            rows[id]=new(){ContractId=id,Description="Catalog fixture",Symbol="ES",LocalSymbol=id,SecurityType="FOP",Currency="USD",Exchange="CME",Multiplier="50",ContractMonth=expiry,StrikePrice=(double)strike,StrikePriceDecimal=strike,OptionType="Call"};
+            rows[id]=new(){ContractId=id,Description="Catalog fixture",Symbol="ES",LocalSymbol=id,SecurityType="FOP",Currency="USD",Exchange="CME",Multiplier="50",ContractMonth=expiry,StrikePrice=global::TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.ToDouble(strike),StrikePriceDecimal=strike,OptionType="Call"};
         }
         var mes=FuturesOptionContractId.Create("MES",expiry,OptionType.Put,6500.25m);
         rows[mes]=new(){ContractId=mes,Description="MES fixture",Symbol="MES",LocalSymbol=mes,SecurityType="FOP",Currency="USD",Exchange="CME",Multiplier="5",ContractMonth=expiry,StrikePrice=6500.25,StrikePriceDecimal=6500.25m,OptionType="Put"};

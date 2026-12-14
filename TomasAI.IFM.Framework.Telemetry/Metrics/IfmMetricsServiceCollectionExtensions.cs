@@ -62,6 +62,11 @@ public static class IfmMetricsServiceCollectionExtensions
                         .AddSource("TomasAI.IFM.Trade.Persistence").AddSource(MarketConditionInstrumentationName)
                         .AddSource(PortfolioInstrumentationName)
                         .AddSource(PortfolioFinancialInstrumentationName)
+                        .AddSource("Npgsql")
+                        .AddSource("TomasAI.IFM.Storage.Postgres")
+                        .AddSource("TomasAI.IFM.Serialization")
+                        .AddSource("TomasAI.IFM.Nats.Transport")
+                        .AddSource("TomasAI.IFM.EsDaily.Intake")
         .AddOtlpExporter(options => ConfigureExporter(options, endpointText, protocolText));
                 });
 
@@ -94,6 +99,7 @@ public static class IfmMetricsServiceCollectionExtensions
                     .AddMeter(MarketConditionInstrumentationName)
                     .AddMeter(PortfolioInstrumentationName)
                     .AddMeter(PortfolioFinancialInstrumentationName)
+                    .AddMeter("TomasAI.IFM.Storage.Postgres")
                     .AddMeter("TomasAI.IFM.RiskManagement")
                     .AddMeter("TomasAI.IFM.Strategy.Decisions")
                     .AddMeter(ProcessGcStatisticsRecorder.MeterName)

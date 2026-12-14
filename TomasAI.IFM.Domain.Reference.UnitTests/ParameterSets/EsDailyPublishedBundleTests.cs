@@ -10,14 +10,14 @@ public sealed class EsDailyPublishedBundleTests
         new(value.SetId, value.Version, value.ComponentCode, ParameterValueCodec.Hash(value)), "Fixture", "Isolated", 1,
         ParameterVersionStatus.Published, "", At.AddDays(-1), "test", At.AddDays(-1)) { Parameters = value };
 
-    static (ParameterSetVersion Root, ParameterSetVersion[] Children) Bundle()
+    static (ParameterSetVersion Root, ParameterSetVersion[] Children) Bundle(bool four = false)
     {
-        var strategies = Enum.GetValues<EsDailyStrategyKind>().Select(kind => Published(ParameterSetValue.From(new EsDailyStrategyParameterSet
+        var strategies = (four ? Enum.GetValues<EsDailyStrategyKind>() : EsDailyPolicyIds.LegacyKinds).Select(kind => Published(ParameterSetValue.From(EsDailyStrategyParameterSet.Create(kind) with
         {
             ParameterSetId = Guid.NewGuid(), Version = 1, Kind = kind,
             EntryWindows = kind switch
             {
-                EsDailyStrategyKind.MorningBull => [new(570, 660)],
+                EsDailyStrategyKind.MorningBull or EsDailyStrategyKind.MorningBear => [new(570, 660)],
                 EsDailyStrategyKind.AfternoonBullFade => [new(810, 900)],
                 _ => [new(810, 900), new(900, 945)]
             }
@@ -50,6 +50,34 @@ public sealed class EsDailyPublishedBundleTests
         Assert.NotEqual(detached.Strategies[0], detached.Strategies[1]);
     }
 
+
+    [Fact]
+    public void Four_strategy_publication_contains_exact_researched_bearish_policy()
+    {
+        var (root, children) = Bundle(true);
+        var snapshot = EsDailyPublishedBundle.Validate(root, children, new(2026, 11, 2), At);
+        Assert.Equal(7, snapshot.Length);
+        var bear = Assert.Single(snapshot.Select(x => x.Parameters).OfType<EsDailyStrategyParameterValue>(),
+            x => x.Value.Kind == EsDailyStrategyKind.MorningBear).Value;
+        Assert.Equal(.5m, bear.EntryFraction);
+        Assert.Equal(10m, bear.MorningBear!.MinimumSignalAtr);
+        Assert.Equal(2000m, bear.MorningBear.TrailingDrawdownUsd);
+    }
+
+    [Theory]
+    [InlineData(9, 2000)]
+    [InlineData(10, 3000)]
+    public void New_bearish_policy_rejects_unresearched_ATR_or_cash_drawdown(decimal atr, decimal drawdown)
+    {
+        var policy = EsDailyStrategyParameterSet.Create(EsDailyStrategyKind.MorningBear) with
+        {
+            ParameterSetId = Guid.NewGuid(), Version = 1,
+            MorningBear = new(atr, drawdown)
+        };
+        Assert.Contains(new EsDailyParameterModel(ParameterSchemaRegistry.EsDailyStrategyComponent)
+            .Validate(System.Text.Json.JsonSerializer.Serialize(policy), 1), x => x.Path == "MorningBear");
+    }
+
     [Theory]
     [InlineData("draft")]
     [InlineData("retired")]
@@ -76,3 +104,4 @@ public sealed class EsDailyPublishedBundleTests
         Assert.Throws<InvalidOperationException>(() => EsDailyPublishedBundle.Validate(root, children, date, At));
     }
 }
+

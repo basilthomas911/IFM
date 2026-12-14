@@ -46,6 +46,7 @@ public sealed class EventSourceSchemaDb
         new("event_name_id_eventnameid_seq", CreateEventNameIdSequence, DropEventNameIdSequence),
         new("event_log_eventversion_seq", CreateEventVersionSequence, DropEventVersionSequence),
         new("event_stream_id", CreateEventStreamIdTable, DropEventStreamIdTable),
+        new("actor_stream_catalog_index", CreateActorStreamCatalogIndex, DropActorStreamCatalogIndex),
         new("event_name_id", CreateEventNameIdTable, DropEventNameIdTable),
         new("event_log", CreateEventLogTable, DropEventLogTable),
         new("event_log_snapshot_lookup_v4", CreateSnapshotLookupIndex, DropSnapshotLookupIndex),
@@ -61,5 +62,6 @@ public sealed class EventSourceSchemaDb
         new("message_origin_metadata_v1", AddMessageOriginMetadata, DropMessageOriginMetadata),
         new("futures_iti_input_journal_v1", CreateFuturesItiJournal,
             DropFuturesItiJournal),
+        new("futures_iti_epoch_lookup_v1", CreateFuturesItiEpochLookupIndex, DropFuturesItiEpochLookupIndex),
     ];
 }

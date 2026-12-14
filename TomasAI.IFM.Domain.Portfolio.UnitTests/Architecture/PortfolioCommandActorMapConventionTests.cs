@@ -11,6 +11,8 @@ using TomasAI.IFM.Domain.Portfolio.GeneralLedger.Command.Actor;
 using TomasAI.IFM.Domain.Portfolio.Shared.Commands;
 using TomasAI.IFM.Domain.Portfolio.Shared.Financial;
 using TomasAI.IFM.Domain.Portfolio.Shared.Identities;
+using TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Command.Actor;
+using TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily;
 using TomasAI.IFM.Shared.Validation;
 
 namespace TomasAI.IFM.Domain.Portfolio.UnitTests.Architecture;
@@ -19,6 +21,12 @@ public sealed class PortfolioCommandActorMapConventionTests
 {
     public static TheoryData<Type, string[]> Actors => new()
     {
+        { typeof(TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Grant.Command.Actor.EsDailyStandingGrantCommandActor),
+            [IssueEsDailyStandingGrantCommand.Verb, RetireEsDailyStandingGrantCommand.Verb] },
+        { typeof(EsDailyTradeExecutionCommandActor), [PrepareEsDailyExecutionGrantCommand.Verb, ArmEsDailyExecutionCommand.Verb,
+            SubmitEsDailyOpeningCommand.Verb, SubmitEsDailyClosingCommand.Verb,
+            RecordEsDailySubmissionOutcomeCommand.Verb, AbortEsDailySubmissionCommand.Verb,
+            AdoptEsDailyExposureEvidenceCommand.Verb, AdoptEsDailySubmissionRecoveryCommand.Verb, DisarmEsDailyExecutionCommand.Verb] },
         {
             typeof(PortfolioCommandActor),
             [

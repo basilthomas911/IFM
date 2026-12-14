@@ -183,7 +183,12 @@ public sealed class BacktestingOwnedWorkerProcess : IBacktestingWorkerProcess, I
     public static async Task<BacktestingWorkerFailure?> ReadFailureAsync(BacktestingWorkerInvocation invocation, CancellationToken token)
     {
         if (!File.Exists(FailurePath(invocation))) return null;
-        var failure = await BacktestingControlEvidence.ReadAsync<BacktestingWorkerFailure>(FailurePath(invocation), token).ConfigureAwait(false);
+        return ParseFailure(invocation, await BacktestingControlEvidence.ReadAsync(FailurePath(invocation), token).ConfigureAwait(false));
+    }
+    internal static BacktestingWorkerFailure ParseFailure(BacktestingWorkerInvocation invocation, byte[] bytes)
+    {
+        var failure = JsonSerializer.Deserialize<BacktestingWorkerFailure>(bytes)
+            ?? throw new InvalidDataException("BACKTEST.WORKER.FAILURE_RECEIPT_FENCED");
         if (failure.Version != 1 || failure.RunId != invocation.Run.Id.Value || failure.Generation != invocation.Run.Generation
             || failure.RequestSha256 != invocation.Run.RequestSha256 || failure.TargetRegistrySha256 != invocation.Run.TargetRegistrySha256
             || string.IsNullOrWhiteSpace(failure.Code) || failure.Code.Length > 128

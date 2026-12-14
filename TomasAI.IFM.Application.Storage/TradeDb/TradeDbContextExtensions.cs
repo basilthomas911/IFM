@@ -72,7 +72,7 @@ internal async Task<IntrinsicTimeStrategyWorkflowView?> ReadWorkflowViewAsync(
                 var connection = ambientCommand is null ? context.CreateConnection().As<NpgsqlConnection>(context.ConnectionString) : null;
                 await using var ownedConnection = connection;
                 if (connection is not null)
-                    await connection.OpenAsync(cancellationToken)
+                    await connection.OpenInstrumentedAsync(cancellationToken)
             .ConfigureAwait(false);
                 var command = ambientCommand ?? connection!.CreateCommand();
                 await using var commandScope = command.ConfigureAwait(false);
@@ -2073,8 +2073,8 @@ public sealed class TradeFeedRecoveryStore(IDbConnectionSettings settings) : ITr
         var connection = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(
             new NpgsqlConnectionStringBuilder(settings[TradeDbContext.TradeDbConnection].ConnectionString)
             { CommandTimeout = 120 }.ConnectionString);
-        try { await connection.OpenAsync(token); return connection; }
-        catch { await connection.DisposeAsync(); throw; }
+        try { await connection.OpenInstrumentedAsync(token); return connection; }
+        catch { await connection.TrackDisposal().DisposeAsync(); throw; }
     }
     public async Task<TradeFeedRecoveryRegistration[]> ReadAsync(DateOnly date, CancellationToken token)
     {
@@ -2093,7 +2093,9 @@ public sealed class TradeFeedRecoveryStore(IDbConnectionSettings settings) : ITr
             || registration.OptionContracts.Distinct(StringComparer.Ordinal).Count() != registration.OptionContracts.Length)
             throw new ArgumentException("Recovery requires a value date and distinct option contracts.");
         await using var connection = await OpenAsync(token);
-        await using var transaction = await connection.BeginTransactionAsync(token);
+        var transaction = await connection.BeginInstrumentedTransactionAsync(token);
+        await using var transactionDisposalTrace = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         await using var command = new NpgsqlCommand(TradeDbSql.TradeFeedRecoveryStore_SaveAsync_1, connection, transaction);
         PostgresValueBinding.AddParameter(command, registration.TradeId + ":" + registration.ValueDate.ToString("yyyy-MM-dd"));
         await command.ExecuteNonQueryAsync(token);
@@ -2103,18 +2105,20 @@ public sealed class TradeFeedRecoveryStore(IDbConnectionSettings settings) : ITr
         command.CommandText = TradeDbSql.TradeFeedRecoveryStore_SaveAsync_3;
         PostgresValueBinding.AddParameter(command, registration.OptionContracts); PostgresValueBinding.AddParameter(command, registration.UpdatedAtUtc);
         await command.ExecuteNonQueryAsync(token);
-        await transaction.CommitAsync(token);
+        await transaction.CommitInstrumentedAsync(token);
     }
     public async Task RemoveAsync(string tradeId, DateOnly date, CancellationToken token)
     {
         _ = TradeEntityId.Parse(tradeId);
         await using var connection = await OpenAsync(token);
-        await using var transaction = await connection.BeginTransactionAsync(token);
+        var transaction = await connection.BeginInstrumentedTransactionAsync(token);
+        await using var transactionDisposalTrace = transaction.TrackDisposal()
+                .ConfigureAwait(false);
         await using var command = new NpgsqlCommand(TradeDbSql.TradeFeedRecoveryStore_SaveAsync_1, connection, transaction);
         PostgresValueBinding.AddParameter(command, tradeId + ":" + date.ToString("yyyy-MM-dd")); await command.ExecuteNonQueryAsync(token);
         command.CommandText = TradeDbSql.TradeFeedRecoveryStore_SaveAsync_2;
         command.Parameters.Clear(); PostgresValueBinding.AddParameter(command, tradeId); PostgresValueBinding.AddParameter(command, date);
-        await command.ExecuteNonQueryAsync(token); await transaction.CommitAsync(token);
+        await command.ExecuteNonQueryAsync(token); await transaction.CommitInstrumentedAsync(token);
     }
     public async Task CloseAsync(DateOnly date, CancellationToken token)
     {

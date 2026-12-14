@@ -37,6 +37,9 @@ internal sealed class BoundedBatchChannel : ISynchronousBatchReader<MarketDataBa
         _slots = new MarketDataBatch64[channelBatchSlots];
         _pool = new BatchPool(channelBatchSlots + 2, batchRecordCapacity);
         _signalReader = signalReader;
+        // Prepare condition and blocked-entry state before the gate is published.
+        // A later partial flush must not initialize it on the measured drain.
+        MonitorPreparation.Prepare(_gate);
     }
 
     internal int Count
@@ -170,6 +173,7 @@ internal sealed class BoundedBatchChannel : ISynchronousBatchReader<MarketDataBa
         {
             throw new ArgumentOutOfRangeException(nameof(timeout));
         }
+        MonitorPreparation.PrepareCurrentThread();
         lock (_gate)
         {
             ThrowIfLeaseOutstanding();

@@ -19,8 +19,10 @@ public sealed partial class TradeSelectionRuntimeTests
     {
         public Task WaitAsync(CancellationToken token) { token.ThrowIfCancellationRequested(); return Task.CompletedTask; }
     }
-    [Fact]
-    public async Task EsDaily_explicit_archive_import_verifies_files_commits_history_and_retries_without_orders()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task EsDaily_explicit_archive_import_verifies_files_commits_history_and_retries_without_orders(bool repairExisting)
     {
         // Synthetic files exist only in this disposable regression store, never development history.
         var folder=Path.GetFullPath(Path.Combine(Path.GetTempPath(),"ifm-esdaily-archive-test-"+Guid.NewGuid().ToString("N")));
@@ -73,12 +75,39 @@ public sealed partial class TradeSelectionRuntimeTests
             var actors=factory.Services.GetRequiredService<IActorService>();var source=factory.Services.GetRequiredService<EsDailySourceReadStore>();
             var command=new ImportEsDailyArchiveSessionCommand { CommandId=Guid.NewGuid(),EntityId=id,EntryKey="regression",ManifestSha256=hash,
                 Subject=new(ActorType.Command,ActivateEsDailySessionCommand.Actor,ImportEsDailyArchiveSessionCommand.Verb,id.Format()) };
+            EsDailySessionDefinition? original=null;
+            if(repairExisting)
+            {
+                var definition=new TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel {
+                    ContractId=id.Contract,Symbol="ES",Description="Isolated archive repair fixture",LocalSymbol="ESM6",
+                    SecurityType="FUT",Currency="USD",Exchange="CME",Multiplier="50",LastTradeDate=new(2026,6,18)};
+                var added=await factory.Services.GetRequiredService<TomasAI.IFM.Domain.MarketData.Shared.ServiceApi.IMarketDataCommandApi>()
+                    .AddFuturesContractAsync(definition,true).WaitAsync(token);
+                Assert.True(added.Success,added.ErrorMessage);
+                var activation=new ActivateEsDailySessionCommand {CommandId=Guid.NewGuid(),EntityId=id,
+                    Subject=new(ActorType.Command,ActivateEsDailySessionCommand.Actor,ActivateEsDailySessionCommand.Verb,id.Format()),
+                    Activation=new() {CaptureOnly=true,SourceEpoch=Guid.NewGuid(),History=new(id.HistoryId,0,[],[]),
+                        RthOpenUtc=At(date,9,30),FlattenUtc=At(date,15,55),CalendarVersion="ES.Daily.ExchangeCalendar.v1"}};
+                var activated=await actors.RequestAsync<ActivateEsDailySessionCommand,EsDailySessionEntityId>(activation,token);
+                Assert.True(activated.Success,activated.ErrorMessage);
+                while((original=await source.SessionAsync(id,token)) is null)await Task.Delay(50,token);
+                var createOnly=await actors.RequestAsync<ImportEsDailyArchiveSessionCommand,EsDailySessionEntityId>(command,token);
+                Assert.False(createOnly.Success);
+                command=command with {CommandId=Guid.NewGuid(),ExistingSessionRevision=original.Revision};
+            }
             var result=await actors.RequestAsync<ImportEsDailyArchiveSessionCommand,EsDailySessionEntityId>(command,token);
             Assert.True(result.Success,result.ErrorMessage);
             while((await source.HistoryAsync(id.HistoryId,token))?.Sessions.Length!=1)await Task.Delay(50,token);
             var session=(await source.SessionAsync(id,token))!;
             Assert.True(session.Completed);Assert.True(session.Activation.CaptureOnly);Assert.NotNull(session.ArchiveImport);
             Assert.Empty(session.Decisions);Assert.Null(session.CapacityDecisionId);
+            if(original is not null)
+            {
+                Assert.Equal(MessagePack.MessagePackSerializer.Serialize(original.Activation),MessagePack.MessagePackSerializer.Serialize(session.Activation));
+                Assert.Equal(original.LastOrdinal,session.LastOrdinal);
+                Assert.Equal(original.Operations[0],session.Operations[0]);
+                Assert.Equal(original.Revision+1,session.Revision);
+            }
             var history=(await source.HistoryAsync(id.HistoryId,token))!;
             Assert.Equal(rows,Assert.Single(history.Sessions).SourceOrdinal);Assert.True(history.Sessions[0].CompletionEventLogId>0);
             Assert.True((await actors.RequestAsync<ImportEsDailyArchiveSessionCommand,EsDailySessionEntityId>(command,token)).Success);

@@ -115,13 +115,13 @@
   },
   {
     "name": "value-date-result",
-    "type": "TomasAI.IFM.Shared.EventSourcing.ServiceResult\u00601[[TomasAI.IFM.Shared.EventSourcing.ScalarReadModel\u00601[[System.DateOnly, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], TomasAI.IFM.Shared, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], TomasAI.IFM.Shared, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "type": "TomasAI.IFM.Shared.EventSourcing.ServiceResult\u00601[[TomasAI.IFM.Shared.EventSourcing.ScalarReadModel\u00601[[System.DateOnly, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], TomasAI.IFM.Shared, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], TomasAI.IFM.Shared, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
     "rawLength": 10,
     "wireLength": 10
   },
   {
     "name": "error-result",
-    "type": "TomasAI.IFM.Shared.EventSourcing.ServiceResult\u00601[[TomasAI.IFM.Shared.EventSourcing.ScalarReadModel\u00601[[System.DateOnly, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], TomasAI.IFM.Shared, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], TomasAI.IFM.Shared, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
+    "type": "TomasAI.IFM.Shared.EventSourcing.ServiceResult\u00601[[TomasAI.IFM.Shared.EventSourcing.ScalarReadModel\u00601[[System.DateOnly, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]], TomasAI.IFM.Shared, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]], TomasAI.IFM.Shared, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null",
     "rawLength": 31,
     "wireLength": 31
   },
@@ -139,25 +139,25 @@
   },
   {
     "name": "decimal",
-    "type": "System.Decimal, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "type": "System.Decimal, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
     "rawLength": 31,
     "wireLength": 31
   },
   {
     "name": "negative-decimal",
-    "type": "System.Decimal, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "type": "System.Decimal, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
     "rawLength": 32,
     "wireLength": 32
   },
   {
     "name": "date-only",
-    "type": "System.DateOnly, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "type": "System.DateOnly, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
     "rawLength": 5,
     "wireLength": 5
   },
   {
     "name": "time-only",
-    "type": "System.TimeOnly, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "type": "System.TimeOnly, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
     "rawLength": 9,
     "wireLength": 9
   },
@@ -199,25 +199,25 @@
   },
   {
     "name": "datetime",
-    "type": "System.DateTime, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "type": "System.DateTime, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
     "rawLength": 10,
     "wireLength": 10
   },
   {
     "name": "datetime-offset",
-    "type": "System.DateTimeOffset, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "type": "System.DateTimeOffset, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
     "rawLength": 10,
     "wireLength": 10
   },
   {
     "name": "timespan",
-    "type": "System.TimeSpan, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "type": "System.TimeSpan, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
     "rawLength": 5,
     "wireLength": 5
   },
   {
     "name": "guid",
-    "type": "System.Guid, System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "type": "System.Guid, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
     "rawLength": 38,
     "wireLength": 38
   },
@@ -271,7 +271,7 @@
   },
   {
     "name": "compressed-large",
-    "type": "System.String[], System.Private.CoreLib, Version=10.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
+    "type": "System.String[], System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e",
     "rawLength": 920003,
     "wireLength": 5685
   },

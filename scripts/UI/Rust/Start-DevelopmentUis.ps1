@@ -10,7 +10,7 @@ try {
   dotnet build 'TomasAI.IFM.UI.Net/TomasAI.IFM.UI.Net.csproj' -c Release
   if($LASTEXITCODE -ne 0){throw 'WinForms build failed'}
  }
- $winforms=Join-Path $repoRoot 'TomasAI.IFM.UI.Net/bin/Release/net10.0-windows10.0.17763.0/TomasAI.IFM.UI.Net.exe'
+ $winforms=Join-Path $repoRoot 'TomasAI.IFM.UI.Net/bin/Release/net11.0-windows10.0.17763.0/TomasAI.IFM.UI.Net.exe'
  $rust=Join-Path $repoRoot '.artifacts/rust-ui/app/ifm-ui-rust.exe'
  foreach($exe in @($winforms,$rust)){if(-not(Test-Path -LiteralPath $exe)){throw "Build the UI before launching: $exe"}}
  $previousEnvironment=$env:DOTNET_ENVIRONMENT;$previousMode=$env:IFM_RUST_UI_MODE

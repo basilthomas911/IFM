@@ -55,6 +55,9 @@ pub struct SidebarPublication {
     /// Retained native failures survive latest-only sidebar publication delivery.
     #[serde(skip)]
     pub error_history: Vec<(u64, String)>,
+    /// Verified backend resolutions dismiss active dialogs without deleting history.
+    #[serde(skip)]
+    pub resolved_alerts: Vec<u64>,
     /// Single latest explicit outcome; copied in memory, never part of the old bridge wire contract.
     #[serde(skip)]
     pub outcome_dialogs: Vec<crate::status_dialog::Notice>,
@@ -124,6 +127,10 @@ impl SidebarView {
     /// Starts expiry only for a new non-error identity. Keeping the sequence after
     /// dismissal prevents an unchanged publication from reopening the notification.
     fn observe_dialog_at(&mut self, snapshot: &SidebarPublication, now: std::time::Instant) {
+        if snapshot.resolved_alerts.contains(&self.last_dialog_sequence) {
+            self.error_dialog = None;
+            self.notification_expires_at = None;
+        }
         let outcome = snapshot
             .outcome_dialogs
             .iter()

@@ -23,7 +23,7 @@ public sealed partial class TradeSelectionRuntimeTests
 {
     static EsDailyWindow[] ExecutionWindows(EsDailyStrategyKind kind) => kind switch
     {
-        EsDailyStrategyKind.MorningBull => [new(570, 660)],
+        EsDailyStrategyKind.MorningBull or EsDailyStrategyKind.MorningBear => [new(570, 660)],
         EsDailyStrategyKind.AfternoonBullFade => [new(810, 900)],
         _ => [new(810, 900), new(900, 945)]
     };
@@ -104,7 +104,7 @@ public sealed partial class TradeSelectionRuntimeTests
             {
                 SessionId = id,
                 Portfolio = new() { ParameterSetId = id.ScopeId, Version = 1, Enabled = true, AccountAlias = account, PortfolioId = owner, FundId = owner },
-                Strategies = Enum.GetValues<EsDailyStrategyKind>().Select(kind => new EsDailyStrategyParameterSet
+                Strategies = Enum.GetValues<EsDailyStrategyKind>().Select(kind => EsDailyStrategyParameterSet.Create(kind) with
                 { ParameterSetId = Guid.NewGuid(), Version = 1, Kind = kind, EntryWindows = ExecutionWindows(kind), Workflow = workflows[kind] }).ToArray(),
                 Filter = new() { ParameterSetId = Guid.NewGuid(), Version = 1 }, GuardSetId = Guid.NewGuid(), GuardVersion = 1,
                 GuardCalculation = new() { CommandId = Guid.NewGuid(), EntityId = id.HistoryId, ExpectedRevision = history.Revision,

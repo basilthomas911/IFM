@@ -12,6 +12,8 @@ namespace TomasAI.IFM.Domain.Portfolio.Financial.Repository;
 public sealed class FinancialEventLogReader(IPostgresEventTransaction transactions)
 {
     static readonly string[] Names=[nameof(LedgerConfigurationCompletedEvent),nameof(LedgerPostingCompletedEvent),nameof(LedgerPostingBatchCompletedEvent),
+        nameof(TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily.EsDailyStandingGrantIssuedEvent),
+        nameof(TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily.EsDailyStandingGrantRetiredEvent),
         nameof(CapacityReservationCompletedEvent),nameof(CapacityConsumptionCompletedEvent),nameof(CapacityLifecycleCompletedEvent),nameof(EmulatorOrderSubmittedEvent),
         nameof(FinancialAuthoritySnapshotEvent),nameof(AccountingExportSnapshotEvent),nameof(BrokerAccountingIntentCapturedEvent),nameof(PortfolioOrderCompositionCompletedEvent),nameof(PortfolioCloseOrderCompositionCompletedEvent)];
 

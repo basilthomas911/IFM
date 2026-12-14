@@ -17,6 +17,34 @@ namespace TomasAI.IFM.Shared.UnitTests.EventModelActor;
 
 public sealed class ActorSupervisorRestartTests
 {
+    [Theory]
+    [InlineData("channel")]
+    [InlineData("mpsc")]
+    [InlineData("spsc")]
+    public async Task Actor_wide_idle_wait_retains_a_scheduled_empty_mailbox_until_its_handler_finishes(string kind)
+    {
+        var container = new Mock<IContainerInstance>();
+        container.Setup(value => value.Resolve<IActorThreadQueue>()).Returns(() => kind switch
+        {
+            "mpsc" => new ActorThreadQueueMpscRing(4),
+            "spsc" => new ActorThreadQueueSpscRing(4),
+            _ => new ActorThreadQueueV2(4)
+        });
+        var supervisor = new Mock<IActorSupervisor>();
+        supervisor.SetupGet(value => value.Container).Returns(container.Object);
+        var queues = new ActorThreadQueues(supervisor.Object);
+        var queue = queues.GetThreadQueue(new(ActorType.Command, "StopRace", "last-message"));
+        var scheduled = (IScheduledActorThreadQueue)queue;
+        // Reproduce the handoff after the last dequeue, before processing metrics
+        // are published. The scheduler still owns the handler's drain slot.
+        scheduled.TrySchedule().Should().BeTrue();
+        queue.Count.Should().Be(0);
+        (await queues.WaitForIdleAsync(TimeSpan.FromMilliseconds(30))).Should().BeFalse();
+        scheduled.CompleteDrain().Should().BeFalse();
+        (await queues.WaitForIdleAsync(TimeSpan.FromSeconds(1))).Should().BeTrue();
+        queue.Stop();
+    }
+
     [Fact]
     public async Task Quiescence_stops_event_ingress_but_retains_command_consumers_during_accepted_handler()
     {
@@ -123,6 +151,7 @@ public sealed class ActorSupervisorRestartTests
         fixture.Actor.Mailbox.ThreadQueues.IsAdmissionOpen(fixture.ThreadId).Should().BeFalse();
         fixture.Actor.Mailbox.ThreadQueues.GetGeneration(fixture.ThreadId).Should().Be(1);
         await fixture.Actor.Completed.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        await message.Disposed.Task.WaitAsync(TimeSpan.FromSeconds(2));
         message.DisposeCount.Should().Be(1);
         message.DeliverySucceeded.Should().BeTrue();
     }
@@ -232,6 +261,7 @@ public sealed class ActorSupervisorRestartTests
         public int DisposeCount => Volatile.Read(ref _disposed);
         public bool DeliverySucceeded { get; private set; }
         public int CompletionCount { get; private set; }
+        public TaskCompletionSource Disposed { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public ActorSubject Subject { get; } = new(ActorType.Command, "RestartSafety", "Run", "entity-1");
         public ActorSubject ReplySubject { get; set; }
         public TCommand? AsCommand<TCommand>() where TCommand : class, ICommand => default;
@@ -240,7 +270,11 @@ public sealed class ActorSupervisorRestartTests
         public ValueTask ReplyAsync<TResult>(TResult result) where TResult : class => ValueTask.CompletedTask;
         public void ReleasePayload() { }
         public NatsMsg<byte[]> GetMessage() => default;
-        public void Dispose() => Interlocked.Increment(ref _disposed);
+        public void Dispose()
+        {
+            Interlocked.Increment(ref _disposed);
+            Disposed.TrySetResult();
+        }
         public ValueTask CompleteDeliveryAsync(bool succeeded)
         {
             CompletionCount++;

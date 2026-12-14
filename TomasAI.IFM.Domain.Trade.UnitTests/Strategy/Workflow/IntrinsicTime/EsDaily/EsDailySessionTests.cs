@@ -9,6 +9,65 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime.EsD
 
 public sealed class EsDailySessionTests
 {
+    [Fact]
+    public void Proven_previous_cohort_during_publication_delay_keeps_wave_state_without_authorizing_entry_or_clearing_a_gap()
+    {
+        var detector=new EsDailyOriginalAsymmetricDetector();
+        var first=Frame(1,9,34,6000);
+        first=first with {Indicators=first.Indicators with {BarEndNs=Ns(Utc(9,30)),PublishedNs=Ns(Utc(9,30))}};
+        var ready=EsDailySessionCalculation.Observe(Start().Definition!,first,detector,true,true,true);
+        var delayed=first with {Ordinal=2,EventNs=Ns(Utc(9,35).AddSeconds(2)),Price=6001};
+        var next=EsDailySessionCalculation.Observe(ready,delayed,detector,true,true,true);
+        Assert.False(next.SourceInputsIncomplete);Assert.Null(next.InputRecovery);Assert.NotNull(next.BullNative);
+        Assert.Empty(next.Decisions);
+        var blocked=EsDailySessionCalculation.ObserveUnavailable(Start().Definition!,first,true);
+        var stillBlocked=EsDailySessionCalculation.Observe(blocked,delayed,detector,true,true,true);
+        Assert.True(stillBlocked.SourceInputsIncomplete);Assert.Equal(0,stillBlocked.InputRecovery!.VerifiedAtNs);
+    }
+
+    [Fact]
+    public void Live_recovery_preserves_prices_and_capacity_and_requires_a_fresh_verified_cohort()
+    {
+        var detector=new EsDailyOriginalAsymmetricDetector();var original=Start().Definition!;
+        var capacity=Guid.NewGuid();original=original with {CapacityDecisionId=capacity};
+        var missing=Frame(1,9,30,6000) with {Indicators=new()};
+        var blocked=EsDailySessionCalculation.ObserveUnavailable(original,missing,true);
+        Assert.True(blocked.SourceInputsIncomplete);Assert.Equal(6000,blocked.RthFirstPrice);Assert.Equal(10,blocked.RthVolume);
+        Assert.Equal(capacity,blocked.CapacityDecisionId);Assert.True(blocked.InputRecovery!.HadRthUnavailable);
+        EsDailySourceFrame Current(EsDailySourceFrame frame) => frame with {Indicators=frame.Indicators with {
+            BarEndNs=frame.EventNs/300_000_000_000*300_000_000_000,PublishedNs=frame.EventNs/300_000_000_000*300_000_000_000}};
+        var warming=EsDailySessionCalculation.Observe(blocked,Current(Frame(2,9,31,6001)),detector,true,false,true);
+        Assert.True(warming.SourceInputsIncomplete);Assert.Equal(0,warming.InputRecovery!.VerifiedAtNs);Assert.Empty(warming.Decisions);
+        var verified=EsDailySessionCalculation.Observe(warming,Current(Frame(3,9,32,6002)),detector,true,true,true);
+        Assert.False(verified.SourceInputsIncomplete);Assert.Equal(Ns(Utc(9,32)),verified.InputRecovery!.VerifiedAtNs);
+        Assert.Equal(6000,verified.RthFirstPrice);Assert.Equal(30,verified.RthVolume);
+        Assert.Equal(6000*10+6001*10+6002*10,verified.RthPriceVolume);
+        Assert.Equal(capacity,verified.CapacityDecisionId);Assert.Empty(verified.Decisions);
+        var restored=MessagePackSerializer.Deserialize<EsDailySessionDefinition>(MessagePackSerializer.Serialize(verified));
+        Assert.Equal(verified.InputRecovery,restored.InputRecovery);
+        var nextGap=EsDailySessionCalculation.ObserveUnavailable(verified,Frame(4,9,33,6003),true);
+        Assert.True(nextGap.SourceInputsIncomplete);Assert.Null(nextGap.BullNative);Assert.Null(nextGap.BearNative);
+        Assert.Equal(2,nextGap.InputRecovery!.Episode);Assert.Equal(capacity,nextGap.CapacityDecisionId);
+        // Replay/legacy callers retain strict qualification, with no implicit flag reset.
+        Assert.True(EsDailySessionCalculation.Observe(blocked,Current(Frame(2,9,31,6001)),detector,true,true).SourceInputsIncomplete);
+    }
+
+    [Fact]
+    public void Unavailable_price_frames_retain_protection_and_recovery_does_not_erase_prior_operations()
+    {
+        var state=Start();var epoch=Guid.NewGuid();
+        var frame=Frame(1,9,30,6000) with {Indicators=new()};
+        var command=Batch(state,frame) with {ExpectedRevision=0,AllowInputRecovery=true,
+            NativeCursor=new("GLBX.MDP3",1,123,epoch,1,1,[Guid.NewGuid()]) {EntryAllowed=false,IndicatorsUnavailable=true}};
+        var activation=state.Definition!.Operations[0];
+        Assert.True(command.Execute(state,new EsDailyOriginalAsymmetricDetector()).Success);
+        var observed=Assert.Single(state.Events.OfType<EsDailyFramesObservedEvent>());
+        Assert.True(Assert.Single(observed.Frames).SourceUnqualified);
+        Assert.Equal(activation,state.Definition!.Operations[0]);
+        var count=state.Events.Count;Assert.True(command.Execute(state,new EsDailyOriginalAsymmetricDetector()).Success);
+        Assert.Equal(count,state.Events.Count);
+        Assert.Equal(EsDailySessionCommands.SourceFingerprint(command),EsDailySessionCommands.SourceFingerprint(command with {AllowInputRecovery=false}));
+    }
     [Theory]
     [InlineData(true, 1, 123, true)]
     [InlineData(false, 1, 123, false)]

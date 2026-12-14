@@ -119,9 +119,9 @@ public sealed class ApplicationLifecycleOwnershipTests
         return source[startIndex..endIndex];
     }
 
-    static string FindRepositoryRoot()
+    static string FindRepositoryRoot([System.Runtime.CompilerServices.CallerFilePath] string source = "")
     {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        var directory = new DirectoryInfo(Path.GetDirectoryName(source)!);
         while (directory is not null)
         {
             if (File.Exists(Path.Combine(directory.FullName, "TomasAI.IFM.sln")))

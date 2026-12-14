@@ -41,7 +41,9 @@ public static class FundPerformanceMetricsCalculator
         return report with { HasHistory = true, WinRate = count == 0 ? 0 : (decimal)wins.Length / count,
             AverageProfit = averageProfit, LossRate = count == 0 ? 0 : (decimal)losses.Length / count, AverageLoss = averageLoss,
             WinLossRatio = averageLoss == 0 ? 0 : averageProfit / averageLoss,
-            ActualSharpeRatio = variance <= 0 ? 0 : mean / (decimal)Math.Sqrt((double)variance) * (decimal)Math.Sqrt(252d),
+            ActualSharpeRatio = variance <= 0 ? 0 : mean / TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.FromDouble(
+                Math.Sqrt(TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.ToDouble(variance)))
+                * TomasAI.IFM.Shared.AlgoMath.DecimalCompatibility.FromDouble(Math.Sqrt(252d)),
             PnlAmount = pnl, PnlPercent = capital == 0 ? 0 : pnl / capital, TradeCommission = commission,
             MaximumDrawdownPercent = peak <= 0 ? null : drawdown / peak, MaximumDrawdownAmount = drawdown };
     }

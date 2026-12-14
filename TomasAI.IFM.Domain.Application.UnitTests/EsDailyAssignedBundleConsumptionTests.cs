@@ -38,7 +38,7 @@ public sealed class EsDailyAssignedBundleConsumptionTests
         internal int Reads;
         internal Fixture()
         {
-            var strategies = Enum.GetValues<EsDailyStrategyKind>().Select(kind => Published(ParameterSetValue.From(new EsDailyStrategyParameterSet
+            var strategies = EsDailyPolicyIds.LegacyKinds.Select(kind => Published(ParameterSetValue.From(new EsDailyStrategyParameterSet
             {
                 ParameterSetId = Guid.NewGuid(), Version = 1, Kind = kind,
                 EntryWindows = kind switch { EsDailyStrategyKind.MorningBull => [new(570, 660)],
@@ -62,7 +62,7 @@ public sealed class EsDailyAssignedBundleConsumptionTests
             Bundle = new(assignment, Root, Children);
             Api.AssignedEsDailyBundleAsync(scope, Arg.Any<CancellationToken>()).Returns(_ =>
             { Reads++; return Task.FromResult(Override ?? new ServiceOk<AssignedEsDailyPublicationBundle>(Bundle)); });
-            Coordinator = new(Api, Actors, new(Source), Substitute.For<IMarketSessionCalendar>(), new Clock(), Supervisor, new(Source));
+            Coordinator = new(Api, Actors, new(Source), Substitute.For<IMarketSessionCalendar>(), new Clock(), Supervisor, new(Source, Substitute.For<IDbContextFactory>()));
         }
         internal async Task<EsDailySessionDefinition?> ResolveAsync()
         {

@@ -405,6 +405,9 @@ public class NatsActorProducer(
 
     async ValueTask PublishAsync<T>(ActorSubject subject, T message, CancellationToken cancellationToken = default)
     {
+        using var trace = global::TomasAI.IFM.Framework.Messaging.Nats.NatsActorTrace.Source.StartActivity("nats.publish");
+        trace?.SetTag("ifm.destination.actor", subject.Name);
+        trace?.SetTag("ifm.destination.verb", subject.Verb);
         using var rootAdmission = sessionRecorder?.Enabled == true && sessionRootFence is not null && RealtimeSessionRootFence.IsRoot(subject)
             ? await sessionRootFence.EnterAsync(cancellationToken).ConfigureAwait(false) : null;
         var started = NatsMessagingMetrics.StartOperation();
@@ -504,6 +507,8 @@ public class NatsActorProducer(
         CancellationToken cancellationToken = default)
         where TResult : class
     {
+        using var trace = global::TomasAI.IFM.Framework.Messaging.Nats.NatsActorTrace.Source.StartActivity("nats.request_reply");
+        trace?.SetTag("ifm.destination.subject", subject);
         var started = NatsMessagingMetrics.StartOperation();
         try
         {

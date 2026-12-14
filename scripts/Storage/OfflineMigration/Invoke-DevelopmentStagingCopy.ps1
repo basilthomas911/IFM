@@ -10,7 +10,7 @@ $workspace = (Resolve-Path (Join-Path $PSScriptRoot '../../..')).Path
 $artifactPath = [IO.Path]::GetFullPath((Join-Path $workspace $ArtifactDirectory))
 if (-not $artifactPath.StartsWith($workspace + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) { throw 'Artifacts must remain inside the workspace.' }
 New-Item -ItemType Directory -Path $artifactPath -Force | Out-Null
-$dll = Join-Path $PSScriptRoot 'bin/Debug/net10.0/OfflineMigration.dll'
+$dll = Join-Path $PSScriptRoot 'bin/Debug/net11.0/OfflineMigration.dll'
 if (-not (Test-Path -LiteralPath $dll)) { throw 'Build OfflineMigration before running this offline driver.' }
 $groups = [ordered]@{
     trade='trade_test_db'; trade_plan='trade_plan_test_db'; reference='reference_test_db'

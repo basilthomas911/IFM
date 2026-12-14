@@ -66,14 +66,18 @@ public static class BacktestingResultsDataReader
         var sessions = Dates(data, period); var first = sessions.Min(session => session.ValueDate); var last = sessions.Max(session => session.ValueDate);
         var cutoff = Cutoff(data, sessions); var filter = period + "/" + state;
         var rows = data.Trades.Select(trade => Summary(trade, cutoff)).OfType<BacktestingResultPosition>()
-            .Where(position => position.Status == "Open" ? state != "closed"
+            .Where(position => position.Status is "Open" or "PartiallyClosed" ? state != "closed"
                 : state != "open" && position.CloseValueDate >= first && position.CloseValueDate <= last)
             .OrderBy(position => position.OpenedAtUtc).ThenBy(position => position.PositionId, StringComparer.Ordinal).ToArray();
         var offset = Offset(data, after, "positions", filter);
         if (offset > rows.Length) throw new ArgumentException("BACKTEST.RESULTS.CURSOR_FENCED");
         var page = all ? rows : rows.Skip(offset).Take(limit).ToArray();
         return new(1, data.Scope, "Ready", null, period, state, Metrics(data, first, last), page,
-            all ? null : Next(data, offset, page.Length, rows.Length, "positions", filter));
+            all ? null : Next(data, offset, page.Length, rows.Length, "positions", filter))
+        {
+            SelectedDayInterval = sessions.Length == 1
+                ? new(sessions[0].ValueDate, sessions[0].StartUtc, sessions[0].EndExclusiveUtc) : null
+        };
     }
 
     public static BacktestingResultsPositionDetail Detail(BacktestingResultsData data, string positionId, string period)
@@ -96,7 +100,12 @@ public static class BacktestingResultsDataReader
                 ["positionStatus"] = "Accepted committed fill exposure at selected period end; knowledge through the publication cutoff.",
                 ["journalReferences"] = "NoCoverage: per-position journal links are not projected by this Results version.",
                 ["positionTransitions"] = "NoCoverage: complete canonical transition history is not included; accepted fills and verified current source are retained.",
-                ["exitReason"] = "NoCoverage: an authoritative exit-reason field is not supplied by the owning result evidence.",
+                ["exitReason"] = position.ExecutionContext?.ExitReason is not null
+                    ? "Committed canonical ES/Daily monitoring intent, bound to the accepted opening fill and frozen decision; selected-cutoff fenced."
+                    : "Unavailable at this cutoff or absent from the original canonical position observation.",
+                ["dcIndicators"] = position.ExecutionContext?.AtDc?.Availability == "Available"
+                    ? "Frozen exact committed decision indicator receipts; not current indicator state." : "Unavailable in original decision evidence.",
+                ["entryIndicators"] = "Unavailable unless captured in original accepted-fill evidence; never reconstructed from current indicators.",
                 ["markedPnl"] = "NoCoverage: historical marked P&L is not reconstructed from current quotes or charts."
             });
     }
@@ -110,9 +119,10 @@ public static class BacktestingResultsDataReader
         var remaining = opening.Sum(fill => fill.SignedQuantity) + trade.ClosingFills.Where(fill => fill.FilledAtUtc <= cutoff).Sum(fill => fill.SignedQuantity);
         var metrics = BacktestingResultMetrics.Calculate([trade], [], cutoff, null, null, false, Operational);
         return new(trade.PositionId, trade.TradeId, trade.OpeningExecutionAttemptId, trade.Policy, trade.ContractId,
-            opening[0].SignedQuantity > 0 ? "Long" : "Short", closed is null ? "Open" : "Closed",
+            opening[0].SignedQuantity > 0 ? "Long" : "Short", closed is null ? trade.ClosingFills.Any(fill => fill.FilledAtUtc <= cutoff) ? "PartiallyClosed" : "Open" : "Closed",
             Math.Abs(opening.Sum(fill => fill.SignedQuantity)), Math.Abs(remaining), opening.Min(fill => fill.FilledAtUtc),
-            closed?.ClosedAtUtc, trade.EntryValueDate, closed is null ? null : Operational(closed.ClosedAtUtc), metrics);
+            closed?.ClosedAtUtc, trade.EntryValueDate, closed is null ? null : Operational(closed.ClosedAtUtc), metrics)
+        { ExecutionContext = BacktestingResultExecutionAccounting.Capture(trade, cutoff) };
     }
     static DateOnly Operational(DateTimeOffset at) => TomasAI.IFM.Domain.MarketData.Shared.FuturesTradingValueDate.GetOperational(at);
     static string Number(decimal value) => value.ToString("0.############################", CultureInfo.InvariantCulture);

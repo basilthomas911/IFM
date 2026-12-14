@@ -87,7 +87,7 @@ try {
             $arguments=@('run','--name',$clientName,'--label',"ifm.postgres.tuning=$runId",'--network',$network,'--cpus','2','--memory','2g',
                 '--mount',"type=bind,source=$(Join-Path $repoRoot $project),target=/source,readonly",'--mount',"type=bind,source=$profileRoot,target=/results",
                 '-e','IFM_POSTGRES_BENCHMARK_PASSWORD','-e',"IFM_PG_TUNING_PROFILE=$($profile.Name)",'-e','IFM_POSTGRES_BENCHMARK_PORT=5432','-e','IFM_PG_TUNING_HOST=pg-tuning','-e','IFM_PG_TUNING_EVIDENCE=/results',
-                'mcr.microsoft.com/dotnet/sdk:10.0-noble','sh','/source/run-linux.sh')
+                'mcr.microsoft.com/dotnet/sdk:11.0-resolute','sh','/source/run-linux.sh')
             $executable='docker'
         } else {$executable='dotnet'}
         $process=Start-Process $executable -ArgumentList $arguments -PassThru -WindowStyle Hidden -RedirectStandardOutput (Join-Path $profileRoot 'stdout.log') -RedirectStandardError (Join-Path $profileRoot 'stderr.log')

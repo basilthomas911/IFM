@@ -55,10 +55,10 @@ public sealed class G0Configuration
             RepositoryRoot = repositoryRoot,
             ApiExecutable = Path.GetFullPath(Read(
                 "IFM_G0_API_EXECUTABLE",
-                Path.Combine(repositoryRoot, "TomasAI.IFM.Application.Api.Server", "bin", configuration, "net10.0", "TomasAI.IFM.Application.Api.Server.exe"))),
+                Path.Combine(repositoryRoot, "TomasAI.IFM.Application.Api.Server", "bin", configuration, "net11.0", "TomasAI.IFM.Application.Api.Server.exe"))),
             DesktopExecutable = Path.GetFullPath(Read(
                 "IFM_G0_UI_EXECUTABLE",
-                Path.Combine(repositoryRoot, "TomasAI.IFM.UI.Net", "bin", configuration, "net10.0-windows10.0.17763.0", "TomasAI.IFM.UI.Net.exe"))),
+                Path.Combine(repositoryRoot, "TomasAI.IFM.UI.Net", "bin", configuration, "net11.0-windows10.0.17763.0", "TomasAI.IFM.UI.Net.exe"))),
             ResultsRoot = Path.GetFullPath(Read(
                 "IFM_G0_RESULTS_ROOT",
                 Path.Combine(repositoryRoot, "TomasAI.IFM.UI.Net.SystemTests", "TestResults", "Runs"))),

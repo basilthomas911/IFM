@@ -116,10 +116,13 @@ impl Notice {
         let cause = detail.strip_prefix("The two-minute dataset recovery deadline expired; last failure: ").unwrap_or(detail);
         let trigger = terminal.status.root_error.as_deref().filter(|root| *root!=cause)
             .map(|root|format!(" Initial trigger: {root}.")).unwrap_or_default();
+        let status = if terminal.resetting { "Automatic recovery is continuing after the 120-second deadline." }
+            else { "Dataset recovery is exhausted." };
         let message = format!(
-            "{}/{}: Dataset recovery failed after 120 seconds. {} Cause: {}.{} Last error: {} ValueDate: {}. OperationId: {}. Live monitoring is not verified.",
+            "{}/{}: {} {} Cause: {}.{} Last error: {} ValueDate: {}. OperationId: {}. Live monitoring is not verified.",
             lane.role(),
             lane.dataset(),
+            status,
             action,
             cause,
             trigger,

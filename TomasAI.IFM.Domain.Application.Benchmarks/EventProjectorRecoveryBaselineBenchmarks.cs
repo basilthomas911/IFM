@@ -1,4 +1,4 @@
-﻿using BenchmarkDotNet.Attributes;
+using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
 using TomasAI.IFM.Domain.Application.Shared.Events;
 using TomasAI.IFM.Shared.Extensions;
@@ -15,7 +15,7 @@ namespace TomasAI.IFM.Domain.Application.Benchmarks;
 /// materialization, per-event deserialization, state reload, state write, and queue-call orchestration.
 /// </summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 2, iterationCount: 5)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 2, iterationCount: 5)]
 public class EventProjectorRecoveryBaselineBenchmarks
 {
     const string ProjectorName = "ApplicationEventProjector";

@@ -1,0 +1,32 @@
+{
+  "Scope": "ActualCSharpWebJsonSerializationFixture_Synthetic_NotHistorical_NotTradingAcceptance",
+  "PassedTests": 17,
+  "Files": [
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261206\\research-wire-fixtures-v1\\snapshot.json",
+      "Bytes": 17254,
+      "Sha256": "ffc498604af81595d92c33c9069e4ae3ad66e029b6bd87d541703b76008710de"
+    },
+    {
+      "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.Backtesting.Research\\ResearchContracts.cs",
+      "Bytes": 4897,
+      "Sha256": "71af83c2d965cd7268098ae26a2c0e48920a388210b74602abc8c1d7a07afbdd"
+    },
+    {
+      "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.Backtesting.Research\\ResearchMetricsAccumulator.cs",
+      "Bytes": 18592,
+      "Sha256": "60df3ef570eb7ba0dd2e4560064331f3d2c38675b61d559e135f88844dd0f8ec"
+    },
+    {
+      "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.Backtesting.Research\\ResearchMetricsCalculator.cs",
+      "Bytes": 2143,
+      "Sha256": "a13d65987052c005325d4319d4905f8e32cdf6897821fe1fabca3bf91d5940b3"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\research-metrics-build\\bin\\TomasAI.IFM.Application.Backtesting.Research\\debug\\TomasAI.IFM.Application.Backtesting.Research.dll",
+      "Bytes": 74752,
+      "Sha256": "2511ee1d30ce959054faac86a26b463b763929df158e4461531248a140c2873e"
+    }
+  ],
+  "NoApplicationIdsFabricated": true
+}

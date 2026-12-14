@@ -46,6 +46,10 @@ public sealed class LedgerConfigurationStore(IPostgresEventTransaction transacti
                 await (CreateBookAsync(db, body.Book!, body.Accounts, body.Rules, body.PeriodStart, body.PeriodEnd, body.PeriodId, ct)).ConfigureAwait(false);
             }
             var current = await (LockAuthorityAsync(db, request.PortfolioId, request.ExpectedFinancialRevision, ct)).ConfigureAwait(false);
+            var executionGrants = await db.QueryAsync(PortfolioDbSql.Financial_EsDailyStandingGrant_ReadActive,
+                [request.PortfolioId], row => row.GetGuid(0), ct).ConfigureAwait(false);
+            Require(executionGrants.Count == 0, FinancialReasons.AuthorityRevoked,
+                "Disarm, fence and reconcile the standing execution grant before changing financial configuration.");
             Require(current.Book.BookId == body.BookId, FinancialReasons.AuthorityDenied, "Book does not belong to this Portfolio.");
             Require(businessClock.GetUtcNow().UtcDateTime < request.ExpiresAtUtc, FinancialReasons.TimeExpired, "Configuration deadline expired before commit.");
             var revision = checked(current.Revision + 1);

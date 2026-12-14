@@ -71,7 +71,26 @@ public sealed partial class TradeSelectionRuntimeTests
         public override DateTimeOffset GetUtcNow() => Now;
     }
 
+    [Theory, Trait("Category", "EsDailyAutomaticInputRecovery")]
+    [InlineData(EsDailyStrategyKind.MorningBear,false)]
+    [InlineData(EsDailyStrategyKind.MorningBull,false)]
+    [InlineData(EsDailyStrategyKind.AfternoonBullFade,false)]
+    [InlineData(EsDailyStrategyKind.AfternoonBearExtension,false)]
+    [InlineData(EsDailyStrategyKind.MorningBear,true)]
+    [InlineData(EsDailyStrategyKind.MorningBull,true)]
+    [InlineData(EsDailyStrategyKind.AfternoonBullFade,true)]
+    [InlineData(EsDailyStrategyKind.AfternoonBearExtension,true)]
+    public Task EsDaily_input_recovery_and_position_protection_use_real_actor_workflows_and_emulator_fills(EsDailyStrategyKind kind,bool protectExisting)
+        => EsDaily_committed_strategy_automatically_opens_and_closes_one_emulator_contract(kind,protectExisting?"SourceUnavailable":"InputRecovery",false);
+
     [Theory, Trait("Category", "EsDailyAutomaticRoundTrip")]
+    [InlineData(EsDailyStrategyKind.MorningBear, "Target", false)]
+    [InlineData(EsDailyStrategyKind.MorningBear, "Stop", false)]
+    [InlineData(EsDailyStrategyKind.MorningBear, "Cutoff", false)]
+    [InlineData(EsDailyStrategyKind.MorningBear, "ShortCutoff", false)]
+    [InlineData(EsDailyStrategyKind.MorningBear, "SourceUnavailable", false)]
+    [InlineData(EsDailyStrategyKind.MorningBear, "LostOwnershipEnqueue", false)]
+    [InlineData(EsDailyStrategyKind.MorningBear, "MonthRollover", false)]
     [InlineData(EsDailyStrategyKind.MorningBull, "Target", false)]
     [InlineData(EsDailyStrategyKind.MorningBull, "LostOwnershipEnqueue", false)]
     [InlineData(EsDailyStrategyKind.MorningBull, "Stop", false)]
@@ -100,6 +119,8 @@ public sealed partial class TradeSelectionRuntimeTests
     [InlineData(EsDailyStrategyKind.AfternoonBearExtension, "SourceUnavailable", false)]
     public async Task EsDaily_committed_strategy_automatically_opens_and_closes_one_emulator_contract(EsDailyStrategyKind kind, string exit, bool late)
     {
+        var inputRecoveryCase=exit=="InputRecovery";
+        if(inputRecoveryCase)exit="Target";
         await using var isolation = await SharedOpeningActorIsolation.EnterAsync();
         foreach (var assembly in new[] { typeof(TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Execution.CanonicalSubscriptionOwnershipBridge).Assembly,
             typeof(TomasAI.IFM.Application.Api.Server.Core.Hosting.Contracts.IApiServerLifecycle).Assembly,
@@ -116,6 +137,7 @@ public sealed partial class TradeSelectionRuntimeTests
         var pressureReject = exit == "PressureReject";
         if (pressureCase) exit = pressureReject ? "Rejected" : "Target";
         if (pressureCase) clock.Now = new(clock.SessionDate.ToDateTime(new TimeOnly(13, 55), DateTimeKind.Utc));
+        if (inputRecoveryCase) clock.Now = new(clock.SessionDate.ToDateTime(new TimeOnly(13, 55), DateTimeKind.Utc));
         var cutoffExit = exit.EndsWith("Cutoff", StringComparison.Ordinal);
         var contract = clock.SessionDate < new DateOnly(2026, 12, 14) ? "ES20261218" : "ES20270319";
         var rawSymbol = contract == "ES20261218" ? "ESZ6" : "ESH7";
@@ -123,6 +145,7 @@ public sealed partial class TradeSelectionRuntimeTests
         var account = "IFM-ESDAILY-" + Guid.NewGuid().ToString("N");
         var ledgerPath = Path.Combine(Path.GetTempPath(), "IFM-EsDailyRoundTrip", Guid.NewGuid().ToString("N"), "ledger.json");
         using var ledger = new FileEmulatorLedgerStore(ledgerPath);
+        using var latency = new EsDailyLatencyProbe($"{kind}-{exit}-{late}");
         var options = new IntrinsicTimeStrategyWorkflowOptions { Enabled = true, ExecuteDevelopmentOpenings = true };
         decimal gatePrice = 6000;
         EsDailyIndicatorEvidence? gateIndicators = null;
@@ -143,7 +166,7 @@ public sealed partial class TradeSelectionRuntimeTests
             }
             services.RemoveAll<TimeProvider>(); services.AddSingleton<TimeProvider>(clock); container.RegisterInstance<TimeProvider>(clock);
             services.RemoveAll<IntrinsicTimeStrategyWorkflowOptions>(); services.AddSingleton(options);
-            container.RegisterInstance(EmulatorScenario.Development(account)); container.RegisterInstance<IEmulatorLedgerStore>(ledger);
+            container.RegisterInstance(EmulatorScenario.Development(account)); container.RegisterInstance<IEmulatorLedgerStore>(latency.Wrap(ledger));
             var access = new TomasAI.IFM.Domain.Reference.ParameterSets.Model.SingleUserDevelopmentParameterAccessPolicy("Development", true);
             services.RemoveAll<IParameterAccessPolicy>(); services.AddSingleton<IParameterAccessPolicy>(access); container.RegisterInstance<IParameterAccessPolicy>(access);
             var market = Substitute.For<IMarketConditionAssessmentSnapshotProvider>();
@@ -271,13 +294,14 @@ public sealed partial class TradeSelectionRuntimeTests
         cache.PublishRegime(TimeFrameType.Daily, (await database.GetEffectiveRegimeDiscoveryAsync(clock.Now.UtcDateTime, TimeFrameType.Daily))!, generation, clock.Now.UtcDateTime);
         cache.Publish(assessment.MarketProfileId, TimeFrameType.Daily, (await database.GetEffectiveMarketConditionAssessmentAsync(clock.Now.UtcDateTime, assessment.MarketProfileId, "ES", TimeFrameType.Daily))!, generation, clock.Now.UtcDateTime);
         var (indicators, indicatorEnd) = await SeedEsDailyIndicatorsAsync(services, id.Date, contract, token,
-            bearish: kind == EsDailyStrategyKind.AfternoonBearExtension,
-            barEnd: pressureCase ? new(8, 55) : kind == EsDailyStrategyKind.MorningBull ? new(9, 25) : new(12, 55));
+            bearish: kind is EsDailyStrategyKind.AfternoonBearExtension or EsDailyStrategyKind.MorningBear,
+            barEnd: pressureCase || inputRecoveryCase ? new(8, 55) : kind is EsDailyStrategyKind.MorningBull or EsDailyStrategyKind.MorningBear ? new(9, 25) : new(12, 55));
         var source = services.GetRequiredService<EsDailySourceReadStore>(); var actors = services.GetRequiredService<IActorService>();
         long ordinal = 0;
         var committedSources = new List<ObserveEsDailyFramesCommand>();
         var indicatorSequence = 221;
         var unavailableInputs = false;
+        TomasAI.IFM.Domain.MarketData.Analytics.Shared.Commands.GenerateFuturesItiSignalCommand? burstPrototype = null;
         decimal priorPrice = 6000;
         async Task Observe(decimal price, int hour, int minute, int second = 0, long size = 10)
         {
@@ -324,10 +348,30 @@ public sealed partial class TradeSelectionRuntimeTests
                 raw = raw with { EsDailyInputs = null, DailyAtr = null,
                     MorningObservation = raw.MorningObservation! with { EmaObservationId = Guid.Empty } };
             raw = raw with { CommandId = EsDailyNativeCommandFactory.SourceIdentity(contract, id.Date, raw.SourceCursor!) };
-            var request = EsDailyNativeCommandFactory.Create(id, deployed.Receipt.Activation.SourceEpoch, [raw], [unavailableInputs ? new() : indicators]);
+            var request = EsDailyNativeCommandFactory.Create(id, deployed.Receipt.Activation.SourceEpoch, [raw], [unavailableInputs ? new() : indicators])
+                with {AllowInputRecovery=true};
             if (unavailableInputs) request = request with { NativeCursor = request.NativeCursor! with { EntryAllowed = false, IndicatorsUnavailable = true } };
+            var staleCatchup=inputRecoveryCase && nativeOrdinal==2;
+            if(staleCatchup)
+            {
+                clock.Now=clock.Now.AddSeconds(30);
+                request=request with {Frames=request.Frames.Select(frame=>frame with {Indicators=new()}).ToArray(),
+                    NativeCursor=request.NativeCursor! with {EntryAllowed=false,IndicatorsUnavailable=true}};
+            }
+            if(inputRecoveryCase && nativeOrdinal==1)
+            {
+                // Genuine upgrade boundary: the old actor operation committed,
+                // but its input outbox ACK was lost. New delivery must recognize
+                // that receipt instead of submitting a changed command payload.
+                var legacy=request with {AllowInputRecovery=false};
+                var committed=await actors.RequestAsync<ObserveEsDailyFramesCommand,EsDailySessionEntityId>(legacy,token);
+                Assert.True(committed.Success,committed.ErrorMessage);
+                request=legacy;
+            }
             var intake = services.GetRequiredService<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeIntake>();
-            await intake.ConsumeAsync([raw], token);
+            burstPrototype = raw;
+            latency.Received(nativeOrdinal, raw.MorningObservation!.EventTimestampNanoseconds);
+            using (latency.Span("input_wal_capture")) await intake.ConsumeAsync([raw], token);
             EsDailySessionDefinition? delivered = null;
             try
             {
@@ -335,7 +379,7 @@ public sealed partial class TradeSelectionRuntimeTests
                 {
                     delivered = await source.SessionAsync(id, token);
                     if (delivered?.NativeCursor?.LastOrdinal >= nativeOrdinal) break;
-                    if (!unavailableInputs) Assert.Null(intake.Failure);
+                    if (!unavailableInputs && !(inputRecoveryCase && nativeOrdinal<=3)) Assert.Null(intake.Failure);
                     await Task.Delay(50, token);
                 }
             }
@@ -344,7 +388,8 @@ public sealed partial class TradeSelectionRuntimeTests
                 throw new TimeoutException($"Native intake timed out: session={id.Format()}; expected={nativeOrdinal}; "
                     + $"committed={delivered?.NativeCursor?.LastOrdinal}; health={intake.Failure}", error);
             }
-            if (!unavailableInputs) Assert.Equal(indicators, request.Frames[0].Indicators);
+            if (!unavailableInputs && !staleCatchup) Assert.Equal(indicators, request.Frames[0].Indicators);
+            latency.Committed(nativeOrdinal);
             committedSources.Add(request);
             // Derive the normal command identity from committed evidence; never submit it here.
             var rows = await services.GetRequiredService<IEventSourceActorDbContext>().FindAggregateEventsAsync(id.CommandStream, request.CommandId, token);
@@ -353,6 +398,8 @@ public sealed partial class TradeSelectionRuntimeTests
             if (fact.Definition.CapacityDecisionId is { } accepted && observedStart is null)
             {
                 var decision = fact.Definition.Decisions.Single(value => value.Id == accepted);
+                await latency.WaitForOpeningIfRequestedAsync(token);
+                using var fixturePreparation = latency.Span("fixture_prepare_existing_opening");
                 observedStart = await services.GetRequiredService<IEsDailyOpeningPreparation>().PrepareAsync(fact, new()
                 { SessionId = id, Decision = decision, DecisionEventLogId = row.EventVersion, DecisionStreamVersion = row.StreamVersion,
                     DecisionSourceEventId = fact.Id, SourceEpoch = deployed.Receipt.Activation.SourceEpoch,
@@ -361,6 +408,26 @@ public sealed partial class TradeSelectionRuntimeTests
                     FlattenAtUtc = deployed.Receipt.Activation.FlattenUtc,
                     EntryWindowEndUtc = EsDailyDecisionSourceVerifier.EntryWindowEnd(deployed.Receipt.Activation, decision)!.Value }, token);
             }
+        }
+        if (exit == "RecordedBurstMeasurement")
+        {
+            await Observe(6000, 9, 30);
+            await MeasureEsDailyRecordedBurstAsync(services, id, burstPrototype!, indicators, clock, token);
+            return;
+        }
+        if(inputRecoveryCase)
+        {
+            unavailableInputs=true;await Observe(6000,8,58);
+            unavailableInputs=false;await Observe(6000,8,59);
+            var failed=(await source.SessionAsync(id,token))!;
+            Assert.True(failed.SourceInputsIncomplete);Assert.Empty(failed.Decisions);
+            unavailableInputs=false;await Observe(6000,9,0);
+            while(services.GetRequiredService<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeIntake>().Failure is not null)
+                await Task.Delay(20,token);
+            var recovered=(await source.SessionAsync(id,token))!;
+            Assert.False(recovered.SourceInputsIncomplete);Assert.True(recovered.InputRecovery!.VerifiedAtNs>0);
+            Assert.Equal(failed.InputRecovery?.FirstUnavailableNs??failed.LastEventNs,recovered.InputRecovery.FirstUnavailableNs);
+            Assert.Empty(recovered.Decisions);Assert.Null(recovered.CapacityDecisionId);
         }
         if (pressureCase)
             for (var minute = 0; minute < 30; minute++)
@@ -376,6 +443,10 @@ public sealed partial class TradeSelectionRuntimeTests
             // Once the 15% crossing selects entry, let its real workflow fill
             // before advancing the controlled clock to another market frame.
             if (morningChoice != "Entry15") await Observe(6002.5m, 9, 33);
+        }
+        else if (kind == EsDailyStrategyKind.MorningBear)
+        {
+            await Observe(6000, 9, 30); await Observe(5985, 9, 31); await Observe(5977.5m, 9, 32);
         }
         else if (kind == EsDailyStrategyKind.AfternoonBullFade)
         {
@@ -435,8 +506,18 @@ public sealed partial class TradeSelectionRuntimeTests
         }
         Assert.NotNull(observedStart);
         var repository = services.GetRequiredService<SimpleInjector.Container>().GetInstance<IEventSourceActorStateRepository<IntrinsicTimeStrategyWorkflowCommandState>>();
-        IntrinsicTimeStrategyWorkflowView? view;
-        do { view = (await repository.LoadStateAsync(observedStart!, token)).CurrentView; if (view?.Status != WorkflowStrategyMachineStatus.Started && view is not null) break; await Task.Delay(50, token); } while (true);
+        IntrinsicTimeStrategyWorkflowView? view = null;
+        try
+        {
+            do { view = (await repository.LoadStateAsync(observedStart!, token)).CurrentView; if (view?.Status != WorkflowStrategyMachineStatus.Started && view is not null) break; await Task.Delay(50, token); } while (true);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            output.WriteLine("Workflow completion deadline; last persisted view: " + System.Text.Json.JsonSerializer.Serialize(new
+            { view?.Status, view?.StopReasonCode, view?.RegimeDiscovery, view?.MarketCondition, view?.TradeSelection,
+                view?.OrderComposition, view?.RiskManagement, view?.FinancialHandoff }));
+            throw;
+        }
         Assert.True(view!.Status == WorkflowStrategyMachineStatus.Completed, System.Text.Json.JsonSerializer.Serialize(new
         { view.Status, view.StopReasonCode, view.RegimeDiscovery, view.MarketCondition, view.TradeSelection, view.OrderComposition, view.RiskManagement }));
         Assert.Equal(StrategyWorkflowOutcome.Completed, view.Outcome);
@@ -458,10 +539,10 @@ public sealed partial class TradeSelectionRuntimeTests
         Assert.Equal(EsDailyPolicyIds.For(kind), view.DailyFuturesEntry!.Policy);
         if (morningChoice != "Default")
             Assert.Equal(morningChoice == "Entry15" ? .15m : .25m, view.DailyFuturesEntry.EsDaily!.Decision.EntryFraction);
-        var exitPrice = kind switch { EsDailyStrategyKind.MorningBull => 6010.25m,
+        var exitPrice = kind switch { EsDailyStrategyKind.MorningBull => 6010.25m, EsDailyStrategyKind.MorningBear => 5967m,
             EsDailyStrategyKind.AfternoonBullFade => 6005m, _ => 5959.5m };
-        var nextHour = kind == EsDailyStrategyKind.MorningBull ? 9 : late ? 15 : 13;
-        var nextMinute = kind == EsDailyStrategyKind.MorningBull ? 34 : late ? 11 : 31;
+        var nextHour = kind is EsDailyStrategyKind.MorningBull or EsDailyStrategyKind.MorningBear ? 9 : late ? 15 : 13;
+        var nextMinute = kind is EsDailyStrategyKind.MorningBull or EsDailyStrategyKind.MorningBear ? 34 : late ? 11 : 31;
         if (exit == "SourceUnavailable")
         {
             unavailableInputs = true;
@@ -469,7 +550,7 @@ public sealed partial class TradeSelectionRuntimeTests
         }
         if (exit == "Stop")
         {
-            var favorable = kind switch { EsDailyStrategyKind.MorningBull => 6008m,
+            var favorable = kind switch { EsDailyStrategyKind.MorningBull => 6008m, EsDailyStrategyKind.MorningBear => 5972m,
                 EsDailyStrategyKind.AfternoonBullFade => 6005.25m, _ => 5961m };
             await Observe(favorable, nextHour, nextMinute++);
             var monitoredId = StrategyPositionId.Create(new TradeEntityId(owner, owner, opening.Order.Id.OrderId,
@@ -559,8 +640,8 @@ public sealed partial class TradeSelectionRuntimeTests
         var grossPoints = trade.OriginalFills.Single().SignedQuantity * (exitPrice - trade.OriginalFills.Single().Price);
         Assert.Equal(grossPoints, position.RealizedPnl);
         var expectedReason = exit == "SourceUnavailable" ? "ENTRY.PROTECTION.SOURCE_INPUTS_UNAVAILABLE"
-            : exit == "Stop" ? "PLAN.ES_DAILY.TRAILING_STOP" : cutoffExit ? "PLAN.ES_DAILY.SESSION_FLATTEN"
-            : kind == EsDailyStrategyKind.MorningBull ? "PLAN.ES_DAILY.NATIVE_EXTENSION" : "PLAN.ES_DAILY.PRICE_TARGET";
+            : exit == "Stop" ? kind == EsDailyStrategyKind.MorningBear ? "PLAN.ES_DAILY.TRAILING_DRAWDOWN" : "PLAN.ES_DAILY.TRAILING_STOP" : cutoffExit ? "PLAN.ES_DAILY.SESSION_FLATTEN"
+            : kind is EsDailyStrategyKind.MorningBull or EsDailyStrategyKind.MorningBear ? "PLAN.ES_DAILY.NATIVE_EXTENSION" : "PLAN.ES_DAILY.PRICE_TARGET";
         var exitWorkflow = await services.GetRequiredService<IDbContextFactory>().TradePlanDb.GetCurrentExitWorkflowAsync(positionId, id.Date, token);
         Assert.NotNull(exitWorkflow);
         Assert.True(exitWorkflow.ExitPlan.RequiresExit);
@@ -699,6 +780,7 @@ public sealed partial class TradeSelectionRuntimeTests
         if (exit == "SourceUnavailable") Assert.Equal("ES_DAILY.SESSION_ORIGINAL_INPUTS_INCOMPLETE", intakeHealth);
         else Assert.Null(intakeHealth);
         output.WriteLine($"Automatic {kind}/{exit}/late={late} round trip: {tradeId.Format()}; entry={trade.OriginalFills.Single().Price}; exit={exitPrice}; gross={position.RealizedPnl}; net={net}; reason={position.EsDailyMonitoring?.ExitReason}");
+        latency.Complete(observedStart!.EsDailyEntry!.Decision.SignalNs, observedStart.EsDailyEntry.Decision.SignalOrdinal);
         await global::SupervisorTestLifecycle.ShutdownAsync(services);
     }
 }

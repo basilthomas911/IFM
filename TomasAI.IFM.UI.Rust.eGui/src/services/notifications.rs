@@ -6,7 +6,7 @@ use crate::{
     sidebar::{SidebarPublication, StatusRow},
 };
 use futures_util::StreamExt;
-use std::{collections::VecDeque, sync::Arc, time::Duration};
+use std::{collections::{VecDeque, BTreeMap}, sync::Arc, time::Duration};
 
 /// Notifications used by the notifications component.
 #[derive(Default)]
@@ -19,8 +19,48 @@ pub struct Notifications {
     sequence: u64,
     // An explicit override makes isolated tests independent of GUI geometry.
     console_capacity: Option<usize>,
+    recovery_alerts: VecDeque<(String, chrono::DateTime<chrono::Utc>, u64)>,
+    verified_recoveries: BTreeMap<String, chrono::DateTime<chrono::Utc>>,
 }
 impl Notifications {
+    fn recovery_is_resolved(&self, scope: &str, at: chrono::DateTime<chrono::Utc>) -> bool {
+        self.verified_recoveries.get(scope).is_some_and(|verified| *verified >= at)
+    }
+    fn track_recovery(&mut self, scope: String, at: chrono::DateTime<chrono::Utc>) {
+        if self.recovery_alerts.len() == 1024 { self.recovery_alerts.pop_front(); }
+        self.recovery_alerts.push_back((scope, at, self.sequence));
+    }
+    fn resolve_recovery(&mut self, scope: &str, at: chrono::DateTime<chrono::Utc>) {
+        let verified = self.verified_recoveries.entry(scope.to_owned()).or_insert(at);
+        *verified = (*verified).max(at);
+        let sequences: Vec<_> = self.recovery_alerts.iter()
+            .filter(|(key, occurred, _)| key == scope && *occurred <= at).map(|(_, _, sequence)| *sequence).collect();
+        self.recovery_alerts.retain(|(key, occurred, _)| key != scope || *occurred > at);
+        for sequence in sequences {
+            if self.publication.error_sequence == sequence { self.publication.error.clear(); }
+            self.publication.outcome_dialogs.retain(|notice| notice.sequence != sequence);
+            if !self.publication.resolved_alerts.contains(&sequence) {
+                if self.publication.resolved_alerts.len() == 1024 { self.publication.resolved_alerts.remove(0); }
+                self.publication.resolved_alerts.push(sequence);
+            }
+        }
+        if self.verified_recoveries.len() > 1024 {
+            if let Some(key) = self.verified_recoveries.iter().min_by_key(|(_, at)| **at).map(|(key, _)| key.clone()) {
+                self.verified_recoveries.remove(&key);
+            }
+        }
+    }
+
+    fn recovery_warning(&mut self, identity: String, message: String, time: String) -> bool {
+        if self.seen.contains(&identity) { return false; }
+        if self.seen.len() == 1024 { self.seen.pop_front(); }
+        self.seen.push_back(identity.clone()); self.sequence += 1;
+        self.publication.outcome_dialogs.clear();
+        self.publication.outcome_dialogs.push(crate::status_dialog::Notice {
+            sequence: self.sequence, message: message.clone(), severity: crate::status_dialog::Severity::Warning });
+        self.publication.status_rows.push(StatusRow { id: identity, time, message });
+        true
+    }
     /// Explicit size override for nonvisual consumers and deterministic tests.
     pub fn set_console_capacity(&mut self, capacity: usize) {
         self.console_capacity = Some(capacity.max(2));
@@ -269,6 +309,11 @@ impl Notifications {
             operation
         };
         let identity = format!("{scope}|{notification}");
+        let recovery_scope = (verb == "DatasetRecoveryFailed" && named["EventSource"].as_str() == Some("RustMarketDataOwner")).then(|| format!("{}/{}/{}",
+            named["Role"].as_str().unwrap_or_default(), named["Dataset"].as_str().unwrap_or_default(),
+            subject.rsplit('.').next().unwrap_or_default()));
+        let occurred = chrono::DateTime::parse_from_rfc3339(named["ErrorDate"].as_str().unwrap_or(received))
+            .map_err(|_| "Invalid recovery occurrence time")?.to_utc();
         // Audit every delivery, including duplicates. Receipt does not assert
         // that the user has seen or acknowledged the dialog.
         if verb != "DailyAnalyticsInitializationStatus"
@@ -286,6 +331,17 @@ impl Notifications {
         }
         // A repeated native fact does not open another dialog; a later final
         // failure in the same operation remains independently visible.
+        if let Some(key) = &recovery_scope {
+            if self.recovery_is_resolved(key, occurred) { return Ok(false); }
+            let automatic_reset = named["EventSource"].as_str() == Some("RustMarketDataOwner")
+                && named["ErrorData"].as_str().is_some_and(|data| data.split(";root=").next().unwrap_or(data)
+                    .split(';').any(|field| field == "resetting=true"));
+            if automatic_reset {
+                let changed = self.recovery_warning(identity, message, time);
+                if changed { self.track_recovery(key.clone(), occurred); }
+                return Ok(changed);
+            }
+        }
         let title = match verb {
             "DatasetRecoveryFailed"
                 if named["EventSource"].as_str() == Some("ApiRecoveryUiNotifier") =>
@@ -338,6 +394,9 @@ impl Notifications {
                 *error = self.publication.error.clone();
             }
         }
+        if changed {
+            if let Some(key) = recovery_scope { self.track_recovery(key, occurred); }
+        }
         Ok(changed)
     }
 
@@ -387,6 +446,10 @@ impl Notifications {
             Some("warning") => crate::status_dialog::Severity::Warning,
             _ => return Err("Invalid recovery outcome severity".into()),
         };
+        let severity = if severity == crate::status_dialog::Severity::Success
+            && value["MonitoringReady"].as_bool() != Some(true) {
+            crate::status_dialog::Severity::Warning
+        } else { severity };
         let message = value["Message"]
             .as_str()
             .filter(|s| !s.is_empty() && s.len() <= 8192)
@@ -396,10 +459,6 @@ impl Notifications {
             .ok_or("Missing recovery outcome time")?;
         let at = chrono::DateTime::parse_from_rfc3339(occurred)
             .map_err(|_| "Invalid recovery outcome time")?;
-        // Successful Options recovery is available in the backend audit log.
-        if role == Some("Options") && severity == crate::status_dialog::Severity::Success {
-            return Ok(false);
-        }
         let identity = format!("outcome:{id}");
         if self.seen.contains(&identity) {
             return Ok(false);
@@ -414,6 +473,18 @@ impl Notifications {
             self.seen.pop_front();
         }
         self.seen.push_back(identity.clone());
+        let scope = format!("{}/{}/{}", role.unwrap(), value["Dataset"].as_str().unwrap(), date);
+        let stale = self.recovery_is_resolved(&scope, at.to_utc())
+            || self.recovery_alerts.iter().any(|(key, occurred, _)| key == &scope && *occurred > at.to_utc());
+        let verified = severity == crate::status_dialog::Severity::Success && value["MonitoringReady"].as_bool() == Some(true);
+        if verified { self.resolve_recovery(&scope, at.to_utc()); }
+        // Keep Options success nonmodal, but consume its authoritative proof and
+        // record the outcome instead of discarding it with its active warning.
+        if stale || role == Some("Options") && severity == crate::status_dialog::Severity::Success {
+            self.publication.status_rows.push(StatusRow { id: identity,
+                time: at.with_timezone(&chrono_tz::America::New_York).format("%I:%M:%S%.3f %p").to_string(), message: message.into() });
+            return Ok(true);
+        }
         self.sequence += 1;
         // Display has one latest slot; durable recovery history remains in the audit log.
         self.publication.outcome_dialogs.clear();
@@ -432,6 +503,7 @@ impl Notifications {
                 .to_string(),
             message: message.into(),
         });
+        if !verified { self.track_recovery(scope, at.to_utc()); }
         Ok(true)
     }
 }

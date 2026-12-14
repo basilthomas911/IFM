@@ -18,12 +18,12 @@ public static class EsDailyPublishedBundle
             throw new InvalidOperationException("ES_DAILY.BUNDLE_DEPENDENCIES_MISMATCH");
         var selected = expected.Select(reference => dependencies.SingleOrDefault(x => x.Reference == reference)
             ?? throw new InvalidOperationException("ES_DAILY.BUNDLE_EXACT_VERSION_MISSING")).ToArray();
-        var kinds = selected.Take(3).Select((version, index) =>
+        var kinds = selected.Take(root.Strategies.Length).Select((version, index) =>
             Require<EsDailyStrategyParameterValue>(version, expected[index], availableAtUtc).Value.Kind).Order().ToArray();
-        if (!kinds.SequenceEqual(Enum.GetValues<EsDailyStrategyKind>().Order()))
+        if (!EsDailyPolicyIds.SupportedKinds(kinds))
             throw new InvalidOperationException("ES_DAILY.BUNDLE_STRATEGY_KINDS_MISMATCH");
-        _ = Require<EsDailyFailureFilterParameterValue>(selected[3], root.Filter!, availableAtUtc);
-        var guard = Require<EsDailyMorningGuardParameterValue>(selected[4], root.Guard!, availableAtUtc).Value;
+        _ = Require<EsDailyFailureFilterParameterValue>(selected[root.Strategies.Length], root.Filter!, availableAtUtc);
+        var guard = Require<EsDailyMorningGuardParameterValue>(selected[root.Strategies.Length + 1], root.Guard!, availableAtUtc).Value;
         if (guard.ForecastMonth != new DateOnly(sessionDate.Year, sessionDate.Month, 1))
             throw new InvalidOperationException("ES_DAILY.BUNDLE_GUARD_MONTH_MISMATCH");
         // Detach caller-owned arrays; publication facts cannot change after activation validation.

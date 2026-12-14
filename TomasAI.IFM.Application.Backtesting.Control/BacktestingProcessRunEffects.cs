@@ -48,6 +48,8 @@ public sealed class BacktestingProcessRunEffects(BacktestingFrozenInputPreparati
         {
             try
             {
+                var invocation = await BacktestingControlEvidence.ReadAsync<BacktestingWorkerInvocation>(InvocationPath(owner.RunId), token).ConfigureAwait(false);
+                await BacktestingRetainedWorkerFailure.RetainAsync(invocation, owner, WorkerDirectory(owner.RunId), proof, token).ConfigureAwait(false);
                 if (owner.RunId != effect.Run.Id.Value && await ReuseFailedPredecessorRejectionAsync(owner, token).ConfigureAwait(false)) continue;
                 await RetainQuiescedCompletionAsync(owner, token).ConfigureAwait(false);
             }

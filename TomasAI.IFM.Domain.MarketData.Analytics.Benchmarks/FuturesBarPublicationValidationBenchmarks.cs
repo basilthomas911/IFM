@@ -11,7 +11,7 @@ namespace TomasAI.IFM.Domain.MarketData.Analytics.Benchmarks;
 
 /// <summary>Measures validation at bar closure, separate from the per-trade accumulator path.</summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 2, iterationCount: 5)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 2, iterationCount: 5)]
 public class FuturesBarPublicationValidationBenchmarks
 {
     readonly FuturesTradeSessionBarReadModelValidationRules rules = new();

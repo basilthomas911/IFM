@@ -7,7 +7,7 @@ use std::collections::VecDeque;
 #[derive(Default)]
 pub struct ErrorDialogs {
     /// Pending associated with this error dialogs.
-    pending: VecDeque<String>,
+    pending: VecDeque<(String, String)>,
     /// Seen associated with this error dialogs.
     seen: VecDeque<String>,
 }
@@ -30,14 +30,20 @@ impl ErrorDialogs {
         if self.seen.len() == 1024 {
             self.seen.pop_front();
         }
-        self.seen.push_back(identity);
+        self.seen.push_back(identity.clone());
         // The outcome and its inline context can report the same failure in one publication.
         // Retain the first dialog and remember both identities so refreshes cannot reopen it.
         let reason = |text: &str| text.strip_prefix("Portfolio declined the request: ").unwrap_or(text).to_owned();
-        if self.pending.iter().any(|pending| reason(pending) == reason(&message)) {
+        if self.pending.iter().any(|(_, pending)| reason(pending) == reason(&message)) {
             return;
         }
-        self.pending.push_back(message);
+        self.pending.push_back((identity, message));
+    }
+
+    /// A backend-verified resolution removes only its active dialog. Retaining
+    /// the seen identity prevents a delayed delivery from reopening it.
+    pub fn resolve(&mut self, identity: &str) {
+        self.pending.retain(|(id, _)| id != identity);
     }
 
 
@@ -60,7 +66,7 @@ impl ErrorDialogs {
 
     /// Provides message for the error dialogs implementation.
     pub fn message(&self) -> Option<&str> {
-        self.pending.front().map(String::as_str)
+        self.pending.front().map(|(_, message)| message.as_str())
     }
 
 

@@ -177,14 +177,17 @@ public sealed class IronCondorMonitoringInputReaderTests
         IronCondorMonitoringInputReader.ForwardDelta(legs, risk[..3]).Should().BeNull();
     }
 
-    [Fact]
-    public async Task Daily_risk_pricing_never_submits_legacy_distribution_history()
+    [Theory]
+    [InlineData(2026, 9, 8)]
+    [InlineData(2026, 12, 10)]
+    public async Task Daily_risk_pricing_never_submits_legacy_distribution_history(int year, int month, int day)
     {
         var databases = Substitute.For<IDbContextFactory>();
         var trades = Substitute.For<ITradeDbContext>();
         var securities = Substitute.For<TomasAI.IFM.Application.Storage.SecuritiesDb.ISecuritiesDbContext>();
         databases.TradeDb.Returns(trades); databases.SecuritiesDb.Returns(securities);
-        var (legs, risk) = IronCondorOptionCalculatorTests.Evidence(atUtc: DateTimeOffset.UtcNow);
+        var clock = new PricingClock(new(year, month, day, 16, 0, 0, TimeSpan.Zero));
+        var (legs, risk) = IronCondorOptionCalculatorTests.Evidence(atUtc: clock.GetUtcNow());
         var now = risk[0].EvaluatedAtUtc.UtcDateTime;
         var date = DateOnly.FromDateTime(now);
         var tradeId = new TradeEntityId(1,2,3,4);
@@ -199,7 +202,8 @@ public sealed class IronCondorMonitoringInputReaderTests
         logger.IsEnabled(LogLevel.Error).Returns(true);
         using var lifetime = new CancellationTokenSource();
         var reader = new IronCondorMonitoringInputReader(databases, logger,
-            captureOptionRisk: (_, _, _) => { Interlocked.Increment(ref pricingCalls); return Task.FromResult(risk); }, stoppingToken: lifetime.Token);
+            captureOptionRisk: (_, _, _) => { Interlocked.Increment(ref pricingCalls); return Task.FromResult(risk); }, stoppingToken: lifetime.Token,
+            timeProvider: clock);
         var position = new StrategyPositionSnapshot { Id = StrategyPositionId.Create(tradeId, TradeStrategyKind.IronCondor),
             Legs = legs.Select(leg => new StrategyPositionLeg { ContractId = leg.ContractId, SignedQuantity = leg.SignedQuantity, PutCall = leg.PutCall }).ToArray() };
         TomasAI.IFM.Domain.Trade.Shared.Trade.Position.Plan.IronCondorTradePlanInputs? captured = null;
@@ -208,6 +212,7 @@ public sealed class IronCondorMonitoringInputReaderTests
             await Task.Delay(10);
         captured!.CalculatedSpreadPrices.Should().NotBeNull(string.Join("; ", logger.ReceivedCalls().SelectMany(call => call.GetArguments()).OfType<Exception>().Select(error => error.ToString())));
         var first = captured.CalculatedSpreadPrices!.CalculatedAtUtc;
+        clock.Advance(TimeSpan.FromSeconds(1.1));
         elapsed.Restart();
         while ((captured = reader.Capture(position, date, now.AddSeconds(1.1)))?.CalculatedSpreadPrices?.CalculatedAtUtc <= first
             && elapsed.Elapsed < TimeSpan.FromSeconds(2)) await Task.Delay(10);
@@ -216,6 +221,13 @@ public sealed class IronCondorMonitoringInputReaderTests
         _ = trades.Received(1).GetEstablishedTradeAsync(tradeId, Arg.Any<CancellationToken>());
         lifetime.Cancel();
         FluentActions.Invoking(() => reader.Capture(position, date, now)).Should().Throw<OperationCanceledException>();
+    }
+
+    sealed class PricingClock(DateTimeOffset at) : TimeProvider
+    {
+        long ticks = at.UtcTicks;
+        public override DateTimeOffset GetUtcNow() => new(Interlocked.Read(ref ticks), TimeSpan.Zero);
+        public void Advance(TimeSpan elapsed) => Interlocked.Add(ref ticks, elapsed.Ticks);
     }
 
     [Fact]

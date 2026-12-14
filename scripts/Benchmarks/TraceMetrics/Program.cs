@@ -2,6 +2,10 @@ using Microsoft.Diagnostics.Tracing;
 using Microsoft.Diagnostics.Tracing.Parsers.Clr;
 using System.Text.Json;
 
+if (args.Length == 3 && args[0] == "--allocation-stacks")
+{
+    AllocationStackAnalysis.Run(args[1], args[2]); return;
+}
 if (args.Length == 3 && args[0] == "--cold-spans")
 {
     ColdSpanAnalysis.Run(args[1], args[2]); return;

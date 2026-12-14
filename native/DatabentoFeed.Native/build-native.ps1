@@ -8,6 +8,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $sourceDirectory = $PSScriptRoot
+. (Join-Path $sourceDirectory 'build-tools.ps1')
 $buildDirectory = if ($EnableLive) {
     Join-Path $sourceDirectory 'out\live-build'
 } else {
@@ -17,12 +18,21 @@ $cmake = Get-Command cmake -ErrorAction SilentlyContinue | Select-Object -First 
 $vswhere = 'C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe'
 $visualStudioInstallation = $null
 $visualStudioCmakeInstallation = $null
+$visualStudioInstance = $null
 if (Test-Path -LiteralPath $vswhere) {
-    $visualStudioInstallation = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+    $instanceJson = & $vswhere -all -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -format json
+    if ($LASTEXITCODE -ne 0) { throw "Visual Studio discovery failed with exit code $LASTEXITCODE." }
+    $visualStudioInstance = Select-NativeVisualStudioInstallation -Instances @($instanceJson | Out-String | ConvertFrom-Json)
+    if ($visualStudioInstance) {
+        $visualStudioInstallation = $visualStudioInstance.installationPath
+        if (-not ($visualStudioInstance.isComplete -and $visualStudioInstance.isLaunchable)) {
+            Write-Warning "Visual Studio Installer reports an incomplete installation at '$visualStudioInstallation'. Verified compiler/header/library files are present; CMake and the build must still qualify this toolchain."
+        }
+    }
     $visualStudioCmakeInstallation = if ($visualStudioInstallation) {
         $visualStudioInstallation
     } else {
-        & $vswhere -latest -products * -property installationPath
+        & $vswhere -all -latest -products * -property installationPath
     }
 }
 $usingVisualStudioCmake = $false
@@ -40,12 +50,12 @@ if (-not $cmake) {
 }
 
 if ($usingVisualStudioCmake -and -not $visualStudioInstallation) {
-    throw "Visual Studio was found at '$visualStudioCmakeInstallation', but its Desktop development with C++ workload is not installed. Add Microsoft.VisualStudio.Component.VC.Tools.x86.x64 and retry."
+    throw "Visual Studio CMake was found at '$visualStudioCmakeInstallation', but discovery could not verify an x64 C++ compiler, linker, headers, libraries and developer environment. Check the installation; a registration alone is not sufficient."
 }
 
 $visualStudioGenerator = $null
 if ($visualStudioInstallation) {
-    $visualStudioVersion = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationVersion
+    $visualStudioVersion = $visualStudioInstance.installationVersion
     $visualStudioMajorVersion = $visualStudioVersion.Split('.')[0]
     $generatorPattern = "Visual Studio $visualStudioMajorVersion \d{4}"
     $generatorMatch = [regex]::Match((& $cmake --help | Out-String), $generatorPattern)
@@ -64,6 +74,7 @@ $configureArguments = @(
 
 if ($visualStudioInstallation -and $visualStudioGenerator) {
     $selectedInstanceLocation = $visualStudioInstallation.Replace('\', '/')
+    $selectedInstanceSpecification = "$selectedInstanceLocation,version=$visualStudioVersion"
     $cacheFile = Join-Path $buildDirectory 'CMakeCache.txt'
     $refreshConfiguration = $false
     if (Test-Path -LiteralPath $cacheFile) {
@@ -80,7 +91,7 @@ if ($visualStudioInstallation -and $visualStudioGenerator) {
             $cachedInstanceLocation = $cachedInstance.Split(',')[0]
             if ([string]::IsNullOrWhiteSpace($cachedInstanceLocation) -or
                 -not (Test-Path -LiteralPath $cachedInstanceLocation) -or
-                -not [string]::Equals($cachedInstance.TrimEnd('/'), $selectedInstanceLocation.TrimEnd('/'), [StringComparison]::OrdinalIgnoreCase)) {
+                -not [string]::Equals($cachedInstance.TrimEnd('/'), $selectedInstanceSpecification.TrimEnd('/'), [StringComparison]::OrdinalIgnoreCase)) {
                 $refreshConfiguration = $true
                 Write-Host "Refreshing the native CMake configuration for Visual Studio '$visualStudioInstallation'."
             }
@@ -90,6 +101,9 @@ if ($visualStudioInstallation -and $visualStudioGenerator) {
         $configureArguments = @('--fresh') + $configureArguments
     }
     $configureArguments += '-G', $visualStudioGenerator, '-A', 'x64'
+    # Pin the verified instance; default CMake discovery can omit the same
+    # incomplete registration. The version is the actual Installer build number.
+    $configureArguments += "-DCMAKE_GENERATOR_INSTANCE=$selectedInstanceSpecification"
 }
 
 if ($EnableLive) {

@@ -47,6 +47,9 @@ public sealed partial class StackSessionLease
         ValidateHandoffName(pipeName, nonce);
         if (!Path.IsPathFullyQualified(expectedExecutable) || !File.Exists(expectedExecutable))
             throw new ArgumentException("An existing exact prepared executable is required.", nameof(expectedExecutable));
+        // Pin the prepared physical path before waiting: the normal Development
+        // package may be reached through an .artifacts directory junction.
+        var preparedExecutable = ProcessImagePath.ResolveExistingFile(expectedExecutable);
         var preparedAt = DateTimeOffset.UtcNow.UtcTicks; // Physical startup identity, never business time.
         lock (sync) { AssertOwned(); transferring = true; }
         using var wait = new CancellationTokenSource(TimeSpan.FromMinutes(2), TimeProvider.System);
@@ -58,7 +61,7 @@ public sealed partial class StackSessionLease
             throw new InvalidOperationException("STACK.HANDOFF_CHILD_NOT_VERIFIED");
         using var child = Process.GetProcessById((int)client);
         var identity = StackProcessIdentity.Capture(child);
-        if (identity.StartedUtcTicks < preparedAt || !string.Equals(identity.ExecutablePath, Path.GetFullPath(expectedExecutable), StringComparison.OrdinalIgnoreCase))
+        if (identity.StartedUtcTicks < preparedAt || !string.Equals(identity.ExecutablePath, preparedExecutable, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("STACK.HANDOFF_CHILD_NOT_PREPARED_EXECUTABLE");
         using var exchange = new CancellationTokenSource(TimeSpan.FromSeconds(15), TimeProvider.System);
         using var exchangeLinked = CancellationTokenSource.CreateLinkedTokenSource(physicalCancellation, exchange.Token);
@@ -137,6 +140,7 @@ public sealed partial class StackSessionLease
             await WriteFrameAsync(pipe, new HandoffAcknowledgement(receipt.Token, false), token).ConfigureAwait(false);
             var committed = await ReadFrameAsync<HandoffAcknowledgement>(pipe, token).ConfigureAwait(false);
             if (committed.Token != receipt.Token || !committed.Committed) throw new InvalidDataException("STACK.HANDOFF_NOT_COMMITTED");
+            lease.LaunchOwner = descriptor.Parent;
             return lease;
         }
         catch

@@ -12,7 +12,7 @@ namespace TomasAI.IFM.Domain.Application.Benchmarks;
 /// database latency are deliberately excluded and are covered by the real-topology integration gate.
 /// </summary>
 [MemoryDiagnoser]
-[SimpleJob(RuntimeMoniker.Net10_0, warmupCount: 2, iterationCount: 5)]
+[SimpleJob(RuntimeMoniker.Net11_0, warmupCount: 2, iterationCount: 5)]
 public class EventProjectorTrancheEBenchmarks
 {
     const string ProjectorName = "ApplicationEventProjector";

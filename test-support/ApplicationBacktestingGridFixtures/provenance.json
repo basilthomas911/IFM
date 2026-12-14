@@ -1,0 +1,29 @@
+{
+  "Scope": "ActualCSharpWebSerialization_TypedAcceptedSourceFixture_NotHistorical_NotActualLedger",
+  "PassedFocusedTests": 40,
+  "ContractSource": "C:\\repos\\IFM\\TomasAI.IFM.Application.Backtesting\\Results\\BacktestingResultsContracts.cs",
+  "RawContractSha256": "715adb0c77469008e2d5c840d2b5823f97f7cb1c1c96f675128e2ab7c783d5ee",
+  "NormalizedLfContractSha256": "c55a81b4a6a9c517e7ad5852443f50282b01631bed7b9885c29deb18bed1c88d",
+  "Files": [
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261206\\application-grid-wire-fixtures-v1\\index.json",
+      "Bytes": 5988,
+      "Sha256": "49f2d6ed495a4020ab109358d7fff0c3b26dccbde8a7ff3848d3cef2ccdb5c22"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261206\\application-grid-wire-fixtures-v1\\position-detail.json",
+      "Bytes": 8789,
+      "Sha256": "1fe7bfffb13ca4beeae8c3b801c22e3bbe4c6f85644058ee55b7a3ec9eca5307"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261206\\application-grid-wire-fixtures-v1\\position-page.json",
+      "Bytes": 9290,
+      "Sha256": "8a097d67b3a2bf92b1b13602033105f4de59c4912cb2dea6c8903fa07c552731"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261206\\application-grid-wire-fixtures-v1\\source-data.json",
+      "Bytes": 5466,
+      "Sha256": "7834f464a13563e8e4f32d7ee5dbc50c5c051f5a80510fbc113cbc23e8b7d6b5"
+    }
+  ]
+}

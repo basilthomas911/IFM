@@ -21,11 +21,13 @@ namespace TomasAI.IFM.Domain.Application.UnitTests;
 public sealed class EsDailyDeploymentCompatibilityTests
 {
     [Theory]
-    [InlineData(EsDailyDeploymentPhase.PortfolioPublished)]
-    [InlineData(EsDailyDeploymentPhase.Activated)]
-    public async Task Explicit_owner_effect_reuses_exact_published_profiles_without_reactivating_historical_session(EsDailyDeploymentPhase phase)
+    [InlineData(EsDailyDeploymentPhase.PortfolioPublished, false)]
+    [InlineData(EsDailyDeploymentPhase.PortfolioPublished, true)]
+    [InlineData(EsDailyDeploymentPhase.Activated, false)]
+    [InlineData(EsDailyDeploymentPhase.Activated, true)]
+    public async Task Explicit_owner_effect_reuses_exact_published_profiles_without_reactivating_historical_session(EsDailyDeploymentPhase phase, bool four)
     {
-        var (effects, deployment, db, actors, api) = Fixture(phase, missing: false);
+        var (effects, deployment, db, actors, api) = Fixture(phase, missing: false, four: four);
         var before = MessagePack.MessagePackSerializer.Serialize(deployment);
         Assert.True(await effects.VerifyMarketPermissionPreparationAsync(deployment, default));
         Assert.All(db.ReceivedCalls(), c => Assert.Equal(nameof(IConfigurationDbReadContext.GetEffectiveMarketConditionAssessmentAsync), c.GetMethodInfo().Name));
@@ -55,7 +57,7 @@ public sealed class EsDailyDeploymentCompatibilityTests
     {
         var source = Substitute.For<IEventSourceActorDbContext>(); var actors = Substitute.For<IActorService>();
         var coordinator = new EsDailySessionCoordinator(Substitute.For<IParameterSetsApi>(), actors, new(source),
-            Substitute.For<IMarketSessionCalendar>(), TimeProvider.System, Substitute.For<IActorSupervisor>(), new(source));
+            Substitute.For<IMarketSessionCalendar>(), TimeProvider.System, Substitute.For<IActorSupervisor>(), new(source, Substitute.For<IDbContextFactory>()));
         var archive = new EsDailySessionDefinition { Completed = true,
             ArchiveImport = new("fixture", "fixture", "fixture", "fixture", 1, 1, "fixture", true) };
         var method = typeof(EsDailySessionCoordinator).GetMethod("ResolveExistingSessionAsync", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
@@ -64,14 +66,16 @@ public sealed class EsDailyDeploymentCompatibilityTests
     }
 
     static (EsDailyDeploymentEffects Effects, EsDailyDeploymentDefinition Deployment, IConfigurationDbContext Db, IActorService Actors, IParameterSetsApi Api)
-        Fixture(EsDailyDeploymentPhase phase, bool missing)
+        Fixture(EsDailyDeploymentPhase phase, bool missing, bool four = false)
     {
         var api = Substitute.For<IParameterSetsApi>(); var actors = Substitute.For<IActorService>();
         var source = Substitute.For<IEventSourceActorDbContext>();
         var db = Substitute.For<IConfigurationDbContext>(); var databases = Substitute.For<IDbContextFactory>(); databases.ConfigurationDb.Returns(db);
-        var children = Enumerable.Range(0, 5).Select(_ => new ParameterVersionRef(Guid.NewGuid(), 1, "fixture", new('a', 64))).ToArray();
+        var count = four ? 4 : 3;
+        var kinds = four ? Enum.GetValues<EsDailyStrategyKind>() : EsDailyPolicyIds.LegacyKinds;
+        var children = Enumerable.Range(0, count + 2).Select(_ => new ParameterVersionRef(Guid.NewGuid(), 1, "fixture", new('a', 64))).ToArray();
         var root = new EsDailyPortfolioParameterSet { ParameterSetId = Guid.NewGuid(), Version = 1,
-            Strategies = children[..3], Filter = children[3], Guard = children[4] };
+            Strategies = children[..count], Filter = children[count], Guard = children[count + 1] };
         var value = ParameterSetValue.From(root);
         var reference = new ParameterVersionRef(value.SetId, value.Version, value.ComponentCode, ParameterValueCodec.Hash(value));
         var version = new ParameterSetVersion(reference, "controlled compatibility fixture", "not historical trading evidence", value.SchemaVersion,
@@ -79,11 +83,11 @@ public sealed class EsDailyDeploymentCompatibilityTests
         api.StateAsync(reference.SetId, default).Returns(new ServiceOk<ParameterSetSnapshot>(new(reference.SetId, 1, [version], [])));
         var at = new DateTime(2026, 11, 4, 14, 30, 0, DateTimeKind.Utc);
         var deployment = new EsDailyDeploymentDefinition(new(Guid.NewGuid()), 1, new() { Portfolio = root,
-            Strategies = Enum.GetValues<EsDailyStrategyKind>().Select(kind => new EsDailyStrategyParameterSet { Kind = kind }).ToArray(),
+            Strategies = kinds.Select(EsDailyStrategyParameterSet.Create).ToArray(),
             Activation = new() { RthOpenUtc = at } }, new() { Phase = phase, Portfolio = reference, Children = children,
                 MarketPermissionPreparationRequested = true, SessionRevision = 7, AssignmentRevision = 4,
                 Activation = new() { RthOpenUtc = at.AddYears(-1) } }, []);
-        foreach (var kind in Enum.GetValues<EsDailyStrategyKind>())
+        foreach (var kind in kinds)
         {
             var expected = EsDailyMarketPermission.Create(new(reference.SetId, reference.Version, reference.ComponentCode, reference.PayloadSha256), EsDailyPolicyIds.For(kind));
             var published = new ResolvedMarketConditionAssessmentParameterSet(expected, MarketConditionAssessmentHash.Parameters(expected), at.AddDays(-2), ConfigurationParameterSetStatus.Published);
