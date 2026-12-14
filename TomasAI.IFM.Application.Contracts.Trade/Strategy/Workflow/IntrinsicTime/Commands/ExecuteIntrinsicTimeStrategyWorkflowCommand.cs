@@ -67,6 +67,9 @@ public sealed record ExecuteIntrinsicTimeStrategyWorkflowCommand : ICommand<Intr
     [Key(22), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     [Newtonsoft.Json.JsonProperty(DefaultValueHandling = Newtonsoft.Json.DefaultValueHandling.Ignore)]
     public bool AnalysisOnly { get; init; }
+    [Key(23), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    [Newtonsoft.Json.JsonProperty(DefaultValueHandling = Newtonsoft.Json.DefaultValueHandling.Ignore)]
+    public Guid ExecutionGrantId { get; init; }
 
 
     /// <summary>Gets the concrete command contract name.</summary>
@@ -125,7 +128,7 @@ public sealed record ExecuteIntrinsicTimeStrategyWorkflowCommand : ICommand<Intr
         MarketConditionParameterSet? marketConditionParameterSet = null,
         string marketConditionParameterPayloadSha256 = "", MarketConditionAssessmentBinding? assessmentBinding = null, TradeSelectionBinding? selectionBinding = null, StrategyPipelineFailure? selectionInitializationFailure = null,
         EsDaily.EsDailyEntryEvidence? esDailyEntry = null,
-        bool analysisOnly = false)
+        bool analysisOnly = false, Guid executionGrantId = default)
     {
         CommandId = commandId;
         Subject = subject;
@@ -150,5 +153,6 @@ public sealed record ExecuteIntrinsicTimeStrategyWorkflowCommand : ICommand<Intr
         SelectionInitializationFailure = selectionInitializationFailure;
         EsDailyEntry = esDailyEntry;
         AnalysisOnly = analysisOnly;
+        ExecutionGrantId = executionGrantId;
     }
 }

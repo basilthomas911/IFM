@@ -10,5 +10,7 @@ public sealed record ReconcileHistoricalOptionPositionCommand : PositionCommand
     public const string Verb="ReconcileHistoricalOptionPosition";
     [Key(4)] public long ExpectedStreamVersion {get;init;}
     [Key(5)] public string EvidenceHash {get;init;}=string.Empty;
-    [IgnoreMember] public override BoundedContextName RouteTo=>BoundedContextName.FuturesIronCondorTradePositionBoundedContext;
+    [IgnoreMember] public override BoundedContextName RouteTo => Subject.Name == "FuturesVerticalSpreadTradePositionCommand"
+        ? BoundedContextName.FuturesVerticalSpreadTradePositionBoundedContext
+        : BoundedContextName.FuturesIronCondorTradePositionBoundedContext;
 }

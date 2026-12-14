@@ -16,6 +16,28 @@ namespace TomasAI.IFM.Domain.Application.Actor.UnitTests;
 
 public sealed class ApplicationStartupCommandDispatcherTests
 {
+    [Fact]
+    public async Task FailedCurrentSessionRetriesAutomaticallyThenStopsRetryingOnceRunning()
+    {
+        var lifetime = new TestLifetime();
+        var status = new ApplicationStartupStatusStore();
+        var calls = 0;
+        var api = new RecordingCommandApi { OnAccepted = (id,date) => status.Set(new()
+        {
+            CommandId = id,ValueDate = date,StartedAtUtc = DateTime.UtcNow,
+            State = Interlocked.Increment(ref calls) == 1 ? ApplicationLifecycleState.Failed : ApplicationLifecycleState.Running
+        }) };
+        using var dispatcher = Create(lifetime,new ConstantReadiness(true),api,true,statusStore:status);
+        await dispatcher.StartAsync(default);
+        lifetime.SignalStarted();
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(40));
+        while(status.Current.State != ApplicationLifecycleState.Running) await Task.Delay(50,deadline.Token);
+        Assert.Equal(2,api.Count);
+        await Task.Delay(1200,deadline.Token);
+        Assert.Equal(2,api.Count);
+        await dispatcher.StopAsync(default);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

@@ -666,6 +666,17 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
         throw new InvalidOperationException($"Development financial book did not reach Active (read success {verified?.Success}, " + $"status {verified?.Value?.Status}, state {verified?.Value?.Value?.OperatingState}, error {verified?.ErrorMessage}).");
     }
 
+    public Task ConfigureSessionAsync(int portfolioId,FinancialRead<FinancialAuthorityDraft> prepared,CancellationToken token)
+    {
+        var body = prepared.Value?.Draft;
+        if (!options.Enabled || body?.Action != LedgerConfigurationAction.RefreshAuthority ||
+            body.Book?.Environment != "Emulator" || body.Book.PortfolioId != portfolioId ||
+            body.Book.ExecutionAccountReference != options.ExecutionAccountReference)
+            throw new InvalidOperationException("Development ES book mismatch.");
+        return ConfigureAsync(portfolioId,prepared.FinancialRevision,body with { Reason = "ES Daily session authority" },
+            token,StableId("development-es-session/" + prepared.FinancialRevision));
+    }
+
     async Task ConfigureAsync(int portfolioId, long revision, LedgerConfigurationRequest body, CancellationToken token, Guid? id = null)
     {
         var operation = id ?? StableId("ledger-create");

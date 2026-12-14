@@ -57,6 +57,10 @@ public static partial class ApiServerModes
             Console.WriteLine($"Recovery validation PortfolioFinancialSchema: {financialTables} tables readable.");
             Console.WriteLine("Restored database application-provider validation completed; no hosted services, actors, feeds, migrations or HTTP listeners started.");
         }
+        else if (args.Any(x => x.StartsWith("--settle-development-expiry=", StringComparison.OrdinalIgnoreCase)))
+        {
+            await SettleDevelopmentExpiryAsync(app, args);
+        }
         else if (args.Any(x => x.StartsWith("--repair-development-trade-account=", StringComparison.OrdinalIgnoreCase)))
         {
             await RepairDevelopmentTradeAccountAsync(app,args);

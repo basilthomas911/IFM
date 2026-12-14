@@ -122,7 +122,7 @@ public static class ExecuteIntrinsicTimeStrategyWorkflow
             started = started with { DecisionRuntimeVersion = 1, DecisionRuntimeSessionId = local.DecisionRuntime.SessionId,
                 ExpiresAtUtc = new[] { started.ExpiresAtUtc, now.AddSeconds(10) }.Min() };
         var stale = RegimeDiscoveryTriggerFreshness.StopIfStale(started, context.ExecutionOptions, now);
-        started = started with { DailyFuturesEntry = command.AnalysisOnly ? null : command.EsDailyEntry is { } opportunity
+        started = started with { ExecutionGrantId = command.ExecutionGrantId, DailyFuturesEntry = command.AnalysisOnly ? null : command.EsDailyEntry is { } opportunity
             ? EsDaily.EsDailyWorkflowEntry.Create(opportunity, command.ProposedWorkflowId.Value)
             : TradeSelection.Model.DailyFuturesEntryRules.Advance(state.CurrentView?.DailyFuturesEntry, started, stale is not null) };
         if (stale is not null) stale = stale with { DailyFuturesEntry = started.DailyFuturesEntry };

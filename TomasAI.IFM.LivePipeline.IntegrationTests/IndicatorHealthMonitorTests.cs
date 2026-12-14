@@ -37,28 +37,55 @@ public sealed class IndicatorHealthMonitorTests
         Assert.DoesNotContain(parameters.ReceivedCalls(), call => call.GetMethodInfo().Name == "Resolve");
     }
     [Fact]
-    public async Task Closed_session_still_audits_completed_observations_instead_of_exposing_old_failures_as_healthy()
+    public async Task Closed_session_does_not_audit_or_alert_on_missing_and_stale_live_data()
     {
-        var clock=new ManualClock();
-        var reader=Substitute.For<IIndicatorHealthReader>();
-        var rows=new[]{new IndicatorHealthEntry("ES",TimeFrameType.Daily,"RSI14",true,true,clock.GetUtcNow(),null,"")};
-        reader.ReadAsync(new(2026,11,9),Arg.Any<CancellationToken>()).Returns(_=>rows);
-        var console=Substitute.For<IStatusConsoleEventProducer>(); console.IsRunning.Returns(true);
-        using var monitor=Create(reader,console,clock,closed:true);
+        var clock = new ManualClock();
+        var reader = Substitute.For<IIndicatorHealthReader>();
+        var console = Substitute.For<IStatusConsoleEventProducer>();
+        console.IsRunning.Returns(true);
+        using var monitor = Create(reader,console,clock,closed:true);
         await monitor.StartAsync(default);
-        await Until(()=>Task.FromResult(reader.ReceivedCalls().Any()));
-        clock.Advance(TimeSpan.FromSeconds(5));
-        await Until(async()=>(await Health(monitor)).Status==HealthStatus.Healthy);
-        var health=await Health(monitor);
-        Assert.Equal("ScheduledStopped",health.Data["state"]);
-        Assert.Single((IndicatorHealthEntry[])health.Data["entries"]);
-        rows=[rows[0] with{Valid=false,Reason="Missing completed projection"}];
-        clock.Advance(TimeSpan.FromMinutes(5));
-        await Until(()=>Task.FromResult(reader.ReceivedCalls().Count(c=>c.GetMethodInfo().Name=="ReadAsync")==2));
-        clock.Advance(TimeSpan.FromSeconds(5));
-        await Until(async()=>(await Health(monitor)).Status==HealthStatus.Unhealthy);
+        clock.Advance(TimeSpan.FromHours(2));
+        await Until(async () => (await Health(monitor)).Status == HealthStatus.Healthy);
+        Assert.Equal("ScheduledStopped",(await Health(monitor)).Data["state"]);
+        Assert.Empty(reader.ReceivedCalls());
+        Assert.DoesNotContain(console.ReceivedCalls(),x => x.GetMethodInfo().Name == "PublishConsoleAsync");
         await monitor.StopAsync(default);
     }
+
+    [Fact]
+    public async Task Reopening_allows_initialization_and_a_large_failure_has_a_bounded_console_message()
+    {
+        var clock = new ManualClock();
+        var sessions = Substitute.For<IFuturesMarketSessionAuthority>();
+        var reader = Substitute.For<IIndicatorHealthReader>();
+        var rows = Enumerable.Range(0,59).Select(i => new IndicatorHealthEntry("ES20261218",
+            TimeFrameType.FiveMinutes,"indicator"+i,true,true,clock.GetUtcNow().AddHours(-1),
+            clock.GetUtcNow(),"Stale observation")).ToArray();
+        reader.ReadAsync(Arg.Any<DateOnly>(),Arg.Any<CancellationToken>()).Returns(rows);
+        var console = Substitute.For<IStatusConsoleEventProducer>();
+        console.IsRunning.Returns(true);
+        using var monitor = Create(reader,console,clock,closed:true,authority:sessions);
+        await monitor.StartAsync(default);
+        clock.Advance(TimeSpan.FromHours(2));
+        await Until(async () => (await Health(monitor)).Status == HealthStatus.Healthy);
+        sessions.Current.Returns(new MarketSessionReadModel { OperationalValueDate = new(2026,11,9),
+            ActiveValueDate = new(2026,11,9) });
+        clock.Advance(TimeSpan.FromSeconds(5));
+        await Until(() => Task.FromResult(reader.ReceivedCalls().Any()));
+        clock.Advance(TimeSpan.FromSeconds(5));
+        await Until(async () => (await Health(monitor)).Data["entries"] is IndicatorHealthEntry[] { Length:59 });
+        Assert.Equal(HealthStatus.Degraded,(await Health(monitor)).Status);
+        clock.Advance(TimeSpan.FromMinutes(5));
+        await Until(async () => (await Health(monitor)).Status == HealthStatus.Unhealthy);
+        await Until(() => Task.FromResult(console.ReceivedCalls().Any(x => x.GetMethodInfo().Name == "PublishConsoleAsync")));
+        var notice = (StatusConsoleLoggedEvent)console.ReceivedCalls().Single(x => x.GetMethodInfo().Name == "PublishConsoleAsync").GetArguments()[0]!;
+        Assert.Contains("59 stale",notice.StatusConsoleLog.Message);
+        Assert.True(notice.StatusConsoleLog.Message.Length < 300);
+        Assert.Equal(59,((IndicatorHealthEntry[])(await Health(monitor)).Data["entries"]).Length);
+        await monitor.StopAsync(default);
+    }
+
     [Fact]
     public async Task Weekly_strategy_not_ready_is_visible_without_a_global_veto_on_other_horizons()
     {
@@ -207,9 +234,9 @@ public sealed class IndicatorHealthMonitorTests
         Assert.True(restored.Notified);
     }
 
-    static IndicatorHealthMonitor Create(IIndicatorHealthReader reader, IStatusConsoleEventProducer console, ManualClock clock, string? root = null,bool closed=false)
+    static IndicatorHealthMonitor Create(IIndicatorHealthReader reader, IStatusConsoleEventProducer console, ManualClock clock, string? root = null,bool closed=false, IFuturesMarketSessionAuthority? authority = null)
     {
-        var sessions = Substitute.For<IFuturesMarketSessionAuthority>();
+        var sessions = authority ?? Substitute.For<IFuturesMarketSessionAuthority>();
         sessions.Current.Returns(new MarketSessionReadModel { OperationalValueDate=new(2026,11,9),ActiveValueDate = closed?null:new DateOnly(2026,11,9) });
         var environment = Substitute.For<IHostEnvironment>();
         environment.EnvironmentName.Returns("Test");

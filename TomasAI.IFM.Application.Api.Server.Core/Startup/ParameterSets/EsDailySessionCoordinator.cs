@@ -12,12 +12,12 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 
 /// <summary>Resolves explicit assigned publications and activates each new session by its owning actor command.</summary>
 public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IActorService actors, EsDailySourceReadStore sessions,
-    IMarketSessionCalendar calendar, TimeProvider clock, IActorSupervisor supervisor, EsDailyDeploymentStore deployments)
+    IMarketSessionCalendar calendar, TimeProvider clock, IActorSupervisor supervisor, EsDailyDeploymentStore deployments, EsDailyPaperOwner? paper = null)
 {
     readonly System.Collections.Concurrent.ConcurrentDictionary<ParameterVersionRef, byte> preparedPermissions = new();
     static readonly TimeZoneInfo Eastern = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
     public async Task<EsDailySessionDefinition?> ResolveAsync(string account, int fund, int portfolio, string contract,
-        DateOnly date, CancellationToken token)
+        DateOnly date, CancellationToken token, bool currentInput = false)
     {
         if (!ActorSystemBootstrap.For(supervisor).BusinessIsActive)
             throw new InvalidOperationException("ES_DAILY.APPLICATION_NOT_ACTIVE");
@@ -36,11 +36,25 @@ public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IAct
         {
             _ = EsDailyPublishedBundle.Validate(root, children, guardParameters.ForecastMonth, clock.GetUtcNow().UtcDateTime);
             await RenewMonthAsync(p, children, guardParameters, assignment.Revision, contract, date, token).ConfigureAwait(false);
-            return await ResolveAsync(account, fund, portfolio, contract, date, token).ConfigureAwait(false);
+            return await ResolveAsync(account, fund, portfolio, contract, date, token,currentInput).ConfigureAwait(false);
         }
         _ = EsDailyPublishedBundle.Validate(root, children, date, clock.GetUtcNow().UtcDateTime);
         var id = new EsDailySessionEntityId(root.Reference.SetId, date, contract, guardParameters.SourceLineage);
         var existing = await sessions.SessionAsync(id, token).ConfigureAwait(false);
+        if (p.SingleActorExecution is { Enabled: true })
+        {
+            if (paper == null) throw new InvalidOperationException("ES_DAILY.PAPER_OWNER_REQUIRED");
+            if (!currentInput || !EsDailyNativeRecovery.IsCurrentSession(date,clock,calendar))
+            {
+                if (existing is not null && existing.Activation.Portfolio == Neutral(root.Reference)) return existing;
+                throw new InvalidOperationException("ES_DAILY.HISTORICAL_ACTIVATION_DENIED");
+            }
+            if (existing != null && existing.Activation.Portfolio != Neutral(root.Reference))
+                throw new InvalidOperationException("ES_DAILY.ACTIVE_SESSION_ASSIGNMENT_CHANGED");
+            if (existing == null || clock.GetUtcNow().UtcDateTime < existing.Activation.FlattenUtc || paper.SessionDate != null)
+                await paper.EnsureAsync(bundle,id,At(date,new(9,30)),FlattenAt(calendar,date),token);
+            preparedPermissions.TryAdd(root.Reference,0);
+        }
         if (existing is not null)
             return await ResolveExistingSessionAsync(existing, assignment, root.Reference, token).ConfigureAwait(false);
         await PrepareCurrentMarketPermissionsAsync(root.Reference, token).ConfigureAwait(false);
@@ -75,6 +89,9 @@ public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IAct
                 CalendarVersion = "ES.Daily.ExchangeCalendar.v1", RthOpenUtc = At(date, new(9, 30)), FlattenUtc = FlattenAt(calendar, date)
             }
         };
+        if (paper != null && currentInput && EsDailyNativeRecovery.IsCurrentSession(date,clock,calendar) && calendar.IsTradingDate(date) && p.SingleActorExecution is not { Enabled: true } &&
+            await paper.EnsureAsync(bundle,id,command.Activation.RthOpenUtc,command.Activation.FlattenUtc,token,command))
+            return await ResolveAsync(account,fund,portfolio,contract,date,token,currentInput);
         var reply = await actors.RequestAsync<ActivateEsDailySessionCommand, EsDailySessionEntityId>(command, token).ConfigureAwait(false);
         if (!reply.Success) throw new InvalidOperationException($"ES_DAILY.DAILY_ACTIVATION_REJECTED: {reply.ErrorMessage}");
         return await sessions.SessionAsync(id, token).ConfigureAwait(false)

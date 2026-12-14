@@ -54,6 +54,9 @@ public sealed record CompleteRiskManagementCommand : ICommand<IntrinsicTimeStrat
     /// <summary>Entry-commit acknowledgement or uncertainty, outside the decision deadline.</summary>
     [Key(15)] [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public WorkflowEntryCommitState? EntryCommit { get; init; }
+    [Key(16), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    [Newtonsoft.Json.JsonProperty(DefaultValueHandling = Newtonsoft.Json.DefaultValueHandling.Ignore)]
+    public Guid SubmissionReceipt { get; init; }
 
     /// <summary>Gets the concrete command contract name.</summary>
     [IgnoreMember] public string CommandName => nameof(CompleteRiskManagementCommand);
@@ -107,7 +110,7 @@ public sealed record CompleteRiskManagementCommand : ICommand<IntrinsicTimeStrat
         DateTime completedAtUtc,
         PortfolioRiskDecision? portfolioDecision = null,
         TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition.PortfolioEntryApproval? entryApproval = null,
-        WorkflowEntryCommitState? entryCommit = null)
+        WorkflowEntryCommitState? entryCommit = null, Guid submissionReceipt = default)
     {
         CommandId = commandId;
         Subject = subject;
@@ -125,5 +128,6 @@ public sealed record CompleteRiskManagementCommand : ICommand<IntrinsicTimeStrat
         PortfolioDecision = portfolioDecision;
         EntryApproval = entryApproval;
         EntryCommit = entryCommit;
+        SubmissionReceipt = submissionReceipt;
     }
 }

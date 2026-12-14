@@ -24,4 +24,5 @@ public sealed record EmulatorLedgerCheckpoint(decimal Cash, long Sequence, long 
     [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] long SubmissionOwnerEpoch = 0,
     [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] FrameworkSubmissionIdentity[]? SubmissionIdentities = null,
     [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] FrameworkSubmissionRecoveryFence[]? SubmissionRecoveryFences = null,
-    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] long ReleasedSubmissionEpoch = 0);
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] long ReleasedSubmissionEpoch = 0,
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] EmulatorExpiryReceipt? ExpirySettlement = null);

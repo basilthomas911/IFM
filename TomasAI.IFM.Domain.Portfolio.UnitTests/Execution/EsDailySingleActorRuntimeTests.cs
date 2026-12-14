@@ -23,6 +23,29 @@ namespace TomasAI.IFM.Domain.Portfolio.UnitTests.Execution;
 /// <summary>Isolated component tests: synthetic standing grant and broker callbacks, not full financial qualification.</summary>
 public sealed class EsDailySingleActorRuntimeTests
 {
+    [Fact]
+    public async Task MatchingClaimsWithStaleCanonicalHashRejectBeforeIdentifierAllocation()
+    {
+        var calculator = Substitute.For<TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Command.Model.IEsDailyPortfolioRiskEvaluator>();
+        calculator.Calculate(Arg.Any<EsDailyExecutionGrant>(), Arg.Any<EsDailyExecutionProposal>(), Arg.Any<DateTime>())
+            .Returns(call =>
+            {
+                var original = call.Arg<EsDailyExecutionProposal>().Requirements;
+                // Both hashes agree with the request, but the returned vector has changed.
+                var value = original with { FeeReserve = original.FeeReserve - .01m, VariationReserve = original.VariationReserve + .01m };
+                return new TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Command.Model.EsDailyPortfolioRiskEvaluation(true,
+                    "approved", value, new(Guid.NewGuid(), 2, new('a', 64), 1, original.ContentHash));
+            });
+        await using var fixture = await RuntimeFixture.Create(riskEvaluator: calculator);
+        var revision = fixture.Actor.StateRevision;
+        Assert.Equal("Rejected", (await fixture.Actor.TryExecute(fixture.Open())).Outcome);
+        Assert.Equal(revision, fixture.Actor.StateRevision);
+        Assert.Empty(fixture.Actor.OwnedState.Holds);
+        Assert.Equal(0, fixture.OpeningIds.Consumed);
+        Assert.Equal(0, fixture.TradeIds.Consumed);
+        await fixture.Broker.DidNotReceive().SubmitAcknowledgedAsync(Arg.Any<BrokerOrderRequest>(), Arg.Any<BrokerSubmissionIdentity>(), default);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -272,7 +295,8 @@ public sealed class EsDailySingleActorRuntimeTests
             P99Microseconds = sorted[(int)(sorted.Length * .99)], MaximumMicroseconds = sorted[^1], TargetP99Microseconds = 250,
             TargetMet = sorted[(int)(sorted.Length * .99)] <= 250, fixture.Actor.BusyDropped,
             MethodEntry = "First statement of handwritten counting broker; excludes mock-dispatch interception" };
-        var root = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../.test-results/es-daily-single-actor-implementation"));
+        var root = Environment.GetEnvironmentVariable("IFM_ES_DAILY_PROBE_DIRECTORY")
+            ?? Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../.test-results/es-daily-single-actor-implementation"));
         Directory.CreateDirectory(root);
 #if DEBUG
         const string configuration = "debug";

@@ -13,6 +13,30 @@ public sealed class FrozenEmulatorOrderExecutionBroker(
 {
     public string AccountAlias => inner.AccountAlias;
     public long Generation => inner.Generation;
+    public bool SupportsSubmissionOwnershipInspection => inner.SupportsSubmissionOwnershipInspection;
+    public bool SupportsAcknowledgedSubmissionRecovery => simulation is not { Enabled: true } && inner.SupportsAcknowledgedSubmissionRecovery;
+
+    public ValueTask<FrameworkSubmissionOwnership> ReadSubmissionOwnershipAsync(CancellationToken cancellationToken = default)
+        => inner.ReadSubmissionOwnershipAsync(cancellationToken);
+
+    public ValueTask<FrameworkSubmissionRecovery> ReadSubmissionCoverageAsync(long ownerEpoch, int maximumRecords,
+        CancellationToken cancellationToken = default)
+        => inner.ReadSubmissionCoverageAsync(ownerEpoch, maximumRecords, cancellationToken);
+
+    public ValueTask ReleaseSubmissionOwnershipAsync(long ownerEpoch, CancellationToken cancellationToken = default)
+        => inner.ReleaseSubmissionOwnershipAsync(ownerEpoch, cancellationToken);
+
+    public ValueTask<FrameworkSubmissionRecovery> CaptureSubmissionRecoveryAsync(FrameworkSubmissionRecoveryRequest request,
+        CancellationToken cancellationToken = default)
+        => SupportsAcknowledgedSubmissionRecovery ? inner.CaptureSubmissionRecoveryAsync(request, cancellationToken)
+            : ValueTask.FromException<FrameworkSubmissionRecovery>(new NotSupportedException("Exclusive submission recovery unavailable."));
+
+    // Acknowledgment never starts a timer fill. The development ledger requires published market quotes.
+    public ValueTask<FrameworkAcknowledgedSubmissionReceipt> SubmitAcknowledgedAsync(FrameworkOrderRequest request,
+        FrameworkSubmissionIdentity identity, CancellationToken cancellationToken = default)
+        => SupportsAcknowledgedSubmissionRecovery ? inner.SubmitAcknowledgedAsync(request, identity, cancellationToken)
+            : ValueTask.FromException<FrameworkAcknowledgedSubmissionReceipt>(new NotSupportedException("Exclusive submission unavailable."));
+
     public bool HasRecoverableOrderObservations => inner.HasRecoverableOrderObservations;
     public ValueTask AcknowledgeOrderObservationAsync(Guid observationId, CancellationToken cancellationToken = default)
         => inner.AcknowledgeOrderObservationAsync(observationId, cancellationToken);

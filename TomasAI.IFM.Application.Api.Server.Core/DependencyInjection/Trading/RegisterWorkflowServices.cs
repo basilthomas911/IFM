@@ -261,6 +261,17 @@ public static partial class CoreServiceRegistration
                 siContainer.GetInstance<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>()));
         services.AddSingleton<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyIndicatorReceiptReader>();
         services.AddSingleton<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeSessionIngress>();
+        services.AddSingleton(provider => ActivatorUtilities.CreateInstance<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyExecutionStage>(provider,
+            siContainer.GetInstance<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>()));
+        if (hostEnvironment?.IsDevelopment() == true && string.IsNullOrWhiteSpace(config["IFM_TEST_ACTOR_DOMAIN"]) &&
+            File.Exists(TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyExecutionPlan.FilePath))
+        {
+        services.AddSingleton(provider => ActivatorUtilities.CreateInstance<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyPaperOwner>(provider,
+            siContainer.GetInstance<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>(),
+            new Func<TomasAI.IFM.Domain.Portfolio.GeneralLedger.Preparation.FinancialAuthorityPreparation>(() =>
+                siContainer.GetInstance<TomasAI.IFM.Domain.Portfolio.GeneralLedger.Preparation.FinancialAuthorityPreparation>())));
+        services.AddHostedService(provider => provider.GetRequiredService<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyPaperOwner>());
+        }
         services.AddSingleton<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailySessionCoordinator>();
         services.AddSingleton(provider =>
         {
@@ -278,6 +289,10 @@ public static partial class CoreServiceRegistration
         services.AddSingleton<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.IEsDailyOrderedSourceConsumer>(
             provider => provider.GetRequiredService<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeIntake>());
         services.AddHostedService(provider => provider.GetRequiredService<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeIntake>());
+        if (hostEnvironment?.IsDevelopment() == true && string.IsNullOrWhiteSpace(config["IFM_TEST_ACTOR_DOMAIN"]) &&
+            File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "TomasAI", "IFM", "Development", "execution-stage.json")))
+            services.AddHostedService(provider => provider.GetRequiredService<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyExecutionStage>());
         services.AddHealthChecks().AddCheck<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyNativeIntakeHealthCheck>(
             "es_daily_native_intake", tags: ["runtime", "es-daily", "ready"]);
         services.AddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyDecisionSourceVerifier>();

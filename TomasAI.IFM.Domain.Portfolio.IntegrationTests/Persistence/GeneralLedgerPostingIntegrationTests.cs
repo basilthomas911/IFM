@@ -122,12 +122,12 @@ public sealed class GeneralLedgerPostingIntegrationTests(PortfolioEventStoreFixt
         });
         await new PortfolioFinancialStore(transactions).CreateBookAsync(book,
             [new(101, 1, "Cash", PostingSide.Debit, true, "cash"), new(102, 1, "Equity", PostingSide.Credit, true, "equity"), new(103, 1, "Expense", PostingSide.Debit, true, "expense")],
-            [Rule(LedgerTransactionKind.DepositConfirmed), Rule(LedgerTransactionKind.WithdrawalRequested), Rule(LedgerTransactionKind.Commission)],
+            [Rule(LedgerTransactionKind.DepositConfirmed), Rule(LedgerTransactionKind.WithdrawalRequested), Rule(LedgerTransactionKind.Commission), Rule(LedgerTransactionKind.TradeSettlement), Rule(LedgerTransactionKind.RealizedPnl)],
             new DateOnly(2020, 1, 1), new DateOnly(2099, 12, 31));
         return book;
     }
     internal static LedgerPostingRule Rule(LedgerTransactionKind kind) => new(new Guid((int)kind, 0, 0, new byte[8]), 1, $"rule-{kind}", kind,
-        new(kind == LedgerTransactionKind.Commission ? 103 : 101, 1), new(kind == LedgerTransactionKind.Commission ? 101 : 102, 1), kind != LedgerTransactionKind.WithdrawalRequested);
+        new(kind switch { LedgerTransactionKind.Commission => 103, LedgerTransactionKind.TradeSettlement or LedgerTransactionKind.RealizedPnl => 102, _ => 101 }, 1), new(kind switch { LedgerTransactionKind.Commission or LedgerTransactionKind.TradeSettlement => 101, LedgerTransactionKind.RealizedPnl => 103, _ => 102 }, 1), kind != LedgerTransactionKind.WithdrawalRequested);
     internal static PostFundTransactionCommand Request(FinancialBookConfiguration book, LedgerTransactionKind kind, decimal amount, long revision)
     {
         var rule = Rule(kind); var operation = Guid.NewGuid(); var now = DateTime.UtcNow;

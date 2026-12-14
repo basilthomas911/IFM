@@ -14,6 +14,7 @@ public static partial class ApiServerModes
         argument.StartsWith("--quarantine-emulator-test-scenarios=", StringComparison.OrdinalIgnoreCase) ||
         argument.StartsWith("--reconcile-legacy-realization-cash=", StringComparison.OrdinalIgnoreCase) ||
         argument.StartsWith("--reconcile-emulator-opening-cash=", StringComparison.OrdinalIgnoreCase) ||
+        argument.StartsWith("--settle-development-expiry=", StringComparison.OrdinalIgnoreCase) ||
         argument.StartsWith("--repair-development-trade-account=", StringComparison.OrdinalIgnoreCase));
 
     sealed record LegacyCashTrade(int TradeId, decimal Cash, decimal Asset, decimal Income, decimal Commission);

@@ -14,6 +14,9 @@ public interface ITradeBroker
     long Generation { get; }
     BrokerCapabilities Capabilities { get; }
     bool SupportsAcknowledgedSubmissionRecovery => false;
+    /// <summary>Read-only current-owner coverage. Does not advance the fence or certify absence under a new epoch.</summary>
+    ValueTask<BrokerSubmissionRecovery> ReadSubmissionCoverageAsync(long ownerEpoch, int maximumRecords, CancellationToken cancellationToken = default)
+        => ValueTask.FromException<BrokerSubmissionRecovery>(new NotSupportedException("Current-owner history is unavailable."));
     bool SupportsSubmissionOwnershipInspection => false;
     ValueTask<BrokerSubmissionOwnership> ReadSubmissionOwnershipAsync(CancellationToken cancellationToken = default)
         => ValueTask.FromException<BrokerSubmissionOwnership>(new NotSupportedException("Submission ownership inspection is unavailable."));

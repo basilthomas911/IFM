@@ -79,9 +79,12 @@ public sealed class EsDailyExecutionSourceBuffer
                     foreach (var source in batch.Events)
                         if (MessagePackSerializer.Serialize(source).Length > MaximumEventBytes)
                             throw new InvalidDataException("Execution source exceeds its reserved byte bound.");
-                    using var trace = PortfolioTelemetry.ActivitySource.StartActivity("portfolio.es_daily.source_commit", ActivityKind.Internal, batch.Parent);
-                    trace?.SetTag("ifm.execution.role", "background_persistence");
-                    await commit(batch.Events, cancellationToken).ConfigureAwait(false);
+                    // Publish the durable revision only after the complete commit scope has closed.
+                    using (var trace = PortfolioTelemetry.ActivitySource.StartActivity("portfolio.es_daily.source_commit", ActivityKind.Internal, batch.Parent))
+                    {
+                        trace?.SetTag("ifm.execution.role", "background_persistence");
+                        await commit(batch.Events, cancellationToken).ConfigureAwait(false);
+                    }
                     Interlocked.Add(ref available, batch.Slots);
                     pendingBatch = null;
                     Volatile.Write(ref failure, null);

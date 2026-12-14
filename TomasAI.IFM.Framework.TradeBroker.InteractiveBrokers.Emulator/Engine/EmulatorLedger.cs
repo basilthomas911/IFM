@@ -733,7 +733,7 @@ public sealed partial class EmulatorLedger
         ReplayLatency == TimeSpan.Zero ? null : ReplayLatency.Ticks,
         pendingReplayOperations.Count == 0 ? null : [.. pendingReplayOperations.Values],
         submissionOwnerEpoch, submissionIdentities.Count == 0 ? null : [.. submissionIdentities.Values],
-        submissionRecoveryFences.Count == 0 ? null : [.. submissionRecoveryFences.Values], releasedSubmissionEpoch);
+        submissionRecoveryFences.Count == 0 ? null : [.. submissionRecoveryFences.Values], releasedSubmissionEpoch, expirySettlement);
     private static Guid ObservationId(string kind, string id, long seq) => new(SHA256.HashData(Encoding.UTF8.GetBytes($"{kind}|{id}|{seq}"))[..16]);
 
     private sealed class OrderState(FrameworkOrderRequest request)

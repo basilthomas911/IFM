@@ -149,7 +149,7 @@ public sealed class EsDailyNativeIntake(EsDailyNativeInputQueue queue, EsDailySe
         try
         {
             using var resolutionTrace = Trace.StartActivity("esdaily.native.resolve_owner");
-            active = await coordinator.ResolveAsync(broker.AccountAlias, fund, portfolio, first.ContractId, first.ValueDate, token).ConfigureAwait(false);
+            active = await coordinator.ResolveAsync(broker.AccountAlias, fund, portfolio, first.ContractId, first.ValueDate, token, recovery.AllowsEntries(first.ValueDate,historical)).ConfigureAwait(false);
         }
         catch (InvalidOperationException error) when (routes.Count > 0)
         {

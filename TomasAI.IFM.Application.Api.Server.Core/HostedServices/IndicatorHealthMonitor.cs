@@ -70,6 +70,7 @@ public sealed class IndicatorHealthMonitor(IIndicatorHealthReader reader, IFutur
         long auditFinished = 0;
         CancellationTokenSource? auditBudget = null;
         var nextAudit = DateTimeOffset.MinValue;
+        var wasClosed = false;
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5), clock);
         try
         {
@@ -79,6 +80,22 @@ public sealed class IndicatorHealthMonitor(IIndicatorHealthReader reader, IFutur
                 var session = sessions.Current;
                 var scheduledStopped = session.ActiveValueDate is null;
                 var date = session.ActiveValueDate ?? (session.OperationalValueDate == default ? (DateOnly?)null : session.OperationalValueDate);
+                if (scheduledStopped)
+                {
+                    wasClosed = true;
+                    if (auditBudget != null) await auditBudget.CancelAsync().ConfigureAwait(false);
+                    audit = null;
+                    lock (gate) status = persistenceFailure.Length > 0 ? "Failed" : "ScheduledStopped";
+                    continue;
+                }
+                if (wasClosed)
+                {
+                    wasClosed = false;
+                    incident = new(date!.Value,now,Guid.NewGuid(),false,false,[]);
+                    Save(incident);
+                    nextAudit = DateTimeOffset.MinValue;
+                    lock (gate) { status = "Initializing"; failure = string.Empty; }
+                }
                 if (date is null)
                 {
                     lock (gate) status = "ScheduledStopped";
@@ -182,6 +199,7 @@ public sealed class IndicatorHealthMonitor(IIndicatorHealthReader reader, IFutur
                 var now = clock.GetUtcNow(); var session = sessions.Current;
                 var scheduledStopped = session.ActiveValueDate is null;
                 var date = session.ActiveValueDate ?? (session.OperationalValueDate == default ? (DateOnly?)null : session.OperationalValueDate);
+                if (scheduledStopped) { lock (gate) status = persistenceFailure.Length > 0 ? "Failed" : "ScheduledStopped"; return; }
                 if (date is null) { lock (gate) status = "ScheduledStopped"; return; }
                 if (incident?.ValueDate != date)
                 {
@@ -246,12 +264,27 @@ public sealed class IndicatorHealthMonitor(IIndicatorHealthReader reader, IFutur
                 : string.Join("; ", entries.Where(row => !row.Ready).Select(row => $"{row.ContractId} {row.TimeFrame} {row.Indicator}: {row.Reason}; source={row.SourceAsOfUtc:O}, expected>={row.ExpectedAsOfUtc:O}"));
     }
 
+    string DescribeSummary()
+    {
+        lock (gate)
+        {
+            if (persistenceFailure.Length > 0) return "Indicator health monitoring cannot save incident history. See server logs.";
+            if (failure.Length > 0) return "Indicator health audit failed. See server logs.";
+            var failed = entries.Where(x => x.AffectsGlobalReadiness && !x.Ready).ToArray();
+            if (failed.Length == 0) return "Indicator initialization exceeded five minutes. See server logs.";
+            var stale = failed.Count(x => x.SourceAsOfUtc != null && x.ExpectedAsOfUtc is { } expected && x.SourceAsOfUtc < expected);
+            var missing = failed.Count(x => x.SourceAsOfUtc == null);
+            return $"Indicator health failure. {failed.Length} checks across {failed.Select(x => x.ContractId).Distinct().Count()} contracts and {failed.Select(x => x.TimeFrame).Distinct().Count()} timeframes. " +
+                $"{stale} stale, {missing} missing, {failed.Length-stale-missing} other. See indicator health details and server logs.";
+        }
+    }
+
     async Task<bool> PublishAsync(Incident incident, bool recovered, string message, CancellationToken token)
     {
         var at = clock.GetUtcNow();
         var source = LogSourceType.MarketDataFeedEvent;
-        var text = recovered ? message : "Indicator initialization/health failure: " + message;
-        if (!recovered) logger.LogError("{IndicatorFailure}", text);
+        var text = recovered ? message : DescribeSummary();
+        if (!recovered) logger.LogError("Indicator health incident {IncidentId}. {IndicatorFailure}",incident.Id,message);
         try
         {
             using var delivery = CancellationTokenSource.CreateLinkedTokenSource(token);

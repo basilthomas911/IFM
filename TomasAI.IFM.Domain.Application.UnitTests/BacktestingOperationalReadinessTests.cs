@@ -21,6 +21,32 @@ public sealed class BacktestingOperationalReadinessTests
     static IndicatorHealthEntry[] Indicators() => [new("ES20261218", TimeFrameType.FiveMinutes, "ATR14", true, true,
         new(2026, 11, 4, 14, 30, 0, TimeSpan.Zero), null, "")];
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task LiveQualificationWaitsBeyondOneProbeTimeoutAndRetriesTransientReads(bool transient)
+    {
+        var market = Substitute.For<IMarketDataApi>();
+        var calls = 0;
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+        market.GetBackendStatusAsync(Arg.Any<CancellationToken>()).Returns(_ =>
+        {
+            if (Interlocked.Increment(ref calls) == 1 && transient)
+                throw new IOException("Temporary connection failure");
+            if (calls == 2) stop.Cancel();
+            return Task.FromResult(Backend() with { Ready = false });
+        });
+        var indicators = Substitute.For<IIndicatorHealthReader>();
+        indicators.ReadAsync(Date,Arg.Any<CancellationToken>()).Returns(Indicators());
+        var sessions = Substitute.For<IFuturesMarketSessionAuthority>();
+        sessions.Current.Returns(new MarketSessionReadModel { ActiveValueDate = Date });
+        var readiness = new ApplicationOperationalReadiness(market,indicators,sessions,
+            new() { ParticipantTimeout = TimeSpan.FromMilliseconds(50) },TimeProvider.System,
+            NullLogger<ApplicationOperationalReadiness>.Instance);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => readiness.WaitAsync(stop.Token));
+        Assert.True(calls >= 2);
+    }
+
     [Fact]
     public void EsOnlyReplayScopeDoesNotRelaxDevelopmentFeedRequirements()
     {

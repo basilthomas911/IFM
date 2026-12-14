@@ -103,14 +103,30 @@ public sealed partial class EmulatorLedger
                 return true;
             });
             RequireCommitted();
-            return new(AccountAlias, submissionOwnerEpoch, _generation, _committed.CommitRevision, _sequence,
+            return ReadHistory();
+        }
+    }
+
+    public FrameworkSubmissionRecovery ReadSubmissionCoverage(long ownerEpoch, int maximumRecords)
+    {
+        lock (_sync)
+        {
+            RequireCommitted();
+            if (ownerEpoch != submissionOwnerEpoch || ownerEpoch <= releasedSubmissionEpoch ||
+                maximumRecords is < 1 or > 1_000_000)
+                throw new InvalidOperationException("EM.RECOVERY.CURRENT_OWNER_REQUIRED");
+            ValidateRecoveryCoverage(new(AccountAlias, ownerEpoch, _committed.CommitRevision, maximumRecords));
+            return ReadHistory();
+        }
+    }
+
+    FrameworkSubmissionRecovery ReadHistory() =>
+        new(AccountAlias, submissionOwnerEpoch, _generation, _committed.CommitRevision, _sequence,
                 Snapshot(), [.. _orders.Values.Select(order => new FrameworkRecoveredSubmission(
                     order.Request with { Legs = [.. order.Request.Legs] },
                     submissionIdentities.GetValueOrDefault(order.Request.OperationId), order.Revision,
                     order.FilledStrategyUnits, order.Filled, order.Cancelled))], [.. _committed.Observations],
                 [.. submissionIdentities.Values], [.. _committed.Operations.Select(operation => operation.Receipt)]);
-        }
-    }
 
     void RestoreSubmissionRecovery(EmulatorLedgerCheckpoint checkpoint)
     {
@@ -147,7 +163,8 @@ public sealed partial class EmulatorLedger
         if (pendingReplayOperations.Count != 0) throw new InvalidOperationException("EM.RECOVERY.PENDING_REPLAY_OPERATIONS");
         if ((long)_orders.Count + _observations.Count + submissionIdentities.Count + _operations.Count > request.MaximumRecords)
             throw new InvalidOperationException("EM.RECOVERY.COVERAGE_LIMIT");
-        if (_quarantines.Count != 0 || _historicalCash.Count != 0 || _positionRecoveries.Count != 0)
+        if ((_quarantines.Count != 0 || _historicalCash.Count != 0 || _positionRecoveries.Count != 0) &&
+            (expirySettlement is null || expirySettlement.RepairHash != RepairHash(_committed)))
             throw new NotSupportedException("EM.RECOVERY.HISTORICAL_REPAIR_REQUIRES_EXTERNAL_RECONCILIATION");
         if (_journal.Count != _sequence || _journal.Where((entry, index) => entry.Sequence != index + 1L).Any())
             throw new InvalidDataException("EM.RECOVERY.HISTORY_COVERAGE_GAP");

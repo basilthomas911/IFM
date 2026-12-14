@@ -6,6 +6,9 @@ public interface IFrameworkOrderExecutionBroker
     string AccountAlias { get; }
     long Generation { get; }
     bool SupportsAcknowledgedSubmissionRecovery => false;
+    /// <summary>Read-only current-owner coverage. Does not advance the fence or certify absence under a new epoch.</summary>
+    ValueTask<FrameworkSubmissionRecovery> ReadSubmissionCoverageAsync(long ownerEpoch, int maximumRecords, CancellationToken cancellationToken = default)
+        => ValueTask.FromException<FrameworkSubmissionRecovery>(new NotSupportedException("Current-owner history is unavailable."));
     bool SupportsSubmissionOwnershipInspection => false;
     ValueTask<FrameworkSubmissionOwnership> ReadSubmissionOwnershipAsync(CancellationToken cancellationToken = default)
         => ValueTask.FromException<FrameworkSubmissionOwnership>(new NotSupportedException("Submission ownership inspection is unavailable."));

@@ -63,6 +63,27 @@ public static class CompleteRiskManagement
             }
 
             var now = context.TimeProvider.GetUtcNow().UtcDateTime;
+            if (current.ExecutionGrantId != Guid.Empty || command.SubmissionReceipt != Guid.Empty)
+            {
+                if (context is not IntrinsicTimeStrategyWorkflowCommandContext { WorkflowOptions.SubmissionRoute: { } route } ||
+                    command.SourceEventId != command.SubmissionReceipt || command.SubmissionReceipt == Guid.Empty)
+                    throw new InvalidOperationException("ES_DAILY.RECEIPT_REQUIRED");
+                var outcome = route.Verify(current,command.SubmissionReceipt);
+                var accepted = outcome == "Accepted";
+                var reason = "ES_DAILY.SUBMISSION." + outcome;
+                AppendSnapshot(state,command,current.Status,current with
+                {
+                    Status = WorkflowStrategyMachineStatus.Completed,
+                    Outcome = accepted ? StrategyWorkflowOutcome.Completed : StrategyWorkflowOutcome.NoTrade,
+                    WorkflowRevision = checked(current.WorkflowRevision + 1), UpdatedAtUtc = now, TerminalAtUtc = now,
+                    StopReasonCode = accepted ? string.Empty : reason,
+                    RiskManagement = current.RiskManagement with { ProcessingStatus = StrategyActorProcessingStatus.Completed,
+                        ContinuationDecision = StrategyWorkflowContinuationDecision.Stop, CompletedAtUtc = now,
+                        SourceEventId = command.SubmissionReceipt, ContinuationRuleSetId = "EsDailySubmission",
+                        ContinuationRuleSetVersion = 1, ContinuationReasonCodes = [reason] }
+                },now);
+                return Ok(command);
+            }
             if (current.DecisionRuntimeVersion > 0 && command.EntryCommit is { } entryOutcome)
                 return CompleteEntryCommit(command, context, state, current, entryOutcome, now);
             if (now >= Runtime.WorkflowCalculationRuntime.EffectiveDeadline(current) || current.RiskExecution is { } execution && now >= execution.ExpiresAtUtc)

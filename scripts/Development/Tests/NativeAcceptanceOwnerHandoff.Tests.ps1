@@ -18,7 +18,10 @@ param($RepositoryRoot)
  'RawFuturesStorage:Directory'=(Join-Path $RepositoryRoot 'original-raw')
 }}
 '@ | Set-Content (Join-Path $root 'scripts/Development/Read-IFMDevelopmentStorageOwners.ps1')
-        $api=@{WorkingDirectory='old-package';Arguments=@('--server-manager-stdin-shutdown')}
+        $baseApi=@{Key='api';Arguments=@('--server-manager-stdin-shutdown')}
+        @{ServerManager=@{Processes=@($baseApi)}}|ConvertTo-Json -Depth 10|Set-Content (Join-Path $root 'manager/appsettings.json')
+        $api=@{WorkingDirectory='old-package'}
+        if($ExplicitNull){$api.Arguments=$baseApi.Arguments}
         if($ExplicitNull){$api.EnvironmentVariables=$null}
         $settings=@{ServerManager=@{Processes=@($api,@{Key='market-data';WorkingDirectory='old-native'})}}
         $original=Join-Path $root 'manager/appsettings.Development.json'
@@ -36,6 +39,7 @@ exit $LASTEXITCODE
         $actual=Get-Content (Join-Path $root 'prepared/appsettings.Development.json') -Raw|ConvertFrom-Json
         $actual.ServerManager.Processes[0].EnvironmentVariables.TradeBroker__Emulator__LedgerPath | Should Be (Join-Path $root 'original-ledger.json')
         $actual.ServerManager.Processes[0].EnvironmentVariables.RawFuturesStorage__Directory | Should Be (Join-Path $root 'original-raw')
+        @($actual.ServerManager.Processes[0].Arguments | Where-Object { $_ -eq '--server-manager-stdin-shutdown' }).Count | Should Be 1
         ($actual.ServerManager.Processes[0].Arguments -contains ('--contentRoot='+(Join-Path $root 'original-content'))) | Should Be $true
         (Get-FileHash -LiteralPath $original).Hash | Should Be $hash
     }

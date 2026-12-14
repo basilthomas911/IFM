@@ -10,9 +10,34 @@ using static TomasAI.IFM.Domain.Portfolio.Financial.Repository.FinancialReposito
 
 namespace TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Persistence;
 
-/// <summary>Off-path financial grant issuance under the same durable authority lock as legacy writers.</summary>
-public sealed class EsDailyStandingGrantStore(IPostgresEventTransaction transactions)
+/// <summary>Exact trusted Development binding. Never supplied by a command, publication or broker message.</summary>
+public sealed record EsDailyDevelopmentAccountBinding(int PortfolioId, int BookId, int FundId,
+    string FinancialReference, string BrokerAlias, Guid GrantId, Guid OwnerGeneration, string Manifest, string Contract)
 {
+    public bool Matches(FinancialBookConfiguration book, IssueEsDailyStandingGrantCommand request) =>
+        book.Environment == "Emulator" && book.Currency == "USD" && PortfolioId == book.PortfolioId &&
+        PortfolioId == request.PortfolioId && BookId == book.BookId && FundId == request.Body.FundId &&
+        !string.IsNullOrWhiteSpace(FinancialReference) && book.ExecutionAccountReference == FinancialReference &&
+        !string.IsNullOrWhiteSpace(BrokerAlias) && request.Body.AccountAlias == BrokerAlias &&
+        GrantId == request.Body.GrantId && OwnerGeneration == request.Body.OwnerGeneration &&
+        Manifest == request.Body.PolicyHash && Contract == request.Body.ExactContract &&
+        request.Body.DeploymentAuthorities is { Length: 4 };
+}
+
+/// <summary>Off-path financial grant issuance under the same durable authority lock as legacy writers.</summary>
+public sealed class EsDailyStandingGrantStore(IPostgresEventTransaction transactions, EsDailyDevelopmentAccountBinding? development = null)
+{
+    public Task<EsDailyExecutionGrant?> FindActiveAsync(int portfolio, Guid grant, CancellationToken token)
+        => transactions.ExecuteOnceAsync(async (db, ct) =>
+        {
+            var rows = await db.QueryAsync(PortfolioDbSql.Financial_EsDailyStandingGrant_ReadActive, [portfolio],
+                row => (Id: row.GetGuid(0), Grant: Decode<EsDailyExecutionGrant>(row.GetString(1))), ct).ConfigureAwait(false);
+            return rows.SingleOrDefault(x => x.Id == grant).Grant;
+        },token);
+
+    public Task<EsDailyExecutionGrant> ReadActiveAsync(int portfolio, Guid grant, CancellationToken token)
+        => transactions.ExecuteOnceAsync((db, ct) => EsDailyStandingGrantRetirement.ReadActiveAsync(db, portfolio, grant, ct), token);
+
     public Task ReplayAsync(EsDailyStandingGrantRetiredEvent source, CancellationToken token = default)
     {
         if (source.EventId <= 0 || source.Id == Guid.Empty || source.BrokerOwnerEpoch <= 0 || source.RetirementIntentId == Guid.Empty ||
@@ -81,7 +106,7 @@ public sealed class EsDailyStandingGrantStore(IPostgresEventTransaction transact
             var value = request.Body;
             var book = authority.Book;
             Require(authority.State == "Active" && book.MigrationQualified && book.Environment == "Emulator" &&
-                value.BookId == book.BookId && value.AccountAlias == book.ExecutionAccountReference,
+                value.BookId == book.BookId && (value.AccountAlias == book.ExecutionAccountReference || development?.Matches(book, request) == true),
                 FinancialReasons.AuthorityDenied, "Standing grants require the exact qualified emulator financial book.");
             await ValidateFundSourcesAsync(db, book, value.FundId, true, cancellation).ConfigureAwait(false);
             var fund = book.Funds.Single(x => x.FundId == value.FundId);

@@ -38,6 +38,20 @@ public static class ExecuteRiskManagement
             currentViewTrace?.Stop();
             if (view is not { Status: WorkflowStrategyMachineStatus.Started, CurrentStage: StrategyWorkflowStage.RiskManagement } || view.WorkflowId != snapshot.WorkflowId || view.WorkflowRevision != snapshot.WorkflowRevision)
                 return;
+            if (view.ExecutionGrantId != Guid.Empty)
+            {
+                var route = context.Options.SubmissionRoute ?? throw new InvalidOperationException("ES_DAILY.OWNER_UNAVAILABLE");
+                var receipt = await route.SubmitAsync(view).ConfigureAwait(false);
+                await WorkflowPublicationDelivery.PublishAsync(context,view,new CompleteRiskManagementCommand
+                {
+                    CommandId = StableId(view.WorkflowId,view.WorkflowRevision,receipt,"EsDailySubmission"),
+                    Subject = new(ActorType.Command,CompleteRiskManagementCommand.Actor,CompleteRiskManagementCommand.Verb,view.EntityId.Format()),
+                    EntityId = view.EntityId, WorkflowId = view.WorkflowId, InputWorkflowRevision = view.WorkflowRevision,
+                    SourceEventId = receipt, CorrelationId = view.CorrelationId, CausationId = view.OrderComposition.SourceEventId,
+                    CompletedAtUtc = context.TimeProvider.GetUtcNow().UtcDateTime, SubmissionReceipt = receipt
+                }).ConfigureAwait(false);
+                return;
+            }
             if (view.DecisionRuntimeVersion > 0)
             {
                 if (view.EntryCommit is not null) await PreparedPortfolioRisk.CommitAsync(view, context).ConfigureAwait(false);

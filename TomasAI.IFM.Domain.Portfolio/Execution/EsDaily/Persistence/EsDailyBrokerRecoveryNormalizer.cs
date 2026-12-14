@@ -9,8 +9,19 @@ public static class EsDailyBrokerRecoveryNormalizer
 {
     public static EsDailySubmissionRecoveryEvidence Normalize(EsDailyExecutionGrant grant, BrokerSubmissionRecovery source,
         Guid recoveryOperationId, EsDailyTradeExecutionCheckpointEvent? known = null)
+        => NormalizeCore(grant, source, recoveryOperationId, known, false);
+
+    // Current-owner evidence can resolve observed fills only. Never pass it to the recovery/rearm command.
+    public static EsDailyExposureEvidence CurrentExposure(EsDailyExecutionGrant grant, BrokerSubmissionRecovery source, long epoch)
     {
-        Demand(recoveryOperationId != Guid.Empty && grant.CommittedEventId > 0 && grant.GrantId != Guid.Empty &&
+        Demand(source.OwnerEpoch == epoch && epoch > 0, "Current owner epoch changed.");
+        return NormalizeCore(grant, source, Guid.Empty, null, true).Exposure;
+    }
+
+    static EsDailySubmissionRecoveryEvidence NormalizeCore(EsDailyExecutionGrant grant, BrokerSubmissionRecovery source,
+        Guid recoveryOperationId, EsDailyTradeExecutionCheckpointEvent? known, bool current)
+    {
+        Demand((current || recoveryOperationId != Guid.Empty) && grant.CommittedEventId > 0 && grant.GrantId != Guid.Empty &&
             source.AccountAlias == grant.AccountAlias && source.OwnerEpoch > 0 && source.CommitRevision > 0 &&
             source.Account.Complete && source.Account.AccountAlias == grant.AccountAlias && source.Account.Currency == "USD" &&
             source.Account.Generation == source.BrokerGeneration && source.Account.AsOfUtc.Kind == DateTimeKind.Utc &&
@@ -30,7 +41,7 @@ public static class EsDailyBrokerRecoveryNormalizer
         foreach (var identity in source.Identities.Where(x => x.GrantId == grant.GrantId))
         {
             Demand(identity.PortfolioId == grant.PortfolioId && identity.FundId == grant.FundId && identity.Lane == grant.Lane &&
-                identity.GrantRevision == grant.GrantRevision && identity.OwnerEpoch < source.OwnerEpoch &&
+                identity.GrantRevision == grant.GrantRevision && (identity.OwnerEpoch < source.OwnerEpoch || current && identity.OwnerEpoch == source.OwnerEpoch) &&
                 identity.OperationId != Guid.Empty && identity.DecisionId != Guid.Empty && identity.OrderId > 0 && identity.TradeId > 0 &&
                 !string.IsNullOrWhiteSpace(identity.ConsumptionKey) && identity.ConsumptionKey.Length <= 512,
                 "Recovered broker correlation conflicts with Portfolio/Fund grant ownership.");
@@ -85,7 +96,7 @@ public static class EsDailyBrokerRecoveryNormalizer
         {
             RecoveryOperationId = recoveryOperationId, Grant = grant, BrokerOwnerEpoch = source.OwnerEpoch,
             BrokerCommitRevision = source.CommitRevision, CapturedAtUtc = source.Account.AsOfUtc,
-            CompleteHistoryAndOldOwnerExcluded = true, Intents = intents.ToArray(),
+            CompleteHistoryAndOldOwnerExcluded = !current, Intents = intents.ToArray(),
             Exposure = new() { SnapshotRevision = source.CommitRevision, BrokerOwnerEpoch = source.OwnerEpoch,
                 ObservedAtUtc = source.Account.AsOfUtc, SignedPosition = signed, TradeId = trade, PositionGeneration = generation,
                 ConfirmedCash = source.Account.CashBalance, Contract = signed == 0 ? string.Empty : grant.ExactContract,

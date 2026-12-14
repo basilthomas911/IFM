@@ -65,8 +65,16 @@ public static class CapacityAdmissionModel
         if (contracts) Check(CapacityMeasure.GrossContracts, CapacityUnit.Contracts, requirements.GrossContracts);
         void Check(CapacityMeasure measure, CapacityUnit unit, decimal amount)
         {
-            var values = requirements.Exposures.Where(x => x.ScopeKind == scope && string.Equals(x.ScopeKey,key,StringComparison.Ordinal) && x.Measure == measure && x.Unit == unit).ToArray();
-            Require(values.Length == 1 && values[0].Amount == amount, FinancialReasons.InvalidContract, $"Incomplete or inconsistent {scope}/{measure} exposure.");
+            var matches = 0;
+            foreach (var item in requirements.Exposures)
+            {
+                if (item.ScopeKind != scope || item.Measure != measure || item.Unit != unit ||
+                    !string.Equals(item.ScopeKey, key, StringComparison.Ordinal)) continue;
+                if (item.Amount != amount) { matches = -1; break; }
+                matches++;
+            }
+            if (matches != 1)
+                throw new FinancialOperationException(FinancialReasons.InvalidContract, $"Incomplete or inconsistent {scope}/{measure} exposure.");
         }
     }
 
@@ -109,23 +117,33 @@ public static class CapacityAdmissionModel
         var required = Funding(proposed);
         Require(settledCash - pendingWithdrawals - reservedFunding >= required,
             FinancialReasons.InsufficientCash, "Settled cash is already committed or insufficient.");
+        const string ambiguous = "Each exposure/usage/limit must have one unambiguous scope and unit.";
         Require(proposed.Exposures.Length > 0 && proposed.Exposures.Length <= 256 &&
-            proposed.Exposures.Select(Key).Distinct().Count() == proposed.Exposures.Length &&
-            usage.Select(Key).Distinct().Count() == usage.Count && limits.Select(Key).Distinct().Count() == limits.Count,
-            FinancialReasons.InvalidContract, "Each exposure/usage/limit must have one unambiguous scope and unit.");
+            proposed.Exposures.Select(Key).Distinct().Count() == proposed.Exposures.Length, FinancialReasons.InvalidContract, ambiguous);
+        var byLimit = new Dictionary<(CapacityScopeKind, string, CapacityMeasure, CapacityUnit), CapacityLimit>(limits.Count);
+        foreach (var item in limits)
+            Require(byLimit.TryAdd(Key(item), item), FinancialReasons.InvalidContract, ambiguous);
+        Dictionary<(CapacityScopeKind, string, CapacityMeasure, CapacityUnit), CapacityUsed>? byUsage = null;
+        if (usage.Count > 0)
+        {
+            byUsage = new(usage.Count);
+            foreach (var item in usage)
+                Require(byUsage.TryAdd(Key(item), item), FinancialReasons.InvalidContract, ambiguous);
+        }
         Require(proposed.Exposures.All(x => x.ScopeKind != CapacityScopeKind.Undefined && Enum.IsDefined(x.ScopeKind) &&
             x.Measure != CapacityMeasure.Undefined && Enum.IsDefined(x.Measure) && x.Unit != CapacityUnit.Undefined &&
             Enum.IsDefined(x.Unit) && x.MethodVersion == proposed.AccountingMethodVersion && !string.IsNullOrWhiteSpace(x.ScopeKey)),
             FinancialReasons.InvalidContract, "Unknown capacity scope/measure/unit/method.");
         foreach (var exposure in proposed.Exposures)
         {
-            var limit = limits.SingleOrDefault(x => Key(x) == Key(exposure));
+            var key = Key(exposure);
+            var limit = byLimit.GetValueOrDefault(key);
             Require(limit is not null && limit.Maximum >= 0, FinancialReasons.AuthorityDenied, "Capacity limit configuration is missing.");
             if (!limit!.Enabled) continue;
-            var used = usage.SingleOrDefault(x => Key(x) == Key(exposure));
+            var used = byUsage?.GetValueOrDefault(key);
             var committed = used is null ? 0 : Math.Abs(used.Held) + Math.Abs(used.Working) + Math.Abs(used.Position);
-            Require(committed + Math.Abs(exposure.Amount) <= limit.Maximum,
-                FinancialReasons.InsufficientCapacity, $"Capacity exceeded for {exposure.ScopeKind}/{exposure.Measure}.");
+            if (committed + Math.Abs(exposure.Amount) > limit.Maximum)
+                throw new FinancialOperationException(FinancialReasons.InsufficientCapacity, $"Capacity exceeded for {exposure.ScopeKind}/{exposure.Measure}.");
         }
     }
 

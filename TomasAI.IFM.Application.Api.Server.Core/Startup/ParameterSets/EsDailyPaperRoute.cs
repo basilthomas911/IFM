@@ -1,0 +1,126 @@
+using System.Collections.Concurrent;
+using TomasAI.IFM.Domain.Portfolio.CapacityReservation.Model;
+using TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Command.Actor;
+using TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily;
+using TomasAI.IFM.Domain.Portfolio.Shared.Financial;
+using TomasAI.IFM.Domain.Reference.Shared.ParameterSets;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Model;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.OrderComposition;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RiskManagement;
+using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Realtime.Actor;
+using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.RiskManager.Model;
+
+namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
+
+public sealed class EsDailyPaperRoute(EsDailyExecutionGrant grant, EsDailyExecutionSession session,
+    EsDailyPublishedPortfolioRiskPolicy[] policies, EsDailySessionEntityId id, ParameterVersionRef publication,
+    long assignmentRevision, TimeProvider clock) : IEsDailySubmissionRoute
+{
+    EsDailyExecutionSession ownerSession = session;
+    internal void Adopt(EsDailyExecutionSession recovered) => Volatile.Write(ref ownerSession,recovered);
+
+    readonly ConcurrentDictionary<(Guid,long),Lazy<Task<EsDailySubmissionResult>>> receipts = new();
+    public bool Owns(Guid owner,EsDailyEntryEvidence evidence) =>
+        owner == grant.GrantId && evidence.SessionId == id && evidence.AssignmentRevision == assignmentRevision &&
+        evidence.Portfolio.SetId == publication.SetId && evidence.Portfolio.Version == publication.Version &&
+        evidence.Portfolio.PayloadSha256 == publication.PayloadSha256 && Volatile.Read(ref ownerSession).IsReady;
+
+    public async ValueTask<Guid> SubmitAsync(IntrinsicTimeStrategyWorkflowView view)
+    {
+        var result = await receipts.GetOrAdd((view.WorkflowId.Value,view.WorkflowRevision),
+            _ => new(() => DispatchAsync(view))).Value.ConfigureAwait(false);
+        if (result.Outcome == "Unresolved") throw new InvalidOperationException("ES_DAILY.RECONCILIATION_REQUIRED");
+        return result.CommandId;
+    }
+
+    public string Verify(IntrinsicTimeStrategyWorkflowView view, Guid receipt)
+    {
+        if (view.ExecutionGrantId != grant.GrantId || !receipts.TryGetValue((view.WorkflowId.Value,view.WorkflowRevision),out var saved)
+            || !saved.IsValueCreated || !saved.Value.IsCompletedSuccessfully || saved.Value.Result.CommandId != receipt ||
+            saved.Value.Result.Outcome is not ("Accepted" or "Rejected" or "Refused" or "BusyDropped"))
+            throw new InvalidOperationException("ES_DAILY.UNVERIFIED_RESULT");
+        return saved.Value.Result.Outcome;
+    }
+
+    async Task<EsDailySubmissionResult> DispatchAsync(IntrinsicTimeStrategyWorkflowView view)
+    {
+        var evidence = view.DailyFuturesEntry?.EsDaily;
+        if (evidence == null || !Owns(view.ExecutionGrantId,evidence)) throw new InvalidOperationException("ES_DAILY.OWNER_CHANGED");
+        var calculation = Prepare(view,grant,policies,clock.GetUtcNow().UtcDateTime,out var selected);
+        var submitted = await Volatile.Read(ref ownerSession).SubmitOpeningAsync(calculation,selected.Strategy).ConfigureAwait(false);
+        return submitted.CommandId == Guid.Empty ? submitted with { CommandId = Guid.NewGuid() } : submitted;
+    }
+
+    public static TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Commands.ExecuteRiskManagementPipelineCommand Prepare(
+        IntrinsicTimeStrategyWorkflowView view,EsDailyExecutionGrant grant,EsDailyPublishedPortfolioRiskPolicy[] policies,
+        DateTime now,out EsDailyPublishedPortfolioRiskPolicy selected)
+    {
+        var evidence = view.DailyFuturesEntry!.EsDaily!;
+        var composition = view.OrderComposition.Result!.ReadCompositionResult();
+        var candidate = composition.Candidate ?? throw new InvalidOperationException("ES_DAILY.NO_CANDIDATE");
+        selected = policies.Single(x => x.Authority.DeploymentKey == candidate.DeploymentKey);
+        if (candidate.PortfolioId != 0 && candidate.PortfolioId != grant.PortfolioId ||
+            candidate.FundId != 0 && candidate.FundId != grant.FundId)
+            throw new InvalidOperationException("ES_DAILY.WRONG_FUND");
+        var selection = view.TradeSelection.Result!.SelectionResult!;
+        var intent = selection.SelectedCandidate!;
+        if (candidate.DeploymentKey != intent.DeploymentKey || candidate.AssignmentVersion != intent.AssignmentVersion ||
+            composition.DecisionContext.SelectionResultHash != view.TradeSelection.Result.PayloadSha256 ||
+            candidate.CandidateHash != CompositionHash.Candidate(candidate))
+            throw new InvalidOperationException("ES_DAILY.SELECTION_MISMATCH");
+        // The neutral catalog index is not a Fund assignment version. Bind a detached risk input to the committed Fund authority.
+        var bound = StrategyStageResultEnvelope.CreateSelection(selection with
+            { SelectedCandidate = intent with { AssignmentVersion = selected.Authority.AssignmentVersion } });
+        composition = composition with { DecisionContext = composition.DecisionContext with { SelectionResultHash = bound.PayloadSha256 } };
+        candidate = candidate with { PortfolioId = grant.PortfolioId, FundId = grant.FundId,
+            AssignmentVersion = selected.Authority.AssignmentVersion, CandidateHash = "" };
+        candidate = candidate with { CandidateHash = CompositionHash.Candidate(candidate) };
+        var result = StrategyStageResultEnvelope.CreateComposition(composition with { Candidate = candidate },524288);
+        var sized = view with { TradeSelection = view.TradeSelection with { Result = bound }, OrderComposition = view.OrderComposition with { Result = result },
+            ExpiresAtUtc = new[] { view.ExpiresAtUtc, evidence.EntryWindowEndUtc, evidence.FlattenAtUtc }.Min() };
+        var limits = selected.SizingAuthority.Limits.Select(x => x.ScopeKind == CapacityScopeKind.Fund &&
+            x.Measure == CapacityMeasure.GrossContracts && x.Enabled ? x with { Maximum = Math.Min(x.Maximum,1) } : x).ToArray();
+        var snapshot = new FinancialAdmissionSnapshot(grant.BookId,grant.PortfolioId,grant.FundId,"Active",true,true,
+            selected.Authority,grant.AvailableCash,limits,[],"Emulator",grant.AccountAlias,selected.SizingAuthority.PerTradeLossBudget);
+        var calculation = RiskPreparation.Create(sized,RiskParameterSet.Read(selected.PayloadJson),
+            new(FinancialReadStatus.Found,snapshot,grant.GrantRevision,now),Guid.NewGuid(),now);
+        return calculation;
+    }
+
+    public static CapacityRequirements Envelope(EsDailyPublishedPortfolioRiskPolicy[] prepared,CapacityUsed[]? usage = null)
+    {
+        if (prepared.Length != 4 || prepared.Select(x => x.Strategy).Distinct().Count() != 4)
+            throw new InvalidOperationException("ES_DAILY.FOUR_POLICIES_REQUIRED");
+        var policies = prepared.Select(x => RiskParameterSet.Read(x.PayloadJson)).ToArray();
+        var margin = policies.Max(x => x.MarginPerGrossContract);
+        var fee = policies.Max(x => x.FeePerGrossContract);
+        var variation = policies.Max(x => x.VariationReservePerGrossContract);
+        var loss = prepared.Min(x => x.SizingAuthority.PerTradeLossBudget);
+        var notional = prepared.SelectMany(x => x.SizingAuthority.Limits)
+            .Where(x => x.Measure == CapacityMeasure.GrossNotional && x.Enabled).Min(x =>
+            {
+                var existing = usage?.SingleOrDefault(u => u.ScopeKind == x.ScopeKind && u.ScopeKey == x.ScopeKey &&
+                    u.Measure == x.Measure && u.Unit == x.Unit);
+                return x.Maximum - (existing == null ? 0 : Math.Abs(existing.Working)+Math.Abs(existing.Held)+Math.Abs(existing.Position));
+            });
+        notional = decimal.Floor(notional * 100m) / 100m;
+        if (notional <= 0) throw new InvalidOperationException("ES_DAILY.NO_NOTIONAL_CAPACITY");
+        var exposures = prepared.SelectMany(x => x.SizingAuthority.Limits)
+            .Where(x => x.ScopeKind != CapacityScopeKind.Underlying || x.ScopeKey == FinancialScopeKeys.Underlying("ES","CME","USD"))
+            .DistinctBy(x => (x.ScopeKind,x.ScopeKey,x.Measure,x.Unit))
+            .Select(x => new CapacityExposure { ScopeKind = x.ScopeKind, ScopeKey = x.ScopeKey, Measure = x.Measure,
+                Unit = x.Unit, MethodVersion = 1, Amount = x.Measure switch
+                {
+                    CapacityMeasure.SettlementCash => margin + fee + variation,
+                    CapacityMeasure.Margin => margin, CapacityMeasure.GrossNotional => notional,
+                    CapacityMeasure.LossCharge => loss, CapacityMeasure.PositionSlots or CapacityMeasure.GrossContracts => 1,
+                    CapacityMeasure.Delta => 50, CapacityMeasure.Gamma or CapacityMeasure.Vega => 0,
+                    _ => throw new InvalidOperationException("ES_DAILY.UNKNOWN_LIMIT")
+                }}).ToArray();
+        var envelope = new CapacityRequirements { Currency = "USD", MarginFunding = margin, MarginRequirement = margin,
+            FeeReserve = fee, VariationReserve = variation, LossCharge = loss, GrossNotional = notional, GrossContracts = 1,
+            PositionSlots = 1, AccountingMethodVersion = 1, Exposures = exposures };
+        return envelope with { ContentHash = CapacityAdmissionModel.Hash(envelope) };
+    }
+}

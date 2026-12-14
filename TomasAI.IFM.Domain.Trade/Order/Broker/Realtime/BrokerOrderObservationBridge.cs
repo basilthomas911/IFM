@@ -60,9 +60,10 @@ public sealed class BrokerOrderObservationBridge(ITradeBroker broker, IActorSupe
                     {
                     if (observation.Kind is not (BrokerObservationKind.AccountSnapshot or BrokerObservationKind.GateChanged or BrokerObservationKind.ConnectionChanged))
                     {
-                        if (!TryParse(observation.BrokerOrderId, out var id))
-                            throw new InvalidOperationException("BrokerOrder.OBSERVATION.IDENTITY_INVALID");
-                        await RouteAsync(id, observation, cancellationToken).ConfigureAwait(false);
+                        if (TryParse(observation.BrokerOrderId, out var id))
+                            await RouteAsync(id, observation, cancellationToken).ConfigureAwait(false);
+                        else
+                            await VerifyRetainedSubmissionAsync(observation, cancellationToken).ConfigureAwait(false);
                     }
                     if (broker.HasRecoverableOrderObservations)
                         await broker.AcknowledgeOrderObservationAsync(observation.ObservationId, cancellationToken).ConfigureAwait(false);
@@ -162,6 +163,23 @@ public sealed class BrokerOrderObservationBridge(ITradeBroker broker, IActorSupe
         }
 
         return facts;
+    }
+
+    // ESD facts belong to the fenced submission journal. Advancing the legacy cursor never removes them.
+    private async Task VerifyRetainedSubmissionAsync(BrokerObservation fact, CancellationToken token)
+    {
+        if (broker.Environment != TomasAI.IFM.Application.TradeBroker.Contracts.BrokerEnvironment.Emulator ||
+            !broker.SupportsAcknowledgedSubmissionRecovery || !fact.BrokerOrderId.StartsWith("ESD/",StringComparison.Ordinal) ||
+            fact.AccountAlias != broker.AccountAlias)
+            throw new InvalidOperationException("BrokerOrder.OBSERVATION.IDENTITY_INVALID");
+        var owner = await broker.ReadSubmissionOwnershipAsync(token).ConfigureAwait(false);
+        var coverage = await broker.ReadSubmissionCoverageAsync(owner.OwnerEpoch,100000,token).ConfigureAwait(false);
+        var order = coverage.Orders.Single(x => x.Request.BrokerOrderId == fact.BrokerOrderId);
+        if (!owner.ExclusiveOwnerActive || coverage.AccountAlias != fact.AccountAlias ||
+            order.Identity is not { } id || id.GrantId == Guid.Empty || id.OperationId != order.Request.OperationId ||
+            fact.BrokerOrderId != $"ESD/{id.PortfolioId}/{id.FundId}/{id.OrderId}/{id.TradeId}" ||
+            !coverage.Identities.Contains(id) || !coverage.Observations.Contains(fact))
+            throw new InvalidOperationException("BrokerOrder.OBSERVATION.UNPROVEN_SUBMISSION");
     }
 
     private static bool TryParse(string value, out BrokerOrderId id)

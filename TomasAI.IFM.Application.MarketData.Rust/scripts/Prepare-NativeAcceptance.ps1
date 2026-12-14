@@ -39,7 +39,16 @@ if($ApiDirectory -or $ApiContentRootDirectory){
     # existing ContentRoot-relative owners into the immutable runtime package.
     $contentRoot=if($ApiContentRootDirectory){[IO.Path]::GetFullPath($ApiContentRootDirectory)}else{Join-Path $repository ('TomasAI.IFM.Application.Api.Server/bin/'+$ApiConfiguration+'/net11.0')}
     if(!(Test-Path -LiteralPath $contentRoot -PathType Container)){throw 'Existing API content root is absent.'}
-    $arguments=@($settings.ServerManager.Processes[0].Arguments | Where-Object { $_ -and $_ -notlike '--contentRoot=*' })+@('--contentRoot='+$contentRoot)
+    # .NET overlays arrays by index. Materialize inherited arguments before
+    # adding contentRoot so it cannot replace the stdin shutdown switch.
+    $baseSettings=Get-Content -LiteralPath (Join-Path $destination 'appsettings.json') -Raw | ConvertFrom-Json
+    $baseArgs=$baseSettings.ServerManager.Processes[0].Arguments
+    $overlayArgs=$settings.ServerManager.Processes[0].Arguments
+    $effectiveArgs=for($i=0; $i -lt [Math]::Max($baseArgs.Count,$overlayArgs.Count); $i++){
+        if($i -lt $overlayArgs.Count){$overlayArgs[$i]}else{$baseArgs[$i]}
+    }
+    # Keep the valued option ahead of standalone switches for the CLI parser.
+    $arguments=@('--contentRoot='+$contentRoot)+@($effectiveArgs | Where-Object { $_ -and $_ -notlike '--contentRoot=*' })
     $settings.ServerManager.Processes[0] | Add-Member -NotePropertyName Arguments -NotePropertyValue $arguments -Force
 }
 $market=@($settings.ServerManager.Processes | Where-Object Key -eq 'market-data')

@@ -52,7 +52,14 @@ public sealed class EsDailyOpeningPreparation(IParameterSetsApi parameters, IDbC
         var root = await VersionAsync(a.Portfolio, token).ConfigureAwait(false);
         if (root.Parameters is not EsDailyPortfolioParameterValue rootValue)
             throw new InvalidOperationException("ES_DAILY.OPENING_PORTFOLIO_MISSING");
-        DependencyInjection.EsDailyExecutionProfileBoundary.DemandLegacySubmissionRoute(rootValue.Value);
+        var grant = Guid.Empty;
+        if (rootValue.Value.SingleActorExecution is { Enabled: true } profile)
+        {
+            if (options.SubmissionRoute?.Owns(profile.GrantId,evidence) != true)
+                throw new InvalidOperationException("ES_DAILY.SINGLE_ACTOR_UNAVAILABLE");
+            grant = profile.GrantId;
+        }
+        else DependencyInjection.EsDailyExecutionProfileBoundary.DemandLegacySubmissionRoute(rootValue.Value);
         var children = new List<ParameterSetVersion>();
         foreach (var reference in rootValue.Value.Strategies.Concat([rootValue.Value.Filter!, rootValue.Value.Guard!]))
             children.Add(await VersionAsync(Neutral(reference), token).ConfigureAwait(false));
@@ -108,7 +115,7 @@ public sealed class EsDailyOpeningPreparation(IParameterSetsApi parameters, IDbC
             EntityId = entity, Subject = new(ActorType.Command, ExecuteIntrinsicTimeStrategyWorkflowCommand.Actor, ExecuteIntrinsicTimeStrategyWorkflowCommand.Verb, entity.Format()),
             ProposedWorkflowId = workflow, TriggerEventId = evidence.Decision.Id, TriggerEvent = trigger,
             CorrelationId = evidence.Decision.Id, CausationId = source.Id, RequestedAtUtc = now, WorkflowDefinitionVersion = 1,
-            FundId = a.FundId, SelectionBinding = binding, AssessmentBinding = assessment, EsDailyEntry = evidence
+            FundId = a.FundId, SelectionBinding = binding, AssessmentBinding = assessment, EsDailyEntry = evidence, ExecutionGrantId = grant
         };
     }
 

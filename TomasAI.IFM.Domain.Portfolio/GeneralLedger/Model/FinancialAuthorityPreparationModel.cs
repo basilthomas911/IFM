@@ -7,18 +7,25 @@ using TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog;
 
 namespace TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model;
 
+public sealed record EsDailyPaperAuthorityWindow(int FundId, DateTime UntilUtc, CatalogKey[] Deployments);
+
 /// <summary>Derives exact spending caps from committed policy, mandates, assignments and envelopes; missing authority stays disabled.</summary>
 public static class FinancialAuthorityPreparationModel
 {
     public static FinancialAuthorityDraft Create(FinancialAuthorityPreparationSnapshot financial, PortfolioAggregate portfolio,
         IReadOnlyDictionary<int, PortfolioFundAggregate> funds, PortfolioFinancialPolicyAggregate? policies,
-        IReadOnlyDictionary<CatalogKey, StoredStrategyCatalogDefinition> catalog, bool permitNewSpending, DateTime now)
+        IReadOnlyDictionary<CatalogKey, StoredStrategyCatalogDefinition> catalog, bool permitNewSpending, DateTime now, EsDailyPaperAuthorityWindow? window = null)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(financial);
         ArgumentNullException.ThrowIfNull(funds);
         ArgumentNullException.ThrowIfNull(portfolio);
         if (portfolio.Current is null || portfolio.IsDeleted || now.Kind != DateTimeKind.Utc) throw new InvalidOperationException("Current Portfolio authority is required.");
+        if (window != null && (financial.Book.Environment != "Emulator" || window.UntilUtc.Kind != DateTimeKind.Utc ||
+            window.UntilUtc <= now || window.UntilUtc > now.AddDays(1) || window.Deployments.Length != 4 ||
+            !Enum.GetValues<TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind>().All(kind =>
+                window.Deployments.Count(key => TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.IsExecutionDeployment(kind,key)) == 1)))
+            throw new InvalidOperationException("Invalid ES paper authority window.");
         var book = financial.Book; var notes = new List<string>(); var prepared = new List<FinancialFundAuthority>();
         var policy = policies?.Versions.SingleOrDefault(x => x.PolicyId == portfolio.Current.ActivePolicyId && x.PolicyVersion == portfolio.Current.ActivePolicyVersion);
         var sourceCut = $"Portfolio:{book.PortfolioId}:{portfolio.Revision};Financial:{financial.Revision};Epoch:{financial.Epoch}";
@@ -26,7 +33,7 @@ public static class FinancialAuthorityPreparationModel
         var snapshotHash = FinancialCanonicalHash.Compute(new { financial.Revision, financial.Epoch, financial.AvailableCash, sourceCut, valuationCut });
         foreach (var owned in book.Funds.OrderBy(x => x.FundId))
             prepared.Add(PrepareFund(owned, financial, portfolio, funds[owned.FundId], policies, policy,
-                catalog, permitNewSpending, now, sourceCut, valuationCut, snapshotHash, notes));
+                catalog, permitNewSpending, now, sourceCut, valuationCut, snapshotHash, notes, window?.FundId == owned.FundId ? window : null));
         // A shared product bucket has one cap across Funds. Use the most restrictive enabled mandate cap.
         var sharedProducts = prepared.SelectMany(x => x.Limits).Where(x => x.ScopeKind == CapacityScopeKind.Underlying)
             .GroupBy(x => (x.ScopeKey, x.Measure, x.Unit)).ToDictionary(x => x.Key, x =>
@@ -43,8 +50,13 @@ public static class FinancialAuthorityPreparationModel
     static FinancialFundAuthority PrepareFund(FinancialFundAuthority owned, FinancialAuthorityPreparationSnapshot financial,
         PortfolioAggregate portfolio, PortfolioFundAggregate fund, PortfolioFinancialPolicyAggregate? policies,
         PortfolioFinancialPolicyReadModel? policy, IReadOnlyDictionary<CatalogKey, StoredStrategyCatalogDefinition> catalog,
-        bool permitNewSpending, DateTime now, string sourceCut, string valuationCut, string snapshotHash, List<string> notes)
+        bool permitNewSpending, DateTime now, string sourceCut, string valuationCut, string snapshotHash, List<string> notes, EsDailyPaperAuthorityWindow? window)
     {
+        if (window != null && (financial.Book.Environment != "Emulator" || window.UntilUtc.Kind != DateTimeKind.Utc ||
+            window.UntilUtc <= now || window.UntilUtc > now.AddDays(1) || window.Deployments.Length != 4 ||
+            !Enum.GetValues<TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyStrategyKind>().All(kind =>
+                window.Deployments.Count(key => TomasAI.IFM.Domain.Reference.Shared.ParameterSets.EsDailyPolicyIds.IsExecutionDeployment(kind,key)) == 1)))
+            throw new InvalidOperationException("Invalid ES paper authority window.");
         var book = financial.Book;
         var mandate = fund.Current;
             if (mandate is null || !portfolio.FundIds.Contains(owned.FundId)) throw new InvalidOperationException("Financial membership no longer matches a current Fund.");
@@ -72,7 +84,7 @@ public static class FinancialAuthorityPreparationModel
                 var products = definition.Definition.Products.Where(x => mandate.UnderlyingUniverse.Contains(x.Symbol, StringComparer.OrdinalIgnoreCase) && assignment.UnderlyingUniverse.Contains(x.Symbol, StringComparer.OrdinalIgnoreCase)).ToArray();
                 if (products.Length == 0) continue;
                 var caps = policy.ResolveEffectiveCaps(key, envelope, now); if (!caps.PermitsNewExposure) continue;
-                var expires = new[] { now.AddMinutes(5),envelope.ExpiresAtUtc,portfolio.Current.EffectiveUntilUtc??DateTime.MaxValue,
+                var expires = new[] { window != null && window.Deployments.Contains(key) ? window.UntilUtc : now.AddMinutes(5),envelope.ExpiresAtUtc,portfolio.Current.EffectiveUntilUtc??DateTime.MaxValue,
                     mandate.EffectiveUntilUtc??DateTime.MaxValue,policy.EffectiveUntilUtc??DateTime.MaxValue,assignment.EffectiveUntilUtc??DateTime.MaxValue,
                     definition.RetiredAtUtc??DateTime.MaxValue }.Min();
                 var reference = CreateAuthorityReference(financial, portfolio.Current, mandate, policy, envelope,
@@ -86,6 +98,12 @@ public static class FinancialAuthorityPreparationModel
             shared.AddRange(underlyingLimits.Values.OrderBy(x => x.ScopeKey, StringComparer.Ordinal).ThenBy(x => x.Measure));
             if (deployments.Count == 0) { notes.Add($"{mandate.Name}: no effective assigned and published deployment is ready."); return disabled; }
             if (shared.Count > 128 || deployments.Count > 128) throw new InvalidOperationException("Prepared financial authority exceeds its supported bound.");
+            if (window != null)
+            {
+                deployments = deployments.OrderByDescending(x => window.Deployments.Contains(x.Reference.DeploymentKey)).ToList();
+                if (deployments.Count(x => window.Deployments.Contains(x.Reference.DeploymentKey) && x.Reference.ValidUntilUtc >= window.UntilUtc) != 4)
+                    throw new InvalidOperationException("ES authority expires before session close.");
+            }
             return EnablePreparedSpending(disabled, deployments, shared, mandate, policy, envelope, notes);
 
 

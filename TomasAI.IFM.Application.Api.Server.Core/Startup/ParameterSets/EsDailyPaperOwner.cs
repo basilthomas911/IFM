@@ -1,0 +1,206 @@
+using System.Text.Json;
+using TomasAI.IFM.Application.Identity;
+using TomasAI.IFM.Application.Storage;
+using TomasAI.IFM.Application.Storage.EventSourceDb;
+using TomasAI.IFM.Application.TradeBroker.Contracts;
+using TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Command.Actor;
+using TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Persistence;
+using TomasAI.IFM.Domain.Portfolio.Financial.Repository;
+using TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model;
+using TomasAI.IFM.Domain.Portfolio.GeneralLedger.Preparation;
+using TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily;
+using TomasAI.IFM.Domain.Portfolio.Shared.Financial;
+using TomasAI.IFM.Domain.Reference.ParameterSets.EsDaily;
+using TomasAI.IFM.Domain.Reference.ParameterSets.Assignment.Command.Model;
+using TomasAI.IFM.Domain.Reference.Shared.ParameterSets;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily;
+using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Development;
+using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Realtime.Actor;
+using TomasAI.IFM.Framework.Messaging.NatsJetStream;
+using TomasAI.IFM.Framework.Messaging.NatsJetStream.Contracts;
+using TomasAI.IFM.Shared.EventModelActor;
+using TomasAI.IFM.Shared.EventModelActor.Contracts;
+
+namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
+
+public sealed partial class EsDailyPaperOwner(IServiceProvider services, IHostEnvironment environment, ITradeBroker broker,
+    IActorSupervisor supervisor, IParameterSetsApi parameters, IDbContextFactory databases, IPostgresEventTransaction tx,
+    FinancialAuthorityPreparationStore financial, Func<FinancialAuthorityPreparation> preparation,
+    DevelopmentTradingPortfolioOptions options, IntrinsicTimeStrategyWorkflowOptions workflow,
+    EsDailyDeploymentStore deployments, ISequenceIdApi identifiers, TimeProvider clock, ILogger<EsDailyPaperOwner> logger)
+    : BackgroundService
+{
+    readonly SemaphoreSlim gate = new(1,1);
+    sealed record Active(EsDailySessionEntityId Id, ParameterVersionRef Publication, EsDailyExecutionGrant Grant,
+        EsDailyExecutionSession Session, DateTime Flatten, EsDailyPaperRoute Route, Func<CancellationToken,Task<EsDailyExecutionSession>> Start);
+    volatile Active? running;
+    public string? Failure { get; private set; }
+    public bool Ready => running?.Session.IsReady == true && workflow.SubmissionRoute == running.Route && Failure == null;
+    public DateOnly? SessionDate => running?.Id.Date;
+
+    async Task<CapacityUsed[]> UsageAsync(FinancialAuthorityPreparationSnapshot snapshot,CancellationToken token)
+    {
+        var result = await new FinancialQueryStore(tx).ReadAsync(new FinancialReadScope { PortfolioId = snapshot.Book.PortfolioId,
+            Access = new("EsDailyPaper",["PortfolioAdministrator"]) },new GetCapacityUsageRequest(),token);
+        if (result.Value == null || result.FinancialRevision != snapshot.Revision)
+            throw new InvalidOperationException("ES_DAILY.CAPACITY_REVISION_CHANGED");
+        return result.Value.Scopes;
+    }
+
+    public async Task<CapacityRequirements> PreviewAsync(EsDailyExecutionPlan plan,ParameterVersionRef publication,
+        IEnumerable<ParameterSetVersion> children,EsDailyPublishedPortfolioRiskPolicy[] policies,CancellationToken token)
+    {
+        if (!environment.IsDevelopment() || !workflow.Enabled || !workflow.OpeningExecutionsEnabled ||
+            workflow.LocalDecisionRuntimeEnabled || !workflow.EsDailyOnly ||
+            await deployments.FindByPortfolioAsync(publication,token) == null)
+            throw new InvalidOperationException("ES_DAILY.WORKFLOW_NOT_READY");
+        var now = clock.GetUtcNow().UtcDateTime;
+        var preview = await preparation().PrepareAsync(new() { PortfolioId = plan.Portfolio,
+            Access = new("EsDailyPaper",["PortfolioAdministrator","LedgerConfigure"]) },new(true),token,
+            new(plan.Fund,now.AddHours(23),policies.Select(x => x.Authority.DeploymentKey).ToArray()));
+        var snapshot = await financial.ReadAsync(plan.Portfolio,token);
+        if (preview.FinancialRevision != snapshot.Revision || preview.Value?.Draft.Book is not { } book)
+            throw new InvalidOperationException("ES_DAILY.PREVIEW_CHANGED");
+        var candidates = (await EsDailyExecutionStage.PreparePoliciesAsync(plan,children,snapshot with { Book = book },
+            databases,now,_ => {},token)).ToArray();
+        var usage = await UsageAsync(snapshot,token);
+        var envelope = EsDailyPaperRoute.Envelope(candidates,usage);
+        var limits = candidates.SelectMany(x => x.SizingAuthority.Limits).Distinct().ToArray();
+        Domain.Portfolio.CapacityReservation.Model.CapacityAdmissionModel.ValidateEnvelope(envelope,
+            EsDailyPaperRoute.Envelope(candidates,usage),snapshot.AvailableCash[plan.Fund],0,0,limits,usage);
+        return envelope;
+    }
+
+    public async Task<bool> EnsureAsync(AssignedEsDailyPublicationBundle bundle,EsDailySessionEntityId id,
+        DateTime open,DateTime flatten,CancellationToken token,ActivateEsDailySessionCommand? candidate = null)
+    {
+        var root = bundle.Root!;
+        var enabled = root.Parameters is EsDailyPortfolioParameterValue { Value.SingleActorExecution.Enabled: true };
+        if (!environment.IsDevelopment() || !File.Exists(EsDailyExecutionPlan.FilePath))
+        {
+            if (enabled) throw new InvalidOperationException("ES_DAILY.MISSING_PLAN");
+            return false;
+        }
+        if (running is { } active && active.Id == id && active.Publication == root.Reference)
+        {
+            // Keep delivering exit frames while entry admission is suspended.
+            return false;
+        }
+        var plan = JsonSerializer.Deserialize<EsDailyExecutionPlan>(await File.ReadAllTextAsync(EsDailyExecutionPlan.FilePath,token))!;
+        var now = clock.GetUtcNow().UtcDateTime;
+        if (!enabled && !plan.CanActivate(id,now,open,flatten,candidate != null,false)) return false;
+        if (!plan.Automatic || id.ScopeId != plan.SetId || id.Contract != plan.Contract || id.Date < plan.FirstSession ||
+            id.Date > DateOnly.ParseExact(plan.Contract[2..],"yyyyMMdd",System.Globalization.CultureInfo.InvariantCulture) ||
+            now < open.AddHours(-15.5) || now >= flatten && !enabled)
+        {
+            if (enabled) throw new InvalidOperationException("ES_DAILY.OUTSIDE_PLAN");
+            return false;
+        }
+        await gate.WaitAsync(token);
+        try
+        {
+            if (running is { } current)
+            {
+                if (current.Id != id) throw new InvalidOperationException("ES_DAILY.PREVIOUS_SESSION_ACTIVE");
+                return current.Publication != root.Reference;
+            }
+            if (!workflow.Enabled || !workflow.OpeningExecutionsEnabled || workflow.LocalDecisionRuntimeEnabled ||
+                !workflow.EsDailyOnly || !broker.SupportsAcknowledgedSubmissionRecovery || plan.ExpectedAssignmentRevision <= 0 ||
+                bundle.Assignment!.Revision != plan.ExpectedAssignmentRevision + (enabled ? 1 : 0))
+                throw new InvalidOperationException("ES_DAILY.PLAN_CONFLICT");
+            if (candidate != null && await services.GetRequiredService<IEsDailySessionAdmission>()
+                .ActivationRejectionAsync(candidate,token) is { } rejection)
+                throw new InvalidOperationException(rejection);
+            var original = (await databases.ActorEventSourceDb.ReadEventLogOwnershipPairAsync(plan.PublishedEventId,plan.PublishedEventId,token)).Single();
+            if (original.OwnerStream != $"Command.ParameterSetCommand.{plan.SetId:N}" ||
+                original.Event.ToDomainEvent() is not ParameterSetVersionPublishedEvent { Version: { } source } ||
+                source.Parameters is not EsDailyPortfolioParameterValue value || !enabled && source.Reference != root.Reference)
+                throw new InvalidOperationException("ES_DAILY.SOURCE_CHANGED");
+            var draft = plan.Draft(value.Value,source.Reference);
+            var next = value.Value with { Version = plan.Version + 1, SingleActorExecution = draft };
+            var snapshot = await financial.ReadAsync(plan.Portfolio,token);
+            var binding = plan.BindAccount(options,snapshot.Book,broker,draft);
+            var store = new EsDailyStandingGrantStore(tx,binding);
+            var until = flatten.AddMinutes(30);
+            EsDailyExecutionGrant? grant = await store.FindActiveAsync(plan.Portfolio,plan.GrantId,token);
+            var policies = (await EsDailyExecutionStage.PreparePoliciesAsync(plan,bundle.Children,snapshot,databases,now,_ => {},token)).ToArray();
+            if (grant == null)
+            {
+                if (enabled || now >= flatten) throw new InvalidOperationException("ES_DAILY.NO_ACTIVE_GRANT");
+                var account = await broker.GetAccountSnapshotAsync(token);
+                if (!account.Complete || !account.NewRiskAllowed || account.Positions.Length != 0 || account.Currency != "USD" ||
+                    account.AccountAlias != plan.Account || (await broker.ReadSubmissionOwnershipAsync(token)).ExclusiveOwnerActive)
+                    throw new InvalidOperationException("ES_DAILY.BROKER_NOT_FLAT");
+                var authority = await preparation().PrepareAsync(new() { PortfolioId = plan.Portfolio,
+                    Access = new("EsDailyPaper",["PortfolioAdministrator","LedgerConfigure"]) },new(true),token,
+                    new(plan.Fund,until,policies.Select(x => x.Authority.DeploymentKey).ToArray()));
+                await services.GetRequiredService<DevelopmentTradingPortfolioProvisioner>().ConfigureSessionAsync(plan.Portfolio,authority,token);
+                snapshot = await financial.ReadAsync(plan.Portfolio,token);
+                policies = (await EsDailyExecutionStage.PreparePoliciesAsync(plan,bundle.Children,snapshot,databases,now,_ => {},token)).ToArray();
+                grant = await IssueAsync(store,plan,snapshot,policies,draft,account.CashBalance,until,token);
+            }
+            if (grant.ValidUntilUtc != until || grant.OwnerGeneration != plan.OwnerGeneration || grant.PolicyHash != draft.PolicyManifestHash ||
+                grant.ExactContract != id.Contract || grant.AuthorityEpoch != snapshot.Epoch || grant.FundId != plan.Fund ||
+                grant.DeploymentAuthorities == null || policies.Any(x => !grant.DeploymentAuthorities.Contains(x.Authority)))
+                throw new InvalidOperationException("ES_DAILY.GRANT_MISMATCH");
+            var deployment = await deployments.FindByPortfolioAsync(source.Reference,token) ?? throw new InvalidOperationException("ES_DAILY.NO_DEPLOYMENT");
+            var effects = (EsDailyDeploymentEffects)services.GetRequiredService<IEsDailyDeploymentEffects>();
+            var publication = await effects.PublishExecutionAsync(deployment,next,open,token);
+            if (enabled && publication != root.Reference) throw new InvalidOperationException("ES_DAILY.PUBLICATION_CONFLICT");
+            if (!enabled)
+            {
+                var scope = bundle.Assignment.Scope;
+                var assigned = await parameters.AssignAsync(new() { CommandId = plan.OwnerGeneration,
+                    EntityId = new(EsDailyParameterScopeModel.AssignmentId(scope)), Scope = scope,
+                    Reference = publication,ExpectedRevision = plan.ExpectedAssignmentRevision },token);
+                if (!assigned.Success) throw new InvalidOperationException("ES_DAILY.ASSIGNMENT_FAILED");
+                for (var i = 0; ;i++)
+                {
+                    var observed = (await parameters.AssignmentAsync(scope,token)).Value?.Assignment;
+                    if (observed?.Reference == publication && observed.Enabled && observed.Revision == plan.ExpectedAssignmentRevision+1) break;
+                    if (i == 200) throw new InvalidOperationException("ES_DAILY.ASSIGNMENT_PENDING");
+                    await Task.Delay(100,token);
+                }
+            }
+            var evaluator = new EsDailyPortfolioRiskEvaluator(plan.GrantId,plan.OwnerGeneration,draft.PolicyManifestHash,policies);
+            var network = await services.GetRequiredService<NatsConnectionManager>().GetClientAsync(
+                services.GetRequiredService<INatsJetStreamProducerOptions>().Url,token);
+            Task<EsDailyExecutionSession> Start(CancellationToken ct) => EsDailyExecutionSession.StartAsync(draft,grant,Guid.NewGuid(),new EsDailyTradeExecutionCommandContext(supervisor),
+                ActorSystemBootstrap.For(supervisor),broker,identifiers,evaluator,services.GetRequiredService<ILogger<EsDailyTradeExecutionCommandActor>>(),
+                new(databases.ActorEventSourceDb,tx),new(tx,broker),network.Connection,(_,_) => Task.CompletedTask,ct);
+            var session = await Start(token);
+            var route = new EsDailyPaperRoute(grant,session,policies,id,publication,plan.ExpectedAssignmentRevision+1,clock);
+            workflow.SubmissionRoute = route;
+            running = new(id,publication,grant,session,flatten,route,Start);
+            Failure = null;
+            return !enabled;
+        }
+        catch (Exception error)
+        {
+            Failure = error.GetType().Name;
+            logger.LogError(error,"ES Daily paper session preparation failed for {Date}",id.Date);
+            throw;
+        }
+        finally { gate.Release(); }
+    }
+
+    async Task<EsDailyExecutionGrant> IssueAsync(EsDailyStandingGrantStore store,EsDailyExecutionPlan plan,
+        FinancialAuthorityPreparationSnapshot snapshot,EsDailyPublishedPortfolioRiskPolicy[] policies,
+        EsDailySingleActorExecutionProfile profile,decimal cash,DateTime until,CancellationToken token)
+    {
+        var usage = await UsageAsync(snapshot,token);
+        var entity = new FinancialExecutionId(plan.Portfolio,plan.GrantId);
+        var now = clock.GetUtcNow().UtcDateTime;
+        var command = new IssueEsDailyStandingGrantCommand { CommandId = Guid.NewGuid(), OperationId = plan.GrantId,
+            PortfolioId = plan.Portfolio, EntityId = entity,CorrelationId = Guid.NewGuid(),CausationId = Guid.NewGuid(),
+            Subject = new(ActorType.Command,IssueEsDailyStandingGrantCommand.Actor,IssueEsDailyStandingGrantCommand.Verb,entity.Format()),
+            ExpectedFinancialRevision = snapshot.Revision,RequestedAtUtc = now,ExpiresAtUtc = now.AddMinutes(2),
+            Access = new("EsDailyPaper",["PortfolioAdministrator"]),Body = new() { GrantId = plan.GrantId,BookId = plan.Book,
+                FundId = plan.Fund,OwnerGeneration = plan.OwnerGeneration,AccountAlias = plan.Account,ExactContract = plan.Contract,
+                PolicyHash = profile.PolicyManifestHash,ValidUntilUtc = until, MaximumConsumedIntents = 1000,
+                Envelope = EsDailyPaperRoute.Envelope(policies,usage),Authority = snapshot.Book.Funds.Single(x => x.FundId == plan.Fund).Reference,
+                DeploymentAuthorities = policies.Select(x => x.Authority).ToArray(),InitialAccountCash = cash } };
+        command = command with { InputSha256 = FinancialCanonicalHash.Request(command) };
+        return (await store.IssueAsync(command,EsDailyPaperRoute.Envelope(policies,usage),token)).ToCommittedGrant();
+    }
+}

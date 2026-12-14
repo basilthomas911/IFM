@@ -34,15 +34,30 @@ public sealed class ApplicationOperationalReadiness(IMarketDataApi market, IIndi
             return;
         }
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
-        deadline.CancelAfter(options.ParticipantTimeout);
+        var replay = clock is TomasAI.IFM.Shared.Time.IMessageClockIdentity;
+        if (replay) deadline.CancelAfter(options.ParticipantTimeout);
         string[] missing = ["No readiness observations"];
         try
         {
             while (true)
             {
                 deadline.Token.ThrowIfCancellationRequested();
-                var backend = await market.GetBackendStatusAsync(deadline.Token).ConfigureAwait(false);
-                var rows = await indicators.ReadAsync(session.ActiveValueDate.Value, deadline.Token).ConfigureAwait(false);
+                MarketDataBackendStatus backend;
+                IndicatorHealthEntry[] rows;
+                try
+                {
+                    using var probe = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token);
+                    probe.CancelAfter(options.ParticipantTimeout);
+                    backend = await market.GetBackendStatusAsync(probe.Token).WaitAsync(probe.Token).ConfigureAwait(false);
+                    rows = await indicators.ReadAsync(session.ActiveValueDate.Value, probe.Token).WaitAsync(probe.Token).ConfigureAwait(false);
+                }
+                catch (Exception error) when (!replay && !token.IsCancellationRequested &&
+                    error is OperationCanceledException or TimeoutException or IOException)
+                {
+                    logger.LogWarning("Operational startup read unavailable ({Type}); qualification will retry.",error.GetType().Name);
+                    await Task.Delay(TimeSpan.FromSeconds(1),physicalClock,token).ConfigureAwait(false);
+                    continue;
+                }
                 if (requiredContracts?.IsReplayEsDaily == true && clock is not TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)
                     throw new InvalidOperationException("REPLAY.CONTRACT_SCOPE.REQUIRES_FRAME_CLOCK");
                 missing = Missing(backend, rows, session.ActiveValueDate.Value, FuturesItiOrderedIngress.AllowsEntries, requiredContracts);

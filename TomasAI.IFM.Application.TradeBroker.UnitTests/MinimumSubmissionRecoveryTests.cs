@@ -13,6 +13,27 @@ public sealed class MinimumSubmissionRecoveryTests
     static readonly DateTime Now = new(2026, 12, 11, 15, 0, 0, DateTimeKind.Utc);
 
     [Fact]
+    public async Task FlatRepairedLedgerStillRequiresValidatedExpiryEvidenceBeforeOwnership()
+    {
+        var store = new InMemoryEmulatorLedgerStore();
+        var head = new EmulatorLedgerCheckpoint(Scenario.StartingCash, 0, 1, [], [], [], [], [],
+            IsolationScope: Scenario.IsolationScope, AccountAlias: Scenario.AccountAlias,
+            Quarantines: [new(Guid.NewGuid(), new('a', 64), ["historical"], 0, Now)]);
+        store.Save(head);
+        var broker = Broker(new EmulatorLedger(Scenario, new Clock(), store));
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            broker.CaptureSubmissionRecoveryAsync(new(Scenario.AccountAlias, 0, 0, 1000)).AsTask());
+        Assert.False((await broker.ReadSubmissionOwnershipAsync()).ExclusiveOwnerActive);
+        Assert.Throws<InvalidDataException>(() =>
+            new EmulatorLedger(Scenario, new Clock(), store).SettleDevelopmentExpiry(
+                Guid.NewGuid(), "unverified", new('b', 64), new('c', 64), new Dictionary<string, int>(), -8750));
+        var corrupted = new InMemoryEmulatorLedgerStore();
+        corrupted.Save(head with { ExpirySettlement = new(Guid.NewGuid(), new('a', 64), new('b', 64),
+            new('c', 64), new('d', 64), 1004677.20m, -8750, 231, new('e', 64)) });
+        Assert.Throws<InvalidDataException>(() => new EmulatorLedger(Scenario, new Clock(), corrupted));
+    }
+
+    [Fact]
     public async Task OwnershipInspectionDoesNotAdvanceAFenceAndReportsReleaseWithoutPretendingToRecoverOrders()
     {
         var ledger = new EmulatorLedger(Scenario, new Clock());

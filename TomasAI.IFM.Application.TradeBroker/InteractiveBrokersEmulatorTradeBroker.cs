@@ -68,6 +68,10 @@ public sealed class InteractiveBrokersEmulatorTradeBroker : ITradeBroker
         return new(value.AccountAlias, value.OwnerEpoch, value.BrokerGeneration, value.CommitRevision, value.ExclusiveOwnerActive, value.ObservedAtUtc);
     }
 
+    public async ValueTask<BrokerSubmissionRecovery> ReadSubmissionCoverageAsync(long ownerEpoch, int maximumRecords,
+        CancellationToken cancellationToken = default)
+        => TradeBrokerMapper.ToApplication(await _orders.ReadSubmissionCoverageAsync(ownerEpoch, maximumRecords, cancellationToken).ConfigureAwait(false));
+
     public async ValueTask<BrokerSubmissionRecovery> CaptureSubmissionRecoveryAsync(BrokerSubmissionRecoveryRequest request,
         CancellationToken cancellationToken = default)
     {

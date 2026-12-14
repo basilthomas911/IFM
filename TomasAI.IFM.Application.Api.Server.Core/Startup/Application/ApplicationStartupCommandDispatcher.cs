@@ -68,12 +68,22 @@ public sealed class ApplicationStartupCommandDispatcher(
         await DispatchAndObserveAsync(valueDate, stoppingToken).ConfigureAwait(false);
         // A host can remain up through a weekend or exchange maintenance. Session
         // authority and feed recovery alone do not reconcile Application lifecycle.
+        DateTimeOffset? retryAfter = null;
         while (await HostedServiceLifecycle.DelayAsync(TimeSpan.FromSeconds(1), timeProvider, stoppingToken).ConfigureAwait(false))
         {
             var session = marketSessionAuthority.Current;
             if (!session.IsValid) continue;
             if (session.ActiveValueDate is null) { sessionWasActive = false; continue; }
-            if (session.OperationalValueDate == valueDate && sessionWasActive) continue;
+            var failed = startupStatusStore.Current is { State: ApplicationLifecycleState.Failed } status &&
+                status.ValueDate == session.OperationalValueDate;
+            if (!failed) retryAfter = null;
+            if (session.OperationalValueDate == valueDate && sessionWasActive)
+            {
+                if (!failed) continue;
+                retryAfter ??= timeProvider.GetUtcNow().AddSeconds(30);
+                if (timeProvider.GetUtcNow() < retryAfter) continue;
+            }
+            retryAfter = null;
             if (!await bootstrapReadiness.IsHealthyAsync(stoppingToken).ConfigureAwait(false))
                 continue;
             // One bounded handoff per session; DispatchAndObserveAsync owns retries

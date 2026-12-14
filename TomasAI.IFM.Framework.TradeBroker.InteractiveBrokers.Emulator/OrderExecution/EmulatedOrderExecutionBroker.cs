@@ -10,6 +10,13 @@ public sealed class EmulatedOrderExecutionBroker(EmulatorLedger ledger) : IFrame
     public long Generation => ledger.Generation;
     public bool SupportsAcknowledgedSubmissionRecovery => true;
     public bool SupportsSubmissionOwnershipInspection => true;
+    public ValueTask<FrameworkSubmissionRecovery> ReadSubmissionCoverageAsync(long ownerEpoch, int maximumRecords,
+        CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return ValueTask.FromResult(ledger.ReadSubmissionCoverage(ownerEpoch, maximumRecords));
+    }
+
     public ValueTask<FrameworkSubmissionOwnership> ReadSubmissionOwnershipAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();

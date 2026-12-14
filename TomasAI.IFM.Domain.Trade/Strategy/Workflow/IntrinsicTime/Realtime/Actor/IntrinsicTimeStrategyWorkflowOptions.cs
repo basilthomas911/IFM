@@ -15,6 +15,9 @@ namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Realtime.Acto
 /// <summary>Controls live automatic ITI-trigger routing for the workflow skeleton.</summary>
 public sealed class IntrinsicTimeStrategyWorkflowOptions : TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.IIntrinsicTimeWorkflowStartPolicy
 {
+    [System.Text.Json.Serialization.JsonIgnore, Newtonsoft.Json.JsonIgnore]
+    public IEsDailySubmissionRoute? SubmissionRoute { get; set; }
+
     /// <summary>Gets or sets whether live ITI triggers may start workflow executions.</summary>
     public bool Enabled { get; set; }
     /// <summary>Explicit resident ES/Daily workload; excludes legacy automatic analysis and all-horizon preparation.</summary>

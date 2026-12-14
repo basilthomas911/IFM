@@ -116,6 +116,7 @@ public sealed partial class EmulatorLedger
     void RestoreCheckpoint(EmulatorLedgerCheckpoint checkpoint)
     {
         RestoreSubmissionRecovery(checkpoint);
+        expirySettlement = ValidateExpiryReceipt(checkpoint);
         if(checkpoint.CommitRevision<0||checkpoint.Sequence<0||checkpoint.Generation<1)throw new InvalidDataException("Invalid emulator checkpoint revision.");
         _historicalCash.Clear();
         _positionRecoveries.Clear();

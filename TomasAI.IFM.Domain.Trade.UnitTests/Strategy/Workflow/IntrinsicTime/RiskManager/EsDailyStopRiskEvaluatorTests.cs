@@ -167,6 +167,31 @@ public sealed partial class EsDailyStopRiskEvaluatorTests
         grant = grant with { DeploymentAuthorities = published.Select(value => value.Authority).ToArray() };
         var evaluator = new TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyPortfolioRiskEvaluator(
             grant.GrantId, generation, manifest, published);
+        var selection = command.SelectionResult.SelectionResult!;
+        var selectedEnvelope = StrategyStageResultEnvelope.CreateSelection(selection with
+            { SelectedCandidate = selection.SelectedCandidate! with { DeploymentKey = candidate.DeploymentKey } });
+        composition = composition with { DecisionContext = composition.DecisionContext with { SelectionResultHash = selectedEnvelope.PayloadSha256 } };
+        var neutral = candidate with { PortfolioId = 0,FundId = 0,CandidateHash = "" };
+        neutral = neutral with { CandidateHash = CompositionHash.Candidate(neutral) };
+        var view = new IntrinsicTimeStrategyWorkflowView
+        {
+            EntityId = command.WorkflowEntityId, WorkflowId = command.WorkflowId, WorkflowRevision = command.InputWorkflowRevision-1,
+            CorrelationId = command.CorrelationId, Status = WorkflowStrategyMachineStatus.Started,CurrentStage = StrategyWorkflowStage.RiskManagement,
+            ExpiresAtUtc = command.ExpiresAtUtc, RegimeDiscovery = new() { Result = command.RegimeResult },
+            MarketCondition = new() { Result = command.MarketConditionResult },TradeSelection = new() { Result = selectedEnvelope },
+            OrderComposition = new() { Result = StrategyStageResultEnvelope.CreateComposition(composition with { Candidate = neutral }),
+                SourceEventId = command.CompositionResult.ResultId },
+            CompositionExecution = new() { MarketSnapshot = command.MarketSnapshot }, DailyFuturesEntry = new() { EsDaily = command.EsDailyStopEvidence }
+        };
+        grant = grant with { BookId = 1,GrantRevision = 1,
+            Envelope = TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyPaperRoute.Envelope(published) };
+        var used = new CapacityUsed(CapacityScopeKind.Fund,FinancialScopeKeys.Fund(candidate.FundId),
+            CapacityMeasure.GrossNotional,CapacityUnit.Usd,0,64.25m,0);
+        Assert.Equal(grant.Envelope.GrossNotional-64.25m,
+            TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyPaperRoute.Envelope(published,[used]).GrossNotional);
+        command = TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyPaperRoute.Prepare(view,grant,published,
+            command.EvaluatedAtUtc,out var selected);
+        Assert.Equal(strategy,selected.Strategy);
         var decision = command.EsDailyStopEvidence!.Decision;
         var permit = new TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Command.Actor.EsDailyExecutionHostPermit();
         var producer = new TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyExecutionCommandProducer(

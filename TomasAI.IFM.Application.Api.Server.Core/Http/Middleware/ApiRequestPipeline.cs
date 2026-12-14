@@ -150,6 +150,14 @@ public static partial class CoreServiceRegistration
             logger.LogInformationEvent("ApiServer", "{Component}.{Method} " + "configure HTTP request pipeline...", nameof(CoreServiceRegistration), nameof(ConfigureRequestPipeline));
             if (app.Environment.IsDevelopment())
             {
+                app.MapGet("/health/es-daily-execution", (HttpContext http, CancellationToken token) =>
+                {
+                    http.Response.Headers.CacheControl = "no-store";
+                    if (http.Connection.RemoteIpAddress is not { } address || !System.Net.IPAddress.IsLoopback(address))
+                        return Task.FromResult<IResult>(Results.NotFound());
+                    return http.RequestServices.GetRequiredService<TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyExecutionStage>()
+                        .ReadAsync(token);
+                });
                 app.UseSwagger();
                 app.UseSwaggerUI(options =>
                 {

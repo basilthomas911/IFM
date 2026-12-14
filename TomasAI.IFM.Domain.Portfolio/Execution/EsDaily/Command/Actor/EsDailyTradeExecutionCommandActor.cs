@@ -476,10 +476,10 @@ public sealed class EsDailyTradeExecutionCommandActor : BaseEventSourceCommandAc
                 if (!calculated.Approved || calculated.Requirements is null ||
                     calculated.Evidence is not { PolicyId: var policyId, PolicyVersion: > 0, PublishedSourceEventId: > 0 } proof ||
                     policyId == Guid.Empty || proof.PolicyPayloadHash.Length != 64 || proof.RequirementsHash != calculated.Requirements.ContentHash ||
-                    proposal.Requirements.ContentHash.Length != 0 && calculated.Requirements.ContentHash != proposal.Requirements.ContentHash ||
-                    calculated.Requirements.ContentHash != TomasAI.IFM.Domain.Portfolio.CapacityReservation.Model.CapacityAdmissionModel.Hash(calculated.Requirements))
+                    proposal.Requirements.ContentHash.Length != 0 && calculated.Requirements.ContentHash != proposal.Requirements.ContentHash)
                     return new(cell.Command.CommandId, proposal.IntentId, "Rejected", calculated.Approved ? "CalculatedRiskMismatch" : calculated.Reason);
-                // The caller's claimed independent vector cannot confer permission. Only the owning policy result can.
+                // ComputeAdmission calls ValidateEnvelope on this exact vector, including its canonical
+                // hash, before allocation. Only the owner's calculated requirements can confer permission.
                 proposal = proposal with { Requirements = calculated.Requirements, IndependentlyDerivedRequirements = calculated.Requirements,
                     CalculatedRiskEvidence = calculated.Evidence };
                 opening = MessageOrigins.Copy(opening!, opening! with { Proposal = proposal });

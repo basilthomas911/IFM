@@ -1,3 +1,8 @@
+using TomasAI.IFM.Domain.Portfolio.CapacityReservation.Model;
+using TomasAI.IFM.Domain.Portfolio.Financial.Repository;
+using TomasAI.IFM.Domain.Portfolio.Shared.Financial;
+using TomasAI.IFM.Domain.Reference.Shared.ParameterSets;
+using TomasAI.IFM.Domain.Trade.Order.Broker.Realtime;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -24,6 +29,177 @@ namespace TomasAI.IFM.Domain.Portfolio.IntegrationTests.Persistence;
 
 public sealed partial class EsDailyStandingGrantIntegrationTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PhysicalSessionRestoresCommittedHistoryBeforeFencingAndDrainsBeforeReleasingLane(bool roundTrip)
+    {
+        var book = await Book(fourPolicies: true);
+        var command = Issue(book);
+        var deployments = book.Funds[0].Deployments;
+        var common = command.Body.Envelope;
+        var scopes = deployments.SelectMany(deployment => common.Exposures.Where(value => value.ScopeKind == CapacityScopeKind.Fund)
+            .Select(value => value with { ScopeKind = CapacityScopeKind.Deployment,
+                ScopeKey = FinancialScopeKeys.Deployment(deployment.Reference.DeploymentKey),
+                Amount = value.Measure == CapacityMeasure.LossCharge ? deployment.MaximumRiskPerTrade : value.Amount })).ToArray();
+        var envelope = common with { Exposures = [.. common.Exposures, .. scopes], ContentHash = "" };
+        envelope = envelope with { ContentHash = CapacityAdmissionModel.Hash(envelope) };
+        command = command with { Body = command.Body with { Envelope = envelope,
+            DeploymentAuthorities = deployments.Select(value => value.Reference).ToArray() } };
+        command = command with { InputSha256 = FinancialCanonicalHash.Request(command) };
+        EsDailyDevelopmentAccountBinding? binding = null;
+        if (roundTrip)
+        {
+            var alias = $"isolated-paper-{Guid.NewGuid():N}";
+            command = command with { Body = command.Body with { AccountAlias = alias } };
+            command = command with { InputSha256 = FinancialCanonicalHash.Request(command) };
+            binding = new(book.PortfolioId, book.BookId, command.Body.FundId, book.ExecutionAccountReference,
+                alias, command.Body.GrantId, command.Body.OwnerGeneration, command.Body.PolicyHash, command.Body.ExactContract);
+            await Assert.ThrowsAsync<FinancialOperationException>(() =>
+                new EsDailyStandingGrantStore(Transactions()).IssueAsync(command, envelope));
+            await Assert.ThrowsAsync<FinancialOperationException>(() =>
+                new EsDailyStandingGrantStore(Transactions(), binding with { FundId = -1 }).IssueAsync(command, envelope));
+        }
+        var grants = new EsDailyStandingGrantStore(Transactions(), binding);
+        var grant = (await grants.IssueAsync(command, envelope)).ToCommittedGrant();
+        Assert.Equal(grant.AccountAlias, (await grants.ReadActiveAsync(book.PortfolioId, grant.GrantId, default)).AccountAlias);
+        var memory = new InMemoryEmulatorLedgerStore();
+        var ledger = new EmulatorLedger(new(grant.AccountAlias, "USD", 1000, .65m, TimeSpan.FromSeconds(2)), new SystemEmulatorClock(),memory);
+        var wrapper = new TomasAI.IFM.Application.Api.Server.Core.Trading.Emulation.FrozenEmulatorOrderExecutionBroker(
+            new EmulatedOrderExecutionBroker(ledger), Substitute.For<TomasAI.IFM.Domain.MarketData.Shared.IFuturesMarketSessionAuthority>(),
+            new SystemEmulatorClock());
+        ITradeBroker broker = new InteractiveBrokersEmulatorTradeBroker(wrapper, new EmulatedBrokerAccount(ledger));
+        var profile = new EsDailySingleActorExecutionProfile
+        {
+            Enabled = true, GrantId = grant.GrantId, OwnerGeneration = grant.OwnerGeneration,
+            MinimumGrantRevision = grant.GrantRevision, ExactContract = grant.ExactContract,
+            PolicyManifestHash = grant.PolicyHash, PublishedPolicySourceEventId = 1
+        };
+        var bootstrap = new ActorSystemBootstrap();
+        bootstrap.RequireCoordinatedStartup(); bootstrap.Complete(); await bootstrap.ActivateAsync(default);
+        var context = Substitute.For<ICommandActorContext<EsDailyTradeExecutionCommandActor>>();
+        context.ActorId.Returns(new ActorMailboxId(ActorType.Command, EsDailyTradeExecutionCommandActor.ActorName));
+        var store = new EsDailyExecutionEventStore(fixture.EventSourceDb, Transactions());
+        await using var network = new TomasAI.IFM.IntegrationTesting.IsolatedIntegrationInfrastructure("esdailyowner");
+        await network.StartBrokerOnlyAsync();
+        await using var transport = new NatsClient(network.NatsUrl);
+        await transport.ConnectAsync();
+        var published = new List<long>();
+        var allocator = Substitute.For<TomasAI.IFM.Shared.Identity.ISequenceIdDbContext>();
+        var blocks = 0;
+        allocator.GetSequenceAllocationSizeAsync(Arg.Any<SequenceName>(), Arg.Any<CancellationToken>()).Returns(100L);
+        allocator.GetNextSequenceIdAsync(Arg.Any<SequenceName>(), Arg.Any<CancellationToken>())
+            .Returns(_ => (Interlocked.Increment(ref blocks) - 1) * 100L + 1);
+        using var generator = new TomasAI.IFM.Framework.SequenceId.Postgres.PostgresSequenceIdGenerator(allocator);
+        var identifiers = new TomasAI.IFM.Application.Identity.SequenceIdApi(generator);
+        Task<EsDailyExecutionSession> Start(EsDailySingleActorExecutionProfile settings) =>
+            EsDailyExecutionSession.StartAsync(settings, grant, Guid.NewGuid(), context, bootstrap, broker,
+                identifiers, new SuppliedSqlBoundaryRiskEvaluator(),
+                NullLogger<EsDailyTradeExecutionCommandActor>.Instance, store, new(Transactions(), broker),
+                transport.Connection, (events, _) => { published.AddRange(events.Select(e => e.Revision)); return Task.CompletedTask; }, default);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Start(profile with { Enabled = false }));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Start(profile with { OwnerGeneration = Guid.NewGuid() }));
+        Assert.Equal(0, blocks);
+        await using (var first = await Start(profile))
+        {
+            Assert.True(first.IsReady);
+            Assert.Equal(1, first.OwnerEpoch);
+            await Assert.ThrowsAsync<IOException>(() => Start(profile));
+            Assert.Equal(3 * profile.IdentifierBlocksPerPool, blocks);
+            Assert.Null(first.RefillFailure);
+            var head = (await broker.ReadSubmissionOwnershipAsync()).CommitRevision;
+            using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            while (first.DurableRevision < 4 && first.Failure is null) await Task.Delay(20, deadline.Token);
+            Assert.Null(first.Failure);
+            Assert.True(first.IsReady);
+            Assert.Equal(head, (await broker.ReadSubmissionOwnershipAsync()).CommitRevision);
+            await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+                await broker.ReadSubmissionCoverageAsync(first.OwnerEpoch + 1, 1000));
+            if (roundTrip)
+            {
+                var now = DateTime.UtcNow;
+                var opening = new SubmitEsDailyOpeningCommand { CommandId = Guid.NewGuid(), EntityId = new(grant.Lane),
+                    Subject = new(ActorType.Command, SubmitEsDailyOpeningCommand.Actor, SubmitEsDailyOpeningCommand.Verb, grant.Lane),
+                    OwnerGeneration = grant.OwnerGeneration, Proposal = new() { IntentId = Guid.NewGuid(), DecisionId = Guid.NewGuid(),
+                        ConsumptionKey = "physical-session", Contract = grant.ExactContract, RootSymbol = "ES", Horizon = "Daily",
+                        Strategy = EsDailyExecutionPolicy.MorningBull, SignedQuantity = 1, LimitPrice = 10,
+                        PolicyHash = grant.PolicyHash, BrokerOwnerEpoch = first.OwnerEpoch,
+                        SnapshotRevision = head, EvidenceAtUtc = now, ValidUntilUtc = now.AddSeconds(2),
+                        Requirements = grant.Envelope, IndependentlyDerivedRequirements = grant.Envelope,
+                        PayloadHash = new('c', 64), SourceOrdinal = 1 } };
+                async Task Fill(int count, decimal price)
+                {
+                    BrokerSubmissionRecovery coverage;
+                    do
+                    {
+                        await Task.Delay(10, deadline.Token);
+                        coverage = await broker.ReadSubmissionCoverageAsync(first.OwnerEpoch, 1000, deadline.Token);
+                    } while (coverage.Orders.Length < count);
+                    var request = Assert.Single(coverage.Orders, x => !x.Filled).Request;
+                    Assert.True(ledger.TryMatch(request.BrokerOrderId,
+                        [new(grant.ExactContract, price, price, 10, 10, DateTime.UtcNow, 1, count)]));
+                }
+                await transport.Connection.PublishAsync(opening.Subject.ToString(), opening,
+                    serializer: NatsMessagePackSerializer<SubmitEsDailyOpeningCommand>.Default);
+                await Fill(1, 10);
+                var held = await broker.GetAccountSnapshotAsync();
+                while ((await store.LoadAsync(grant.Lane, deadline.Token)).Exposure?.SnapshotRevision != held.SourceSequence)
+                {
+                    Assert.Null(first.Failure);
+                    await Task.Delay(40, deadline.Token);
+                }
+                var closing = await first.SubmitClosingAsync(Guid.NewGuid(), EsDailyExecutionPolicy.MorningBull, 2, 11);
+                Assert.Equal("Accepted", closing.Outcome);
+                Assert.NotEmpty(closing.BrokerOrderId);
+                await Fill(2, 11);
+                var flat = await broker.GetAccountSnapshotAsync();
+                Assert.Empty(flat.Positions);
+                Assert.Equal(1048.70m, flat.CashBalance);
+                var ledgerIds = Substitute.For<TomasAI.IFM.Application.Identity.ISequenceIdApi>();
+                ledgerIds.GetSequenceIdAsync(Arg.Any<SequenceName>(),Arg.Any<CancellationToken>())
+                    .Returns(_ => Random.Shared.NextInt64(100000,long.MaxValue));
+                var accounting = new EsDailyFillAccounting(Transactions(),new(ledgerIds));
+                var history = await broker.ReadSubmissionCoverageAsync(first.OwnerEpoch,1000);
+                Assert.Equal(2,await accounting.ReconcileAsync(grant,history,deadline.Token));
+                Assert.Equal(0,await accounting.ReconcileAsync(grant,history,deadline.Token));
+                Assert.Equal(flat.CashBalance,await Cash(book));
+                await using var bridge = new BrokerOrderObservationBridge(broker,Substitute.For<IActorSupervisor>(),
+                    NullLogger<BrokerOrderObservationBridge>.Instance);
+                await bridge.StartAsync();
+                var last = Array.FindLastIndex(history.Observations,x => x.Kind != BrokerObservationKind.AccountSnapshot);
+                while (memory.Load()!.PublishedOrderObservationCount <= last) await Task.Delay(10,deadline.Token);
+                await bridge.StopAsync();
+                flat = await broker.GetAccountSnapshotAsync();
+                Assert.Equal(0,await accounting.ReconcileAsync(grant,await broker.ReadSubmissionCoverageAsync(first.OwnerEpoch,1000),deadline.Token));
+                while ((await store.LoadAsync(grant.Lane, deadline.Token)).Exposure?.SnapshotRevision != flat.SourceSequence)
+                {
+                    Assert.Null(first.Failure);
+                    await Task.Delay(40, deadline.Token);
+                }
+            }
+        }
+        Assert.False((await store.LoadAsync(grant.Lane)).Armed);
+        var previous = published.Last();
+        await using (var next = await Start(profile))
+        {
+            Assert.True(next.IsReady);
+            Assert.Equal(2, next.OwnerEpoch);
+            Assert.True(next.DurableRevision >= previous + 2);
+        }
+        Assert.Equal(Enumerable.Range(1, published.Count).Select(i => (long)i), published);
+        Assert.False((await store.LoadAsync(grant.Lane)).Armed);
+        Assert.Equal(3 * profile.IdentifierBlocksPerPool, blocks);
+        Assert.Equal(roundTrip ? 2 : 0, ledger.Journal.Count(operation => operation.Kind == "Place"));
+        Assert.Empty((await store.LoadAsync(grant.Lane)).Holds);
+        var retirement = Retire(book,grant.GrantId);
+        retirement = retirement with { ExpectedFinancialRevision = roundTrip ? 4 : 2,
+            Body = retirement.Body with { ExpectedBrokerOwnerEpoch = 2 } };
+        retirement = retirement with { InputSha256 = FinancialCanonicalHash.Request(retirement) };
+        await new EsDailyStandingGrantRetirement(Transactions(),broker).RetireAsync(retirement);
+        Assert.Null(await grants.FindActiveAsync(book.PortfolioId,grant.GrantId,default));
+        Assert.False((await broker.ReadSubmissionOwnershipAsync()).ExclusiveOwnerActive);
+    }
+
     [Fact]
     public async Task AcknowledgedSubmissionHasZeroProviderSqlWhileItsSeparateSourceWriterReallyCommits()
     {
@@ -137,8 +313,7 @@ public sealed partial class EsDailyStandingGrantIntegrationTests
                 Assert.Equal(1, subscription.Malformed); // Negative control proves this same payload fails decoding while idle.
                 using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
                 while (buffer.DurableRevision < actor.StateRevision) await Task.Delay(5, deadline.Token);
-                while (!observations.Values.Any(value => value.Trace == submissionTrace && value.Role == "background_persistence"))
-                    await Task.Delay(1, deadline.Token);
+                Assert.Contains(observations.Values, value => value.Trace == submissionTrace && value.Role == "background_persistence");
             }
             bool InRole(SqlBoundarySpan span, string role)
             {

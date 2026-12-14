@@ -74,7 +74,7 @@ public sealed partial class EsDailyStopRiskEvaluatorTests
         // inside a $1m synthetic account; this is not a margin-policy or real financial-ledger qualification.
         const decimal accountCash = 1_000_000m;
         var grant = prepared.Grant with { BookId = 1, GrantRevision = 1, InitialAccountCash = accountCash,
-            MaximumConsumedIntents = 100, Envelope = requirements,
+            MaximumConsumedIntents = 100, Envelope = prepared.Grant.Envelope,
             Limits = requirements.Exposures.Select(value => new CapacityLimit(value.ScopeKind, value.ScopeKey,
                 value.Measure, value.Unit, Math.Abs(value.Amount))).ToArray() };
         var ledger = new EmulatorLedger(new(grant.AccountAlias, "USD", accountCash, .65m, TimeSpan.FromSeconds(2)), clock);

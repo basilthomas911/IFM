@@ -13,16 +13,49 @@ namespace TomasAI.IFM.Domain.Portfolio.Shared.Financial;
 public static class FinancialCanonicalHash
 {
     /// <summary>One canonical requirement-vector identity shared by Risk, financial admission and clients.</summary>
-    public static string Requirements(CapacityRequirements value) 
+    public static string Requirements(CapacityRequirements value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        return Compute(value with
-    {
-        ContentHash = string.Empty,
-        Exposures = value.Exposures.OrderBy(x => x.ScopeKind).ThenBy(x => x.ScopeKey, StringComparer.Ordinal)
-            .ThenBy(x => x.Measure).ThenBy(x => x.Unit).ToArray()
-    });
+        var ordered = value with
+        {
+            ContentHash = string.Empty,
+            Exposures = value.Exposures.OrderBy(x => x.ScopeKind).ThenBy(x => x.ScopeKey, StringComparer.Ordinal)
+                .ThenBy(x => x.Measure).ThenBy(x => x.Unit).ToArray()
+        };
+        // The vector contains only strings, integers, enums and decimals. Emit canonical bytes directly
+        // without materializing a JSON DOM and sorting every exposure's property names on each submission.
+        return Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(ordered, VectorOptions)));
     }
+
+    static readonly JsonSerializerOptions VectorOptions = CreateVectorOptions();
+
+    static JsonSerializerOptions CreateVectorOptions()
+    {
+        var resolver = new DefaultJsonTypeInfoResolver();
+        resolver.Modifiers.Add(info =>
+        {
+            if (info.Type != typeof(CapacityRequirements) && info.Type != typeof(CapacityExposure)) return;
+            var order = 0;
+            foreach (var property in info.Properties.OrderBy(p => p.Name, StringComparer.Ordinal))
+                property.Order = order++;
+        });
+        return new() { TypeInfoResolver = resolver, Converters = { new CanonicalDecimalWriter() } };
+    }
+
+    sealed class CanonicalDecimalWriter : JsonConverter<decimal>
+    {
+        public override decimal Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+            => reader.GetDecimal();
+
+        public override void Write(Utf8JsonWriter writer, decimal value, JsonSerializerOptions options)
+        {
+            Span<byte> bytes = stackalloc byte[48];
+            if (!value.TryFormat(bytes, out var written, "G29", CultureInfo.InvariantCulture))
+                throw new JsonException("Failed to format capacity amount.");
+            writer.WriteRawValue(bytes[..written], skipInputValidation: true);
+        }
+    }
+
     static readonly JsonSerializerOptions Options = CreateOptions();
     static JsonSerializerOptions CreateOptions()
     {

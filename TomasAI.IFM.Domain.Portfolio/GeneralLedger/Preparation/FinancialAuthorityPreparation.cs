@@ -12,7 +12,7 @@ public sealed class FinancialAuthorityPreparation(FinancialAuthorityPreparationS
 {
     readonly TimeProvider businessClock = timeProvider ?? TimeProvider.System;
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "S3267", Justification = "Perform lifecycle or preparation operations sequentially with cancellation and failure handling at each item; retain explicit ordered awaits.")]
-    public async Task<FinancialRead<FinancialAuthorityDraft>> PrepareAsync(FinancialReadScope scope, PrepareFinancialAuthorityRequest request, CancellationToken token)
+    public async Task<FinancialRead<FinancialAuthorityDraft>> PrepareAsync(FinancialReadScope scope, PrepareFinancialAuthorityRequest request, CancellationToken token, EsDailyPaperAuthorityWindow? window = null)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(scope);
@@ -40,7 +40,7 @@ public sealed class FinancialAuthorityPreparation(FinancialAuthorityPreparationS
 
         var policies = portfolio.Current?.ActivePolicyId is> 0 ? await (sources.LoadPolicyAsync(new(scope.PortfolioId, portfolio.Current.ActivePolicyId), token)).ConfigureAwait(false) : null;
         var now = businessClock.GetUtcNow().UtcDateTime;
-        var draft = FinancialAuthorityPreparationModel.Create(snapshot, portfolio, funds, policies, definitions, request.PermitNewSpending, now);
+        var draft = FinancialAuthorityPreparationModel.Create(snapshot, portfolio, funds, policies, definitions, request.PermitNewSpending, now, window);
         return new(FinancialReadStatus.Found, draft, snapshot.Revision, now);
     }
 }

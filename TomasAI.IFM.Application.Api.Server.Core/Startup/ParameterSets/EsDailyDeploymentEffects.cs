@@ -185,6 +185,19 @@ public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActo
             Subject = new(ActorType.Command, ActivateEsDailySessionCommand.Actor, ActivateEsDailySessionCommand.Verb, r.SessionId.Format()) };
     }
 
+    internal async Task<ParameterVersionRef> PublishExecutionAsync(EsDailyDeploymentDefinition deployment,
+        EsDailyPortfolioParameterSet profile, DateTime open, CancellationToken token)
+    {
+        var result = await PublishAsync(deployment.Id,ParameterSetValue.From(profile),token);
+        var qualified = deployment with { Request = deployment.Request with {
+            Activation = deployment.Request.Activation with { RthOpenUtc = open } } };
+        if (executionCatalog == null) throw new InvalidOperationException("ES_DAILY.CATALOG_REQUIRED");
+        await executionCatalog.PublishMarketPermissionsAsync(qualified,result,token);
+        if (!await executionCatalog.VerifyMarketPermissionsAsync(qualified,result,token))
+            throw new InvalidOperationException("ES_DAILY.INVALID_PERMISSIONS");
+        return result;
+    }
+
     async Task<ParameterVersionRef> PublishAsync(EsDailyDeploymentId deployment, ParameterSetValue value, CancellationToken token)
     {
         var state = await StateAsync(value.SetId, token).ConfigureAwait(false);
