@@ -10,6 +10,73 @@ namespace TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Persistence;
 /// <summary>Off-path keyed source persistence. No reference to this repository belongs in submission processing.</summary>
 public sealed class EsDailyExecutionEventStore(IEventSourceActorDbReadContext reads, IPostgresEventTransaction transactions)
 {
+    public const int SourcePageSize = 512;
+
+    /// <summary>Finds an original reservation without imposing a limit on the lifetime of an account lane.</summary>
+    public static async Task<EsDailyTradeExecutionChangedEvent?> FindReservationAsync(IEventSourceActorDbReadContext reads,
+        string lane, Guid commandId, Guid intentId, CancellationToken token)
+    {
+        var stream = ValidateLane(lane);
+        if (commandId != Guid.Empty)
+        {
+            var rows = await reads.FindAggregateEventsAsync(stream, commandId, token).ConfigureAwait(false);
+            if (rows.Count == 0) return null;
+            if (rows.Count != 1) throw new InvalidDataException("ES_DAILY.SUBMISSION_COMMAND_CONFLICT");
+            var fact = Decode(rows[0], stream, rows[0].StreamVersion);
+            if (fact.CommandId != commandId || fact.Transition != EsDailyExecutionTransition.Reserved)
+                throw new InvalidDataException("ES_DAILY.SUBMISSION_COMMAND_CONFLICT");
+            return fact;
+        }
+        if (intentId == Guid.Empty) throw new ArgumentException("A receipt or intent identity is required.");
+        // The monitor knows the broker operation identity. Search newest-first, a bounded page at a time.
+        var through = await reads.GetCommittedStreamVersionAsync(stream, token).ConfigureAwait(false);
+        while (through > 0)
+        {
+            token.ThrowIfCancellationRequested();
+            var after = Math.Max(0, through - SourcePageSize);
+            var page = await ReadRangeAsync(reads, stream, after, through, token).ConfigureAwait(false);
+            var found = page.SingleOrDefault(x => x.Transition == EsDailyExecutionTransition.Reserved && x.Hold?.IntentId == intentId);
+            if (found is not null) return found;
+            through = after;
+        }
+        return null;
+    }
+
+    /// <summary>The submission worker emits its outcome immediately after its reservation while holding the cell gate.</summary>
+    public static async Task<EsDailyTradeExecutionChangedEvent?> ReadOutcomeAsync(IEventSourceActorDbReadContext reads,
+        string lane, EsDailyTradeExecutionChangedEvent reserved, CancellationToken token)
+    {
+        var stream = ValidateLane(lane);
+        var head = await reads.GetCommittedStreamVersionAsync(stream, token).ConfigureAwait(false);
+        if (head <= reserved.Revision) return null;
+        var row = (await ReadRangeAsync(reads, stream, reserved.Revision, checked(reserved.Revision + 1), token).ConfigureAwait(false)).Single();
+        if (row.IntentId != reserved.Hold?.IntentId || row.OwnerGeneration != reserved.OwnerGeneration ||
+            row.Transition is not (EsDailyExecutionTransition.Accepted or EsDailyExecutionTransition.Refused or
+                EsDailyExecutionTransition.Unresolved or EsDailyExecutionTransition.Aborted))
+            throw new InvalidDataException("ES_DAILY.SUBMISSION_OUTCOME_MISMATCH");
+        return row;
+    }
+
+    static EsDailyTradeExecutionChangedEvent Decode(EventStreamReadModel row, string stream, long revision)
+    {
+        if (row.EventVersion <= 0 || row.StreamVersion != revision || row.ToDomainEvent() is not EsDailyTradeExecutionChangedEvent fact ||
+            fact.Revision != revision || fact.AggregateId != stream)
+            throw new InvalidDataException("ES_DAILY.SOURCE_HISTORY_INCOMPLETE_OR_UNBOUNDED");
+        return fact with { EventId = row.EventVersion };
+    }
+
+    static async Task<EsDailyTradeExecutionChangedEvent[]> ReadRangeAsync(IEventSourceActorDbReadContext reads,
+        string stream, long after, long through, CancellationToken token)
+    {
+        var window = await reads.ReadAggregateCheckpointWindowAsync(stream, stream + ".Snapshot", token,
+            through: through, replayAfter: after).ConfigureAwait(false);
+        if (window.Head != through || window.Rows.Count != through - after || window.Rows.Count > SourcePageSize)
+            throw new InvalidDataException("ES_DAILY.SOURCE_HISTORY_INCOMPLETE_OR_UNBOUNDED");
+        var revision = after;
+        return window.Rows.Select(row => row.Head == through && row.Kind == AggregateCheckpointRowKind.SourceEvent && row.Event is {} original
+            ? Decode(original, stream, ++revision) : throw new InvalidDataException("ES_DAILY.SOURCE_HISTORY_INCOMPLETE_OR_UNBOUNDED")).ToArray();
+    }
+
     /// <summary>Reads original sources through one committed head, including facts preceding checkpoints.</summary>
     public Task<EsDailyTradeExecutionChangedEvent[]> ReadSourcesAsync(string lane,int maximum,CancellationToken token = default)
         => ReadOriginalSourcesAsync(reads,lane,maximum,token);
@@ -35,10 +102,14 @@ public sealed class EsDailyExecutionEventStore(IEventSourceActorDbReadContext re
         return sources.ToArray();
     }
 
-    public async Task<EsDailyTradeExecutionCommandState> LoadAsync(string lane, CancellationToken token = default)
+    public Task<EsDailyTradeExecutionCommandState> LoadAsync(string lane, CancellationToken token = default, long through = long.MaxValue)
+        => LoadCommittedAsync(reads, lane, token, through);
+
+    public static async Task<EsDailyTradeExecutionCommandState> LoadCommittedAsync(IEventSourceActorDbReadContext reads,
+        string lane, CancellationToken token = default, long through = long.MaxValue)
     {
         var stream = ValidateLane(lane);
-        var window = await reads.ReadAggregateCheckpointWindowAsync(stream, stream + ".Snapshot", token).ConfigureAwait(false);
+        var window = await reads.ReadAggregateCheckpointWindowAsync(stream, stream + ".Snapshot", token, through: through).ConfigureAwait(false);
         var checkpointRows = window.Rows.Where(x => x.Kind == AggregateCheckpointRowKind.IndexedCheckpoint).ToArray();
         if (checkpointRows.Length > 1) throw new InvalidDataException("Multiple owner checkpoints in a keyed recovery window.");
         EsDailyTradeExecutionCheckpointEvent? checkpoint = null;

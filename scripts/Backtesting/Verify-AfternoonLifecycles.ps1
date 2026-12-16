@@ -8,6 +8,7 @@ param(
     [switch]$Resume
 )
 $ErrorActionPreference='Stop'
+. "$PSScriptRoot/New-QualificationAttempt.ps1"
 if(Test-Path -LiteralPath $OutputDirectory){if(!$Resume){throw 'A new qualification output directory is required, or use -Resume for verified completed cases.'}}
 else {if($Resume){throw 'Resume requires an existing matrix.'};New-Item -ItemType Directory -Path $OutputDirectory | Out-Null}
 $cases=Get-Content -LiteralPath $CasesPath -Raw | ConvertFrom-Json
@@ -33,15 +34,19 @@ if($Resume){
         $BaselineOriginals=$saved.Originals
     }
 }
+else {
+    @{Version=1;Completed=0;Expected=4;AllPassed=$false;Cases=@()} | ConvertTo-Json -Depth 10 | Set-Content (Join-Path $OutputDirectory 'matrix-proof.json')
+}
 foreach($case in $cases){
     $name=$case.QualificationCase
     if($results.Case -contains $name){continue}
     if($name -notmatch '^Afternoon(BullFade|BearExtension)(Profit|Loss)\.SingleActor\.v[12]$'){throw 'Unknown afternoon qualification case.'}
-    $directory=Join-Path $OutputDirectory ($name -replace '\.SingleActor\.v[12]$','')
-    New-Item -ItemType Directory -Path $directory | Out-Null
+    $attempt=New-QualificationAttempt -OutputDirectory $OutputDirectory -CaseDirectory ($name -replace '\.SingleActor\.v[12]$','') `
+        -OriginalsName ('originals-'+$shortNames[($name -replace '\.v2$','.v1')])
+    $directory=$attempt.Directory
     $reportPath=Join-Path $directory 'standard-driver-report.json'
     # Keep deeply nested owner journals below Windows MAX_PATH without changing system settings.
-    $originals=Join-Path $OutputDirectory ('originals-'+$shortNames[($name -replace '\.v2$','.v1')])
+    $originals=$attempt.Originals
     $policy=if($name -like 'AfternoonBullFade*'){'ES.Daily.AfternoonBull.ExtensionFade.v1'}else{'ES.Daily.AfternoonBear.ExtensionShort.v1'}
     Write-Output "Starting $name with fresh state and reused history."
     & "$PSScriptRoot/Verify-IFMBacktestingRun.ps1" -ConfigurationPath $ConfigurationPath `

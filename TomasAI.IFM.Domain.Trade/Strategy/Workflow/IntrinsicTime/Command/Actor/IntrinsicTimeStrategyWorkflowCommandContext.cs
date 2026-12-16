@@ -52,6 +52,7 @@ public sealed class IntrinsicTimeStrategyWorkflowCommandContext : CommandActorCo
     public bool OpeningExecutionsEnabled { get; }
     public IntrinsicTimeStrategyWorkflowOptions WorkflowOptions { get; }
     public Runtime.WorkflowCalculationRuntime DecisionRuntime => Container.Resolve<Runtime.WorkflowCalculationRuntime>();
+    public Realtime.WorkflowPublicationJournal WorkflowPublications => Container.Resolve<Realtime.WorkflowPublicationJournal>();
     /// <inheritdoc/>
     public ILogger<IntrinsicTimeStrategyWorkflowCommandActor> Logger { get; }
     /// <inheritdoc/>

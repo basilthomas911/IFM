@@ -22,15 +22,14 @@ public sealed class EsDailySubscriptionOwnershipVerifier(IDbContextFactory datab
         if(entry is null || state.ExecutionGrantId==Guid.Empty || string.IsNullOrWhiteSpace(account) || state.RiskManagement.SourceEventId==Guid.Empty)
             throw new InvalidDataException("ES_DAILY.SUBSCRIPTION.OWNER_BINDING_MISSING");
         var lane=$"Emulator/{Uri.EscapeDataString(account)}/ES/Daily";
-        var sources=await EsDailyExecutionEventStore.ReadOriginalSourcesAsync(events,lane,100000,token).ConfigureAwait(false);
-        var reserved=sources.SingleOrDefault(x => x.Transition==EsDailyExecutionTransition.Reserved && x.CommandId==state.RiskManagement.SourceEventId);
-        var accepted=reserved?.Hold is not {} reservation ? null : sources.SingleOrDefault(x => x.Transition==EsDailyExecutionTransition.Accepted && x.IntentId==reservation.IntentId);
-        if(reserved?.Proposal is not {} proposal || accepted is null)
+        var reserved=await EsDailyExecutionEventStore.FindReservationAsync(events,lane,state.RiskManagement.SourceEventId,Guid.Empty,token).ConfigureAwait(false);
+        var accepted=reserved is null ? null : await EsDailyExecutionEventStore.ReadOutcomeAsync(events,lane,reserved,token).ConfigureAwait(false);
+        if(reserved?.Proposal is not {} proposal || accepted?.Transition != EsDailyExecutionTransition.Accepted)
             throw new InvalidOperationException("ES_DAILY.SUBSCRIPTION.ACCEPTANCE_NOT_COMMITTED");
-        var grant=sources.Where(x => x.Revision<reserved.Revision && x.Grant?.GrantId==state.ExecutionGrantId).LastOrDefault()?.Grant;
+        var grant=(await EsDailyExecutionEventStore.LoadCommittedAsync(events,lane,token,through:reserved.Revision-1).ConfigureAwait(false)).Grant;
         var original=grant is null ? null : await events.GetEventLogByEventIdAsync(grant.CommittedEventId,token).ConfigureAwait(false);
         var calculation=MessagePackSerializer.Deserialize<ExecuteRiskManagementPipelineCommand>(proposal.RiskCalculationInput);
-        if(grant is null || original?.ToDomainEvent() is not EsDailyStandingGrantIssuedEvent issued ||
+        if(grant is null || grant.GrantId != state.ExecutionGrantId || original?.ToDomainEvent() is not EsDailyStandingGrantIssuedEvent issued ||
             FinancialCanonicalHash.Compute((issued with { EventId=grant.CommittedEventId }).ToCommittedGrant())!=FinancialCanonicalHash.Compute(grant) ||
             grant.Lane!=lane || grant.AccountAlias!=account || grant.OwnerGeneration!=reserved.OwnerGeneration ||
             accepted.OwnerGeneration!=grant.OwnerGeneration || reserved.Hold is not { IsClosing:false } hold ||

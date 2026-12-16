@@ -23,8 +23,11 @@ public static class WorkflowPublicationDelivery
     public static Guid Key(IntrinsicTimeStrategyWorkflowView intent,string purpose="terminal")=>new(SHA256.HashData(Encoding.UTF8.GetBytes($"WorkflowOutput/v1/{intent.EntityId.Format()}/{intent.WorkflowId}/{intent.CurrentStage}/{intent.WorkflowRevision}/{purpose}")).AsSpan(0,16));
     public static string Digest(IntrinsicTimeStrategyWorkflowView intent)=>WorkflowRequestHash.Compute(intent);
     internal static bool IsFinancial(WorkflowPublication item)=>IsFinancial(item.Intent,item.Command);
+    internal static bool HasPendingFinancialOutput(WorkflowPublicationJournal? journal,IntrinsicTimeStrategyWorkflowView view) =>
+        journal?.Find(Key(view)) is { Disposition:WorkflowPublicationDisposition.Pending } saved && IsFinancial(saved);
     internal static bool IsFinancial(IntrinsicTimeStrategyWorkflowView intent,ICommand<IntrinsicTimeStrategyWorkflowEntityId> command) =>
-        intent.RequiresFinancialRecovery || command is CompleteRiskManagementCommand{EntryCommit:not null}
+        intent.RequiresFinancialRecovery || command is CompleteRiskManagementCommand { SubmissionReceipt: var receipt } && receipt != Guid.Empty
+            || command is CompleteRiskManagementCommand{EntryCommit:not null}
             or CompleteRiskManagementCommand{PortfolioDecision:not null}
             or CompleteTradeSelectionReservationCommand or AdvanceRiskFinancialHandoffCommand;
     public static async ValueTask<bool> RecoverAsync(IIntrinsicTimeStrategyWorkflowRealtimeContext context,IntrinsicTimeStrategyWorkflowView intent,string purpose="terminal")
@@ -83,6 +86,11 @@ public static class WorkflowPublicationDelivery
         {
             var resolved=await owner.ReconcileAsync(item,context,deadline.Token).ConfigureAwait(false);
             if(resolved is{} disposition){context.Publications!.Confirm(item.Key,disposition);return;}
+        }
+        if(item.Command is CompleteRiskManagementCommand { SubmissionReceipt:var receipt } && receipt!=Guid.Empty)
+        {
+            var route=context.Options.SubmissionRoute ?? throw new IOException("Single actor receipt owner is not ready; retain financial output.");
+            await route.RecoverReceiptAsync(item.Intent,receipt,deadline.Token).ConfigureAwait(false);
         }
         // The original live command is retained by the journal for reference-identity guarded approvals.
         var financial=IsFinancial(item);

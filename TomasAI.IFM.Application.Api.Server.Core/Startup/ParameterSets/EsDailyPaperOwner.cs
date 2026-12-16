@@ -175,7 +175,7 @@ public sealed partial class EsDailyPaperOwner(IServiceProvider services, IHostEn
                 ActorSystemBootstrap.For(supervisor),broker,identifiers,evaluator,services.GetRequiredService<ILogger<EsDailyTradeExecutionCommandActor>>(),
                 new(databases.ActorEventSourceDb,tx),new(tx,broker),network.Connection,(_,_) => Task.CompletedTask,ct,clock,replay?.Scheduler);
             var session = await Start(token);
-            var route = new EsDailyPaperRoute(grant,session,policies,id,publication,plan.ExpectedAssignmentRevision+1,clock,logger);
+            var route = new EsDailyPaperRoute(grant,session,policies,id,publication,plan.ExpectedAssignmentRevision+1,clock,logger,databases.ActorEventSourceDb);
             workflow.SubmissionRoute = route;
             running = new(id,publication,grant,session,flatten,route,Start);
             Failure = null;
