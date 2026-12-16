@@ -33,6 +33,16 @@ def save(path,data):
  with path.open('xb') as f:f.write(data)
 
 def scenario_knots(kind):
+ if kind.startswith('afternoon-bull-fade-'):
+  return [(18,30,0,6000),(18,31,0,5985),(18,32,0,6000),(18,33,0,6010.25),
+      (18,34,0,6005 if kind.endswith('profit') else 6020.25)]
+ if kind.startswith('afternoon-bear-extension-'):
+  return [(18,30,0,6000),(18,31,0,5985),(18,32,0,5982),(18,32,30,5979),
+      (18,32,40,5976),(18,32,50,5973),(18,33,0,5969.75),
+      (18,34,0,5962.25 if kind.endswith('profit') else 5984.75)]
+ # The original detector advances an upward structural anchor only above one
+ # full threshold. The explicit extra tick establishes the later downward DC.
+ if kind=='morning-bear':return [(14,30,0,6000),(14,31,0,6015.25),(14,32,0,6000),(14,33,0,5992.5),(14,34,0,5984.5)]
  if kind=='morning-bull':return [(14,30,0,6000),(14,31,0,5985),(14,32,0,6000),(14,33,0,6002.5),(14,34,0,6010.25)]
  if kind=='bull-fade':return [(18,0,0,6000),(18,1,0,5985),(18,2,0,6000),(18,30,0,6010.25),(18,31,0,6005)]
  if kind=='bear-extension':return [(18,29,0,6000),(18,29,10,5985),(18,29,20,5982),(18,29,25,5979),(18,29,30,5976),(18,29,40,5973),(18,29,50,5970),(18,29,55,5969.75),(18,30,0,5967),(18,31,0,5959.5)]
@@ -69,18 +79,24 @@ def business_prices(day,suffix,end,kind):
   yield at,price
   at+=dt.timedelta(seconds=1)
 
-def author(base,output,kind):
+def author(base,output,kind,pressure_history=False):
  day=dt.date(2026,11,4);initial=dt.datetime(2026,11,3,23,tzinfo=UTC)
- hour=14 if kind=='morning-bull' else 17; minute=25 if kind=='morning-bull' else 55
+ morning=kind in ('morning-bull','morning-bear');afternoon=kind.startswith('afternoon-')
+ hour=14 if morning else 18 if afternoon else 17; minute=0 if afternoon and pressure_history else 25 if morning or afternoon else 55
  suffix=dt.datetime.combine(day,dt.time(hour,minute),UTC);business=suffix+dt.timedelta(milliseconds=100)
- end=dt.datetime.combine(day,dt.time(14,38) if kind=='morning-bull' else dt.time(18,38),UTC)
- direction=-1 if kind=='bear-extension' else 1
+ end=dt.datetime.combine(day,dt.time(14,35) if kind=='morning-bear' else dt.time(14,38) if morning else dt.time(18,35) if afternoon else dt.time(18,38),UTC)
+ direction=-1 if kind in ('bear-extension','morning-bear') or kind.startswith('afternoon-bear-') else 1
+ amplitude=24 if kind=='morning-bear' else 5 # ticks: authored 12-point true range for ATR>=10
  root=output/kind;root.mkdir(parents=True,exist_ok=False)
  warm_start=dt.datetime(2026,10,1,tzinfo=UTC);warm_end=suffix+dt.timedelta(minutes=5)
  count=int((warm_end-warm_start).total_seconds()/60);records=[];rows=[]
  for i in range(count):
   at=warm_start+dt.timedelta(minutes=i);close=6000-direction*((count-i+4)//5)*.25
-  raw,values=bar(at,close,direction);records.append(raw)
+  raw,values=bar(at,close,direction)
+  if kind=='morning-bear':
+   q=int(close*4)*TICK;values=(q-direction*TICK,q+amplitude*TICK,q-amplitude*TICK,q,600)
+   raw=struct.pack('<BBHIQqqqqQ',14,33,1,10252,ns(at),*values)
+  records.append(raw)
   rows.append({'hd':{'ts_event':str(ns(at)),'rtype':33,'publisher_id':1,'instrument_id':10252},**dict(zip(('open','high','low','close','volume'),map(str,values)))})
  original=root/'SYNTHETIC-controlled-warmup.ohlcv-1m.dbn';save(original,metadata(6,ns(warm_start),ns(warm_end))+b''.join(records));original_ref=file_ref(original)
  prepared=root/'SYNTHETIC-controlled-warmup.prepared.jsonl'
@@ -101,7 +117,7 @@ def author(base,output,kind):
    # The original minute O/H/L/C/volume remains exactly unchanged.
    closing=q+(TICK if second<15 or 30<=second<45 else -TICK if second<30 else 0)
    opening=q-direction*TICK if second==0 else previous_second_close
-   values=(opening,max(opening,closing,q+5*TICK if second==15 else q),min(opening,closing,q-5*TICK if second==30 else q),closing,10)
+   values=(opening,max(opening,closing,q+amplitude*TICK if second==15 else q),min(opening,closing,q-amplitude*TICK if second==30 else q),closing,10)
    previous_second_close=closing
    second_records.append(struct.pack('<BBHIQqqqqQ',14,32,1,10252,ns(at),*values))
    second_rows.append({'hd':{'ts_event':str(ns(at)),'rtype':32,'publisher_id':1,'instrument_id':10252},**dict(zip(('open','high','low','close','volume'),map(str,values)))})

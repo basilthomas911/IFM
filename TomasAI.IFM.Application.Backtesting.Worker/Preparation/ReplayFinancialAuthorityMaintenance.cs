@@ -3,6 +3,7 @@ using System.Text;
 using TomasAI.IFM.Application.Backtesting.Replay;
 using TomasAI.IFM.Application.Storage.PortfolioDb;
 using TomasAI.IFM.Domain.Portfolio.Shared.Financial;
+using TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily;
 using TomasAI.IFM.Domain.Portfolio.Shared.ServiceApi;
 using TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine;
 using TomasAI.IFM.Shared.EventModelActor;
@@ -31,21 +32,33 @@ public sealed class ReplayFinancialAuthorityMaintenance(ReplayTimeProvider clock
     ConfigureLedgerCommand? pending;
     Guid? completedFrame;
     bool disposed;
+    EsDailyExecutionGrant? standingGrant;
+    Func<CancellationToken,Task>? reconcileExecution;
+    public long StandingGrantValidations { get; private set; }
     public ReplayFinancialAuthorityRenewal? LastRenewal { get; private set; }
     public long Renewals { get; private set; }
 
     /// <summary>Registers actual awaited logical work before Ready; construction
     /// and registration themselves perform no financial business processing.</summary>
-    public void Start(ReplayPortfolioFinancialInput value, ReplayBusinessScheduler scheduler, Func<DateOnly> valueDate)
+    public void Start(ReplayPortfolioFinancialInput value, ReplayBusinessScheduler scheduler, Func<DateOnly> valueDate,
+        EsDailyExecutionGrant? standingGrant = null, Func<CancellationToken,Task>? reconcileExecution = null)
     {
         ReplayPortfolioFinancialPreparation.Validate(value); ArgumentNullException.ThrowIfNull(scheduler);
         ArgumentNullException.ThrowIfNull(valueDate);
         if (!ReferenceEquals(scheduler.BusinessClock, clock)) throw new InvalidOperationException("BACKTEST.FINANCIAL.AUTHORITY_CLOCK_MISMATCH");
+        if ((standingGrant is null) != (reconcileExecution is null))
+            throw new InvalidOperationException("BACKTEST.FINANCIAL.EXECUTION_ACCOUNTING_BINDING_REQUIRED");
+        if (standingGrant is not null && (value.Baseline.Assignments.Length != 4 || standingGrant.CommittedEventId <= 0 ||
+            standingGrant.PortfolioId != value.Baseline.Portfolio.PortfolioId || standingGrant.FundId != value.Baseline.Fund.FundId ||
+            standingGrant.BookId != value.Baseline.Ledger.BookId || standingGrant.AccountAlias != value.Baseline.Ledger.Book!.ExecutionAccountReference))
+            throw new InvalidOperationException("BACKTEST.FINANCIAL.STANDING_GRANT_SCOPE_MISMATCH");
         lock (gate)
         {
             ObjectDisposedException.ThrowIf(disposed, this);
             if (schedule is not null) throw new InvalidOperationException("BACKTEST.FINANCIAL.AUTHORITY_ALREADY_SCHEDULED");
             input = value; currentValueDate = valueDate;
+            this.standingGrant=standingGrant;
+            this.reconcileExecution=reconcileExecution;
             schedule = scheduler.Schedule(Owner, Interval, Interval, token => new(RefreshAsync(token)));
         }
     }
@@ -70,6 +83,8 @@ public sealed class ReplayFinancialAuthorityMaintenance(ReplayTimeProvider clock
         if (date != TomasAI.IFM.Domain.MarketData.Shared.FuturesTradingValueDate.GetOperational(clock.GetUtcNow()))
             throw new InvalidOperationException("BACKTEST.FINANCIAL.AUTHORITY_VALUE_DATE_MISMATCH");
         if (completedFrame == frame) return;
+        // A native quote can fill between periodic monitor ticks. Join its real accounting before comparing cash.
+        if (reconcileExecution is not null) await reconcileExecution(token).ConfigureAwait(false);
         var now = clock.GetUtcNow().UtcDateTime;
         var baseline = value.Baseline; var portfolioId = baseline.Portfolio.PortfolioId; var fundId = baseline.Fund.FundId;
         var scope = new FinancialReadScope { PortfolioId = portfolioId, Access = new("Backtesting run authority maintenance", ["PortfolioAdministrator"]) };
@@ -95,6 +110,18 @@ public sealed class ReplayFinancialAuthorityMaintenance(ReplayTimeProvider clock
             || balance.Accounts.Count(account => account.AccountId == cashAccount && account.FundId == fundId && account.Currency == book.Currency) != 1
             || balance.Accounts.Single(account => account.AccountId == cashAccount && account.FundId == fundId && account.Currency == book.Currency).Balance != broker.CashBalance)
             throw new InvalidDataException("BACKTEST.FINANCIAL.AUTHORITY_CASH_MISMATCH");
+        if (standingGrant is {} grant)
+        {
+            var fund=book.Funds[0];
+            if (grant.AuthorityEpoch <= 0 || book.AuthorityEpoch != grant.AuthorityEpoch || !fund.CanSpend ||
+                now >= grant.ValidUntilUtc || fund.Reference.ValidUntilUtc < grant.ValidUntilUtc ||
+                grant.DeploymentAuthorities is not { Length:4 } || fund.Deployments.Length != 4 ||
+                fund.Deployments.Any(x => x.Reference.ValidUntilUtc < grant.ValidUntilUtc || !grant.DeploymentAuthorities.Contains(x.Reference)) ||
+                fund.Reference.SourceWatermark != book.SourceWatermark || fund.Reference.ValuationWatermark != book.ValuationWatermark)
+                throw new InvalidDataException("BACKTEST.FINANCIAL.STANDING_AUTHORITY_CHANGED");
+            // A funded session grant pins these exact authority references. Reconfiguration is correctly forbidden while held.
+            StandingGrantValidations++; completedFrame=frame; return;
+        }
         if (pending is null)
         {
             var preparation = await financial.PrepareFinancialAuthorityAsync(scope, new(true), token).ConfigureAwait(false);

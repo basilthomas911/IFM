@@ -12,7 +12,8 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 /// committed completion/provenance events, rather than files, remain runtime business authority.</summary>
 public sealed class EsDailyArchiveImportReader(IConfiguration configuration, IHostEnvironment environment,
     ITradeBroker broker, IMarketSessionCalendar calendar, TimeProvider clock,
-    TomasAI.IFM.Application.Api.Server.Core.Startup.Application.ApplicationAnalyticsScope? replayScope = null) : IEsDailyArchiveImportReader
+    TomasAI.IFM.Application.Api.Server.Core.Startup.Application.ApplicationAnalyticsScope? replayScope = null,
+    EsDailyPreparedHistoryFixture? preparedHistory = null) : IEsDailyArchiveImportReader
 {
     public async Task<EsDailyArchiveImportResult> ReadAsync(ImportEsDailyArchiveSessionCommand command, CancellationToken token)
     {
@@ -49,6 +50,23 @@ public sealed class EsDailyArchiveImportReader(IConfiguration configuration, IHo
         // clock's UTC date. Operational date alone still cannot prove its close.
         if (bounds.EndUtc > now)
             throw new InvalidOperationException("ES_DAILY.ARCHIVE_SCOPE_OR_FUTURE_DATA_INVALID");
+        if(preparedHistory is not null)
+        {
+            if(!replay)throw new UnauthorizedAccessException("ES_DAILY.PREPARED_HISTORY_REQUIRES_REPLAY");
+            return preparedHistory.Read(command,entry,calendar);
+        }
+        return await CalculateEntryAsync(entry,command.EntityId,command.ManifestSha256,calendar,token).ConfigureAwait(false);
+    }
+
+    /// <summary>File-only original calculation, also used by explicit preparation. No event or trading state is created.</summary>
+    public static async Task<EsDailyArchiveImportResult> CalculateEntryAsync(JsonElement entry,EsDailySessionEntityId id,
+        string manifestSha256,IMarketSessionCalendar calendar,CancellationToken token)
+    {
+        string Text(string key)=>entry.GetProperty(key).GetString()!;
+        var date=DateOnly.ParseExact(Text("Date"),"yyyy-MM-dd",CultureInfo.InvariantCulture);
+        if(id.Date!=date || id.Contract!=Text("Contract") || id.SourceLineage!="RawWithInitialBarCalibration.v1" || !calendar.IsTradingDate(date))
+            throw new InvalidDataException("ES_DAILY.ARCHIVE_CALCULATION_SCOPE_INVALID");
+        var bounds=calendar.GetSession(date);
         using var raw = Open(Text("TradesPath"), Text("TradesSha256"));
         using var seed = Open(Text("WarmupPath"), Text("WarmupSha256"));
         var warmup = Bars(seed).ToArray();
@@ -61,11 +79,11 @@ public sealed class EsDailyArchiveImportReader(IConfiguration configuration, IHo
             TimeZoneInfo.FindSystemTimeZoneById("America/New_York"));
         var firstNs = EsDailyArchiveReplay.Ns(bounds.StartUtc.UtcDateTime);
         var endNs = EsDailyArchiveReplay.Ns(bounds.EndUtc.UtcDateTime);
-        var summary = await Task.Run(() => EsDailyArchiveReplay.Calculate(command.EntityId, open, flatten, warmup,
+        var summary = await Task.Run(() => EsDailyArchiveReplay.Calculate(id, open, flatten, warmup,
             Trades(raw, firstNs, endNs, entry.GetProperty("InstrumentId").GetInt64()), entry.GetProperty("Eligible").GetBoolean(), Text("EligibilityReason"), token), token).ConfigureAwait(false);
         if (summary.SourceOrdinal != entry.GetProperty("OriginalRows").GetInt64())
             throw new InvalidDataException("ES_DAILY.ARCHIVE_ORIGINAL_ROW_COUNT_MISMATCH");
-        return new(summary, new(command.ManifestSha256, command.EntryKey, Text("TradesSha256"), Text("WarmupSha256"),
+        return new(summary, new(manifestSha256, Text("Key"), Text("TradesSha256"), Text("WarmupSha256"),
             summary.SourceOrdinal, warmup.Length, EsDailyArchiveReplay.Version, true)
         {
             OriginalArchiveSha256s = entry.GetProperty("OriginalArchiveSha256s").EnumerateArray().Select(row => row.GetString()!).ToArray(),
@@ -73,7 +91,7 @@ public sealed class EsDailyArchiveImportReader(IConfiguration configuration, IHo
         }, open, flatten);
     }
 
-    static FileStream Open(string path, string expected)
+    internal static FileStream Open(string path, string expected)
     {
         if (!Path.IsPathFullyQualified(path) || expected.Length != 64) throw new InvalidDataException("ES_DAILY.ARCHIVE_PATH_OR_HASH_INVALID");
         var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20);

@@ -28,7 +28,7 @@ public interface IReplayResultsReader
 /// requests actors, refreshes accounts or updates any trading or financial projection.</summary>
 public sealed class ReplayResultsReader(IFinancialQueryStore financial, IPortfolioDbReadContext portfolio,
     ITradeDbReadContext trades, IEventSourceActorDbContext events, ReplayResultsReadScope expected,
-    Func<FrameworkAccountSnapshot> brokerSnapshot, Func<DateTimeOffset> logicalClock) : IReplayResultsReader
+    Func<FrameworkAccountSnapshot> brokerSnapshot, Func<DateTimeOffset> logicalClock, IReplaySingleActorTradeSource? singleActor = null) : IReplayResultsReader
 {
     long cachedRevision = -1;
     DateTimeOffset cachedTradeObservedAt;
@@ -143,6 +143,7 @@ public sealed class ReplayResultsReader(IFinancialQueryStore financial, IPortfol
 
     async Task<ResultTradeFact[]> Trades(DateTimeOffset cutoff, CancellationToken token)
     {
+        if (singleActor is not null) return await singleActor.ReadAsync(cutoff,token).ConfigureAwait(false);
         var result = new List<ResultTradeFact>(); byte[]? cursor = null;
         var executions = new Dictionary<Guid, (TradeOrderId Order, IReadOnlyList<ExecutionFillEvidence> Fills)>();
         foreach (var session in expected.Sessions.Where(session => session.StartUtc <= cutoff))

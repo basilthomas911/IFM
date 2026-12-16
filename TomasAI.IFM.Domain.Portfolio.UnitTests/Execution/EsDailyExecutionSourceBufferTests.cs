@@ -7,6 +7,62 @@ namespace TomasAI.IFM.Domain.Portfolio.UnitTests.Execution;
 public sealed class EsDailyExecutionSourceBufferTests
 {
     [Fact]
+    public async Task Durable_waiters_wake_only_after_commit_and_cancellation_does_not_cancel_the_writer()
+    {
+        var buffer=new EsDailyExecutionSourceBuffer(4);
+        using var stop=new CancellationTokenSource();
+        var entered=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release=new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var writer=buffer.RunWriterAsync(async (_,_)=>{entered.SetResult();await release.Task;},stop.Token);
+        try
+        {
+            Assert.True(buffer.TryReserve(1,out var slot));slot!.Publish([new(){Revision=1}]);
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            var wait=buffer.WaitForDurableAsync(1,default);Assert.False(wait.IsCompleted);
+            using(var cancel=new CancellationTokenSource())
+            {
+                var cancelled=buffer.WaitForDurableAsync(1,cancel.Token);cancel.Cancel();
+                await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>cancelled);
+            }
+            Assert.False(wait.IsCompleted);release.SetResult();await wait.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Equal(1,buffer.DurableRevision);Assert.True(buffer.IsHealthy);
+            await buffer.WaitForDurableAsync(1,default);
+            var pending=buffer.WaitForDurableAsync(2,default);stop.Cancel();
+            await Assert.ThrowsAsync<InvalidOperationException>(()=>pending);
+        }
+        finally
+        {
+            release.TrySetResult();stop.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>writer);
+        }
+    }
+
+    [Fact]
+    public async Task Replay_commit_runs_in_the_admitting_frame_context_including_async_continuations()
+    {
+        var frame=new AsyncLocal<string?>();
+        frame.Value="writer-startup";
+        var buffer=new EsDailyExecutionSourceBuffer(4,preserveExecutionContext:true);
+        using var stop=new CancellationTokenSource();
+        var seen=new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var writer=buffer.RunWriterAsync(async (_,_) => { await Task.Yield(); seen.TrySetResult(frame.Value); },stop.Token);
+        try
+        {
+            frame.Value="admitted-business-frame";
+            Assert.True(buffer.TryReserve(1,out var slot));
+            slot!.Publish([new() { Revision=1 }]);
+            frame.Value="caller-after-admission";
+            Assert.Equal("admitted-business-frame",await seen.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+            Assert.Equal("caller-after-admission",frame.Value);
+        }
+        finally
+        {
+            stop.Cancel();
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>writer);
+        }
+    }
+
+    [Fact]
     public async Task RestoredDurableFenceCanOnlyBeInitializedBeforeTheFirstWriterLifetime()
     {
         var buffer = new EsDailyExecutionSourceBuffer(4);

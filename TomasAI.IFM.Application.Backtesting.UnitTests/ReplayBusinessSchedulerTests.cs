@@ -7,6 +7,24 @@ public sealed class ReplayBusinessSchedulerTests
 {
     static readonly DateTimeOffset Start = new(2026, 11, 4, 14, 30, 0, TimeSpan.Zero);
     [Fact]
+    public async Task AwaitedOwnerCanRegisterDueNowReplacementWorkInsideTheSameAdmittedFrame()
+    {
+        var clock=new ReplayTimeProvider(Start,new(Guid.NewGuid(),1));var barrier=new ReplayCausalBarrier(clock.Identity);
+        var registry=new ReplayCausalWorkRegistry(clock,barrier);using var scheduler=new ReplayBusinessScheduler(clock,barrier,registry);
+        var observed=new List<Guid?>();
+        using var parent=scheduler.Schedule("session-replacement",TimeSpan.Zero,Timeout.InfiniteTimeSpan,async _ => {
+            observed.Add(clock.ReplayFrameId);await Task.Yield();
+            scheduler.Schedule("replacement-exposure",TimeSpan.Zero,Timeout.InfiniteTimeSpan,_ => {
+                observed.Add(clock.ReplayFrameId);return ValueTask.CompletedTask;
+            });
+        });
+        var root=barrier.BeginFrame(clock.Identity,1);
+        using(registry.EnterRoot(root))await scheduler.DispatchDueAsync(root,default);
+        Assert.Equal(new Guid?[]{root.FrameId,root.FrameId},observed);Assert.Null(clock.NextTimerUtc);
+        root.CompleteAfterDurableEffectsRegistered();Assert.Equal(0,barrier.OutstandingCount);Assert.Equal(Start,clock.GetUtcNow());
+    }
+
+    [Fact]
     public async Task ReadinessWaitsForActualOwnerRegistrationWithoutMovingTheFrozenBusinessClock()
     {
         var clock = new ReplayTimeProvider(Start, new(Guid.NewGuid(), 1)); var barrier = new ReplayCausalBarrier(clock.Identity);

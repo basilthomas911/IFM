@@ -136,8 +136,15 @@ public sealed record EsDailyDeploymentStateSnapshottedEvent : IEvent<EsDailyDepl
 
 public interface IEsDailyDeploymentEffects
 {
+    bool DeferActivation(EsDailyDeploymentDefinition current) => false;
     Task<EsDailyDeploymentReceipt> StepAsync(EsDailyDeploymentDefinition current, CancellationToken token);
     Task<bool> VerifyAsync(EsDailyDeploymentDefinition current, EsDailyDeploymentReceipt receipt, CancellationToken token);
     Task<bool> VerifyMarketPermissionPreparationAsync(EsDailyDeploymentDefinition current, CancellationToken token)
         => Task.FromResult(false);
+}
+
+/// <summary>Run-owned preparation can hold an assigned deployment before any session is activated.</summary>
+public interface IEsDailyDeploymentActivationGate
+{
+    bool DeferActivation(EsDailyDeploymentDefinition current);
 }

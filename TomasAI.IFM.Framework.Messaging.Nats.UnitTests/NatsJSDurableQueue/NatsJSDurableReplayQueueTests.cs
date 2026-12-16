@@ -481,6 +481,88 @@ await using var queueDisposal = queue.ConfigureAwait(true);
     }
 
     [Fact]
+    public async Task Arrival_during_idle_cleanup_restarts_consumption_without_waiting_for_another_signal()
+    {
+        var transport = new FakeNatsJSDurableQueueTransport { CancellationCleanupDelay = TimeSpan.FromMilliseconds(250) };
+        await using var queue = CreateQueue(transport,TimeSpan.FromMilliseconds(80));
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await queue.DequeueAsync("projector",_ => { completion.TrySetResult(); return CompletedDelivery; });
+        await queue.StartAsync("projector",TimeSpan.FromSeconds(30));
+        await Task.Delay(130);
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        await queue.EnqueueAsync("projector",SampleData.Event());
+        await completion.Task.WaitAsync(TimeSpan.FromSeconds(1));
+        watch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(1));
+    }
+
+    [TomasAI.IFM.Framework.Messaging.Nats.UnitTests.RealtimeBrokerTheory]
+    [InlineData(true)]
+    public async Task Committed_queue_delivers_while_recovery_queue_is_blocked(bool enabled)
+    {
+        enabled.Should().BeTrue();
+        await using var queue = new NatsJSDurableReplayQueue(new TomasAI.IFM.Framework.Messaging.NatsJetStream.NatsJetStreamConsumerOptions
+            { Url = Environment.GetEnvironmentVariable("IFM_TEST_REALTIME_NATS")! });
+        var recovery = "history_" + Guid.NewGuid().ToString("N");
+        var committed = recovery + "_Committed";
+        var blocked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var delivered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        await queue.DequeueAsync(recovery,async _ => { entered.TrySetResult(); await blocked.Task; return EventProjectorDeliveryResult.Completed; });
+        await queue.DequeueAsync(committed,_ => { delivered.TrySetResult(); return CompletedDelivery; });
+        await queue.StartAsync(recovery,TimeSpan.FromSeconds(30));
+        await queue.StartAsync(committed,TimeSpan.FromSeconds(30));
+        try
+        {
+            await queue.EnqueueAsync(recovery,SampleData.Event());
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(3));
+            for(var i=0;i<20;i++) await queue.EnqueueAsync(recovery,SampleData.Event());
+            var timer=Stopwatch.StartNew();
+            await queue.EnqueueAsync(committed,SampleData.Event());
+            await delivered.Task.WaitAsync(TimeSpan.FromSeconds(1));
+            timer.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(1));
+            blocked.Task.IsCompleted.Should().BeFalse();
+        }
+        finally { blocked.TrySetResult(); }
+    }
+
+    [TomasAI.IFM.Framework.Messaging.Nats.UnitTests.RealtimeBrokerTheory]
+    [InlineData(true)]
+    public async Task Actual_broker_delivers_promptly_after_more_than_two_minutes_without_signals(bool enabled)
+    {
+        enabled.Should().BeTrue();
+        await using var queue = new NatsJSDurableReplayQueue(new TomasAI.IFM.Framework.Messaging.NatsJetStream.NatsJetStreamConsumerOptions
+            { Url = Environment.GetEnvironmentVariable("IFM_TEST_REALTIME_NATS")! });
+        var name = "sparse_" + Guid.NewGuid().ToString("N");
+        var arrivals = System.Threading.Channels.Channel.CreateUnbounded<long>();
+        await queue.DequeueAsync(name,_ => { arrivals.Writer.TryWrite(Stopwatch.GetTimestamp()); return CompletedDelivery; });
+        await queue.StartAsync(name,TimeSpan.FromSeconds(30));
+        await queue.EnqueueAsync(name,SampleData.Event());
+        await arrivals.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(3));
+        await Task.Delay(TimeSpan.FromSeconds(125));
+        var submitted = Stopwatch.GetTimestamp();
+        await queue.EnqueueAsync(name,SampleData.Event());
+        var arrived = await arrivals.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(1));
+        Stopwatch.GetElapsedTime(submitted,arrived).Should().BeLessThan(TimeSpan.FromSeconds(1));
+    }
+
+    [Fact]
+    public async Task Production_consumers_remain_subscribed_across_sparse_signals()
+    {
+        NatsJSDurableReplayQueue.DefaultIdleTimeout.Should().Be(Timeout.InfiniteTimeSpan);
+        var transport = new FakeNatsJSDurableQueueTransport();
+        await using var queue = CreateQueue(transport,NatsJSDurableReplayQueue.DefaultIdleTimeout);
+        var calls = 0;
+        await queue.DequeueAsync("projector",_ => { Interlocked.Increment(ref calls); return CompletedDelivery; });
+        await queue.StartAsync("projector",TimeSpan.FromSeconds(30));
+        await queue.EnqueueAsync("projector",SampleData.Event());
+        await EventuallyAsync(() => calls == 1);
+        await Task.Delay(200);
+        await queue.EnqueueAsync("projector",SampleData.Event());
+        await EventuallyAsync(() => calls == 2);
+        transport.Queues["projector"].ProcessConsumerStarts.Should().Be(1);
+    }
+
+    [Fact]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design","CA2000",Justification="The test deliberately exercises transferred resource ownership and explicit disposal assertions.")]
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design","CA1707",Justification="Keep descriptive xUnit test names consistent with the repository test convention.")]
     public async Task StopAsync_disables_consumption_until_explicit_restart()

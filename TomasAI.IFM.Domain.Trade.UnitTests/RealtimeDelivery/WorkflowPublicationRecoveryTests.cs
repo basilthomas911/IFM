@@ -19,19 +19,30 @@ public sealed class WorkflowPublicationRecoveryTests
         FailedAtUtc=view.UpdatedAtUtc,Subject=new(ActorType.Command,FailRegimeDiscoveryCommand.Actor,FailRegimeDiscoveryCommand.Verb,view.EntityId.Format())};
 
     [Fact]
-    public async Task Original_pending_command_reference_is_preserved_and_redispatch_metadata_is_not_intent()
+    public async Task Lost_pure_decision_reply_is_not_retained_or_replayed()
     {
-        var source=WorkflowDispatchDeliveryFixture.RegimeFunctionInput(representative:true);var command=Command(source.State);
+        var source=WorkflowDispatchDeliveryFixture.RegimeFunctionInput(representative:true);
+        var command=Command(source.State);
         using var journal=new WorkflowPublicationJournal();
         await using var fixture=new WorkflowDispatchDeliveryFixture(publications:journal);
-        ICommand? observed=null;fixture.Send=c=>{observed=c;throw new IOException("Reply lost");};
+        fixture.Send=_=>throw new IOException("Reply lost");
         await Assert.ThrowsAsync<IOException>(()=>WorkflowPublicationDelivery.PublishAsync(fixture.Context,source,command).AsTask());
-        Assert.Same(command,observed);Assert.Same(command,Assert.Single(journal.Pending()).Command);
-        fixture.Send=c=>{observed=c;return ValueTask.CompletedTask;};
-        var alias=source with{Id=Guid.NewGuid(),CommandId=Guid.NewGuid(),UpdatedAtUtc=source.UpdatedAtUtc.AddSeconds(1)};
-        Assert.True(await WorkflowPublicationDelivery.RecoverAsync(fixture.Context,alias.State));
-        Assert.Same(command,observed);Assert.Empty(journal.Pending());
-        await Assert.ThrowsAsync<InvalidDataException>(()=>WorkflowPublicationDelivery.RecoverAsync(fixture.Context,source.State with{UpdatedAtUtc=source.State.UpdatedAtUtc.AddTicks(1)}).AsTask());
+        Assert.Empty(journal.Pending());
+        Assert.False(await WorkflowPublicationDelivery.RecoverAsync(fixture.Context,source.State));
+    }
+
+    [Fact]
+    public async Task Historical_pure_decision_outputs_are_expired_without_delivery()
+    {
+        var source=WorkflowDispatchDeliveryFixture.RegimeFunctionInput(representative:true);
+        using var journal=new WorkflowPublicationJournal();
+        var key=WorkflowPublicationDelivery.Key(source.State);
+        journal.Prepare(key,WorkflowPublicationDelivery.Digest(source.State),source.State,Guid.Empty,Command(source.State));
+        await using var fixture=new WorkflowDispatchDeliveryFixture(publications:journal);
+        fixture.Send=_=>throw new InvalidOperationException("Old intent must not be sent");
+        await WorkflowPublicationDelivery.RecoverPendingAsync(fixture.Context);
+        Assert.Empty(journal.Pending());
+        Assert.Equal(WorkflowPublicationDisposition.Expired,journal.Find(key)!.Disposition);
     }
 
     [Fact]
@@ -60,7 +71,7 @@ public sealed class WorkflowPublicationRecoveryTests
     [Fact]
     public async Task One_unavailable_owner_does_not_prevent_another_entity_from_recovering()
     {
-        var view=WorkflowDispatchDeliveryFixture.RegimeFunctionInput(representative:true).State;
+        var view=WorkflowDispatchDeliveryFixture.RegimeFunctionInput(representative:true).State with { FinancialHandoff = new() };
         using var journal=new WorkflowPublicationJournal();var first=Command(view);var second=Command(view);
         journal.Prepare(Guid.NewGuid(),WorkflowPublicationDelivery.Digest(view),view,Guid.Empty,first);
         journal.Prepare(Guid.NewGuid(),WorkflowPublicationDelivery.Digest(view),view,Guid.Empty,second);
@@ -74,7 +85,7 @@ public sealed class WorkflowPublicationRecoveryTests
     [Fact]
     public async Task Lost_reply_is_settled_from_authoritative_exact_receipt_without_resending()
     {
-        var view=WorkflowDispatchDeliveryFixture.RegimeFunctionInput(representative:true).State;
+        var view=WorkflowDispatchDeliveryFixture.RegimeFunctionInput(representative:true).State with { FinancialHandoff = new() };
         using var journal=new WorkflowPublicationJournal();var owner=Substitute.For<IWorkflowPublicationOwner>();
         owner.ReconcileAsync(Arg.Any<WorkflowPublication>(),Arg.Any<IIntrinsicTimeStrategyWorkflowRealtimeContext>(),Arg.Any<CancellationToken>())
             .Returns(Task.FromResult<WorkflowPublicationDisposition?>(null));
@@ -89,7 +100,7 @@ public sealed class WorkflowPublicationRecoveryTests
     [Fact]
     public void Corrupt_pending_frame_blocks_restart_and_preserves_the_evidence()
     {
-        var root=Root();var view=WorkflowDispatchDeliveryFixture.RegimeFunctionInput(representative:true).State;
+        var root=Root();var view=WorkflowDispatchDeliveryFixture.RegimeFunctionInput(representative:true).State with { FinancialHandoff = new() };
         using(var journal=new WorkflowPublicationJournal(root))journal.Prepare(Guid.NewGuid(),WorkflowPublicationDelivery.Digest(view),view,Guid.Empty,Command(view));
         var file=Assert.Single(Directory.GetFiles(Path.Combine(root,"pending"),"*.wop"));
         var bytes=File.ReadAllBytes(file);bytes[^1]^=1;File.WriteAllBytes(file,bytes);

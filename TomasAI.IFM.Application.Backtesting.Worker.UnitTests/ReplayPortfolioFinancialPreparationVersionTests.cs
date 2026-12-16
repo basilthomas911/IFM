@@ -17,10 +17,10 @@ public sealed class ReplayPortfolioFinancialPreparationVersionTests
 {
     sealed class ReachedLedgerBoundary : Exception;
 
-    [Fact]
-    public async Task Preparation_binds_committed_policy_version_and_retries_without_changing_limits_or_duplicating_delegations()
+    [Theory][InlineData(false)][InlineData(true)]
+    public async Task Preparation_binds_committed_policy_version_and_retries_without_changing_limits_or_duplicating_delegations(bool four)
     {
-        var input = ReplayPortfolioFinancialBaselineTests.Input(); var b = input.Baseline;
+        var input = ReplayPortfolioFinancialBaselineTests.Input(four); var b = input.Baseline;
         var at = b.Portfolio.EffectiveFromUtc;
         var aggregate = new PortfolioAggregate();
         aggregate.Create(Guid.NewGuid(), b.Portfolio, at, "test");
@@ -62,7 +62,7 @@ public sealed class ReplayPortfolioFinancialPreparationVersionTests
             await Assert.ThrowsAsync<ReachedLedgerBoundary>(()=>service.PrepareAsync(input,default));
         }
         root.CompleteAfterDurableEffectsRegistered();
-        await funds.Received(3).AssignTradeTemplateAsync(Arg.Any<FundTradeTemplateAssignmentReadModel>(),Arg.Any<long>(),Arg.Any<CancellationToken>());
+        await funds.Received(b.Assignments.Length).AssignTradeTemplateAsync(Arg.Any<FundTradeTemplateAssignmentReadModel>(),Arg.Any<long>(),Arg.Any<CancellationToken>());
         await portfolios.Received(1).DelegateAllocationAsync(Arg.Any<FundAllocationReadModel>(),Arg.Any<long>(),Arg.Any<CancellationToken>());
         await portfolios.Received(1).DelegateRiskEnvelopeAsync(Arg.Any<FundRiskEnvelopeReadModel>(),Arg.Any<long>(),Arg.Any<CancellationToken>());
         Assert.Equal(1,b.Allocation.PortfolioVersion);Assert.Equal(input.BaselineSha256,TomasAI.IFM.Domain.Portfolio.Shared.Financial.FinancialCanonicalHash.Compute(b));

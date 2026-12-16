@@ -11,12 +11,12 @@ public static class ReplayEsFundingPolicyPreflight
 {
     public static async Task ValidateAsync(IConfigurationDbContext catalog,
         IReadOnlyList<StoredStrategyCatalogDefinition> publishedDeployments,decimal expectedMarginPerContractUsd,
-        decimal expectedCommissionPerSideUsd,DateTime nowUtc,CancellationToken token)
+        decimal expectedCommissionPerSideUsd,DateTime nowUtc,CancellationToken token,bool includeMorningBear = false)
     {
         ArgumentNullException.ThrowIfNull(catalog);ArgumentNullException.ThrowIfNull(publishedDeployments);
-        EsDailyStrategyKind[] kinds=[EsDailyStrategyKind.MorningBull,EsDailyStrategyKind.AfternoonBullFade,EsDailyStrategyKind.AfternoonBearExtension];
+        var kinds=includeMorningBear ? Enum.GetValues<EsDailyStrategyKind>() : EsDailyPolicyIds.LegacyKinds.ToArray();
         if(nowUtc.Kind!=DateTimeKind.Utc||expectedMarginPerContractUsd<=0||expectedCommissionPerSideUsd<0
-            ||publishedDeployments.Count!=3||!publishedDeployments.Select(value=>value.Definition.Key).OrderBy(value=>value.Id)
+            ||publishedDeployments.Count!=kinds.Length||!publishedDeployments.Select(value=>value.Definition.Key).OrderBy(value=>value.Id)
                 .SequenceEqual(kinds.Select(EsDailyPolicyIds.ExecutionDeployment).OrderBy(value=>value.Id)))
             throw new InvalidDataException("BACKTEST.FINANCIAL.PUBLISHED_FUNDING_SCOPE_INVALID");
         foreach(var deployment in publishedDeployments)

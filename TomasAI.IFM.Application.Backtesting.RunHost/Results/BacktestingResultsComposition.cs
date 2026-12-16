@@ -58,7 +58,8 @@ public static class BacktestingResultsComposition
             recipe.ChartIds.Cash, recipe.ChartIds.RealizedPnl, recipe.ChartIds.Expense, input.OpeningOperationId,
             input.InitialCapitalUsd, commissionPerSide, input.Baseline.Ledger.Book!.ExecutionAccountReference, sessions);
         var reader = new ReplayResultsReader(new FinancialQueryStore(transactions, timeProvider: clock), portfolio, trade, events,
-            readScope, broker, () => clock.GetUtcNow());
+            readScope, broker, () => clock.GetUtcNow(),
+            provider.GetService<IReplaySingleActorTradeSource>() is ReplaySingleActorTradeSource single ? single.WithEvents(events) : null);
         return new(reader, new BacktestingResultsFileStore(Path.Combine(invocation.MutableDirectory, "readonly-results"),
             invocation.Run.Id.Value, invocation.Run.Generation), async () =>
             {

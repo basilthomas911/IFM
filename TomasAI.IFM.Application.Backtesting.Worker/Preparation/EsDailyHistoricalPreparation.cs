@@ -20,7 +20,8 @@ namespace TomasAI.IFM.Application.Backtesting.Worker.Preparation;
 
 public sealed record EsDailyHistoricalPreparationInput(int Version, string ManifestPath, long ManifestBytes,
     string ManifestSha256, DateOnly ValueDate, string Contract, Guid HistoryScope, string SourceLineage,
-    string AccountAlias, int PortfolioId, int FundId, EsDailyStopRiskPolicy? StopRiskPolicy = null);
+    string AccountAlias, int PortfolioId, int FundId, EsDailyStopRiskPolicy? StopRiskPolicy = null,
+    bool PrepareSingleActor = false);
 
 /// <summary>Rebuilds genuine historical business authority in the fresh run via
 /// existing import, history, calibration, publication and assignment actors.
@@ -61,7 +62,7 @@ public sealed class EsDailyHistoricalPreparation(EsDailyHistoricalPreparationInp
             || expected.Any(date => !entries.Any(row => row.Date == date)))
             throw new InvalidDataException("BACKTEST.HISTORY.COMPLETE_CAUSAL_ROSTER_REQUIRED");
         var historyId = new EsDailyHistoryEntityId(input.HistoryScope, input.SourceLineage);
-        foreach (var entry in entries.Where(row => calendar.IsTradingDate(row.Date)).OrderBy(row => row.Date))
+        await ReplayHistoryImportBatcher.ExecuteAsync(entries.Where(row => calendar.IsTradingDate(row.Date)).OrderBy(row => row.Date),async (entry, importToken) =>
         {
             var id = new EsDailySessionEntityId(input.HistoryScope, entry.Date, entry.Contract, input.SourceLineage);
             var command = new ImportEsDailyArchiveSessionCommand
@@ -70,12 +71,17 @@ public sealed class EsDailyHistoricalPreparation(EsDailyHistoricalPreparationInp
                 CommandId = Stable($"archive-import|{id.Format()}|{input.ManifestSha256}"),
                 Subject = new(ActorType.Command, ActivateEsDailySessionCommand.Actor, ImportEsDailyArchiveSessionCommand.Verb, id.Format())
             };
-            var result = await actors.RequestAsync<ImportEsDailyArchiveSessionCommand, EsDailySessionEntityId>(command, token);
+            var result = await actors.RequestAsync<ImportEsDailyArchiveSessionCommand, EsDailySessionEntityId>(command, importToken);
             if (!result.Success) throw new InvalidOperationException($"BACKTEST.HISTORY.IMPORT_FAILED:{entry.Date}:{result.ErrorMessage}");
-            await UntilAsync(async waitToken => (await HistoryAsync(historyId, waitToken, allowNotFound: true))?.Sessions.Any(session => session.Date == entry.Date) == true,
-                $"history handoff {entry.Date}", token);
-            logger.LogInformation("Backtesting genuine history committed for {Date}; prior-session preparation only, no orders.", entry.Date);
-        }
+        },async (batch, handoffToken) =>
+        {
+            await UntilAsync(async waitToken =>
+            {
+                var committed=await HistoryAsync(historyId,waitToken,allowNotFound:true);
+                return committed is not null && batch.All(entry=>committed.Sessions.Any(session=>session.Date==entry.Date));
+            },$"history handoffs {batch[0].Date} through {batch[^1].Date}",handoffToken);
+            foreach(var entry in batch) logger.LogInformation("Backtesting genuine history committed for {Date}; prior-session preparation only, no orders.",entry.Date);
+        },token);
         var history = await HistoryAsync(historyId, token) ?? throw new InvalidOperationException("BACKTEST.HISTORY.COMMITTED_HISTORY_REQUIRED");
         var roster = expected.Where(date => date < month).ToArray();
         if (history.Sessions.Any(session => session.Date >= input.ValueDate)
@@ -85,7 +91,9 @@ public sealed class EsDailyHistoricalPreparation(EsDailyHistoricalPreparationInp
         var deployment = new EsDailyDeploymentId(Stable($"initial-deployment|{input.HistoryScope:N}|{month:yyyy-MM}"));
         var assignment = await parameters.AssignmentAsync(EsDailyParameterScopeModel.Create(input.AccountAlias, input.FundId, input.PortfolioId), token);
         if (!assignment.Success || assignment.Value is null) throw new InvalidOperationException("BACKTEST.HISTORY.ASSIGNMENT_READ_FAILED");
-        EsDailyStrategyKind[] kinds = [EsDailyStrategyKind.MorningBull, EsDailyStrategyKind.AfternoonBullFade, EsDailyStrategyKind.AfternoonBearExtension];
+        EsDailyStrategyKind[] kinds = input.PrepareSingleActor
+            ? [EsDailyStrategyKind.MorningBull, EsDailyStrategyKind.MorningBear, EsDailyStrategyKind.AfternoonBullFade, EsDailyStrategyKind.AfternoonBearExtension]
+            : [EsDailyStrategyKind.MorningBull, EsDailyStrategyKind.AfternoonBullFade, EsDailyStrategyKind.AfternoonBearExtension];
         var request = new BeginEsDailyDeploymentCommand
         {
             CommandId = Stable($"begin|{deployment.Format()}"), EntityId = deployment,
@@ -95,11 +103,11 @@ public sealed class EsDailyHistoricalPreparation(EsDailyHistoricalPreparationInp
                 SessionId = sessionId, PublishExecutionCatalog = true, ExpectedAssignmentRevision = assignment.Value.Revision,
                 Portfolio = new() { ParameterSetId = input.HistoryScope, Version = 1, Enabled = true,
                     AccountAlias = input.AccountAlias, PortfolioId = input.PortfolioId, FundId = input.FundId },
-                Strategies = kinds.Select(kind => new EsDailyStrategyParameterSet
+                Strategies = kinds.Select(kind => EsDailyStrategyParameterSet.Create(kind) with
                 {
                     ParameterSetId = EsDailyExecutionCatalog.Id("strategy/" + kind), Version = 1, Kind = kind,
                     Workflow = EsDailyExecutionCatalog.Workflow(kind, input.StopRiskPolicy), EntryWindows = kind switch
-                    { EsDailyStrategyKind.MorningBull => [new(570, 660)], EsDailyStrategyKind.AfternoonBullFade => [new(810, 900)], _ => [new(810, 900), new(900, 945)] }
+                    { EsDailyStrategyKind.MorningBull or EsDailyStrategyKind.MorningBear => [new(570, 660)], EsDailyStrategyKind.AfternoonBullFade => [new(810, 900)], _ => [new(810, 900), new(900, 945)] }
                 }).ToArray(),
                 Filter = new() { ParameterSetId = EsDailyExecutionCatalog.Id("filter"), Version = 1 },
                 GuardSetId = EsDailyExecutionCatalog.Id("guard"), GuardVersion = 1,
@@ -132,6 +140,12 @@ public sealed class EsDailyHistoricalPreparation(EsDailyHistoricalPreparationInp
         }
         var accepted = await actors.RequestAsync<BeginEsDailyDeploymentCommand, EsDailyDeploymentId>(request, token);
         if (!accepted.Success) throw new InvalidOperationException("BACKTEST.HISTORY.DEPLOYMENT_FAILED:" + accepted.ErrorMessage);
+        if (input.PrepareSingleActor)
+        {
+            await UntilAsync(async ct => (await deployments.ReadAsync(deployment,ct))?.Receipt.Phase == EsDailyDeploymentPhase.Assigned,
+                "single actor policy preparation",token);
+            return;
+        }
         await UntilAsync(async waitToken =>
         {
             var result = await actors.RequestAsync<EsDailySessionDefinition, GetEsDailySessionQuery>(new()

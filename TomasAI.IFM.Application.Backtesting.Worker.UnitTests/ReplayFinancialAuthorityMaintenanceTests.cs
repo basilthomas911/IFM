@@ -8,6 +8,7 @@ using TomasAI.IFM.Application.Backtesting.Trading;
 using TomasAI.IFM.Application.Backtesting.Worker.Preparation;
 using TomasAI.IFM.Application.Storage.PortfolioDb;
 using TomasAI.IFM.Domain.Portfolio.Shared.Financial;
+using TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily;
 using TomasAI.IFM.Domain.Portfolio.Shared.ServiceApi;
 using TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine;
 using TomasAI.IFM.Shared.EventModelActor;
@@ -27,7 +28,7 @@ public sealed class ReplayFinancialAuthorityMaintenanceTests
     }
     sealed class Fixture : IAsyncDisposable
     {
-        internal readonly ReplayPortfolioFinancialInput Input = ReplayPortfolioFinancialBaselineTests.Input();
+        internal readonly ReplayPortfolioFinancialInput Input;
         internal readonly ReplayTimeProvider Clock = new(new(2026,11,4,14,30,0,TimeSpan.Zero),new(Guid.NewGuid(),1));
         internal readonly ReplayCausalBarrier Barrier;
         internal readonly ReplayCausalWorkRegistry Registry;
@@ -36,6 +37,7 @@ public sealed class ReplayFinancialAuthorityMaintenanceTests
         internal readonly IPortfolioDbReadContext Database=Substitute.For<IPortfolioDbReadContext>();
         internal readonly BrokerStore Store=new();
         internal readonly EmulatorLedger Broker;
+        internal readonly BacktestingEmulatorClock BrokerClock;
         internal readonly ReplayFinancialAuthorityMaintenance Owner;
         internal FinancialBookConfiguration Book;
         internal readonly List<ConfigureLedgerCommand> Commits=[];
@@ -43,10 +45,11 @@ public sealed class ReplayFinancialAuthorityMaintenanceTests
         internal long Revision=5;
         internal decimal ObservedCash=50000;
         readonly Dictionary<Guid,LedgerConfigurationCompletedEvent> receipts=[];
-        internal Fixture(bool schedule=true)
+        internal Fixture(bool schedule=true,bool four=false)
         {
+            Input=ReplayPortfolioFinancialBaselineTests.Input(four);
             Barrier=new(Clock.Identity);Registry=new(Clock,Barrier);Scheduler=new(Clock,Barrier,Registry);
-            var brokerClock=new BacktestingEmulatorClock(Clock);
+            var brokerClock=BrokerClock=new BacktestingEmulatorClock(Clock);
             Broker=new(brokerClock.CreateScenario(Input.Baseline.Ledger.Book!.ExecutionAccountReference,50000,1,TimeSpan.FromSeconds(2),futuresCashPolicy:EmulatorFuturesCashPolicies.IntradayEsVariationMargin,intradayFuturesMarginPerContractUsd:25000),brokerClock,Store);
             Broker.CommitBacktestingAccountRefresh(brokerClock);
             Book=Input.Baseline.Ledger.Book with{MigrationQualified=true,Funds=[Input.Baseline.Ledger.Book.Funds[0] with
@@ -86,6 +89,84 @@ public sealed class ReplayFinancialAuthorityMaintenanceTests
         }
         internal void Start()=>Owner.Start(Input,Scheduler,()=>TomasAI.IFM.Domain.MarketData.Shared.FuturesTradingValueDate.GetOperational(Clock.GetUtcNow()));
         public async ValueTask DisposeAsync(){await Owner.DisposeAsync();Scheduler.Dispose();}
+    }
+
+    [Fact]
+    public async Task Pinned_cash_check_joins_accounting_before_reading_balances_and_only_once_per_frame()
+    {
+        await using var f=new Fixture(schedule:false,four:true);var grant=Pin(f);var joined=0;
+        f.ObservedCash=50001;
+        f.Owner.Start(f.Input,f.Scheduler,()=>new(2026,11,4),grant,_=>
+        {
+            Assert.DoesNotContain(f.Financial.ReceivedCalls(),x=>x.GetMethodInfo().Name=="GetAccountBalancesAsync");
+            joined++;f.ObservedCash=f.Broker.Snapshot().CashBalance;return Task.CompletedTask;
+        });
+        var root=f.Barrier.BeginFrame(f.Clock.Identity,1);
+        using(f.Registry.EnterRoot(root)){await f.Owner.RefreshAsync(default);await f.Owner.RefreshAsync(default);}
+        root.CompleteAfterDurableEffectsRegistered();
+        Assert.Equal(1,joined);Assert.Equal(1,f.Owner.StandingGrantValidations);Assert.Empty(f.Commits);
+    }
+
+    [Fact]
+    public async Task Pinned_cash_check_still_rejects_unreconciled_cash_after_accounting()
+    {
+        var f=new Fixture(schedule:false,four:true);var grant=Pin(f);f.ObservedCash=50001;
+        f.Owner.Start(f.Input,f.Scheduler,()=>new(2026,11,4),grant,_=>Task.CompletedTask);
+        var root=f.Barrier.BeginFrame(f.Clock.Identity,1);
+        using(f.Registry.EnterRoot(root))Assert.Contains("AUTHORITY_CASH_MISMATCH",(await Assert.ThrowsAsync<InvalidDataException>(()=>f.Owner.RefreshAsync(default))).Message);
+        root.CompleteAfterDurableEffectsRegistered();Assert.Empty(f.Commits);
+        await Assert.ThrowsAsync<InvalidDataException>(()=>f.Owner.DisposeAsync().AsTask());f.Scheduler.Dispose();
+    }
+
+    [Fact]
+    public async Task Standing_authority_requires_its_accounting_owner()
+    {
+        await using var f=new Fixture(schedule:false,four:true);
+        Assert.Throws<InvalidOperationException>(()=>f.Owner.Start(f.Input,f.Scheduler,()=>new(2026,11,4),Pin(f)));
+        Assert.Empty(f.Scheduler.RegisteredOwners);
+    }
+
+    [Fact]
+    public async Task Pinned_session_grant_is_checked_after_five_minutes_without_reconfiguring_its_reserved_authority()
+    {
+        await using var f=new Fixture(schedule:false,four:true);
+        var grant=Pin(f);
+        f.Clock.AdvanceClockTo(f.Clock.GetUtcNow().AddMinutes(6));
+        f.Broker.CommitBacktestingAccountRefresh(f.BrokerClock);
+        f.Owner.Start(f.Input,f.Scheduler,()=>new(2026,11,4),grant,_=>Task.CompletedTask);
+        var root=f.Barrier.BeginFrame(f.Clock.Identity,1);
+        using(f.Registry.EnterRoot(root)) { await f.Owner.RefreshAsync(default);await f.Owner.RefreshAsync(default); }
+        root.CompleteAfterDurableEffectsRegistered();
+        Assert.Equal(1,f.Owner.StandingGrantValidations);Assert.Equal(0,f.Owner.Renewals);
+        Assert.Empty(f.Commits);
+        Assert.DoesNotContain(f.Financial.ReceivedCalls(),x => x.GetMethodInfo().Name is "ConfigureAsync" or "PrepareFinancialAuthorityAsync");
+    }
+
+    [Theory][InlineData("epoch")][InlineData("expiry")][InlineData("deployment")]
+    public async Task Pinned_session_authority_changes_fail_without_reconfiguration(string fault)
+    {
+        var f=new Fixture(schedule:false,four:true);var grant=Pin(f);
+        f.Owner.Start(f.Input,f.Scheduler,()=>new(2026,11,4),grant,_=>Task.CompletedTask);
+        f.Book=fault switch {
+            "epoch" => f.Book with { AuthorityEpoch=2 },
+            "expiry" => f.Book with { Funds=[f.Book.Funds[0] with { Reference=f.Book.Funds[0].Reference with { ValidUntilUtc=f.Clock.GetUtcNow().UtcDateTime.AddMinutes(5) } }] },
+            _ => f.Book with { Funds=[f.Book.Funds[0] with { Deployments=f.Book.Funds[0].Deployments[..3] }] }
+        };
+        var root=f.Barrier.BeginFrame(f.Clock.Identity,1);
+        using(f.Registry.EnterRoot(root))await Assert.ThrowsAsync<InvalidDataException>(()=>f.Owner.RefreshAsync(default));
+        root.CompleteAfterDurableEffectsRegistered();Assert.Empty(f.Commits);
+        await Assert.ThrowsAsync<InvalidDataException>(()=>f.Owner.DisposeAsync().AsTask());f.Scheduler.Dispose();
+    }
+
+    static EsDailyExecutionGrant Pin(Fixture f)
+    {
+        var reference=new FinancialAuthorityReference { AuthorityEpoch=1,SourceWatermark="pinned-sources",ValuationWatermark="pinned-cash",
+            ValidUntilUtc=f.Clock.GetUtcNow().UtcDateTime.AddHours(8) };
+        var authorities=f.Input.Baseline.Assignments.Select(x => reference with { DeploymentKey=x.TradeStrategyFamily!.CatalogDeployment! }).ToArray();
+        f.Book=f.Book with { AuthorityEpoch=1,SourceWatermark=reference.SourceWatermark,ValuationWatermark=reference.ValuationWatermark,
+            Funds=[f.Book.Funds[0] with { CanSpend=true,Reference=reference,Deployments=authorities.Select(x => new FinancialDeploymentAuthority(x,[],1000)).ToArray() }] };
+        return new() { CommittedEventId=42,PortfolioId=101,FundId=701,BookId=201,AccountAlias=f.Book.ExecutionAccountReference,
+            AuthorityEpoch=1,DeploymentAuthorities=authorities,ValidUntilUtc=reference.ValidUntilUtc };
     }
 
     [Fact]

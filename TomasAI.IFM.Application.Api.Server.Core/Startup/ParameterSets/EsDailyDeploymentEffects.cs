@@ -15,9 +15,11 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 /// <summary>Idempotent owner operations for the committed deployment saga. No constructor/startup side effects.</summary>
 public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActorService actors,
     IEventSourceActorDbContext source, EsDailySourceReadStore sessions, IMarketSessionCalendar calendar, IEsDailySessionAdmission admission,
-    EsDailyExecutionCatalogPublisher? executionCatalog = null, ILogger<EsDailyDeploymentEffects>? logger = null)
+    EsDailyExecutionCatalogPublisher? executionCatalog = null, ILogger<EsDailyDeploymentEffects>? logger = null,
+    IEsDailyDeploymentActivationGate? activationGate = null)
     : IEsDailyDeploymentEffects
 {
+    public bool DeferActivation(EsDailyDeploymentDefinition current) => activationGate?.DeferActivation(current) == true;
     public async Task<EsDailyDeploymentReceipt> StepAsync(EsDailyDeploymentDefinition current, CancellationToken token)
     {
         var r = current.Request; var receipt = current.Receipt;

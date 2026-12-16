@@ -24,6 +24,7 @@ public static class WorkflowLegacyPublicationMigration
         if(intent is null)throw new IOException("Original legacy workflow source cannot be proven; retain terminal.");
         if(incoming is not null&&WorkflowPublicationDelivery.Digest(incoming.State)!=WorkflowPublicationDelivery.Digest(intent))
             throw new InvalidDataException("Redispatch changed accepted workflow intent.");
+        if (!WorkflowPublicationDelivery.IsFinancial(intent,command)) return true;
         await WorkflowPublicationDelivery.PublishAsync(context,intent,command,origin:MessageOrigins.Get(command)).ConfigureAwait(false);
         return true;
     }

@@ -65,6 +65,8 @@ public record FuturesItiSignalGeneratedEvent : IEvent<FuturesItiSignalEntityId>,
     [Key(12)] public bool DeriveLongerPeriods { get; init; }
     [Key(13)] public FuturesItiSourceCursor? SourceCursor { get; init; }
     [Key(14)] public long JournalSequence { get; init; }
+    [IgnoreMember, System.Text.Json.Serialization.JsonIgnore, Newtonsoft.Json.JsonIgnore]
+    public bool RequiresDurableProjection => false;
     [IgnoreMember] public DurableProjectionRequirement RequiredProjection => new(
         "FuturesItiSignalCommandActor", "FuturesItiSignalEventProjector",
         TomasAI.IFM.Shared.EventProjector.EventProjectorStageType.ApplyProjection);

@@ -173,7 +173,22 @@ public sealed class EsDailyExecutionStage(EsDailySessionCoordinator coordinator,
         }
     }
 
-    internal static async Task<List<EsDailyPublishedPortfolioRiskPolicy>> PreparePoliciesAsync(EsDailyExecutionPlan plan,
+    /// <summary>Restores only this active grant's own encumbrance for sizing inside its already reserved envelope.</summary>
+    public static FinancialAuthorityPreparationSnapshot WithinStandingGrant(FinancialAuthorityPreparationSnapshot snapshot,
+        EsDailyExecutionGrant grant)
+    {
+        if (grant.PortfolioId != snapshot.Book.PortfolioId || grant.BookId != snapshot.Book.BookId ||
+            grant.AuthorityEpoch != snapshot.Epoch || grant.GrantRevision > snapshot.Revision ||
+            !snapshot.AvailableCash.TryGetValue(grant.FundId,out var available) || grant.AvailableCash <= 0)
+            throw new InvalidOperationException("ES_DAILY.GRANT_FINANCIAL_SCOPE_MISMATCH");
+        var ownedFunding=Domain.Portfolio.CapacityReservation.Model.CapacityAdmissionModel.Funding(grant.Envelope);
+        if (ownedFunding < 0) throw new InvalidOperationException("ES_DAILY.GRANT_FINANCIAL_SCOPE_MISMATCH");
+        var cash=snapshot.AvailableCash.ToDictionary(x => x.Key,x => x.Value);
+        cash[grant.FundId]=Math.Min(grant.AvailableCash,available+ownedFunding);
+        return snapshot with { AvailableCash=cash };
+    }
+
+    public static async Task<List<EsDailyPublishedPortfolioRiskPolicy>> PreparePoliciesAsync(EsDailyExecutionPlan plan,
         IEnumerable<ParameterSetVersion> children, FinancialAuthorityPreparationSnapshot snapshot, IDbContextFactory databases,
         DateTime now, Action<string> progress, CancellationToken token)
     {
@@ -211,8 +226,9 @@ public sealed class EsDailyExecutionStage(EsDailySessionCoordinator coordinator,
                 x.Enabled && x.Unit == CapacityUnit.Usd);
             var cash = snapshot.AvailableCash[plan.Fund];
             var expiry = new[] { fund.Reference.ValidUntilUtc, deployment.Reference.ValidUntilUtc }.Min();
+            var product=catalog.Definition.Products.Single(x => x.Symbol=="ES" && x.Currency=="USD" && x.Exchange is "CME" or "XCME");
             var sizing = new RiskSizingAuthority(plan.Portfolio, plan.Fund, key,
-                FinancialScopeKeys.Underlying("ES", "CME", "USD"), cash, Math.Max(0m, cash),
+                FinancialScopeKeys.Underlying(product.Symbol, product.Exchange, product.Currency), cash, Math.Max(0m, cash),
                 Math.Min(loss.Maximum, deployment.MaximumRiskPerTrade), [.. fund.Limits, .. deployment.Limits],
                 [], now, expiry, "Emulator");
             prepared.Add(new(Enum.Parse<EsDailyExecutionPolicy>(pin.Strategy.ToString()), plan.PublishedEventId,

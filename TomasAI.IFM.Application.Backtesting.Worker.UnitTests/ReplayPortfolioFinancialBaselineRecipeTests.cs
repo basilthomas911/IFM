@@ -44,6 +44,30 @@ public sealed class ReplayPortfolioFinancialBaselineRecipeTests
     }
 
     [Fact]
+    public void Four_policy_authority_requires_explicit_authoring_and_exact_frozen_assignments()
+    {
+        var recipe=Recipe(); var frozenRecipe=FinancialCanonicalHash.Compute(recipe);
+        var bear=EsDailyExecutionCatalog.Create(EsDailyStrategyKind.MorningBear,42).Definitions.Single(x => x.Key.Kind==StrategyCatalogKind.Deployment);
+        var deployments=Published().Append(new StoredStrategyCatalogDefinition(bear,new('b',64),CatalogLifecycleStatus.Published,At,"test",At,"test",null,null)).ToArray();
+        Assert.Throws<InvalidDataException>(() => recipe.Author(50000,deployments));
+        Assert.Throws<InvalidDataException>(() => recipe.Author(50000,Published(),includeMorningBear:true));
+        var baseline=recipe.Author(50000,deployments,includeMorningBear:true);
+        Assert.Equal(4,baseline.Assignments.Length);
+        Assert.Equal(1,baseline.Ledger.Book!.AuthorityEpoch);
+        Assert.Equal(0,recipe.Author(50000,Published()).Ledger.Book!.AuthorityEpoch);
+        Assert.Equal(50000,baseline.Policy.CapitalBase);
+        Assert.Equal(1,baseline.Envelope.MaximumContracts);
+        Assert.Equal(frozenRecipe,FinancialCanonicalHash.Compute(recipe));
+        ReplayPortfolioFinancialInput Input(ReplayPortfolioFinancialBaseline b) => new(1,new('a',64),FinancialCanonicalHash.Compute(b),b,
+            recipe.PeriodStart,50000,Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid());
+        ReplayPortfolioFinancialPreparation.Validate(Input(baseline));
+        Assert.Throws<InvalidDataException>(() => ReplayPortfolioFinancialPreparation.Validate(Input(baseline with { Assignments=baseline.Assignments[..3] })));
+        var duplicate=baseline.Assignments.ToArray(); duplicate[^1]=duplicate[0];
+        Assert.Throws<InvalidDataException>(() => ReplayPortfolioFinancialPreparation.Validate(Input(baseline with { Assignments=duplicate })));
+        Assert.Throws<InvalidDataException>(() => ReplayPortfolioFinancialPreparation.Validate(Input(baseline with { Policy=baseline.Policy with { TradeFamilyLimits=baseline.Policy.TradeFamilyLimits[..3] } })));
+    }
+
+    [Fact]
     public void Invalid_recipe_capital_source_and_unpublished_binding_fail_without_business_writes()
     {
         var recipe = Recipe();

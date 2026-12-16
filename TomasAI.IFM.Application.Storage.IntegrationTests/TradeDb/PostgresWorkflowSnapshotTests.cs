@@ -143,7 +143,7 @@ public sealed class PostgresWorkflowSnapshotTests(PostgresTradePlanFixture fixtu
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task Queued_signals_survive_checkpoint_and_each_get_one_strategy_update(bool recoverAfterDeadline)
+    public async Task Busy_signals_are_not_persisted_and_legacy_markers_are_retired_without_dispatch(bool recoverAfterDeadline)
     {
         await fixture.Transactions.ExecuteOnceAsync((db, token) => db.ExecuteAsync(TradeSchemaDb.CreateStatement, [], token));
         var now = new DateTime(2026, 11, 13, 14, 30, 0, DateTimeKind.Utc);
@@ -179,93 +179,37 @@ public sealed class PostgresWorkflowSnapshotTests(PostgresTradePlanFixture fixtu
         var queryContext = Substitute.For<IIntrinsicTimeStrategyWorkflowQueryContext>();
         queryContext.DbFactory.Returns(databases);
         var first = Signal(now.AddSeconds(-2));
-        var second = Signal(now.AddSeconds(-1));
-        var third = Signal(now.AddSeconds(1));
         await Start(first);
+        var beforeCount = await fixture.EventCountAsync(first.StreamId);
         var firstStart = (await repository.LoadStateAsync(first)).LatestSource!;
-        var marker = await fixture.Transactions.ExecuteOnceAsync((db, token) => db.ScalarAsync(
+        var projectionMarkers = await fixture.Transactions.ExecuteOnceAsync((db, token) => db.ScalarAsync(
             "SELECT count(*) FROM event_projector_state WHERE eventid=$1 AND projectorname=$2;",
             [firstStart.EventId, firstStart.RequiredProjection.ProjectorName], token));
-        Assert.Equal(1L, marker);
+        Assert.Equal(0L, projectionMarkers);
         clock.Now = now.AddSeconds(1);
-        await Start(second);
-        // Reach the production checkpoint boundary while the second signal is still waiting.
-        var fillerId = Guid.NewGuid();
-        var filler = new DomainEventCollection(Enumerable.Range(0, 125).Select(_ => firstStart with
-        {
-            Id = Guid.NewGuid(), CommandId = fillerId, EventId = 0, DispatchRegimeDiscovery = false
-        }));
-        await source.SaveEventsAsync(first.StreamId, fillerId, filler, 2, CancellationToken.None);
-        await Start(third);
-        await Start(Retry(second));
-        var queued = await repository.LoadStateAsync(first);
-        Assert.Equal(second.TriggerEventId, queued.NextSignal!.TriggerEventId);
-        Assert.Equal(first.ProposedWorkflowId, queued.CurrentView!.WorkflowId);
+        await Start(Signal(now.AddSeconds(-1)));
+        await Start(Signal(now.AddSeconds(1)));
+        var restored = await repository.LoadStateAsync(first);
+        Assert.Null(restored.NextSignal);
+        Assert.Equal(first.ProposedWorkflowId, restored.CurrentView!.WorkflowId);
+        Assert.Equal(beforeCount, await fixture.EventCountAsync(first.StreamId));
         Assert.Single((await ReadGrid()).Items);
-        Assert.Equal(129, queued.PersistedStreamVersion);
-        Assert.Equal(129, await fixture.EventCountAsync(first.StreamId));
 
-        if (recoverAfterDeadline)
-        {
-            clock.Now = now.AddMinutes(3);
-            actors.RequestAsync<RedispatchCurrentStrategyPipelineCommand, IntrinsicTimeStrategyWorkflowEntityId>(
-                Arg.Any<RedispatchCurrentStrategyPipelineCommand>(), Arg.Any<CancellationToken>())
-                .Returns(call => Wake(call.ArgAt<RedispatchCurrentStrategyPipelineCommand>(0)));
-            using var recovery = new IntrinsicTimeSignalQueueRecoveryService(fixture.Transactions, actors, clock,
-                NullLogger<IntrinsicTimeSignalQueueRecoveryService>.Instance);
-            await recovery.RunOnceAsync(CancellationToken.None);
-            await recovery.RunOnceAsync(CancellationToken.None);
-            await actors.Received(1).RequestAsync<RedispatchCurrentStrategyPipelineCommand, IntrinsicTimeStrategyWorkflowEntityId>(
-                Arg.Any<RedispatchCurrentStrategyPipelineCommand>(), Arg.Any<CancellationToken>());
-        }
-        else
-        {
-            clock.Now = now.AddSeconds(20);
-            var failure = new FailRegimeDiscoveryCommand
-            {
-                CommandId = Guid.NewGuid(), EntityId = entity, WorkflowId = first.ProposedWorkflowId,
-                InputWorkflowRevision = 1, SourceEventId = Guid.NewGuid(),
-                Subject = new(ActorType.Command, FailRegimeDiscoveryCommand.Actor, FailRegimeDiscoveryCommand.Verb, entity.Format())
-            };
-            await Handle(failure);
-        }
-
-        var beforeRetries = await fixture.EventCountAsync(first.StreamId);
-        foreach (var signal in new[] { first, second, third })
-        {
-            await Start(signal);
-            await Start(Retry(signal));
-        }
-        Assert.Equal(beforeRetries, await fixture.EventCountAsync(first.StreamId));
-        Assert.Null((await repository.LoadStateAsync(first)).NextSignal);
-
-        var grid = await ReadGrid();
-        Assert.Equal(3, grid.TotalCount);
-        foreach (var item in grid.Items)
-        {
-            var detail = await trade.GetIntrinsicTimeStrategyWorkflowViewAsync(item.WorkflowId, CancellationToken.None);
-            Assert.NotNull(detail);
-            Assert.Equal(MessagePackBinarySerializer.SerializeHistoricalContent(IntrinsicTimeStrategyUpdatesGridRow.FromView(detail)),
-                MessagePackBinarySerializer.SerializeHistoricalContent(item));
-        }
-        Assert.Equal(new[] { first.ProposedWorkflowId, second.ProposedWorkflowId, third.ProposedWorkflowId }.OrderBy(id => id.Value),
-            grid.Items.Select(item => item.WorkflowId).OrderBy(id => id.Value));
-        var stale = Assert.Single(grid.Items, item => item.WorkflowId == second.ProposedWorkflowId);
-        Assert.Equal(second.TriggerEvent.CreatedOn, stale.OccurredAtUtc);
-        Assert.Equal("Completed", stale.Status);
-        Assert.Equal("NoTrade", stale.Outcome);
-        Assert.Equal("Stop", stale.Stages[0].Continuation);
-        Assert.Contains("RD.TRIGGER.STALE", stale.Stages[0].DecisionReasons!);
-        Assert.Contains("limit 20 seconds", stale.Stages[0].ReasonSentence);
-        Assert.Equal("NotStarted", stale.Stages[1].Processing);
-        Assert.Equal(recoverAfterDeadline ? "NoTrade" : "None",
-            Assert.Single(grid.Items, item => item.WorkflowId == third.ProposedWorkflowId).Outcome);
-        var started = await trade.GetIntrinsicTimeStrategyWorkflowTimelineAsync(second.ProposedWorkflowId, 0, 10);
-        var revisions = started.OrderBy(row => row.WorkflowRevision).ToArray();
-        Assert.Equal(new long[] { 1, 2 }, revisions.Select(row => row.WorkflowRevision));
-        Assert.True(MessagePack.MessagePackSerializer.Deserialize<WorkflowStrategyStateUpdatedEvent>(revisions[0].EventPayload).SkipPipelineDispatch);
-        var thirdTimeline = await trade.GetIntrinsicTimeStrategyWorkflowTimelineAsync(third.ProposedWorkflowId, 0, 10);
-        Assert.True(revisions[1].EventId < thirdTimeline.Min(row => row.EventId));
+        // A restored marker may exist even though no new signal markers are written.
+        await fixture.Transactions.ExecuteOnceAsync((db, token) => db.ExecuteAsync(
+            TradeDbSql.MarkIntrinsicTimeSignalQueuePending, [entity.Format()], token));
+        if (recoverAfterDeadline) clock.Now = now.AddMinutes(3);
+        using var recovery = new IntrinsicTimeSignalQueueRecoveryService(fixture.Transactions, clock,
+            NullLogger<IntrinsicTimeSignalQueueRecoveryService>.Instance);
+        await recovery.RunOnceAsync(CancellationToken.None);
+        await recovery.RunOnceAsync(CancellationToken.None);
+        await actors.DidNotReceive().RequestAsync<RedispatchCurrentStrategyPipelineCommand, IntrinsicTimeStrategyWorkflowEntityId>(
+            Arg.Any<RedispatchCurrentStrategyPipelineCommand>(), Arg.Any<CancellationToken>());
+        var remaining = await fixture.Transactions.ExecuteOnceAsync((db, token) => db.ScalarAsync(
+            "SELECT count(*) FROM trade.intrinsic_time_strategy_signal_queue WHERE workflowentityid=$1;", [entity.Format()], token));
+        Assert.Equal(0L, remaining);
+        Assert.Equal(beforeCount, await fixture.EventCountAsync(first.StreamId));
+        Assert.Equal(first.ProposedWorkflowId, (await repository.LoadStateAsync(first)).CurrentView!.WorkflowId);
 
         ExecuteIntrinsicTimeStrategyWorkflowCommand Signal(DateTime signalAt)
         {
@@ -278,14 +222,7 @@ public sealed class PostgresWorkflowSnapshotTests(PostgresTradePlanFixture fixtu
                 RequestedAtUtc = clock.Now, CorrelationId = id, CausationId = id, WorkflowDefinitionVersion = 1
             };
         }
-        static ExecuteIntrinsicTimeStrategyWorkflowCommand Retry(ExecuteIntrinsicTimeStrategyWorkflowCommand signal) =>
-            signal with { CommandId = Guid.NewGuid(), ProposedWorkflowId = new(Guid.NewGuid()) };
         ValueTask Start(ExecuteIntrinsicTimeStrategyWorkflowCommand signal) => Handle(signal);
-        async ValueTask<ServiceResult<Guid>> Wake(RedispatchCurrentStrategyPipelineCommand wake)
-        {
-            await Handle(wake);
-            return new ServiceResult<Guid>(wake.CommandId);
-        }
         async ValueTask Handle(ICommand command)
         {
             var loaded = await actor.OnLoadStateAsync(context, command.Subject.ThreadId, command);

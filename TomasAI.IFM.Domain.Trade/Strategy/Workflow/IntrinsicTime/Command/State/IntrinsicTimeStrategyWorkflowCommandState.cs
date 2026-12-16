@@ -158,7 +158,7 @@ public sealed class IntrinsicTimeStrategyWorkflowCommandState : BaseEventSourceA
         Latest = latest,
         AppliedEventCount = AppliedEntityEventCount,
         LastStartDecision = LastStartDecision,
-        PendingSignals = [.. _pendingSignals]
+        PendingSignals = []
     };
 
     internal bool RestoreSnapshot(IntrinsicTimeStrategyWorkflowStateSnapshottedEvent snapshot)
@@ -173,7 +173,7 @@ public sealed class IntrinsicTimeStrategyWorkflowCommandState : BaseEventSourceA
             {
                 if (request.EntityId != EntityId || request.TriggerEventId == Guid.Empty || !_knownTriggerIds.Add(request.TriggerEventId))
                     return false;
-                _pendingSignals.Enqueue(request);
+                // Historical intent is remembered for deduplication, never restored for execution.
             }
         return true;
     }
@@ -237,7 +237,7 @@ public sealed class IntrinsicTimeStrategyWorkflowCommandState : BaseEventSourceA
         if (!HasAuthoritativeSnapshot || source.EntityId != EntityId || request.EntityId != EntityId ||
             request.TriggerEventId == Guid.Empty || !_knownTriggerIds.Add(request.TriggerEventId))
             return false;
-        _pendingSignals.Enqueue(request);
+        // Historical intent is remembered for deduplication, never restored for execution.
         QueueChanged = true;
         return true;
     }

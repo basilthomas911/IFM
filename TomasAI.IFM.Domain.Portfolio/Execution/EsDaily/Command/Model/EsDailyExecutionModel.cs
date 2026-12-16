@@ -146,7 +146,10 @@ public static class EsDailyExecutionModel
             if (value.GrossContracts != 1 || value.PositionSlots != 1 || value.Currency != "USD" ||
                 value.LossCharge < 0 || value.MarginRequirement < 0 ||
                 value.LossCharge > grant.Envelope.LossCharge || value.MarginRequirement > grant.Envelope.MarginRequirement ||
-                value.GrossNotional < proposal.LimitPrice * 50m || value.GrossNotional > grant.Envelope.GrossNotional ||
+                // The owning risk evaluator values futures at the frozen quote midpoint.
+                // A passive sell limit is above that midpoint; using its limit as a
+                // valuation floor incorrectly rejects valid shorts with a spread.
+                value.GrossNotional <= 0 || value.GrossNotional > grant.Envelope.GrossNotional ||
                 CapacityAdmissionModel.Funding(value) > CapacityAdmissionModel.Funding(grant.Envelope) ||
                 CapacityAdmissionModel.Funding(value) > Math.Min(cashHeadroom, exposure.ConfirmedCash))
                 return Reject("RiskEnvelopeExceeded");

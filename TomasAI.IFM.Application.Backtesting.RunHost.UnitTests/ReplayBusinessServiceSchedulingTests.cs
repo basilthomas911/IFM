@@ -41,7 +41,7 @@ namespace TomasAI.IFM.Application.Backtesting.RunHost.UnitTests;
 public sealed class ReplayBusinessServiceSchedulingTests
 {
     [Fact]
-    public async Task WorkflowPublicationRecoveryAwaitsActualPendingCommandInsideItsLogicalFrame()
+    public async Task FinancialWorkflowPublicationRecoveryAwaitsActualPendingCommandInsideItsLogicalFrame()
     {
         using var s = new Scope(); using var journal = new WorkflowPublicationJournal();
         var context = Substitute.For<IIntrinsicTimeStrategyWorkflowRealtimeContext>(); context.IsReady.Returns(true);
@@ -51,7 +51,7 @@ public sealed class ReplayBusinessServiceSchedulingTests
             .Returns(Task.FromResult<WorkflowPublicationDisposition?>(null), Task.FromResult<WorkflowPublicationDisposition?>(WorkflowPublicationDisposition.Accepted));
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); Guid? frame = null;
         var view = new TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Model.IntrinsicTimeStrategyWorkflowView
-            { UpdatedAtUtc = s.Clock.GetUtcNow().UtcDateTime, ExpiresAtUtc = s.Clock.GetUtcNow().AddMinutes(1).UtcDateTime };
+            { FinancialHandoff = new(), UpdatedAtUtc = s.Clock.GetUtcNow().UtcDateTime, ExpiresAtUtc = s.Clock.GetUtcNow().AddMinutes(1).UtcDateTime };
         var command = new TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Commands.FailRegimeDiscoveryCommand
             { CommandId = Guid.NewGuid(), EntityId = view.EntityId, WorkflowId = view.WorkflowId };
         journal.Prepare(Guid.NewGuid(), new('a', 64), view, Guid.Empty, command);
@@ -122,9 +122,9 @@ public sealed class ReplayBusinessServiceSchedulingTests
     {
         using var s = new Scope(); var transactions = Substitute.For<IPostgresEventTransaction>();
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously); Guid? frame = null;
-        transactions.ExecuteOnceAsync(Arg.Any<Func<EnlistedEventTransaction, CancellationToken, Task<IReadOnlyList<(string Entity, byte[] Payload)>>>>(), Arg.Any<CancellationToken>())
-            .Returns(async _ => { frame = s.Clock.ReplayFrameId; await release.Task; return (IReadOnlyList<(string Entity, byte[] Payload)>)Array.Empty<(string Entity, byte[] Payload)>(); });
-        using var service = new IntrinsicTimeSignalQueueRecoveryService(transactions, Substitute.For<IActorService>(), s.Clock,
+        transactions.ExecuteOnceAsync(Arg.Any<Func<EnlistedEventTransaction, CancellationToken, Task<IReadOnlyList<string>>>>(), Arg.Any<CancellationToken>())
+            .Returns(async _ => { frame = s.Clock.ReplayFrameId; await release.Task; return (IReadOnlyList<string>)Array.Empty<string>(); });
+        using var service = new IntrinsicTimeSignalQueueRecoveryService(transactions, s.Clock,
             NullLogger<IntrinsicTimeSignalQueueRecoveryService>.Instance, s.Scheduler);
         await s.JoinAsync(service, release, () => frame is not null);
     }

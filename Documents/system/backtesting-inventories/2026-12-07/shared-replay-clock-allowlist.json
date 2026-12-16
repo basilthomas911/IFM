@@ -1,6 +1,6 @@
 {
   "Version": 1,
-  "ReviewedOn": "2026-12-10",
+  "ReviewedOn": "2026-12-15",
   "Scope": {
     "Prefixes": [
       "TomasAI.IFM.Shared",
@@ -3980,6 +3980,39 @@
       "Count": 1,
       "Role": "PhysicalInstrumentation",
       "Reason": "Optional PostgreSQL provider operation latency measurement; elapsed wall-clock telemetry does not select business timestamps or change transaction results."
+    },
+    {
+      "Key": "96917dc42661bd5f8b30d24424d97c99cf9553d9cb7cdf4e4a547a7a54bdf961",
+      "File": "TomasAI.IFM.Application.Backtesting.RunHost/ReplaySingleActorQualification.cs",
+      "Line": 102,
+      "Kind": "ClockOrPhysicalOperation",
+      "Expression": "Task.Delay(",
+      "Statement": "await Task.Delay(20,deadline.Token);",
+      "Count": 1,
+      "Role": "PhysicalPreparationPolling",
+      "Reason": "Bounded physical polling joins the actual deployment query before any market input is admitted; business activation timestamps use the run clock."
+    },
+    {
+      "Key": "c056fcff6ccb243d6e875e888251541ceb157f51afca5aa501aa98db368161b0",
+      "File": "TomasAI.IFM.Framework.SequenceId/SequenceIdPoolRefillWorker.cs",
+      "Line": 47,
+      "Kind": "ClockOrPhysicalOperation",
+      "Expression": "Task.Delay(",
+      "Statement": "await Task.Delay(delay, cancellationToken).ConfigureAwait(false);",
+      "Count": 1,
+      "Role": "PhysicalInfrastructureBackoff",
+      "Reason": "Physical polling/backoff for the generic supervised identifier replenisher. Single actor replay calls RefillIfNeededAsync from its bound logical scheduler instead of RunAsync."
+    },
+    {
+      "Key": "6382a0842ab8f44bfba17760f3c37972b5726bb9ece9f0e1ef1ccf5c9ab65808",
+      "File": "TomasAI.IFM.Framework.TradeBroker/Contracts/FrameworkSubmissionRecovery.cs",
+      "Line": 10,
+      "Kind": "ClockOrPhysicalOperation",
+      "Expression": "Guid.NewGuid(",
+      "Statement": "public Guid RecoveryOperationId { get; init; } = Guid.NewGuid();",
+      "Count": 1,
+      "Role": "RecoveryOperationIdentity",
+      "Reason": "Durable off-path broker ownership recovery operation identity; retries persist and reuse this request. It neither samples business time nor supplies replay frame provenance."
     }
   ]
 }

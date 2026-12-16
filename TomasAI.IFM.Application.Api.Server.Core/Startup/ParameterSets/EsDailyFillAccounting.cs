@@ -12,12 +12,18 @@ using TomasAI.IFM.Shared.EventModelActor;
 namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 
 /// <summary>Rebuild a one-contract paper trade from retained broker facts. SQL is off the dispatch path.</summary>
-public sealed class EsDailyFillAccounting(IPostgresEventTransaction transactions, FinancialIdentityAllocator ids)
+public sealed class EsDailyFillAccounting(IPostgresEventTransaction transactions, FinancialIdentityAllocator ids, TimeProvider? businessClock = null,
+    FuturesCashAccountingPolicy? futuresCash = null,IPortfolioFinancialApi? financialApi = null)
 {
     public async Task<int> ReconcileAsync(EsDailyExecutionGrant grant, BrokerSubmissionRecovery coverage, CancellationToken token)
     {
         if (coverage.AccountAlias != grant.AccountAlias || !coverage.Account.Complete)
             throw new InvalidOperationException("Incomplete ES account history.");
+        if(businessClock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity && financialApi is null)
+            throw new InvalidOperationException("BACKTEST.FINANCIAL.COMMITTED_POSTING_API_REQUIRED");
+        var cashPolicy=futuresCash ?? new(FuturesCashAccountingPolicy.LegacyPrincipal);
+        if(cashPolicy.Version is not (FuturesCashAccountingPolicy.LegacyPrincipal or FuturesCashAccountingPolicy.IntradayEsVariationMargin))
+            throw new InvalidOperationException("Unknown futures cash accounting policy.");
         var count = 0;
         var basis = new Dictionary<int,decimal>();
         var intents = new BrokerAccountingIntentStore(transactions);
@@ -42,28 +48,33 @@ public sealed class EsDailyFillAccounting(IPostgresEventTransaction transactions
             else if (!basis.Remove(id.TradeId,out opening) || Math.Sign(opening) == Math.Sign(fill.SignedQuantity))
                 throw new InvalidOperationException("Missing matching ES opening basis.");
             var evidence = FinancialCanonicalHash.Compute(new { id, request, fill, fee, opening });
+            if(cashPolicy.Version!=FuturesCashAccountingPolicy.LegacyPrincipal)
+                evidence=FinancialCanonicalHash.Compute(new { OriginalEvidence=evidence,FuturesCashPolicy=cashPolicy.Version });
             var command = await intents.ReadAsync(id.PortfolioId,id.OperationId,evidence,token);
             if (command is null)
             {
                 var date = DateOnly.FromDateTime(fill.OccurredAtUtc);
                 var scope = new FinancialReadScope { PortfolioId = id.PortfolioId, FundId = id.FundId,
                     Access = new("EsDailyPaper",["PortfolioAdministrator","LedgerPost"]) };
-                var selected = await new FinancialQueryStore(transactions).ReadAsync(scope,new GetFinancialPostingConfigurationRequest(date),token);
+                var selected = await new FinancialQueryStore(transactions,timeProvider: businessClock).ReadAsync(scope,new GetFinancialPostingConfigurationRequest(date),token);
                 var definition = new TradeOrderDefinition { Id = new(id.PortfolioId,id.FundId,id.OrderId),
+                    BrokerEnvironment = TomasAI.IFM.Domain.Trade.Shared.BrokerEnvironment.Emulator,
                     PositionType = request.IsClosing ? TradeOrderPositionType.Closing : TradeOrderPositionType.Opening,
                     BrokerAccountAlias = grant.AccountAlias, RequiredCapital = request.RequiredCapital,
                     PortfolioApprovalId = grant.GrantId, ValueDate = date,
-                    Components = [new() { ComponentId = fill.ComponentId, ReservedTradeId = id.TradeId,
+                    Components = [new() { ComponentId = fill.ComponentId, ReservedTradeId = id.TradeId,StrategyKind=TradeStrategyKind.FuturesOutright,
                         Legs = [new() { TradeLegId = fill.LegId, ContractId = fill.ContractId, CashMultiplier = 50,
-                            SignedQuantity = fill.SignedQuantity }] }] };
+                            SignedQuantity = fill.SignedQuantity,AssetFamily=TradeAssetFamily.Futures }] }] };
                 var execution = new ExecutionFillEvidence { ExecutionFillId = fill.ObservationId,
                     ExecutionAttemptId = id.OperationId, ComponentId = fill.ComponentId, TradeLegId = fill.LegId,
                     ContractId = fill.ContractId, SignedQuantity = fill.SignedQuantity, Price = fill.Price,
                     FilledAtUtc = fill.OccurredAtUtc, Commission = fee.Commission, ExternalExecutionId = fill.ExternalExecutionId };
                 var batch = BrokerExecutionAccountingModel.Create(new(selected.Value,definition,[execution],
-                    request.BrokerOrderId,fill.OccurredAtUtc,request.IsClosing ? new Dictionary<Guid,decimal>{{fill.LegId,opening}} : null));
-                var now = DateTime.UtcNow;
+                    request.BrokerOrderId,fill.OccurredAtUtc,request.IsClosing ? new Dictionary<Guid,decimal>{{fill.LegId,opening}} : null,
+                    cashPolicy.UsesVariation(definition)));
+                var now = (businessClock ?? TimeProvider.System).GetUtcNow().UtcDateTime;
                 command = new PostFundTransactionsCommand { CommandId = id.OperationId, OperationId = id.OperationId,
+                    CorrelationId=id.OperationId,CausationId=fill.ObservationId,
                     PortfolioId = id.PortfolioId, EntityId = new(id.PortfolioId), Access = scope.Access,
                     Subject = new(ActorType.Command,PostFundTransactionsCommand.Actor,PostFundTransactionsCommand.Verb,id.PortfolioId.ToString()),
                     ExpectedFinancialRevision = selected.FinancialRevision, RequestedAtUtc = now, ExpiresAtUtc = now.AddDays(1), Body = batch };
@@ -71,14 +82,24 @@ public sealed class EsDailyFillAccounting(IPostgresEventTransaction transactions
             }
             if (await new PortfolioFinancialStore(transactions).ReadOperationAsync<LedgerPostingBatchCompletedEvent>(
                 id.PortfolioId,id.OperationId,command.InputSha256) is not null) continue;
-            FinancialRequestValidation.Demand(command,"LedgerPost",DateTime.UtcNow);
+            FinancialRequestValidation.Demand(command,"LedgerPost",(businessClock ?? TimeProvider.System).GetUtcNow().UtcDateTime);
+            if(financialApi is not null)
+            {
+                MessageOrigins.ForPublication(command,businessClock ?? TimeProvider.System);
+                var posted=await financialApi.PostBatchAsync(command,token).ConfigureAwait(false);
+                if(!posted.Success)throw new InvalidOperationException("ES_DAILY.ACCOUNTING_POST_REJECTED:"+posted.ErrorMessage);
+                if(await new PortfolioFinancialStore(transactions).ReadOperationAsync<LedgerPostingBatchCompletedEvent>(
+                    id.PortfolioId,id.OperationId,command.InputSha256,token) is null)
+                    throw new InvalidOperationException("ES_DAILY.ACCOUNTING_COMMIT_NOT_OBSERVED");
+                count++;continue;
+            }
             var prepared = new List<PreparedLedgerPosting>();
             foreach (var item in command.Body.Items)
             {
-                FinancialRequestValidation.DemandPosting(command,item,DateTime.UtcNow);
+                FinancialRequestValidation.DemandPosting(command,item,(businessClock ?? TimeProvider.System).GetUtcNow().UtcDateTime);
                 prepared.Add(new(await ids.TransactionAsync(token),await ids.JournalAsync(token),item));
             }
-            await new GeneralLedgerStore(transactions).PostAsync(command,prepared,
+            await new GeneralLedgerStore(transactions,timeProvider:businessClock).PostAsync(command,prepared,
                 (body,rule,prior,lines,remaining) => LedgerPostingModel.Calculate(body,rule,prior,lines,remaining), info => command.Complete(info));
             count++;
         }

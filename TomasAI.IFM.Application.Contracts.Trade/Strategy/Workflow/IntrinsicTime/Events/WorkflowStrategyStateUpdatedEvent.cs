@@ -11,8 +11,8 @@ namespace TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Events
 [MessagePackObject(AllowPrivate = true)]
 public sealed record WorkflowStrategyStateUpdatedEvent : IEvent<IntrinsicTimeStrategyWorkflowEntityId>, TomasAI.IFM.Domain.Portfolio.Shared.Financial.ICapacityExecutionAcceptedEvent, TomasAI.IFM.Domain.Portfolio.Shared.Financial.IRiskWorkflowTerminalEvent, IRequireDurableProjection
 {
-    /// <summary>Preserves pending Regime Discovery dispatch and emulator opening delivery through restart.</summary>
-    [IgnoreMember] public bool RequiresDurableProjection => DispatchRegimeDiscovery ||
+    /// <summary>Only financial requests and effects require replay. Market intent is disposable.</summary>
+    [IgnoreMember] public bool RequiresDurableProjection => State.RequiresFinancialRecovery ||
         (State.OpeningExecutionRoute is not null && State.Status == WorkflowStrategyMachineStatus.Completed && State.Outcome == StrategyWorkflowOutcome.Completed && State.CurrentStage == StrategyWorkflowStage.RiskManagement);
     [IgnoreMember] public DurableProjectionRequirement RequiredProjection => new("IntrinsicTimeStrategyWorkflowCommandActor", "IntrinsicTimeStrategyWorkflowEventProjector", TomasAI.IFM.Shared.EventProjector.EventProjectorStageType.ApplyProjection);
     /// <summary>Logical Strategy Workflow event source.</summary>
@@ -55,7 +55,7 @@ public sealed record WorkflowStrategyStateUpdatedEvent : IEvent<IntrinsicTimeStr
         get
         {
             var candidate = State.OrderComposition.Result?.CompositionResult?.Candidate;
-            if (candidate is null || State.PortfolioRiskDecision is not null || State.CurrentStage != StrategyWorkflowStage.RiskManagement || State.TerminalAtUtc is null
+            if (candidate is null || State.ExecutionGrantId != Guid.Empty || State.PortfolioRiskDecision is not null || State.CurrentStage != StrategyWorkflowStage.RiskManagement || State.TerminalAtUtc is null
                 || State.Status is WorkflowStrategyMachineStatus.Started or WorkflowStrategyMachineStatus.Empty
                 || State.FinancialHandoff?.Phase is Pipeline.RiskManagement.RiskFinancialHandoffPhase.Authorized
                     or Pipeline.RiskManagement.RiskFinancialHandoffPhase.Consumed or Pipeline.RiskManagement.RiskFinancialHandoffPhase.ConsumePending

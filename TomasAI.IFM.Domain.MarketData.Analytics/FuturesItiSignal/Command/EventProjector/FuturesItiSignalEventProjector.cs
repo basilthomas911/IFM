@@ -23,6 +23,10 @@ public sealed class FuturesItiSignalEventProjector(
     IPostgresEventTransaction? transactions = null)
     : ConventionalEventProjector<FuturesItiSignalCommandActor>(durableReplayQueue, dbEventSource, logger, reliabilityOptions)
 {
+    // Archived signal data may be rebuilt explicitly; live intent is never recovered.
+    protected override bool HasTransientCommittedEvents => true;
+    protected override bool DropTransientDeliveryWhenFull => true;
+    protected override bool RequiresDurableDelivery(TomasAI.IFM.Shared.EventSourcing.IEvent source) => false;
     readonly ImmutableArray<EventProjectionDescriptor> _descriptors =
     [
         Describe<FuturesItiSignalGeneratedEvent, FuturesItiSignalGeneratedCompleteEvent, FuturesItiSignalGeneratedFailEvent, FuturesItiSignalEntityId>(

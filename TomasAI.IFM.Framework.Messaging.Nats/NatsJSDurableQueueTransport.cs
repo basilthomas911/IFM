@@ -36,7 +36,8 @@ internal sealed class NatsJSDurableQueueTransport(
         // the broker's 64 MiB pending limit before startup control replies are read.
         MaxBytes = 4 * 1024 * 1024,
         ThresholdBytes = 1024 * 1024,
-        DrainOnCancel = true
+        // Unacknowledged work remains in JetStream for redelivery. Cancellation must finish promptly.
+        DrainOnCancel = false
     };
     readonly SemaphoreSlim _connectionGate = new(1, 1);
     readonly System.Collections.Concurrent.ConcurrentDictionary<string, QueueConsumers> _consumers = new(StringComparer.Ordinal);

@@ -40,7 +40,7 @@ namespace TomasAI.IFM.Framework.Messaging.Nats;
 /// Calling <see cref="DequeueAsync"/> registers the handler used by both workers without starting them.
 /// <see cref="PrepareAsync"/> creates the durable resources, and <see cref="EnqueueAsync"/> can publish while
 /// workers remain stopped. After an explicit <see cref="StartAsync"/> call, enqueueing restarts workers that
-/// retired after the idle timeout. Configuration and delegates are retained when workers stop. Instances
+/// retired after an explicitly configured idle timeout. Production consumers stay subscribed until StopAsync. Instances
 /// support concurrent use and maintain isolated state for each projector name.
 /// </para>
 /// </remarks>
@@ -49,7 +49,9 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
 {
     const int DefaultMaxReplayAttempts = 3;
     static readonly TimeSpan DefaultReplayInterval = TimeSpan.FromSeconds(30);
-    static readonly TimeSpan DefaultIdleTimeout = TimeSpan.FromMinutes(2);
+    // Sparse trading signals must not arrive during consumer retirement and drain.
+    // Keep admitted subscriptions waiting until the owning actor explicitly stops them.
+    internal static readonly TimeSpan DefaultIdleTimeout = Timeout.InfiniteTimeSpan;
 
     readonly ConcurrentDictionary<string, ProjectorQueueState> _states = new(StringComparer.Ordinal);
     readonly INatsJSDurableQueueTransport _transport;
@@ -92,7 +94,7 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
         IReplayDurableEffectTracker? replayEffects = null, TimeProvider? businessClock = null)
     {
         _transport = transport ?? throw new ArgumentNullException(nameof(transport));
-        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(idleTimeout, TimeSpan.Zero);
+        if (idleTimeout != Timeout.InfiniteTimeSpan) ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(idleTimeout, TimeSpan.Zero);
         _idleTimeout = idleTimeout;
         ReplayDurableEffects = replayEffects;
         _businessClock = businessClock ?? TimeProvider.System;
@@ -420,6 +422,11 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
             if (state.ProcessMessage is null)
                 throw new InvalidOperationException($"No process handler is registered for projector '{eventProjectorName}'.");
             await EnsurePreparedLockedAsync(eventProjectorName, state, cancellationToken).ConfigureAwait(false);
+            // A cancelling worker is no longer a usable consumer, even while cleanup is running.
+            if (state.ProcessCancellation?.IsCancellationRequested == true)
+                await AwaitStoppedAsync(state.ProcessWorker).ConfigureAwait(false);
+            if (state.ReplayCancellation?.IsCancellationRequested == true)
+                await AwaitStoppedAsync(state.ReplayWorker).ConfigureAwait(false);
             StartWorkersLocked(eventProjectorName, state);
         }
         finally

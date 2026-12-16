@@ -107,5 +107,10 @@ public sealed record IntrinsicTimeStrategyWorkflowView
     [Key(46), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     [Newtonsoft.Json.JsonProperty(DefaultValueHandling = Newtonsoft.Json.DefaultValueHandling.Ignore)]
     public Guid ExecutionGrantId { get; init; }
+    /// <summary>Financial requests and accepted effects retain recovery ownership independently of signal intent.</summary>
+    [IgnoreMember, System.Text.Json.Serialization.JsonIgnore, Newtonsoft.Json.JsonIgnore]
+    public bool RequiresFinancialRecovery => FinancialHandoff != null || CompositionHandoff != null ||
+        PortfolioRiskDecision != null || EntryCommit != null ||
+        ExecutionGrantId != Guid.Empty && Status == WorkflowStrategyMachineStatus.Completed && Outcome == StrategyWorkflowOutcome.Completed;
 
 }

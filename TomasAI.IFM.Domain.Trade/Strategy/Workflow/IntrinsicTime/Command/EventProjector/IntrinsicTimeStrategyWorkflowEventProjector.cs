@@ -34,6 +34,11 @@ public sealed class IntrinsicTimeStrategyWorkflowEventProjector : ConventionalEv
     const int StateSchemaVersion = 2;
     const int EventSchemaVersion = 2;
     const string RealtimeActorName = "IntrinsicTimeStrategyWorkflowRealtime";
+    protected override bool SeparateCommittedDelivery => true;
+    protected override bool HasTransientCommittedEvents => true;
+    protected override bool DropTransientDeliveryWhenFull => true;
+    protected override bool RequiresDurableDelivery(IEvent source) =>
+        source is not WorkflowStrategyStateUpdatedEvent snapshot || snapshot.RequiresDurableProjection;
     readonly ICommandActorContext<IntrinsicTimeStrategyWorkflowCommandActor> _actorContext;
     readonly IIntrinsicTimeStrategyWorkflowProjectionCache _cache;
     readonly ConcurrentDictionary<string, SemaphoreSlim> _entityLocks = new(StringComparer.Ordinal);

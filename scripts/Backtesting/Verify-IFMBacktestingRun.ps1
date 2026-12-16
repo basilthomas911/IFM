@@ -105,7 +105,7 @@ try {
     $financial = $output.Results.Financial
     if (-not $financial.Reconciled -or $financial.OpenPositions -ne 0 -or $financial.HeldCapacityRows -ne 0 -or $financial.WorkingCapacityRows -ne 0 -or $financial.PositionCapacityRows -ne 0) { throw 'Cash, P&L, exposure or reserves failed final reconciliation.' }
     $subscriptions = $output.Results.Subscriptions
-    if (($subscriptions.Version -isnot [int] -and $subscriptions.Version -isnot [long]) -or $subscriptions.Version -ne 1 -or
+    if (($subscriptions.Version -isnot [int] -and $subscriptions.Version -isnot [long]) -or $subscriptions.Version -notin @(1,2) -or
         $subscriptions.Reconciled -isnot [bool] -or -not $subscriptions.Reconciled -or
         $subscriptions.Differences -isnot [System.Array] -or @($subscriptions.Differences).Count -ne 0) { throw 'Actual subscription ownership reconciliation proof is required.' }
     $counts = @('ObservedBusinessAuthorities','ExpectedWorkflows','ExpectedOrders','ExpectedPositions','UnknownAuthorities','ActiveBusinessLeases','PendingHandoffs','PendingProjectionEvents','RejectedProjectionEvents','PendingOutbox')
@@ -113,8 +113,36 @@ try {
         $value = $subscriptions.$name
         if (($value -isnot [int] -and $value -isnot [long]) -or $value -lt 0 -or $value -gt 1000000) { throw 'Subscription counts must be bounded nonnegative integers.' }
     }
-    if ($subscriptions.ExpectedWorkflows -le 0 -or $subscriptions.ExpectedOrders -le 0 -or $subscriptions.ExpectedPositions -le 0 -or
-        $subscriptions.ObservedBusinessAuthorities -lt ($subscriptions.ExpectedWorkflows + $subscriptions.ExpectedOrders + $subscriptions.ExpectedPositions)) { throw 'Subscription proof does not cover the actual completed trade owners.' }
+    if ($subscriptions.Version -eq 1 -and ($subscriptions.ExpectedWorkflows -le 0 -or $subscriptions.ExpectedOrders -le 0 -or $subscriptions.ExpectedPositions -le 0 -or
+        $subscriptions.ObservedBusinessAuthorities -lt ($subscriptions.ExpectedWorkflows + $subscriptions.ExpectedOrders + $subscriptions.ExpectedPositions))) { throw 'Subscription proof does not cover the actual completed trade owners.' }
+    if ($subscriptions.Version -eq 2) {
+        $coverage=$subscriptions.SingleActorExecution
+        foreach($name in @('ActualOpeningOrders','ActualClosingOrders','ClosedPositions','GrantSourceEventId','OwnerEpoch')) {
+            if($null -eq $coverage -or ($coverage.$name -isnot [int] -and $coverage.$name -isnot [long]) -or $coverage.$name -le 0) {
+                throw 'Single actor ownership counts and committed source identities must be positive integers.'
+            }
+        }
+        if ($null -eq $coverage -or $coverage.Version -ne 1 -or $coverage.Route -cne 'SingleActorNativeSession.v1' -or
+            $coverage.Reconciled -isnot [bool] -or -not $coverage.Reconciled -or @($coverage.Differences).Count -ne 0 -or
+            $coverage.Native.Completed -isnot [bool] -or -not $coverage.Native.Completed -or
+            $coverage.Native.RunId -ne $accepted.RunId -or $coverage.Native.Generation -ne $accepted.Generation -or
+            -not (Test-NonemptyGuid $coverage.Native.WorkerGenerationId) -or $coverage.Native.InputFrames -le 0 -or
+            $coverage.Native.DefinitionSha256 -cnotmatch '^[0-9a-f]{64}$' -or $coverage.ExactContract -cne $coverage.Native.Contract -or
+            -not (Test-NonemptyGuid $coverage.GrantId) -or $coverage.GrantSourceEventId -le 0 -or
+            [string]::IsNullOrWhiteSpace($coverage.ActorLane) -or $coverage.OwnerEpoch -le 0 -or
+            $coverage.ActualOpeningOrders -ne $financial.EstablishedTrades -or $coverage.ActualClosingOrders -ne $financial.ClosedTrades -or
+            $coverage.ClosedPositions -ne $financial.ClosedTrades -or @($coverage.PositionIds).Count -ne $financial.ClosedTrades -or
+            @($coverage.PositionIds | Select-Object -Unique).Count -ne @($coverage.PositionIds).Count -or
+            @($coverage.OpeningWorkflowIds).Count -ne $subscriptions.ExpectedWorkflows -or
+            @($coverage.OpeningWorkflowIds | Where-Object { -not (Test-NonemptyGuid $_) }).Count -ne 0 -or
+            $subscriptions.ExpectedWorkflows -le 0 -or $subscriptions.ExpectedOrders -ne 0 -or $subscriptions.ExpectedPositions -ne 0 -or
+            $subscriptions.ObservedBusinessAuthorities -lt $subscriptions.ExpectedWorkflows -or
+            @($coverage.OriginalActorSourceEventIds).Count -ne ($coverage.ActualOpeningOrders + $coverage.ActualClosingOrders) -or
+            @($coverage.OriginalActorSourceEventIds | Where-Object { $_ -le 0 }).Count -ne 0 -or
+            @($coverage.OriginalActorSourceEventIds | Select-Object -Unique).Count -ne @($coverage.OriginalActorSourceEventIds).Count) {
+            throw 'Single actor subscription proof lacks authenticated native-session, workflow, order or position ownership.'
+        }
+    }
     foreach ($name in @('UnknownAuthorities','ActiveBusinessLeases','PendingHandoffs','PendingProjectionEvents','RejectedProjectionEvents','PendingOutbox')) {
         if ($subscriptions.$name -ne 0) { throw ('Subscription ownership or delivery work remains pending: ' + $name) }
     }

@@ -13,6 +13,8 @@ using TomasAI.IFM.Shared.Storage;
 using TomasAI.IFM.Framework.Storage;
 using TomasAI.IFM.Framework.Storage.Postgres;
 using TomasAI.IFM.Application.Storage.TradeDb;
+using TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
+using TomasAI.IFM.Application.Backtesting.Worker.ResultViews;
 
 namespace TomasAI.IFM.Application.Backtesting.RunHost;
 
@@ -24,11 +26,17 @@ public sealed class ReplaySubscriptionReconciliationComposition
     readonly IDbContextFactory contexts;
     readonly string connection;
     readonly BacktestingRunTargets targets;
+    readonly ReplayEsMarketDataOwner market;
+    readonly IReplaySingleActorTradeSource? singleActor;
+    readonly EsDailyPaperOwner? executionOwner;
 
     public ReplaySubscriptionReconciliationComposition(IServiceProvider provider, ReplayEsMarketDataOwner market,
         BacktestingRunTargets targets)
     {
         this.targets = targets;
+        this.market=market;
+        singleActor=provider.GetService<IReplaySingleActorTradeSource>();
+        if(singleActor is not null)executionOwner=provider.GetRequiredService<EsDailyPaperOwner>();
         var intent = provider.GetRequiredService<IDurableSubscriptionIntentStore>();
         if (!market.UsesSubscriptionIntentStore(intent))
             throw new InvalidOperationException("BACKTEST.SUBSCRIPTIONS.BUSINESS_STORE_IDENTITY_MISMATCH");
@@ -65,6 +73,20 @@ public sealed class ReplaySubscriptionReconciliationComposition
         await using var row = await command.ExecuteReaderAsync(token).ConfigureAwait(false);
         if (!await row.ReadAsync(token).ConfigureAwait(false) || row.GetString(0) != targets.PostgresDatabase || row.GetString(1) != targets.RuntimePrincipal)
             throw new InvalidOperationException("BACKTEST.SUBSCRIPTIONS.CONNECTED_TARGET_MISMATCH");
+        if(singleActor is not null)
+        {
+            var native=market.CaptureCompletedNativeSession();
+            if(native.RunId != targets.Identity.RunId || native.Generation != targets.Identity.Generation)
+                throw new InvalidOperationException("BACKTEST.SUBSCRIPTIONS.NATIVE_TARGET_MISMATCH");
+            var proof=executionOwner!.ReplayEvidence ?? throw new InvalidOperationException("BACKTEST.SUBSCRIPTIONS.EXECUTION_EVIDENCE_MISSING");
+            var trades=await singleActor.ReadAsync(native.EndExclusiveUtc,token).ConfigureAwait(false);
+            var coverage=ReplaySingleActorSubscriptionCoverage.Capture(native,proof,trades,financial.EstablishedTrades,financial.ClosedTrades);
+            var workflows=trades.Select(x => "IntrinsicTimeWorkflow:"+x.OpeningWorkflowId.ToString("N")).Distinct().ToArray();
+            // Workflow leases remain ordinary durable business authority. Orders and positions are owned by the authenticated single actor.
+            var audit=await reader.CaptureAsync(workflows,0,requireFlat,token).ConfigureAwait(false);
+            var differences=audit.Summary.Differences.Concat(coverage.Differences).ToArray();
+            return audit with { Summary=audit.Summary with { Version=2,Reconciled=differences.Length==0,Differences=differences,SingleActorExecution=coverage } };
+        }
         var expected = new HashSet<string>(StringComparer.Ordinal);
         foreach (var proof in financial.StrategyTrades ?? [])
         {

@@ -15,6 +15,7 @@ using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Realtime.Actor;
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RiskManagement;
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily;
 using TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
+using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily;
 using TomasAI.IFM.Application.Storage;
 using TomasAI.IFM.Domain.Reference.Shared.ParameterSets;
 using TomasAI.IFM.Application.Backtesting.Worker.Sessions;
@@ -39,6 +40,7 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
     readonly ReplayFrozenSessionSource? sources;
     ReplaySessionPlanPreflightReceipt? range;
     public ReplayEsDataset InitialDataset=>dataset;
+    public bool SingleActorQualification => ReplaySingleActorQualification.IsSupported(preset.QualificationCase);
     readonly ReplayWorkerCommandChannel commands;
     ReplayPortfolioFinancialInput? financialInput;
     readonly string capability;
@@ -73,6 +75,8 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
     {
         this.invocation = invocation; this.preset = preset; this.dataset = dataset; this.commands = commands;
         this.sources=sources;
+        if (preset.QualificationCase is not null && !SingleActorQualification)
+            throw new InvalidDataException("BACKTEST.EXECUTION.UNKNOWN_QUALIFICATION_CASE");
         if (dataset.ReplayExecutable is null)
             throw new ReplayNoCoverageException("SeparateRustFileReplayProcess");
         preset.QuoteProjection?.Validate();
@@ -90,6 +94,10 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
         if (invocation.Input.StartDate != dataset.ValueDate || invocation.Input.EndDateInclusive != (sources?.Sessions[^1].ValueDate??dataset.ValueDate))
             throw new ReplayNoCoverageException("MultiSessionWorkerRange");
         preset.FinancialRecipe.Validate(); preset.StopRiskPolicy.Validate();
+        if (ReplaySingleActorQualification.IsMorningBear(preset.QualificationCase) || ReplaySingleActorQualification.IsAfternoon(preset.QualificationCase))
+            ReplaySingleActorQualification.ValidateFunding(InitialCapitalUsd,IntradayFuturesMarginPerContractUsd,
+                preset.FinancialRecipe.Limits.MaximumContracts,preset.StopRiskPolicy.PerTradeRiskFraction,
+                preset.FinancialRecipe.Limits.MaximumRiskPerTradeUsd);
         if (FinancialCanonicalHash.Compute(preset.FinancialRecipe) != preset.FinancialRecipeSha256
             || preset.FinancialRecipe.FuturesCashPolicy != FuturesCashPolicy
             || preset.StopRiskPolicy.RoundTripCommissionUsd != 2 * CommissionPerContractSideUsd
@@ -109,6 +117,23 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
     }
     public void ConfigureServices(IServiceCollection services, ReplayTimeProvider clock, ReplayCausalBarrier barrier)
     {
+        if(preset.PreparedHistoryFixture is {} fixture)
+            services.AddSingleton(EsDailyPreparedHistoryFixture.Load(fixture.Path,fixture.Bytes,fixture.Sha256,
+                preset.HistoricalManifest.Sha256,dataset.ValueDate));
+        if (SingleActorQualification)
+        {
+            services.AddSingleton<IEsDailyDeploymentActivationGate>(new ReplaySingleActorActivationGate(clock.Identity.RunId));
+            services.AddSingleton(provider => new EsDailyReplayExecutionBinding(clock,
+                provider.GetRequiredService<IReplayBusinessScheduler>(),AccountAlias,PortfolioId,FundId));
+            services.AddSingleton(provider => ActivatorUtilities.CreateInstance<EsDailyPaperOwner>(provider,
+                provider.GetRequiredService<SimpleInjector.Container>().GetInstance<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>(),
+                new Func<TomasAI.IFM.Domain.Portfolio.GeneralLedger.Preparation.FinancialAuthorityPreparation>(() =>
+                    provider.GetRequiredService<SimpleInjector.Container>().GetInstance<TomasAI.IFM.Domain.Portfolio.GeneralLedger.Preparation.FinancialAuthorityPreparation>())));
+            services.AddHostedService(provider => provider.GetRequiredService<EsDailyPaperOwner>());
+            services.AddSingleton<IReplaySingleActorTradeSource>(provider => new ReplaySingleActorTradeSource(
+                () => provider.GetRequiredService<EsDailyPaperOwner>().ReplayEvidence,
+                provider.GetRequiredService<IDbContextFactory>().ActorEventSourceDb,PortfolioId,FundId,AccountAlias));
+        }
         var options = services.Last(value => value.ServiceType == typeof(IntrinsicTimeStrategyWorkflowOptions));
         services.RemoveAll<IntrinsicTimeStrategyWorkflowOptions>();
         services.AddSingleton(provider =>
@@ -176,19 +201,51 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
     }
     public async Task PrepareCapitalAsync(ReplayApplicationSession session, CancellationToken token)
     {
+        if(session.Services.GetService<EsDailyPreparedHistoryFixture>() is {} prepared)
+        {
+            var history=await session.Services.GetRequiredService<EsDailySourceReadStore>()
+                .HistorySnapshotAsync(new(invocation.Run.Id.Value,"RawWithInitialBarCalibration.v1"),token)
+                ?? throw new InvalidDataException("BACKTEST.HISTORY.FIXTURE_IMPORTED_HISTORY_MISSING");
+            var digest=prepared.VerifyImported(history.Definition);
+            var guards=history.Definition.Calibrations.OrderBy(x=>x.Guard.ForecastMonth).Select(x=>new {
+                x.Guard.ForecastMonth,x.Guard.AtrQ40,x.Guard.EfficiencyQ40,x.Guard.VwapQ80,x.Guard.RthReturnQ80,x.Guard.DownsideQ60,
+                x.Guard.HistoryStart,x.Guard.HistoryWaves,x.Guard.Signal15Samples,x.Guard.MaximumEvidenceNs}).ToArray();
+            if(guards.Length==0)throw new InvalidDataException("BACKTEST.HISTORY.FRESH_CALIBRATION_MISSING");
+            await EvidenceAsync(Path.Combine(invocation.MutableDirectory,"history-reuse.json"),new {Version=1,
+                RunId=invocation.Run.Id.Value,invocation.Run.Generation,HistoryScope=history.Definition.Id.ScopeId,
+                Prepared=prepared.Usage,ImportedFeaturesSha256=digest,
+                GuardValuesSha256=Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(guards))),Guards=guards,
+                FreshCalibrationIds=history.Definition.Calibrations.Select(x=>x.Id).ToArray(),
+                FreshCompletionEventIds=history.Definition.Sessions.Select(x=>x.CompletionEventId).ToArray()},token);
+            if(SingleActorQualification)
+            {
+                var checkpoint=session.EmulatorStore.Load() ?? throw new InvalidDataException("BACKTEST.HISTORY.FRESH_LEDGER_MISSING");
+                var book=await session.Services.GetRequiredService<IDbContextFactory>().PortfolioDb.ReadBookAsync(PortfolioId,token);
+                if(book is not null || checkpoint.Cash!=InitialCapitalUsd || checkpoint.Orders.Length!=0 || checkpoint.Positions.Length!=0 ||
+                    checkpoint.SubmissionIdentities is {Length:>0})
+                    throw new InvalidDataException("BACKTEST.HISTORY.TRADING_STATE_WAS_REUSED");
+                await EvidenceAsync(Path.Combine(invocation.MutableDirectory,"fresh-trading-state.json"),new {Version=1,
+                    RunId=invocation.Run.Id.Value,invocation.Run.Generation,InitialCashUsd=checkpoint.Cash,Orders=0,Positions=0,
+                    PriorFinancialBook=false,PriorSubmissionIdentities=0,FreshFinancialAuthority=true},token);
+            }
+        }
         var db = session.Services.GetRequiredService<IDbContextFactory>().ConfigurationDb;
-        EsDailyStrategyKind[] kinds = [EsDailyStrategyKind.MorningBull, EsDailyStrategyKind.AfternoonBullFade, EsDailyStrategyKind.AfternoonBearExtension];
+        EsDailyStrategyKind[] kinds = SingleActorQualification
+            ? [EsDailyStrategyKind.MorningBull,EsDailyStrategyKind.MorningBear,EsDailyStrategyKind.AfternoonBullFade,EsDailyStrategyKind.AfternoonBearExtension]
+            : [EsDailyStrategyKind.MorningBull, EsDailyStrategyKind.AfternoonBullFade, EsDailyStrategyKind.AfternoonBearExtension];
         var publications = await Task.WhenAll(kinds.Select(async kind =>
             await db.GetStrategyCatalogAsync(EsDailyPolicyIds.ExecutionDeployment(kind), token).ConfigureAwait(false)
                 ?? throw new InvalidDataException("BACKTEST.FINANCIAL.EXECUTION_PUBLICATION_MISSING"))).ConfigureAwait(false);
         await ReplayEsFundingPolicyPreflight.ValidateAsync(db, publications, IntradayFuturesMarginPerContractUsd,
-            CommissionPerContractSideUsd, session.Clock.GetUtcNow().UtcDateTime, token).ConfigureAwait(false);
-        var baseline = preset.FinancialRecipe.Author(InitialCapitalUsd, publications);
+            CommissionPerContractSideUsd, session.Clock.GetUtcNow().UtcDateTime, token,SingleActorQualification).ConfigureAwait(false);
+        var baseline = preset.FinancialRecipe.Author(InitialCapitalUsd, publications,SingleActorQualification);
         financialInput = new(1, invocation.Run.RequestSha256, FinancialCanonicalHash.Compute(baseline), baseline,
             dataset.ValueDate, InitialCapitalUsd, Operation("opening"), Operation("opening-source"), Operation("qualification"));
         await WriteAtomicAsync(Path.Combine(invocation.MutableDirectory, "resolved-financial-input.json"),
             JsonSerializer.SerializeToUtf8Bytes(financialInput), token).ConfigureAwait(false);
         capital = await session.Services.GetRequiredService<ReplayPortfolioFinancialPreparation>().PrepareAsync(financialInput, token).ConfigureAwait(false);
+        if (SingleActorQualification)
+            await ReplaySingleActorQualification.PrepareAsync(session,dataset.Contract,Operation,token).ConfigureAwait(false);
         Volatile.Write(ref current, session);
     }
     public async Task ReplayAndReconcileAsync(ReplayApplicationSession session, CancellationToken token)
@@ -209,9 +266,13 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
             session.Services.GetRequiredService<IDbContextFactory>().PortfolioDb, session.Ledger, session.EmulatorStore);
         authorityMaintenance.Start(financialInput, session.Market.BusinessSchedule,
             () => session.Market.Api.GetRuntimeStatus().ActiveValueDate
-                ?? TomasAI.IFM.Domain.MarketData.Shared.FuturesTradingValueDate.GetOperational(session.Clock.GetUtcNow()));
+                ?? TomasAI.IFM.Domain.MarketData.Shared.FuturesTradingValueDate.GetOperational(session.Clock.GetUtcNow()),
+            SingleActorQualification ? session.Services.GetRequiredService<EsDailyPaperOwner>().ActiveGrant
+                ?? throw new InvalidOperationException("BACKTEST.EXECUTION.OWNER_NOT_ARMED") : null,
+            SingleActorQualification ? session.Services.GetRequiredService<EsDailyPaperOwner>().ReconcileReplayFillsAsync : null);
         var requiredTimerOwners = ApplicationAnalyticsScope.RequiredLogicalTimerOwners
-            .Append(ReplayFinancialAuthorityMaintenance.Owner).ToArray();
+            .Append(ReplayFinancialAuthorityMaintenance.Owner)
+            .Concat(SingleActorQualification ? new[] { "EsDailyExecution.Monitor","EsDailyExecution.Refill","EsDailyExecution.Exposure" } : []).ToArray();
         await session.Market.BusinessSchedule.WaitForOwnersAsync(requiredTimerOwners,
             TimeSpan.FromSeconds(30), token).ConfigureAwait(false);
         var capabilityPath = Path.Combine(invocation.MutableDirectory, "observer-capability.txt");
@@ -258,6 +319,7 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
         var operation = await commands.WaitForReplayAsync(token).ConfigureAwait(false);
         session.Market.StageTimings?.Enable();
         meterTimings = new ReplayMeterTimings();
+        using var intakeTimings=new ReplayIntakeTimings();
         // Physical diagnostics only. None of these measurements participates in
         // replay scheduling, business decisions, acknowledgements or timeouts.
         var replayWatch = Stopwatch.StartNew();
@@ -274,13 +336,37 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
                 session.Services.GetRequiredService<IMarketSessionCalendar>(),preset.PhysicalStallBudget,preset.SourceReadBudget,token,commands.StopAdmission).ConfigureAwait(false);
             replay=new(sessionRange.MarketFrames,sessionRange.TimerFrames,sessionRange.EndedAtUtc,sessionRange.Stopped);
         }
+        if (SingleActorQualification)
+        {
+            if (replay.Stopped) throw new InvalidOperationException("BACKTEST.EXECUTION.INCOMPLETE_QUALIFICATION");
+            // The owner retired its flat grant inside the admitted monitor frame; EOF performs read-only verification.
+            if (session.Services.GetRequiredService<EsDailyPaperOwner>().ReplayEvidence is not { Retired:true })
+                throw new InvalidOperationException("BACKTEST.EXECUTION.FLAT_GRANT_NOT_RETIRED");
+            await WriteAtomicAsync(Path.Combine(invocation.MutableDirectory,"single-actor-original-evidence.json"),
+                JsonSerializer.SerializeToUtf8Bytes(session.Services.GetRequiredService<EsDailyPaperOwner>().ReplayEvidence),token);
+            var owner=session.Services.GetRequiredService<EsDailyPaperOwner>();
+            if (ReplaySingleActorQualification.IsMorningBear(preset.QualificationCase))
+                await WriteAtomicAsync(Path.Combine(invocation.MutableDirectory,"morning-bear-entry-original.json"),
+                    JsonSerializer.SerializeToUtf8Bytes(ReplayMorningBearQualification.Capture(owner.ReplayEvidence!)),token);
+            if (ReplaySingleActorQualification.IsAfternoon(preset.QualificationCase))
+                await WriteAtomicAsync(Path.Combine(invocation.MutableDirectory,"afternoon-entry-original.json"),
+                    JsonSerializer.SerializeToUtf8Bytes(ReplayAfternoonQualification.Capture(preset.QualificationCase!,owner.ReplayEvidence!)),token);
+            await EvidenceAsync(Path.Combine(invocation.MutableDirectory,"execution-monitor-work.json"),new {
+                Version=1,RunId=invocation.Run.Id.Value,Generation=invocation.Run.Generation,
+                owner.AccountingReconciliations,owner.AccountingUnchangedChecks,
+                owner.ExitJournalQueries,owner.ExitJournalSourceRows,owner.ExitJournalFrames,
+                FinalReconciliationRequired=true,DurableFinancialPostingChanged=false },token);
+        }
         if (session.Market.HasPendingQuoteProjection)throw new InvalidOperationException("BACKTEST.WORKER.QUOTE_PROJECTION_DRAIN_INCOMPLETE");
         if (session.Barrier.OutstandingCount != 0) throw new InvalidOperationException("BACKTEST.WORKER.CAUSAL_DRAIN_INCOMPLETE");
         await WriteAtomicAsync(Path.Combine(invocation.MutableDirectory, "financial-authority-maintenance.json"),
             JsonSerializer.SerializeToUtf8Bytes(new { Owner = ReplayFinancialAuthorityMaintenance.Owner,
-                ReplayFinancialAuthorityMaintenance.Interval, authorityMaintenance.Renewals, authorityMaintenance.LastRenewal }), token).ConfigureAwait(false);
+                ReplayFinancialAuthorityMaintenance.Interval, authorityMaintenance.Renewals, authorityMaintenance.LastRenewal,
+                authorityMaintenance.StandingGrantValidations }), token).ConfigureAwait(false);
         var replayWallMilliseconds = replayWatch.Elapsed.TotalMilliseconds;
         var replayCpuMilliseconds = (process.TotalProcessorTime - replayCpuStart).TotalMilliseconds;
+        await EvidenceAsync(Path.Combine(invocation.MutableDirectory,"replay-intake-timings.json"),new {
+            RunId=invocation.Run.Id.Value,Generation=invocation.Run.Generation,Timings=intakeTimings.StopAndSnapshot() },token);
         var replayManagedAllocatedBytes = GC.GetTotalAllocatedBytes(precise: false) - replayAllocationStart;
         meterTimingArtifact = await ReplayMeterTimingEvidenceWriter.CaptureAsync(meterTimings,
             invocation.MutableDirectory, stageTimingScope, token).ConfigureAwait(false);
@@ -291,6 +377,12 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
             expectedMarginPerContractUsd: IntradayFuturesMarginPerContractUsd,
             expectedCommissionPerContractSideUsd: CommissionPerContractSideUsd,
             expectedFuturesCashPolicy: FuturesCashPolicy).ConfigureAwait(false);
+        if (SingleActorQualification && (!financial.Reconciled || financial.EstablishedTrades != 1 || financial.ClosedTrades != 1 ||
+            !ReplaySingleActorQualification.MatchesOutcome(preset.QualificationCase,financial.NetPnlUsd,
+                session.Services.GetRequiredService<EsDailyPaperOwner>().ReplayEvidence?.ExitReason) || financial.StrategyTrades is not { Length:1 } ||
+            financial.StrategyTrades[0].Policy != ReplaySingleActorQualification.ExpectedPolicy(preset.QualificationCase) ||
+            session.Services.GetRequiredService<EsDailyPaperOwner>().ReplayEvidence is not { Retired:true }))
+            throw new InvalidDataException("BACKTEST.EXECUTION.NAMED_LIFECYCLE_NOT_QUALIFIED:"+preset.QualificationCase);
         var subscriptions = await subscriptionReconciler.CaptureAsync(financial, requireFlat: !replay.Stopped, token).ConfigureAwait(false);
         await WriteAtomicAsync(Path.Combine(invocation.MutableDirectory, "subscription-reconciliation-original.json"),
             JsonSerializer.SerializeToUtf8Bytes(new { invocation.Run.Id, invocation.Run.Generation,

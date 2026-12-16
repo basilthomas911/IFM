@@ -177,7 +177,7 @@ public static class ReplayApplicationHost
                 historyInput = new(1, Path.GetFullPath(historyManifest), sourceBytes.Length,
                     Convert.ToHexStringLower(SHA256.HashData(sourceBytes)), dataset.ValueDate, dataset.Contract, generation.RunId,
                     "RawWithInitialBarCalibration.v1", run?.AccountAlias ?? "IFM-BACKTEST-" + generation.RunId.ToString("N"),
-                    run?.PortfolioId ?? 101, run?.FundId ?? 701, run?.StopRiskPolicy);
+                    run?.PortfolioId ?? 101, run?.FundId ?? 701, run?.StopRiskPolicy, run?.SingleActorQualification == true);
                 builder.Configuration["EsDailyArchiveBootstrap:Enabled"] = "true";
                 builder.Configuration["EsDailyArchiveBootstrap:ManifestPath"] = historyInput.ManifestPath;
                 builder.Configuration["EsDailyArchiveBootstrap:ManifestSha256"] = historyInput.ManifestSha256;

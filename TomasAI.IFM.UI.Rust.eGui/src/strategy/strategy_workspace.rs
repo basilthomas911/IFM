@@ -629,12 +629,10 @@ impl StrategyWorkspace {
                                             let row = &snapshot.rows[table_row.index()];
                                             table_row.set_selected(snapshot.workflow_id == row.id);
                                             table_row.col(|ui| {
+                                                let response = ui.selectable_label(snapshot.workflow_id == row.id, &row.occurred_on);
                                                 let response = if row.legacy_unassigned {
-                                                    ui.selectable_label(snapshot.workflow_id == row.id, format!("Unassigned · {}", row.occurred_on))
-                                                        .on_hover_text(format!("{}\nHistorical workflow with no recorded fund or strategy family.", row.occurred_on))
-                                                } else {
-                                                    ui.selectable_label(snapshot.workflow_id == row.id, &row.occurred_on)
-                                                };
+                                                    response.on_hover_text("Historical workflow with no recorded fund or strategy family.")
+                                                } else { response };
                                                 if response.clicked() {
                                                     action = Some(row.action);
                                                 }

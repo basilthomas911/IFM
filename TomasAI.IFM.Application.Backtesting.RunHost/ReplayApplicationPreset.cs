@@ -14,4 +14,5 @@ public sealed record ReplayApplicationPreset(int Version, ReplayLocalFile Histor
     ReplayPortfolioFinancialBaselineRecipe FinancialRecipe, string FinancialRecipeSha256, EsDailyStopRiskPolicy StopRiskPolicy,
     string FuturesCashPolicy, decimal IntradayFuturesMarginPerContractUsd,
     decimal CommissionPerContractSideUsd, int SlippageTicks, TimeSpan BrokerResponseLatency,
-    TimeSpan MaximumQuoteAge, TimeSpan PhysicalLifetime, TimeSpan PhysicalStallBudget, TimeSpan SourceReadBudget, ReplayQuoteProjectionSettings? QuoteProjection = null);
+    TimeSpan MaximumQuoteAge, TimeSpan PhysicalLifetime, TimeSpan PhysicalStallBudget, TimeSpan SourceReadBudget, ReplayQuoteProjectionSettings? QuoteProjection = null,
+    string? QualificationCase = null,ReplayLocalFile? PreparedHistoryFixture = null);

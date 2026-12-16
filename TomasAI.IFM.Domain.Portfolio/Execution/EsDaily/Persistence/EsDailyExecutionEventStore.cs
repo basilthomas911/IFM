@@ -10,6 +10,31 @@ namespace TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Persistence;
 /// <summary>Off-path keyed source persistence. No reference to this repository belongs in submission processing.</summary>
 public sealed class EsDailyExecutionEventStore(IEventSourceActorDbReadContext reads, IPostgresEventTransaction transactions)
 {
+    /// <summary>Reads original sources through one committed head, including facts preceding checkpoints.</summary>
+    public Task<EsDailyTradeExecutionChangedEvent[]> ReadSourcesAsync(string lane,int maximum,CancellationToken token = default)
+        => ReadOriginalSourcesAsync(reads,lane,maximum,token);
+
+    public static async Task<EsDailyTradeExecutionChangedEvent[]> ReadOriginalSourcesAsync(IEventSourceActorDbReadContext reads,
+        string lane,int maximum,CancellationToken token = default)
+    {
+        if (maximum is < 1 or > 100000) throw new ArgumentOutOfRangeException(nameof(maximum));
+        var stream=ValidateLane(lane);
+        var identity=await reads.GetEventStreamIdFromDbAsync(stream).ConfigureAwait(false);
+        if (identity is null) return [];
+        var sources=new List<EsDailyTradeExecutionChangedEvent>();
+        await reads.MapReduceActorEventStreamFromCreationAsync<EsDailyTradeExecutionCommandState>(identity.EventStreamId,rows =>
+        {
+            foreach(var row in rows)
+            {
+                if (sources.Count == maximum || row.ToDomainEvent() is not EsDailyTradeExecutionChangedEvent fact ||
+                    row.EventVersion <= 0 || row.StreamVersion != sources.Count+1 || fact.Revision != row.StreamVersion || fact.AggregateId != stream)
+                    throw new InvalidDataException("ES_DAILY.SOURCE_HISTORY_INCOMPLETE_OR_UNBOUNDED");
+                sources.Add(fact with { EventId=row.EventVersion });
+            }
+        },token).ConfigureAwait(false);
+        return sources.ToArray();
+    }
+
     public async Task<EsDailyTradeExecutionCommandState> LoadAsync(string lane, CancellationToken token = default)
     {
         var stream = ValidateLane(lane);

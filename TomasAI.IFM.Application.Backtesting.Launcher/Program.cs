@@ -128,6 +128,13 @@ static ProcessStartInfo PowerShell(string workspace,string script,params string[
 static async Task RunOwnedPreparationAsync(ProcessStartInfo start,StackSessionLease? lease,
     TextWriter? output=null,TextWriter? errors=null)
 {
+    // Every preparation entry, including --start, must configure pipes before
+    // launch. Reading an inherited stream can throw before cleanup can join it.
+    start.UseShellExecute=false;
+    start.CreateNoWindow=true;
+    start.RedirectStandardOutput=true;
+    start.RedirectStandardError=true;
+    start.Environment.Remove("PSModulePath");
     StackProcessIdentity? parent=null;
     if(int.TryParse(Environment.GetEnvironmentVariable("IFM_STACK_PREPARATION_PARENT_PID"),out var parentId))
     {using var process=Process.GetProcessById(parentId);parent=StackProcessIdentity.Capture(process);}

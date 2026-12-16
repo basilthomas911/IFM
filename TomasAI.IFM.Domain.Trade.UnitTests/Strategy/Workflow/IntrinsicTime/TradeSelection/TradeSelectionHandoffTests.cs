@@ -127,11 +127,13 @@ public sealed class TradeSelectionHandoffTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task Redispatch_preserves_exact_saved_request_and_revision(bool pending)
+    public async Task Redispatch_recovers_only_a_financial_reservation_request(bool pending)
     {
         var f = await Fixture.Create(); if (pending) f.Accept(); var before = f.State.CurrentView!;
         var command = new RedispatchCurrentStrategyPipelineCommand { CommandId = Guid.NewGuid(), EntityId = before.EntityId, WorkflowId = before.WorkflowId, ExpectedWorkflowRevision = before.WorkflowRevision, ExpectedStage = before.CurrentStage, RequestedAtUtc = f.Clock.Now, RequestedBy = "recovery" };
-        command.Execute(f.Context, f.State); MessagePackSerializer.Serialize(f.State.CurrentView).Should().Equal(MessagePackSerializer.Serialize(before));
+        command.Execute(f.Context, f.State);
+        if (pending) MessagePackSerializer.Serialize(f.State.CurrentView).Should().Equal(MessagePackSerializer.Serialize(before));
+        else f.State.CurrentView!.Status.Should().Be(WorkflowStrategyMachineStatus.TimedOut);
         f.State.Events.Should().NotBeEmpty();
     }
     [Fact]

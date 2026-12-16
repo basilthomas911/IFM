@@ -35,7 +35,9 @@ public sealed class ReplayMeterTimings : IDisposable
                     or "ifm.command_audit.listener.failures")
                 || (instrument.Meter.Name == "TomasAI.IFM.Domain.MarketData.Analytics.ItiInputWal" && instrument.Name is
                     "ifm.iti.wal.flush.duration" or "ifm.iti.wal.flush" or "ifm.iti.wal.flush.reused" or "ifm.iti.wal.ack.duration"
-                    or "ifm.iti.wal.metric.listener.failures"))
+                    or "ifm.iti.wal.metric.listener.failures")
+                || (instrument.Meter.Name=="TomasAI.IFM.Storage.Postgres" && instrument.Name is
+                    "ifm.postgres.operation.duration" or "ifm.postgres.operation.completed"))
                 owner.EnableMeasurementEvents(instrument);
         };
         listener.SetMeasurementEventCallback<double>((instrument, value, tags, _) => Observe(instrument, value, tags));

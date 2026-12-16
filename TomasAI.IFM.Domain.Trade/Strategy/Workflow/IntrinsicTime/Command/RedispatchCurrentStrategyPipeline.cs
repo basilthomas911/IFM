@@ -59,7 +59,7 @@ public static class RedispatchCurrentStrategyPipeline
             if (view.Status != WorkflowStrategyMachineStatus.Started && view.CompositionHandoff is null)
                 return new ServiceOk<GuidResult>(new(c.CommandId));
             var now = context.TimeProvider.GetUtcNow().UtcDateTime;
-            if (c.RequestedBy is Runtime.WorkflowLocalDispatcher.DeadlineSource or Runtime.WorkflowLocalDispatcher.InterruptedSource or Runtime.WorkflowLocalDispatcher.OverloadedSource)
+            if (!view.RequiresFinancialRecovery || c.RequestedBy is Runtime.WorkflowLocalDispatcher.DeadlineSource or Runtime.WorkflowLocalDispatcher.InterruptedSource or Runtime.WorkflowLocalDispatcher.OverloadedSource)
             {
                 if (!ExecuteIntrinsicTimeStrategyWorkflow.CanExpire(view, now) && c.RequestedBy == Runtime.WorkflowLocalDispatcher.DeadlineSource)
                     return new ServiceOk<GuidResult>(new(c.CommandId));

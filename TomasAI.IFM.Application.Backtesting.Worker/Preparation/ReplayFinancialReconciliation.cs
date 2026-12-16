@@ -1,4 +1,6 @@
 using TomasAI.IFM.Application.Backtesting.Replay;
+using TomasAI.IFM.Application.Backtesting.ResultViews;
+using TomasAI.IFM.Application.Backtesting.Worker.ResultViews;
 using TomasAI.IFM.Application.Storage.PortfolioDb;
 using TomasAI.IFM.Application.Storage.TradeDb;
 using TomasAI.IFM.Domain.Portfolio.Financial.Repository;
@@ -29,7 +31,7 @@ public sealed record ReplayStrategyTradeEvidence(string TradeId, string Policy, 
 /// checkpoint, so it remains usable after EOF has fenced replay admission.</summary>
 public sealed class ReplayFinancialReconciliation(IFinancialQueryStore financial, IPortfolioDbReadContext portfolio,
     ITradeDbReadContext trades, EmulatorLedger emulator, IEmulatorLedgerStore emulatorStore, ReplayTimeProvider clock,
-    TomasAI.IFM.Application.Storage.IEventSourceActorDbContext? eventSource = null)
+    TomasAI.IFM.Application.Storage.IEventSourceActorDbContext? eventSource = null, IReplaySingleActorTradeSource? singleActor = null)
 {
     public async Task<ReplayFinancialReconciliationReport> CaptureAndReconcileAsync(ReplayPortfolioFinancialInput input,
         bool requireFlat, CancellationToken token, decimal? expectedMarginPerContractUsd = null,
@@ -133,6 +135,8 @@ public sealed class ReplayFinancialReconciliation(IFinancialQueryStore financial
             differences.Add("Expected full closing left positions, working orders, capacity or reserves.");
         var closed = 0; var established = new List<EstablishedTradeDefinition>();
         var verifiedOpeningWorkflows=new Dictionary<TradeEntityId,Guid>();
+        var singleTrades=singleActor is null ? null : await singleActor.ReadAsync(clock.GetUtcNow(),token).ConfigureAwait(false);
+        if (singleActor is null)
         for (var month = new DateOnly(input.ValueDate.Year, input.ValueDate.Month, 1); month <= through; month = month.AddMonths(1))
         {
             var orders = await portfolio.GetOrdersAsync(b.Portfolio.PortfolioId, b.Fund.FundId, month, DateTime.SpecifyKind(DateTime.MaxValue, DateTimeKind.Utc), 256, token);
@@ -156,7 +160,19 @@ public sealed class ReplayFinancialReconciliation(IFinancialQueryStore financial
                     differences.Add("Established-trade ES metadata or multiplier differs.");
             }
         }
-        var tradeFills = established.SelectMany(value => value.OriginalFills.Concat(value.ClosingFills)).ToArray();
+        ExecutionFillEvidence Fill(ResultFillFact fill) => new() { ExecutionFillId=fill.ExecutionFillId,
+            ExecutionAttemptId=fill.ExecutionAttemptId,ComponentId=fill.ComponentId,TradeLegId=fill.TradeLegId,
+            ExternalExecutionId=fill.ExternalExecutionId,ContractId=fill.ContractId,SignedQuantity=fill.SignedQuantity,
+            Price=fill.Price,Commission=fill.CommissionUsd,FilledAtUtc=fill.FilledAtUtc.UtcDateTime };
+        var tradeFills = singleTrades is null ? established.SelectMany(value => value.OriginalFills.Concat(value.ClosingFills)).ToArray()
+            : singleTrades.SelectMany(x => x.OpeningFills.Concat(x.ClosingFills)).Select(Fill).ToArray();
+        if (singleTrades is not null)
+        {
+            closed=singleTrades.Count(x => x.OpeningFills.Concat(x.ClosingFills).Sum(f => f.SignedQuantity)==0 && x.ClosingFills.Length>0);
+            if (requireFlat && closed != singleTrades.Length) differences.Add("Single actor trade has not completed its closing lifecycle.");
+            if (singleTrades.Any(x => x.CashMultiplier != 50 || !x.ContractId.StartsWith("ES",StringComparison.Ordinal)))
+                differences.Add("Single actor ES contract metadata differs.");
+        }
         if (tradeFills.Length != fills.Length || fills.Any(fill => !tradeFills.Any(value => value.ExternalExecutionId == fill.ExternalExecutionId
             && value.Price == fill.Price && value.SignedQuantity == fill.SignedQuantity && value.ContractId == fill.ContractId)))
             differences.Add("Established trades do not retain the exact broker opening and closing fills.");
@@ -221,9 +237,12 @@ public sealed class ReplayFinancialReconciliation(IFinancialQueryStore financial
             differences.Add("Capital journal history advanced beyond the authoritative financial query revision.");
         if (beforeHash != emulator.LedgerHash) differences.Add("Emulator changed during final read-only capture.");
         return new(differences.Count == 0, differences.Distinct(StringComparer.Ordinal).ToArray(), balances.FinancialRevision,
-            cash, broker.CashBalance, gross, fees, net, fills.Length, established.Count, closed,
+            cash, broker.CashBalance, gross, fees, net, fills.Length, singleTrades?.Length ?? established.Count, closed,
             open.Count(value => value.IsOpen), held, working, positionRows, beforeHash, unrealized, margin,
-            established.Select(trade => new ReplayStrategyTradeEvidence(trade.Id.Format(),
+            singleTrades is not null ? singleTrades.Select(x => new ReplayStrategyTradeEvidence(x.TradeId,x.Policy,x.OpeningWorkflowId,
+                x.DecisionId,x.EntryValueDate,x.DetectorPolicy,x.ClosingFills.Length>0?"Closed":"Open",
+                x.OpeningFills.Min(f=>f.FilledAtUtc).UtcDateTime,x.ClosingFills.Length>0?x.ClosingFills.Max(f=>f.FilledAtUtc).UtcDateTime:null,
+                x.OpeningFills.Select(Fill).ToArray(),x.ClosingFills.Select(Fill).ToArray())).ToArray() : established.Select(trade => new ReplayStrategyTradeEvidence(trade.Id.Format(),
                 trade.DailyFuturesEntry?.EsDaily?.Decision.Policy ?? "UnqualifiedPolicy",
                 verifiedOpeningWorkflows.TryGetValue(trade.Id,out var workflow)?workflow:null,
                 trade.DailyFuturesEntry?.EsDaily?.Decision.Id ?? Guid.Empty,

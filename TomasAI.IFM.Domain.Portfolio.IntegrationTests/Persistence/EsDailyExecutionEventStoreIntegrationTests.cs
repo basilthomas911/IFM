@@ -80,6 +80,14 @@ public sealed class EsDailyExecutionEventStoreIntegrationTests(PortfolioEventSto
         Assert.False(state.Armed);
         Assert.Equal(arm.OwnerGeneration, state.OwnerGeneration);
         Assert.Empty(state.Events);
+        // Creation-only lookup and checkpoint restoration are not the original history.
+        Assert.Single(await fixture.EventSourceDb.FindAggregateEventsAsync(stream,null,default));
+        var sources=await store.ReadSourcesAsync(lane,34);
+        Assert.Equal(34,sources.Length);
+        Assert.Equal(Enumerable.Range(1,34).Select(x => (long)x),sources.Select(x => x.Revision));
+        Assert.All(sources,x => Assert.True(x.EventId > 0));
+        Assert.Equal(34,sources.Select(x => x.EventId).Distinct().Count());
+        await Assert.ThrowsAsync<InvalidDataException>(() => store.ReadSourcesAsync(lane,33));
     }
 
     static EsDailyTradeExecutionChangedEvent Arm(string lane)

@@ -93,10 +93,13 @@ public sealed class ReplayBusinessScheduler : IReplayBusinessScheduler, IDisposa
         }
         try
         {
-            clock.DispatchDueTimers();
+            var executions=0;
             while (true)
             {
                 physicalCancellation.ThrowIfCancellationRequested();
+                if(++executions>100000)throw new InvalidOperationException("REPLAY.BUSINESS_TIMER_CALLBACK_LIMIT_EXCEEDED");
+                // Awaited owners may replace a session and register due-now work. Join it in this same frame.
+                clock.DispatchDueTimers();
                 Registration registration;
                 lock (sync)
                 {

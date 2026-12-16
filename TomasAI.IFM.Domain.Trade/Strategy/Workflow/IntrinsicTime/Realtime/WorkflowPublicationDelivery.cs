@@ -22,12 +22,20 @@ public static class WorkflowPublicationDelivery
 {
     public static Guid Key(IntrinsicTimeStrategyWorkflowView intent,string purpose="terminal")=>new(SHA256.HashData(Encoding.UTF8.GetBytes($"WorkflowOutput/v1/{intent.EntityId.Format()}/{intent.WorkflowId}/{intent.CurrentStage}/{intent.WorkflowRevision}/{purpose}")).AsSpan(0,16));
     public static string Digest(IntrinsicTimeStrategyWorkflowView intent)=>WorkflowRequestHash.Compute(intent);
-    internal static bool IsFinancial(WorkflowPublication item)=>item.Intent.EntryCommit is not null
-        ||item.Command is CompleteRiskManagementCommand{EntryCommit:not null} or CompleteRiskManagementCommand{PortfolioDecision:not null}
+    internal static bool IsFinancial(WorkflowPublication item)=>IsFinancial(item.Intent,item.Command);
+    internal static bool IsFinancial(IntrinsicTimeStrategyWorkflowView intent,ICommand<IntrinsicTimeStrategyWorkflowEntityId> command) =>
+        intent.RequiresFinancialRecovery || command is CompleteRiskManagementCommand{EntryCommit:not null}
+            or CompleteRiskManagementCommand{PortfolioDecision:not null}
             or CompleteTradeSelectionReservationCommand or AdvanceRiskFinancialHandoffCommand;
     public static async ValueTask<bool> RecoverAsync(IIntrinsicTimeStrategyWorkflowRealtimeContext context,IntrinsicTimeStrategyWorkflowView intent,string purpose="terminal")
     {
         if(context.Publications?.Find(Key(intent,purpose))is not{} saved)return false;
+        if(!IsFinancial(saved))
+        {
+            if(saved.Disposition == WorkflowPublicationDisposition.Pending)
+                context.Publications!.Confirm(saved.Key,WorkflowPublicationDisposition.Expired);
+            return false;
+        }
         if(saved.IntentHash!=Digest(intent))throw new InvalidDataException("Accepted workflow input changed under its stage identity.");
         await DeliverAsync(context,saved).ConfigureAwait(false);return true;
     }
@@ -39,6 +47,8 @@ public static class WorkflowPublicationDelivery
         origin??=MessageOrigins.Get(intent.TriggerEvent);
         var cause=command.GetType().GetProperty("CausationId")?.GetValue(command) is Guid id&&id!=Guid.Empty?id:intent.CausationId;
         _=MessageOrigins.ForPublication(command,context.TimeProvider,origin?.ClockDomainId??"system",origin?.RunId,origin?.Generation,cause!=Guid.Empty?cause:null);
+        if(!IsFinancial(intent,command))
+        { await SendAsync(context,command).ConfigureAwait(false);return; }
         var item=journal.Prepare(Key(intent,purpose),Digest(intent),intent,context.DecisionRuntime?.SessionId??Guid.Empty,command);
         await DeliverAsync(context,item).ConfigureAwait(false);
     }
@@ -49,6 +59,7 @@ public static class WorkflowPublicationDelivery
         foreach(var saved in journal.Pending().Where(item=>!WorkflowReservationRecovery.IsWork(item)))
         {
             token.ThrowIfCancellationRequested();
+            if(!IsFinancial(saved)) { journal.Confirm(saved.Key,WorkflowPublicationDisposition.Expired);continue; }
             try{await DeliverAsync(context,saved,token).ConfigureAwait(false);}
             catch(Exception error)when(!token.IsCancellationRequested){(failures??=[]).Add(error);}
         }

@@ -68,6 +68,12 @@ public abstract class BaseEventProjector<TActor>(
 
     public abstract string ActorName { get; }
     public abstract string ProjectorName { get; }
+    /// <summary>Keep fresh committed effects independent of a historical recovery transport backlog.</summary>
+    protected virtual bool SeparateCommittedDelivery => false;
+    protected virtual bool HasTransientCommittedEvents => false;
+    protected virtual bool RequiresDurableDelivery(IEvent source) => true;
+    protected virtual bool DropTransientDeliveryWhenFull => false;
+    string CommittedQueueName => SeparateCommittedDelivery ? ProjectorName + "_Committed" : ProjectorName;
     public abstract string DurableProcessQueueName { get; }
     public abstract string DurableReplayQueueName { get; }
     public string SupervisorProjectorKey => $"{ActorName}:{ProjectorName}";
@@ -209,12 +215,12 @@ public abstract class BaseEventProjector<TActor>(
         context.SupervisorRuntime?.RegisterProjector(this);
         var descriptors = GetDescriptorMap().Values;
         var hasDurableDescriptors = descriptors.Any(static descriptor => descriptor.UseDurableReplay);
-        var hasTransientDescriptors = descriptors.Any(static descriptor => !descriptor.UseDurableReplay);
+        var hasTransientDescriptors = HasTransientCommittedEvents || descriptors.Any(static descriptor => !descriptor.UseDurableReplay);
         SetReadiness(false, 0, 0);
         var startupStarted = EventProjectorMetrics.GetStartupTimestamp();
         try
         {
-            var workerCapacity = (hasDurableDescriptors ? 2 : 0)
+            var workerCapacity = (hasDurableDescriptors ? SeparateCommittedDelivery ? 4 : 2 : 0)
                 + (hasTransientDescriptors ? 1 : 0)
                 + (hasDurableDescriptors && _reliabilityOptions.TransactionalOutboxEnabled ? 1 : 0);
             EventProjectorMetrics.RegisterProjector(
@@ -273,6 +279,14 @@ public abstract class BaseEventProjector<TActor>(
                     _reliabilityOptions.InitialReplayDelay,
                     cancellationToken).ConfigureAwait(false);
             }
+            if (hasDurableDescriptors && SeparateCommittedDelivery)
+            {
+                DurableReplayQueue.SetMaxReplayAttemps(CommittedQueueName,_reliabilityOptions.MaximumReplayAttempts);
+                DurableReplayQueue.SetMaxAttemptsReachedAction(CommittedQueueName,HandleMaximumAttemptsAsync);
+                await DurableReplayQueue.PrepareAsync(CommittedQueueName,_reliabilityOptions.InitialReplayDelay,cancellationToken).ConfigureAwait(false);
+                await DurableReplayQueue.DequeueAsync(CommittedQueueName,ProcessQueuedDomainEventAsync,cancellationToken).ConfigureAwait(false);
+                await DurableReplayQueue.StartAsync(CommittedQueueName,_reliabilityOptions.InitialReplayDelay,cancellationToken).ConfigureAwait(false);
+            }
             SetReadiness(true, recovery.Discovered, recovery.Queued);
             EventProjectorMetrics.RecordStartup(ProjectorName, "ready", startupStarted);
         }
@@ -316,6 +330,7 @@ public abstract class BaseEventProjector<TActor>(
                 try
                 {
                     await DurableReplayQueue.StopAsync(ProjectorName, CancellationToken.None).ConfigureAwait(false);
+                    if (SeparateCommittedDelivery) await DurableReplayQueue.StopAsync(CommittedQueueName,CancellationToken.None).ConfigureAwait(false);
                 }
                 catch (Exception stopException)
                 {
@@ -345,7 +360,7 @@ public abstract class BaseEventProjector<TActor>(
         SetReadiness(false, Readiness.RecoveryEventsDiscovered, Readiness.RecoveryEventsQueued);
         var descriptors = GetDescriptorMap().Values;
         var hasDurableDescriptors = descriptors.Any(static descriptor => descriptor.UseDurableReplay);
-        var hasTransientDescriptors = descriptors.Any(static descriptor => !descriptor.UseDurableReplay);
+        var hasTransientDescriptors = HasTransientCommittedEvents || descriptors.Any(static descriptor => !descriptor.UseDurableReplay);
         if (hasTransientDescriptors && _transientQueue is not null)
             await _transientQueue.StopAsync(cancellationToken).ConfigureAwait(false);
         if (_outboxDispatcher is not null)
@@ -354,6 +369,8 @@ public abstract class BaseEventProjector<TActor>(
             await _metricsObserver.StopAsync(cancellationToken).ConfigureAwait(false);
         if (hasDurableDescriptors)
             await DurableReplayQueue.StopAsync(ProjectorName, cancellationToken).ConfigureAwait(false);
+        if (hasDurableDescriptors && SeparateCommittedDelivery)
+            await DurableReplayQueue.StopAsync(CommittedQueueName,cancellationToken).ConfigureAwait(false);
         EventProjectorMetrics.UnregisterProjector(ProjectorName);
     }
 
@@ -377,12 +394,18 @@ public abstract class BaseEventProjector<TActor>(
                 throw new InvalidOperationException(
                     $"Event type '{domainEvent.GetType().FullName}' is not registered by projector '{ProjectorName}'.");
 
+            if (!RequiresDurableDelivery(domainEvent)) descriptor = descriptor with { UseDurableReplay = false };
             if (!descriptor.UseDurableReplay)
             {
                 var transientQueue = _transientQueue
                     ?? throw new InvalidOperationException(
                         $"Projector '{ProjectorName}' must be started before non-durable events can be queued.");
-                if (descriptor.ApplySnapshotAsync is not null)
+                if (DropTransientDeliveryWhenFull)
+                {
+                    if (!transientQueue.TryEnqueueSnapshot(domainEvent))
+                        EventProjectorMetrics.RecordEvent(ProjectorName,"intent-dropped","transient-capacity");
+                }
+                else if (descriptor.ApplySnapshotAsync is not null)
                 {
                     if (descriptor.UseDurableReplay || descriptor.PublishTerminalEvent)
                         throw new InvalidOperationException("Single-attempt snapshot projections cannot use durable completion.");
@@ -406,7 +429,7 @@ public abstract class BaseEventProjector<TActor>(
                     isReplay: false).ConfigureAwait(false);
                 if (IsTerminal(state))
                     continue;
-                await DurableReplayQueue.EnqueueAsync(ProjectorName, domainEvent).ConfigureAwait(false);
+                await DurableReplayQueue.EnqueueAsync(CommittedQueueName, domainEvent).ConfigureAwait(false);
                 continue;
             }
 
@@ -416,7 +439,7 @@ public abstract class BaseEventProjector<TActor>(
             // transaction committed, startup recovery will find this state and enqueue the source event again.
             await (DbEventSource.InsertEventProjectorStateAsync(projectionState)).ConfigureAwait(false);
 
-            await DurableReplayQueue.EnqueueAsync(ProjectorName, domainEvent).ConfigureAwait(false);
+            await DurableReplayQueue.EnqueueAsync(CommittedQueueName, domainEvent).ConfigureAwait(false);
         }
     }
 
@@ -445,7 +468,7 @@ public abstract class BaseEventProjector<TActor>(
         var domainEvent = eventLog.ToDomainEvent();
         if (ShouldDiscardProjection(domainEvent) || domainEvent is UnknownEvent
             || !GetDescriptorMap().TryGetValue(domainEvent.GetType(), out var descriptor)
-            || !descriptor.UseDurableReplay)
+            || !descriptor.UseDurableReplay || !RequiresDurableDelivery(domainEvent))
             return false;
         ArgumentException.ThrowIfNullOrWhiteSpace(ProjectorName);
         var state = await DbEventSource.TryRetryEventProjectorExecutionAsync(
@@ -481,6 +504,12 @@ public abstract class BaseEventProjector<TActor>(
             return EventProjectorDeliveryResult.Completed;
         }
 
+        if (!RequiresDurableDelivery(domainEvent))
+        {
+            // Retire old intent deliveries without running a historical strategy decision.
+            await SkipAsync(domainEvent.EventId,"Market intent is not recoverable").ConfigureAwait(false);
+            return EventProjectorDeliveryResult.Completed;
+        }
         if (_reliabilityOptions.FencedExecutionEnabled)
             return await ProcessDomainEventWithOutcomeAsync(domainEvent).ConfigureAwait(false);
 
@@ -510,6 +539,7 @@ public abstract class BaseEventProjector<TActor>(
             global::TomasAI.IFM.Application.EventProjector.PersistenceDiagnosticLog.Write10(Logger, null, nameof(BaseEventProjector<TActor>), nameof(ProcessTransientQueuedDomainEventAsync), domainEvent.EventId, domainEvent.GetType().FullName, ProjectorName);
             return;
         }
+        if (!RequiresDurableDelivery(domainEvent)) descriptor = descriptor with { UseDurableReplay = false };
         if (descriptor.UseDurableReplay)
         {
             EventProjectorMetrics.RecordEvent(ProjectorName, "misrouted", "transient");

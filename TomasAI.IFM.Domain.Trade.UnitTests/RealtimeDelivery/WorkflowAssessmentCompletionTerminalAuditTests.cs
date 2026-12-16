@@ -13,7 +13,7 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.RealtimeDelivery;
 public sealed class WorkflowAssessmentCompletionTerminalAuditTests
 {
     [Fact]
-    public async Task Cached_assessment_completion_preserves_time_after_accepted_but_lost_reply()
+    public async Task Lost_nonfinancial_assessment_reply_is_not_replayed()
     {
         var (command,snapshot)=DailyFuturesGateTestScenario.Create("crossed");
         var view=command.WorkflowView with{DecisionRuntimeVersion=1};
@@ -33,10 +33,8 @@ public sealed class WorkflowAssessmentCompletionTerminalAuditTests
             return conflict?ValueTask.FromException(new InvalidDataException("Same cached assessment changed its terminal timestamp.")):ValueTask.CompletedTask;
         };
         await state.Start();Assert.False(await state.Deliver(source));state.Time.At=state.Time.At.AddSeconds(1);
-        Assert.True(await state.Deliver(source));Assert.False(conflict);Assert.Equal(2,state.Commands.Count);
-        var first=Assert.IsType<CompleteMarketConditionCommand>(state.Commands[0]);var retry=Assert.IsType<CompleteMarketConditionCommand>(state.Commands[1]);
-        Assert.Equal(first.CommandId,retry.CommandId);Assert.Equal(first.SourceEventId,retry.SourceEventId);Assert.Equal(first.CompletedAtUtc,retry.CompletedAtUtc);
-        Assert.Equal(MessagePackSerializer.Serialize(first.Result),MessagePackSerializer.Serialize(retry.Result));
-        Assert.Null(first.TradeSelectionInitializationFailure);Assert.Null(retry.TradeSelectionInitializationFailure);
+        await WorkflowPublicationDelivery.RecoverPendingAsync(state.Context);Assert.False(conflict);Assert.Single(state.Commands);Assert.Empty(journal.Pending());
+        var first=Assert.IsType<CompleteMarketConditionCommand>(state.Commands[0]);
+        Assert.Null(first.TradeSelectionInitializationFailure);
     }
 }

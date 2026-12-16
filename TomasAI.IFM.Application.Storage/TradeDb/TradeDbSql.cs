@@ -2572,9 +2572,8 @@ public static class TradeDbSql
     /// <summary>ReadPendingIntrinsicTimeSignalQueues persistence statement.</summary>
     internal const string ReadPendingIntrinsicTimeSignalQueues =
         """
-        SELECT q.workflowentityid, a.statepayload
+        SELECT q.workflowentityid
         FROM trade.intrinsic_time_strategy_signal_queue q
-        JOIN trade.intrinsic_time_strategy_workflow_active a USING (workflowentityid)
         WHERE q.workflowentityid > $1
         ORDER BY q.workflowentityid LIMIT 64;
         """;

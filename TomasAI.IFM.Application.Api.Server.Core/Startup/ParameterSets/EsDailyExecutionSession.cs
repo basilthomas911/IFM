@@ -24,6 +24,8 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
     readonly EsDailyExecutionSourceBuffer buffer;
     readonly EsDailyTradeExecutionCommandActor actor;
     readonly EsDailyExecutionGrant grant;
+    readonly TimeProvider clock;
+    readonly List<IDisposable> schedules = [];
     readonly TimeSpan timeout;
     readonly object sync = new();
     Task? shutdown;
@@ -62,28 +64,30 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
     static ValueTask<EsDailySubmissionResult> Rejected(string reason)
         => ValueTask.FromResult(new EsDailySubmissionResult(Guid.Empty, Guid.Empty, "Rejected", reason));
     public long DurableRevision => buffer.DurableRevision;
+    public bool ReplayCoordinated => clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity;
     public long OwnerEpoch { get; private set; }
     public bool IsReady => Volatile.Read(ref active) != 0 && actor.IsPrepared && !actor.IsStalled &&
-        buffer.IsHealthy && grant.ValidUntilUtc > DateTime.UtcNow && Failure is null &&
-        DateTime.UtcNow.Ticks <= Interlocked.Read(ref freshThrough);
+        buffer.IsHealthy && grant.ValidUntilUtc > clock.GetUtcNow().UtcDateTime && Failure is null &&
+        clock.GetUtcNow().UtcTicks <= Interlocked.Read(ref freshThrough);
 
     EsDailyExecutionSession(EsDailySingleActorExecutionProfile profile, EsDailyExecutionGrant grant,
         ICommandActorContext<EsDailyTradeExecutionCommandActor> context, ActorSystemBootstrap bootstrap,
         ITradeBroker broker, ICachedSequenceIdPool openings, ICachedSequenceIdPool closes, ICachedSequenceIdPool trades,
-        IEsDailyPortfolioRiskEvaluator evaluator, ILogger<EsDailyTradeExecutionCommandActor> logger)
+        IEsDailyPortfolioRiskEvaluator evaluator, ILogger<EsDailyTradeExecutionCommandActor> logger, TimeProvider clock)
     {
         this.grant = grant;
+        this.clock = clock;
         workers = [new(closes, profile.IdentifierLowWatermark), new(openings, profile.IdentifierLowWatermark),
             new(trades, profile.IdentifierLowWatermark)];
         timeout = TimeSpan.FromSeconds(profile.ShutdownDeadlineSeconds);
-        buffer = new(profile.SourceOutputSlots);
-        Producer = new(permit);
+        buffer = new(profile.SourceOutputSlots, clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity);
+        Producer = new(permit,clock);
         actor = new(context, broker, openings, closes, trades, buffer,
             new(true, grant.Lane, TimeSpan.FromMilliseconds(profile.MaximumEvidenceAgeMilliseconds), timeout)
             {
                 DispatchSoftDeadline = TimeSpan.FromMilliseconds(profile.AcknowledgmentSoftDeadlineMilliseconds),
                 OwnerStallDeadline = TimeSpan.FromSeconds(profile.OwnerStallDeadlineSeconds)
-            }, permit, bootstrap, evaluator, logger);
+            }, permit, bootstrap, evaluator, logger, clock);
     }
 
     public static async Task<EsDailyExecutionSession> StartAsync(EsDailySingleActorExecutionProfile profile,
@@ -92,16 +96,20 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
         ILogger<EsDailyTradeExecutionCommandActor> logger, EsDailyExecutionEventStore store,
         EsDailySubmissionRecoveryStore recovery, INatsConnection connection,
         Func<IReadOnlyList<EsDailyTradeExecutionChangedEvent>, CancellationToken, Task> publishCommitted,
-        CancellationToken token)
+        CancellationToken token, TimeProvider? businessClock = null, IReplayBusinessScheduler? scheduler = null)
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(publishCommitted);
+        var clock = businessClock ?? TimeProvider.System;
+        if (clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity &&
+            (scheduler is null || !ReferenceEquals(scheduler.BusinessClock, clock)))
+            throw new InvalidOperationException("BACKTEST.EXECUTION.SCHEDULER_NOT_BOUND");
         if (!profile.Enabled || profile.Version != 1 || profile.RecoveryContractVersion != 1 ||
             profile.AcknowledgmentContractVersion != 1 || profile.GrantId != grant.GrantId ||
             profile.OwnerGeneration != grant.OwnerGeneration || profile.MinimumGrantRevision <= 0 ||
             profile.MinimumGrantRevision > grant.GrantRevision || profile.ExactContract != grant.ExactContract ||
             profile.PolicyManifestHash != grant.PolicyHash || profile.PublishedPolicySourceEventId <= 0 ||
-            grant.DeploymentAuthorities is not { Length: 4 } || grant.ValidUntilUtc <= DateTime.UtcNow ||
+            grant.DeploymentAuthorities is not { Length: 4 } || grant.ValidUntilUtc <= clock.GetUtcNow().UtcDateTime ||
             grant.MaximumConsumedIntents > profile.MaximumConsumedIntents || !bootstrap.BusinessIsActive ||
             !bootstrap.IsComplete || attempt == Guid.Empty || broker.Environment != BrokerEnvironment.Emulator ||
             broker.AccountAlias != grant.AccountAlias || grant.CommittedEventId <= 0 ||
@@ -116,7 +124,7 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
         if (ReferenceEquals(openings, closes) || openings.Sequence != SequenceName.Trade_OrderId ||
             closes.Sequence != SequenceName.Trade_OrderId || trades.Sequence != SequenceName.Trade_TradeId)
             throw new InvalidOperationException("ES_DAILY.EXECUTION_IDENTIFIER_POOLS_INVALID");
-        var session = new EsDailyExecutionSession(profile, grant, context, bootstrap, broker, openings, closes, trades, evaluator, logger);
+        var session = new EsDailyExecutionSession(profile, grant, context, bootstrap, broker, openings, closes, trades, evaluator, logger, clock);
         try
         {
             // Take the lane lock before reading history or advancing broker ownership.
@@ -130,7 +138,7 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
             }
             var state = await store.LoadAsync(grant.Lane, token).ConfigureAwait(false);
             var checkpoint = state.Revision == 0 ? null :
-                state.CaptureCheckpoint(EsDailyTradeExecutionCommandState.SourceStream(grant.Lane), DateTime.UtcNow);
+                state.CaptureCheckpoint(EsDailyTradeExecutionCommandState.SourceStream(grant.Lane), clock.GetUtcNow().UtcDateTime);
             session.buffer.InitializeCommittedRevision(state.Revision);
             session.writer = session.buffer.RunWriterAsync((events, ct) =>
                 store.CommitAsync(grant.Lane, events, publishCommitted, ct), session.lifetime.Token);
@@ -148,7 +156,7 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
             var account = await broker.GetAccountSnapshotAsync(token).ConfigureAwait(false);
             var age = TimeSpan.FromMilliseconds(profile.MaximumEvidenceAgeMilliseconds);
             var observed = evidence.Exposure.ObservedAtUtc;
-            var now = DateTime.UtcNow;
+            var now = clock.GetUtcNow().UtcDateTime;
             if (observed > now || now - observed > age || account.AccountAlias != grant.AccountAlias ||
                 !account.Complete || account.SourceSequence != evidence.BrokerCommitRevision ||
                 account.CashBalance != evidence.Exposure.ConfirmedCash ||
@@ -165,8 +173,18 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
                 grant.Lane, session.lifetime.Token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             session.PublishEvidence(evidence.Exposure, age);
-            session.refill = session.RefillAsync(session.stopRefresh.Token);
-            session.refresh = session.RefreshAsync(broker, profile.BrokerRecoveryMaximumRecords, age, session.stopRefresh.Token);
+            if (scheduler is not null)
+            {
+                session.schedules.Add(scheduler.Schedule("EsDailyExecution.Refill", TimeSpan.Zero, TimeSpan.FromMilliseconds(250), ct => new ValueTask(session.RefillOnceAsync(ct))));
+                session.schedules.Add(scheduler.Schedule("EsDailyExecution.Exposure", TimeSpan.Zero,
+                    TimeSpan.FromMilliseconds(Math.Max(1, age.TotalMilliseconds / 3)),
+                    ct => new ValueTask(session.RefreshOnceAsync(broker, profile.BrokerRecoveryMaximumRecords, age, ct))));
+            }
+            else
+            {
+                session.refill = session.RefillAsync(session.stopRefresh.Token);
+                session.refresh = session.RefreshAsync(broker, profile.BrokerRecoveryMaximumRecords, age, session.stopRefresh.Token);
+            }
             Volatile.Write(ref session.active, 1);
             return session;
         }
@@ -187,16 +205,25 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
     {
         using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(250));
         while (await timer.WaitForNextTickAsync(token).ConfigureAwait(false))
-            foreach (var worker in workers)
-                await worker.RefillIfNeededAsync(token).ConfigureAwait(false);
+            await RefillOnceAsync(token).ConfigureAwait(false);
+    }
+
+    async Task RefillOnceAsync(CancellationToken token)
+    {
+        foreach (var worker in workers)
+            await worker.RefillIfNeededAsync(token).ConfigureAwait(false);
     }
 
     async Task RefreshAsync(ITradeBroker broker, int maximumRecords, TimeSpan age, CancellationToken token)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(Math.Max(1, age.TotalMilliseconds / 3)));
         while (await timer.WaitForNextTickAsync(token).ConfigureAwait(false))
-        {
-            if (actor.IsBusy) continue;
+            await RefreshOnceAsync(broker, maximumRecords, age, token).ConfigureAwait(false);
+    }
+
+    async Task RefreshOnceAsync(ITradeBroker broker, int maximumRecords, TimeSpan age, CancellationToken token)
+    {
+            if (actor.IsBusy) return;
             try
             {
                 var coverage = await broker.ReadSubmissionCoverageAsync(OwnerEpoch, maximumRecords, token).ConfigureAwait(false);
@@ -208,8 +235,9 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
                     CommandId = Guid.NewGuid(), EntityId = new(grant.Lane), OwnerGeneration = grant.OwnerGeneration,
                     Subject = Subject(AdoptEsDailyExposureEvidenceCommand.Verb), Evidence = exposure
                 }, permit);
-                if (!adopted.Success && actor.IsBusy) continue;
+                if (!adopted.Success && actor.IsBusy) return;
                 if (!adopted.Success) throw new InvalidOperationException(adopted.ErrorMessage);
+                await FlushAsync(token).ConfigureAwait(false);
                 PublishEvidence(exposure, age);
                 Volatile.Write(ref refreshFailure, null);
             }
@@ -219,7 +247,6 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
                 Producer.Invalidate(permit);
                 Interlocked.Exchange(ref freshThrough, 0);
             }
-        }
     }
 
     ActorSubject Subject(string verb) => new(ActorType.Command, ArmEsDailyExecutionCommand.Actor, verb, grant.Lane);
@@ -230,15 +257,16 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
         if (!result.Success) throw new InvalidOperationException(result.ErrorMessage);
     }
 
+    public Task DrainCommittedAsync(CancellationToken token) => FlushAsync(token);
+
     async Task FlushAsync(CancellationToken token)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
         deadline.CancelAfter(timeout);
-        while (buffer.DurableRevision < actor.StateRevision)
-        {
-            if (writer!.IsCompleted) await writer.ConfigureAwait(false);
-            await Task.Delay(2, deadline.Token).ConfigureAwait(false);
-        }
+        // Preserve the moving fence: another admitted command may advance the
+        // actor while this commit is pending. Recheck before returning.
+        while(buffer.DurableRevision<actor.StateRevision)
+            await buffer.WaitForDurableAsync(actor.StateRevision,deadline.Token).ConfigureAwait(false);
     }
 
     public ValueTask DisposeAsync()
@@ -253,6 +281,8 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
     async Task StopAsync()
     {
         Volatile.Write(ref active, 0);
+        foreach (var schedule in schedules) schedule.Dispose();
+        schedules.Clear();
         stopRefresh.Cancel();
         Producer.Invalidate(permit);
         if (subscription is not null) await subscription.DisposeAsync().ConfigureAwait(false);

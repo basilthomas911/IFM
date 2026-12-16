@@ -71,7 +71,7 @@ public sealed class WorkflowPublicationPostgresTests
                 throw new IOException("COMMIT succeeded; reply lost");
             };
             await Assert.ThrowsAsync<IOException>(()=>WorkflowPublicationDelivery.PublishAsync(fixture.Context,source,command).AsTask());
-            Assert.Single(journal.Pending());Assert.NotEqual(WorkflowStrategyMachineStatus.Started,(await authority.ReadCurrentAsync(view.WorkflowId.Value,default))!.Status);
+            Assert.Empty(journal.Pending());Assert.NotEqual(WorkflowStrategyMachineStatus.Started,(await authority.ReadCurrentAsync(view.WorkflowId.Value,default))!.Status);
         }
         using(var journal=new WorkflowPublicationJournal(root))
         {
@@ -121,7 +121,8 @@ public sealed class WorkflowPublicationPostgresTests
             fixture.Context.SendAsync<RedispatchCurrentStrategyPipelineCommand,IntrinsicTimeStrategyWorkflowEntityId>(Arg.Any<RedispatchCurrentStrategyPipelineCommand>(),Arg.Any<IntrinsicTimeStrategyWorkflowEntityId>())
                 .Returns(call=>new ValueTask(AcceptStopAsync(call.Arg<RedispatchCurrentStrategyPipelineCommand>())));
             await WorkflowPublicationDelivery.RecoverPendingAsync(fixture.Context);Assert.Empty(journal.Pending());
-            Assert.Equal("WF.DECISION.INTERRUPTED",coldState.CurrentView!.StopReasonCode);
+            Assert.Equal(WorkflowStrategyMachineStatus.Started,coldState.CurrentView!.Status);
+            Assert.Empty(coldState.Events);
             Assert.Null(coldState.CurrentView.EntryCommit);Assert.Empty(fixture.Commands);
         }
         Directory.Delete(coldRoot,true);

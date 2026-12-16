@@ -15,7 +15,7 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 
 public sealed class EsDailyPaperRoute(EsDailyExecutionGrant grant, EsDailyExecutionSession session,
     EsDailyPublishedPortfolioRiskPolicy[] policies, EsDailySessionEntityId id, ParameterVersionRef publication,
-    long assignmentRevision, TimeProvider clock) : IEsDailySubmissionRoute
+    long assignmentRevision, TimeProvider clock,ILogger? logger=null) : IEsDailySubmissionRoute
 {
     EsDailyExecutionSession ownerSession = session;
     internal void Adopt(EsDailyExecutionSession recovered) => Volatile.Write(ref ownerSession,recovered);
@@ -49,6 +49,10 @@ public sealed class EsDailyPaperRoute(EsDailyExecutionGrant grant, EsDailyExecut
         if (evidence == null || !Owns(view.ExecutionGrantId,evidence)) throw new InvalidOperationException("ES_DAILY.OWNER_CHANGED");
         var calculation = Prepare(view,grant,policies,clock.GetUtcNow().UtcDateTime,out var selected);
         var submitted = await Volatile.Read(ref ownerSession).SubmitOpeningAsync(calculation,selected.Strategy).ConfigureAwait(false);
+        if(submitted.Outcome!="Accepted")logger?.LogWarning("ES Daily {Strategy} submission {Outcome}: {Reason}. Decision {DecisionId}",
+            selected.Strategy,submitted.Outcome,submitted.Category,evidence.Decision.Id);
+        if (Volatile.Read(ref ownerSession).ReplayCoordinated)
+            await Volatile.Read(ref ownerSession).DrainCommittedAsync(CancellationToken.None).ConfigureAwait(false);
         return submitted.CommandId == Guid.Empty ? submitted with { CommandId = Guid.NewGuid() } : submitted;
     }
 
@@ -93,6 +97,7 @@ public sealed class EsDailyPaperRoute(EsDailyExecutionGrant grant, EsDailyExecut
         if (prepared.Length != 4 || prepared.Select(x => x.Strategy).Distinct().Count() != 4)
             throw new InvalidOperationException("ES_DAILY.FOUR_POLICIES_REQUIRED");
         var policies = prepared.Select(x => RiskParameterSet.Read(x.PayloadJson)).ToArray();
+        var underlying=prepared.Select(x => x.SizingAuthority.UnderlyingId).Distinct(StringComparer.Ordinal).Single();
         var margin = policies.Max(x => x.MarginPerGrossContract);
         var fee = policies.Max(x => x.FeePerGrossContract);
         var variation = policies.Max(x => x.VariationReservePerGrossContract);
@@ -107,7 +112,7 @@ public sealed class EsDailyPaperRoute(EsDailyExecutionGrant grant, EsDailyExecut
         notional = decimal.Floor(notional * 100m) / 100m;
         if (notional <= 0) throw new InvalidOperationException("ES_DAILY.NO_NOTIONAL_CAPACITY");
         var exposures = prepared.SelectMany(x => x.SizingAuthority.Limits)
-            .Where(x => x.ScopeKind != CapacityScopeKind.Underlying || x.ScopeKey == FinancialScopeKeys.Underlying("ES","CME","USD"))
+            .Where(x => x.ScopeKind != CapacityScopeKind.Underlying || x.ScopeKey == underlying)
             .DistinctBy(x => (x.ScopeKind,x.ScopeKey,x.Measure,x.Unit))
             .Select(x => new CapacityExposure { ScopeKind = x.ScopeKind, ScopeKey = x.ScopeKey, Measure = x.Measure,
                 Unit = x.Unit, MethodVersion = 1, Amount = x.Measure switch

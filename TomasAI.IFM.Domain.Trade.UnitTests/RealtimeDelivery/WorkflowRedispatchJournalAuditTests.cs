@@ -12,7 +12,7 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.RealtimeDelivery;
 public sealed class WorkflowRedispatchJournalAuditTests
 {
     [Fact]
-    public async Task Audit_legitimate_same_view_redispatch_conflicts_with_full_snapshot_journal_hash()
+    public async Task Redispatch_expires_nonfinancial_intent_instead_of_restarting_it()
     {
         var source=WorkflowDispatchDeliveryFixture.RegimeFunctionInput(representative:true);
         using var journal=new WorkflowRegimeFunctionFailures(Path.Combine(Path.GetTempPath(),"ifm-full-audit",Guid.NewGuid().ToString("N")));
@@ -26,8 +26,8 @@ public sealed class WorkflowRedispatchJournalAuditTests
         var change=Assert.Single(preparation.Freeze());
         var emitted=source with{Id=change.SnapshotEventId,CommandId=redispatch.CommandId,CausationId=change.CausationId,
             UpdatedAtUtc=change.UpdatedAtUtc,ReceivedOn=change.UpdatedAtUtc,State=change.WorkflowDefinition};
-        Assert.Equal(MessagePackSerializer.Serialize(source.State),MessagePackSerializer.Serialize(emitted.State));Assert.NotEqual(source.Id,emitted.Id);
-        await Assert.ThrowsAsync<InvalidDataException>(()=>RegimeFunctionTerminalDelivery.RecoverAsync(state.Context,emitted).AsTask());
+        Assert.NotEqual(source.State.Status,emitted.State.Status);Assert.NotEqual(source.Id,emitted.Id);
+        Assert.False(await RegimeFunctionTerminalDelivery.RecoverAsync(state.Context,emitted));
         Assert.Single(state.Commands);Assert.Single(journal.Pending());
     }
 }

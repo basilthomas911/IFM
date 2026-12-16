@@ -79,12 +79,20 @@ internal sealed class FakeNatsJSDurableQueueTransport : INatsJSDurableQueueTrans
         return ReadAllAsync(queue.Replay.Reader, cancellationToken);
     }
 
-    static async IAsyncEnumerable<INatsJSDurableMessage> ReadAllAsync(
+    public TimeSpan CancellationCleanupDelay { get; set; }
+    async IAsyncEnumerable<INatsJSDurableMessage> ReadAllAsync(
         ChannelReader<INatsJSDurableMessage> reader,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        await foreach (var message in (reader.ReadAllAsync(cancellationToken)).ConfigureAwait(true))
-            yield return message;
+        try
+        {
+            await foreach (var message in reader.ReadAllAsync(cancellationToken).ConfigureAwait(true))
+                yield return message;
+        }
+        finally
+        {
+            if (CancellationCleanupDelay > TimeSpan.Zero) await Task.Delay(CancellationCleanupDelay).ConfigureAwait(true);
+        }
     }
 
     QueueState GetQueue(string eventProjectorName) =>

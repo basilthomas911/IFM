@@ -4,6 +4,20 @@ using TomasAI.IFM.Application.Backtesting.MarketData;
 using TomasAI.IFM.Application.Backtesting.Replay;
 using TomasAI.IFM.Application.Backtesting.RunHost;
 using TomasAI.IFM.Application.Backtesting.Control;
+using TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
+
+// Explicit offline preparation is file-only; it never enters worker admission or opens infrastructure.
+if(args.Length==5 && args[0]=="--prepare-history-fixture")
+{
+    var output=Path.GetFullPath(args[4]);var allowed=Path.GetFullPath("E:/IFM/Backtesting/prepared-history");
+    if(output!=allowed && !output.StartsWith(allowed+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))
+        throw new ArgumentException("Prepared history output must be under E:/IFM/Backtesting/prepared-history.");
+    using var deadline=new CancellationTokenSource(TimeSpan.FromMinutes(30));
+    var result=await EsDailyPreparedHistoryFixture.PrepareAsync(args[1],args[2],
+        DateOnly.ParseExact(args[3],"yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture),output,
+        (count,total)=> { if(count%20==0 || count==total)Console.WriteLine(JsonSerializer.Serialize(new {PreparedSessions=count,TotalSessions=total})); },deadline.Token);
+    Console.WriteLine(JsonSerializer.Serialize(result));return 0;
+}
 
 if (args.Length != 2 || args[0] != "--backtesting-worker")
     throw new ArgumentException("Expected --backtesting-worker <owned invocation path>.");

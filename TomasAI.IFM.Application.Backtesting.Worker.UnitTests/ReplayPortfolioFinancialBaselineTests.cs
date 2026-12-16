@@ -15,15 +15,15 @@ namespace TomasAI.IFM.Application.Backtesting.Worker.UnitTests;
 public sealed class ReplayPortfolioFinancialBaselineTests
 {
     static readonly DateTime At = new(2026, 11, 4, 14, 30, 0, DateTimeKind.Utc);
-    internal static ReplayPortfolioFinancialInput Input()
+    internal static ReplayPortfolioFinancialInput Input(bool four = false)
     {
-        var deployments = new[] { EsDailyStrategyKind.MorningBull, EsDailyStrategyKind.AfternoonBullFade, EsDailyStrategyKind.AfternoonBearExtension }
+        var deployments = (four ? Enum.GetValues<EsDailyStrategyKind>() : EsDailyPolicyIds.LegacyKinds.ToArray())
             .Select(kind => EsDailyExecutionCatalog.Create(kind, 42).Definitions.Single(value => value.Key.Kind == StrategyCatalogKind.Deployment))
             .Select(definition => new StoredStrategyCatalogDefinition(definition, new('b', 64), CatalogLifecycleStatus.Published,
                 At, "synthetic test", At, "synthetic test", null, null)).ToArray();
         var baseline = ReplayPortfolioFinancialBaselineBuilder.Create(new("8adcbb72-ec4b-4788-a111-9920455e2cd6"),
             101, 701, 102, 201, "synthetic-run-account", 50_000, new(0, 1_000, 5_000, 24_000, 500_000, 10_000, 1, 1),
-            new(301, 302, 303, 304, 305, 306), new(2026, 11, 4), new(2026, 11, 4), At, At.AddDays(1), deployments);
+            new(301, 302, 303, 304, 305, 306), new(2026, 11, 4), new(2026, 11, 4), At, At.AddDays(1), deployments,includeMorningBear:four);
         return new(1, new('a', 64), FinancialCanonicalHash.Compute(baseline), baseline, new(2026, 11, 4), 50_000,
             new("6cb75a21-59b1-4089-a38b-18c3d8ef7445"), new("b74edce7-eacf-4a4f-9381-abef215ae31e"), new("35a6ffcd-297c-4663-91ca-dc803161b9c4"));
     }

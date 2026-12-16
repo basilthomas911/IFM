@@ -95,6 +95,18 @@ public sealed partial class ReplayEsMarketDataOwner : IAsyncDisposable
         TomasAI.IFM.Application.MarketData.Databento.Resiliency.DatasetWorkerAdmission identity)
         => continuationDependencies.Application.BindDatasetAdmission(registry, identity);
     public bool HasPendingQuoteProjection=>continuousSession?.HasPendingProjection??publication.HasPendingProjection;
+    public ReplayNativeSessionCoverage CaptureCompletedNativeSession()
+    {
+        lock(sync)
+        {
+            if (running is not { IsCompletedSuccessfully:true } completed || completed.Result.Stopped ||
+                completed.Result.InputFrames <= 0 || completed.Result.EndedAtUtc != dataset.BusinessExclusiveEndUtc ||
+                HasPendingQuoteProjection || clock.GetUtcNow() != dataset.BusinessExclusiveEndUtc)
+                throw new InvalidOperationException("BACKTEST.SUBSCRIPTIONS.NATIVE_SESSION_NOT_COMPLETED");
+            return new(clock.Identity.RunId,clock.Identity.Generation,clock.WorkerGenerationId,dataset.Contract,
+                dataset.BusinessStartUtc,dataset.BusinessExclusiveEndUtc,completed.Result.InputFrames,PreparedDefinitions.PreparedSha256,true);
+        }
+    }
 
     ReplayEsMarketDataOwner(ReplayEsDataset dataset, ReplayTimeProvider clock, ReplayCausalBarrier barrier,
         ReplayCausalWorkRegistry registry, ITickAggregationEventPublisher publisher, ITickLiveRouter router,

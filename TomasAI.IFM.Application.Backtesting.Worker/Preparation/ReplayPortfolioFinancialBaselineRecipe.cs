@@ -27,12 +27,12 @@ public sealed record ReplayPortfolioFinancialBaselineRecipe(int Version, Guid Ba
     }
 
     public ReplayPortfolioFinancialBaseline Author(decimal initialCapitalUsd,
-        IReadOnlyList<StoredStrategyCatalogDefinition> publishedDeployments)
+        IReadOnlyList<StoredStrategyCatalogDefinition> publishedDeployments, bool includeMorningBear = false)
     {
         Validate(); ValidateCapital(initialCapitalUsd);
         return ReplayPortfolioFinancialBaselineBuilder.Create(BaselineIdentity, PortfolioId, FundId, PolicyId, BookId,
             AccountAlias, initialCapitalUsd, Limits, ChartIds, PeriodStart, PeriodEnd, EffectiveFromUtc, ExpiresAtUtc,
-            publishedDeployments, FuturesCashPolicy);
+            publishedDeployments, FuturesCashPolicy, includeMorningBear);
     }
 
     /// <summary>Creates the exact capability descriptor before host composition.

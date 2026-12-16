@@ -22,16 +22,16 @@ public static class ReplayPortfolioFinancialBaselineBuilder
         string accountAlias, decimal initialCapitalUsd, ReplayFinancialRiskLimits limits, ReplayFinancialChartIds chartIds,
         DateOnly periodStart, DateOnly periodEnd, DateTime effectiveFromUtc, DateTime expiresAtUtc,
         IReadOnlyList<StoredStrategyCatalogDefinition> deployments,
-        string futuresCashPolicy = FuturesCashAccountingPolicy.LegacyPrincipal)
+        string futuresCashPolicy = FuturesCashAccountingPolicy.LegacyPrincipal, bool includeMorningBear = false)
     {
         ArgumentNullException.ThrowIfNull(limits); ArgumentNullException.ThrowIfNull(chartIds); ArgumentNullException.ThrowIfNull(deployments);
-        var kinds = new[] { EsDailyStrategyKind.MorningBull, EsDailyStrategyKind.AfternoonBullFade, EsDailyStrategyKind.AfternoonBearExtension };
+        var kinds = includeMorningBear ? Enum.GetValues<EsDailyStrategyKind>() : EsDailyPolicyIds.LegacyKinds.ToArray();
         var expected = kinds.Select(EsDailyPolicyIds.ExecutionDeployment).ToHashSet();
         var chartValues = new[] { chartIds.Cash, chartIds.Equity, chartIds.Expense, chartIds.Asset, chartIds.UnrealizedPnl, chartIds.RealizedPnl };
         if (baselineIdentity == Guid.Empty || portfolioId <= 0 || fundId <= 0 || policyId <= 0 || bookId <= 0
             || string.IsNullOrWhiteSpace(accountAlias) || initialCapitalUsd <= 0 || chartValues.Any(value => value <= 0) || chartValues.Distinct().Count() != 6
             || periodStart == default || periodEnd < periodStart || effectiveFromUtc.Kind != DateTimeKind.Utc || expiresAtUtc.Kind != DateTimeKind.Utc || expiresAtUtc <= effectiveFromUtc
-            || deployments.Count != 3 || !expected.SetEquals(deployments.Select(value => value.Definition.Key))
+            || deployments.Count != kinds.Length || !expected.SetEquals(deployments.Select(value => value.Definition.Key))
             || deployments.Any(value => value.Status != CatalogLifecycleStatus.Published || value.Definition.Horizon != TimeFrameType.Daily
                 || value.EffectiveFromUtc is null || value.EffectiveFromUtc > effectiveFromUtc || value.RetiredAtUtc is not null
                 || value.Definition.Products.Any(product => product.Symbol != "ES" || product.Currency != "USD" || product.Exchange is not ("CME" or "XCME")))
@@ -61,7 +61,9 @@ public static class ReplayPortfolioFinancialBaselineBuilder
         var fund = new FundMandateReadModel { PortfolioId = portfolioId, FundId = fundId, FundCode = "BACKTEST-ES-DAILY",
             Name = "ES Daily Backtesting", FundMandateVersion = 1, SchemaVersion = 4, TradingYear = periodStart.Year,
             OperatingState = FundOperatingState.Draft, EffectiveFromUtc = effectiveFromUtc, EffectiveUntilUtc = expiresAtUtc,
-            DecisionHorizon = "Daily", Objective = "Execute the frozen three-strategy ES/Daily backtest through normal owners.",
+            DecisionHorizon = "Daily", Objective = includeMorningBear
+                ? "Execute the frozen four-strategy ES/Daily backtest through normal owners."
+                : "Execute the frozen three-strategy ES/Daily backtest through normal owners.",
             UnderlyingUniverse = ["ES"], BaseContracts = [new() { Symbol = "ES", ForwardCycles = 0 }], EligibleAssetTypes = ["Futures"],
             PermittedDirections = ["Bullish", "Bearish", "Neutral"],
             PermittedConditions = ["Directional", "RangeBound", "Transition", "VolatilityExpansion", "VolatilityContraction", "Dislocated", "NoOpportunity"],
@@ -100,7 +102,8 @@ public static class ReplayPortfolioFinancialBaselineBuilder
                     ? new(chartIds.Cash, 1) : value.Debit, ContentHash = "" }).Select(value => value with { ContentHash = FinancialCanonicalHash.Compute(value) }).ToArray();
         var ledger = new LedgerConfigurationRequest { Action = LedgerConfigurationAction.CreateBook, BookId = bookId,
             Book = new() { PortfolioId = portfolioId, BookId = bookId, AccountingEntityId = Id("accounting-entity"), Currency = "USD", Environment = "Emulator",
-                ExecutionAccountReference = accountAlias, SourceWatermark = "BacktestingBaseline:" + baselineIdentity.ToString("N"),
+                ExecutionAccountReference = accountAlias, AuthorityEpoch = includeMorningBear ? 1 : 0,
+                SourceWatermark = "BacktestingBaseline:" + baselineIdentity.ToString("N"),
                 Funds = [new() { FundId = fundId, CanSpend = false }] },
             Accounts = chart.ToArray(), Rules = rules, PeriodId = Id("initial-period"), PeriodStart = periodStart, PeriodEnd = periodEnd,
             Reason = "Create frozen ES/Daily Backtesting book" };

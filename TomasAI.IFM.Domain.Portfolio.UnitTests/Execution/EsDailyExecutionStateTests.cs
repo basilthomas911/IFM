@@ -15,6 +15,31 @@ namespace TomasAI.IFM.Domain.Portfolio.UnitTests.Execution;
 public sealed class EsDailyExecutionStateTests
 {
     [Fact]
+    public void PassiveShortLimitAboveMarketValuationUsesTheOwningRiskVector()
+    {
+        var fixture=new Fixture();
+        var proposal=fixture.Proposal() with { Strategy=EsDailyExecutionPolicy.MorningBear,SignedQuantity=-1,LimitPrice=100.25m };
+        Assert.True(proposal.Requirements.GrossNotional<proposal.LimitPrice*50m);
+        var result=EsDailyExecutionModel.ComputeAdmission(fixture.State,proposal,fixture.Generation,false,Fixture.Now,TimeSpan.FromSeconds(2));
+        Assert.True(result.Accepted,result.Reason);
+        Assert.Empty(fixture.State.Holds); // pure admission allocates/posts nothing
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(5001)]
+    public void MarketValuedNotionalMustRemainPositiveAndInsidePublishedEnvelope(decimal notional)
+    {
+        var fixture=new Fixture();var original=fixture.Proposal();
+        var requirements=original.Requirements with { GrossNotional=notional,ContentHash="" };
+        requirements=requirements with { ContentHash=CapacityAdmissionModel.Hash(requirements) };
+        var proposal=original with { Strategy=EsDailyExecutionPolicy.MorningBear,SignedQuantity=-1,LimitPrice=100.25m,
+            Requirements=requirements,IndependentlyDerivedRequirements=requirements };
+        var result=EsDailyExecutionModel.ComputeAdmission(fixture.State,proposal,fixture.Generation,false,Fixture.Now,TimeSpan.FromSeconds(2));
+        Assert.False(result.Accepted);Assert.Equal("RiskEnvelopeExceeded",result.Reason);Assert.Empty(fixture.State.Holds);
+    }
+    [Fact]
     public void AFreshAccountReadCanRefreshAnUnchangedCommitButCannotChangeCashAtTheSameRevision()
     {
         var fixture = new Fixture();

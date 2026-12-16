@@ -38,18 +38,8 @@ public static class ExecuteIntrinsicTimeStrategyWorkflow
                 (state.NextSignal is not null || state.CurrentView is { Status: WorkflowStrategyMachineStatus.Started } active &&
                     !CanExpire(active, now)))
             {
-                var queued = new IntrinsicTimeStrategySignalQueuedEvent
-                {
-                    Id = Guid.NewGuid(),
-                    CommandId = command.CommandId,
-                    Subject = new(ActorType.Event, WorkflowStrategyStateUpdatedEvent.Actor, "SignalQueued", command.EntityId.Format()),
-                    EntityId = command.EntityId,
-                    AggregateId = command.EntityId.Format(),
-                    EventSource = command.EventSource,
-                    ReceivedOn = now,
-                    Request = command
-                };
-                return state.Update(queued, command) ? Ok(command) : command.UpdateFailed("Unable to queue the ITI signal.");
+                // Intent is consumed once. A busy strategy waits for a new market signal.
+                return Ok(command);
             }
             var preparation = new WorkflowSnapshotPreparation(state.DecisionView);
             var preparationResult = command.PrepareWorkflow(context, preparation, now);

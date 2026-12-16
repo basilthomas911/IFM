@@ -27,7 +27,8 @@ public sealed partial class EsDailyPaperOwner(IServiceProvider services, IHostEn
     IActorSupervisor supervisor, IParameterSetsApi parameters, IDbContextFactory databases, IPostgresEventTransaction tx,
     FinancialAuthorityPreparationStore financial, Func<FinancialAuthorityPreparation> preparation,
     DevelopmentTradingPortfolioOptions options, IntrinsicTimeStrategyWorkflowOptions workflow,
-    EsDailyDeploymentStore deployments, ISequenceIdApi identifiers, TimeProvider clock, ILogger<EsDailyPaperOwner> logger)
+    EsDailyDeploymentStore deployments, ISequenceIdApi identifiers, TimeProvider clock, ILogger<EsDailyPaperOwner> logger,
+    EsDailyReplayExecutionBinding? replay = null)
     : BackgroundService
 {
     readonly SemaphoreSlim gate = new(1,1);
@@ -37,6 +38,7 @@ public sealed partial class EsDailyPaperOwner(IServiceProvider services, IHostEn
     public string? Failure { get; private set; }
     public bool Ready => running?.Session.IsReady == true && workflow.SubmissionRoute == running.Route && Failure == null;
     public DateOnly? SessionDate => running?.Id.Date;
+    public EsDailyExecutionGrant? ActiveGrant => running?.Grant;
 
     async Task<CapacityUsed[]> UsageAsync(FinancialAuthorityPreparationSnapshot snapshot,CancellationToken token)
     {
@@ -75,8 +77,10 @@ public sealed partial class EsDailyPaperOwner(IServiceProvider services, IHostEn
         DateTime open,DateTime flatten,CancellationToken token,ActivateEsDailySessionCommand? candidate = null)
     {
         var root = bundle.Root!;
+        if (replay is not null && ReplayEvidence is { Retired:true } completed && completed.Session == id) return false;
         var enabled = root.Parameters is EsDailyPortfolioParameterValue { Value.SingleActorExecution.Enabled: true };
-        if (!environment.IsDevelopment() || !File.Exists(EsDailyExecutionPlan.FilePath))
+        var replayBound = environment.IsEnvironment("Backtesting") && replay is not null && ReferenceEquals(replay.Clock,clock);
+        if (!replayBound && (!environment.IsDevelopment() || !File.Exists(EsDailyExecutionPlan.FilePath)))
         {
             if (enabled) throw new InvalidOperationException("ES_DAILY.MISSING_PLAN");
             return false;
@@ -86,7 +90,8 @@ public sealed partial class EsDailyPaperOwner(IServiceProvider services, IHostEn
             // Keep delivering exit frames while entry admission is suspended.
             return false;
         }
-        var plan = JsonSerializer.Deserialize<EsDailyExecutionPlan>(await File.ReadAllTextAsync(EsDailyExecutionPlan.FilePath,token))!;
+        var plan = replayBound ? replay!.Plan ?? throw new InvalidOperationException("BACKTEST.EXECUTION.PLAN_REQUIRED")
+            : JsonSerializer.Deserialize<EsDailyExecutionPlan>(await File.ReadAllTextAsync(EsDailyExecutionPlan.FilePath,token))!;
         var now = clock.GetUtcNow().UtcDateTime;
         if (!enabled && !plan.CanActivate(id,now,open,flatten,candidate != null,false)) return false;
         if (!plan.Automatic || id.ScopeId != plan.SetId || id.Contract != plan.Contract || id.Date < plan.FirstSession ||
@@ -119,11 +124,12 @@ public sealed partial class EsDailyPaperOwner(IServiceProvider services, IHostEn
             var draft = plan.Draft(value.Value,source.Reference);
             var next = value.Value with { Version = plan.Version + 1, SingleActorExecution = draft };
             var snapshot = await financial.ReadAsync(plan.Portfolio,token);
-            var binding = plan.BindAccount(options,snapshot.Book,broker,draft);
+            var binding = replayBound ? replay!.AccountBinding(plan,snapshot.Book,draft) : plan.BindAccount(options,snapshot.Book,broker,draft);
             var store = new EsDailyStandingGrantStore(tx,binding);
             var until = flatten.AddMinutes(30);
             EsDailyExecutionGrant? grant = await store.FindActiveAsync(plan.Portfolio,plan.GrantId,token);
-            var policies = (await EsDailyExecutionStage.PreparePoliciesAsync(plan,bundle.Children,snapshot,databases,now,_ => {},token)).ToArray();
+            var sizingSnapshot=grant is null ? snapshot : EsDailyExecutionStage.WithinStandingGrant(snapshot,grant);
+            var policies = (await EsDailyExecutionStage.PreparePoliciesAsync(plan,bundle.Children,sizingSnapshot,databases,now,_ => {},token)).ToArray();
             if (grant == null)
             {
                 if (enabled || now >= flatten) throw new InvalidOperationException("ES_DAILY.NO_ACTIVE_GRANT");
@@ -167,9 +173,9 @@ public sealed partial class EsDailyPaperOwner(IServiceProvider services, IHostEn
                 services.GetRequiredService<INatsJetStreamProducerOptions>().Url,token);
             Task<EsDailyExecutionSession> Start(CancellationToken ct) => EsDailyExecutionSession.StartAsync(draft,grant,Guid.NewGuid(),new EsDailyTradeExecutionCommandContext(supervisor),
                 ActorSystemBootstrap.For(supervisor),broker,identifiers,evaluator,services.GetRequiredService<ILogger<EsDailyTradeExecutionCommandActor>>(),
-                new(databases.ActorEventSourceDb,tx),new(tx,broker),network.Connection,(_,_) => Task.CompletedTask,ct);
+                new(databases.ActorEventSourceDb,tx),new(tx,broker),network.Connection,(_,_) => Task.CompletedTask,ct,clock,replay?.Scheduler);
             var session = await Start(token);
-            var route = new EsDailyPaperRoute(grant,session,policies,id,publication,plan.ExpectedAssignmentRevision+1,clock);
+            var route = new EsDailyPaperRoute(grant,session,policies,id,publication,plan.ExpectedAssignmentRevision+1,clock,logger);
             workflow.SubmissionRoute = route;
             running = new(id,publication,grant,session,flatten,route,Start);
             Failure = null;
@@ -188,9 +194,15 @@ public sealed partial class EsDailyPaperOwner(IServiceProvider services, IHostEn
         FinancialAuthorityPreparationSnapshot snapshot,EsDailyPublishedPortfolioRiskPolicy[] policies,
         EsDailySingleActorExecutionProfile profile,decimal cash,DateTime until,CancellationToken token)
     {
-        var usage = await UsageAsync(snapshot,token);
+        return await IssuePreparedAsync(store,plan,snapshot,policies,profile,cash,until,
+            await UsageAsync(snapshot,token),clock.GetUtcNow().UtcDateTime,token);
+    }
+
+    public static async Task<EsDailyExecutionGrant> IssuePreparedAsync(EsDailyStandingGrantStore store,EsDailyExecutionPlan plan,
+        FinancialAuthorityPreparationSnapshot snapshot,EsDailyPublishedPortfolioRiskPolicy[] policies,
+        EsDailySingleActorExecutionProfile profile,decimal cash,DateTime until,CapacityUsed[] usage,DateTime now,CancellationToken token)
+    {
         var entity = new FinancialExecutionId(plan.Portfolio,plan.GrantId);
-        var now = clock.GetUtcNow().UtcDateTime;
         var command = new IssueEsDailyStandingGrantCommand { CommandId = Guid.NewGuid(), OperationId = plan.GrantId,
             PortfolioId = plan.Portfolio, EntityId = entity,CorrelationId = Guid.NewGuid(),CausationId = Guid.NewGuid(),
             Subject = new(ActorType.Command,IssueEsDailyStandingGrantCommand.Actor,IssueEsDailyStandingGrantCommand.Verb,entity.Format()),

@@ -23,6 +23,43 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime;
 public sealed class WorkflowProjectionOrderingTests
 {
     [Fact]
+    public void Regime_dispatch_is_disposable_and_financial_handoffs_are_recoverable()
+    {
+        var source = Snapshot() with { DispatchRegimeDiscovery = true };
+        Assert.False(source.RequiresDurableProjection);
+        Assert.False(source.State.RequiresFinancialRecovery);
+        var reserved = source with { State = source.State with { FinancialHandoff = new() } };
+        Assert.True(reserved.RequiresDurableProjection);
+        Assert.True(reserved.State.RequiresFinancialRecovery);
+        var approved = source with { State = source.State with { PortfolioRiskDecision = new() } };
+        Assert.True(approved.RequiresDurableProjection);
+    }
+
+    [Fact]
+    public async Task Pure_intent_uses_memory_delivery_and_never_enters_durable_transport()
+    {
+        using var fixture = new Fixture();
+        await fixture.StartAsync();
+        var source = Snapshot();
+        await fixture.QueueAsync(source);
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+        while(fixture.Notifications.IsEmpty) await Task.Delay(10,deadline.Token);
+        await fixture.Queue.DidNotReceive().EnqueueAsync(Arg.Any<string>(),Arg.Any<TomasAI.IFM.Shared.EventSourcing.IEvent>(),Arg.Any<CancellationToken>());
+        Assert.Single(fixture.Notifications);
+    }
+
+    [Fact]
+    public async Task Financial_workflow_events_retain_a_durable_queue_separate_from_historical_recovery()
+    {
+        using var fixture = new Fixture();
+        var original = Snapshot();
+        var snapshot = original with { State = original.State with { FinancialHandoff = new() } };
+        await fixture.QueueAsync(snapshot);
+        await fixture.Queue.Received(1).EnqueueAsync("IntrinsicTimeStrategyWorkflowEventProjector_Committed",snapshot,Arg.Any<CancellationToken>());
+        await fixture.Queue.DidNotReceive().EnqueueAsync("IntrinsicTimeStrategyWorkflowEventProjector",Arg.Any<TomasAI.IFM.Shared.EventSourcing.IEvent>(),Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task Persisted_snapshot_to_realtime_is_a_distinct_stable_replay_publication()
     {
         using var fixture = new Fixture(); var snapshot = Snapshot();
@@ -309,8 +346,13 @@ public sealed class WorkflowProjectionOrderingTests
         readonly ConcurrentDictionary<(string Kind, long Revision), WriteGate> gates = new();
         readonly ConcurrentDictionary<string, long> entityRevisions = new();
         readonly IntrinsicTimeStrategyWorkflowEventProjector projector;
+        readonly IIntrinsicTimeStrategyWorkflowCommandContext context;
+        public ValueTask StartAsync() => projector.StartAsync(context);
         readonly EventProjectionDescriptor descriptor;
         public EventProjectionDescriptor Descriptor => descriptor;
+        public IDurableReplayQueue Queue { get; } = Substitute.For<IDurableReplayQueue>();
+        public ValueTask QueueAsync(WorkflowStrategyStateUpdatedEvent snapshot) =>
+            projector.DomainEventsProjectionAsync(new TomasAI.IFM.Shared.EventSourcing.DomainEventCollection([snapshot]));
         public TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.RiskManager.Realtime.IWorkflowRiskProjection RiskProjection { get; }
             = Substitute.For<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.RiskManager.Realtime.IWorkflowRiskProjection>();
         public TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.OrderComposer.Realtime.ICommittedCompositionSubscriptionProjector SubscriptionProjection { get; }
@@ -342,10 +384,13 @@ public sealed class WorkflowProjectionOrderingTests
                 .Returns(call => Write("delete", entityRevisions[call.ArgAt<string>(0)]));
             var dbFactory = Substitute.For<IDbContextFactory>();
             dbFactory.TradeDb.Returns(tradeDb);
-            var context = Substitute.For<IIntrinsicTimeStrategyWorkflowCommandContext>();
+            context = Substitute.For<IIntrinsicTimeStrategyWorkflowCommandContext>();
+            context.ActorId.Returns(new ActorMailboxId(ActorType.Command,IntrinsicTimeStrategyWorkflowCommandActor.ActorName));
             context.DbFactory.Returns(dbFactory);
-            context.DbEventSource.Returns(Substitute.For<IEventSourceActorDbContext>());
-            context.DurableReplayQueue.Returns(Substitute.For<IDurableReplayQueue>());
+            var sourceDb = Substitute.For<IEventSourceActorDbContext>();
+            sourceDb.GetEventStreamIdAsync(Arg.Any<string>(),Arg.Any<CancellationToken>()).Returns(42L);
+            context.DbEventSource.Returns(sourceDb);
+            context.DurableReplayQueue.Returns(Queue);
 
             context.Logger.Returns(Substitute.For<ILogger<IntrinsicTimeStrategyWorkflowCommandActor>>());
             context.SendAsync<WorkflowStrategyStateUpdatedEvent, IntrinsicTimeStrategyWorkflowEntityId>(

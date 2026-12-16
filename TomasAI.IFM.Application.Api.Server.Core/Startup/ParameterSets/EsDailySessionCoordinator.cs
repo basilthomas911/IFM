@@ -12,7 +12,8 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 
 /// <summary>Resolves explicit assigned publications and activates each new session by its owning actor command.</summary>
 public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IActorService actors, EsDailySourceReadStore sessions,
-    IMarketSessionCalendar calendar, TimeProvider clock, IActorSupervisor supervisor, EsDailyDeploymentStore deployments, EsDailyPaperOwner? paper = null)
+    IMarketSessionCalendar calendar, TimeProvider clock, IActorSupervisor supervisor, EsDailyDeploymentStore deployments, EsDailyPaperOwner? paper = null,
+    IEsDailyDeploymentActivationGate? preparationGate = null)
 {
     readonly System.Collections.Concurrent.ConcurrentDictionary<ParameterVersionRef, byte> preparedPermissions = new();
     static readonly TimeZoneInfo Eastern = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
@@ -28,6 +29,8 @@ public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IAct
         if (root.Parameters is not EsDailyPortfolioParameterValue value) return null;
         var p = value.Value;
         if (!p.Enabled) return null;
+        if (preparationGate is not null && await deployments.FindByPortfolioAsync(root.Reference,token) is {} preparing &&
+            preparationGate.DeferActivation(preparing)) return null;
         if (p.AccountAlias != account || p.FundId != fund || p.PortfolioId != portfolio)
             throw new InvalidOperationException("ES_DAILY.ASSIGNED_OWNERSHIP_MISMATCH");
         var children = bundle.Children.ToList();
@@ -195,7 +198,7 @@ public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IAct
     }
 
     /// <summary>Fresh owning query on every input; the existing business bundle validator retains lifecycle/month decisions.</summary>
-    internal async Task<AssignedEsDailyPublicationBundle> ReadAssignedBundleAsync(ParameterAssignmentScope scope,CancellationToken token)
+    public async Task<AssignedEsDailyPublicationBundle> ReadAssignedBundleAsync(ParameterAssignmentScope scope,CancellationToken token)
     {
         var resolved = await parameters.AssignedEsDailyBundleAsync(scope, token).ConfigureAwait(false);
         if (!resolved.Success || resolved.Value is not { } bundle) throw new InvalidOperationException("ES_DAILY.ASSIGNMENT_OWNER_UNAVAILABLE");

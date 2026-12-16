@@ -8,7 +8,7 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 
 /// <summary>Awaited handoff of original, frozen native trades to an explicitly activated session owner.</summary>
 public sealed class EsDailyNativeSessionIngress(IActorSupervisor supervisor, IActorService actors, EsDailyIndicatorReceiptReader indicators, TimeProvider clock,
-    EsDailyInputRecoveryJournal? recovery = null, EsDailySourceReadStore? sessions = null)
+    EsDailyInputRecoveryJournal? recovery = null, EsDailySourceReadStore? sessions = null,EsDailyPaperOwner? paper = null)
 {
     readonly System.Collections.Concurrent.ConcurrentDictionary<(string Contract, DateOnly Date, Guid Ema, long Atr), string> unresolved = new();
     public async Task<ObserveEsDailyFramesCommand> ForwardAsync(EsDailySessionEntityId session, Guid sourceEpoch,
@@ -104,6 +104,8 @@ public sealed class EsDailyNativeSessionIngress(IActorSupervisor supervisor, IAc
         }
         var result = await actors.RequestAsync<ObserveEsDailyFramesCommand, EsDailySessionEntityId>(command, token).ConfigureAwait(false);
         if (!result.Success) throw new InvalidOperationException($"ES_DAILY.NATIVE_HANDOFF_REJECTED: {result.ErrorMessage}");
+        if(clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity && paper is not null)
+            await paper.ObserveCommittedReplayFramesAsync(session,token).ConfigureAwait(false);
         return command;
     }
 

@@ -334,7 +334,8 @@ public sealed class EsDailyTradeExecutionCommandActor : BaseEventSourceCommandAc
         }
         command = MessageOrigins.Copy(command, command is SubmitEsDailyOpeningCommand opening
             ? (IEsDailyExecutionCommand)(opening with { Proposal = frozen }) : ((SubmitEsDailyClosingCommand)command) with { Proposal = frozen });
-        var cell = new Cell(command, received, admitted, Stopwatch.GetTimestamp(), transportParent ?? Activity.Current?.Context ?? default);
+        var cell = new Cell(command, received, admitted, Stopwatch.GetTimestamp(), transportParent ?? Activity.Current?.Context ?? default,
+            clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity ? ExecutionContext.Capture() : null);
         Volatile.Write(ref active, cell);
         wake.Set();
         return new(cell.Completion.Task);
@@ -419,8 +420,12 @@ public sealed class EsDailyTradeExecutionCommandActor : BaseEventSourceCommandAc
                 if (Volatile.Read(ref stopping) != 0 && Volatile.Read(ref busy) == 0) return;
                 continue;
             }
-            EsDailySubmissionResult result;
-            try { result = Process(cell); }
+            EsDailySubmissionResult result=default!;
+            try
+            {
+                if (cell.ReplayContext is null) result=Process(cell);
+                else ExecutionContext.Run(cell.ReplayContext,_ => result=Process(cell),null);
+            }
             catch (Exception exception)
             {
                 Volatile.Write(ref prepared, 0);
@@ -600,13 +605,14 @@ public sealed class EsDailyTradeExecutionCommandActor : BaseEventSourceCommandAc
         if (elapsed >= options.DispatchSoftDeadline) Volatile.Write(ref prepared, 0);
         if (elapsed >= options.OwnerStallDeadline) Volatile.Write(ref stalled, 1);
     }
-    sealed class Cell(IEsDailyExecutionCommand command, long received, long admitted, long published, ActivityContext parent)
+    sealed class Cell(IEsDailyExecutionCommand command, long received, long admitted, long published, ActivityContext parent, ExecutionContext? replayContext)
     {
         public IEsDailyExecutionCommand Command { get; } = command;
         public long Received { get; } = received;
         public long Admitted { get; } = admitted;
         public long Published { get; } = published;
         public ActivityContext Parent { get; } = parent;
+        public ExecutionContext? ReplayContext { get; } = replayContext;
         public long BrokerStarted;
         public int BrokerReturned;
         public BrokerAcknowledgedSubmissionReceipt? KnownReceipt;

@@ -65,11 +65,11 @@ fn strategy_updates_dropdowns_select_one_exact_contract_without_all() {
 }
 
 #[test]
-fn legacy_workflow_is_visible_as_unassigned_and_remains_selectable() {
+fn legacy_workflow_datetime_has_no_assignment_prefix_and_remains_selectable() {
     let (catalog, mut snapshot) = fixture(1);
     snapshot.has_more = false;
     snapshot.rows[0].legacy_unassigned = true;
-    let caption = format!("Unassigned · {}", snapshot.rows[0].occurred_on);
+    let caption = snapshot.rows[0].occurred_on.clone();
     let mut workspace = StrategyWorkspace::default();
     workspace.tab = StrategyTab::Updates;
     let mut harness = Harness::new_state(
@@ -82,6 +82,7 @@ fn legacy_workflow_is_visible_as_unassigned_and_remains_selectable() {
     );
     harness.set_size(eframe::egui::vec2(1100.0, 800.0));
     harness.run();
+    assert!(harness.query_by_label(&format!("Unassigned · {caption}")).is_none());
     harness.get_by_label(&caption).click();
     harness.run();
     assert_eq!(harness.state().actions, vec![1000]);

@@ -11,18 +11,22 @@ public sealed class EsDailyExecutionSourceBuffer
 {
     public const int MaximumEventBytes = 4 * 1024 * 1024;
     readonly Channel<Batch> batches;
+    readonly bool preserveExecutionContext;
     int available;
     Exception? failure;
     long durableRevision;
     int running;
     int startedEver;
     readonly object startup = new();
+    readonly object progress = new();
+    TaskCompletionSource committed = new(TaskCreationOptions.RunContinuationsAsynchronously);
     bool initialized;
     Batch? pendingBatch;
-    public EsDailyExecutionSourceBuffer(int slots)
+    public EsDailyExecutionSourceBuffer(int slots, bool preserveExecutionContext = false)
     {
         if (slots is < 4 or > 256) throw new ArgumentOutOfRangeException(nameof(slots));
         available = slots;
+        this.preserveExecutionContext=preserveExecutionContext;
         batches = Channel.CreateBounded<Batch>(new BoundedChannelOptions(slots)
         { SingleReader = true, AllowSynchronousContinuations = false, FullMode = BoundedChannelFullMode.Wait });
     }
@@ -30,6 +34,29 @@ public sealed class EsDailyExecutionSourceBuffer
     public Exception? LastFailure => Volatile.Read(ref failure);
     public long DurableRevision => Interlocked.Read(ref durableRevision);
     public int AvailableSlots => Volatile.Read(ref available);
+
+    /// <summary>Awaits the writer's completed commit scope, without timer polling or early acknowledgement.</summary>
+    public async Task WaitForDurableAsync(long revision,CancellationToken token)
+    {
+        if(revision<0)throw new ArgumentOutOfRangeException(nameof(revision));
+        while(true)
+        {
+            Task changed;
+            lock(progress)
+            {
+                if(DurableRevision>=revision)return;
+                if(Volatile.Read(ref running)==0)throw new InvalidOperationException("Execution source writer stopped before the required durable revision.",LastFailure);
+                changed=committed.Task;
+            }
+            await changed.WaitAsync(token).ConfigureAwait(false);
+        }
+    }
+    void SignalProgress()
+    {
+        TaskCompletionSource prior;
+        lock(progress){prior=committed;committed=new(TaskCreationOptions.RunContinuationsAsynchronously);}
+        prior.TrySetResult();
+    }
 
     /// <summary>Off-path restoration before the first writer lifetime; never resets an active or previously used writer.</summary>
     public void InitializeCommittedRevision(long revision)
@@ -83,12 +110,19 @@ public sealed class EsDailyExecutionSourceBuffer
                     using (var trace = PortfolioTelemetry.ActivitySource.StartActivity("portfolio.es_daily.source_commit", ActivityKind.Internal, batch.Parent))
                     {
                         trace?.SetTag("ifm.execution.role", "background_persistence");
-                        await commit(batch.Events, cancellationToken).ConfigureAwait(false);
+                        if (batch.Context is null) await commit(batch.Events, cancellationToken).ConfigureAwait(false);
+                        else
+                        {
+                            Task pending=Task.CompletedTask;
+                            ExecutionContext.Run(batch.Context.CreateCopy(),_ => pending=commit(batch.Events,cancellationToken),null);
+                            await pending.ConfigureAwait(false);
+                        }
                     }
                     Interlocked.Add(ref available, batch.Slots);
                     pendingBatch = null;
                     Volatile.Write(ref failure, null);
                     Interlocked.Exchange(ref durableRevision, batch.Events[^1].Revision);
+                    SignalProgress();
                     break;
                 }
                 catch (Exception exception) when (exception is not OperationCanceledException)
@@ -100,9 +134,9 @@ public sealed class EsDailyExecutionSourceBuffer
             }
         }
         }
-        finally { Volatile.Write(ref running, 0); }
+        finally { Volatile.Write(ref running, 0); SignalProgress(); }
     }
-    sealed record Batch(EsDailyTradeExecutionChangedEvent[] Events, int Slots, ActivityContext Parent);
+    sealed record Batch(EsDailyTradeExecutionChangedEvent[] Events, int Slots, ActivityContext Parent, ExecutionContext? Context);
     public sealed class Reservation : IDisposable
     {
         readonly EsDailyExecutionSourceBuffer owner;
@@ -113,7 +147,8 @@ public sealed class EsDailyExecutionSourceBuffer
         {
             if (events.Length == 0 || events.Length > slots || Interlocked.CompareExchange(ref finished, 1, 0) != 0)
                 throw new InvalidOperationException("Invalid execution source reservation use.");
-            if (!owner.batches.Writer.TryWrite(new(events, slots, Activity.Current?.Context ?? default)))
+            if (!owner.batches.Writer.TryWrite(new(events, slots, Activity.Current?.Context ?? default,
+                owner.preserveExecutionContext ? ExecutionContext.Capture() : null)))
                 throw new InvalidOperationException("Reserved execution source capacity was unavailable.");
         }
         public void Dispose()

@@ -18,7 +18,8 @@ using TomasAI.IFM.Shared.EventSourcing.ViewModels;
 
 namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.OrderComposer.Model;
 /// <summary>Reloads genuine committed domain events; callers cannot supply ownership claims or selected legs.</summary>
-public sealed class CommittedCompositionSubscriptionSource(IEventSourceActorDbContext events, ICommittedBusinessEventJournal journal, IDurableSubscriptionIntentStore intent, ICompositionRoutePlanStore plans, string authorityScope = "IFM", ICanonicalSubscriptionOwnershipVerifier? canonical = null) : ICommittedBusinessSubscriptionSource
+public sealed class CommittedCompositionSubscriptionSource(IEventSourceActorDbContext events, ICommittedBusinessEventJournal journal, IDurableSubscriptionIntentStore intent, ICompositionRoutePlanStore plans, string authorityScope = "IFM", ICanonicalSubscriptionOwnershipVerifier? canonical = null,
+    IEsDailyExecutionSubscriptionOwner? singleActor = null) : ICommittedBusinessSubscriptionSource
 {
     public static readonly string[] TradeSnapshotNames = [nameof(OptionTradeOrderPlacedEvent), nameof(OptionTradeToOpenEvent), nameof(OptionTradeToCloseEvent), nameof(OptionTradeSnapshotEvent)];
     public static readonly string[] EventNames = [nameof(WorkflowStrategyStateUpdatedEvent), nameof(WorkflowSubscriptionOwnershipTransferredEvent), nameof(OrderSubscriptionOwnershipTransferredEvent), nameof(OrderExecutionChangedEvent), nameof(FuturesPositionChangedEvent), ..TradeSnapshotNames, nameof(OptionTradePositionOpenedEvent), nameof(OptionTradePositionClosedEvent), nameof(OptionTradeDeletedEvent)];
@@ -98,6 +99,9 @@ public sealed class CommittedCompositionSubscriptionSource(IEventSourceActorDbCo
             selected = workflow.State.CompositionContracts;
             status = workflow.State.Status switch
             {
+                WorkflowStrategyMachineStatus.Completed when workflow.State.ExecutionGrantId != Guid.Empty
+                    && workflow.State.Outcome == StrategyWorkflowOutcome.Completed
+                    && singleActor is not null && await singleActor.VerifyAsync(workflow,cancellationToken).ConfigureAwait(false) => DurableAuthorityStatus.Terminal,
                 WorkflowStrategyMachineStatus.Failed or WorkflowStrategyMachineStatus.Cancelled or WorkflowStrategyMachineStatus.TimedOut => DurableAuthorityStatus.Terminal,
                 WorkflowStrategyMachineStatus.Started when selected is not null => DurableAuthorityStatus.Active,
                 WorkflowStrategyMachineStatus.Completed when workflow.State.Outcome == StrategyWorkflowOutcome.NoTrade => DurableAuthorityStatus.Terminal,
@@ -182,7 +186,12 @@ public sealed class CommittedCompositionSubscriptionSource(IEventSourceActorDbCo
             }
         }
 
-        return DurableSubscriptionContract.Freeze(new DurableAuthorityMutation(authorityScope, "GLBX.MDP3", Identity(sourceId + ":" + source.Id + ":" + current.Revision), source.Id, current.Revision, sourceId, sourceVersion, source.Id, owner, status, "Committed" + status, adds, [], CompleteSourceSnapshot: true));
+        // Granted workflow snapshots arrive through both volatile and durable contexts; use their original global IDs
+        // consistently so terminal acceptance cannot appear older than Started. Legacy canonical transfers retain stream versions.
+        var authorityVersion=source is WorkflowStrategyStateUpdatedEvent { State.ExecutionGrantId:var grantId } && grantId!=Guid.Empty
+            ? eventLogId : sourceVersion;
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(authorityVersion);
+        return DurableSubscriptionContract.Freeze(new DurableAuthorityMutation(authorityScope, "GLBX.MDP3", Identity(sourceId + ":" + source.Id + ":" + current.Revision), source.Id, current.Revision, sourceId, authorityVersion, source.Id, owner, status, "Committed" + status, adds, [], CompleteSourceSnapshot: true));
     }
 
     ICanonicalSubscriptionOwnershipVerifier Canonical => canonical ?? throw new InvalidOperationException("Canonical subscription ownership verifier is required.");

@@ -8,7 +8,11 @@ namespace TomasAI.IFM.Application.Backtesting.Worker.Preparation;
 public sealed record ReplaySubscriptionReconciliationReport(int Version, bool Reconciled, string[] Differences,
     int ObservedBusinessAuthorities, int ExpectedWorkflows, int ExpectedOrders, int ExpectedPositions,
     int UnknownAuthorities, int ActiveBusinessLeases, int PendingHandoffs, int PendingProjectionEvents, int PendingOutbox,
-    int RejectedProjectionEvents);
+    int RejectedProjectionEvents)
+{
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public ReplaySingleActorSubscriptionCoverage? SingleActorExecution { get; init; }
+}
 
 /// <summary>Original owning-store evidence. Identifiers and source-event references are
 /// retained here rather than being treated as comparable economic output.</summary>

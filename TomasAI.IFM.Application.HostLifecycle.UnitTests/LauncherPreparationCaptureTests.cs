@@ -21,9 +21,11 @@ public sealed class LauncherPreparationCaptureTests
         .Single(method => method.Name.Contains("g__" + name + "|", StringComparison.Ordinal));
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(7)]
-    public async Task Hidden_preparation_preserves_both_streams_and_actual_exit_code(int exitCode)
+    [InlineData(0, true)]
+    [InlineData(7, true)]
+    [InlineData(0, false)]
+    [InlineData(7, false)]
+    public async Task Hidden_preparation_preserves_both_streams_and_actual_exit_code(int exitCode, bool preconfiguredPipes)
     {
         var directory = Path.Combine(Path.GetTempPath(), "ifm-preparation-pipes-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
@@ -38,6 +40,11 @@ public sealed class LauncherPreparationCaptureTests
             Assert.True(start.RedirectStandardOutput);
             Assert.True(start.RedirectStandardError);
             Assert.False(start.Environment.ContainsKey("PSModulePath"));
+            if (!preconfiguredPipes)
+            {
+                start.RedirectStandardOutput=false;
+                start.RedirectStandardError=false;
+            }
             using var output = new StringWriter();
             using var errors = new StringWriter();
             var run = (Task)Method("RunOwnedPreparationAsync").Invoke(null, [start, null, output, errors])!;

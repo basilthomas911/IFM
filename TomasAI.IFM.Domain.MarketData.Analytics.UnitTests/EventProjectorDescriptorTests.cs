@@ -18,6 +18,7 @@ using TomasAI.IFM.Domain.MarketData.Analytics.Shared.Events;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared.ViewModels;
 using TomasAI.IFM.Shared.EventProjector;
 using TomasAI.IFM.Shared.EventModelActor.Contracts;
+using TomasAI.IFM.Shared.EventModelActor;
 
 namespace TomasAI.IFM.Domain.MarketData.Analytics.UnitTests;
 
@@ -57,6 +58,37 @@ public sealed class EventProjectorDescriptorTests
                 descriptor.UseDurableReplay.Should().Be(!isLifecycle && !isLatestValueProjection);
             }
         }
+    }
+
+    [Fact]
+    public async Task Live_iti_intent_never_enters_durable_transport()
+    {
+        var database = Substitute.For<IMarketDataDbContext>();
+        var factory = Substitute.For<IDbContextFactory>();
+        factory.MarketDataDb.Returns(database);
+        var queue = Substitute.For<IDurableReplayQueue>();
+        var events = Substitute.For<IEventSourceActorDbContext>();
+        events.GetEventStreamIdAsync(Arg.Any<string>(),Arg.Any<CancellationToken>()).Returns(42L);
+        var logger = Substitute.For<ILogger<FuturesItiSignalEventProjector>>();
+        var projector = new FuturesItiSignalEventProjector(factory,queue,events,logger);
+        var context = Substitute.For<ICommandActorContext<TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.Actor.FuturesItiSignalCommandActor>>();
+        context.ActorId.Returns(new TomasAI.IFM.Shared.EventModelActor.ActorMailboxId(ActorType.Command,"FuturesItiSignalCommand"));
+        var applied = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        database.InsertFuturesItiSignalAsync(Arg.Any<FuturesItiSignalV2ReadModel>()).Returns(_ => { applied.TrySetResult(); return Task.CompletedTask; });
+        var source = new FuturesItiSignalGeneratedEvent
+        {
+            EventId=101, AggregateId="iti-intent-test", EntityId=new("ESZ26",new(2026,12,15),TimeFrameType.Daily),
+            FuturesItiSignal=new() { ContractId="ESZ26",ValueDate=new(2026,12,15),TimePeriod=TimeFrameType.Daily }
+        };
+        Assert.False(source.RequiresDurableProjection);
+        await projector.StartAsync(context);
+        try
+        {
+            await projector.DomainEventsProjectionAsync(new TomasAI.IFM.Shared.EventSourcing.DomainEventCollection([source]));
+            await applied.Task.WaitAsync(TimeSpan.FromSeconds(3));
+            await queue.DidNotReceive().EnqueueAsync(Arg.Any<string>(),Arg.Any<TomasAI.IFM.Shared.EventSourcing.IEvent>(),Arg.Any<CancellationToken>());
+        }
+        finally { await projector.StopAsync(); }
     }
 
     [Fact]

@@ -16,6 +16,7 @@ public sealed record ReplayApplicationSession(IServiceProvider Services, ReplayE
 public interface IReplayApplicationRun
 {
     ReplayEsDataset? InitialDataset => null;
+    bool SingleActorQualification => false;
     decimal InitialCapitalUsd { get; }
     string AccountAlias { get; }
     int PortfolioId { get; }

@@ -117,17 +117,17 @@ public sealed class IntrinsicTimeStrategyWorkflowCommandStateTests
         loaded.CurrentView.Status.Should().Be(WorkflowStrategyMachineStatus.Started);
     }
 
-    /// <summary>An unexpired workflow remains active and a different trigger is persisted in the queue.</summary>
+    /// <summary>An unexpired workflow consumes and drops a new intent without creating recoverable work.</summary>
     [Fact]
-    public void Unexpired_started_queues_new_signal()
+    public void Unexpired_started_drops_new_signal_without_a_persisted_queue()
     {
         var state = StartedState(Now);
         var replacement = new StrategyWorkflowId(Guid.Parse("0198E212-3C00-7000-8000-000000000203"));
 
         CreateExecute(replacement, TriggerId(4)).Execute(Context(Now.AddSeconds(30)), state);
 
-        state.Events.Should().ContainSingle().Which.Should().BeOfType<IntrinsicTimeStrategySignalQueuedEvent>();
-        state.NextSignal!.TriggerEventId.Should().Be(TriggerId(4));
+        state.Events.Should().BeEmpty();
+        state.NextSignal.Should().BeNull();
         state.CurrentView!.WorkflowId.Should().Be(WorkflowId);
     }
 
