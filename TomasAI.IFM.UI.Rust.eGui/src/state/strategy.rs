@@ -64,6 +64,12 @@ pub struct StrategyController {
     epoch: String,
     /// Current status text or state exposed by this component.
     status: String,
+    snapshot_recorded_contract: Option<String>,
+    snapshot_scope: Option<crate::services::es_daily_snapshot::Capabilities>,
+    snapshot_page: Option<crate::models::es_daily_snapshot::Page>,
+    snapshot_detail: Option<crate::models::es_daily_snapshot::Evaluation>,
+    snapshot_source_json: Option<String>,
+    snapshot_source_requested: bool,
 }
 impl Default for StrategyController {
     /// Constructs the initial state used when no explicit value is supplied.
@@ -91,10 +97,21 @@ impl Default for StrategyController {
             generation: 0,
             epoch: uuid::Uuid::new_v4().to_string(),
             status: "Connecting and loading workflows".into(),
+            snapshot_recorded_contract: None,
+            snapshot_scope: None,
+            snapshot_page: None,
+            snapshot_detail: None,
+            snapshot_source_json: None,
+            snapshot_source_requested: false,
         }
     }
 }
 impl StrategyController {
+    /// Explicit archived-case selection. DATA, not an on-the-run or readiness claim.
+    pub fn for_recorded_snapshots(contract:String)->Result<Self,String>{
+        if contract.len()!=10 || !contract.starts_with("ES") || chrono::NaiveDate::parse_from_str(&contract[2..],"%Y%m%d").is_err(){return Err("Recorded ES snapshot contract is invalid".into());}
+        let mut state=Self::default();state.symbol="ES".into();state.snapshot_recorded_contract=Some(contract);Ok(state)
+    }
     /// Checks accepts against the current strategy state.
     fn accepts(
         &self,
@@ -251,6 +268,7 @@ impl StrategyController {
         page_only: bool,
     ) -> Result<(), String> {
         let deadline = tokio::time::Instant::now() + backend.default_timeout();
+        if self.symbol=="ES" && self.frame==0 {return self.refresh_snapshots(backend,registry,page_only).await;}
         let grid_type = api::kind("Queries", "GetIntrinsicTimeStrategyUpdatesGridQuery");
         if registry.describe(&grid_type).is_ok_and(|shape| shape.members.iter().any(|(name, _, _)| name == "QueueCatalog"))
             && self.refresh_queue(backend, registry, page_only).await?
@@ -493,6 +511,7 @@ impl StrategyController {
                     .find(|(_, v)| **v == action)
                     .map(|(k, _)| k.clone())
                     .ok_or("Workflow selection no longer exists")?;
+                if self.selected.as_ref()!=Some(&key){self.snapshot_detail=None;self.snapshot_source_json=None;}
                 self.selected = Some(key);
             }
             14 => self.details_open = true,
@@ -500,6 +519,7 @@ impl StrategyController {
                 self.details_open = false;
                 self.detail = None;
             }
+            16 => {self.details_open=false;self.snapshot_source_requested=true;}
             2 | 13 => {}
             _ => return Err("Unknown strategy action".into()),
         }
@@ -514,7 +534,7 @@ impl StrategyController {
             schema: 1,
             epoch: self.epoch.clone(),
             generation: self.generation,
-            mode: "Live".into(),
+            mode: if self.snapshot_recorded_contract.is_some(){"Backtesting"}else{"Live"}.into(),
             status: self.status.clone(),
             ..Default::default()
         };
@@ -653,6 +673,7 @@ impl StrategyController {
         result.graph_end_market = Some(market_history::market_seconds(end));
         result.contract_id = self.contract.clone();
         result.time_frame = frame.into();
+        self.snapshot_presentation(&mut result);
         Ok(result)
     }
 
@@ -662,9 +683,10 @@ impl StrategyController {
         backend: &Backend,
         registry: &Registry,
     ) -> Result<bool, String> {
-        if !self.details_open {
+        if !self.details_open && !self.snapshot_source_requested {
             return Ok(false);
         }
+        if self.symbol=="ES"&&self.frame==0{return self.load_snapshot_detail(backend,registry).await;}
         let Some((id, (_, item))) = self
             .selected
             .as_ref()
@@ -686,6 +708,8 @@ impl StrategyController {
         self.status = error.into();
     }
 }
+
+mod es_daily;
 
 #[cfg(test)]
 mod typed_state_tests {
@@ -750,13 +774,10 @@ mod typed_state_tests {
         assert!(state.apply_signal(&registry, signal.clone(), false).unwrap());
         assert!(!state.apply_signal(&registry, signal, false).unwrap());
         let snapshot = state.snapshot(&registry).unwrap();
-        assert_eq!(snapshot.rows.len(), 1);
+        assert!(snapshot.rows.is_empty(),"Legacy ES/Daily rows must not mask unavailable snapshot rows");
         assert_eq!(snapshot.signals.len(), 1);
-        assert_eq!(
-            snapshot.rows[0].trigger_identity,
-            snapshot.signals[0].identity
-        );
-        assert_eq!(snapshot.workflow_id, header.id);
+        assert!(snapshot.snapshot_query_state.is_some());
+        assert!(snapshot.workflow_id.is_empty());
         assert_eq!(
             snapshot.graph_end_utc,
             signal_at.max(header.occurred()).timestamp_millis() as f64 / 1000.0
@@ -781,7 +802,7 @@ mod typed_state_tests {
                 let snapshot = state.snapshot(&registry).unwrap();
                 if frame == 0 && marker == Some("Other") {
                     assert!(snapshot.signals.is_empty());
-                    assert_eq!(snapshot.rows.len(), 1, "Chart filtering must preserve workflow rows");
+                    assert!(snapshot.rows.is_empty(), "Chart filtering must not substitute legacy ES/Daily rows");
                 } else {
                     assert_eq!(snapshot.signals.len(), 1);
                     if let Some(marker) = marker {

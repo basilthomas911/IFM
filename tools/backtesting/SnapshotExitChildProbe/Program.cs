@@ -1,0 +1,1 @@
+if(args.Length!=2)throw new ArgumentException();File.WriteAllText(args[0],"ScenarioCompleted");await Task.Delay(250);return int.Parse(args[1],System.Globalization.CultureInfo.InvariantCulture);

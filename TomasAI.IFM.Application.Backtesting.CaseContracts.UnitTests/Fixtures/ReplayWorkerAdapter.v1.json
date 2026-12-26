@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "artifacts": [
+    {
+      "role": "example-input",
+      "schemaId": "Binary.Exe.v1",
+      "schemaVersion": 1,
+      "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 1,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "adapterPayload": {
+    "role": "example-input",
+    "schemaId": "Json.ReplayWorkerAdapter.v1",
+    "schemaVersion": 1,
+    "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "bytes": 1,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "historyBindings": {
+    "role": "example-input",
+    "schemaId": "Json.PreparedHistoryBindings.v1",
+    "schemaVersion": 1,
+    "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "bytes": 1,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

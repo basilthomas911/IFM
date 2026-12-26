@@ -12,25 +12,24 @@ namespace TomasAI.IFM.Application.Api.Server.Core.HostedServices;
 
 /// <summary>Reuses normal trade loading/restoration after actor and exchange-session startup; never blocks host startup.</summary>
 public sealed class TradeFeedRecoveryStartupService(IMarketDataApi market, IFuturesMarketSessionAuthority sessions,
-    IActorSupervisor supervisor, IJSActorProducer producer, ILogger<TradeFeedRecoveryStartupService> logger) : BackgroundService
+    IActorSupervisor supervisor, IJSActorProducer producer, ILogger<TradeFeedRecoveryStartupService> logger, TimeProvider? timeProvider = null,
+    IReplayBusinessScheduler? replayScheduler = null) : BackgroundService
 {
+    readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
     public sealed record Restoration(DateOnly ValueDate, DateTime StartedUtc, bool Restored, string[] TradeIds);
     Restoration? restoration;
     public Restoration? Current => Volatile.Read(ref restoration);
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         DateOnly? attempted = null;
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
-        try
+        async ValueTask MaintainAsync(CancellationToken stoppingToken)
         {
-            do
-            {
                 var date = sessions.Current.ActiveValueDate;
-                if (date is null) { attempted = null; continue; }
-                if (attempted == date || !supervisor.IsReady) continue;
+                if (date is null) { attempted = null; return; }
+                if (attempted == date || !supervisor.IsReady) return;
                 attempted = date;
                 try { await RestoreSessionAsync(date.Value, stoppingToken).ConfigureAwait(false); }
-                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { return; }
+                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { throw; }
                 catch (Exception error)
                 {
                     var failure = new MarketDataDatasetRecoveryFailedEvent
@@ -60,7 +59,11 @@ public sealed class TradeFeedRecoveryStartupService(IMarketDataApi market, IFutu
                         { logger.LogWarning(sendError, "Startup trade recovery error delivery will retry."); await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken); }
                     }
                 }
-            } while (await timer.WaitForNextTickAsync(stoppingToken));
+        }
+        try
+        {
+            await BusinessServiceSchedule.RunAsync(nameof(TradeFeedRecoveryStartupService), TimeSpan.FromSeconds(1),
+                clock, replayScheduler, MaintainAsync, stoppingToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { }
         finally
@@ -78,7 +81,7 @@ public sealed class TradeFeedRecoveryStartupService(IMarketDataApi market, IFutu
     /// active session. The caller owns scheduling and message/frame context.</summary>
     public async Task RestoreSessionAsync(DateOnly date, CancellationToken stoppingToken)
     {
-        Volatile.Write(ref restoration, new(date, DateTime.UtcNow, false, []));
+        Volatile.Write(ref restoration, new(date, clock.GetUtcNow().UtcDateTime, false, []));
         using var budget = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
         budget.CancelAfter(TimeSpan.FromMinutes(2));
         Exception? last = null;

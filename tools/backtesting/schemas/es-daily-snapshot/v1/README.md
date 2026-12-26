@@ -1,0 +1,17 @@
+# ES/Daily immutable snapshot contracts 1.0
+
+SP02 publishes contracts, not runtime qualification. DR1 and SB1 remain frozen. These files do not register an evaluator, activate a strategy, implement a producer adapter, append events, migrate PostgreSQL or permit financial effects.
+
+field-catalog.json defines all business properties and types. source-mappings.json binds fourteen SP01 data blocks to contracts, source owners, consumers and outstanding adapters. Twelve closed Draft 2020-12 JSON entry schemas cover snapshots, command, result, candidate/group, preparation, case and five event payloads. Four target payloads are explicit: MorningBear has no H2/monthly-guard dependency; afternoon targets have H2 and no MorningBull guard. Wave direction remains separate from order bias.
+
+Every business section may be missing. Missing properties normalize to explicit NotCaptured envelopes, null metadata and empty immutable collections. No time-window, warmup, readiness, price, funding or eligibility checks run at capture. Present zero differs from missing. NotObserved needs producer watermark evidence. Raw producer failure belongs in rawDiagnostic; Float32/64 NaN/infinity remain lossless bit strings. Later fill-bound observations are separate and must not populate opening snapshots.
+
+Use EsDailySnapshotWire.Deserialize/Serialize with explicit qualified EsDailyCanonicalLimits at external entry. The bounded wire rejects duplicate keys, invalid UTF-8, excessive byte/depth/count limits, unsupported schema/encoding, unknown properties/enums, absent version fields, malformed numeric representations, conflicting derived IDs and content hashes. EsDailySnapshotJson.CreateOptions is the common low-level DTO serializer configuration, not the external boundary. Serialization/hashing normalizes only structural absence defaults, never economic values. Preserve the resulting full normalized JSON and hash.
+
+Business integers/decimals use exactText strings; floats use original fixed-width lowercase bitsHex, units and producerVersion. Structural version/ordinal/count fields are integral JSON values. Display text remains hashed metadata, never an economic input. Only the outer snapshotHash is excluded from the snapshot content hash. Immutable canonical extensions survive round trips. Authored fixtures are synthetic, not claims that actual producers retained all receipts/events.
+
+Exact schema 1.0 and EsDailyCanonical.v1 are supported. Diagnostic minor versions need explicit compatibility declarations and lossless retained extensions. Economic changes require new reviewed major/policy identities. Upcasts must be pure and preserve original content/hash; no replay or financial execution is allowed. Unknown versions are technical incompatibilities, never No Trade.
+
+EsDailyContractStructure checks legal operator/status/decision tuples and explicit terminal-slot legality. Five positive stage decisions mean RiskApproved only. Real order/fill/closed evidence remains separate. Event payloads require later existing-framework adapters in SP08. Case fields separate causal inputs, independent assertions, fresh state, effects and physical completion bounds. The Harness Case Editor remains a future implementation-plan TODO.
+
+Regenerate facts/catalog using generate_contracts.py, then schemas using generate_schemas.py. No tests, services or lifecycles are started by generation. Scope-specific later SP03-SP19 gates remain required.

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="D:/IFM/Backtesting/B3-Candidate-Packages/b5-morning-bear-loss-v33/parent/*.dll" Exclude="D:/IFM/Backtesting/B3-Candidate-Packages/b5-morning-bear-loss-v33/parent/TomasAI.IFM.Application.Storage.dll;D:/IFM/Backtesting/B3-Candidate-Packages/b5-morning-bear-loss-v33/parent/TomasAI.IFM.Application.Api.Server.Core.dll;D:/IFM/Backtesting/B3-Candidate-Packages/b5-morning-bear-loss-v33/parent/SnapshotFinancialAggregateAdapter.dll;D:/IFM/Backtesting/B3-Candidate-Packages/b5-morning-bear-loss-v33/parent/SnapshotFinancialNormalRoot.dll" />
+    <Reference Include="D:/IFM/Backtesting/InMemoryCSharp/20261224T204920Z/financial-package/storage/out/TomasAI.IFM.Application.Storage.dll" />
+    <Compile Include="../FinancialCommittedJournalCache.cs" Link="FinancialCommittedJournalCache.cs" />
+    <Compile Include="Program.cs" />
+  <Reference Include="D:/IFM/Backtesting/InMemoryCSharp/20261224T204920Z/financial-package/core/out/TomasAI.IFM.Application.Api.Server.Core.dll"/><Reference Include="D:/IFM/Backtesting/InMemoryCSharp/20261224T204920Z/financial-package/root/out/SnapshotFinancialNormalRoot.dll"/><Reference Include="D:/IFM/Backtesting/InMemoryCSharp/20261224T204920Z/financial-package/aggregate/out/SnapshotFinancialAggregateAdapter.dll"/></ItemGroup>
+</Project>

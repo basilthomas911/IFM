@@ -1,0 +1,12 @@
+using Ifm.SnapshotNormalQualification;
+using TomasAI.IFM.Application.Backtesting.SnapshotRuntime;
+using TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2;
+using System.Text.Json;
+if(args.Length!=2||File.Exists(args[1]))throw new ArgumentException("package-root NEW-output");
+WorkerPinnedFile Pin(string p)=>new(Path.GetFullPath(p),new FileInfo(p).Length,WorkerV2Files.Hash(WorkerV2Files.Read(p,16777216)));
+var root=Path.GetFullPath(args[0]);var manifest=Pin(Path.Combine(root,"package-v2/runtime-component-normal-audit.json"));
+using var package=new SnapshotConsumedPackage(manifest,NormalAuditComponentProfile.ProfileId);
+var profile=NormalAuditComponentProfile.Read(Pin(Path.Combine(root,"inputs/component-profile-v3.json")));
+var sources=NormalAuditSourceArtifactReader.Read(Pin(Path.Combine(root,"inputs/committed-sources.json")),root,profile);
+WorkerV2Files.WriteImmutable(args[1],new{Schema="IFM.SP11b.NormalAuditMaterialTechnicalCheck.v1",Package=manifest,Files=package.Manifest.Files.Length,Sources=sources.Sources.Length,Case=sources.ExpectedCase.CaseId,RootAdmitted=false,ApplicationInvoked=false,DatabaseOpened=false,StrategyEvaluations=0,Scope="Full package technical closure and exact original source envelope verification; no loaded-owner invocation or runtime acceptance."});
+Console.WriteLine("Normal material technical checks PASS");

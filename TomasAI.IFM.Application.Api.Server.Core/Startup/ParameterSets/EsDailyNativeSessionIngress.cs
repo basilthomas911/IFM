@@ -7,9 +7,11 @@ using TomasAI.IFM.Shared.EventModelActor.Contracts;
 namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 
 /// <summary>Awaited handoff of original, frozen native trades to an explicitly activated session owner.</summary>
-public sealed class EsDailyNativeSessionIngress(IActorSupervisor supervisor, IActorService actors, EsDailyIndicatorReceiptReader indicators, TimeProvider clock,
+public sealed partial class EsDailyNativeSessionIngress(IActorSupervisor supervisor, IActorService actors, EsDailyIndicatorReceiptReader indicators, TimeProvider clock,
     EsDailyInputRecoveryJournal? recovery = null, EsDailySourceReadStore? sessions = null,EsDailyPaperOwner? paper = null)
 {
+    /// <summary>Explicit immutable opt-in; legacy source framing remains unchanged by default.</summary>
+    public bool CaptureSelectedExitFacts { get; init; }
     readonly System.Collections.Concurrent.ConcurrentDictionary<(string Contract, DateOnly Date, Guid Ema, long Atr), string> unresolved = new();
     public async Task<ObserveEsDailyFramesCommand> ForwardAsync(EsDailySessionEntityId session, Guid sourceEpoch,
         IReadOnlyList<GenerateFuturesItiSignalCommand> sources, CancellationToken token, bool entriesEnabled = true,
@@ -76,7 +78,7 @@ public sealed class EsDailyNativeSessionIngress(IActorSupervisor supervisor, IAc
             if (automatic) recovery!.Preserve(sources, catchup ? "ES_DAILY.CATCHUP_NO_RETROACTIVE_ENTRIES" : "ES_DAILY.ORIGINAL_INDICATOR_COHORT_UNAVAILABLE");
             evidence = Enumerable.Range(0, sources.Count).Select(_ => new EsDailyIndicatorEvidence()).ToArray();
         }
-        var command = EsDailyNativeCommandFactory.Create(session, sourceEpoch, sources, evidence);
+        var command = EsDailyNativeCommandFactory.Create(session, sourceEpoch, sources, evidence, CaptureSelectedExitFacts);
         if (automatic) command = command with { AllowInputRecovery = true };
         // This is a backend admission decision, not an original source field. A
         // retry of an accepted original batch never re-evaluates its decisions.

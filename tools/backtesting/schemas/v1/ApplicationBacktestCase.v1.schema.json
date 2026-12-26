@@ -1,0 +1,500 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ifm.invalid/backtesting/v1/ApplicationBacktestCase.v1.schema.json",
+  "title": "ApplicationBacktestCase.v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "caseId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "casePurpose": {
+      "type": "string",
+      "enum": [
+        "HappyLifecycle",
+        "Functional",
+        "Regression"
+      ],
+      "maxLength": 256
+    },
+    "reference": {
+      "$ref": "Descriptor.v1.schema.json",
+      "properties": {
+        "schemaId": {
+          "const": "ReferenceManifest.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        }
+      }
+    },
+    "capabilityRegistry": {
+      "$ref": "Descriptor.v1.schema.json",
+      "properties": {
+        "schemaId": {
+          "const": "CapabilityRegistry.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        }
+      }
+    },
+    "configurationBaseline": {
+      "$ref": "Descriptor.v1.schema.json",
+      "properties": {
+        "schemaId": {
+          "const": "ConfigurationBaseline.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "Descriptor.v1.schema.json",
+        "properties": {
+          "schemaId": {
+            "const": "SourcesManifest.v1"
+          },
+          "schemaVersion": {
+            "const": 1
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 128
+    },
+    "startingState": {
+      "$ref": "Descriptor.v1.schema.json",
+      "properties": {
+        "schemaId": {
+          "const": "StartingState.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        }
+      }
+    },
+    "executionProfile": {
+      "$ref": "Descriptor.v1.schema.json",
+      "properties": {
+        "schemaId": {
+          "const": "ExecutionProfile.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        }
+      }
+    },
+    "resourceProfile": {
+      "$ref": "Descriptor.v1.schema.json",
+      "properties": {
+        "schemaId": {
+          "const": "ResourceProfile.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        }
+      }
+    },
+    "assertions": {
+      "$ref": "Descriptor.v1.schema.json",
+      "properties": {
+        "schemaId": {
+          "const": "Assertions.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        }
+      }
+    },
+    "featuresUnderTest": {
+      "type": "object",
+      "properties": {
+        "workloadProfile": {
+          "type": "string",
+          "enum": [
+            "DailyFutures.v1"
+          ],
+          "maxLength": 256
+        },
+        "optionsExcluded": {
+          "type": "boolean",
+          "const": true
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "enabled": {
+                "type": "boolean",
+                "const": true
+              },
+              "requiredExercise": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "enabled",
+              "requiredExercise"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 3
+          },
+          "minItems": 1,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "workloadProfile",
+        "optionsExcluded",
+        "features"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 3
+    },
+    "time": {
+      "type": "object",
+      "properties": {
+        "calendar": {
+          "$ref": "Descriptor.v1.schema.json",
+          "properties": {
+            "schemaId": {
+              "const": "Json.CmeCalendar.v1"
+            },
+            "schemaVersion": {
+              "const": 1
+            }
+          }
+        },
+        "calendarVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "firstExchangeDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "format": "date"
+        },
+        "lastExchangeDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 10,
+          "format": "date"
+        },
+        "preparationStartUtc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,7})?(Z|\\+00:00)$"
+        },
+        "admissionUtc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,7})?(Z|\\+00:00)$"
+        },
+        "businessEndExclusiveUtc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,7})?(Z|\\+00:00)$"
+        },
+        "intervalSemantics": {
+          "type": "string",
+          "enum": [
+            "HalfOpen"
+          ],
+          "maxLength": 256
+        },
+        "indicatorSeedAsOfUtc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "format": "date-time",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,7})?(Z|\\+00:00)$"
+        },
+        "indicatorSeedAvailabilityContract": {
+          "type": "string",
+          "enum": [
+            "ControlledBarIntervalEnd.v1",
+            "CapturedReceiveTime.v1",
+            "ExplicitObservationAvailableAt.v1"
+          ],
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "calendar",
+        "calendarVersion",
+        "timezone",
+        "firstExchangeDate",
+        "lastExchangeDate",
+        "preparationStartUtc",
+        "admissionUtc",
+        "businessEndExclusiveUtc",
+        "intervalSemantics"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 11
+    },
+    "evidenceKind": {
+      "type": "string",
+      "enum": [
+        "Recorded",
+        "SyntheticControlled"
+      ],
+      "maxLength": 256
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "classification": {
+          "type": "string",
+          "enum": [
+            "Recorded",
+            "SyntheticControlled"
+          ],
+          "maxLength": 256
+        },
+        "sourceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "originals": {
+          "type": "array",
+          "items": {
+            "$ref": "Descriptor.v1.schema.json"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "transformations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048
+              },
+              "inputSha256": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "id",
+              "version",
+              "description",
+              "inputSha256"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 4
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "minItems": 0,
+          "maxItems": 64
+        }
+      },
+      "required": [
+        "classification",
+        "sourceId",
+        "originals",
+        "transformations",
+        "limitations"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 5
+    },
+    "overrides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "SourceDataset",
+              "TimeInterval",
+              "StartingFinancialValues",
+              "ExecutionModel",
+              "ResourceLimits",
+              "Assertions",
+              "ParameterPublication"
+            ],
+            "maxLength": 256
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512,
+            "pattern": "^/(?:[^~/]|~[01])+(?:/(?:[^~/]|~[01])+)*$"
+          },
+          "expectedValue": {
+            "$ref": "TypedValue.v1.schema.json"
+          },
+          "expectedSha256": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "value": {
+            "$ref": "TypedValue.v1.schema.json"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          }
+        },
+        "required": [
+          "category",
+          "target",
+          "value",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "maxProperties": 6,
+        "oneOf": [
+          {
+            "required": [
+              "expectedValue"
+            ],
+            "not": {
+              "required": [
+                "expectedSha256"
+              ]
+            }
+          },
+          {
+            "required": [
+              "expectedSha256"
+            ],
+            "not": {
+              "required": [
+                "expectedValue"
+              ]
+            }
+          }
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 128
+    },
+    "reusablePreparation": {
+      "type": "array",
+      "items": {
+        "$ref": "Descriptor.v1.schema.json",
+        "properties": {
+          "schemaId": {
+            "const": "ReusablePreparation.v1"
+          },
+          "schemaVersion": {
+            "const": 1
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 128
+    },
+    "orchestrationProfile": {
+      "$ref": "Descriptor.v1.schema.json",
+      "properties": {
+        "schemaId": {
+          "const": "OrchestrationProfile.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        }
+      }
+    },
+    "workerAdapter": {
+      "$ref": "Descriptor.v1.schema.json",
+      "properties": {
+        "schemaId": {
+          "const": "ReplayWorkerAdapter.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        }
+      }
+    },
+    "harnessProfiles": {
+      "$ref": "HarnessProfiles.v1.schema.json"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "caseId",
+    "casePurpose",
+    "reference",
+    "capabilityRegistry",
+    "configurationBaseline",
+    "sources",
+    "startingState",
+    "executionProfile",
+    "resourceProfile",
+    "assertions",
+    "featuresUnderTest",
+    "time",
+    "evidenceKind",
+    "provenance"
+  ],
+  "additionalProperties": false,
+  "maxProperties": 19
+}

@@ -18,6 +18,8 @@ using TomasAI.IFM.Application.Api.Server.Core.Startup.Actors;
 using TomasAI.IFM.Application.Api.Server.Core.Startup.Readiness;
 using TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 using TomasAI.IFM.Application.Backtesting.MarketData;
+using TomasAI.IFM.Application.MarketData.TradeStrategySymbols;
+using TomasAI.IFM.Application.MarketData.Contracts.Historical;
 using TomasAI.IFM.Application.Backtesting.Messaging;
 using TomasAI.IFM.Application.Backtesting.Replay;
 using TomasAI.IFM.Application.Backtesting.Reset;
@@ -118,7 +120,17 @@ public static class ReplayApplicationHost
             string Secret(string key) { var secret = passwords.GetProperty(key).GetString()!; secrets.Add(secret); return secret; }
             Environment.SetEnvironmentVariable("DOTNET_ENVIRONMENT", "Backtesting"); Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Backtesting");
             Environment.SetEnvironmentVariable("POSTGRES_BACKTEST_KEY", JsonSerializer.Serialize(new { userid = targets.RuntimePrincipal, password = Secret("pg") }));
-            Environment.SetEnvironmentVariable("SCYLLADB_BACKTEST_KEY", JsonSerializer.Serialize(new { userid = targets.RuntimePrincipal, password = Secret("scylla") }));
+            var cqlNotSelected=metadata.RootElement.TryGetProperty("SelectedResources",out var selectedResources)
+                &&selectedResources.TryGetProperty("Scylla",out var cqlSelection)&&cqlSelection.GetString()=="NotSelected.FileReplay";
+            if(cqlNotSelected)
+            {
+                if(run?.WorkloadProfile!=TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.DailyFuturesProfile
+                    ||run.InitialDataset is not {ReplayExecutable:not null,MarketArchives.Count:>0})
+                    throw new InvalidDataException("HARNESS.RESOURCES.CQL_EXCLUSION_REQUIRES_DAILY_FILE_REPLAY");
+                // No principal or keyspace is claimed prepared. An unexpected CQL consumer fails credential resolution.
+                Environment.SetEnvironmentVariable("SCYLLADB_BACKTEST_KEY",null);
+            }
+            else Environment.SetEnvironmentVariable("SCYLLADB_BACKTEST_KEY", JsonSerializer.Serialize(new { userid = targets.RuntimePrincipal, password = Secret("scylla") }));
             var workspace = Directory.GetCurrentDirectory();
             run?.VerifyControllerOwnership(workspace);
             using var ownership = run is null ? StackSessionLease.Acquire(workspace, StackMode.Backtesting,
@@ -143,7 +155,10 @@ public static class ReplayApplicationHost
                 [CommandAuditPersistenceOverride.Key] = CommandAuditPersistenceOverride.Value,
                 ["ConnectionStrings:TradeTickQuoteDbConnection"] = $"Contact Points=127.0.0.1;Port=19042;Default Keyspace={targets.ScyllaKeyspace}",
                 ["ApplicationStartup:AutoStartAfterBootstrap"] = "false", ["MarketDataHost:Enabled"] = "true",
-                ["MarketDataRecovery:Enabled"] = "false", ["MarketDataRecovery:HardRecovery:Pipeline:Enabled"] = "false",
+                [TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.ConfigurationKey] = run is null
+                    ? builder.Configuration[TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.ConfigurationKey]
+                    : run.WorkloadProfile,
+                ["MarketDataRecovery:Enabled"] = "true", ["MarketDataRecovery:HardRecovery:Pipeline:Enabled"] = "true",
                 ["TradeBroker:Emulator:OfflineSimulation:Enabled"] = "false",
                 ["AppSettings:IntrinsicTimeStrategyWorkflow:Enabled"] = run is null ? builder.Configuration["AppSettings:IntrinsicTimeStrategyWorkflow:Enabled"] : "true",
                 ["AppSettings:IntrinsicTimeStrategyWorkflow:EsDailyOnly"] = run is null ? builder.Configuration["AppSettings:IntrinsicTimeStrategyWorkflow:EsDailyOnly"] : "true",
@@ -156,7 +171,10 @@ public static class ReplayApplicationHost
                 ["ScheduledTasks:OutputRoot"] = Path.Combine(targets.MutableDirectory, "tasks"),
                 ["DatabaseBackup:OutputRoot"] = Path.Combine(targets.MutableDirectory, "backups"),
                 ["Backtesting:MutableDirectory"] = targets.MutableDirectory,
-                ["RawFuturesStorage:Enabled"] = "false", ["SessionCapture:Enabled"] = "false",
+                ["Backtesting:Resources:StartupCausalReceiptLimit"]=(run?.StartupCausalReceiptLimit??10_000).ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["RawFuturesStorage:Enabled"] = "true", ["RawFuturesStorage:Scope"] = "backtest-"+generation.RunId.ToString("N"),
+                ["RawFuturesStorage:NatsUrl"] = BacktestingNatsOptions.DedicatedUrl,
+                ["SessionCapture:Enabled"] = "false",
                 // Online provider registration requires credentials. Replay
                 // imports the required original calendar through its owning
                 // archive coordinator below; no live FMP client may be enabled.
@@ -170,6 +188,8 @@ public static class ReplayApplicationHost
             builder.WebHost.UseUrls("http://127.0.0.1:0");
             CoreServiceRegistration.ConfigureApiServer(builder, out var logger);
             builder.Services.AddSingleton<TimeProvider>(clock);
+            builder.Services.AddSingleton(cqlNotSelected?TomasAI.IFM.Shared.Workloads.StorageWorkloadSelection.AuthenticatedFileReplay
+                :TomasAI.IFM.Shared.Workloads.StorageWorkloadSelection.Normal);
             EsDailyHistoricalPreparationInput? historyInput = null;
             if (historyManifest is not null)
             {
@@ -187,6 +207,7 @@ public static class ReplayApplicationHost
                 builder.Services.AddHostedService<ReplayMarketDataStartupService>();
             }
             CoreServiceRegistration.RegisterServices(builder.Services, builder.Configuration, logger, builder.Environment, clock);
+            builder.Services.AddSingleton(targets);
             var container = (Container)builder.Services.Single(d => d.ServiceType == typeof(Container)).ImplementationInstance!;
             container.Options.AllowOverridingRegistrations = true;
             IEmulatorLedgerStore? store = null;
@@ -214,9 +235,46 @@ public static class ReplayApplicationHost
             Replace<IActorMessageOriginScope>(registry); Replace<IActorMessageCompletionObserver>(registry);
             Replace<IReplayCausalMessageTracker>(registry); Replace<IReplayDurableEffectTracker>(registry); Replace<IReplayDeferredWorkTracker>(registry);
             Replace<TomasAI.IFM.Domain.MarketData.Analytics.Shared.IEsDailyCalibrationSourceClassifier>(calibrationSources);
-            Replace<IReplayClockBinding>(registry); Replace(ApplicationAnalyticsScope.ForEsDailyReplay(clock)); Replace(RequiredFuturesContractSet.ReplayEsDaily);
+            Replace<IReplayClockBinding>(registry);
+            ReplayAnalyticsComposition.Apply(builder.Services, clock, run?.SingleActorQualification == true);
             ReplayEsMarketDataOwner? marketOwner = null;
+            List<ReplayStartupSchedulerPump.Evidence> startupTimerDispatches=[];
+            IServiceProvider? runtimeServices=null;
+            if(cqlNotSelected)
+            {
+                ReplayRawFactoryComposition.Apply(builder.Services,container,()=>runtimeServices,()=>marketOwner?.RawArchiveReads
+                    ??throw new InvalidOperationException("Authenticated raw archive source owner is not prepared."));
+                builder.Services.RemoveAll<IApplicationStartupActivities>();
+                builder.Services.AddSingleton<ReplayStartupActivities>(provider=>new(
+                    provider.GetRequiredService<ApiApplicationStartupActivities>(),async cancellation=>
+                    {
+                        await marketOwner!.BusinessSchedule.WaitForOwnersAsync(new[]{"HistoricalDailyAnalyticsInitializationService",
+                            "EmaRegimeWarmupService/Daily","EmaRegimeWarmupService/Weekly","EmaRegimeWarmupService/Monthly"},
+                            TimeSpan.FromSeconds(30),cancellation).ConfigureAwait(false);
+                        var pumped=await ReplayStartupSchedulerPump.DispatchAsync(marketOwner!.BusinessSchedule,clock,
+                            startupFrame??throw new InvalidOperationException("Normal startup causal frame is not admitted."),store!,cancellation).ConfigureAwait(false);
+                        startupTimerDispatches.Add(pumped);
+                        await File.WriteAllTextAsync(Path.Combine(targets.MutableDirectory,"startup-timer-dispatch.json"),JsonSerializer.Serialize(startupTimerDispatches),cancellation);
+                    }));
+                builder.Services.AddSingleton<IApplicationStartupActivities>(provider=>provider.GetRequiredService<ReplayStartupActivities>());
+            }
+            builder.Services.RemoveAll<InstrumentDefinitionRefresh>();
+            builder.Services.AddSingleton(provider => new InstrumentDefinitionRefresh(
+                new ReplayInstrumentDefinitionProvider(() => marketOwner?.PreparedUniverseDefinitions
+                    ?? throw new InvalidOperationException("Native universe definitions are not prepared."),clock),
+                provider.GetRequiredService<IInstrumentDefinitionStore>(),
+                new() { FeedOptions = DatabentoFeedOptions.ForProfile(FeedDeploymentProfile.Development,"GLBX.MDP3"),
+                    TradeStrategySymbolDatasets = dataset.CompanionFutures is {Count:>0} ? ["GLBX.MDP3","XCBF.PITCH"] : ["GLBX.MDP3"], Contracts = [] },
+                clock,provider.GetRequiredService<ILogger<InstrumentDefinitionRefresh>>()));
             ReplayDatasetAdmission? replayAdmission = null;
+            if(cqlNotSelected)
+            {
+                builder.Services.AddSingleton(_=>new ReplayFileRawSourceHealth(()=>marketOwner??throw new InvalidOperationException("Authenticated replay raw owner is not prepared."),dataset));
+                builder.Services.AddSingleton<TomasAI.IFM.Application.MarketData.Storage.IRawFuturesStorageSourceHealth>(provider=>provider.GetRequiredService<ReplayFileRawSourceHealth>());
+                builder.Services.AddSingleton(provider=>new ReplayAuthenticatedArchiveTickPublisher(provider.GetRequiredService<ITickAggregationEventPublisher>(),
+                    clock,barrier,provider.GetRequiredService<TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy>(),dataset,
+                    ()=>provider.GetRequiredService<ReplayFileRawSourceHealth>()));
+            }
             var noUiSubscribers = new NoUiSubscriberTickSink();
             builder.Services.AddSingleton<IReplayBusinessScheduler>(provider =>
             {
@@ -225,7 +283,19 @@ public static class ReplayApplicationHost
             });
             builder.Services.AddSingleton<TomasAI.IFM.Domain.Trade.Shared.Recovery.ITradeFeedRecoveryStore,
                 TomasAI.IFM.Application.Storage.TradeDb.TradeFeedRecoveryStore>();
+            var consoleOwner = new TomasAI.IFM.Application.Backtesting.CaseData.HarnessRunScope(generation.RunId, generation.Generation, targets.MutableDirectory);
+            builder.Services.AddSingleton(consoleOwner);
+            var referenceData=dataset.ReferenceData is {} referencesPackage ? ReplayReferenceServicesComposition.Apply(builder.Services,referencesPackage,clock) : null;
+            if (dataset.Historical is {} historicalPackage) ReplayHistoricalServicesComposition.Apply(builder.Services, historicalPackage, clock, consoleOwner);
+            builder.Services.AddSingleton(new TomasAI.IFM.Application.Backtesting.CaseData.HarnessPublicationHistory<TomasAI.IFM.Shared.StatusConsole.Events.StatusConsoleLoggedEvent>(consoleOwner, 8192));
+            builder.Services.RemoveAll<TomasAI.IFM.Shared.StatusConsole.ServiceApi.IStatusConsoleEventProducer>();
+            builder.Services.AddSingleton<TomasAI.IFM.Shared.StatusConsole.ServiceApi.IStatusConsoleEventProducer, ReplayObservedStatusConsoleProducer>();
             run?.ConfigureServices(builder.Services, clock, barrier);
+            run?.ConfigureEffectiveWorkload(builder.Services,builder.Configuration);
+            var archivePreparation=run?.WorkloadProfile==TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.DailyFuturesProfile
+                ?new ReplayArchivePreparationAdmission(clock):null;
+            archivePreparation?.Apply(builder.Services);
+            ReplayMarketOutlookConsoleComposition.Apply(builder.Services);
             if (historyInput is not null)
             {
                 var calendarSource = dataset.EconomicCalendar ?? throw new InvalidDataException("Frozen historical calendar evidence is required.");
@@ -246,10 +316,25 @@ public static class ReplayApplicationHost
                 builder.Services.AddSingleton<IApplicationStartupPreparation>(provider => new ReplayInstrumentCatalogPreparation(
                     () => marketOwner?.PreparedDefinitions ?? throw new InvalidOperationException("Native ES definitions are not prepared."),
                     clock, barrier, provider.GetRequiredService<IInstrumentDefinitionStore>(), provider.GetRequiredService<IDbContextFactory>().ReferenceDb,
-                    provider.GetRequiredService<ILogger<TomasAI.IFM.Application.MarketData.TradeStrategySymbols.InstrumentDefinitionRefresh>>()));
+                    provider.GetRequiredService<ILogger<TomasAI.IFM.Application.MarketData.TradeStrategySymbols.InstrumentDefinitionRefresh>>(),
+                    () => marketOwner?.PreparedUniverseDefinitions ?? throw new InvalidOperationException("Native universe definitions are not prepared.")));
                 builder.Services.AddSingleton<IApplicationStartupPreparation>(provider => new ReplaySecuritiesReferencePreparation(
                     provider.GetRequiredService<IMarketDataApi>(), provider.GetRequiredService<IDbContextFactory>().SecuritiesDb,
-                    provider.GetRequiredService<IActorService>(), clock, barrier));
+                    provider.GetRequiredService<IActorService>(), clock, barrier,dataset.Contract));
+                if(cqlNotSelected)
+                {
+                builder.Services.AddSingleton<ReplayQualifiedIndicatorSeedPreparation>(provider => new ReplayQualifiedIndicatorSeedPreparation(
+                    ()=>marketOwner?.HostAdapter??throw new InvalidOperationException("Replay seed source owner is not prepared."),
+                    provider.GetRequiredService<IMarketDataApi>(),provider.GetRequiredService<IDbContextFactory>().MarketDataDb,
+                    clock,barrier,dataset.Contract,run?.IndicatorSeedAsOfUtc,run?.IndicatorSeedAvailabilityContract));
+                builder.Services.AddSingleton<IApplicationStartupPreparation>(provider=>provider.GetRequiredService<ReplayQualifiedIndicatorSeedPreparation>());
+                }
+                if(cqlNotSelected)
+                {
+                    builder.Services.AddSingleton(provider=>new ReplayStoredIndicatorPreparation(
+                        provider.GetRequiredService<StoredSessionIndicatorWarmup>().WarmAsync,provider.GetRequiredService<IIndicatorHealthReader>(),clock,barrier,dataset.Contract));
+                    builder.Services.AddSingleton<IApplicationOperationalPreparation>(provider=>provider.GetRequiredService<ReplayStoredIndicatorPreparation>());
+                }
                 builder.Services.AddSingleton<IApplicationOperationalPreparation>(_ => new ReplayInitialMarketPreparation(
                     () => marketOwner ?? throw new InvalidOperationException("Replay market is not prepared."),
                     () => startupFrame ?? throw new InvalidOperationException("Startup frame is not admitted.")));
@@ -277,27 +362,35 @@ public static class ReplayApplicationHost
                 provider.GetRequiredService<DatasetWorkerAdmissionRegistry>(), clock, dataset.ValueDate, dataset.Version,
                 (admissions, identity) => (marketOwner
                     ?? throw new InvalidOperationException("REPLAY.MARKET_OWNER_NOT_PREPARED"))
-                    .BindDatasetAdmission(admissions, identity)));
+                    .BindDatasetAdmission(admissions, identity), dataset.CompanionFutures is { Count: > 0 } ? ["GLBX.MDP3", "XCBF.PITCH"] : ["GLBX.MDP3"]));
             builder.Services.RemoveAll<IMarketDataApi>(); builder.Services.AddSingleton<IMarketDataApi>(provider =>
             {
                 var databases = provider.GetRequiredService<IDbContextFactory>();
                 var options = new DatabentoMarketDataRuntimeOptions { FeedOptions = DatabentoFeedOptions.ForProfile(FeedDeploymentProfile.Development, "GLBX.MDP3"), Contracts = [] };
                 var actorBootstrap = ActorSystemBootstrap.For(provider.GetRequiredService<IActorSupervisor>());
                 marketOwner = ReplayEsMarketDataOwner.PrepareAsync(dataset, clock, barrier, registry,
-                    provider.GetRequiredService<ITickAggregationEventPublisher>(), new TickQuoteBufferPool(run?.QuoteProjection is{} projection?[(1,8),(projection.Capacity,8)]:[(1,8)]),
+                    cqlNotSelected?provider.GetRequiredService<ReplayAuthenticatedArchiveTickPublisher>():provider.GetRequiredService<ITickAggregationEventPublisher>(), new TickQuoteBufferPool(run?.QuoteProjection is{} projection?[(1,8),(projection.Capacity,8)]:[(1,8)]),
                     noUiSubscribers, container.GetInstance<EmulatorLedger>(), emulatorClock, () => actorBootstrap.BusinessIsActive,
                     run?.MaximumQuoteAge ?? TimeSpan.FromSeconds(2), TimeSpan.FromMinutes(12), token,
-                    new(databases.MarketDataServiceDb, new DatabentoContractRegistrationRegistry([], options)),
+                    ReplayNormalReferencePersistence.Resolve(provider,options),
                     new(provider.GetRequiredService<TomasAI.IFM.Application.MarketData.Subscriptions.Persistence.IDurableSubscriptionIntentStore>(), databases.MarketDataServiceDb),
                     new(databases.MarketDataDb, databases.MarketDataServiceDb),
                     provider.GetRequiredService<TomasAI.IFM.Domain.Trade.Shared.Recovery.ITradeFeedRecoveryStore>(),
                     () => actorBootstrap.IsComplete && !actorBootstrap.BusinessIsActive,
-                    replayNativeServices: run is null ? null : provider.GetRequiredService<IReplayNativeServices>(),quoteProjection:run?.QuoteProjection, calibration:calibrationSources, stageTimings:run is null ? null : new ReplayStageTimings()).GetAwaiter().GetResult();
+                    replayNativeServices: run is null ? null : provider.GetRequiredService<IReplayNativeServices>(),quoteProjection:run?.QuoteProjection, calibration:calibrationSources, stageTimings:run is null ? null : new ReplayStageTimings(),
+                    nativeLaneFactory: run is null ? null : lane => lane == TomasAI.IFM.Application.MarketData.Rust.Delivery.MarketDataLane.FuturesGlbx
+                        ? provider.GetRequiredService<IReplayNativeServices>() : new BacktestingFileReplayProcess(dataset.ReplayExecutable!, targets.MutableDirectory,
+                            clock.Identity.RunId, clock.Identity.Generation, clock.WorkerGenerationId, dataset.ValueDate, clock.GetUtcNow(), TimeSpan.FromMinutes(2), token, lane: 2),
+                    historical: dataset.Historical is null ? null : new ReplayHistoricalServiceBinding(
+                        () => provider.GetRequiredService<IMarketDataHistoricalApi>(), () => provider.GetRequiredService<TomasAI.IFM.Application.MarketData.Historical.HistoricalDataLoader>()),
+                    referenceRefresh: () => provider.GetRequiredService<InstrumentDefinitionRefresh>(),referenceData:referenceData).GetAwaiter().GetResult();
+                marketOwner.BindProductCatalog(new StoredInstrumentDefinitionSymbolCatalog(provider.GetRequiredService<IInstrumentDefinitionStore>()));
                 // Use the ordinary supervised-source fence for the exact replay epoch.
                 provider.GetRequiredService<ReplayDatasetAdmission>().Admit();
                 return marketOwner.Api;
             });
             await using var app = builder.Build();
+            runtimeServices=app.Services;
             run?.ConfigureEndpoints(app);
             Exception? applicationFailure = null;
             try
@@ -312,6 +405,7 @@ public static class ReplayApplicationHost
                 await ReplayApplicationStartupGate.RunAsync(run, app.Services, clock, async () =>
                 {
                 var bootstrap = ActorSystemBootstrap.For(app.Services.GetRequiredService<IActorSupervisor>()); bootstrap.RequireCoordinatedStartup();
+                archivePreparation?.Configure(bootstrap);
                 hostStartupAttempted = true;
                 await app.StartAsync(token);
                 await app.MapEventModelActorsAsync(logger, token);
@@ -327,6 +421,7 @@ public static class ReplayApplicationHost
                     startupFrame = root;
                     using (registry.EnterRoot(root))
                     {
+                        registry.ConfigureFrameReceiptLimit(root,run?.StartupCausalReceiptLimit??10_000);
                         var accepted = await app.Services.GetRequiredService<IApplicationCommandApi>().StartApplicationAsync(dataset.ValueDate).WaitAsync(token);
                         if (!accepted.Success) throw new InvalidOperationException("Normal StartApplication rejected: " + accepted.ErrorMessage);
                         var statuses = app.Services.GetRequiredService<IApplicationStartupStatusStore>();
@@ -355,8 +450,12 @@ public static class ReplayApplicationHost
                         if (run is not null)
                             await run.PrepareCapitalAsync(new(app.Services, marketOwner!, container.GetInstance<EmulatorLedger>(), store!,
                                 clock, barrier, registry, current, app.Urls.Single()), token).ConfigureAwait(false);
+                        var activated=await ReplayStartupSchedulerPump.DispatchAsync(marketOwner!.BusinessSchedule,clock,root,store!,token).ConfigureAwait(false);
+                        startupTimerDispatches.Add(activated);
+                        await File.WriteAllTextAsync(Path.Combine(targets.MutableDirectory,"startup-timer-dispatch.json"),JsonSerializer.Serialize(startupTimerDispatches),token);
                         root.CompleteAfterDurableEffectsRegistered();
                         await barrier.WaitForQuiescenceAsync(token);
+                        await File.WriteAllTextAsync(Path.Combine(targets.MutableDirectory,"startup-causal-receipt-usage.json"),JsonSerializer.Serialize(registry.CaptureUsage()),token);
                     }
                     if (run is not null)
                         await run.ReplayAndReconcileAsync(new(app.Services, marketOwner!, container.GetInstance<EmulatorLedger>(), store!,

@@ -1,0 +1,14 @@
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots;
+using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots.Evaluation;
+using TomasAI.IFM.Application.Backtesting.Research.Runner;
+public partial class PressureOutcomeTests
+{
+ static EsDailyField<EsDailyWaveFacts> Certified(EsDailyStrategySnapshot s){var c=s.ObservationCut.Value!;return new(){Status=EsDailyFieldStatus.NotObserved,KnownThroughWatermark=new(){SourceId=P("ES.Daily.CertifiedNativeWaveAbsence.v1"),SourceVersion=P("ES.Daily.CertifiedNativeWaveAbsence.v1"),SourceEpoch=c.SourceEpoch,SourceOrdinal=c.SourceOrdinal,KnownThroughOrdinal=c.SourceOrdinal,EventNs=c.ExchangeEventNs,KnownThroughNs=c.ExchangeEventNs,AvailableNs=c.KnowledgeCutNs}};}
+ static EsDailyStrategySnapshot SetWave(EsDailyStrategySnapshot s,EsDailyField<EsDailyWaveFacts> wave)=>s.Identity.StrategyCode switch{EsDailyStrategyCode.MorningBull=>s with{MorningBull=P((s.MorningBull.Value??new()) with{Wave=wave})},EsDailyStrategyCode.MorningBear=>s with{MorningBear=P((s.MorningBear.Value??new()) with{Wave=wave})},EsDailyStrategyCode.AfternoonBullFade=>s with{AfternoonBullFade=P((s.AfternoonBullFade.Value??new()) with{Wave=wave})},_=>s with{AfternoonBearExtension=P((s.AfternoonBearExtension.Value??new()) with{Wave=wave})}};
+ [Fact]public void CertifiedCompletePrefixWithoutWaveIsExplainedNoTrade(){var s=Original()[0];var actual=EsDailySnapshotStages.Regime(SetWave(s,Certified(s)));Assert.Equal(EsDailyBusinessDecision.NotEligible,actual.Decision);Assert.Equal("RD.WAVE_NOT_YET_OBSERVED",actual.ReasonCode);Assert.Null(actual.MissingField);}
+ [Fact]public void UnknownOrGappedWaveRemainsUnavailable(){var s=Original()[0];Assert.Equal(EsDailyBusinessDecision.InputUnavailable,EsDailySnapshotStages.Regime(SetWave(s,new())).Decision);Assert.Equal(EsDailyBusinessDecision.InputUnavailable,EsDailySnapshotStages.Regime(SetWave(s,new(){Status=EsDailyFieldStatus.NotObserved})).Decision);}
+ [Theory][InlineData("epoch")][InlineData("ordinal")][InlineData("event")][InlineData("knownNs")][InlineData("available")][InlineData("issuer")]
+ public void WrongAbsenceEvidenceCannotAuthorizeKnownNoTrade(string wrong){var s=Original()[0];var w=Certified(s);var r=w.KnownThroughWatermark!;r=wrong switch{"epoch"=>r with{SourceEpoch=P("foreign")},"ordinal"=>r with{KnownThroughOrdinal=N(1)},"event"=>r with{EventNs=N(1)},"knownNs"=>r with{KnownThroughNs=N(1)},"available"=>r with{AvailableNs=N(long.MaxValue)},_=>r with{SourceVersion=P("Uncertified")}};var actual=EsDailySnapshotStages.Regime(SetWave(s,w with{KnownThroughWatermark=r}));Assert.Equal(EsDailyBusinessDecision.InputUnavailable,actual.Decision);}
+ [Fact]public void ExistingPresentWaveBehaviorIsUnchanged(){var actual=EsDailySnapshotStages.Regime(Original()[0]);Assert.Equal(EsDailyBusinessDecision.Eligible,actual.Decision);Assert.Equal("RD.ELIGIBLE",actual.ReasonCode);}
+}
+

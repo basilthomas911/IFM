@@ -1,0 +1,10 @@
+using System.Text.Json;
+using Ifm.SnapshotFinancialOwnedInvocation;
+using TomasAI.IFM.Application.Backtesting.CaseSupervision;
+using TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2;
+namespace Ifm.FinancialPretradeOwner;
+public static class JoinedConstructionProof
+{
+ public static void Require(JsonElement x,FinancialOwnedInvocationEnvelope e,Guid originalToken,int originalPid,long originalStarted,WorkerPinnedFile image)
+ {bool B(string n)=>x.GetProperty(n).GetBoolean();var actual=x.GetProperty("ActualChild").Deserialize<WorkerProcessIdentity>(WorkerV2Files.Json)!;if(x.GetProperty("Version").GetInt32()!=1||x.GetProperty("Contract").GetString()!="FinancialConstructionCleanup.v1"||x.GetProperty("Subject").Deserialize<FinancialOwnedSubject>(WorkerV2Files.Json)!=e.Subject||x.GetProperty("WorkerToken").GetGuid()!=originalToken||originalToken!=e.Worker.WorkerToken||x.GetProperty("AdapterPackage").Deserialize<WorkerPinnedFile>(WorkerV2Files.Json)!=e.AdapterPackage||e.AdapterPackage!=e.Worker.Package||actual.ProcessId!=originalPid||actual.ProcessStartedUtcTicks!=originalStarted||!Path.GetFullPath(actual.ExecutablePath).Equals(Path.GetFullPath(image.Path),StringComparison.OrdinalIgnoreCase)||actual.ExecutableSha256!=image.Sha256||!B("ConstructionOnly")||B("NativeOrActorStartupEntered")||!B("ActualDisposalsJoined")||B("OriginalResourcesRetained")||x.GetProperty("Errors").GetArrayLength()!=0)throw new InvalidDataException("PRETRADE.CONSTRUCTION.ORIGINAL_EXITED_JOINED_CONSTRUCTION_REQUIRED");var s=x.GetProperty("Supervision");if(s.ValueKind!=JsonValueKind.Null){var p=s.Deserialize<SupervisionSnapshot>(WorkerV2Files.Json)!;if(p.Identity.RunId!=e.Subject.RunId||p.Identity.Generation!=e.Subject.ControlGeneration||p.Identity.StartOperationId!=e.Worker.Subject.StartOperationId||p.Identity.SubmittedRequestSha256!=e.Worker.Subject.SubmittedRequestSha256||p.UnjoinedEffects!=0||p.OwnedExpectedWaits!=0||p.UntrackedPhysicalEffects)throw new InvalidDataException("PRETRADE.CONSTRUCTION.UNJOINED_PHYSICAL_OWNERS");}}
+}

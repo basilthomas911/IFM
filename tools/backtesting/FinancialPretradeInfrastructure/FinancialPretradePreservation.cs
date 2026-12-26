@@ -1,0 +1,30 @@
+using System.Text.Json;
+using Ifm.FinancialPretradeController;
+using Ifm.SnapshotFinancialOwnedInvocation;
+using TomasAI.IFM.Application.Backtesting.CaseControl;
+using TomasAI.IFM.Application.Backtesting.CaseResources;
+using TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2;
+namespace Ifm.FinancialPretradeInfrastructure;
+public sealed partial class FinancialPretradeW04Resources
+{
+ public async Task<PretradePreserved> PreservePretradeAsync(ControlAttemptAddress at,WorkerPinnedFile resultPin,WorkerPinnedFile joinPin,CancellationToken token)
+ {
+  WorkerV2Files.Verify(resultPin);WorkerV2Files.Verify(joinPin);var plan=Plan(at);var target=plan.Validate();WorkerV2Files.Within(target.MutableDirectory,resultPin.Path);WorkerV2Files.Within(target.MutableDirectory,joinPin.Path);
+  var result=WorkerV2Files.ReadJson<PretradeChildResult>(resultPin.Path,1048576);using var os=JsonDocument.Parse(WorkerV2Files.Read(joinPin.Path,65536));
+  if(result.Version!=1||result.Contract!="FinancialPretradeResult.v1"||result.RunId!=at.RunId||result.Generation!=at.Generation||!os.RootElement.GetProperty("Joined").GetBoolean()||os.RootElement.GetProperty("ExitCode").GetInt32()!=0)throw new InvalidDataException("PRETRADE.PRESERVE.ACTUAL_RESULT_AND_JOIN_REQUIRED");
+  var actualWorker=os.RootElement.GetProperty("Actual").Deserialize<WorkerProcessIdentity>(WorkerV2Files.Json)??throw new InvalidDataException("PRETRADE.PRESERVE.ACTUAL_WORKER_REQUIRED");if(WorkerV2Files.IsAlive(actualWorker))throw new InvalidDataException("PRETRADE.PRESERVE.CHILD_STILL_LIVE");
+  foreach(var pin in new[]{result.ActualStartupObservation,result.ActualFinancialReadback,result.ActualJoinedOwners}){WorkerV2Files.Within(target.MutableDirectory,pin.Path);WorkerV2Files.Verify(pin);}
+  var financial=WorkerV2Files.ReadJson<PretradeFinancialInspection>(result.ActualFinancialReadback.Path,33554432);PretradeFinancialProof.Require(financial,at,component.AccountAlias,component.StartingCash);
+  using var startup=JsonDocument.Parse(WorkerV2Files.Read(result.ActualStartupObservation.Path,33554432));using var joined=JsonDocument.Parse(WorkerV2Files.Read(result.ActualJoinedOwners.Path,33554432));
+  var prepared=startup.RootElement.GetProperty("Prepared").Deserialize<FinancialPreparedOwners>(WorkerV2Files.Json)??throw new InvalidDataException("PRETRADE.PRESERVE.ACTUAL_PREPARED_OWNERS_REQUIRED");var native=joined.RootElement.GetProperty("NativeProcess").Deserialize<WorkerProcessIdentity>(WorkerV2Files.Json)??throw new InvalidDataException("PRETRADE.PRESERVE.ACTUAL_NATIVE_REQUIRED");
+  if(prepared.Subject!=financial.Subject||prepared.NativeProcess!=native||WorkerV2Files.IsAlive(native)||!joined.RootElement.GetProperty("NativeProcessAbsent").GetBoolean()||!joined.RootElement.GetProperty("NativeReleased").GetBoolean()||!joined.RootElement.GetProperty("PhysicalReleased").GetBoolean()||joined.RootElement.GetProperty("BusinessAdmissionEstablished").GetBoolean()||startup.RootElement.GetProperty("BusinessAdmissionEstablished").GetBoolean())throw new InvalidDataException("PRETRADE.PRESERVE.ACTUAL_UNTRADED_OWNER_JOIN_REQUIRED");
+  var directory=Path.Combine(runtime,"preserved",at.RunId.ToString("N"));CaseOwnedResourceBackend.EnsurePrivateDirectory(directory);var originals=new List<CaseResourceOriginalPin>();long total=0;
+  WorkerPinnedFile Copy(string role,string name,WorkerPinnedFile source){token.ThrowIfCancellationRequested();WorkerV2Files.Verify(source);if(source.Bytes>134217728||(total+=source.Bytes)>component.Binding.Resources.OriginalRetentionBytes)throw new InvalidDataException("PRETRADE.PRESERVE.RETENTION_BOUND");var data=WorkerV2Files.Read(source.Path,134217728);var path=Path.Combine(directory,name);WorkerV2Files.WriteImmutableBytes(path,data);var pin=new WorkerPinnedFile(path,data.Length,WorkerV2Files.Hash(data));originals.Add(new(role,pin.Path,pin.Bytes,pin.Sha256));return pin;}
+  var db=await ObserveJoinedDatabaseAsync(at,actualWorker,Path.Combine(directory,"actual-owned-database.json"),token);originals.Add(new("FinancialJournal",db.Path,db.Bytes,db.Sha256));originals.Add(new("RequiredProjections",db.Path,db.Bytes,db.Sha256));total+=db.Bytes;
+  var copied=Copy("FinancialBalances","actual-financial-readback.json",result.ActualFinancialReadback);Copy("CapacityAndAuthority","actual-startup-observation.json",result.ActualStartupObservation);Copy("Subscriptions","actual-joined-owners.json",result.ActualJoinedOwners);Copy("WorkerFinalization","actual-child-result.json",resultPin);Copy("WorkerFinalization","actual-os-join.json",joinPin);
+  var broker=Path.Combine(target.MutableDirectory,"broker","emulator-ledger.json");if(File.Exists(broker)){var b=WorkerV2Files.Read(broker,134217728);Copy("BrokerCheckpoint","actual-emulator-ledger.json",new(broker,b.Length,WorkerV2Files.Hash(b)));}
+  else{var path=Path.Combine(directory,"actual-emulator-baseline-without-ledger-file.json");WorkerV2Files.WriteImmutable(path,new{Contract="FinancialPretradeAbsentLedgerObservation.v1",Path=broker,ObservedFileExists=false,ActualFinancialReadback=copied,financial.Cash,financial.Orders,financial.OpenPositions});var b=WorkerV2Files.Read(path,65536);originals.Add(new("BrokerCheckpoint",path,b.Length,WorkerV2Files.Hash(b)));}
+  var noExposure=new PretradeNoExposure(1,"FinancialPretradeNoExposure.v1",at.RunId,at.Generation,financial.Orders,financial.Fills,financial.OpenPositions,checked(financial.PendingOrders+financial.UnsettledCallbacks),financial.UnconfirmedWrites);var observation=Path.Combine(directory,"actual-flat-no-orders.json");WorkerV2Files.WriteImmutable(observation,noExposure);var bytes=WorkerV2Files.Read(observation,65536);var observed=new WorkerPinnedFile(observation,bytes.Length,WorkerV2Files.Hash(bytes));
+  var manifest=new CaseResourcePreservationManifest(2,at.RunId,at.Generation,at.SubmittedRequestSha256,plan.TargetRegistrySha256,true,true,true,[],originals.ToArray());var manifestPath=Path.Combine(directory,"preservation-manifest.json");WorkerV2Files.WriteImmutable(manifestPath,manifest);var raw=WorkerV2Files.Read(manifestPath,1048576);return new(new(manifestPath,WorkerV2Files.Hash(raw)),observed);
+ }
+}

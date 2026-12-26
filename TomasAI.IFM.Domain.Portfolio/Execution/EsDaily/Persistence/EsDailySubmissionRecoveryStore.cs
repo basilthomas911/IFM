@@ -14,6 +14,10 @@ namespace TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Persistence;
 /// </summary>
 public sealed class EsDailySubmissionRecoveryStore(IPostgresEventTransaction transactions, ITradeBroker broker)
 {
+    /// <summary>Reads the prior owner's committed retirement; rollover never discards lane history.</summary>
+    public Task<EsDailyStandingGrantRetiredEvent?> ReadRetirementAsync(EsDailyExecutionGrant previous, CancellationToken token = default)
+        => new TomasAI.IFM.Domain.Portfolio.Financial.Repository.PortfolioFinancialStore(transactions)
+            .ReadOperationAsync<EsDailyStandingGrantRetiredEvent>(previous.PortfolioId, previous.OwnerGeneration, token: token);
     /// <summary>
     /// A new physical recovery uses a new attempt ID. Lost replies reuse that ID and its already committed request.
     /// Metadata inspection supports grant rollover or fences advanced by another qualified control operation.

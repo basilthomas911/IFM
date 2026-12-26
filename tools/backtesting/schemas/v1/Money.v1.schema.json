@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ifm.invalid/backtesting/v1/Money.v1.schema.json",
+  "title": "Money.v1",
+  "type": "object",
+  "properties": {
+    "amount": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^-?(0|[1-9][0-9]{0,27})(\\.[0-9]{1,28})?$",
+      "format": "decimal-text"
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "USD"
+      ],
+      "maxLength": 256
+    },
+    "financialRole": {
+      "type": "string",
+      "enum": [
+        "Capital",
+        "ConfiguredEmulatorMargin",
+        "AllocatedFunding",
+        "RiskLimit",
+        "LossLimit",
+        "Notional",
+        "Cash",
+        "Fee",
+        "RealizedPnl",
+        "PointValue"
+      ],
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "amount",
+    "currency",
+    "financialRole"
+  ],
+  "additionalProperties": false,
+  "maxProperties": 3
+}

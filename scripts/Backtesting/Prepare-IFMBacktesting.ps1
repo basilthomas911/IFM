@@ -9,15 +9,21 @@ $ErrorActionPreference = 'Stop'
 $repositoryRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 if (-not [IO.Path]::IsPathRooted($ConfigurationPath) -or -not (Test-Path -LiteralPath $ConfigurationPath -PathType Leaf)) { throw 'An existing absolute Backtesting host configuration is required. No defaults for capital, costs or latency are assumed.' }
 $config = Get-Content -LiteralPath $ConfigurationPath -Raw | ConvertFrom-Json
-if ($config.Version -ne 1 -or [IO.Path]::GetFullPath($config.Workspace).TrimEnd([IO.Path]::DirectorySeparatorChar,[IO.Path]::AltDirectorySeparatorChar) -ne $repositoryRoot.TrimEnd([IO.Path]::DirectorySeparatorChar,[IO.Path]::AltDirectorySeparatorChar)) { throw 'Backtesting configuration belongs to another workspace or version.' }
-foreach ($field in @('StateRoot','OwnershipDirectory','CredentialsPath','InfrastructureEvidencePath','InputsPath','WorkerExecutablePath','PythonExecutablePath','ResourceScriptPath','ControlTokenPath')) {
+$profileProperty = $config.PSObject.Properties['ExecutionProfile']
+$executionProfile = if ($profileProperty) { [string]$profileProperty.Value } else { 'LegacyWorker' }
+$resident = $config.Version -eq 2 -and $executionProfile -ceq 'ResidentInMemory'
+$legacy = $config.Version -eq 1 -and $executionProfile -ceq 'LegacyWorker'
+if ((-not $resident -and -not $legacy) -or [IO.Path]::GetFullPath($config.Workspace).TrimEnd([IO.Path]::DirectorySeparatorChar,[IO.Path]::AltDirectorySeparatorChar) -ne $repositoryRoot.TrimEnd([IO.Path]::DirectorySeparatorChar,[IO.Path]::AltDirectorySeparatorChar)) { throw 'Backtesting configuration belongs to another workspace or version/profile.' }
+$requiredPaths = @('StateRoot','OwnershipDirectory','ControlTokenPath')
+if ($legacy) { $requiredPaths += @('CredentialsPath','InfrastructureEvidencePath','InputsPath','WorkerExecutablePath','PythonExecutablePath','ResourceScriptPath') }
+foreach ($field in $requiredPaths) {
     if (-not [IO.Path]::IsPathRooted([string]$config.$field)) { throw "Backtesting $field must be an absolute path." }
 }
 $state = [IO.Path]::GetFullPath($config.StateRoot)
 if ($state.StartsWith($repositoryRoot.TrimEnd([IO.Path]::DirectorySeparatorChar,[IO.Path]::AltDirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) { throw 'Backtesting state and secrets must remain outside the repository.' }
 if (-not [IO.Path]::GetFullPath($config.ControlTokenPath).StartsWith($state.TrimEnd([IO.Path]::DirectorySeparatorChar,[IO.Path]::AltDirectorySeparatorChar)+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) { throw 'The private Backtesting token must remain in its dedicated state directory.' }
 $package = Join-Path $state 'launcher'
-foreach ($field in @('CredentialsPath','InfrastructureEvidencePath','InputsPath','PythonExecutablePath','ResourceScriptPath')) {
+foreach ($field in $(if ($legacy) { @('CredentialsPath','InfrastructureEvidencePath','InputsPath','PythonExecutablePath','ResourceScriptPath') } else { @() })) {
     if (-not (Test-Path -LiteralPath ([string]$config.$field) -PathType Leaf)) { throw "Backtesting $field is unavailable." }
 }
 if ($config.Port -lt 1024 -or $config.Port -gt 65535) { throw 'An explicit nonprivileged Backtesting loopback port is required.' }
@@ -53,7 +59,9 @@ if (-not $PackageOnly) {
     throw 'Backtesting preparation failed. Inspect the retained prepare-error.log and prepare.log; no Development process was stopped.'
 }
 # Called by the real lease owner; only isolated package paths are written here.
-foreach ($entry in @(@('TomasAI.IFM.Application.Backtesting.Host','Host'),@('TomasAI.IFM.Application.Backtesting.RunHost','Worker'))) {
+$managedPackages = ,@('TomasAI.IFM.Application.Backtesting.Host','Host')
+if ($legacy) { $managedPackages += ,@('TomasAI.IFM.Application.Backtesting.RunHost','Worker') }
+foreach ($entry in $managedPackages) {
     $project = Join-Path $repositoryRoot ($entry[0] + '/' + $entry[0] + '.csproj')
     & dotnet publish $project -c Debug --no-self-contained -o (Join-Path $package $entry[1]) --artifacts-path $managedArtifacts -p:UseArtifactsOutput=true -p:UseSharedCompilation=false -m:1 -nodeReuse:false --nologo
     if ($LASTEXITCODE -ne 0) { throw "Backtesting $($entry[0]) publish failed." }
@@ -88,4 +96,5 @@ if (-not (Test-Path -LiteralPath $config.ControlTokenPath)) {
     $token = [BitConverter]::ToString($bytes).Replace('-','').ToLowerInvariant()
     [IO.File]::WriteAllText($config.ControlTokenPath,$token,[Text.UTF8Encoding]::new($false))
 }
-Write-Output 'Backtesting control host, historical worker and Rust eGui package built. No run was started.'
+if ($resident) { Write-Output 'Resident Backtesting host and Rust eGui package built. No preparation, worker or run was started.' }
+else { Write-Output 'Backtesting control host, historical worker and Rust eGui package built. No run was started.' }

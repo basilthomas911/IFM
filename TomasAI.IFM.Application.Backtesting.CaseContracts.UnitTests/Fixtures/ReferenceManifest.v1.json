@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "referenceId": "example",
+  "sourceIdentity": {
+    "revision": "0000000000000000000000000000000000000000",
+    "modifications": {
+      "role": "example-input",
+      "schemaId": "Json.W01IdentityInventory.v1",
+      "schemaVersion": 1,
+      "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 1,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "acceptanceScope": "W01CompatibilityOnly"
+  },
+  "runtimeVersions": [
+    {
+      "role": "example",
+      "version": "example"
+    }
+  ],
+  "enabledComponents": [
+    "example"
+  ],
+  "configuration": {
+    "workloadProfile": "DailyFutures.v1",
+    "optionsExcluded": true,
+    "parameterRuntimeEnabled": true,
+    "fmpScheduleEnabled": true,
+    "historicalWarmupEnabled": true,
+    "rawFuturesStorageEnabled": true,
+    "marketDataRecoveryEnabled": true,
+    "intrinsicTimeWorkflowEnabled": true,
+    "esDailyOnly": true,
+    "localDecisionRuntimeEnabled": true
+  },
+  "artifacts": [
+    {
+      "role": "example-input",
+      "schemaId": "Binary.Exe.v1",
+      "schemaVersion": 1,
+      "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 1,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

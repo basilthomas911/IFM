@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup><ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App"/><Reference Include="../../../.artifacts/research-parity/corpus-runner-serialized-entrycap-v1/*.dll" Exclude="../../../.artifacts/research-parity/corpus-runner-serialized-entrycap-v1/TomasAI.IFM.Application.Contracts.Trade.dll"/><Reference Include="../../../.artifacts/research-parity/serialized-entry-contracts-v4/TomasAI.IFM.Application.Contracts.Trade.dll"/></ItemGroup></Project>
+
+

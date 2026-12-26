@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><AssemblyName>SnapshotPreparedHistoryNormalRoot.UnitTests</AssemblyName><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><IsPackable>false</IsPackable><BuildProjectReferences>false</BuildProjectReferences></PropertyGroup><ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App"/><Reference Include="../../../.artifacts/sp11c/preparation-controller-v5/component/*.dll" Exclude="../../../.artifacts/sp11c/preparation-controller-v5/component/SnapshotPreparedHistoryNormalRoot.dll"/><Reference Include="../../../.artifacts/sp11c/prepared-normal-root-v1/root-component-v21/SnapshotPreparedHistoryNormalRoot.dll"/><Compile Include="../SnapshotPreparedHistoryNormalRoot.UnitTests/PreparedRootGuards.cs" Link="PreparedRootGuards.cs"/><Compile Include="../SnapshotPreparedHistoryNormalRoot.UnitTests/PreparedDefinitionImportGuards.cs" Link="PreparedDefinitionImportGuards.cs"/><PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.8.1"/><PackageReference Include="xunit" Version="2.9.3"/><PackageReference Include="xunit.runner.visualstudio" Version="3.1.5"/><PackageReference Include="NSubstitute" Version="6.0.0"/><Using Include="Xunit"/></ItemGroup></Project>
+
+
+
+
+

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net11.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+ <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.Backtesting.CaseBindings/TomasAI.IFM.Application.Backtesting.CaseBindings.csproj" />
+ <ProjectReference Include="../TomasAI.IFM.Application.Backtesting.CaseControl.WorkerBridge/TomasAI.IFM.Application.Backtesting.CaseControl.WorkerBridge.csproj" /></ItemGroup>
+<ItemGroup><Reference Condition="'$(UseSnapshotContracts)' != 'true'" Include="../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Npgsql.dll" /><PackageReference Condition="'$(UseSnapshotContracts)' == 'true'" Include="Npgsql" Version="10.0.3" /></ItemGroup><ItemGroup><InternalsVisibleTo Include="TomasAI.IFM.Application.Backtesting.CaseResources.UnitTests" /></ItemGroup></Project>

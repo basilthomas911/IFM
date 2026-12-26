@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- NuGet Packaging -->
+    <PackageTags>pubsub;messaging;cloud-native;distributed;async;real-time;CNCF;nats</PackageTags>
+    <Description>NATS .NET client for the NATS cloud-native messaging system. Includes Core NATS pub/sub, JetStream persistent messaging, Key/Value Store, Object Store, and Services. Built on async/await with support for .NET 8, .NET 6, and .NET Standard 2.0/2.1.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\NATS.Client.Core\NATS.Client.Core.csproj" />
+    <ProjectReference Include="..\NATS.Client.Hosting\NATS.Client.Hosting.csproj" />
+    <ProjectReference Include="..\NATS.Extensions.Microsoft.DependencyInjection\NATS.Extensions.Microsoft.DependencyInjection.csproj" />
+    <ProjectReference Include="..\NATS.Client.JetStream\NATS.Client.JetStream.csproj" />
+    <ProjectReference Include="..\NATS.Client.KeyValueStore\NATS.Client.KeyValueStore.csproj" />
+    <ProjectReference Include="..\NATS.Client.ObjectStore\NATS.Client.ObjectStore.csproj" />
+    <ProjectReference Include="..\NATS.Client.Serializers.Json\NATS.Client.Serializers.Json.csproj" />
+    <ProjectReference Include="..\NATS.Client.Services\NATS.Client.Services.csproj" />
+    <ProjectReference Include="..\NATS.Client.Simplified\NATS.Client.Simplified.csproj" />
+  </ItemGroup>
+
+</Project>

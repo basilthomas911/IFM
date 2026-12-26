@@ -1124,6 +1124,38 @@ impl Coalesced {
     }
 
     /// Runs both cadence loops inside the enclosing tracked dataset future.
+    pub async fn run_clock_checked(
+        &self, selection_ms:u32,risk_ms:u32,clock:&crate::runtime::clock::Clock,
+        source:tokio::sync::watch::Receiver<u64>,underlying:impl Fn(u32)->Result<Option<Quote>, &'static str>+Sync,token:&CancellationToken,
+    )->Result<(), &'static str>{
+        if clock.advancing().map_err(|_|"API clock writer failed")?{
+            return self.run_checked(selection_ms,risk_ms,||clock.utc_ticks().map_err(|_|"API clock writer failed"),underlying,token).await;
+        }
+        if !(10..=5000).contains(&selection_ms)||!(10..=60000).contains(&risk_ms)
+            ||i64::from(selection_ms)*10000>self.iv_ticks{return Err("Invalid option scheduler cadence");}
+        let run=async|risk,ms:u32|{
+            let period=i64::from(ms)*10000;
+            let initial=clock.utc_ticks().map_err(|_|"API clock writer failed")?;
+            let mut due=initial;let mut inputs=source.clone();let mut references=self.reference_updates();
+            loop{
+                let initializing=clock.utc_ticks().map_err(|_|"API clock writer failed")?==initial;
+                let ready=tokio::select!{biased;
+                    result=clock.controlled_deadline(due,token)=>result,
+                    result=inputs.changed(),if initializing=>result.map_err(|_|"Native source observation closed"),
+                    result=references.changed(),if initializing=>result.map_err(|_|"Native reference observation closed")};
+                match ready{Ok(())=>{},Err(_)if token.is_cancelled()=>return Ok(()),Err(error)=>return Err(error)}
+                let _production=match crate::messaging::source_production::enter(token).await{
+                    Ok(permit)=>permit,Err(_)if token.is_cancelled()=>return Ok(()),Err(_)=>return Err("Option pricing production interrupted")};
+                match self.sweep_checked(risk,||clock.utc_ticks().map_err(|_|"API clock writer failed"),&underlying,token,Deadline::recovery()).await{
+                    Ok(_)=>{},Err(_)if token.is_cancelled()=>return Ok(()),Err(error)=>return Err(error)}
+                // Preserve Skip behavior: missed physical/logical cadences never create a backlog of stale sweeps.
+                due=clock.utc_ticks().map_err(|_|"API clock writer failed")?.checked_add(period).ok_or("Controlled pricing deadline overflow")?;
+            }
+        };
+        tokio::try_join!(run(false,selection_ms),run(true,risk_ms))?;Ok(())
+    }
+
+    /// Runs both cadence loops inside the enclosing tracked dataset future.
     /// Cancellation/parent drop owns both timers and in-progress numerical work;
     /// no detached worker, blocking thread, tick channel or queued sweep exists.
     /// Unexpected calculation/clock failure exits to the dataset recovery owner.

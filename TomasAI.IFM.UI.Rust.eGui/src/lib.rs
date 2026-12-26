@@ -167,6 +167,17 @@ pub struct Snapshot {
     /// Rows supplied by the enclosing publication/model; they are not fetched during drawing.
     #[serde(default)]
     pub rows: Vec<strategy_workspace::WorkflowRow>,
+    /// Actual ES/Daily snapshot rows; opaque identities never become legacy workflow views.
+    #[serde(default)]
+    pub snapshot_evaluations: Vec<models::es_daily_snapshot::Evaluation>,
+    #[serde(default)]
+    pub snapshot_detail: Option<models::es_daily_snapshot::Evaluation>,
+    #[serde(default)]
+    pub snapshot_source_json: Option<String>,
+    #[serde(default)]
+    pub snapshot_actions: std::collections::BTreeMap<String,u32>,
+    #[serde(default)]
+    pub snapshot_query_state: Option<String>,
     /// Published ITI signal points or parameter signal definitions, depending on the enclosing model.
     #[serde(default)]
     pub signals: Vec<strategy_workspace::GraphPoint>,

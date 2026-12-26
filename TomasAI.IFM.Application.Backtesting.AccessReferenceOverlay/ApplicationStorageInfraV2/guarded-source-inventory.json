@@ -1,0 +1,34 @@
+[
+  {
+    "path": "ConfigurationDb/ConfigurationDbContext.cs",
+    "calls": 2
+  },
+  {
+    "path": "ConfigurationDb/ConfigurationDbContextExtensions.cs",
+    "calls": 8
+  },
+  {
+    "path": "EventSourceDb/EventSourceActorDbContextExtensions.cs",
+    "calls": 25
+  },
+  {
+    "path": "MarketDataServiceDb/MarketDataServiceDbContextExtensions.cs",
+    "calls": 3
+  },
+  {
+    "path": "ScheduledTaskDb/ScheduledTaskDbContextExtensions.cs",
+    "calls": 3
+  },
+  {
+    "path": "TradeDb/TradeDbContextExtensions.cs",
+    "calls": 8
+  },
+  {
+    "path": "TradePlanDb/TradePlanDbContextExtensions.cs",
+    "calls": 6
+  },
+  {
+    "path": "TradeTickQuoteDb/TradeTickQuoteDbContextExtensions.cs",
+    "calls": 3
+  }
+]

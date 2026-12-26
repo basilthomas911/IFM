@@ -28,6 +28,14 @@ public sealed partial class MarketDataReadMirror
     readonly HashSet<Guid> retiredHosts = [];
     public bool Apply(MarketDataReadSnapshot snapshot)
     {
+        var observed=new List<FuturesMarketSourceObservation>();
+        var accepted=ApplyCore(snapshot,observed);
+        foreach(var publication in observed)PublishSource(publication);
+        if(accepted)PublishHealthSources(snapshot.Contracts);
+        return accepted;
+    }
+    bool ApplyCore(MarketDataReadSnapshot snapshot,List<FuturesMarketSourceObservation> observed)
+    {
         MarketDataSnapshotOrigins.Restore(snapshot);
         lock (gate)
         {
@@ -57,7 +65,7 @@ public sealed partial class MarketDataReadMirror
                 values.SetDatasetHealth(admission, true);
                 identities[state.Dataset] = admission;
             }
-            foreach (var frame in snapshot.CurrentValues) values.AcceptPublication(frame);
+            foreach (var frame in snapshot.CurrentValues){var previous=values.GetDatasetQuerySequence(frame.Dataset);if(values.AcceptPublication(frame)&&PriceObservation(frame,previous) is {} publication)observed.Add(publication);}
             if (snapshot.Status.ValueDate is { } activeDate)
                 foreach (var seed in snapshot.BootstrapPrices ?? []) values.SeedBootstrapPrice(activeDate, seed.Price, seed.Source);
             var option = snapshot.Status.Datasets.SingleOrDefault(x => x.Role == "Options" && x.Lifecycle == "Healthy");
@@ -75,7 +83,11 @@ public sealed partial class MarketDataReadMirror
         }
     }
     public bool Accept(DatasetPublicationEnvelope envelope)
-    { lock (gate) return values.AcceptStreamingPublication(envelope); }
+    {
+        bool accepted;FuturesMarketSourceObservation? publication=null;
+        lock(gate){var previous=values.GetDatasetQuerySequence(envelope.Dataset);accepted=values.AcceptStreamingPublication(envelope);if(accepted)publication=PriceObservation(envelope,previous);}
+        PublishSource(publication);return accepted;
+    }
     public bool NeedsOption(Guid generation, string scope, long version)
     { lock (gate) return generation == optionGeneration && optionChainCache.GetStatus(new(scope, generation)).ChainVersion < version; }
     public void AcceptOption(OptionChainCache.OptionChainPublication publication)

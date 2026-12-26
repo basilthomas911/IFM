@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ifm.invalid/backtesting/v1/TypedValue.v1.schema.json",
+  "title": "TypedValue.v1",
+  "type": "object",
+  "properties": {
+    "type": {
+      "type": "string",
+      "enum": [
+        "Decimal",
+        "Integer",
+        "String",
+        "Boolean",
+        "Timestamp",
+        "Descriptor",
+        "Array"
+      ],
+      "maxLength": 256
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^-?(0|[1-9][0-9]{0,27})(\\.[0-9]{1,28})?$",
+          "format": "decimal-text"
+        },
+        {
+          "type": "integer",
+          "minimum": -1000000000,
+          "maximum": 1000000000
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "Descriptor.v1.schema.json"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "TypedValue.v1.schema.json"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      ]
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "Fraction",
+        "Percentage",
+        "Contracts",
+        "PricePoints",
+        "Ticks",
+        "Nanounits",
+        "Multiplier",
+        "Milliseconds",
+        "Seconds",
+        "Bytes",
+        "Items",
+        "Count",
+        "UtcTimestamp",
+        "Text",
+        "Boolean"
+      ],
+      "maxLength": 256
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "USD"
+      ],
+      "maxLength": 256
+    },
+    "financialRole": {
+      "type": "string",
+      "enum": [
+        "Capital",
+        "ConfiguredEmulatorMargin",
+        "AllocatedFunding",
+        "RiskLimit",
+        "LossLimit",
+        "Notional",
+        "Cash",
+        "Fee",
+        "RealizedPnl",
+        "PointValue"
+      ],
+      "maxLength": 256
+    },
+    "instrument": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    }
+  },
+  "required": [
+    "type",
+    "value",
+    "unit"
+  ],
+  "additionalProperties": false,
+  "maxProperties": 6
+}

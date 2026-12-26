@@ -1,0 +1,17 @@
+using Ifm.FinancialPretradeOwner;
+using Ifm.SnapshotFinancialAggregateAdapter;
+using Ifm.SnapshotFinancialOwnedInvocation;
+using TomasAI.IFM.Application.Backtesting.CaseAccess;
+using TomasAI.IFM.Application.Backtesting.CaseBindings;
+using TomasAI.IFM.Application.Backtesting.CaseControl;
+using TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2;
+public sealed class GeneratedAccessPolicyTests
+{
+ static string Protocol()=>Path.Combine(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory,"../../../../../../")),".artifacts/w04/private/components/f3-financial-pretrade-f3104a8e2fb84ccaa2a3f56930c2525c/runtime/runs/d2787f4abc6c9fec479a96093ed6b166/financial-pretrade-protocol");
+ static CaseAccessPolicy Original()=>WorkerV2Files.ReadJson<CaseAccessPolicy>(Path.Combine(Protocol(),"access-policy.json"),1048576);
+ static CaseAccessPolicy Corrected(){var p=Original();return p with{Rules=p.Rules.Select(r=>r.Capability=="native-process"&&r.Mode=="provision"?r with{Bytes=null,Sha256=null}:r).ToArray()};}
+ [Fact]public void Actual_retained_policy_reproduces_bad_provision_pin(){var p=Original();Assert.Equal("ACCESS.POLICY.RULE_INVALID",Assert.Throws<CaseAccessException>(()=>PretradeAccessAuthor.ValidateShape(p)).Code);var fixedPolicy=Corrected();PretradeAccessAuthor.ValidateShape(fixedPolicy);var launch=Assert.Single(fixedPolicy.Rules,r=>r.Capability=="native-process"&&r.Mode=="provision");Assert.Null(launch.Bytes);Assert.Null(launch.Sha256);Assert.Contains(fixedPolicy.Rules,r=>r.Capability=="native-process"&&r.Mode=="read"&&r.Destination==launch.Destination&&r.Sha256 is not null&&r.Bytes is not null);}
+ [Fact]public void Full_generated_actual_policy_constructs_real_session_before_any_effect(){var e=WorkerV2Files.ReadJson<FinancialOwnedInvocationEnvelope>(Path.Combine(Protocol(),"../financial-inputs/envelope.json"),33554432);var request=WorkerV2Files.ReadJson<RuntimeBindingRequest>(Path.Combine(Protocol(),"runtime-bindings.json"),1048576);var data=WorkerV2Files.ReadJson<FinancialPretradeStaticInputs>(Path.Combine(Protocol(),"static-inputs.json"),1048576) with{AccessPolicy=null!};var subject=Original().Subject;var at=new ControlAttemptAddress(subject.RunId,subject.Generation,subject.SubmittedRequestSha256,subject.ResolvedCaseSha256,subject.ControllerEpoch);var policy=PretradeAccessAuthor.Author(at,request,data,e.Worker.Package,e.Worker.Case);PretradeAccessAuthor.ValidateShape(policy);Assert.Equal(subject,policy.Subject);var archive=Assert.Single(policy.Rules,r=>r.Capability=="native-archive");Assert.Equal("read",archive.Mode);Assert.False(archive.Descendants);Assert.NotNull(archive.Bytes);Assert.NotNull(archive.Sha256);using(var access=new CaseAccessSession(policy,()=>{})){access.Require("native-archive",archive.Destination,"read");}using(var rejected=new CaseAccessSession(policy,()=>{})){Assert.Throws<CaseAccessException>(()=>rejected.Require("native-archive",archive.Destination+".other","read"));}Assert.All(policy.Rules.Where(r=>r.Sha256 is not null),r=>Assert.Equal("read",r.Mode));}
+ [Theory][InlineData("duplicate")][InlineData("mode")][InlineData("nats")]
+ public void Actual_shape_guard_rejects_duplicate_mode_and_nats_defects(string change){var p=Corrected();p=change switch{"duplicate"=>p with{Rules=[..p.Rules,p.Rules[0]]},"mode"=>p with{Rules=[..p.Rules,new("native-process","execute",p.Rules[0].Destination)]},_=>p with{NatsRules=[..p.NatsRules!,new(p.NatsRules![0].Route,"publish",">")]}};Assert.Throws<CaseAccessException>(()=>PretradeAccessAuthor.ValidateShape(p));}
+}

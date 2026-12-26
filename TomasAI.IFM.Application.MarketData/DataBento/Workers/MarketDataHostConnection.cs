@@ -42,8 +42,7 @@ public sealed class MarketDataHostConnection : IAsyncDisposable
     /// <summary>One owned data-plane connection: bounded publication backpressure cannot block control replies.</summary>
     internal async ValueTask<NatsClient> OpenPublicationClientAsync(CancellationToken token)
     {
-        var client = new NatsClient(new NatsOpts { Url = url, Name = "TomasAI.IFM.MarketData.Publications",
-            DrainSubscriptionsOnDispose = false });
+        var client = connections.CreatePublicationClient(url,"TomasAI.IFM.MarketData.Publications");
         try { await client.ConnectAsync().AsTask().WaitAsync(token).ConfigureAwait(false); return client; }
         catch { await client.DisposeAsync().ConfigureAwait(false); throw; }
     }

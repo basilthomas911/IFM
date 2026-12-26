@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><ResearchSourceRoot Condition="'$(ResearchSourceRoot)'==''">../../../.artifacts/research-parity-v15/corpus-source-logical-entry-cap-component-v27</ResearchSourceRoot></PropertyGroup><ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App"/><Reference Include="$(ResearchSourceRoot)/*.dll" Exclude="$(ResearchSourceRoot)/TomasAI.IFM.Application.Contracts.Trade.dll;$(ResearchSourceRoot)/TomasAI.IFM.Domain.Trade.dll;$(ResearchSourceRoot)/TomasAI.IFM.Application.Api.Server.Core.dll"/><Reference Include="$(ResearchSourceRoot)/TomasAI.IFM.Domain.Trade.dll"/><Reference Include="$(ResearchSourceRoot)/TomasAI.IFM.Application.Api.Server.Core.dll"/><Reference Include="../../../.artifacts/research-parity/comparison-cli-v4/ResearchLifecycleComparison.dll"/><Reference Include="$(ResearchSourceRoot)/TomasAI.IFM.Application.Contracts.Trade.dll"/><Reference Include="../../../.artifacts/research-parity/policy-quote-immutable-v1/ResearchPolicyProjection.dll"/><Compile Include="../../../TomasAI.IFM.Application.Backtesting.Research.Runner/ResearchLegacyExecution.cs" Link="ResearchLegacyExecution.cs"/></ItemGroup></Project>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

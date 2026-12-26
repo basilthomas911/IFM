@@ -289,8 +289,15 @@ impl eframe::App for App {
                 self.backtesting.apply(publication);
             }
         }
+        // Post-replay save is not paced by which workspace pane is visible.
+        self.backtesting.flush_queued_result_action(self.backtesting_tx.as_ref());
         if self.backtesting_mode {
-            self.status = self.backtesting.shell_status();
+            let status=self.backtesting.shell_status();
+            if self.status!=status {
+                ifm_ui_egui::backtesting::observation::append_status_rows(&mut self.shell.sidebar_snapshot.status_rows,
+                    vec![ifm_ui_egui::sidebar::StatusRow { id:format!("backtesting-status:{}:{status}",self.backtesting.status.current_run.as_ref().map(|r|r.run_id.as_str()).unwrap_or("controller")),time:chrono::Local::now().format("%I:%M:%S%.3f %p").to_string(),message:status.clone() }]);
+                self.status=status;
+            }
             let endpoint_live = self.backtesting.status.worker.is_some();
             if self.backtesting_endpoint_live && !endpoint_live {
                 self.shell.dashboard.feed_running = None;
@@ -299,7 +306,6 @@ impl eframe::App for App {
                     "The run worker is no longer available; retained observations are historical."
                         .into();
                 self.shell.sidebar_snapshot.feed_control.active = false;
-                self.shell.sidebar_snapshot.status_rows.clear();
             }
             self.backtesting_endpoint_live = endpoint_live;
             let identity = self
@@ -313,7 +319,9 @@ impl eframe::App for App {
                 self.backtesting_observation_sequence = 0;
                 self.snapshot = None;
                 self.shell.dashboard = Default::default();
+                let history=std::mem::take(&mut self.shell.sidebar_snapshot.status_rows);
                 self.shell.sidebar_snapshot = Default::default();
+                self.shell.sidebar_snapshot.status_rows=history;
                 self.shell.dashboard.status =
                     "Waiting for this run's read-only publications.".into();
             }
@@ -324,9 +332,13 @@ impl eframe::App for App {
                 if let Some(observed) = &self.backtesting.readonly {
                     match ifm_ui_egui::backtesting::observation::decode_shell_publication(observed)
                     {
-                        Ok((snapshot, dashboard, sidebar)) => {
+                        Ok((snapshot, mut dashboard, mut sidebar)) => {
                             self.snapshot = Some(snapshot);
+                            dashboard.market_charts=std::mem::take(&mut self.shell.dashboard.market_charts);
                             self.shell.dashboard = dashboard;
+                            let mut history=std::mem::take(&mut self.shell.sidebar_snapshot.status_rows);
+                            ifm_ui_egui::backtesting::observation::append_status_rows(&mut history,std::mem::take(&mut sidebar.status_rows));
+                            sidebar.status_rows=history;
                             self.shell.sidebar_snapshot = sidebar;
                         }
                         Err(error) => self.backtesting.projection_error = error,
@@ -334,6 +346,13 @@ impl eframe::App for App {
                 }
                 self.backtesting_observation_sequence = self.backtesting.readonly_sequence;
                 backtesting_charts_changed = true;
+            }
+            if self.backtesting.status.execution_profile=="ResidentInMemory" && self.backtesting.workspace_mode==ifm_ui_egui::backtesting::workspace_mode::BacktestMode::Application {
+                if self.backtesting.status.save_state=="Discarded"{self.shell.dashboard.market_charts.retain(|key,_|!matches!(key.as_str(),"ES"|"ES-BB"|"VX"));}
+                ifm_ui_egui::backtesting::observation::append_status_rows(&mut self.shell.sidebar_snapshot.status_rows,self.backtesting.resident.console.clone());
+                self.shell.dashboard.status=self.backtesting.shell_status();
+                self.shell.dashboard.feed_health_reason="Saved-data in-memory replay; no live feed or broker is started.".into();
+                if let Some(page)=&self.backtesting.charts.page {if let Err(error)=ifm_ui_egui::backtesting::observation::resident_outlook(&mut self.shell.dashboard,page){self.shell.dashboard.outlook_status=error;}}else{self.shell.dashboard.outlook.clear();self.shell.dashboard.outlook_cells.clear();self.shell.dashboard.outlook_status="Market Outlook: waiting for this run's saved observation.".into();}
             }
             if self.backtesting.workspace_mode
                 == ifm_ui_egui::backtesting::workspace_mode::BacktestMode::Research
@@ -351,18 +370,22 @@ impl eframe::App for App {
             }) {
                 for key in ["ES", "ES-BB", "VX"] {
                     if let Some(chart) = page.charts.get(key) {
+                        if let Ok(chart)=ifm_ui_egui::backtesting::observation::shell_chart(chart) {
                         self.shell
                             .dashboard
                             .market_charts
-                            .insert(key.into(), chart.clone());
+                            .insert(key.into(), chart);
+                        }
                     }
                 }
                 for (key, tab) in [("price", "ES"), ("bollinger", "ES-BB"), ("vx", "VX")] {
                     if let Some(chart) = page.charts.get(key) {
+                        if let Ok(chart)=ifm_ui_egui::backtesting::observation::shell_chart(chart) {
                         self.shell
                             .dashboard
                             .market_charts
-                            .insert(tab.into(), chart.clone());
+                            .insert(tab.into(), chart);
+                        }
                     }
                 }
             }
@@ -1535,3 +1558,4 @@ mod error_dialog_tests {
         assert_eq!(dialogs.message(), Some("Invalid order"));
     }
 }
+

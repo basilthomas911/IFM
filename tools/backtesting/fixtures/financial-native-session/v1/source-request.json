@@ -1,0 +1,52 @@
+{
+  "RunId": "913ad66a-c85c-4dee-9266-5fd1a6c424ba",
+  "Generation": 1,
+  "ControllerEpoch": 1,
+  "NativeEpoch": "e9348f88-49bb-884d-8b29-263a20db8a7d",
+  "SubmittedRequestSha256": "4c04912d5ca031c91fb3678291cb2782c3c7344f72854eee689635e2540f6b10",
+  "CaseSha256": "4c04912d5ca031c91fb3678291cb2782c3c7344f72854eee689635e2540f6b10",
+  "Executable": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp16\\owned-native-composition-v1-20261220T013610470824Z\\native\\ifm-backtesting-market-data-sessions.exe",
+    "Bytes": 4218880,
+    "Sha256": "4602fd324e4b8abbab7c8bdd8b836448c1701dc827fb8e40e6f414c415ba27d4"
+  },
+  "Archive": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp16\\owned-native-composition-v1-20261220T013610470824Z\\inputs\\source.dbn",
+    "Bytes": 629408,
+    "Sha256": "2b3f567db499cd021a9b9b22f8374e4dfb7eeeb1348c131f0c08e97a055ac54d"
+  },
+  "Dataset": "GLBX.MDP3",
+  "MutableDirectory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp16\\native-mapping-owned-recipe-v9\\owned-mutable",
+  "Source": {
+    "SourceId": "ES.MBP10",
+    "Source": 1,
+    "Instrument": 10252,
+    "Publisher": 1,
+    "Contract": "ES20261218",
+    "ValueDate": "2026-11-04",
+    "TickNanounits": 250000000,
+    "MaximumFrames": 4096,
+    "MaximumTimerCallbacks": 128,
+    "PhysicalStallMilliseconds": 10000
+  },
+  "InitialUtc": "2026-11-03T23:00:00+00:00",
+  "BusinessStartUtc": "2026-11-04T14:25:00.1+00:00",
+  "EndExclusiveUtc": "2026-11-04T14:38:00+00:00",
+  "MaximumArchiveBytes": 1048576,
+  "MaximumPrefixFrames": 4096,
+  "MaximumBusinessFrames": 4096,
+  "ProviderSymbol": "ESZ6",
+  "OriginalDefinitions": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp16\\owned-native-composition-v1-20261220T013610470824Z\\inputs\\es-definitions.zst",
+    "Bytes": 937,
+    "Sha256": "b72cf468651dcdd7ef5fe8e7b025533c58256bc65eaae8542727d11c43ae4327"
+  },
+  "PreparedDefinitions": {
+    "Dataset": "GLBX.MDP3",
+    "SourceSha256": "b72cf468651dcdd7ef5fe8e7b025533c58256bc65eaae8542727d11c43ae4327",
+    "PreparedPath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp16\\owned-native-composition-v1-20261220T013610470824Z\\inputs\\es-definitions.prepared.jsonl",
+    "PreparedLength": 114100,
+    "PreparedSha256": "a9d81dbc24e14c233e2c278aa85cdd343896ef2382c69166eb3ac96f59e9cbb5"
+  },
+  "PublishedMaximumQuoteAgeTicks": 50000000
+}

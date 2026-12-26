@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><IsPackable>false</IsPackable><CandidateCoreComponentDirectory>C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\.artifacts\sp11a\bootstrap-candidate-v13-20261220T0015387538112Z\worker</CandidateCoreComponentDirectory></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../SnapshotNormalQualificationHost/SnapshotNormalQualificationHost.csproj" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="$(CandidateCoreComponentDirectory)/*.dll" />
+    <None Include="$(CandidateCoreComponentDirectory)/*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.8.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageReference Include="NSubstitute" Version="6.0.0" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+<ItemGroup><Reference Include="TomasAI.IFM.Application.Backtesting.CaseResources"><HintPath>C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\.artifacts\sp11a\bootstrap-candidate-v13-20261220T0015387538112Z\controller\TomasAI.IFM.Application.Backtesting.CaseResources.dll</HintPath></Reference><None Include="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\.artifacts\sp11a\bootstrap-candidate-v13-20261220T0015387538112Z\controller\TomasAI.IFM.Application.Backtesting.CaseResources.dll" Link="TomasAI.IFM.Application.Backtesting.CaseResources.dll" CopyToOutputDirectory="PreserveNewest"/></ItemGroup></Project>

@@ -28,13 +28,24 @@ public sealed partial class EsDailyPaperOwner(IServiceProvider services, IHostEn
     FinancialAuthorityPreparationStore financial, Func<FinancialAuthorityPreparation> preparation,
     DevelopmentTradingPortfolioOptions options, IntrinsicTimeStrategyWorkflowOptions workflow,
     EsDailyDeploymentStore deployments, ISequenceIdApi identifiers, TimeProvider clock, ILogger<EsDailyPaperOwner> logger,
-    EsDailyReplayExecutionBinding? replay = null)
+    EsDailyReplayExecutionBinding? replay = null, IEsDailyOriginalJournalReaderFactory? originalJournalReaders = null)
     : BackgroundService
 {
+    // Preserve the qualified constructor ABI for already-compiled normal callers.
+    public EsDailyPaperOwner(IServiceProvider services, IHostEnvironment environment, ITradeBroker broker,
+        IActorSupervisor supervisor, IParameterSetsApi parameters, IDbContextFactory databases, IPostgresEventTransaction tx,
+        FinancialAuthorityPreparationStore financial, Func<FinancialAuthorityPreparation> preparation,
+        DevelopmentTradingPortfolioOptions options, IntrinsicTimeStrategyWorkflowOptions workflow,
+        EsDailyDeploymentStore deployments, ISequenceIdApi identifiers, TimeProvider clock, ILogger<EsDailyPaperOwner> logger,
+        EsDailyReplayExecutionBinding? replay)
+        : this(services,environment,broker,supervisor,parameters,databases,tx,financial,preparation,options,workflow,deployments,identifiers,clock,logger,replay,null) { }
+    IEsDailyBoundedOriginalJournalReader OriginalSnapshotJournal(EsDailyJournalReadLimits limits)
+        => originalJournalReaders?.Create(limits) ?? new EsDailyBoundedOriginalJournalReader(databases, limits);
     readonly SemaphoreSlim gate = new(1,1);
     sealed record Active(EsDailySessionEntityId Id, ParameterVersionRef Publication, EsDailyExecutionGrant Grant,
         EsDailyExecutionSession Session, DateTime Flatten, EsDailyPaperRoute Route, Func<CancellationToken,Task<EsDailyExecutionSession>> Start);
     volatile Active? running;
+    EsDailyExecutionSession? failedSnapshotStartupSession;
     public string? Failure { get; private set; }
     public bool Ready => running?.Session.IsReady == true && workflow.SubmissionRoute == running.Route && Failure == null;
     public DateOnly? SessionDate => running?.Id.Date;
@@ -73,13 +84,18 @@ public sealed partial class EsDailyPaperOwner(IServiceProvider services, IHostEn
         return envelope;
     }
 
-    public async Task<bool> EnsureAsync(AssignedEsDailyPublicationBundle bundle,EsDailySessionEntityId id,
+    public Task<bool> EnsureAsync(AssignedEsDailyPublicationBundle bundle,EsDailySessionEntityId id,
         DateTime open,DateTime flatten,CancellationToken token,ActivateEsDailySessionCommand? candidate = null)
+        => EnsureCoreAsync(bundle,id,open,flatten,token,candidate,false);
+
+    async Task<bool> EnsureCoreAsync(AssignedEsDailyPublicationBundle bundle,EsDailySessionEntityId id,
+        DateTime open,DateTime flatten,CancellationToken token,ActivateEsDailySessionCommand? candidate,bool snapshotBootstrap)
     {
         var root = bundle.Root!;
         if (replay is not null && ReplayEvidence is { Retired:true } completed && completed.Session == id) return false;
         var enabled = root.Parameters is EsDailyPortfolioParameterValue { Value.SingleActorExecution.Enabled: true };
         var replayBound = environment.IsEnvironment("Backtesting") && replay is not null && ReferenceEquals(replay.Clock,clock);
+        if(snapshotBootstrap)RequireSnapshotBootstrapBinding(id);
         if (!replayBound && (!environment.IsDevelopment() || !File.Exists(EsDailyExecutionPlan.FilePath)))
         {
             if (enabled) throw new InvalidOperationException("ES_DAILY.MISSING_PLAN");
@@ -93,7 +109,8 @@ public sealed partial class EsDailyPaperOwner(IServiceProvider services, IHostEn
         var plan = replayBound ? replay!.Plan ?? throw new InvalidOperationException("BACKTEST.EXECUTION.PLAN_REQUIRED")
             : JsonSerializer.Deserialize<EsDailyExecutionPlan>(await File.ReadAllTextAsync(EsDailyExecutionPlan.FilePath,token))!;
         var now = clock.GetUtcNow().UtcDateTime;
-        if (!enabled && !plan.CanActivate(id,now,open,flatten,candidate != null,false)) return false;
+        if (!enabled && !(snapshotBootstrap ? plan.CanBindSession(id,now,open,flatten)
+            : plan.CanActivate(id,now,open,flatten,candidate != null,false))) return false;
         if (!plan.Automatic || id.ScopeId != plan.SetId || id.Contract != plan.Contract || id.Date < plan.FirstSession ||
             id.Date > DateOnly.ParseExact(plan.Contract[2..],"yyyyMMdd",System.Globalization.CultureInfo.InvariantCulture) ||
             now < open.AddHours(-15.5) || now >= flatten && !enabled)
@@ -183,6 +200,7 @@ public sealed partial class EsDailyPaperOwner(IServiceProvider services, IHostEn
         }
         catch (Exception error)
         {
+            if(snapshotBootstrap&&error is EsDailyExecutionStartupCleanupException failed)failedSnapshotStartupSession=failed.ActualSession;
             Failure = error.GetType().Name;
             logger.LogError(error,"ES Daily paper session preparation failed for {Date}",id.Date);
             throw;

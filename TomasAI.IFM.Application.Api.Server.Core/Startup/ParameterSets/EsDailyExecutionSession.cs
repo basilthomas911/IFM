@@ -40,12 +40,17 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
     public Exception? Failure => Volatile.Read(ref refreshFailure) ?? buffer.LastFailure;
     EsDailyExecutionNatsSubscription? subscription;
     int active;
+    bool closingRecoveryOnly;
+    readonly ITradeBroker recoveryBroker;
+    readonly int recoveryMaximumRecords;
+    readonly TimeSpan recoveryEvidenceAge;
     EsDailyExecutionCommandProducer Producer { get; }
 
     /// <summary>Typed in-process entry. The actor is the sole admission and acknowledgment authority.</summary>
     public ValueTask<EsDailySubmissionResult> SubmitOpeningAsync(ExecuteRiskManagementPipelineCommand calculation,
         EsDailyExecutionPolicy policy)
     {
+        if (closingRecoveryOnly) return Rejected("RecoveryCloseOnly");
         if (!IsReady) return Rejected("SessionNotReady");
         if (!Producer.TryCreateOpening(calculation, policy, out var opening, out var reason)) return Rejected(reason);
         return actor.TryExecute(opening!);
@@ -63,6 +68,30 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
 
     static ValueTask<EsDailySubmissionResult> Rejected(string reason)
         => ValueTask.FromResult(new EsDailySubmissionResult(Guid.Empty, Guid.Empty, "Rejected", reason));
+    /// <summary>Dispatches the exact frozen request without recalculating eligibility.</summary>
+    public ValueTask<EsDailySubmissionResult> SubmitPreparedOpeningAsync(SubmitEsDailyOpeningCommand command,
+        CancellationToken cancellationToken)
+    {
+        if (closingRecoveryOnly) return Rejected("RecoveryCloseOnly");
+        ArgumentNullException.ThrowIfNull(command);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (!IsReady || command.OwnerGeneration != grant.OwnerGeneration || command.EntityId.Value != grant.Lane
+            || command.Proposal is not { } proposal || proposal.Contract != grant.ExactContract
+            || proposal.PolicyHash != grant.PolicyHash || command.OrderId != 0 || command.TradeId != 0)
+            return Rejected("PreparedOpeningOwnerMismatchOrUnavailable");
+        return actor.TryExecute(command);
+    }
+    /// <summary>The effect-policy gate has already accepted this exact strategy intent.
+    /// Real grant binding and financial admission begin here, outside the decision-only collector.</summary>
+    public ValueTask<EsDailySubmissionResult> SubmitSnapshotOpeningAsync(EsDailySnapshotRiskInputEnvelope request,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (closingRecoveryOnly) return Rejected("RecoveryCloseOnly");
+        if (!IsReady) return Rejected("SessionNotReady");
+        if (!Producer.TryPrepareEnvelope(request, out var command, out var reason)) return Rejected(reason);
+        return SubmitPreparedOpeningAsync(command!, cancellationToken);
+    }
     public long DurableRevision => buffer.DurableRevision;
     public bool ReplayCoordinated => clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity;
     public long OwnerEpoch { get; private set; }
@@ -77,6 +106,7 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
     {
         this.grant = grant;
         this.clock = clock;
+        recoveryBroker=broker;recoveryMaximumRecords=profile.BrokerRecoveryMaximumRecords;recoveryEvidenceAge=TimeSpan.FromMilliseconds(profile.MaximumEvidenceAgeMilliseconds);
         workers = [new(closes, profile.IdentifierLowWatermark), new(openings, profile.IdentifierLowWatermark),
             new(trades, profile.IdentifierLowWatermark)];
         timeout = TimeSpan.FromSeconds(profile.ShutdownDeadlineSeconds);
@@ -90,16 +120,35 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
             }, permit, bootstrap, evaluator, logger, clock);
     }
 
-    public static async Task<EsDailyExecutionSession> StartAsync(EsDailySingleActorExecutionProfile profile,
+    public static Task<EsDailyExecutionSession> StartAsync(EsDailySingleActorExecutionProfile profile,
         EsDailyExecutionGrant grant, Guid attempt, ICommandActorContext<EsDailyTradeExecutionCommandActor> context,
         ActorSystemBootstrap bootstrap, ITradeBroker broker, ISequenceIdApi identifiers, IEsDailyPortfolioRiskEvaluator evaluator,
         ILogger<EsDailyTradeExecutionCommandActor> logger, EsDailyExecutionEventStore store,
         EsDailySubmissionRecoveryStore recovery, INatsConnection connection,
         Func<IReadOnlyList<EsDailyTradeExecutionChangedEvent>, CancellationToken, Task> publishCommitted,
         CancellationToken token, TimeProvider? businessClock = null, IReplayBusinessScheduler? scheduler = null)
+        => StartCoreAsync(profile,grant,attempt,context,bootstrap,broker,identifiers,evaluator,logger,store,recovery,connection,publishCommitted,token,businessClock,scheduler,false);
+
+    public static Task<EsDailyExecutionSession> StartClosingRecoveryAsync(EsDailySingleActorExecutionProfile profile,
+        EsDailyExecutionGrant grant, Guid attempt, ICommandActorContext<EsDailyTradeExecutionCommandActor> context,
+        ActorSystemBootstrap bootstrap, ITradeBroker broker, ISequenceIdApi identifiers, IEsDailyPortfolioRiskEvaluator evaluator,
+        ILogger<EsDailyTradeExecutionCommandActor> logger, EsDailyExecutionEventStore store,
+        EsDailySubmissionRecoveryStore recovery, INatsConnection connection,
+        Func<IReadOnlyList<EsDailyTradeExecutionChangedEvent>, CancellationToken, Task> publishCommitted,
+        CancellationToken token, TimeProvider? businessClock = null, IReplayBusinessScheduler? scheduler = null, EsDailyTradeExecutionCheckpointEvent? originalRecoveryCheckpoint = null)
+        => StartCoreAsync(profile,grant,attempt,context,bootstrap,broker,identifiers,evaluator,logger,store,recovery,connection,publishCommitted,token,businessClock,scheduler,true,originalRecoveryCheckpoint);
+
+    static async Task<EsDailyExecutionSession> StartCoreAsync(EsDailySingleActorExecutionProfile profile,
+        EsDailyExecutionGrant grant, Guid attempt, ICommandActorContext<EsDailyTradeExecutionCommandActor> context,
+        ActorSystemBootstrap bootstrap, ITradeBroker broker, ISequenceIdApi identifiers, IEsDailyPortfolioRiskEvaluator evaluator,
+        ILogger<EsDailyTradeExecutionCommandActor> logger, EsDailyExecutionEventStore store,
+        EsDailySubmissionRecoveryStore recovery, INatsConnection connection,
+        Func<IReadOnlyList<EsDailyTradeExecutionChangedEvent>, CancellationToken, Task> publishCommitted,
+        CancellationToken token, TimeProvider? businessClock, IReplayBusinessScheduler? scheduler,bool closingRecoveryOnly,EsDailyTradeExecutionCheckpointEvent? originalRecoveryCheckpoint=null)
     {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(publishCommitted);
+        if(closingRecoveryOnly && originalRecoveryCheckpoint is null)throw new InvalidDataException("ES_DAILY.CLOSING_RECOVERY.ORIGINAL_CHECKPOINT_REQUIRED");
         var clock = businessClock ?? TimeProvider.System;
         if (clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity &&
             (scheduler is null || !ReferenceEquals(scheduler.BusinessClock, clock)))
@@ -124,7 +173,7 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
         if (ReferenceEquals(openings, closes) || openings.Sequence != SequenceName.Trade_OrderId ||
             closes.Sequence != SequenceName.Trade_OrderId || trades.Sequence != SequenceName.Trade_TradeId)
             throw new InvalidOperationException("ES_DAILY.EXECUTION_IDENTIFIER_POOLS_INVALID");
-        var session = new EsDailyExecutionSession(profile, grant, context, bootstrap, broker, openings, closes, trades, evaluator, logger, clock);
+        var session = new EsDailyExecutionSession(profile, grant, context, bootstrap, broker, openings, closes, trades, evaluator, logger, clock) { closingRecoveryOnly = closingRecoveryOnly };
         try
         {
             // Take the lane lock before reading history or advancing broker ownership.
@@ -144,8 +193,11 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
                 store.CommitAsync(grant.Lane, events, publishCommitted, ct), session.lifetime.Token);
             if (!session.actor.RestorePreparedHistory(checkpoint, [], state.Revision, session.permit).Success)
                 throw new InvalidOperationException("ES_DAILY.OWNER_RESTORE_FAILED");
+            checkpoint = await EsDailyGrantRecoveryCheckpoint.PrepareAsync(grant,state,clock.GetUtcNow().UtcDateTime,
+                recovery.ReadRetirementAsync,async (command,ct)=>{session.Control(command);await session.FlushAsync(ct).ConfigureAwait(false);},
+                ct=>store.LoadAsync(grant.Lane,ct),token).ConfigureAwait(false);
             var evidence = await recovery.CaptureFromCurrentOwnerAsync(grant, attempt,
-                profile.BrokerRecoveryMaximumRecords, checkpoint, token).ConfigureAwait(false);
+                profile.BrokerRecoveryMaximumRecords, closingRecoveryOnly ? originalRecoveryCheckpoint : checkpoint, token).ConfigureAwait(false);
             session.OwnerEpoch = evidence.BrokerOwnerEpoch;
             session.Control(new AdoptEsDailySubmissionRecoveryCommand
             {
@@ -169,15 +221,14 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
                 BrokerOwnerEpoch = evidence.BrokerOwnerEpoch, RecoveryCommitRevision = evidence.BrokerCommitRevision
             });
             await session.FlushAsync(token).ConfigureAwait(false);
-            session.subscription = await EsDailyExecutionNatsSubscription.StartAsync(connection, session.actor,
+            if (!closingRecoveryOnly) session.subscription = await EsDailyExecutionNatsSubscription.StartAsync(connection, session.actor,
                 grant.Lane, session.lifetime.Token).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             session.PublishEvidence(evidence.Exposure, age);
             if (scheduler is not null)
             {
                 session.schedules.Add(scheduler.Schedule("EsDailyExecution.Refill", TimeSpan.Zero, TimeSpan.FromMilliseconds(250), ct => new ValueTask(session.RefillOnceAsync(ct))));
-                session.schedules.Add(scheduler.Schedule("EsDailyExecution.Exposure", TimeSpan.Zero,
-                    TimeSpan.FromMilliseconds(Math.Max(1, age.TotalMilliseconds / 3)),
+                session.schedules.Add(ScheduleExposureRefresh(scheduler, age,
                     ct => new ValueTask(session.RefreshOnceAsync(broker, profile.BrokerRecoveryMaximumRecords, age, ct))));
             }
             else
@@ -188,11 +239,19 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
             Volatile.Write(ref session.active, 1);
             return session;
         }
-        catch
+        catch (Exception primary)
         {
-            await session.DisposeAsync().ConfigureAwait(false);
+            try { await session.DisposeAsync().ConfigureAwait(false); }
+            catch(Exception cleanup) { throw new EsDailyExecutionStartupCleanupException(session,primary,cleanup); }
             throw;
         }
+    }
+
+    internal static IDisposable ScheduleExposureRefresh(IReplayBusinessScheduler scheduler,TimeSpan age,Func<CancellationToken,ValueTask> refresh)
+    {
+        var period=TimeSpan.FromMilliseconds(Math.Max(1,age.TotalMilliseconds/3));
+        // Initial exposure was published above; match PeriodicTimer's first tick.
+        return scheduler.Schedule("EsDailyExecution.Exposure",period,period,refresh);
     }
 
     void PublishEvidence(EsDailyExposureEvidence value, TimeSpan age)
@@ -259,6 +318,13 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
 
     public Task DrainCommittedAsync(CancellationToken token) => FlushAsync(token);
 
+    public async Task RefreshClosingRecoveryAsync(CancellationToken token)
+    {
+        if(!closingRecoveryOnly)throw new InvalidOperationException("ES_DAILY.EXPLICIT_CLOSING_RECOVERY_REQUIRED");
+        await RefreshOnceAsync(recoveryBroker,recoveryMaximumRecords,recoveryEvidenceAge,token).ConfigureAwait(false);
+        if(Failure is{} failure)throw new InvalidOperationException("ES_DAILY.CLOSING_RECOVERY_EXPOSURE_REFRESH_FAILED",failure);
+    }
+
     async Task FlushAsync(CancellationToken token)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
@@ -314,3 +380,8 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
         lifetime.Dispose();
     }
 }
+
+/// <summary>Retains the genuine allocated session when its startup cleanup could not join.</summary>
+public sealed class EsDailyExecutionStartupCleanupException(EsDailyExecutionSession session,Exception primary,Exception cleanup)
+    :Exception("ES_DAILY.STARTUP.ACTUAL_SESSION_CLEANUP_UNJOINED",new AggregateException(primary,cleanup))
+{ public EsDailyExecutionSession ActualSession { get; }=session; }

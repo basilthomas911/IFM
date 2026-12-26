@@ -1,0 +1,304 @@
+{
+  "encodingVersion": "EsDailyCanonical.v1",
+  "origin": "Independent Python math.nextafter/struct; no C# encoder or strategy outputs",
+  "scope": "Original binary64 input fidelity at selected Morning Bull boundaries; not evaluator policy qualification",
+  "vectors": [
+    {
+      "name": "MorningBull.Guard.AtrRatioQ40.Below",
+      "cutoffBitsHex": "3fe4c2dd26f5112b",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fe4c2dd26f5112a"
+      },
+      "relation": "Below",
+      "expectedHex": "463fe4c2dd26f5112a",
+      "expectedSha256": "733b34a42db45689814058b87e4bc9166b25f11ac94412f86d65a8e9e48e8b9f"
+    },
+    {
+      "name": "MorningBull.Guard.AtrRatioQ40.Equal",
+      "cutoffBitsHex": "3fe4c2dd26f5112b",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fe4c2dd26f5112b"
+      },
+      "relation": "Equal",
+      "expectedHex": "463fe4c2dd26f5112b",
+      "expectedSha256": "6a15af4eed0201b1dce6a6dbe8b91245dc093a06d0af1413dbcdf7de323ad968"
+    },
+    {
+      "name": "MorningBull.Guard.AtrRatioQ40.Above",
+      "cutoffBitsHex": "3fe4c2dd26f5112b",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fe4c2dd26f5112c"
+      },
+      "relation": "Above",
+      "expectedHex": "463fe4c2dd26f5112c",
+      "expectedSha256": "0d4dede194d060f785022330c464c25694d1613e54657330fb650e20528578f5"
+    },
+    {
+      "name": "MorningBull.Guard.ReversalEfficiencyQ40.Below",
+      "cutoffBitsHex": "3fa37ab19e118048",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fa37ab19e118047"
+      },
+      "relation": "Below",
+      "expectedHex": "463fa37ab19e118047",
+      "expectedSha256": "571f8d41367af9e164430ae4ade870ea3f4625832e490c732350e817097f71c2"
+    },
+    {
+      "name": "MorningBull.Guard.ReversalEfficiencyQ40.Equal",
+      "cutoffBitsHex": "3fa37ab19e118048",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fa37ab19e118048"
+      },
+      "relation": "Equal",
+      "expectedHex": "463fa37ab19e118048",
+      "expectedSha256": "6544e06400412e0c91ec5375351ebd331efd3fa30b2a7c91c77241260f0beaeb"
+    },
+    {
+      "name": "MorningBull.Guard.ReversalEfficiencyQ40.Above",
+      "cutoffBitsHex": "3fa37ab19e118048",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fa37ab19e118049"
+      },
+      "relation": "Above",
+      "expectedHex": "463fa37ab19e118049",
+      "expectedSha256": "c794884e047fbc34160c9c90665e0262a982b601d577eb7016a7426988a73749"
+    },
+    {
+      "name": "MorningBull.Guard.VwapDistanceTQ80.Below",
+      "cutoffBitsHex": "3fe496aafb648a3e",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fe496aafb648a3d"
+      },
+      "relation": "Below",
+      "expectedHex": "463fe496aafb648a3d",
+      "expectedSha256": "973f4cde68c8bd816c8bd9915f5ca8384dc2a4c81b94554356aed987adcf5b29"
+    },
+    {
+      "name": "MorningBull.Guard.VwapDistanceTQ80.Equal",
+      "cutoffBitsHex": "3fe496aafb648a3e",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fe496aafb648a3e"
+      },
+      "relation": "Equal",
+      "expectedHex": "463fe496aafb648a3e",
+      "expectedSha256": "84ac4ae9b08f1622c58907520d42fb5e61b2bbb6bb0114d134e5c9f19f2c428d"
+    },
+    {
+      "name": "MorningBull.Guard.VwapDistanceTQ80.Above",
+      "cutoffBitsHex": "3fe496aafb648a3e",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fe496aafb648a3f"
+      },
+      "relation": "Above",
+      "expectedHex": "463fe496aafb648a3f",
+      "expectedSha256": "fd1e2b70c1ddecb3142bfc9e7aa4a6efac04748070783aedb9e22ab716170225"
+    },
+    {
+      "name": "MorningBull.Guard.RthReturnTQ80.Below",
+      "cutoffBitsHex": "3ff6e147ae147ae3",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3ff6e147ae147ae2"
+      },
+      "relation": "Below",
+      "expectedHex": "463ff6e147ae147ae2",
+      "expectedSha256": "e3fc950f78f03da79bc25076cb0ae8e05c863b08574b0b0219328aad83ec299a"
+    },
+    {
+      "name": "MorningBull.Guard.RthReturnTQ80.Equal",
+      "cutoffBitsHex": "3ff6e147ae147ae3",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3ff6e147ae147ae3"
+      },
+      "relation": "Equal",
+      "expectedHex": "463ff6e147ae147ae3",
+      "expectedSha256": "3e7716c9bd2ef0969598384809c63bf3b57c495f5bf4754f512a318db771bece"
+    },
+    {
+      "name": "MorningBull.Guard.RthReturnTQ80.Above",
+      "cutoffBitsHex": "3ff6e147ae147ae3",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3ff6e147ae147ae4"
+      },
+      "relation": "Above",
+      "expectedHex": "463ff6e147ae147ae4",
+      "expectedSha256": "6ea1476057213171b945b2adcf64d2dbeca0035867f5947466ce7ddb5e73d138"
+    },
+    {
+      "name": "MorningBull.Guard.First15DownsideTQ60.Below",
+      "cutoffBitsHex": "3fc3333333333333",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fc3333333333332"
+      },
+      "relation": "Below",
+      "expectedHex": "463fc3333333333332",
+      "expectedSha256": "8e2058ad9ef085abb270dc5fd5606e443e401cfa62660e402abb79f133307854"
+    },
+    {
+      "name": "MorningBull.Guard.First15DownsideTQ60.Equal",
+      "cutoffBitsHex": "3fc3333333333333",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fc3333333333333"
+      },
+      "relation": "Equal",
+      "expectedHex": "463fc3333333333333",
+      "expectedSha256": "5bfb3d01651707375e8849d7f3bb184ac6d5094ab4c50591cba596745921e342"
+    },
+    {
+      "name": "MorningBull.Guard.First15DownsideTQ60.Above",
+      "cutoffBitsHex": "3fc3333333333333",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fc3333333333334"
+      },
+      "relation": "Above",
+      "expectedHex": "463fc3333333333334",
+      "expectedSha256": "e2d7401b4bc12d04920a75b039478bd2689198c5e8d0c2481736575b940a4cbd"
+    },
+    {
+      "name": "MorningBull.H2.Severity.Below",
+      "cutoffBitsHex": "3fe0000000000000",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fdfffffffffffff"
+      },
+      "relation": "Below",
+      "expectedHex": "463fdfffffffffffff",
+      "expectedSha256": "d3932d0cf8f41c2097f51d89887f53be176325eaafeee51cd99ca2cc8c2a5765"
+    },
+    {
+      "name": "MorningBull.H2.Severity.Equal",
+      "cutoffBitsHex": "3fe0000000000000",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fe0000000000000"
+      },
+      "relation": "Equal",
+      "expectedHex": "463fe0000000000000",
+      "expectedSha256": "d40511cc46a971a50c22452d969b36762d95a0ad943b961c7d429c772e9d33de"
+    },
+    {
+      "name": "MorningBull.H2.Severity.Above",
+      "cutoffBitsHex": "3fe0000000000000",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fe0000000000001"
+      },
+      "relation": "Above",
+      "expectedHex": "463fe0000000000001",
+      "expectedSha256": "d1844de84cdf879cb98e3e6669e86eaa23dc049a0a474e07a4f52fa13be77b0f"
+    },
+    {
+      "name": "MorningBull.Pressure.Activity.Below",
+      "cutoffBitsHex": "3ff0000000000000",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fefffffffffffff"
+      },
+      "relation": "Below",
+      "expectedHex": "463fefffffffffffff",
+      "expectedSha256": "f6bd7b42b04fde27aa96d3419a59b569f018249e52f473b1539beb70ce1135ee"
+    },
+    {
+      "name": "MorningBull.Pressure.Activity.Equal",
+      "cutoffBitsHex": "3ff0000000000000",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3ff0000000000000"
+      },
+      "relation": "Equal",
+      "expectedHex": "463ff0000000000000",
+      "expectedSha256": "0de29df33517827b4a9d2f3fb02cba01c2ebae2699afa1f055c7be27ee602733"
+    },
+    {
+      "name": "MorningBull.Pressure.Activity.Above",
+      "cutoffBitsHex": "3ff0000000000000",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3ff0000000000001"
+      },
+      "relation": "Above",
+      "expectedHex": "463ff0000000000001",
+      "expectedSha256": "60a2700fb49af9d8ec871793ce02bbb420d0328a5b316e7fd6ee85bc2277f4c4"
+    },
+    {
+      "name": "MorningBull.Pressure.ContinuationEfficiency.Below",
+      "cutoffBitsHex": "3fb999999999999a",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fb9999999999999"
+      },
+      "relation": "Below",
+      "expectedHex": "463fb9999999999999",
+      "expectedSha256": "d6917b410501443c4361457272b2cfb8b16de8d640f5ebf91c68b0d6c8b2e608"
+    },
+    {
+      "name": "MorningBull.Pressure.ContinuationEfficiency.Equal",
+      "cutoffBitsHex": "3fb999999999999a",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fb999999999999a"
+      },
+      "relation": "Equal",
+      "expectedHex": "463fb999999999999a",
+      "expectedSha256": "0cbba2e33c65870a204f2d8b6abeab36b0a26a9e4672599a36075dd4c511f61f"
+    },
+    {
+      "name": "MorningBull.Pressure.ContinuationEfficiency.Above",
+      "cutoffBitsHex": "3fb999999999999a",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fb999999999999b"
+      },
+      "relation": "Above",
+      "expectedHex": "463fb999999999999b",
+      "expectedSha256": "a382b5b435e1cbfda614ed638ee8424eb956873944e4ecbf198f46cb85615ef2"
+    },
+    {
+      "name": "MorningBull.Pressure.MaximumLongGapShare.Below",
+      "cutoffBitsHex": "3fa999999999999a",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fa9999999999999"
+      },
+      "relation": "Below",
+      "expectedHex": "463fa9999999999999",
+      "expectedSha256": "2429b58444a51c46b2fabaf2515c4c5645095ce912db0bdf53ba78b90d9470f5"
+    },
+    {
+      "name": "MorningBull.Pressure.MaximumLongGapShare.Equal",
+      "cutoffBitsHex": "3fa999999999999a",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fa999999999999a"
+      },
+      "relation": "Equal",
+      "expectedHex": "463fa999999999999a",
+      "expectedSha256": "97231ef36cd3c8260e137d19fe1f49b184c49a7c3f829811b67d0e303ab9538b"
+    },
+    {
+      "name": "MorningBull.Pressure.MaximumLongGapShare.Above",
+      "cutoffBitsHex": "3fa999999999999a",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "3fa999999999999b"
+      },
+      "relation": "Above",
+      "expectedHex": "463fa999999999999b",
+      "expectedSha256": "a1dd44d4cca07ac922da633aff939ee983a85faac644fc222acc7163b5543197"
+    }
+  ]
+}

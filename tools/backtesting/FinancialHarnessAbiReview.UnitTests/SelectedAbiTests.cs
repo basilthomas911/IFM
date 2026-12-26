@@ -1,0 +1,7 @@
+using System.Text.Json;
+public sealed class SelectedAbiTests
+{
+ static Dictionary<string,Image> Open(string variable){var path=Environment.GetEnvironmentVariable(variable)??throw new InvalidOperationException("Explicit immutable package required");using var doc=JsonDocument.Parse(File.ReadAllBytes(path));return doc.RootElement.GetProperty("AssemblySelection").EnumerateObject().ToDictionary(p=>p.Name,p=>new Image(p.Value.GetString()!),StringComparer.OrdinalIgnoreCase);}
+ [Fact]public void Current_owned_harness_type_and_member_references_resolve_to_selected_native_and_IFM_apis(){var images=Open("IFM_ABI_CURRENT");try{var review=new Review(images);review.Run();Assert.Empty(review.Failures);Assert.Contains("SnapshotFinancialNativeSession",review.SourceAssemblies);Assert.Contains("SnapshotFinancialNormalRoot",review.SourceAssemblies);}finally{foreach(var image in images.Values)image.Dispose();}}
+ [Fact]public void Prior_same_version_native_owner_is_rejected_for_missing_process_record_and_callback_constructor(){var images=Open("IFM_ABI_PRIOR");try{var review=new Review(images);review.Run();var failures=JsonSerializer.Serialize(review.Failures);Assert.Contains("NativeSourceProcessStart",failures);Assert.Contains("BacktestingFileReplayProcess",failures);Assert.Contains("32/0/12:Void",failures);Assert.Contains("MissingType",failures);Assert.Contains("MissingMethodOrSignature",failures);Assert.Equal(3,review.Failures.Count);}finally{foreach(var image in images.Values)image.Dispose();}}
+}

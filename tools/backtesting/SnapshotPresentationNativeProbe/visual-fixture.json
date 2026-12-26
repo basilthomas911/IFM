@@ -1,0 +1,5 @@
+{
+ "schema":"SnapshotPresentationVisual.v1","classification":"SyntheticControlled.VisualOnly",
+ "dashboard":{"title":"Declared independent readonly UI fixture","status":"SyntheticControlled visual data; no live-feed or trading-readiness claim","outlookCells":{"marketDirection":{"value":"StronglyBullish","foreground":"DarkText","background":"Positive"},"marketVolatility":{"value":"Low","foreground":"DarkText","background":"Caution"},"priceDirection":{"value":"Rising","foreground":"LightText","background":"DarkSurface"},"priceVolatility":{"value":"Fixture","foreground":"LightText","background":"DarkSurface"},"closePrice":{"value":"6000.25","foreground":"LightText","background":"DarkSurface"}}},
+ "charts":{"ES":{"status":"","start":1793802600,"end":1793802900,"minimum":5999.75,"maximum":6001,"series":[{"name":"ES Close","color":"Yellow","points":[[1793802600,6000],[1793802660,6000.25],[1793802720,6000.5]]}]},"VX":{"status":"","start":1793802600,"end":1793802900,"minimum":16.75,"maximum":17.75,"series":[{"name":"Front month · VX controlled fixture","color":"Fuchsia","points":[[1793802600,17],[1793802660,17.25],[1793802720,17.5]]}]}}
+}

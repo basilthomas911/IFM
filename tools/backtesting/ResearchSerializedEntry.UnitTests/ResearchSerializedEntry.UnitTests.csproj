@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="../../../.artifacts/f3-adapter/child-final-v11/*.dll" Exclude="../../../.artifacts/f3-adapter/child-final-v11/TomasAI.IFM.Application.Contracts.Trade.dll;../../../.artifacts/f3-adapter/child-final-v11/TomasAI.IFM.Domain.Trade.dll;../../../.artifacts/f3-adapter/child-final-v11/TomasAI.IFM.Application.Api.Server.Core.dll" />
+    <Reference Include="../../../.artifacts/research-parity/serialized-entry-contracts-v4/TomasAI.IFM.Application.Contracts.Trade.dll" />
+    <Reference Include="../../../.artifacts/research-parity/logical-entry-cap-domain-v1/TomasAI.IFM.Domain.Trade.dll" />
+    <Reference Include="../../../.artifacts/research-parity-v15/corpus-source-logical-entry-cap-component-v27/TomasAI.IFM.Application.Api.Server.Core.dll" />
+    <Reference Include="../../../.artifacts/research-parity/comparison-cli-v4/ResearchLifecycleComparison.dll" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.8.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <Using Include="Xunit" />
+    <None Include="../fixtures/es-daily-snapshot/v1/morning-bull-profit.opening-group.json" Link="Fixtures/group.json" CopyToOutputDirectory="PreserveNewest" />
+    <Reference Include="../../../.artifacts/research-parity/retained-composition-probe-v7/ResearchPolicyProjection.dll" />
+  </ItemGroup>
+</Project>

@@ -24,6 +24,7 @@ pub struct ChartPage {
     pub worker_generation:String,pub session_epoch:String,pub value_date:String,
     pub charts:BTreeMap<String,ChartSnapshot>,pub financial:Option<Value>,pub calendar:Vec<Value>,
     pub outlook:Option<Value>,pub no_coverage:BTreeMap<String,String>,pub history:History,pub metrics:Value,
+    pub bollinger_history:Option<Value>,
     pub available_value_dates:Vec<String>,
     pub display_truncated:bool,
     pub retention:Retention,
@@ -55,6 +56,15 @@ impl ChartCache {
     }
     pub fn merge(&mut self,value:Value)->Result<(),String> {
         let mut page:ChartPage=serde_json::from_value(value).map_err(|_|"Invalid read-only chart page.")?;
+        let has_daily_history=page.bollinger_history.is_some();
+        if let Some(history)=page.bollinger_history.as_ref(){
+            let rows:Vec<crate::models::trade_contracts::FuturesBbSignalReadModel>=serde_json::from_value(history.clone()).map_err(|_|"Invalid ordinary Bollinger history contract.")?;
+            if rows.len()>41{return Err("Ordinary Bollinger history exceeds bounded prior/current observations.".into());}
+            let date=chrono::NaiveDate::parse_from_str(&page.value_date,"%Y-%m-%d").map_err(|_|"Invalid Bollinger chart value date.")?;
+            let chart=crate::services::market_history::bands(date,&rows)?;
+            page.charts.insert("bollinger".into(),chart);
+            page.bollinger_history=None; // Retain the bounded ordinary chart, not a second copy of its source payload.
+        }
         if self.identity.as_ref()!=Some(&(page.run_id.clone(),page.generation))||page.revision<0 {
             return Err("Chart publication belongs to another run/generation.".into());}
         if page.charts.len()>16||page.available_value_dates.len()>2048||page.calendar.len()>512||page.no_coverage.len()>128{
@@ -86,6 +96,8 @@ impl ChartCache {
             if old.value_date==page.value_date {
                 prior=old.retention.clone();
                 for (key,previous) in &old.charts {
+                    // Ordinary bands() already selects the authoritative latest40dates, including a provisionalcurrentdate.
+                    if key=="bollinger"&&has_daily_history{continue;}
                     if let Some(current)=page.charts.get_mut(key) {
                         for series in &mut current.series {
                             if let Some(prior)=previous.series.iter().find(|prior|prior.name==series.name){

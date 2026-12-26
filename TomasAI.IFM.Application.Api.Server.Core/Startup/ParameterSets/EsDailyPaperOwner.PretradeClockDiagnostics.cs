@@ -1,0 +1,9 @@
+using System.Threading;
+namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
+public sealed record EsDailySnapshotMonitorClockDiagnostics(long Invocations,long Completed);
+public sealed partial class EsDailyPaperOwner
+{
+ long observedSnapshotMonitorInvocations,observedSnapshotMonitorCompleted;
+ public EsDailySnapshotMonitorClockDiagnostics ReadSnapshotMonitorClockDiagnostics()=>new(Interlocked.Read(ref observedSnapshotMonitorInvocations),Interlocked.Read(ref observedSnapshotMonitorCompleted));
+ async Task RunObservedSnapshotMonitorOnceAsync(CancellationToken token){Interlocked.Increment(ref observedSnapshotMonitorInvocations);await RunOnceAsync(token).ConfigureAwait(false);Interlocked.Increment(ref observedSnapshotMonitorCompleted);}
+}

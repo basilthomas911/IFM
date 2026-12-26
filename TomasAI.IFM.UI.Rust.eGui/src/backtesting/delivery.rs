@@ -15,7 +15,7 @@ impl PollCadence {
 }
 pub struct NonblockingPublications {sender:mpsc::SyncSender<Publication>,pending:VecDeque<Publication>}
 impl NonblockingPublications {
-    pub fn new(sender:mpsc::SyncSender<Publication>)->Self {Self{sender,pending:VecDeque::with_capacity(12)}}
+    pub fn new(sender:mpsc::SyncSender<Publication>)->Self {Self{sender,pending:VecDeque::with_capacity(16)}}
     pub fn flush(&mut self)->Result<(),()> {
         while let Some(value)=self.pending.pop_front(){match self.sender.try_send(value){
             Ok(())=>{},Err(mpsc::TrySendError::Full(value))=>{self.pending.push_front(value);break;},Err(mpsc::TrySendError::Disconnected(_))=>return Err(())}}
@@ -29,11 +29,11 @@ impl NonblockingPublications {
             Ok(())=>Ok(()),Err(mpsc::TrySendError::Disconnected(_))=>Err(()),Err(mpsc::TrySendError::Full(value))=>{
                 // One pending user operation at a time is enforced by Workspace.
                 // Snapshot categories each retain only their newest publication.
-                if self.pending.len()>=12 {return Err(());}self.pending.push_back(value);Ok(())}}
+                if self.pending.len()>=16 {return Err(());}self.pending.push_back(value);Ok(())}}
     }
     pub fn pending_count(&self)->usize {self.pending.len()}
 }
 fn key(value:&Publication)->u8 {match value {
     Publication::Status(..)=>0,Publication::Inputs(..)=>1,Publication::Outcome(..)=>2,
-    Publication::Output(..)=>3,Publication::Readonly(..)=>4,Publication::ProjectionError(failure)=>match failure.source {super::ProjectionSource::ControllerOutput=>5,super::ProjectionSource::LiveWorker=>9},Publication::Error(..)=>6,Publication::Charts(..)=>7,Publication::ChartError(..)=>8,
+    Publication::Output(..)=>3,Publication::Resident(..)=>10,Publication::ResidentDetail(..)=>13,Publication::FinancialEvidence(..)=>14,Publication::SaveOutcome(..)=>2,Publication::EditorCatalog(..)=>11,Publication::EditorOutcome(..)=>12,Publication::Readonly(..)=>4,Publication::ProjectionError(failure)=>match failure.source {super::ProjectionSource::ControllerOutput=>5,super::ProjectionSource::LiveWorker=>9},Publication::Error(..)=>6,Publication::Charts(..)=>7,Publication::ChartError(..)=>8,
 }}

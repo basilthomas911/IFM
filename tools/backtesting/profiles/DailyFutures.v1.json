@@ -1,0 +1,199 @@
+{
+  "Version": 1,
+  "DevelopmentPackageManifestSha256": "bcfee99230fbde89feaf52d59e4dcf6a6b239b766c04195e56044ace39943741",
+  "ResourceLimits": {"StartupCausalReceiptLimit": 100000},
+  "Components": [
+    {
+      "Id": "market-application",
+      "Dependencies": [],
+      "SourceIds": [
+        "es-definitions",
+        "es-history-minute",
+        "es-history-second",
+        "es-events",
+        "vx-near-definitions",
+        "vx-near-history-minute",
+        "vx-near-history-second",
+        "vx-near-events",
+        "vx-next-definitions",
+        "vx-next-history-minute",
+        "vx-next-history-second",
+        "vx-next-events",
+        "calendar",
+        "treasury"
+      ],
+      "RequiredApiSignatures": [
+        "System.Boolean IsDatabentoFeedUp(System.Nullable<System.TimeSpan>)",
+        "System.Boolean IsTickDataStreamActive(System.String)",
+        "System.Boolean TryGetFuturesSessionStatistics(System.String,TomasAI.IFM.Domain.MarketData.Feed.Shared.ViewModels.FuturesSessionStatisticsSnapshot&)",
+        "System.Boolean TryGetFuturesTermStructureContracts(System.String,TomasAI.IFM.Application.MarketData.Contracts.FuturesTermStructureContracts&)",
+        "System.Boolean TryGetLastTickPrice(System.String,TomasAI.IFM.Domain.MarketData.Feed.Shared.FuturesMarketPrice.Events.FuturesMarketPriceSnapshot&)",
+        "System.Boolean TryGetOnTheRunFuturesContract(System.String,TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel&)",
+        "System.Threading.Tasks.Task StartAsync(System.DateOnly,System.Func<System.Guid,System.Int32,System.String,System.Threading.Tasks.Task>,System.Threading.CancellationToken)",
+        "System.Threading.Tasks.Task StopAsync(System.DateOnly)",
+        "System.Threading.Tasks.Task<System.Boolean> StartStreamingFuturesTickDataAsync(System.String,System.Nullable<TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner>)",
+        "System.Threading.Tasks.Task<System.Boolean> StopStreamingFuturesTickDataAsync(System.String,System.Nullable<TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner>)",
+        "System.Threading.Tasks.Task<System.Nullable<System.Decimal>> GetFuturesPriceAsync(System.String)",
+        "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel> GetFuturesContractAsync(System.String)",
+        "System.Threading.Tasks.Task<TomasAI.IFM.Shared.EventSourcing.ServiceResult<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.TradeStrategySymbolReadModel[]>> GetTradeStrategySymbolsAsync(TomasAI.IFM.Domain.Reference.Shared.ViewModels.TradeStrategyFamilyType,System.Threading.CancellationToken)",
+        "System.Threading.Tasks.ValueTask DisposeAsync()",
+        "TomasAI.IFM.Application.MarketData.Contracts.FuturesMarketHealthSnapshot GetFuturesMarketHealth(System.String)",
+        "TomasAI.IFM.Domain.MarketData.Feed.Shared.ViewModels.MarketDataFeedRuntimeStatusReadModel GetRuntimeStatus()"
+      ],
+      "LogicalTimerOwners": [],
+      "ExternalEffects": [
+        "native-source"
+      ]
+    },
+    {
+      "Id": "market-host",
+      "Dependencies": [
+        "market-application"
+      ],
+      "SourceIds": [],
+      "RequiredApiSignatures": [
+        "TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSignal.FuturesTradeSessionBarReadModel[] ReadPreparedIndicatorSeedsAt(System.String,TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType,System.DateTimeOffset)",
+        "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Contracts.MarketDataBackendStatus> GetBackendStatusAsync(System.Threading.CancellationToken)",
+        "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Contracts.MarketDataReadSnapshot> GetBackendReadSnapshotAsync(System.Threading.CancellationToken)",
+        "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Pricing.CompositionPreparationResult> PrepareCompositionAsync(TomasAI.IFM.Application.MarketData.Pricing.CompositionPreparationKey,TomasAI.IFM.Application.MarketData.Pricing.CompositionMarketDataPlan,System.String,System.DateTimeOffset,System.Threading.CancellationToken)",
+        "System.Threading.Tasks.Task<TomasAI.IFM.Application.MarketData.Subscriptions.DurableRealization> ReconcileCommittedSubscriptionsAsync(System.Threading.CancellationToken)",
+        "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSignal.FuturesTradeSessionBarReadModel[]> ReadEmaSeedBarsAsync(System.String,TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType,System.Int32,System.Threading.CancellationToken)",
+        "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSignal.FuturesTradeSessionBarReadModel[]> ReadIndicatorSeedBarsAsync(System.String,TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType,System.Threading.CancellationToken)",
+        "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel[]> PrepareSessionAsync(System.DateOnly,System.Threading.CancellationToken)",
+        "System.Threading.Tasks.Task<TomasAI.IFM.Domain.Trade.Shared.Recovery.TradeFeedRecoveryRegistration[]> ReadTradeFeedRecoveryAsync(System.DateOnly,System.Threading.CancellationToken)"
+      ],
+      "LogicalTimerOwners": [],
+      "ExternalEffects": [
+        "historical-files"
+      ]
+    },
+    {
+      "Id": "business-services",
+      "Dependencies": [
+        "market-host",
+        "qualified-indicator-preparation",
+        "raw-archive-read-owner",
+        "rawquote-ingress",
+        "stored-indicator-preparation"
+      ],
+      "SourceIds": [],
+      "RequiredApiSignatures": [],
+      "LogicalTimerOwners": [
+        "IndicatorHealthMonitor",
+        "TradeRealtimeCacheExpiryService",
+        "PortfolioDecisionStatePreparationService",
+        "WorkflowRuntimeRecoveryService",
+        "IntrinsicTimeSignalQueueRecoveryService",
+        "DailyFuturesFlattenService",
+        "StrategyExecutionHandoffRecoveryService",
+        "WorkflowPublicationRecoveryService",
+        "FuturesTradeSessionBarSignalRealtimeActor",
+        "FuturesTdiSignalRealtimeActor",
+        "MarketDataClientReceiver/Reconcile",
+        "SessionAnalyticsStartupService",
+        "EmaRegimeWarmupService/Daily",
+        "EmaRegimeWarmupService/Weekly",
+        "EmaRegimeWarmupService/Monthly",
+        "PositionEndOfDayRecoveryWorker",
+        "TradeFeedRecoveryStartupService",
+        "FuturesRolloverPreparationHostedService",
+        "UsTreasuryRefreshHostedService",
+        "WorkflowInputPreparationService",
+        "EsDailyExecution.Monitor",
+        "EsDailyExecution.Refill",
+        "EsDailyExecution.Exposure",
+        "Backtesting.FinancialAuthorityMaintenance.v1",
+        "FuturesMarketSessionAuthorityHostedService",
+        "HistoricalDailyAnalyticsInitializationService",
+        "RawFuturesEodCoalescer",
+        "LivePipelineMonitor",
+        "MarketDataBackendHealthObserver"
+      ],
+      "ExternalEffects": [
+        "actor-transport"
+      ]
+    },
+    {
+      "Id": "financial-authority",
+      "Dependencies": [
+        "business-services",
+        "market-outlook-query",
+        "applied-parameter-generation"
+      ],
+      "SourceIds": [],
+      "RequiredApiSignatures": [],
+      "LogicalTimerOwners": [],
+      "ExternalEffects": [
+        "financial-store",
+        "emulator-ledger"
+      ]
+    },
+    {
+      "Id": "market-outlook-query",
+      "Dependencies": [
+        "market-host"
+      ],
+      "SourceIds": [
+        "es-historical-daily"
+      ],
+      "RequiredApiSignatures": [
+        "System.Threading.Tasks.Task<TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesBbSignal.FuturesBbSignalReadModel[]> QueryAsync(System.DateOnly,System.Threading.CancellationToken)"
+      ],
+      "LogicalTimerOwners": [],
+      "ExternalEffects": [
+        "actor-transport",
+        "financial-store"
+      ]
+    },
+    {
+      "Id": "qualified-indicator-preparation",
+      "Dependencies": ["market-host"],
+      "SourceIds": ["es-definitions", "es-history-minute", "es-history-second", "es-history-extension"],
+      "RequiredApiSignatures": [
+        "System.Threading.Tasks.Task PrepareAsync(TomasAI.IFM.Domain.Application.Shared.ApplicationStartupContext,System.Threading.CancellationToken)"
+      ],
+      "LogicalTimerOwners": [],
+      "ExternalEffects": ["historical-files", "financial-store"]
+    },
+    {
+      "Id": "applied-parameter-generation",
+      "Dependencies": ["market-host"],
+      "SourceIds": [],
+      "RequiredApiSignatures": [
+        "TomasAI.IFM.Domain.Reference.Shared.ParameterSets.ParameterRuntimeResolution Resolve(TomasAI.IFM.Domain.Reference.Shared.ParameterSets.ParameterAssignmentScope)"
+      ],
+      "LogicalTimerOwners": [],
+      "ExternalEffects": ["actor-transport", "financial-store"]
+    },
+    {
+      "Id": "raw-archive-read-owner",
+      "Dependencies": ["market-application"],
+      "SourceIds": ["es-events"],
+      "RequiredApiSignatures": [
+        "System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<TomasAI.IFM.Domain.MarketData.Feed.Shared.ViewModels.BootstrapTradeRow>> ReadAsync(System.String,System.DateOnly,System.TimeOnly,System.TimeOnly,System.Threading.CancellationToken)",
+        "System.Collections.Generic.IAsyncEnumerable<TomasAI.IFM.Domain.MarketData.Feed.Shared.ViewModels.BootstrapTradeRow> StreamAsync(System.String,System.DateOnly,System.TimeOnly,System.TimeOnly,System.Threading.CancellationToken)"
+      ],
+      "LogicalTimerOwners": [],
+      "ExternalEffects": ["historical-files", "native-source"]
+    },
+    {
+      "Id": "rawquote-ingress",
+      "Dependencies": ["market-application"],
+      "SourceIds": ["es-events", "vx-near-events", "vx-next-events"],
+      "RequiredApiSignatures": ["System.Threading.Tasks.ValueTask PublishAsync(TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation.Events.FuturesTickQuoteDataChangedEvent,TomasAI.IFM.Shared.MarketData.Contracts.TickAggregation.ITickQuoteBufferLease,System.Threading.CancellationToken)"],
+      "LogicalTimerOwners": [],
+      "ExternalEffects": ["native-source", "historical-files", "actor-transport"]
+    },
+    {
+      "Id": "stored-indicator-preparation",
+      "Dependencies": ["qualified-indicator-preparation", "market-host"],
+      "SourceIds": ["es-history-minute", "es-history-second", "es-history-extension", "vx-near-history-minute", "vx-near-history-second", "vx-next-history-minute", "vx-next-history-second"],
+      "RequiredApiSignatures": ["System.Threading.Tasks.Task PrepareAsync(TomasAI.IFM.Domain.Application.Shared.ApplicationStartupContext,System.Threading.CancellationToken)"],
+      "LogicalTimerOwners": [],
+      "ExternalEffects": ["actor-transport", "financial-store"]
+    }
+  ],
+  "Roots": [
+    "financial-authority"
+  ]
+}

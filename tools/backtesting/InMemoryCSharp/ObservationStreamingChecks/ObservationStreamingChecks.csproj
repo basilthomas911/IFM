@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><TreatWarningsAsErrors>true</TreatWarningsAsErrors><CandidateReferences Condition="'$(CandidateReferences)'==''">D:/IFM/Backtesting/InMemoryCSharp/20261224T204920Z/execution-candidate-v7/child</CandidateReferences></PropertyGroup>
+ <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App"/><Reference Include="$(CandidateReferences)/*.dll"/><Compile Include="../../SnapshotFinancialNormalRoot/FinancialWorkflowObservationFile.cs" Link="Actual/FinancialWorkflowObservationFile.cs"/><Compile Include="../IMFinancialWorker/RunMeasurement.cs" Link="Actual/RunMeasurement.cs"/></ItemGroup>
+</Project>

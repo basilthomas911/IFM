@@ -6,6 +6,7 @@ using TomasAI.IFM.Shared.EventModelActor;
 using TomasAI.IFM.Shared.EventModelActor.Contracts;
 using TomasAI.IFM.Shared.EventSourcing;
 
+using TomasAI.IFM.Domain.MarketData.Analytics.Shared;
 namespace TomasAI.IFM.Domain.MarketData.Analytics.FuturesItiSignal.Command.State;
 
 [GeneratedMessagePackResolver]
@@ -89,7 +90,11 @@ public sealed record FuturesItiJournalEnvelope(
                 || origin.ClockDomainId != capture.ClockDomainId || origin.OriginatedAtUtc != capture.OriginatedAtUtc)
                 throw new InvalidDataException("ITI.REPLAY_CAPTURE_ORIGIN_CONFLICT");
         }
-        return MessageOrigins.Restore(input.Command with { JournalSequence = sequence, JournalPayload = payload }, origin);
+        // Recovery keeps the identical raw bytes/source fingerprint. Delivery permission is ephemeral,
+        // and only an explicitly validated current case capture can authorize a case-origin evaluation.
+        var delivery=capture is { RunId:not null,Generation:not null,ReplayFrameId:not null,ReplayMessageId:not null }&&capture.RunId!=Guid.Empty&&capture.Generation!=Guid.Empty&&capture.ReplayFrameId!=Guid.Empty&&capture.ReplayMessageId!=Guid.Empty
+            ?FuturesItiDeliveryOrigin.CaseFeedIntake:FuturesItiDeliveryOrigin.OperationalRecovery;
+        return MessageOrigins.Restore(input.Command with { JournalSequence = sequence, JournalPayload = payload,StrategyDelivery=delivery }, origin);
     }
 }
 

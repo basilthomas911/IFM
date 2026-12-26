@@ -1,0 +1,16 @@
+using System.Diagnostics;using System.Reflection;using System.Security.Cryptography;using System.Text.Json;using TomasAI.IFM.Application.Backtesting.CaseResources;
+sealed class Fixture:IAsyncDisposable
+{
+ readonly string root,exe,helper,config;Process? process;public List<object> Joins=new();
+ public Fixture(string root,string repo){this.root=root;exe=Path.Combine(repo,".artifacts/blocker-resolution/tools/nats-2.11.0/nats-server-v2.11.0-windows-amd64/nats-server.exe");helper=Path.Combine(repo,"tools/backtesting/CaseResource.ConsoleSignal/bin/Debug/net11.0/CaseResource.ConsoleSignal.exe");config=Path.Combine(root,"nats.conf");Directory.CreateDirectory(root);Directory.CreateDirectory(Path.Combine(root,"runtime-temp"));File.WriteAllText(config,"host:127.0.0.1\nport:14222\njetstream {store_dir:"+JsonSerializer.Serialize(Path.Combine(root,"jetstream"))+"}\nmax_payload:8388608\nsystem_account:SYS\naccounts {APP {jetstream:enabled;users:[{user:fixture,password:fixture}]},SYS {users:[{user:system,password:system}]}}\n");}
+ public void RequireOwnedListener(){if(process==null||process.HasExited||!NativePortOwner.Listeners(14222).SequenceEqual(new[]{process.Id}))throw new InvalidOperationException("Private fixture listener ownership lost");}
+ public async Task StartAsync(){if(NativePortOwner.Listeners(14222).Length!=0)throw new InvalidOperationException("Private fixture port already in use; no service started");
+#if SNAPSHOT_SDK_FIXTURE
+var native=typeof(OwnedHiddenNatsConsole);
+#else
+var native=typeof(CaseOwnedResourceBackend).Assembly.GetType("TomasAI.IFM.Application.Backtesting.CaseResources.OwnedHiddenNatsConsole")!;
+#endif
+process=(Process)native.GetMethod("Start",BindingFlags.Public|BindingFlags.Static)!.Invoke(null,[exe,config,root])!;for(var i=0;i<100;i++){try{if(process.HasExited)throw new InvalidOperationException("Owned private server exited during startup");var owners=NativePortOwner.Listeners(14222);if(owners.Any(p=>p!=process.Id))throw new InvalidOperationException("Foreign private-port listener detected");if(owners.Length==1){RequireOwnedListener();return;}await Task.Delay(50);}catch(System.Net.Sockets.SocketException){await Task.Delay(50);}}throw new Exception("Fixture server did not start");}
+ public async Task StopAsync(){var p=process;if(p==null)return;var ticks=p.StartTime.ToUniversalTime().Ticks;var sha=Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(exe)));var psi=new ProcessStartInfo(helper){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true};foreach(var a in new[]{p.Id.ToString(),ticks.ToString(),exe,sha})psi.ArgumentList.Add(a);using var stop=Process.Start(psi)!;var stdout=stop.StandardOutput.ReadToEndAsync();var stderr=stop.StandardError.ReadToEndAsync();await stop.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(20));await Task.WhenAll(stdout,stderr);var graceful=stop.ExitCode==0&&p.HasExited;if(!graceful){if(!p.HasExited){p.Kill();await p.WaitForExitAsync();}throw new Exception("Fixture was not gracefully joined");}Joins.Add(new{Pid=p.Id,StartedUtcTicks=ticks,Graceful=true,ExecutableSha256=sha});p.Dispose();process=null;}
+ public async ValueTask DisposeAsync()=>await StopAsync();
+}

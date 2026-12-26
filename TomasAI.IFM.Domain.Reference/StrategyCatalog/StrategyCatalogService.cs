@@ -70,15 +70,7 @@ public sealed class StrategyCatalogService(IDbContextFactory factory, IPostgresE
             var prepared = await database.PrepareStrategyCatalogTransitionAsync(
                 transaction, request, principal, stream, publication, draft, cancellationToken).ConfigureAwait(false);
             if (prepared is null) return null;
-            var source = new StrategyCatalogSourceEvent
-            {
-                Subject = new ActorSubject(ActorType.Event, "StrategyCatalogEvent", request.Operation.ToString(), entityId.Format()),
-                EntityId = entityId, Id = request.OperationId, CommandId = request.OperationId,
-                AggregateId = entityId.Format(), EventSource = "StrategyCatalogCommandActor",
-                ReceivedOn = (timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime,
-                RequestJson = prepared.RequestJson, BeforeVersion = prepared.BeforeVersion, AfterVersion = prepared.AfterVersion,
-                Principal = principal
-            };
+            var source = CreateSourceFact(request,principal,entityId,prepared,timeProvider);
             var eventId = await transaction.AppendAsync(new EnlistedEventAppend(stream, request.OperationId, source, prepared.StreamVersion), cancellationToken)
                 .ConfigureAwait(false);
             await database.MarkParameterProjectionPendingAsync(transaction, eventId, cancellationToken).ConfigureAwait(false);
@@ -87,6 +79,24 @@ public sealed class StrategyCatalogService(IDbContextFactory factory, IPostgresE
         }, token).ConfigureAwait(false);
         if (committed is not null) TomasAI.IFM.Framework.Caching.ReadCacheInvalidation.ConfigurationChanged();
         return committed;
+    }
+
+    // Capture at the genuine source creation boundary before append. MessageOrigins is external
+    // provenance, so the existing catalog MessagePack payload and economics remain unchanged.
+    internal static StrategyCatalogSourceEvent CreateSourceFact(CatalogCommandRequest request,string principal,
+        ActorEntityId entityId,PreparedStrategyCatalogTransition prepared,TimeProvider? businessClock)
+    {
+        var source = new StrategyCatalogSourceEvent
+        {
+            Subject = new ActorSubject(ActorType.Event, "StrategyCatalogEvent", request.Operation.ToString(), entityId.Format()),
+            EntityId = entityId, Id = request.OperationId, CommandId = request.OperationId,
+            AggregateId = entityId.Format(), EventSource = "StrategyCatalogCommandActor",
+            ReceivedOn = (businessClock ?? TimeProvider.System).GetUtcNow().UtcDateTime,
+            RequestJson = prepared.RequestJson, BeforeVersion = prepared.BeforeVersion, AfterVersion = prepared.AfterVersion,
+            Principal = principal
+        };
+        MessageOrigins.Capture(source,businessClock ?? TimeProvider.System);
+        return source;
     }
 
     public async Task<bool> ProjectAsync(StrategyCatalogSourceEvent fact, bool rebuild, CancellationToken token)

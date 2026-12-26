@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ifm.invalid/backtesting/v1/StartingState.v1.schema.json",
+  "title": "StartingState.v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "Fresh"
+      ],
+      "maxLength": 256
+    },
+    "accountRole": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "portfolioRole": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "fundRole": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "capital": {
+      "$ref": "Money.v1.schema.json"
+    },
+    "configuredMarginPerContract": {
+      "$ref": "Money.v1.schema.json"
+    },
+    "fundingMultiplier": {
+      "$ref": "Ratio.v1.schema.json"
+    },
+    "allocatedFundingPerContract": {
+      "$ref": "Money.v1.schema.json"
+    },
+    "maximumContracts": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "riskLimit": {
+      "$ref": "Money.v1.schema.json"
+    },
+    "riskFraction": {
+      "$ref": "Ratio.v1.schema.json"
+    },
+    "lossLimit": {
+      "$ref": "Money.v1.schema.json"
+    },
+    "normalOwnerCommands": {
+      "type": "array",
+      "items": {
+        "$ref": "Descriptor.v1.schema.json"
+      },
+      "minItems": 1,
+      "maxItems": 128
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "$ref": "Descriptor.v1.schema.json"
+      },
+      "minItems": 0,
+      "maxItems": 128
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "mode",
+    "accountRole",
+    "portfolioRole",
+    "fundRole",
+    "capital",
+    "configuredMarginPerContract",
+    "fundingMultiplier",
+    "allocatedFundingPerContract",
+    "maximumContracts",
+    "riskLimit",
+    "riskFraction",
+    "lossLimit",
+    "normalOwnerCommands"
+  ],
+  "additionalProperties": false,
+  "maxProperties": 15
+}

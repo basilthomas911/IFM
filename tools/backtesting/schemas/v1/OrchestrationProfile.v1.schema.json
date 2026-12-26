@@ -1,0 +1,356 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ifm.invalid/backtesting/v1/OrchestrationProfile.v1.schema.json",
+  "title": "OrchestrationProfile.v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "purpose": {
+      "type": "string",
+      "enum": [
+        "Regression"
+      ],
+      "maxLength": 256
+    },
+    "expectedOutcome": {
+      "type": "string",
+      "enum": [
+        "Passed",
+        "Failed",
+        "Stopped",
+        "RequestRejected"
+      ],
+      "maxLength": 256
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "primitive": {
+            "type": "string",
+            "enum": [
+              "RequestStop",
+              "DisconnectObserver",
+              "ReconnectObserver",
+              "DelayDelivery",
+              "DuplicateDelivery",
+              "DropDelivery",
+              "TerminateOwnedWorker",
+              "TerminateOwnedController",
+              "AdapterIoFault",
+              "ExhaustOwnedQuota",
+              "CorruptValidationCopy"
+            ],
+            "maxLength": 256
+          },
+          "targetRole": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "capability": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "trigger": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "PhaseTransition",
+                  "SourceOrdinal",
+                  "BusinessCut",
+                  "AdapterBoundary",
+                  "PhysicalElapsed"
+                ],
+                "maxLength": 256
+              },
+              "edge": {
+                "type": "string",
+                "enum": [
+                  "Before",
+                  "After"
+                ],
+                "maxLength": 256
+              },
+              "phase": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "sourceRole": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "ordinal": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000000
+              },
+              "utc": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "format": "date-time",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,7})?(Z|\\+00:00)$"
+              },
+              "boundary": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "duration": {
+                "$ref": "Duration.v1.schema.json"
+              }
+            },
+            "required": [
+              "kind",
+              "edge"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 8,
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "PhaseTransition",
+                    "type": "string"
+                  },
+                  "edge": {
+                    "type": "string",
+                    "enum": [
+                      "Before",
+                      "After"
+                    ],
+                    "maxLength": 256
+                  },
+                  "phase": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "edge",
+                  "phase"
+                ],
+                "additionalProperties": false,
+                "maxProperties": 3
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "SourceOrdinal",
+                    "type": "string"
+                  },
+                  "edge": {
+                    "type": "string",
+                    "enum": [
+                      "Before",
+                      "After"
+                    ],
+                    "maxLength": 256
+                  },
+                  "sourceRole": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  },
+                  "ordinal": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "edge",
+                  "sourceRole",
+                  "ordinal"
+                ],
+                "additionalProperties": false,
+                "maxProperties": 4
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "BusinessCut",
+                    "type": "string"
+                  },
+                  "edge": {
+                    "type": "string",
+                    "enum": [
+                      "Before",
+                      "After"
+                    ],
+                    "maxLength": 256
+                  },
+                  "utc": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40,
+                    "format": "date-time",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,7})?(Z|\\+00:00)$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "edge",
+                  "utc"
+                ],
+                "additionalProperties": false,
+                "maxProperties": 3
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "AdapterBoundary",
+                    "type": "string"
+                  },
+                  "edge": {
+                    "type": "string",
+                    "enum": [
+                      "Before",
+                      "After"
+                    ],
+                    "maxLength": 256
+                  },
+                  "boundary": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "edge",
+                  "boundary"
+                ],
+                "additionalProperties": false,
+                "maxProperties": 3
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "PhysicalElapsed",
+                    "type": "string"
+                  },
+                  "edge": {
+                    "type": "string",
+                    "enum": [
+                      "Before",
+                      "After"
+                    ],
+                    "maxLength": 256
+                  },
+                  "duration": {
+                    "$ref": "Duration.v1.schema.json"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "edge",
+                  "duration"
+                ],
+                "additionalProperties": false,
+                "maxProperties": 3
+              }
+            ]
+          },
+          "bounds": {
+            "type": "object",
+            "properties": {
+              "maximumOccurrences": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1
+              },
+              "duration": {
+                "$ref": "Duration.v1.schema.json"
+              },
+              "maximumBytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1073741824
+              }
+            },
+            "required": [
+              "maximumOccurrences",
+              "duration",
+              "maximumBytes"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 3
+          },
+          "assertionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            },
+            "minItems": 1,
+            "maxItems": 128
+          }
+        },
+        "required": [
+          "id",
+          "primitive",
+          "targetRole",
+          "capability",
+          "trigger",
+          "bounds",
+          "assertionIds"
+        ],
+        "additionalProperties": false,
+        "maxProperties": 7
+      },
+      "minItems": 0,
+      "maxItems": 64
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "$ref": "Descriptor.v1.schema.json"
+      },
+      "minItems": 0,
+      "maxItems": 128
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "purpose",
+    "expectedOutcome",
+    "actions"
+  ],
+  "additionalProperties": false,
+  "maxProperties": 5
+}

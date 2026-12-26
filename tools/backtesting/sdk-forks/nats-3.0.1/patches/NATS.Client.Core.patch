@@ -1,0 +1,839 @@
+--- a/src/NATS.Client.Core/Commands/CommandWriter.cs
++++ b/src/NATS.Client.Core/Commands/CommandWriter.cs
+@@ -43,7 +43,7 @@
+ #endif
+     private readonly CancellationTokenSource _cts;
+     private readonly ConnectionStatsCounter _counter;
+-    private readonly Memory<byte> _consolidateMem = new byte[SendMemSize].AsMemory();
++    private readonly Memory<byte> _consolidateMem = NatsBufferOwnership.Allocate<byte>(SendMemSize,"writer-consolidation").AsMemory();
+     private readonly TimeSpan _defaultCommandTimeout;
+     private readonly Action<PingCommand> _enqueuePing;
+     private readonly ProtocolWriter _protocolWriter;
+@@ -77,7 +77,7 @@
+         _enqueuePing = enqueuePing;
+         _protocolWriter = new ProtocolWriter(opts.SubjectEncoding);
+         _channelLock = Channel.CreateBounded<int>(1);
+-        _channelSize = Channel.CreateUnbounded<int>(new UnboundedChannelOptions { SingleWriter = true, SingleReader = true });
++        _channelSize = NatsBudgetChannel.CreateUnbounded<int>(new UnboundedChannelOptions { SingleWriter = true, SingleReader = true });
+         _headerWriter = new HeaderWriter(opts.HeaderEncoding);
+         _cts = new CancellationTokenSource();
+ 
+@@ -228,6 +228,7 @@
+                 throw new ObjectDisposedException(nameof(CommandWriter));
+             }
+ 
++            using var commandAdmission=PrepareCommandAdmission();
+             _protocolWriter.WriteConnect(_pipeWriter, connectOpts);
+             EnqueueCommand();
+         }
+@@ -267,6 +268,7 @@
+                 throw new ObjectDisposedException(nameof(CommandWriter));
+             }
+ 
++            using var commandAdmission=PrepareCommandAdmission();
+             _protocolWriter.WritePing(_pipeWriter);
+             _enqueuePing(pingCommand);
+             EnqueueCommand();
+@@ -307,6 +309,7 @@
+                 throw new ObjectDisposedException(nameof(CommandWriter));
+             }
+ 
++            using var commandAdmission=PrepareCommandAdmission();
+             _protocolWriter.WritePong(_pipeWriter);
+             EnqueueCommand();
+         }
+@@ -319,6 +322,26 @@
+     }
+ 
+     public ValueTask PublishAsync<T>(string subject, T? value, NatsHeaders? headers, string? replyTo, INatsSerialize<T> serializer, CancellationToken cancellationToken)
++    {
++        if(!NatsBufferOwnership.Active)return PublishCoreAsync(subject,value,headers,replyTo,serializer,cancellationToken);
++        return PublishOwnedAsync(subject,value,headers,replyTo,serializer,cancellationToken);
++    }
++    private async ValueTask PublishOwnedAsync<T>(string subject,T? value,NatsHeaders? headers,string? replyTo,INatsSerialize<T> serializer,CancellationToken cancellationToken)
++    {
++        using var budget=CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
++        if(_defaultCommandTimeout!=Timeout.InfiniteTimeSpan)budget.CancelAfter(_defaultCommandTimeout);
++        using var allocations=NatsBufferOwnership.BeginAllocationScope(budget.Token);
++        try
++        {
++            using var producer=await NatsBufferOwnership.EnterAsync("producer",budget.Token).ConfigureAwait(false);
++            var queued=await NatsBufferOwnership.EnterAsync("queued-item",budget.Token).ConfigureAwait(false);
++            using var construction=NatsBufferOwnership.BindConstructorLease("queued-item",queued);
++            budget.Token.ThrowIfCancellationRequested();
++            await PublishCoreAsync(subject,value,headers,replyTo,serializer,budget.Token).ConfigureAwait(false);
++        }
++        catch(OperationCanceledException)when(budget.IsCancellationRequested&&!cancellationToken.IsCancellationRequested){NatsTimeoutException.Throw();}
++    }
++    private ValueTask PublishCoreAsync<T>(string subject,T? value,NatsHeaders? headers,string? replyTo,INatsSerialize<T> serializer,CancellationToken cancellationToken)
+     {
+         if (_trace)
+         {
+@@ -400,6 +423,7 @@
+                 throw new ObjectDisposedException(nameof(CommandWriter));
+             }
+ 
++            using var commandAdmission=PrepareCommandAdmission();
+             _protocolWriter.WritePublish(_pipeWriter, subject, replyTo, headersBuffer?.WrittenMemory, payloadBuffer.WrittenMemory);
+             EnqueueCommand();
+         }
+@@ -448,6 +472,7 @@
+                 throw new ObjectDisposedException(nameof(CommandWriter));
+             }
+ 
++            using var commandAdmission=PrepareCommandAdmission();
+             _protocolWriter.WriteSubscribe(_pipeWriter, sid, subject, queueGroup, maxMsgs);
+             EnqueueCommand();
+         }
+@@ -487,6 +512,7 @@
+                 throw new ObjectDisposedException(nameof(CommandWriter));
+             }
+ 
++            using var commandAdmission=PrepareCommandAdmission();
+             _protocolWriter.WriteUnsubscribe(_pipeWriter, sid, maxMsgs);
+             EnqueueCommand();
+         }
+@@ -722,6 +748,13 @@
+     /// Enqueues a command, and kicks off a flush
+     /// </summary>
+     [MethodImpl(MethodImplOptions.AggressiveInlining)]
++    private static IDisposable? PrepareCommandAdmission()
++    {
++        if(!NatsBufferOwnership.Active)return null;
++        NatsBufferOwnership.CurrentAllocationCancellation.ThrowIfCancellationRequested();
++        return NatsBufferOwnership.BindConstructorLease("queued-item",NatsBufferOwnership.Enter("queued-item"));
++    }
++
+     private void EnqueueCommand()
+     {
+         var size = (int)_pipeWriter.UnflushedBytes;
+@@ -761,6 +794,7 @@
+                 await _flushTask!.WaitAsync(_defaultCommandTimeout, cancellationToken).ConfigureAwait(false);
+             }
+ 
++            using var commandAdmission=PrepareCommandAdmission();
+             _protocolWriter.WriteConnect(_pipeWriter, connectOpts);
+             EnqueueCommand();
+         }
+@@ -797,6 +831,7 @@
+                 await _flushTask!.WaitAsync(_defaultCommandTimeout, cancellationToken).ConfigureAwait(false);
+             }
+ 
++            using var commandAdmission=PrepareCommandAdmission();
+             _protocolWriter.WritePing(_pipeWriter);
+             _enqueuePing(pingCommand);
+             EnqueueCommand();
+@@ -834,6 +869,7 @@
+                 await _flushTask!.WaitAsync(_defaultCommandTimeout, cancellationToken).ConfigureAwait(false);
+             }
+ 
++            using var commandAdmission=PrepareCommandAdmission();
+             _protocolWriter.WritePong(_pipeWriter);
+             EnqueueCommand();
+         }
+@@ -875,6 +911,7 @@
+                     await _flushTask!.WaitAsync(_defaultCommandTimeout, cancellationToken).ConfigureAwait(false);
+                 }
+ 
++                using var commandAdmission=PrepareCommandAdmission();
+                 _protocolWriter.WritePublish(_pipeWriter, subject, replyTo, headersBuffer?.WrittenMemory, payloadBuffer.WrittenMemory);
+                 EnqueueCommand();
+             }
+@@ -923,6 +960,7 @@
+                 await _flushTask!.WaitAsync(_defaultCommandTimeout, cancellationToken).ConfigureAwait(false);
+             }
+ 
++            using var commandAdmission=PrepareCommandAdmission();
+             _protocolWriter.WriteSubscribe(_pipeWriter, sid, subject, queueGroup, maxMsgs);
+             EnqueueCommand();
+         }
+@@ -959,6 +997,7 @@
+                 await _flushTask!.WaitAsync(_defaultCommandTimeout, cancellationToken).ConfigureAwait(false);
+             }
+ 
++            using var commandAdmission=PrepareCommandAdmission();
+             _protocolWriter.WriteUnsubscribe(_pipeWriter, sid, maxMsgs);
+             EnqueueCommand();
+         }
+--- a/src/NATS.Client.Core/Commands/NatsPooledBufferWriter.cs
++++ b/src/NATS.Client.Core/Commands/NatsPooledBufferWriter.cs
+@@ -30,7 +30,7 @@
+         }
+ 
+         _size = size;
+-        _pool = ArrayPool<T>.Shared;
++        _pool = NatsOwnedArrayPool<T>.Shared;
+         _array = _pool.Rent(size);
+         _index = 0;
+     }
+@@ -48,6 +48,7 @@
+ 
+             if (array is null)
+             {
++                if(NatsBufferOwnership.Active)return ReadOnlyMemory<T>.Empty;
+                 ThrowObjectDisposedException();
+             }
+ 
+@@ -66,6 +67,7 @@
+ 
+             if (array is null)
+             {
++                if(NatsBufferOwnership.Active)return ReadOnlySpan<T>.Empty;
+                 ThrowObjectDisposedException();
+             }
+ 
+@@ -122,6 +124,12 @@
+ 
+     public void Reset()
+     {
++        if(NatsBufferOwnership.Active)
++        {
++            var prior=_array;_array=null;_index=0;
++            if(prior!=null)_pool.Return(prior,clearArray:true);
++            return;
++        }
+         if (_array != null)
+             _pool.Return(_array, clearArray: true);
+         _array = _pool.Rent(_size);
+@@ -162,6 +170,7 @@
+     private void CheckBufferAndEnsureCapacity(int sizeHint)
+     {
+         var array = _array;
++        if(array is null&&NatsBufferOwnership.Active){if(sizeHint<0)ThrowArgumentOutOfRangeExceptionForNegativeSizeHint();_array=_pool.Rent(Math.Max(_size,Math.Max(1,sizeHint)));array=_array;}
+ 
+         if (array is null)
+         {
+--- a/src/NATS.Client.Core/Internal/BufferExtensions.cs
++++ b/src/NATS.Client.Core/Internal/BufferExtensions.cs
+@@ -32,7 +32,7 @@
+             return buffer.GetFirstSpan();
+         }
+ 
+-        return buffer.ToArray();
++        return NatsBufferOwnership.Copy(buffer);
+     }
+ 
+     /// <summary>
+--- a/src/NATS.Client.Core/Internal/ClearingMemoryPool.cs
++++ b/src/NATS.Client.Core/Internal/ClearingMemoryPool.cs
+@@ -19,7 +19,7 @@
+             wrapper = new ClearingMemoryOwner(this);
+         }
+ 
+-        wrapper.SetArray(ArrayPool<byte>.Shared.Rent(minBufferSize == -1 ? 4096 : minBufferSize));
++        wrapper.SetArray(NatsOwnedArrayPool<byte>.Shared.Rent(minBufferSize == -1 ? 4096 : minBufferSize));
+         return wrapper;
+     }
+ 
+@@ -47,7 +47,7 @@
+             if (array == null)
+                 return;
+ 
+-            ArrayPool<byte>.Shared.Return(array, clearArray: true);
++            NatsOwnedArrayPool<byte>.Shared.Return(array, clearArray: true);
+             _pool._wrappers.TryPush(this);
+         }
+     }
+--- a/src/NATS.Client.Core/Internal/ReplyTask.cs
++++ b/src/NATS.Client.Core/Internal/ReplyTask.cs
+@@ -20,6 +20,7 @@
+     private readonly bool _throwIfNoResponders;
+     private readonly TaskCompletionSource _tcs;
+     private NatsMsg<T> _msg;
++    private readonly IDisposable? bufferOwnership=NatsBufferOwnership.Hold(NatsBufferOwnership.Enter("reply"));
+     private long _replyBytes;
+     private bool _isNoResponders;
+ 
+@@ -100,7 +101,7 @@
+         _tcs.TrySetResult();
+     }
+ 
+-    public void Dispose() => _factory.Return(_id);
++    public void Dispose(){lock(_gate){_factory.Return(_id);bufferOwnership?.Dispose();}}
+ }
+ 
+ internal abstract class ReplyTaskBase
+@@ -124,7 +125,7 @@
+     {
+         _connection = connection;
+         _inboxPrefixString = _connection.InboxPrefix + ".";
+-        _inboxPrefix = Encoding.UTF8.GetBytes(_inboxPrefixString);
++        _inboxPrefix = NatsBufferOwnership.EncodeUtf8(_inboxPrefixString);
+         _subjectMaxLength = _inboxPrefix.Length + 20; // 20 digits for long
+         _allocSubject = _subjectMaxLength < 128;
+         _serializerRegistry = _connection.Opts.SerializerRegistry;
+--- a/src/NATS.Client.Core/Internal/SeqeunceBuilder.cs
++++ b/src/NATS.Client.Core/Internal/SeqeunceBuilder.cs
+@@ -138,7 +138,7 @@
+         // guranteed does not add another segment in same memory so can return buffer in this.
+         if (MemoryMarshal.TryGetArray(Memory, out var array) && array.Array != null)
+         {
+-            ArrayPool<byte>.Shared.Return(array.Array, clearArray: true);
++            NatsOwnedArrayPool<byte>.Shared.Return(array.Array, clearArray: true);
+         }
+ 
+         Memory = default;
+--- a/src/NATS.Client.Core/Internal/SocketReader.cs
++++ b/src/NATS.Client.Core/Internal/SocketReader.cs
+@@ -37,7 +37,7 @@
+         {
+             if (_availableMemory.Length == 0)
+             {
+-                _availableMemory = ArrayPool<byte>.Shared.Rent(_minimumBufferSize);
++                _availableMemory = NatsOwnedArrayPool<byte>.Shared.Rent(_minimumBufferSize);
+             }
+ 
+             _stopwatch.Restart();
+@@ -87,7 +87,7 @@
+         {
+             if (_availableMemory.Length == 0)
+             {
+-                _availableMemory = ArrayPool<byte>.Shared.Rent(_minimumBufferSize);
++                _availableMemory = NatsOwnedArrayPool<byte>.Shared.Rent(_minimumBufferSize);
+             }
+ 
+             _stopwatch.Restart();
+--- a/src/NATS.Client.Core/Internal/SubscriptionManager.cs
++++ b/src/NATS.Client.Core/Internal/SubscriptionManager.cs
+@@ -46,6 +46,7 @@
+         _timer = Task.Run(CleanupAsync);
+         InboxSubBuilder = new InboxSubBuilder(connection.Opts.LoggerFactory.CreateLogger<InboxSubBuilder>());
+         _inboxSubSentinel = new InboxSub(InboxSubBuilder, nameof(_inboxSubSentinel), default, connection, this);
++        _inboxSubSentinel.ReleaseNonSubscribedSentinelBudget();
+         _inboxSub = _inboxSubSentinel;
+     }
+ 
+--- a/src/NATS.Client.Core/NatsBudgetChannel.cs
++++ b/src/NATS.Client.Core/NatsBudgetChannel.cs
+@@ -0,0 +1,35 @@
++using System.Threading.Channels;
++namespace NATS.Client.Core;
++public static class NatsBudgetChannel
++{
++ public static Channel<T> CreateUnbounded<T>(UnboundedChannelOptions o)=>!NatsBufferOwnership.Active?Channel.CreateUnbounded<T>(o):new OwnedChannel<T>(new BoundedChannelOptions(NatsBufferOwnership.QueueCapacity){FullMode=BoundedChannelFullMode.Wait,SingleReader=o.SingleReader,SingleWriter=o.SingleWriter,AllowSynchronousContinuations=o.AllowSynchronousContinuations});
++ public static Channel<T> CreateBounded<T>(BoundedChannelOptions o,Action<T>? dropped=null)
++ {
++  if(!NatsBufferOwnership.Active)return dropped==null?Channel.CreateBounded<T>(o):Channel.CreateBounded(o,dropped);
++  NatsBufferOwnership.ValidateChannel(o.Capacity,o.FullMode);return new OwnedChannel<T>(o);
++ }
++ private sealed class Envelope<T>(T value,IDisposable? lease)
++ {
++  public T Value=value;private IDisposable? held=lease;
++  public void Release(){Interlocked.Exchange(ref held,null)?.Dispose();GC.SuppressFinalize(this);}
++  ~Envelope(){NatsBufferOwnership.ReleaseFinalizer(Interlocked.Exchange(ref held,null));}
++ }
++ private sealed class OwnedChannel<T>:Channel<T>
++ {
++  public OwnedChannel(BoundedChannelOptions o){var inner=Channel.CreateBounded<Envelope<T>>(o);Reader=new OwnedReader(inner.Reader);Writer=new OwnedWriter(inner.Writer);}
++  private sealed class OwnedReader(ChannelReader<Envelope<T>> reader):ChannelReader<T>
++  {
++   public override Task Completion=>reader.Completion;public override bool CanCount=>reader.CanCount;public override int Count=>reader.Count;public override bool CanPeek=>reader.CanPeek;
++   public override bool TryRead(out T item){if(reader.TryRead(out var e)){item=e.Value;e.Release();return true;}item=default!;return false;}
++   public override bool TryPeek(out T item){if(reader.TryPeek(out var e)){item=e.Value;return true;}item=default!;return false;}
++   public override ValueTask<bool> WaitToReadAsync(CancellationToken ct=default)=>reader.WaitToReadAsync(ct);
++  }
++  private sealed class OwnedWriter(ChannelWriter<Envelope<T>> writer):ChannelWriter<T>
++  {
++   public override bool TryComplete(Exception? error=null)=>writer.TryComplete(error);
++   public override bool TryWrite(T item){var e=new Envelope<T>(item,NatsBufferOwnership.Enter("queued-item"));try{if(writer.TryWrite(e))return true;e.Release();return false;}catch{e.Release();throw;}}
++   public override ValueTask<bool> WaitToWriteAsync(CancellationToken ct=default)=>writer.WaitToWriteAsync(ct);
++   public override async ValueTask WriteAsync(T item,CancellationToken ct=default){ct.ThrowIfCancellationRequested();var e=new Envelope<T>(item,await NatsBufferOwnership.EnterAsync("queued-item",ct).ConfigureAwait(false));try{await writer.WriteAsync(e,ct).ConfigureAwait(false);}catch{e.Release();throw;}}
++  }
++ }
++}
+--- a/src/NATS.Client.Core/NatsBufferOwnership.cs
++++ b/src/NATS.Client.Core/NatsBufferOwnership.cs
+@@ -0,0 +1,133 @@
++using System.Buffers;
++using System.Runtime.CompilerServices;
++using System.Threading.Channels;
++namespace NATS.Client.Core;
++/// <summary>Optional process-wide resource owner. Install once before creating any candidate connection.</summary>
++public interface INatsBufferBudget
++{
++    void OnReleaseFailure();
++    void ValidateConcurrentGrowth(long retainedBytes,long newBytes){}
++    int QueueCapacity {get;}
++    int MaxPayloadBytes {get;}
++    IDisposable Reserve(long allocatedBytes,string purpose);
++    IDisposable Enter(string kind);
++    ValueTask<IDisposable> EnterAsync(string kind,CancellationToken cancellationToken){cancellationToken.ThrowIfCancellationRequested();return new(Enter(kind));}
++    void ValidateChannel(int capacity,BoundedChannelFullMode fullMode);
++}
++public static class NatsBufferOwnership
++{
++    private static INatsBufferBudget? current;
++    private static readonly AsyncLocal<ConstructorLeaseScope?> constructorLease=new();
++    private static readonly AsyncLocal<AllocationScope?> allocationScope=new();
++    public static CancellationToken CurrentAllocationCancellation {get{for(var scope=allocationScope.Value;scope!=null;scope=scope.Prior)if(scope.Active)return scope.Token;return default;}}
++    public static IDisposable? BeginAllocationScope(CancellationToken token){if(!Active)return null;var scope=new AllocationScope(token,allocationScope.Value);allocationScope.Value=scope;return scope;}
++    private sealed class AllocationScope(CancellationToken token,AllocationScope? prior):IDisposable{public CancellationToken Token=token;public AllocationScope? Prior=prior;public volatile bool Active=true;public void Dispose(){Active=false;if(ReferenceEquals(allocationScope.Value,this))allocationScope.Value=Prior;}}
++    private static int connections;
++    private static bool unownedAllocation;
++    private static long finalizerFailures;
++    public static long FinalizerFailures=>Interlocked.Read(ref finalizerFailures);
++    private static readonly object installationGate=new();
++    private static readonly ConditionalWeakTable<Array,BufferLease> allocations=new();
++    internal static void MarkDefaultAllocation(){lock(installationGate){if(current!=null)throw new InvalidOperationException("NATS.BUDGET.INSTALL_RACED_ALLOCATION");unownedAllocation=true;}}
++    public static bool Active=>Volatile.Read(ref current)!=null;
++    public static void Install(INatsBufferBudget owner)
++    {
++        ArgumentNullException.ThrowIfNull(owner);
++        lock(installationGate){if(connections!=0||unownedAllocation)throw new InvalidOperationException("NATS.BUDGET.INSTALL_AFTER_CONNECTION");
++        if(current!=null)throw new InvalidOperationException("NATS.BUDGET.ALREADY_INSTALLED");current=owner;}
++    }
++    internal static void ReleaseFinalizer(IDisposable? lease)
++    {
++        try{lease?.Dispose();}catch{Interlocked.Increment(ref finalizerFailures);try{current?.OnReleaseFailure();}catch{}}
++    }
++    public static IDisposable? Enter(string kind)
++    {
++        // A prepaid metadata slot must commit even if the caller cancels after pipe Advance.
++        if(constructorLease.Value is {} scope&&scope.TryTake(kind,out var lease))return lease;
++        CurrentAllocationCancellation.ThrowIfCancellationRequested();
++        return Volatile.Read(ref current)?.Enter(kind);
++    }
++    public static async ValueTask<IDisposable?> EnterAsync(string kind,CancellationToken cancellationToken=default)
++    {
++        cancellationToken.ThrowIfCancellationRequested();var owner=Volatile.Read(ref current);
++        return owner==null?null:await owner.EnterAsync(kind,cancellationToken).ConfigureAwait(false);
++    }
++    public static IDisposable? BindConstructorLease(string kind,IDisposable? lease)
++    {
++        if(lease==null)return null;
++        var scope=new ConstructorLeaseScope(kind,lease,constructorLease.Value);constructorLease.Value=scope;return scope;
++    }
++    private sealed class ConstructorLeaseScope(string kind,IDisposable lease,ConstructorLeaseScope? prior):IDisposable
++    {
++        private IDisposable? pending=lease;private int active=1;
++        public bool TryTake(string requested,out IDisposable? result)
++        {
++            result=null;if(requested!=kind||Volatile.Read(ref active)==0)return false;
++            result=Interlocked.Exchange(ref pending,null);return result!=null;
++        }
++        public void Dispose(){Interlocked.Exchange(ref active,0);if(ReferenceEquals(constructorLease.Value,this))constructorLease.Value=prior;Interlocked.Exchange(ref pending,null)?.Dispose();}
++    }
++    internal static IDisposable? ConnectionCreated(){INatsBufferBudget? owner;lock(installationGate){connections++;owner=current;}return Hold(Enter("connection"));}
++    internal static NatsOpts Normalize(NatsOpts opts)=>current is {} owner?opts with {SubPendingChannelCapacity=Math.Min(opts.SubPendingChannelCapacity,owner.QueueCapacity),SubPendingChannelFullMode=BoundedChannelFullMode.Wait,MaxPayloadHardCap=Math.Min(opts.MaxPayloadHardCap,owner.MaxPayloadBytes)}:opts;
++    internal static int QueueCapacity=>current?.QueueCapacity??throw new InvalidOperationException("NATS.BUDGET.NOT_INSTALLED");
++    internal static IDisposable? Hold(IDisposable? lease)=>lease==null?null:new BufferLease(lease);
++    internal static void ValidateChannel(int capacity,BoundedChannelFullMode fullMode)=>Volatile.Read(ref current)?.ValidateChannel(capacity,fullMode);
++    internal static T[] Allocate<T>(int length,string purpose)
++    {
++        if(length<0)throw new ArgumentOutOfRangeException(nameof(length));
++        var owner=Volatile.Read(ref current);
++        if(owner==null){MarkDefaultAllocation();return new T[length];}
++        var amount=checked((long)length*Unsafe.SizeOf<T>()+32);
++        CurrentAllocationCancellation.ThrowIfCancellationRequested();var reservation=owner.Reserve(amount,purpose);
++        try{CurrentAllocationCancellation.ThrowIfCancellationRequested();var array=new T[length];allocations.Add(array,new BufferLease(reservation,amount));return array;}catch{reservation.Dispose();throw;}
++    }
++    public static byte[] EncodeUtf8(string value)
++    {
++        if(!Active){MarkDefaultAllocation();return System.Text.Encoding.UTF8.GetBytes(value);}
++        var array=Allocate<byte>(System.Text.Encoding.UTF8.GetByteCount(value),"utf8-protocol-copy");System.Text.Encoding.UTF8.GetBytes(value.AsSpan(),array.AsSpan());return array;
++    }
++    internal static void ValidateConcurrentGrowth(Array prior,long nextBytes){var owner=Volatile.Read(ref current);if(owner==null)return;owner.ValidateConcurrentGrowth(allocations.TryGetValue(prior,out var lease)?lease.AllocatedBytes:-1,nextBytes);}
++    internal static void Return(Array array){if(allocations.TryGetValue(array,out var lease)){allocations.Remove(array);lease.Dispose();}else throw new InvalidOperationException("NATS.BUDGET.UNOWNED_ARRAY_RETURN");}
++    public static byte[] Copy(in ReadOnlySequence<byte> source)
++    {
++        if(!Active){MarkDefaultAllocation();return source.ToArray();}
++        var array=Allocate<byte>(checked((int)source.Length),"retained-payload-copy");source.CopyTo(array);return array;
++    }
++    // A copied raw delivery can escape a struct message. Its byte lease therefore survives dequeue
++    // and is released only after the actual array becomes unreachable, never at next MoveNext.
++    private sealed class BufferLease(IDisposable lease,long allocatedBytes=0):IDisposable
++    {
++        public long AllocatedBytes {get;}=allocatedBytes;
++        private IDisposable? held=lease;
++        public void Dispose(){Interlocked.Exchange(ref held,null)?.Dispose();GC.SuppressFinalize(this);}
++        ~BufferLease(){ReleaseFinalizer(Interlocked.Exchange(ref held,null));}
++    }
++}
++internal sealed class NatsOwnedArrayPool<T>:ArrayPool<T>
++{
++    public new static ArrayPool<T> Shared {get;}=new NatsOwnedArrayPool<T>();
++    public override T[] Rent(int minimumLength)
++    {
++        if(minimumLength<0)throw new ArgumentOutOfRangeException(nameof(minimumLength));
++        if(NatsBufferOwnership.Active)
++        {
++            // Preserve amortized IBufferWriter growth and charge all rounded spare capacity.
++            var capacity=Capacity(minimumLength);
++            return NatsBufferOwnership.Allocate<T>(capacity,"sdk-owned-array");
++        }
++        NatsBufferOwnership.MarkDefaultAllocation();return ArrayPool<T>.Shared.Rent(minimumLength);
++    }
++    private static int Capacity(int minimumLength){var rounded=minimumLength==0?0u:System.Numerics.BitOperations.RoundUpToPowerOf2(checked((uint)Math.Max(16,minimumLength)));return rounded>0&&rounded<=Array.MaxLength?checked((int)rounded):minimumLength;}
++    internal static void ValidateGrowth(T[] prior,int minimumLength){if(NatsBufferOwnership.Active)NatsBufferOwnership.ValidateConcurrentGrowth(prior,checked((long)Capacity(minimumLength)*Unsafe.SizeOf<T>()+32));}
++    public override void Return(T[] array,bool clearArray=false)
++    {
++        if(!NatsBufferOwnership.Active){ArrayPool<T>.Shared.Return(array,clearArray);return;}
++        if(clearArray)array.AsSpan().Clear();NatsBufferOwnership.Return(array);
++    }
++    public static ArrayPool<T> Validate(ArrayPool<T> pool)
++    {
++        if(!NatsBufferOwnership.Active){NatsBufferOwnership.MarkDefaultAllocation();return pool;}
++        if(!ReferenceEquals(pool,Shared)&&!ReferenceEquals(pool,ArrayPool<T>.Shared))throw new InvalidOperationException("NATS.BUDGET.CUSTOM_ARRAY_POOL_UNSUPPORTED");
++        return Shared;
++    }
++}
+--- a/src/NATS.Client.Core/NatsBufferWriter.cs
++++ b/src/NATS.Client.Core/NatsBufferWriter.cs
+@@ -42,7 +42,7 @@
+     /// Initializes a new instance of the <see cref="NatsBufferWriter{T}"/> class.
+     /// </summary>
+     public NatsBufferWriter()
+-        : this(ArrayPool<T>.Shared, DefaultInitialBufferSize)
++        : this(NatsOwnedArrayPool<T>.Shared, DefaultInitialBufferSize)
+     {
+     }
+ 
+@@ -61,7 +61,7 @@
+     /// <param name="initialCapacity">The minimum capacity with which to initialize the underlying buffer.</param>
+     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="initialCapacity"/> is not valid.</exception>
+     public NatsBufferWriter(int initialCapacity)
+-        : this(ArrayPool<T>.Shared, initialCapacity)
++        : this(NatsOwnedArrayPool<T>.Shared, initialCapacity)
+     {
+     }
+ 
+@@ -79,8 +79,8 @@
+         // Additionally, we don't need to manually throw the exception if
+         // the requested size is not valid, as that'll be thrown automatically
+         // by the array pool in use when we try to rent an array with that size.
+-        _pool = pool;
+-        _array = pool.Rent(initialCapacity);
++        _pool = NatsOwnedArrayPool<T>.Validate(pool);
++        _array = _pool.Rent(initialCapacity);
+         _index = 0;
+     }
+ 
+@@ -412,6 +412,7 @@
+         // the BCL: if the new size is greater than the length of the current array, copy all the
+         // items from the original array into the new one. Otherwise, copy as many items as possible,
+         // until the new array is completely filled, and ignore the remaining items in the first array.
++        if(NatsBufferOwnership.Active&&ReferenceEquals(pool,NatsOwnedArrayPool<T>.Shared))NatsOwnedArrayPool<T>.ValidateGrowth(array,newSize);
+         var newArray = pool.Rent(newSize);
+         var itemsToCopy = Math.Min(array.Length, newSize);
+ 
+--- a/src/NATS.Client.Core/NatsConnection.cs
++++ b/src/NATS.Client.Core/NatsConnection.cs
+@@ -86,8 +86,10 @@
+     {
+     }
+ 
++    private readonly IDisposable? bufferOwnership=NatsBufferOwnership.ConnectionCreated();
+     public NatsConnection(NatsOpts opts)
+     {
++        opts=NatsBufferOwnership.Normalize(opts);
+         _logger = opts.LoggerFactory.CreateLogger<NatsConnection>();
+         Opts = opts.ReadUserInfoFromConnectionString();
+         ConnectionState = NatsConnectionState.Closed;
+@@ -112,7 +114,7 @@
+         };
+ 
+         // push consumer events to a channel so handlers can be awaited (also prevents user code from blocking us)
+-        _eventChannel = Channel.CreateUnbounded<(NatsEvent, NatsEventArgs)>(new UnboundedChannelOptions { AllowSynchronousContinuations = false, SingleWriter = false, SingleReader = true, });
++        _eventChannel = NatsBudgetChannel.CreateUnbounded<(NatsEvent, NatsEventArgs)>(new UnboundedChannelOptions { AllowSynchronousContinuations = false, SingleWriter = false, SingleReader = true, });
+         _publishEventsTask = Task.Run(PublishEventsAsync, _disposedCts.Token);
+     }
+ 
+@@ -313,6 +315,7 @@
+     {
+         if (subChannelOpts is { } overrideOpts)
+         {
++            NatsBufferOwnership.ValidateChannel(overrideOpts.Capacity??_defaultSubscriptionChannelOpts.Capacity,overrideOpts.FullMode??_defaultSubscriptionChannelOpts.FullMode);
+             return new BoundedChannelOptions(overrideOpts.Capacity ??
+                                              _defaultSubscriptionChannelOpts.Capacity)
+             {
+@@ -372,6 +375,7 @@
+ #if NET8_0_OR_GREATER
+             await _disposedCts.CancelAsync().ConfigureAwait(false);
+             await _initialConnectCts.CancelAsync().ConfigureAwait(false);
++            bufferOwnership?.Dispose();
+ #else
+             _disposedCts.Cancel();
+             _initialConnectCts.Cancel();
+--- a/src/NATS.Client.Core/NatsConnection.RequestReply.cs
++++ b/src/NATS.Client.Core/NatsConnection.RequestReply.cs
+@@ -40,6 +40,9 @@
+             SubjectValidator.ValidateSubject(subject);
+         }
+ 
++        var originalCancellation=cancellationToken;
++        using var requestBudget=NatsBufferOwnership.Active?CancellationTokenSource.CreateLinkedTokenSource(cancellationToken):null;
++        if(requestBudget is not null){var timeout=replyOpts?.Timeout??Opts.RequestTimeout;if(timeout!=Timeout.InfiniteTimeSpan)requestBudget.CancelAfter(timeout);cancellationToken=requestBudget.Token;}
+         var measure = Telemetry.OperationDuration.Enabled;
+         var start = measure ? Stopwatch.GetTimestamp() : 0L;
+         Exception? error = null;
+@@ -55,7 +58,7 @@
+ 
+                     if (Opts.RequestReplyMode == NatsRequestReplyMode.Direct)
+                     {
+-                        using var rt = _replyTaskFactory.CreateReplyTask(replySerializer, replyOpts.Timeout, replyOpts.ThrowIfNoResponders ?? true);
++                        using var rt = await CreateBudgetedReplyTaskAsync(replySerializer,replyOpts.Timeout,replyOpts.ThrowIfNoResponders??true,cancellationToken).ConfigureAwait(false);
+                         requestSerializer ??= Opts.SerializerRegistry.GetSerializer<TRequest>();
+                         await PublishAsync(subject, data, headers, rt.Subject, requestSerializer, requestOpts, cancellationToken).ConfigureAwait(false);
+                         var msg = await rt.GetResultAsync(cancellationToken).ConfigureAwait(false);
+@@ -87,7 +90,7 @@
+ 
+             if (Opts.RequestReplyMode == NatsRequestReplyMode.Direct)
+             {
+-                using var rt = _replyTaskFactory.CreateReplyTask(replySerializer, replyOpts.Timeout, replyOpts.ThrowIfNoResponders ?? true);
++                using var rt = await CreateBudgetedReplyTaskAsync(replySerializer,replyOpts.Timeout,replyOpts.ThrowIfNoResponders??true,cancellationToken).ConfigureAwait(false);
+                 requestSerializer ??= Opts.SerializerRegistry.GetSerializer<TRequest>();
+                 await PublishAsync(subject, data, headers, rt.Subject, requestSerializer, requestOpts, cancellationToken).ConfigureAwait(false);
+                 return await rt.GetResultAsync(cancellationToken).ConfigureAwait(false);
+@@ -103,6 +106,8 @@
+ 
+             throw new NatsNoReplyException();
+         }
++        catch(OperationCanceledException)when(requestBudget?.IsCancellationRequested==true&&!originalCancellation.IsCancellationRequested)
++        {error=new NatsNoReplyException();throw error;}
+         catch (Exception ex)
+         {
+             error = ex;
+@@ -244,4 +249,12 @@
+ 
+         return opts;
+     }
++    private async ValueTask<ReplyTask<T>> CreateBudgetedReplyTaskAsync<T>(INatsDeserialize<T>? serializer,TimeSpan? timeout,bool throwIfNoResponders,CancellationToken token)
++    {
++        if(!NatsBufferOwnership.Active)return _replyTaskFactory.CreateReplyTask(serializer,timeout,throwIfNoResponders);
++        var lease=await NatsBufferOwnership.EnterAsync("reply",token).ConfigureAwait(false);
++        using var construction=NatsBufferOwnership.BindConstructorLease("reply",lease);
++        return _replyTaskFactory.CreateReplyTask(serializer,timeout,throwIfNoResponders);
++    }
++
+ }
+--- a/src/NATS.Client.Core/NatsConnection.RequestSub.cs
++++ b/src/NATS.Client.Core/NatsConnection.RequestSub.cs
+@@ -25,7 +25,7 @@
+         var replyTo = NewInbox();
+ 
+         replySerializer ??= Opts.SerializerRegistry.GetDeserializer<TReply>();
+-        var sub = new NatsSub<TReply>(this, _subscriptionManager.InboxSubBuilder, replyTo, queueGroup: default, replyOpts, replySerializer);
++        var sub = await CreateBudgetedSubscriptionAsync(_subscriptionManager.InboxSubBuilder,replyTo,default,replyOpts,replySerializer,default,cancellationToken).ConfigureAwait(false);
+         await AddSubAsync(sub, cancellationToken).ConfigureAwait(false);
+ 
+         requestSerializer ??= Opts.SerializerRegistry.GetSerializer<TRequest>();
+--- a/src/NATS.Client.Core/NatsConnection.Subscribe.cs
++++ b/src/NATS.Client.Core/NatsConnection.Subscribe.cs
+@@ -41,7 +41,7 @@
+     {
+         serializer ??= Opts.SerializerRegistry.GetDeserializer<T>();
+ 
+-        await using var sub = new NatsSub<T>(this, _subscriptionManager.GetManagerFor(subject), subject, queueGroup, opts, serializer, cancellationToken);
++        await using var sub = await CreateBudgetedSubscriptionAsync(_subscriptionManager.GetManagerFor(subject),subject,queueGroup,opts,serializer,cancellationToken,cancellationToken).ConfigureAwait(false);
+ 
+         var measure = Telemetry.OperationDuration.Enabled;
+         var start = measure ? Stopwatch.GetTimestamp() : 0L;
+@@ -72,7 +72,7 @@
+     private async ValueTask<INatsSub<T>> SubscribeCoreInternalAsync<T>(string subject, string? queueGroup, INatsDeserialize<T>? serializer, NatsSubOpts? opts, CancellationToken cancellationToken)
+     {
+         serializer ??= Opts.SerializerRegistry.GetDeserializer<T>();
+-        var sub = new NatsSub<T>(this, _subscriptionManager.GetManagerFor(subject), subject, queueGroup, opts, serializer, cancellationToken);
++        var sub = await CreateBudgetedSubscriptionAsync(_subscriptionManager.GetManagerFor(subject),subject,queueGroup,opts,serializer,cancellationToken,cancellationToken).ConfigureAwait(false);
+ 
+         var measure = Telemetry.OperationDuration.Enabled;
+         var start = measure ? Stopwatch.GetTimestamp() : 0L;
+@@ -94,4 +94,15 @@
+ 
+         return sub;
+     }
++    private async ValueTask<NatsSub<T>> CreateBudgetedSubscriptionAsync<T>(INatsSubscriptionManager manager,string subject,string? queueGroup,NatsSubOpts? opts,INatsDeserialize<T> serializer,CancellationToken constructorToken,CancellationToken admissionToken)
++    {
++        if(!NatsBufferOwnership.Active)return new NatsSub<T>(this,manager,subject,queueGroup,opts,serializer,constructorToken);
++        var started=Stopwatch.GetTimestamp();using var deadline=opts?.Timeout is{} timeout&&timeout!=Timeout.InfiniteTimeSpan?CancellationTokenSource.CreateLinkedTokenSource(admissionToken):null;
++        if(deadline is not null)deadline.CancelAfter(opts!.Timeout!.Value);
++        var lease=await NatsBufferOwnership.EnterAsync("subscription",deadline?.Token??admissionToken).ConfigureAwait(false);
++        using var construction=NatsBufferOwnership.BindConstructorLease("subscription",lease);
++        if(deadline is not null){var remaining=opts!.Timeout!.Value-Stopwatch.GetElapsedTime(started);if(remaining<=TimeSpan.Zero)throw new OperationCanceledException(deadline.Token);opts=opts with{Timeout=remaining};}
++        return new NatsSub<T>(this,manager,subject,queueGroup,opts,serializer,constructorToken);
++    }
++
+ }
+--- a/src/NATS.Client.Core/NatsMemoryOwner.cs
++++ b/src/NATS.Client.Core/NatsMemoryOwner.cs
+@@ -64,8 +64,8 @@
+     {
+         _start = 0;
+         _length = length;
+-        _pool = pool;
+-        _array = pool.Rent(length);
++        _pool = NatsOwnedArrayPool<T>.Validate(pool);
++        _array = _pool.Rent(length);
+ 
+         if (mode == NatsMemoryOwnerAllocationMode.Clear)
+         {
+@@ -84,7 +84,7 @@
+     {
+         _start = start;
+         _length = length;
+-        _pool = pool;
++        _pool = NatsOwnedArrayPool<T>.Validate(pool);
+         _array = array;
+     }
+ 
+@@ -94,7 +94,7 @@
+     public static NatsMemoryOwner<T> Empty
+     {
+         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+-        get => new(0, ArrayPool<T>.Shared, NatsMemoryOwnerAllocationMode.Default);
++        get => new(0, NatsOwnedArrayPool<T>.Shared, NatsMemoryOwnerAllocationMode.Default);
+     }
+ 
+     /// <summary>
+@@ -114,7 +114,7 @@
+     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="size"/> is not valid.</exception>
+     /// <remarks>This method is just a proxy for the <see langword="private"/> constructor, for clarity.</remarks>
+     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+-    public static NatsMemoryOwner<T> Allocate(int size) => new(size, ArrayPool<T>.Shared, NatsMemoryOwnerAllocationMode.Default);
++    public static NatsMemoryOwner<T> Allocate(int size) => new(size, NatsOwnedArrayPool<T>.Shared, NatsMemoryOwnerAllocationMode.Default);
+ 
+     /// <summary>
+     /// Creates a new <see cref="NatsMemoryOwner{T}"/> instance with the specified parameters.
+@@ -136,7 +136,7 @@
+     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="size"/> is not valid.</exception>
+     /// <remarks>This method is just a proxy for the <see langword="private"/> constructor, for clarity.</remarks>
+     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+-    public static NatsMemoryOwner<T> Allocate(int size, NatsMemoryOwnerAllocationMode mode) => new(size, ArrayPool<T>.Shared, mode);
++    public static NatsMemoryOwner<T> Allocate(int size, NatsMemoryOwnerAllocationMode mode) => new(size, NatsOwnedArrayPool<T>.Shared, mode);
+ 
+     /// <summary>
+     /// Creates a new <see cref="NatsMemoryOwner{T}"/> instance with the specified parameters.
+--- a/src/NATS.Client.Core/NatsMsg.cs
++++ b/src/NATS.Client.Core/NatsMsg.cs
+@@ -360,7 +360,7 @@
+             }
+             catch (Exception e)
+             {
+-                headers.Error ??= new NatsHeaderParseException(headersBuffer.Value.ToArray(), e);
++                headers.Error ??= new NatsHeaderParseException(NatsBufferOwnership.Copy(headersBuffer.Value), e);
+             }
+         }
+ 
+@@ -404,7 +404,7 @@
+             catch (Exception e)
+             {
+                 headers ??= new NatsHeaders();
+-                headers.Error = new NatsDeserializeException(payloadBuffer.ToArray(), e);
++                headers.Error = new NatsDeserializeException(NatsBufferOwnership.Copy(payloadBuffer), e);
+                 data = default;
+             }
+         }
+@@ -511,7 +511,7 @@
+                 size = byteArray.Length; // Directly use the length of byte[]
+                 break;
+             case string str:
+-                size = Encoding.GetBytes(str).Length;
++                size = Encoding.GetByteCount(str);
+                 break;
+             default:
+                 if (Serializer != null && Data != null)
+--- a/src/NATS.Client.Core/NatsSerialize.cs
++++ b/src/NATS.Client.Core/NatsSerialize.cs
+@@ -394,7 +394,7 @@
+             return true;
+         }
+ 
+-        var span = buffer.IsSingleSegment ? buffer.GetFirstSpan() : buffer.ToArray();
++        var span = buffer.IsSingleSegment ? buffer.GetFirstSpan() : NatsBufferOwnership.Copy(buffer);
+ 
+         if (typeof(T) == typeof(DateTime) || typeof(T) == typeof(DateTime?))
+         {
+@@ -787,7 +787,7 @@
+                 return true;
+             }
+ 
+-            result = (T)(object)buffer.ToArray();
++            result = (T)(object)NatsBufferOwnership.Copy(buffer);
+             return true;
+         }
+ 
+@@ -799,7 +799,7 @@
+                 return true;
+             }
+ 
+-            result = (T)(object)new Memory<byte>(buffer.ToArray());
++            result = (T)(object)new Memory<byte>(NatsBufferOwnership.Copy(buffer));
+             return true;
+         }
+ 
+@@ -811,7 +811,7 @@
+                 return true;
+             }
+ 
+-            result = (T)(object)new ReadOnlyMemory<byte>(buffer.ToArray());
++            result = (T)(object)new ReadOnlyMemory<byte>(NatsBufferOwnership.Copy(buffer));
+             return true;
+         }
+ 
+@@ -823,7 +823,7 @@
+                 return true;
+             }
+ 
+-            result = (T)(object)new ReadOnlySequence<byte>(buffer.ToArray());
++            result = (T)(object)new ReadOnlySequence<byte>(NatsBufferOwnership.Copy(buffer));
+             return true;
+         }
+ 
+--- a/src/NATS.Client.Core/NatsSub.cs
++++ b/src/NATS.Client.Core/NatsSub.cs
+@@ -19,7 +19,7 @@
+         CancellationToken cancellationToken = default)
+         : base(connection, manager, subject, queueGroup, opts, cancellationToken)
+     {
+-        _msgs = Channel.CreateBounded<NatsMsg<T>>(
++        _msgs = NatsBudgetChannel.CreateBounded<NatsMsg<T>>(
+             connection.GetBoundedChannelOpts(opts?.ChannelOpts),
+             msg => Connection.OnMessageDropped(this, _msgs?.Reader.Count ?? 0, msg));
+ 
+--- a/src/NATS.Client.Core/NatsSubBase.cs
++++ b/src/NATS.Client.Core/NatsSubBase.cs
+@@ -66,6 +66,8 @@
+     /// <param name="queueGroup">Queue group name.</param>
+     /// <param name="opts">Subscription options.</param>
+     /// <param name="cancellationToken">Cancellation token.</param>
++    internal void ReleaseNonSubscribedSentinelBudget()=>bufferOwnership?.Dispose();
++    private readonly IDisposable? bufferOwnership;
+     protected NatsSubBase(
+         INatsConnection connection,
+         INatsSubscriptionManager manager,
+@@ -74,6 +76,7 @@
+         NatsSubOpts? opts,
+         CancellationToken cancellationToken = default)
+     {
++        bufferOwnership=NatsBufferOwnership.Hold(NatsBufferOwnership.Enter(this is InboxSub?"shared-inbox-subscription":"subscription"));
+ #pragma warning disable CS0618 // SkipSubjectValidation is obsolete but still honored
+         if (!connection.Opts.SkipSubjectValidation)
+ #pragma warning restore CS0618
+@@ -335,8 +338,10 @@
+             throw Exception;
+         }
+ 
+-        return unsubscribeAsync;
+-    }
++        return NatsBufferOwnership.Active?DisposeOwnedAsync(unsubscribeAsync):unsubscribeAsync;
++    }
++
++    private async ValueTask DisposeOwnedAsync(ValueTask unsubscribe){await unsubscribe.ConfigureAwait(false);bufferOwnership?.Dispose();}
+ 
+     /// <summary>
+     /// Called when a message is received for the subscription.
+@@ -411,13 +416,13 @@
+         {
+             _logger.LogError(NatsLogEvents.Subscription, e, "Error while processing message");
+ 
+-            var payload = new Memory<byte>(new byte[payloadBuffer.Length]);
++            var payload = new Memory<byte>(NatsBufferOwnership.Allocate<byte>(checked((int)payloadBuffer.Length),"subscription-error-payload"));
+             payloadBuffer.CopyTo(payload.Span);
+ 
+             Memory<byte> headers = default;
+             if (headersBuffer != null)
+             {
+-                headers = new Memory<byte>(new byte[headersBuffer.Value.Length]);
++                headers = new Memory<byte>(NatsBufferOwnership.Allocate<byte>(checked((int)headersBuffer.Value.Length),"subscription-error-headers"));
+             }
+ 
+             SetException(new NatsSubException($"Message error: {e.Message}", ExceptionDispatchInfo.Capture(e), payload, headers));

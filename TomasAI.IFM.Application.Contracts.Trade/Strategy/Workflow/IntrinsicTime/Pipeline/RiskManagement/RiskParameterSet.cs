@@ -35,10 +35,11 @@ public sealed record RiskParameterSet
 
     public RiskSizingPolicy Sizing() => new(TargetHorizon, MaximumUnits, PerTradeRiskFraction,
         FuturesLossBasis, FuturesRoundTripCommissionUsd, FuturesExecutionAllowanceTicks);
-    public string Serialize() { Validate(); return JsonSerializer.Serialize(this, Options); }
-    public string Hash() => TradeSelectionPolicy.HashJson(Serialize());
+    public string Serialize() { EsDaily.Snapshots.Runtime.EsDailyRuntimeHotPathScope.RequireBoundary("RiskParameterSet.Serialize"); Validate(); return JsonSerializer.Serialize(this, Options); }
+    public string Hash() { EsDaily.Snapshots.Runtime.EsDailyRuntimeHotPathScope.RequireBoundary("RiskParameterSet.Hash");return TradeSelectionPolicy.HashJson(Serialize()); }
     public static RiskParameterSet Read(string json)
     {
+        EsDaily.Snapshots.Runtime.EsDailyRuntimeHotPathScope.RequireBoundary("RiskParameterSet.Read");
         TradeSelectionPolicy.CheckJson(json);
         var value = JsonSerializer.Deserialize<RiskParameterSet>(json, Options) ?? throw new ArgumentException("RM.CONFIG.MISSING",nameof(json));
         value.Validate(); return value;

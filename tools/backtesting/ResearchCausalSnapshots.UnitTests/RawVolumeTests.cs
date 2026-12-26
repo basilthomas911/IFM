@@ -1,0 +1,10 @@
+using Ifm.ResearchCausalSnapshots;
+public sealed class RawVolumeTests
+{
+ static MemoryStream Raw(params (long Ns,int Q)[] ticks){var s=new MemoryStream();using(var w=new BinaryWriter(s,System.Text.Encoding.UTF8,true))foreach(var t in ticks){w.Write(t.Ns);w.Write(t.Q);}s.Position=0;return s;}
+ static MemoryStream Volume(params (long Ns,int Q,uint Size)[] ticks){var s=new MemoryStream();using(var w=new BinaryWriter(s,System.Text.Encoding.UTF8,true))foreach(var t in ticks){w.Write(t.Ns);w.Write(t.Q);w.Write(t.Size);}s.Position=0;return s;}
+ [Fact]public void Actual_size_is_aligned_without_inventing_receive_or_reordering_equal_timestamps(){using var r=Raw((1000,24000),(1000,24001),(1100,24002));using var v=Volume((500,23999,1),(1000,24000,7),(1000,24001,3),(1100,24002,8));var rows=ResearchRawVolumeTicks.Read(r,v).ToArray();Assert.Equal(new uint[]{7,3,8},rows.Select(x=>x.Size));Assert.Equal(new long[]{1,2,3},rows.Select(x=>x.OriginalRow));Assert.All(rows,x=>{Assert.Null(x.ProviderReceiveNs);Assert.Null(x.ProviderSequence);});Assert.Equal(6000.25m,rows[1].Price);}
+ [Theory][InlineData("price")][InlineData("time")][InlineData("zero")][InlineData("missing")]
+ public void Inexact_sidecar_never_defaults_volume(string fault){using var r=Raw((1000,24000));using var v=fault switch{"price"=>Volume((1000,24001,7)),"time"=>Volume((1001,24000,7)),"zero"=>Volume((1000,24000,0)),_=>Volume()};Assert.Throws<InvalidDataException>(()=>ResearchRawVolumeTicks.Read(r,v).ToArray());}
+ [Fact]public void Legacy_event_clock_is_separate_and_requires_explicit_source_definition(){var ns=CausalIndicators.Ns("2026-11-03T14:30:00Z");var s=new ResearchCorpusScope(1,"RawClock",new(2026,11,3),"ES20261218",new('a',64),new('b',64),ns,ns+1_000_000_000,1000,100);Assert.Equal(ns+11_000_000,s.AvailableNs(ns,ns+10_000_000));Assert.Throws<InvalidDataException>(()=>(s with{AvailabilityRule="event_ns"}).Validate());s=s with{AvailabilityRule="event_ns",TimingDefinition=new("C:/declared-source.cs",1,new('c',64))};s.Validate();Assert.Equal(ns,s.AvailableNs(ns,ns+10_000_000));Assert.Equal("LegacyResearchCompatibility.RawEventTime",s.AvailabilityModelId);}
+}

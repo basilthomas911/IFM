@@ -7,6 +7,7 @@ using TomasAI.IFM.Application.Storage;
 using TomasAI.IFM.Application.Storage.EventSourceDb;
 using TomasAI.IFM.Application.Storage.MarketDataDb;
 using TomasAI.IFM.Application.Storage.PortfolioDb;
+using TomasAI.IFM.Application.Storage.SecuritiesDb;
 using TomasAI.IFM.Domain.Portfolio.Financial.Repository;
 using TomasAI.IFM.Domain.Portfolio.Shared.Financial;
 using TomasAI.IFM.Framework.SequenceId;
@@ -30,13 +31,17 @@ public static class BacktestingChartComposition
             Options = "-c default_transaction_read_only=on -c statement_timeout=1500" };
         var settings = new DbConnectionSettings();
         foreach (var name in new[] { MarketDataDbContext.MarketDataDbConnection, PortfolioDbContext.PortfolioDbConnection,
-            EventSourceActorDbContext.EventSourceActorDbConnection }) settings.Add(name, connection.ConnectionString, "System.Data.Postgres");
+            EventSourceActorDbContext.EventSourceActorDbConnection,SecuritiesDbContext.SecuritiesDbConnection }) settings.Add(name, connection.ConnectionString, "System.Data.Postgres");
         var logger = provider.GetRequiredService<ILoggerFactory>().CreateLogger<DbProvider>();
         MarketDataDbContext? market = null;
-        var factory = new DbContextFactory(new DbContextResolver(type => type.GenericTypeArguments is [var item] && item == typeof(MarketDataDbContext)
-            ? market! : throw new InvalidOperationException("Chart reader requested an unrelated owning context.")));
+        SecuritiesDbContext? securities=null;
+        var factory = new DbContextFactory(new DbContextResolver(type => type.GenericTypeArguments is [var item]
+            ? item==typeof(MarketDataDbContext)?market!:item==typeof(SecuritiesDbContext)?securities!:
+                throw new InvalidOperationException("Chart reader requested an unrelated owning context.")
+            :throw new InvalidOperationException("Chart reader requested an unrelated owning context.")));
         market = new(settings, factory, provider.GetRequiredService<ISequenceIdGenerator>(), logger, clock,
             provider.GetRequiredService<TomasAI.IFM.Application.MarketData.Contracts.Historical.IMarketSessionCalendar>());
+        securities=new(settings,factory,logger);
         var transactions = new PostgresEventTransaction(settings, defaultQueryTimeout: new PostgresQueryTimeout(TimeSpan.FromMilliseconds(1500), TimeSpan.FromMilliseconds(1500)), timeProvider: clock);
         var portfolio = new PortfolioDbContext(settings, logger, transactions);
         var finance = new BacktestingFinancialChartReader(new FinancialQueryStore(transactions, timeProvider: clock), portfolio,
@@ -57,6 +62,20 @@ public static class BacktestingChartComposition
                 && candidate.ValueDate == TomasAI.IFM.Domain.MarketData.Shared.FuturesTradingValueDate.GetOperational(actualEnd);
             return observation with { CurrentSession = Matches(before) && Matches(after) && observation.AsOfUtc <= actualEnd
                 ? after! with { LogicalUtc = actualEnd } : null };
-        }, finance.ResetHistory);
+        }, finance.ResetHistory,token=>securities.GetRolloverFuturesContractsAsync("VX",token),async(context,token)=>
+        {
+            var query=new TomasAI.IFM.Domain.MarketData.Analytics.Shared.Queries.GetFuturesBollingerBandHistoryQuery("ES",context.ValueDate,40);
+            query=query with{Subject=new(TomasAI.IFM.Shared.EventModelActor.ActorType.Query,
+                TomasAI.IFM.Domain.MarketData.Analytics.Shared.Queries.GetFuturesBollingerBandHistoryQuery.Actor,
+                TomasAI.IFM.Domain.MarketData.Analytics.Shared.Queries.GetFuturesBollingerBandHistoryQuery.Verb,query.EntityId.Format())};
+            var result=await provider.GetRequiredService<TomasAI.IFM.Shared.EventModelActor.Contracts.IActorService>()
+                .RequestAsync<TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesBbSignal.FuturesBbSignalReadModel[],TomasAI.IFM.Domain.MarketData.Analytics.Shared.Queries.GetFuturesBollingerBandHistoryQuery>(query,token).ConfigureAwait(false);
+            if(!result.Success||result.Value is null)throw new InvalidOperationException("Ordinary Bollinger history query failed: "+result.ErrorMessage);
+            return result.Value;
+        },context=>
+        {
+            var session=provider.GetRequiredService<TomasAI.IFM.Domain.MarketData.Shared.IFuturesMarketSessionAuthority>().Current;
+            return session.IsValid&&session.IsMarketOpen&&session.ActiveValueDate==context.ValueDate&&session.AsOfUtc<=context.LogicalUtc.UtcDateTime;
+        });
     }
 }

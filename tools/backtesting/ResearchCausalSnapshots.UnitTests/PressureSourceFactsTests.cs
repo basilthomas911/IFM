@@ -1,0 +1,10 @@
+using Ifm.ResearchCausalSnapshots;
+using TomasAI.IFM.Application.Backtesting.Research.Runner;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots.Capture;
+using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily;
+public sealed class PressureSourceFactsTests
+{
+ [Fact]public void Source_pressure_retains_genuine_PV_qualification_without_any_H2_override(){const long second=1000000000;const long start=1733320000000000000;EsDailyPriceVolumeState? state=null;for(int n=0;n<2000;n++)state=EsDailyPriceVolume.Append(state,start+n*second,6000+n*.25,100);var ns=start+2000*second;var frame=new EsDailySourceFrame(2001,ns,6500,100,new()){OriginalSourceOrdinal=2001};var wave=new EsDailyWaveCheckpoint{Direction=1,DcOrdinal=1,DcNs=start,DcPrice=6000,Threshold=10};var facts=new EsDailyRetainedSourceFacts(Guid.NewGuid(),frame,wave,null,null,null,ns);var update=new HistoricalNativeSourceUpdate(facts,null,null,false,state,true);var trigger=new EsDailySnapshotCaptureTrigger("test","scope",Guid.NewGuid(),facts.SourceEpoch.ToString("D"),2001,ns,ns,InstrumentFacts:EsDailyField<EsDailyInstrumentSession>.Present(new(){Contract=EsDailyField<string>.Present("ES20241220"),ValueDate=EsDailyField<string>.Present("2024-12-04")}));var snapshot=EsDailySnapshotCapture.Capture(trigger,null,new(128,1048576,100000)).Single(s=>s.Identity.StrategyCode==EsDailyStrategyCode.MorningBull);snapshot=snapshot with{MorningBull=EsDailyField<EsDailyMorningBullPayload>.Present(new())};var projected=ResearchPressureSnapshotFields.Apply(snapshot,update,new('a',64),new('b',64));var p=projected.MorningBull.Value!.Pressure.Value!;Assert.Equal("Qualified",p.Qualification.Value);Assert.Equal(EsDailyFieldStatus.NotCaptured,p.FallbackReason.Status);Assert.Equal("ResearchCausalCompletedSecondPressure.v1",p.Receipt.Value!.SourceVersion.Value);Assert.Equal(ns.ToString(),p.RecentEndInclusiveNs.Value!.ExactText);}
+}

@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ifm.invalid/backtesting/v1/ResourceProfile.v1.schema.json",
+  "title": "ResourceProfile.v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "profileId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "totalAttemptPhysicalSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 86399
+    },
+    "cleanupReservePhysicalSeconds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 86398
+    },
+    "fixturePreparationBudget": {
+      "$ref": "Duration.v1.schema.json"
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "phaseTimeout": {
+          "$ref": "Duration.v1.schema.json"
+        },
+        "ioTimeout": {
+          "$ref": "Duration.v1.schema.json"
+        },
+        "noProgressTimeout": {
+          "$ref": "Duration.v1.schema.json"
+        },
+        "cleanupTimeout": {
+          "$ref": "Duration.v1.schema.json"
+        },
+        "joinTimeout": {
+          "$ref": "Duration.v1.schema.json"
+        },
+        "startupCausalReceiptLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "defaultCausalReceiptLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "queueItems": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "queueBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1073741824
+        },
+        "inFlight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "processMemoryBytes": {
+          "type": "integer",
+          "minimum": 1048576,
+          "maximum": 1099511627776
+        },
+        "databasePoolConnections": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256
+        },
+        "diskBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776
+        },
+        "originalRetentionBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776
+        },
+        "temporaryBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776
+        },
+        "freeSpaceReserveBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1099511627776
+        },
+        "pageItems": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "responseBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "consoleLines": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "phaseTimeout",
+        "ioTimeout",
+        "noProgressTimeout",
+        "cleanupTimeout",
+        "joinTimeout",
+        "startupCausalReceiptLimit",
+        "defaultCausalReceiptLimit",
+        "queueItems",
+        "queueBytes",
+        "inFlight",
+        "processMemoryBytes",
+        "databasePoolConnections",
+        "diskBytes",
+        "originalRetentionBytes",
+        "temporaryBytes",
+        "freeSpaceReserveBytes",
+        "pageItems",
+        "responseBytes",
+        "consoleLines"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 19
+    },
+    "chart": {
+      "type": "object",
+      "properties": {
+        "inFlight": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1
+        },
+        "databaseConnections": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "pagePoints": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2048
+        },
+        "pollPhysicalMilliseconds": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 3600000
+        },
+        "maximumCharts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "maximumSeries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "pointsPerSeries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16384
+        },
+        "totalPoints": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "plotBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2097152
+        },
+        "metadataBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        }
+      },
+      "required": [
+        "inFlight",
+        "databaseConnections",
+        "pagePoints",
+        "pollPhysicalMilliseconds",
+        "maximumCharts",
+        "maximumSeries",
+        "pointsPerSeries",
+        "totalPoints",
+        "plotBytes",
+        "metadataBytes"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 10
+    },
+    "metricsProfile": {
+      "$ref": "Descriptor.v1.schema.json",
+      "properties": {
+        "schemaId": {
+          "const": "MetricsProfile.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "$ref": "Descriptor.v1.schema.json"
+      },
+      "minItems": 0,
+      "maxItems": 128
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "profileId",
+    "totalAttemptPhysicalSeconds",
+    "cleanupReservePhysicalSeconds",
+    "fixturePreparationBudget",
+    "limits",
+    "chart",
+    "metricsProfile"
+  ],
+  "additionalProperties": false,
+  "maxProperties": 9
+}

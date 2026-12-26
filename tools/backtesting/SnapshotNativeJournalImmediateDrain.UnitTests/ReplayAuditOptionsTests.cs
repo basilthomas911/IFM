@@ -1,0 +1,8 @@
+using Microsoft.Extensions.Configuration;
+using Ifm.SnapshotNativeJournalRoot;
+using TomasAI.IFM.Application.Storage.EventSourceDb.CommandAudit;
+public class ReplayAuditOptionsTests {
+ [Fact]public void Development_defaults_are_unchanged(){var o=new CommandAuditPersistenceOptions().Validate();Assert.False(o.DrainOnlyAvailableCommands);Assert.Equal(64,o.MaximumCommandsPerBatch);Assert.Equal(TimeSpan.FromMilliseconds(1),o.MaximumOldestRequestDelay);Assert.Equal(CommandAuditWriteMode.WindowedMessagePack,o.WriteMode);}
+ [Fact]public void Explicit_source_override_preserves_other_published_settings(){var c=new ConfigurationManager();c["CommandAuditPersistence:MaximumCommandsPerBatch"]="32";c["CommandAuditPersistence:MaximumBatchBytes"]="65536";c["CommandAuditPersistence:DrainOnlyAvailableCommands"]="false";c["Unrelated:Owner"]="original";NativeJournalReplayAuditConfiguration.Apply(c);var o=c.GetSection("CommandAuditPersistence").Get<CommandAuditPersistenceOptions>()!.Validate();Assert.True(o.DrainOnlyAvailableCommands);Assert.Equal(32,o.MaximumCommandsPerBatch);Assert.Equal(65536,o.MaximumBatchBytes);Assert.Equal(TimeSpan.FromMilliseconds(1),o.MaximumOldestRequestDelay);Assert.Equal("original",c["Unrelated:Owner"]);}
+ [Fact]public void Invalid_published_capacity_is_not_masked(){var c=new ConfigurationManager();c["CommandAuditPersistence:MaximumCommandsPerBatch"]="0";Assert.Throws<ArgumentOutOfRangeException>(()=>NativeJournalReplayAuditConfiguration.Apply(c));}
+}

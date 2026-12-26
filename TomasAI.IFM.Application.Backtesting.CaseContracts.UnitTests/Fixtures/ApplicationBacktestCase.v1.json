@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "caseId": "example",
+  "casePurpose": "HappyLifecycle",
+  "reference": {
+    "role": "reference",
+    "schemaId": "ReferenceManifest.v1",
+    "schemaVersion": 1,
+    "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "bytes": 1,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "capabilityRegistry": {
+    "role": "capabilityRegistry",
+    "schemaId": "CapabilityRegistry.v1",
+    "schemaVersion": 1,
+    "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "bytes": 1,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "configurationBaseline": {
+    "role": "configurationBaseline",
+    "schemaId": "ConfigurationBaseline.v1",
+    "schemaVersion": 1,
+    "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "bytes": 1,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "sources": [
+    {
+      "role": "sources",
+      "schemaId": "SourcesManifest.v1",
+      "schemaVersion": 1,
+      "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 1,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "startingState": {
+    "role": "startingState",
+    "schemaId": "StartingState.v1",
+    "schemaVersion": 1,
+    "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "bytes": 1,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "executionProfile": {
+    "role": "executionProfile",
+    "schemaId": "ExecutionProfile.v1",
+    "schemaVersion": 1,
+    "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "bytes": 1,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "resourceProfile": {
+    "role": "resourceProfile",
+    "schemaId": "ResourceProfile.v1",
+    "schemaVersion": 1,
+    "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "bytes": 1,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "assertions": {
+    "role": "assertions",
+    "schemaId": "Assertions.v1",
+    "schemaVersion": 1,
+    "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "bytes": 1,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "featuresUnderTest": {
+    "workloadProfile": "DailyFutures.v1",
+    "optionsExcluded": true,
+    "features": [
+      {
+        "id": "MarketOutlook",
+        "enabled": true,
+        "requiredExercise": true
+      }
+    ]
+  },
+  "time": {
+    "calendar": {
+      "role": "session-calendar",
+      "schemaId": "Json.CmeCalendar.v1",
+      "schemaVersion": 1,
+      "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 1,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "calendarVersion": "example",
+    "timezone": "America/New_York",
+    "firstExchangeDate": "2026-11-04",
+    "lastExchangeDate": "2026-11-04",
+    "preparationStartUtc": "2026-11-04T14:00:00Z",
+    "admissionUtc": "2026-11-04T14:25:00Z",
+    "businessEndExclusiveUtc": "2026-11-04T14:38:00Z",
+    "intervalSemantics": "HalfOpen"
+  },
+  "evidenceKind": "Recorded",
+  "provenance": {
+    "classification": "Recorded",
+    "sourceId": "example",
+    "originals": [
+      {
+        "role": "example-input",
+        "schemaId": "Binary.Exe.v1",
+        "schemaVersion": 1,
+        "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "bytes": 1,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "transformations": [],
+    "limitations": []
+  }
+}

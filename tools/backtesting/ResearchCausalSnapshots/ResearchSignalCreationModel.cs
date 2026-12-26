@@ -1,0 +1,6 @@
+using System.Text.Json;
+namespace Ifm.ResearchCausalSnapshots;
+public sealed record ResearchSignalCreationModel(int Version,string Contract,string Rule,string Classification,bool HistoricalLiveCreationObserved,string EvaluationClockPolicy,string BaseModelDeclarationSha256)
+{
+ public static ResearchSignalCreationModel Read(ResearchPinnedInput pin){var m=JsonSerializer.Deserialize<ResearchSignalCreationModel>(ResearchCorpusScope.ReadPinned(pin,1_048_576),new JsonSerializerOptions{UnmappedMemberHandling=System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow,RespectRequiredConstructorParameters=true})??throw new InvalidDataException("RESEARCH.SIGNAL_CREATION.MODEL_REQUIRED");if(m.BaseModelDeclarationSha256 is not{Length:64}||!m.BaseModelDeclarationSha256.All(char.IsAsciiHexDigitLower))throw new InvalidDataException("RESEARCH.SIGNAL_CREATION.BASE_MODEL_REFERENCE_REQUIRED");if(m.Version!=1||m.Contract!="ResearchSimulation.SourceEventSignalCreation.v1"||m.Rule!="SignalCreationNsEqualsObservedRawEventNs"||m.Classification!="SyntheticClockMapping.NotObservedLiveCreation"||m.HistoricalLiveCreationObserved||m.EvaluationClockPolicy!="CeilTo100nsOnlyWhenRepresentingSourceTimeAsCSharpUtc.RawNsAndFillRowsUnchanged.v1")throw new InvalidDataException("RESEARCH.SIGNAL_CREATION.EXPLICIT_APPROVED_MODEL_REQUIRED");return m;}
+}

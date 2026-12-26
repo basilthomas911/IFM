@@ -1,0 +1,47 @@
+using System.Collections.Immutable;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text.Json;
+using Ifm.SnapshotFinancialNativeDriver;
+using Ifm.SnapshotNativeMappingProbe;
+using Ifm.SnapshotNativeFeedOwner;
+using TomasAI.IFM.Application.Backtesting.CaseAccess;
+using TomasAI.IFM.Application.Backtesting.CaseSupervision;
+using TomasAI.IFM.Application.Backtesting.Control;
+using TomasAI.IFM.Application.Backtesting.Replay;
+using TomasAI.IFM.Application.Backtesting.SnapshotRuntime;
+using TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2;
+using TomasAI.IFM.Application.HostLifecycle.StackOwnership;
+using TomasAI.IFM.Application.MarketData.Rust.Replay;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots;
+namespace Ifm.SnapshotNativeEpochSdkProbe;
+public sealed record NativeEpochSdkResult(string Schema,bool Passed,Guid WorkerGeneration,Guid NativeBookEpoch,StackProcessIdentity[] ActualNativeProcesses,int DecodedRecords,string? DecodedSha256,string? DecodedWireBase64,bool ExplicitEmptyBookWarmupAcknowledged,bool ActualSdkClockAcknowledged,bool EarlySameObserverBound,bool ObserverClockBeforeSourcesPerformed,bool SourceTaskJoined,string? Failure,string? CleanupFailure,object Supervision,bool StrategyEvaluated=false,bool FinancialLifecycleExecuted=false,bool FinancialNativeSessionOwnerQualified=false);
+public static class NativeEpochSdkOperation {
+ sealed class Effects(AttemptSupervisor owner):IFinancialNativePhysicalEffects {public ValueTask<T> RunNativeRpcAsync<T>(Func<CancellationToken,Task<T>> operation,CancellationToken ct)=>new(owner.RunIoAsync(operation,ct));}
+ static long Ns(DateTimeOffset t)=>checked((t.UtcTicks-DateTimeOffset.UnixEpoch.UtcTicks)*100);
+ public static async Task<NativeEpochSdkResult> RunAsync(NativeEpochSdkInvocation input,WorkerPinnedFile admission)
+ {
+  NativeEpochSdkGuards.RequireLoadedOwners();var r=input.Request;var profile=SupervisionProfile.Read(WorkerV2Files.Read(input.PhysicalProfile.Path,1048576),input.PhysicalProfile.Sha256);using var owner=new AttemptSupervisor(profile,AttemptBudgetIdentity.Create(Guid.NewGuid(),r.SubmittedRequestSha256,DateTimeOffset.UtcNow,profile).BindRun(r.RunId,r.Generation),_=>{});
+  using var access=new CaseAccessSession(NativeMappingAccess.Policy(r,admission),()=>owner.RequireAdmission());NormalEffectAccess.Install(access);AppContext.SetSwitch("IFM.Harness.RequireEffectAudit",true);
+  var held=new List<FileStream>();var starts=new List<StackProcessIdentity>();BacktestingFileReplayProcess? native=null;Task<BacktestingFileReplayProcess>? starting=null;VerifiedReplayArchive? archive=null,definitions=null;IAsyncEnumerator<ReplayMarketFrame>? reader=null;SnapshotFinancialClock? clock=null;Exception? failure=null,cleanup=null;var rows=new List<ReplayMarketFrame>();bool history=false,sdkClock=false,hook=false,joined=false;using var monitorStop=new CancellationTokenSource();Exception? monitorFailure=null;
+  var monitor=Task.Run(async()=>{try{while(!monitorStop.IsCancellationRequested){owner.RequireAdmission();using var self=Process.GetCurrentProcess();long bytes=self.PrivateMemorySize64;StackProcessIdentity[] children;lock(starts)children=starts.ToArray();foreach(var id in children){using var child=Process.GetProcessById(id.ProcessId);if(child.StartTime.ToUniversalTime().Ticks!=id.StartedUtcTicks||Path.GetFullPath(child.MainModule!.FileName)!=Path.GetFullPath(r.Executable.Path))throw new InvalidDataException("NATIVE.SDK.CHILD_IDENTITY_CHANGED");bytes=checked(bytes+child.PrivateMemorySize64);}if(bytes>profile.ProcessMemoryBytes)throw new InvalidDataException("NATIVE.SDK.ACTUAL_PROCESS_MEMORY_BOUND");await Task.Delay(100,monitorStop.Token);}}catch(OperationCanceledException)when(monitorStop.IsCancellationRequested){}catch(Exception e){monitorFailure=e;owner.FailResource("NATIVE.SDK.PROCESS_MONITOR_FAILED");}});
+
+  try {
+   foreach(var p in input.Pins.Append(input.PhysicalProfile).Append(admission)){if(p.Bytes is <1 or >268435456||!Path.IsPathFullyQualified(p.Path))throw new InvalidDataException("NATIVE.SDK.PIN_BOUND");foreach(var path in Parents(p.Path))if((File.GetAttributes(path)&FileAttributes.ReparsePoint)!=0)throw new InvalidDataException("NATIVE.SDK.LINKED_PIN");var f=new FileStream(p.Path,FileMode.Open,FileAccess.Read,FileShare.Read);held.Add(f);if(f.Length!=p.Bytes||Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(f))!=p.Sha256)throw new InvalidDataException("NATIVE.SDK.PIN_CHANGED");}
+   if(!input.Pins.Any(p=>Path.GetFullPath(p.Path)==Path.GetFullPath(Environment.ProcessPath!))||!input.Pins.Any(p=>Path.GetFullPath(p.Path)==Path.GetFullPath(typeof(FinancialNativeClockObserver).Assembly.Location)))throw new InvalidDataException("NATIVE.SDK.ACTUAL_EXECUTION_OWNER_UNPINNED");
+   archive=await owner.RunIoAsync(ct=>VerifiedReplayArchive.OpenAsync(r.Archive.Path,r.Archive.Bytes,r.Archive.Sha256,ct));definitions=await owner.RunIoAsync(ct=>VerifiedReplayArchive.OpenAsync(r.OriginalDefinitions.Path,r.OriginalDefinitions.Bytes,r.OriginalDefinitions.Sha256,ct));
+   native=await owner.RunIoAsync(ct=>starting=Task.Run(()=>new BacktestingFileReplayProcess(r.Executable,r.MutableDirectory,r.RunId,r.Generation,input.WorkerGeneration,r.Source.ValueDate,r.InitialUtc,TimeSpan.FromSeconds(profile.IoSeconds),owner.CleanupToken,r.NativeEpoch,1,id=>{lock(starts)starts.Add(id);}),CancellationToken.None));
+   if(native.Generation!=input.WorkerGeneration||native.SessionEpoch!=r.NativeEpoch||!native.SupportsSessionHandoff||!native.SupportsArchiveWindow||!native.IsProcessRunning)throw new InvalidDataException("NATIVE.SDK.ACTUAL_DISTINCT_EPOCH_HANDSHAKE_REQUIRED");
+   var projected=await owner.RunIoAsync(ct=>Task.Run(()=>ReplayDefinitionPreparation.ReadWithProjectionAsync(native.ProjectDefinition,r.PreparedDefinitions,r.InitialUtc,ct),ct));var matches=projected.Definitions.Where(x=>x.Dataset==r.Dataset&&x.RawSymbol==r.ProviderSymbol).Take(2).ToArray();if(matches.Length!=1||matches[0].InstrumentId!=r.Source.Instrument||matches[0].PublisherId!=r.Source.Publisher)throw new InvalidDataException("NATIVE.SDK.GENUINE_DEFINITION_REQUIRED");
+   await owner.RunIoAsync(ct=>Task.Run(()=>{native.Register(r.Source.Instrument,r.Source.Publisher,r.Source.Contract,r.Source.TickNanounits,false);native.RegisterSource(r.Source.Source,[r.Source.Instrument]);native.CompleteWarmup(r.Source.Instrument);return true;},ct));history=true;
+   EsDailyNumber N(string v,string u)=>new(EsDailyNumericType.Int64,u,"DeclaredOriginalIdentity",v);clock=new(new("Identity","1","Original.UTC","Scenario.UTC","Physical.Monotonic",N("0","ns"),N("0","ns"),N("1","ratio"),N("1","ratio")),r.RunId,input.WorkerGeneration,new(4,4),_=>ValueTask.CompletedTask,Ns(r.InitialUtc));var observer=new FinancialNativeClockObserver(clock,native,owner,new Effects(owner));clock.BindOriginalNativeClockObserver(observer);using var timer=clock.Schedule("Declared.NotExecuted.StartupTimer",TimeSpan.FromSeconds(1),Timeout.InfiniteTimeSpan,_=>throw new InvalidOperationException("NATIVE.SDK.TIMER_MUST_NOT_RUN"));clock.RequireOriginalNativeClockObserver(observer);hook=true;
+   await owner.RunIoAsync(ct=>Task.Run(()=>{native.AdvanceClock(r.InitialUtc);return true;},ct));sdkClock=true;
+   reader=native.ReadReplayMbp10RangeAsync(archive.Input,r.Archive.Path,archive.Length,archive.Sha256,r.Dataset,r.Source.Source,new(Ns(r.InitialUtc),Ns(r.EndExclusiveUtc),r.Source.Instrument,r.Source.Publisher),TimeSpan.FromSeconds(profile.IoSeconds),owner.CleanupToken).GetAsyncEnumerator(owner.AdmissionToken);
+   while(rows.Count<input.MaximumDecodedRecords&&await owner.RunIoAsync(ct=>reader.MoveNextAsync().AsTask())){var row=reader.Current;if(row.Ordinal!=(ulong)rows.Count+1||row.Sequence!=0||row.Warmup!=0||row.Source!=r.Source.Source||row.Instrument!=r.Source.Instrument||row.Publisher!=r.Source.Publisher||row.AvailableNs<Ns(r.InitialUtc))throw new InvalidDataException("NATIVE.SDK.ORIGINAL_RAW_SCOPE");rows.Add(row);}
+   if(rows.Count!=20||clock.GetTimestamp()!=Ns(r.InitialUtc))throw new InvalidDataException("NATIVE.SDK.EXACT_RAW_BOUND_AND_UNADVANCED_CLOCK_REQUIRED");
+  }catch(Exception e){failure=e;}
+  finally {await monitorStop.CancelAsync();await monitor;failure??=monitorFailure;try{await owner.RunCleanupAsync(async ct=>{if(starting is {} t)try{native=await t.WaitAsync(ct);}catch when(t.IsCompleted){_=t.Exception;}if(reader is not null)await reader.DisposeAsync().AsTask().WaitAsync(ct);if(native is not null)await native.DisposeAsync().AsTask().WaitAsync(ct);if(archive is not null)await archive.DisposeAsync();if(definitions is not null)await definitions.DisposeAsync();if(clock is not null)await clock.DisposeAsync();return true;});joined=await owner.JoinAsync();}catch(Exception e){cleanup=e;}foreach(var f in held)f.Dispose();}
+  return new("IFM.SP12.NativeEpochSdkResult.v1",failure is null&&cleanup is null&&joined,input.WorkerGeneration,r.NativeEpoch,starts.ToArray(),rows.Count,rows.Count==0?null:WorkerV2Files.Hash(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(rows)).ToArray()),rows.Count==0?null:Convert.ToBase64String(MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(rows))),history,sdkClock,hook,false,joined,failure?.ToString(),cleanup?.ToString(),owner.Snapshot());
+ }
+ static IEnumerable<string> Parents(string p){for(var q=Path.GetFullPath(p);!string.IsNullOrEmpty(q);q=Path.GetDirectoryName(q)!)yield return q;}
+}

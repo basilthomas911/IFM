@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><V33References Condition="'$(V33References)'==''">D:/IFM/Backtesting/B3-Candidate-Packages/b5-morning-bear-loss-v33/parent</V33References></PropertyGroup>
+  <PropertyGroup><CandidatePackages Condition="'$(CandidatePackages)'==''">D:/IFM/Backtesting/InMemoryCSharp/20261224T204920Z</CandidatePackages><CandidateExclusions Condition="'$(UseCandidatePolicy)'=='true'">$(V33References)/TomasAI.IFM.Domain.Trade.dll;$(V33References)/TomasAI.IFM.Application.Storage.dll;$(V33References)/TomasAI.IFM.Application.Api.Server.Core.dll;$(V33References)/SnapshotFinancialNormalRoot.dll</CandidateExclusions><DefineConstants Condition="'$(UseCandidatePolicy)'=='true'">$(DefineConstants);IM_CANDIDATE_POLICY</DefineConstants></PropertyGroup>
+  <ItemGroup Condition="'$(UseCandidatePolicy)'=='true'"><Reference Include="$(CandidatePackages)/workflow-package/out/TomasAI.IFM.Domain.Trade.dll"/><Reference Include="$(CandidatePackages)/financial-package/storage/out/TomasAI.IFM.Application.Storage.dll"/><Reference Include="$(CandidatePackages)/financial-package/core/out/TomasAI.IFM.Application.Api.Server.Core.dll"/><Reference Include="$(CandidatePackages)/financial-package/root/out/SnapshotFinancialNormalRoot.dll"/></ItemGroup>
+  <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App"/><Reference Include="$(V33References)/*.dll" Exclude="$(CandidateExclusions)"/><ProjectReference Include="../IMPreparedContext/IMPreparedContext.csproj"/>
+  <Reference Include="D:/IFM/Backtesting/InMemoryCSharp/20261224T204920Z/financial-package/cache/out/Ifm.InMemoryCSharp.FinancialPreparedJournal.dll"/>
+  <Compile Include="../../SnapshotNativeTapeProbe/NativeTapeDataContract.cs" Link="Existing/NativeTapeDataContract.cs"/>
+  <Compile Include="../../../../TomasAI.IFM.Application.Backtesting.Research.Runner/HistoricalNativeSnapshotAdapter.cs" Link="Existing/HistoricalNativeSnapshotAdapter.cs"/>
+  </ItemGroup>
+</Project>

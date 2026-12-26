@@ -1,0 +1,11 @@
+using System.Runtime.CompilerServices;
+using TomasAI.IFM.Framework.Messaging.NatsJetStream;
+using TomasAI.IFM.Application.Backtesting.CaseAccess;
+[assembly:CollectionBehavior(DisableTestParallelization=true)]
+public class CancelledIteratorTests {
+ [Fact]public async Task Cancelled_original_worker_never_begins_new_access_or_consumer(){using var c=new CancellationTokenSource();c.Cancel();var calls=0;AppContext.SetSwitch("IFM.Harness.RequireEffectAudit",true);try{await using var e=NatsAccessRoute.Enumerate(new object(),()=>{calls++;return Values();},c.Token).GetAsyncEnumerator();var error=await Assert.ThrowsAnyAsync<OperationCanceledException>(async()=>await e.MoveNextAsync());Assert.Equal(c.Token,error.CancellationToken);Assert.Equal(0,calls);}finally{AppContext.SetSwitch("IFM.Harness.RequireEffectAudit",false);}}
+ [Fact]public async Task Cancellation_between_items_joins_original_iterator_without_new_expected_wait(){using var c=new CancellationTokenSource();var disposed=false;async IAsyncEnumerable<int> Original([EnumeratorCancellation]CancellationToken token=default){try{yield return 1;await Task.Yield();yield return 2;}finally{disposed=true;}}await using(var e=NatsAccessRoute.Enumerate(new object(),()=>Original(c.Token),c.Token).GetAsyncEnumerator()){Assert.True(await e.MoveNextAsync());Assert.Equal(1,e.Current);c.Cancel();AppContext.SetSwitch("IFM.Harness.RequireEffectAudit",true);try{await Assert.ThrowsAnyAsync<OperationCanceledException>(async()=>await e.MoveNextAsync());}finally{AppContext.SetSwitch("IFM.Harness.RequireEffectAudit",false);}}Assert.True(disposed);}
+ [Fact]public async Task Healthy_original_end_of_stream_remains_successful(){var values=new List<int>();await foreach(var v in NatsAccessRoute.Enumerate(new object(),Values))values.Add(v);Assert.Equal(new[]{1,2},values);}
+ [Fact]public async Task Uncancelled_missing_guard_still_rejects_before_consumer(){var calls=0;AppContext.SetSwitch("IFM.Harness.RequireEffectAudit",true);try{await using var e=NatsAccessRoute.Enumerate(new object(),()=>{calls++;return Values();}).GetAsyncEnumerator();await Assert.ThrowsAsync<CaseAccessException>(async()=>await e.MoveNextAsync());Assert.Equal(0,calls);}finally{AppContext.SetSwitch("IFM.Harness.RequireEffectAudit",false);}}
+ static async IAsyncEnumerable<int> Values(){yield return 1;await Task.Yield();yield return 2;}
+}

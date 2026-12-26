@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ifm.invalid/backtesting/v1/Duration.v1.schema.json",
+  "title": "Duration.v1",
+  "type": "object",
+  "properties": {
+    "value": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400000
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "Milliseconds",
+        "Seconds"
+      ],
+      "maxLength": 256
+    }
+  },
+  "required": [
+    "value",
+    "unit"
+  ],
+  "additionalProperties": false,
+  "maxProperties": 2
+}

@@ -1,0 +1,10 @@
+using Ifm.SnapshotNormalQualification;
+using TomasAI.IFM.Application.Backtesting.SnapshotRuntime;
+using TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2;
+if(args.Length!=2||File.Exists(args[1]))throw new ArgumentException("root NEW-output");
+WorkerPinnedFile Pin(string p)=>new(Path.GetFullPath(p),new FileInfo(p).Length,WorkerV2Files.Hash(WorkerV2Files.Read(p,16777216)));
+var root=Path.GetFullPath(args[0]);var owner=Pin(Path.Combine(root,"owner/runtime-component-normal.json"));var child=Pin(Path.Combine(root,"child/runtime-component-normal.json"));
+using var heldOwner=new SnapshotConsumedPackage(owner,NormalAuditComponentProfile.ProfileId);using var heldChild=new SnapshotConsumedPackage(child,NormalAuditComponentProfile.ProfileId);
+var profile=NormalAuditComponentProfile.Read(Pin(Path.Combine(root,"inputs/component-profile.json")));
+var source=NormalAuditSourceArtifactReader.Read(Pin(Path.GetFullPath(".artifacts/sp11b/normal-audit-package-v1/20261219T2358578233120Z/inputs/committed-sources.json")),Directory.GetCurrentDirectory(),profile);
+WorkerV2Files.WriteImmutable(args[1],new{Schema="IFM.SP11b.NormalOwnedMaterialCheck.v1",Owner=owner,Child=child,OwnerFiles=heldOwner.Manifest.Files.Length,ChildFiles=heldChild.Manifest.Files.Length,SourceEvents=source.Sources.Length,Case=source.ExpectedCase.CaseId,RootAdmitted=false,InfrastructureInvoked=false,StrategyEvaluations=0,Scope="Technical manifest/transitive/SDK/source envelope checks only; actual controller invocation not admitted."});Console.WriteLine("Normal owned material PASS");

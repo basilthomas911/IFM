@@ -1,0 +1,31 @@
+# SP15 preserved source and parity preparation
+
+`preserved_research_report.py` is a standalone offline report/preflight tool. It imports Python standard-library modules only. It never imports old research, invokes a detector/strategy/worker, creates a database, reads an original Windows path, reruns a saved simulation or regenerates references. Original paths are identities resolved exclusively to content-addressed SP14 blobs.
+
+The baseline index is pinned independently. All metadata files in that index are length/hash verified; code and Markdown are verified as bytes and never executed. Every selected source/reference/calibration blob is streamed and hash verified. Raw12 tuple observations recheck the actual held source stream before and after reading exact one-based rows; equal timestamps remain separate rows. Budget counts unique verified source bytes, with finite additional tuple verification reads for the fixed five selected rule branches. Defaults permit 512 MiB unique selected source bytes; the hard maximum is 4 GiB. Metadata is capped at 64 MiB per file and 100,000 archive entries. Output requires a new directory.
+
+The report retains three-family Bars and Ticks datasets separately from four-family ExistingThree and PlusMorningBear. Exact Decimal sums are diagnostic original statistics, with source hashes; they are not new expected runtime inputs or broker financial receipts. Original calibration evidence stays original evidence, not a freshly trained or published current parameter set. No legacy `Passed` flag is promoted to new parity.
+
+One deterministic first saved record per original rule is used for source verification: MorningBull, MorningBearATR10DD2000, AfternoonBull, EarlyBearExtension and LateBearExtension. Both afternoon Bear windows stay separate original rule scopes while mapping to the one `AfternoonBearExtension` target. Each sample checks exact original DC/signal nanoseconds and entry/exit nanoseconds plus quarter-point prices. Plan matching requires one exact contract/date/raw daily plan; no nearest timestamp, arbitrary plan selection or changed fill is allowed.
+
+Expected legacy records and source-only draft bindings occupy separate report sections. Drafts explicitly have `RuntimeConsumable=false`: they are dependency manifests, not an accepted `EsDailyHistoricalProducerManifest` or executable case. Missing quotes/depth/health/calendar download receipts, physical/native ITI publication receipts and financial authority are `NotQualifiedForScope`. No Ready, Clear, Accepted or financial grant is supplied. The saved opening/closing prices are comparison evidence only.
+
+Reproduce the original-source report in a new output root:
+
+```powershell
+python tools/backtesting/ResearchPreservedReport/preserved_research_report.py --archive-root .artifacts/sp14 --baseline-sha256 6818e56332cb50ac3d01716149ea3f4eb75f184f732979a8b174559f2b73fc50 --output-root <new-owned-report-directory> --source-byte-budget 536870912
+python -m unittest discover -s tools/backtesting/ResearchPreservedReport -p 'test_*.py' -v
+```
+
+Exit 0 means selected preserved source tuples matched. It does not mean strategy, corpus, observed market, execution, PnL or financial durability parity. A source mismatch remains in the report and produces exit 2; malformed/unbounded/conflicting input fails without a successful report.
+
+## Exact integration still required after SP10/SP11b
+
+1. Use each `DraftResearchSourceBindings` exact archived Raw12/warmup hash and original plan key. Read the full causal prefix with existing `LegacyRaw12PriceReader`; supply actual preserved indicator construction/warmup lineage and explicit `HistoricalNativeAvailability` model. `HistoricalNativeSnapshotAdapter.Observe/Capture` is the existing facts-only source adapter. Saved DC/signal rows do not prove the new native detector generated the same opportunity: qualify `ResearchOrdinalMapping` explicitly, with original source hash/mode/contract/session/native ordinals and hashed mapping evidence.
+2. Resolve the original Guard/H2 six-month/five-session completed-history/calendar lineage separately from current policy publication. Original cost conventions ($29.50 round trip, $29.48 from July 2026) and old drawdown/threshold variants remain separately pinned. Current emulator commissions or a current policy package cannot silently replace them.
+3. Declare independent bid/ask/depth/feed/calendar/capability/config models or retain explicit absence. Preserve every source field as ObservedSource, CausalDerivation, ExplicitModel or Absent. Do not turn archived profit, target/exit price, guard decision or accepted-trade membership into a source fact or eligibility gate.
+4. Seal the independently constructed four-target snapshots through existing `HistoricalScenarioProducer.Seal`, then `Reference`/`Scenario` and `EsDailyHistoricalScenarioCodec`. Only a completed typed descriptor, exact algorithm/source/model pins and actual groups can replace these nonrunnable drafts. The standalone comparison CLI intentionally refuses unowned execution.
+5. Admit the actual `SnapshotWorkflowResearchComparison` worker/profile/package/effect/clock/source-artifact case under the already qualified controller path. It must retain nonfinancial permission and fresh process-local selection claims. Use actual `SnapshotHistoricalGroupBinding` and source-owned `SnapshotHistoricalAuditReadbackReader`; controller exit alone is not comparison acceptance.
+6. Feed independently held expected assertions to `HistoricalAuditedAssertions.Compare` only after actual persisted readback, with exact run/generation/group/producer/profile/package association. Reuse `HistoricalOpportunityMatcher` and `HistoricalLayerComparison` for exact identities and separately permitted numerical diagnostics. Compare sources, operator decisions, instructions, execution/costs and accounting in distinct scopes; absence in a required scope remains NotQualified. Equal saved PnL cannot conceal earlier differences.
+
+The existing `.artifacts/research-capacity-review-v1/evidence.json` independently pins the two-year 428-accepted/438-offer capacity review; it is related original-reference analysis, not new workflow qualification. The source report itself neither changes SP14 nor claims SP15 closed.

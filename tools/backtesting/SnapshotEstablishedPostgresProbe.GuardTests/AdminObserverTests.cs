@@ -1,0 +1,9 @@
+using Npgsql;
+using TomasAI.IFM.Application.Backtesting.CaseBindings;
+public sealed class AdminObserverTests
+{
+ static RuntimeBindingRequest Request()=>new(Guid.NewGuid(),1,new('a',64),Guid.NewGuid().ToString("N"),Path.GetFullPath(".artifacts/controlled-observer"),"127.0.0.1",15432,"nats://127.0.0.1:14222","pg-component","nats-unused","component-only");
+ [Fact]public void ObserverUsesOwnedAdministratorAndNoNewRuntimePool(){var request=Request();using var connection=EstablishedAdminObserver.Create("Host=127.0.0.1;Port=15432;Database=postgres;Username=owned_admin;Password=ControlledFixtureOnly;Pooling=true",request,"owned_admin");var selected=new NpgsqlConnectionStringBuilder(connection.ConnectionString);Assert.Equal("owned_admin",selected.Username);Assert.NotEqual(request.Validate().RuntimePrincipal,selected.Username);Assert.Equal(request.Validate().PostgresDatabase,selected.Database);Assert.False(selected.Pooling);Assert.Equal(5,selected.Timeout);Assert.Equal(5,selected.CommandTimeout);}
+ [Theory][InlineData("host")][InlineData("port")][InlineData("database")][InlineData("runtimeRole")][InlineData("administrator")][InlineData("options")][InlineData("searchPath")]
+ public void ForeignOrRuntimeObserverCannotBeSubstituted(string change){var request=Request();var b=new NpgsqlConnectionStringBuilder("Host=127.0.0.1;Port=15432;Database=postgres;Username=owned_admin;Password=ControlledFixtureOnly");switch(change){case "host":b.Host="192.0.2.1";break;case "port":b.Port=5432;break;case "database":b.Database=request.Validate().PostgresDatabase;break;case "runtimeRole":b.Username=request.Validate().RuntimePrincipal;break;case "administrator":b.Username="other_admin";break;case "options":b.Options="-c search_path=public";break;case "searchPath":b.SearchPath="public";break;}Assert.Throws<InvalidDataException>(()=>EstablishedAdminObserver.Create(b.ConnectionString,request,"owned_admin"));}
+}

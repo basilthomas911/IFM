@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><AllowUnsafeBlocks>true</AllowUnsafeBlocks><BuildProjectReferences>false</BuildProjectReferences><FrozenDirectory>../../../.artifacts/sp16/native-source-health-components-v1-20261220T010714988579Z/closure/native-driver</FrozenDirectory></PropertyGroup>
+ <ItemGroup>
+  <FrameworkReference Include="Microsoft.AspNetCore.App"/>
+  <Reference Include="$(FrozenDirectory)/*.dll" Exclude="$(FrozenDirectory)/TomasAI.IFM.Application.Backtesting.CaseControl.Persistence.dll;$(FrozenDirectory)/TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.dll"/>
+  <None Include="$(FrozenDirectory)/*.dll" Exclude="$(FrozenDirectory)/TomasAI.IFM.Application.Backtesting.CaseControl.Persistence.dll;$(FrozenDirectory)/TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
+  <Reference Include="../../../.artifacts/sp18/fence-final/frozen-legacy-sb1-reference/TomasAI.IFM.Application.HostLifecycle.dll"/>
+  <Reference Remove="$(FrozenDirectory)/SnapshotNativeFeedDriver.dll"/>
+  <None Remove="$(FrozenDirectory)/SnapshotNativeFeedDriver.dll"/>
+  <Reference Include="../SnapshotNativeFeedDriver/bin/Debug/net11.0/SnapshotNativeFeedDriver.dll"/>
+  <Compile Include="../../../TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/NativeControl/BacktestingPrimaryFailureLease.cs" Link="ExistingOwner/BacktestingPrimaryFailureLease.cs"/>
+  <Compile Include="../../../TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/NativeControl/BacktestingFileReplayProcess.cs" Link="ExistingOwner/BacktestingFileReplayProcess.cs"/>
+  <Compile Include="../../../TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/NativeControl/GlobalFileEffectAliases.cs" Link="ExistingOwner/GlobalFileEffectAliases.cs"/>
+  <Compile Include="../../../TomasAI.IFM.Application.Backtesting.Control/BacktestingChildProcessJob.cs" Link="ExistingOwner/BacktestingChildProcessJob.cs"/>
+  <Compile Include="../../../TomasAI.IFM.Application.Backtesting.Control/BacktestingChildEnvironment.cs" Link="ExistingOwner/BacktestingChildEnvironment.cs"/>
+  <Compile Include="../../../TomasAI.IFM.Application.Backtesting.Control/BacktestingControlEvidence.cs" Link="ExistingOwner/BacktestingControlEvidence.cs"/>
+ </ItemGroup>
+</Project>

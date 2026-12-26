@@ -1,0 +1,40 @@
+use super::*;
+#[tokio::test]async fn explicit_normal_backend_auth_rejects_competing_or_url_credentials_before_network(){
+ let mut s=Settings{url:"nats://127.0.0.1:1".into(),credentials_file:None,token:Some("Controlled".into()),request_timeout:Duration::from_secs(1)};
+ assert!(Backend::connect_with_user_password(s.clone(),"ControlledUser".into(),"ControlledPassword".into()).await.is_err());
+ s.token=None;s.url="nats://ControlledUser:ControlledPassword@127.0.0.1:1".into();assert!(Backend::connect_with_user_password(s,"ControlledUser".into(),"ControlledPassword".into()).await.is_err());
+}
+#[tokio::test]async fn actual_normal_backend_emits_explicit_auth_in_connect_frame_without_url_secrets(){
+ use tokio::io::{AsyncBufReadExt,AsyncWriteExt,BufReader};
+ let listener=tokio::net::TcpListener::bind(("127.0.0.1",0)).await.unwrap();let address=listener.local_addr().unwrap();let(release,done)=tokio::sync::oneshot::channel();
+ let server=tokio::spawn(async move{let(socket,_)=listener.accept().await.unwrap();let(read,mut write)=socket.into_split();write.write_all(b"INFO {\"server_id\":\"controlled-protocol-fixture\",\"version\":\"2.10.0\",\"proto\":1,\"headers\":true,\"auth_required\":true,\"max_payload\":1048576}\r\n").await.unwrap();let mut input=BufReader::new(read);let mut auth=None;for _ in 0..4{let mut line=String::new();tokio::time::timeout(Duration::from_secs(2),input.read_line(&mut line)).await.unwrap().unwrap();assert!(line.len()<4096);if let Some(body)=line.strip_prefix("CONNECT "){auth=Some(serde_json::from_str::<serde_json::Value>(body.trim()).unwrap())}if line.trim()=="PING"{write.write_all(b"PONG\r\n").await.unwrap();break;}}let _=done.await;auth.unwrap()});
+ let settings=Settings{url:format!("nats://{address}"),credentials_file:None,token:None,request_timeout:Duration::from_secs(2)};
+ let backend=Backend::connect_with_user_password(settings,"ControlledUser".into(),"ControlledPassword".into()).await.unwrap();drop(backend);release.send(()).unwrap();let auth=tokio::time::timeout(Duration::from_secs(2),server).await.unwrap().unwrap();assert_eq!(auth["user"],"ControlledUser");assert_eq!(auth["pass"],"ControlledPassword");
+}
+#[test]fn detail_refresh_observes_finalization_source_coverage_and_financial_receipts_without_operator_rewrite(){
+ let p=model::decode(include_bytes!("../../../../TomasAI.IFM.UI.Rust.eGui/tests/fixtures/backend/snapshot-detail.json")).unwrap();let d=p.evaluations[0].clone();assert!(model::detail_matches_summary(&d,&d));
+ let mut s=d.clone();s.recording.finalization_observed=!s.recording.finalization_observed;assert!(!model::detail_matches_summary(&d,&s));
+ let mut s=d.clone();s.recording.source_coverage="Changed actual source coverage".into();assert!(!model::detail_matches_summary(&d,&s));
+ let mut s=d.clone();s.financial.actual_receipt_count+=1;assert!(!model::detail_matches_summary(&d,&s));
+ let mut s=d.clone();s.financial.handoff_disposition=Some("NotDispatchedByProfile".into());if s.financial.handoff_disposition==d.financial.handoff_disposition{s.financial.handoff_disposition=None};assert!(!model::detail_matches_summary(&d,&s));
+ let mut s=d.clone();s.operators[4].content_sha256=Some("b".repeat(64));assert!(!model::detail_matches_summary(&d,&s));
+}
+#[test]fn waiting_not_applicable_unavailable_and_technical_are_distinct_readonly_states(){
+ let p=model::decode(include_bytes!("../../../../TomasAI.IFM.UI.Rust.eGui/tests/fixtures/backend/snapshot-summary.json")).unwrap();
+ let mut e=p.evaluations[0].clone();e.risk_approved=false;e.recording.finalization_observed=true;
+ for row in &mut e.operators{row.execution_status=Some(model::Execution::Evaluated);row.business_decision=Some(model::Decision::Eligible);}
+ for (decision,reason,label) in [(model::Decision::NotEligible,"TS.WAITING_FIRST_EVENT","Waiting"),(model::Decision::NotEligible,"TS.WAITING_SUBSEQUENT_SOURCE","Waiting"),(model::Decision::NotEligible,"TS.ALREADY_CONSUMED","No Trade"),(model::Decision::NotApplicable,"RD.OUTSIDE_WINDOW","Not applicable"),(model::Decision::InputUnavailable,"RD.MISSING","Input unavailable"),(model::Decision::ConfigurationUnavailable,"RD.CONFIG","Configuration unavailable")]{
+  let row=&mut e.operators[0];row.business_decision=Some(decision);row.reason_code=Some(reason.into());row.explanation=Some("Controlled display-only explanation".into());
+  assert!(model::end_state(&e).starts_with(label));assert!(model::end_state(&e).contains("Controlled display-only explanation"));
+ }
+ e.operators[0].execution_status=Some(model::Execution::TimedOut);assert!(model::end_state(&e).starts_with("Technical outcome"));
+ e.recording.finalization_observed=false;assert_eq!(model::end_state(&e),"Recording incomplete");
+}
+fn input()->Input{Input{schema:"SnapshotPresentationNativeProbe.v1".into(),nats_endpoint:"nats://127.0.0.1:14222".into(),namespace:"SyntheticControlled".into(),evaluation_scope_id:"ReadOnly".into(),contract:"ES20261218".into(),value_date:"2026-11-04".into(),financial_permission:false,maximum_output_bytes:8*1024*1024,window_seconds:0,visual_fixture_path:"held.json".into(),visual_fixture_sha256:"a".repeat(64)}}
+#[test]fn financial_permission_and_unowned_endpoint_reject(){let mut v=input();validate(&v).unwrap();v.financial_permission=true;assert!(validate(&v).is_err());v.financial_permission=false;v.nats_endpoint="nats://127.0.0.1:4222".into();assert!(validate(&v).is_err());}
+#[test]fn physical_window_and_retention_are_finite(){let mut v=input();v.window_seconds=16;assert!(validate(&v).is_err());v.window_seconds=0;v.maximum_output_bytes=usize::MAX;assert!(validate(&v).is_err());}
+#[test]fn overflow_and_path_escape_reject_before_write(){let mut o=Output{root:std::env::temp_dir().join("never-created-sp17-output"),bytes:9,limit:10};assert!(o.write("part",&[1,2]).is_err());assert_eq!(o.bytes,9);assert!(o.write("../escape",&[]).is_err());}
+#[test]fn actual_decoder_preserves_five_stages_and_original_times(){let p=model::decode(include_bytes!("../../../../TomasAI.IFM.UI.Rust.eGui/tests/fixtures/backend/snapshot-summary.json")).unwrap();assert_eq!(p.evaluations.len(),4);for e in p.evaluations{assert_eq!(e.operators.len(),5);assert!(e.original_signal_time.exact_nanoseconds.is_some());if e.risk_approved{assert!(model::end_state(&e).contains("not observed")||model::end_state(&e).contains("not submitted"));}}}
+#[test]fn independent_fixture_uses_actual_normal_views(){let fixture:visual::Fixture=serde_json::from_str(include_str!("../visual-fixture.json")).unwrap();fixture.validate().unwrap();let p=model::decode(include_bytes!("../../../../TomasAI.IFM.UI.Rust.eGui/tests/fixtures/backend/snapshot-summary.json")).unwrap();let mut s=ifm_ui_egui::Snapshot::default();s.schema=1;s.snapshot_query_state=Some(p.query_state);s.snapshot_evaluations=p.evaluations;let mut scene=visual::Scene::new(s,fixture,Default::default(),0).unwrap();scene.headless().unwrap();assert_eq!(scene.workspace.drawn_rows,4);assert_eq!(scene.frames,1);}
+#[test]fn chart_bound_rejects(){let mut f:visual::Fixture=serde_json::from_str(include_str!("../visual-fixture.json")).unwrap();f.charts.get_mut("ES").unwrap().series[0].points=vec![[0.,0.];129];assert!(f.validate().is_err());}
+#[test]fn readonly_selection_keeps_exact_evaluation_detail_and_source_paired(){let f:visual::Fixture=serde_json::from_str(include_str!("../visual-fixture.json")).unwrap();let p=model::decode(include_bytes!("../../../../TomasAI.IFM.UI.Rust.eGui/tests/fixtures/backend/snapshot-detail.json")).unwrap();let e=p.evaluations[0].clone();let mut scene=visual::Scene::new(Default::default(),f,Default::default(),0).unwrap();scene.observed_details.insert(e.evaluation_id.clone(),e.clone());scene.observed_sources.insert(e.evaluation_id.clone(),include_str!("../../../../TomasAI.IFM.UI.Rust.eGui/tests/fixtures/backend/snapshot-source.json").into());assert!(scene.select(&e.evaluation_id));assert_eq!(scene.snapshot.snapshot_detail.as_ref().unwrap().evaluation_id,e.evaluation_id);assert!(!scene.select("not-an-observed-evaluation"));scene.observed_sources.insert(e.evaluation_id.clone(),"{}".into());assert!(!scene.select(&e.evaluation_id));}

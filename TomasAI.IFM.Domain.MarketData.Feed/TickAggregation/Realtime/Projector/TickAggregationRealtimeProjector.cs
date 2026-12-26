@@ -18,6 +18,9 @@ public sealed class TickAggregationRealtimeProjector
     : BaseRealtimeProjector<TickAggregationRealtimeActor>
 {
     TickStorageGenerationEvidence? generationEvidence;
+    readonly object writerGate=new();
+    INormalizedFuturesTickProjectionWriter? selectedWriter;
+    bool writerSelectionSealed;
     readonly ImmutableArray<RealtimeProjectionDescriptor> _descriptors;
 
     /// <summary>Creates the production projector without opt-in recovery evidence.</summary>
@@ -39,21 +42,23 @@ public sealed class TickAggregationRealtimeProjector
             FuturesTickTradeDataInsertedEvent,
             FuturesTickTradeDataInsertedCompleteEvent,
             FuturesTickTradeDataInsertedFailEvent,
-            TickDataEntityId>((e, _) => PersistTradeAsync(e, dbFactory, healthEvidence)),
+            TickDataEntityId>((e, token) => PersistTradeAsync(e, dbFactory, healthEvidence,token)),
         Describe<
             FuturesTickQuoteDataInsertedEvent,
             FuturesTickQuoteDataInsertedCompleteEvent,
             FuturesTickQuoteDataInsertedFailEvent,
-            TickDataEntityId>((e, _) => PersistQuoteAsync(e, dbFactory, healthEvidence))
+            TickDataEntityId>((e, token) => PersistQuoteAsync(e, dbFactory, healthEvidence,token))
         ];
     }
 
     /// <summary>Persists a normalized trade observation directly to TradeTickQuoteDb and records recovery evidence only after the write succeeds.</summary>
-    async ValueTask PersistTradeAsync(FuturesTickTradeDataInsertedEvent e, IDbContextFactory dbFactory, LivePipelineEvidence healthEvidence)
+    async ValueTask PersistTradeAsync(FuturesTickTradeDataInsertedEvent e, IDbContextFactory dbFactory, LivePipelineEvidence healthEvidence,CancellationToken token)
     {
                 try
                 {
-                    await dbFactory.TradeTickQuoteDb.InsertTickTradeDataAsync(e).ConfigureAwait(false);
+                    var writer=WriterForWrite();
+                    if(writer is null)await dbFactory.TradeTickQuoteDb.InsertTickTradeDataAsync(e).ConfigureAwait(false);
+                    else await writer.WriteTradeAsync(e,token).ConfigureAwait(false);
                     if (string.Equals(e.SourceDataset,e.Dataset,StringComparison.Ordinal) && e.SourceGenerationId != Guid.Empty)
                         Volatile.Read(ref this.generationEvidence)?.Record(e.SourceDataset, e.SourceGenerationId);
                     healthEvidence.Record(
@@ -79,11 +84,13 @@ public sealed class TickAggregationRealtimeProjector
     }
 
     /// <summary>Persists a normalized quote observation directly to TradeTickQuoteDb and records recovery evidence only after the write succeeds.</summary>
-    async ValueTask PersistQuoteAsync(FuturesTickQuoteDataInsertedEvent e, IDbContextFactory dbFactory, LivePipelineEvidence healthEvidence)
+    async ValueTask PersistQuoteAsync(FuturesTickQuoteDataInsertedEvent e, IDbContextFactory dbFactory, LivePipelineEvidence healthEvidence,CancellationToken token)
     {
                 try
                 {
-                    await dbFactory.TradeTickQuoteDb.InsertTickQuoteDataAsync(e).ConfigureAwait(false);
+                    var writer=WriterForWrite();
+                    if(writer is null)await dbFactory.TradeTickQuoteDb.InsertTickQuoteDataAsync(e).ConfigureAwait(false);
+                    else await writer.WriteQuoteAsync(e,token).ConfigureAwait(false);
                     if (string.Equals(e.SourceDataset,e.Dataset,StringComparison.Ordinal) && e.SourceGenerationId != Guid.Empty)
                         Volatile.Read(ref this.generationEvidence)?.Record(e.SourceDataset, e.SourceGenerationId);
                     healthEvidence.Record(
@@ -110,6 +117,24 @@ public sealed class TickAggregationRealtimeProjector
 
     public override string ActorName => TickAggregationRealtimeActor.ActorName;
     public override string ProjectorName => nameof(TickAggregationRealtimeProjector);
+
+    /// <summary>Optional explicit owning-store binding before actor startup. Omission preserves the
+    /// existing normal Scylla writer; replacement cannot redirect an already running source family.</summary>
+    public void BindWriterBeforeStart(INormalizedFuturesTickProjectionWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(writer);
+        lock(writerGate){if(writerSelectionSealed||selectedWriter is not null)throw new InvalidOperationException("TICK_STORAGE.WRITER_ALREADY_SELECTED_OR_STARTED");selectedWriter=writer;}
+    }
+    INormalizedFuturesTickProjectionWriter? WriterForWrite()
+    {
+        if(!Volatile.Read(ref writerSelectionSealed))lock(writerGate)writerSelectionSealed=true;
+        return Volatile.Read(ref selectedWriter);
+    }
+    public override ValueTask StartAsync(TomasAI.IFM.Shared.EventModelActor.Contracts.IEventActorContext context,CancellationToken cancellationToken=default)
+    {
+        lock(writerGate)writerSelectionSealed=true;
+        return base.StartAsync(context,cancellationToken);
+    }
 
     /// <summary>Attaches one bounded recovery observer before candidate qualification starts.</summary>
     public void AttachRecoveryEvidence(TickStorageGenerationEvidence evidence)

@@ -138,7 +138,7 @@ public static partial class CoreServiceRegistration
 {
     static void RegisterTradeBrokerEmulator(SimpleInjector.Container container, ConfigurationManager config, Microsoft.Extensions.Logging.ILogger logger)
     {
-        var accountAlias = config["TradeBroker:Emulator:AccountAlias"] ?? "IFM-EMULATOR-PAPER";
+        var accountAlias = TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyConfiguredAccountScope.FromConfiguration(config).AccountAlias;
         var startingCash = config.GetValue<decimal?>("TradeBroker:Emulator:StartingCash") ?? 1_000_000m;
         var testDomain = Environment.GetEnvironmentVariable("IFM_TEST_ACTOR_DOMAIN");
         var isolatedTest = !string.IsNullOrWhiteSpace(testDomain);
@@ -152,7 +152,7 @@ public static partial class CoreServiceRegistration
         container.RegisterInstance(scenario);
         var ledgerPath = config["TradeBroker:Emulator:LedgerPath"]
         ?? Path.Combine(AppContext.BaseDirectory, "data", "trade-broker", "emulator-ledger.json");
-        container.RegisterInstance<TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.IEmulatorLedgerStore>(
+        container.RegisterSingleton<TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.IEmulatorLedgerStore>(() =>
         new TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.FileEmulatorLedgerStore(ledgerPath));
         container.RegisterSingleton<TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.IEmulatorClock,
         TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.SystemEmulatorClock>();

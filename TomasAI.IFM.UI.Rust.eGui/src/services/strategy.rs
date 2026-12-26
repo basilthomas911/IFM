@@ -329,6 +329,10 @@ async fn workflow_page_inner(
             &stages,
         )?;
         row.legacy_unassigned = item.get(8).and_then(Value::as_bool).unwrap_or(false);
+        if let Some(end) = item.get(10).and_then(Value::as_str).filter(|text| !text.is_empty()) {
+            row.end_state = end.to_owned();
+        }
+        crate::models::strategy::apply_receipt_display(&mut row);
         let history_order_at = item.get(9).filter(|value| !value.is_nil()).map(timestamp).transpose()?;
         rows.push(GridWorkflow {
             row,

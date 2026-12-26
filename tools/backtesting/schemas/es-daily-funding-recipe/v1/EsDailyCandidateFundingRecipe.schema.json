@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ifm:es-daily-funding-recipe:v1",
+  "title": "EsDailyCandidateFundingRecipe",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "recipeId",
+    "version",
+    "publicationReference",
+    "status",
+    "clockDomain",
+    "effectiveFromNs",
+    "effectiveUntilNs",
+    "minimumMarginPerContract",
+    "requiredCapitalPerContract",
+    "currency",
+    "unitBasis",
+    "provenance",
+    "specificationSha256",
+    "suppliesTradingAuthority"
+  ],
+  "properties": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "major",
+        "minor",
+        "encodingVersion"
+      ],
+      "properties": {
+        "name": {
+          "const": "EsDailyCandidateFundingRecipe"
+        },
+        "major": {
+          "const": 1
+        },
+        "minor": {
+          "const": 0
+        },
+        "encodingVersion": {
+          "const": "EsDailyCanonical.v1"
+        }
+      }
+    },
+    "recipeId": {
+      "const": "ES.Daily.Funding.Minimum25000.Capital50000.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "publicationReference": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "const": "Candidate"
+    },
+    "clockDomain": {
+      "enum": [
+        "ScenarioUtc",
+        "UTC"
+      ]
+    },
+    "effectiveFromNs": {
+      "$ref": "#/$defs/ns"
+    },
+    "effectiveUntilNs": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ns"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "minimumMarginPerContract": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/money"
+        },
+        {
+          "properties": {
+            "exactText": {
+              "pattern": "^25000(?:\\.0+)?$"
+            }
+          }
+        }
+      ]
+    },
+    "requiredCapitalPerContract": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/money"
+        },
+        {
+          "properties": {
+            "exactText": {
+              "pattern": "^50000(?:\\.0+)?$"
+            }
+          }
+        }
+      ]
+    },
+    "currency": {
+      "const": "USD"
+    },
+    "unitBasis": {
+      "const": "PerContract"
+    },
+    "provenance": {
+      "type": "string",
+      "minLength": 1
+    },
+    "specificationSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "suppliesTradingAuthority": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "ns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numericType",
+        "unit",
+        "producerVersion",
+        "exactText"
+      ],
+      "properties": {
+        "numericType": {
+          "const": "Int64"
+        },
+        "unit": {
+          "const": "nanoseconds"
+        },
+        "producerVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exactText": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "bitsHex": {
+          "type": "null"
+        },
+        "displayText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numericType",
+        "unit",
+        "producerVersion",
+        "exactText"
+      ],
+      "properties": {
+        "numericType": {
+          "const": "Decimal"
+        },
+        "unit": {
+          "const": "USD/contract"
+        },
+        "producerVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exactText": {
+          "type": "string"
+        },
+        "bitsHex": {
+          "type": "null"
+        },
+        "displayText": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

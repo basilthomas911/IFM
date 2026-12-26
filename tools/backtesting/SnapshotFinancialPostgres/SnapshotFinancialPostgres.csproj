@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><IsPackable>false</IsPackable><FinancialDbReferences Condition="'$(FinancialDbReferences)'==''">../../../.artifacts/sp12/established-db-refs-v1</FinancialDbReferences></PropertyGroup>
+ <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App"/><Reference Include="$(FinancialDbReferences)/*.dll"/><InternalsVisibleTo Include="SnapshotFinancialPostgres.UnitTests"/></ItemGroup>
+</Project>

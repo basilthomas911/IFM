@@ -1,0 +1,31 @@
+extern alias Bridge;
+using System.Collections.Concurrent;
+using System.Collections.Immutable;
+using System.Security.Cryptography;
+using System.Text.Json;
+using TomasAI.IFM.Application.Api.Server.Core.DependencyInjection;
+using TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
+using TomasAI.IFM.Application.Backtesting.Research.Runner;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots;
+using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots.Evaluation.Selection;
+using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots.Evaluation;
+using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots.Financial;
+using Ifm.ResearchCausalSnapshots;
+var json=EsDailySnapshotJson.CreateOptions();
+if(args.Length!=3)throw new ArgumentException("<case.json> <caseSHA256> <NEW-output>");
+var bytes=File.ReadAllBytes(args[0]);if(Convert.ToHexStringLower(SHA256.HashData(bytes))!=args[1]||Directory.Exists(args[2]))throw new InvalidDataException();Directory.CreateDirectory(args[2]);
+var value=JsonSerializer.Deserialize<EsDailySnapshotCase>(bytes,json)!;var limits=new EsDailyCanonicalLimits(128,1048576,100000);var sink=new Sink();
+using var selection=new EsDailySnapshotSelectionCoordinator(TimeProvider.System,_=>DateTimeOffset.UtcNow.AddSeconds(10),limits,16,256);
+var collector=new EsDailySnapshotOpeningHandoff(new EsDailySnapshotOpeningPreparation(),new("SnapshotWorkflowResearchComparison.Runtime.v1",true,false),64,16777216,_=>{});
+var workflow=EsDailySnapshotWorkflowRegistration.Create(sink,limits,()=>checked((DateTimeOffset.UtcNow.UtcTicks-DateTime.UnixEpoch.Ticks)*100),"UTC.Physical",selection,collector);
+await Task.WhenAll(value.Snapshots.Select(s=>workflow.EvaluateAsync(new(new("EvaluateEsDailyStrategySnapshotCommand"),s,s.PriorContext.Value??new(),value.Clock,"SP15.NormalFactory.Component"),default).AsTask()));
+var decisions=sink.Results.ToImmutableArray();File.WriteAllBytes(Path.Combine(args[2],"actual-decisions.json"),JsonSerializer.SerializeToUtf8Bytes(decisions,json));
+if(decisions.Length!=20||decisions.Any(d=>d.ExecutionStatus!=EsDailyExecutionStatus.Evaluated))throw new InvalidDataException("Actual factory incomplete: "+string.Join("|",decisions.Select(d=>d.Identity.StrategyCode+"/"+d.Operator+"/"+d.ReasonCode)));
+var prepared=HistoricalResearchWorkflowRunner.ReadPrepared(new("SnapshotWorkflowResearchComparison",value.Snapshots[0].Identity.GroupId,value.Snapshots,decisions,false,false));
+if(prepared.Length!=1||prepared[0].Snapshot.Identity.StrategyCode!=EsDailyStrategyCode.MorningBull||collector.Collected.Length!=1||collector.Collected[0].Disposition!="NotDispatchedByProfile"||collector.Collected[0].OwnerReceipt is not null)throw new InvalidDataException("Actual normal prepared collector not qualified");
+var count=0;void Reject(Action action){try{action();throw new Exception("Negative unexpectedly accepted");}catch(InvalidDataException){count++;}}
+var dummy=new ResearchPinnedInput("unused",1,new string('0',64));var fixture=new Bridge::OwnedResearchSlice("SP15.OwnedResearchSlice.v1",new("unused",1,"58491f93005182ed072ad6f43c28e3b06cde4a23b6721859a1c9db50980b9b18"),new("unused",1,"477c9d63c7f5b56a9e41557a8a364409427628429c8914a88df48193da982587"),new("unused",1,"6ebee1b8750794cf009e75d20e2fa6da862ee6acb7397a642f31efbc4f61b897"),new("unused",1,"3a8618485321fffeb0a8ccdb4c5d30c86ecb8ab9edf1ca2c983c997dc6a2b444"),dummy,new(2025,1,3),159040,"NativeMilestone",1,"FreshResearch100000AtDeclaredSourceCut.NoPriorTradesReplayed.v1");
+Bridge::Program.RequireSlice(fixture);Reject(()=>Bridge::Program.RequireSlice(fixture with{SignalSourceRow=1}));Reject(()=>Bridge::Program.RequireSlice(fixture with{InitialStatePolicy="PretendPriorLossRecovered"}));Reject(()=>Bridge::Program.RequireSlice(fixture with{Model=dummy}));Reject(()=>Bridge::Program.RequireSlice(fixture with{SignalSourceClock="InventedITI"}));
+File.WriteAllBytes(Path.Combine(args[2],"component-proof.json"),JsonSerializer.SerializeToUtf8Bytes(new{Schema="SP15.ActualCurrentNormalFactoryComponent.v1",CasePath=Path.GetFullPath(args[0]),CaseSha256=args[1],ActualOperatorRecords=decisions.Length,ActualPreparedInstructions=prepared.Length,ActualNonfinancialCollector=collector.Collected,NegativeFixtureCases=count,OwnedProfileQualified=false,PostgresInvoked=false,FinancialEffects=false,Domain=typeof(TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots.Evaluation.EsDailySnapshotWorkflow).Assembly.Location,Core=typeof(EsDailySnapshotWorkflowRegistration).Assembly.Location},json));
+Console.WriteLine("Actual normal Core factory20/20, MorningBull prepared, nonfinancialcollector1, negatives"+count+" PASS; ownedPG notclaimed.");
+sealed class Sink:IEsDailySnapshotDecisionSink{public ConcurrentQueue<EsDailyOperatorResult> Results{get;}=new();public ValueTask RecordAsync(EsDailyStrategySnapshot s,EsDailyOperatorResult r,CancellationToken t){Results.Enqueue(r);return ValueTask.CompletedTask;}}

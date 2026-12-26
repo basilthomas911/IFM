@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net11.0</TargetFramework><AssemblyName>Ifm.InMemoryCSharp.FinancialPreparedJournal</AssemblyName><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><EnableDefaultCompileItems>false</EnableDefaultCompileItems><FinancialPackageRoot Condition="'$(FinancialPackageRoot)'==''">D:/IFM/Backtesting/InMemoryCSharp/20261224T204920Z/financial-package</FinancialPackageRoot></PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="D:/IFM/Backtesting/B3-Candidate-Packages/b5-morning-bear-loss-v33/parent/*.dll" Exclude="D:/IFM/Backtesting/B3-Candidate-Packages/b5-morning-bear-loss-v33/parent/TomasAI.IFM.Application.Storage.dll;D:/IFM/Backtesting/B3-Candidate-Packages/b5-morning-bear-loss-v33/parent/SnapshotFinancialNormalRoot.dll" />
+    <Reference Include="$(FinancialPackageRoot)/storage/out/TomasAI.IFM.Application.Storage.dll" />
+    <Reference Include="$(FinancialPackageRoot)/root/out/SnapshotFinancialNormalRoot.dll" />
+    <Compile Include="FinancialCommittedJournalCache.cs" />
+    <Compile Include="FinancialPreparedWaveEntryProducer.cs" />
+  </ItemGroup>
+</Project>

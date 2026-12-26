@@ -276,7 +276,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
                 }
 
                 var result = await persistence.ConfigureAwait(false);
-                return context.ApplyAssignments(domainEvents, result);
+                return await context.CompleteObservedAppendAsync(commandAudit.StreamId, domainEvents, Task.FromResult(result)).ConfigureAwait(false);
             }
 
 

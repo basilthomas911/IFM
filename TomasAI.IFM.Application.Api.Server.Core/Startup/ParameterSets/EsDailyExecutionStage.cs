@@ -27,7 +27,11 @@ public sealed record EsDailyExecutionPlan(string Account, int Portfolio, int Fun
     public long ExpectedAssignmentRevision { get; init; }
     public bool CanActivate(EsDailySessionEntityId id, DateTime now, DateTime open, DateTime flatten,
         bool currentInput, bool pinned) =>
-        Automatic && ExpectedAssignmentRevision > 0 && currentInput && !pinned && id.ScopeId == SetId &&
+        currentInput && !pinned && CanBindSession(id,now,open,flatten);
+
+    /// <summary>Financial session identity and lifetime only; no strategy acceptance is inferred.</summary>
+    public bool CanBindSession(EsDailySessionEntityId id,DateTime now,DateTime open,DateTime flatten) =>
+        Automatic && ExpectedAssignmentRevision > 0 && id.ScopeId == SetId &&
         id.Contract == Contract && id.Date >= FirstSession && Contract.Length == 10 &&
         DateOnly.TryParseExact(Contract[2..],"yyyyMMdd",out var expiry) && id.Date <= expiry &&
         now.Kind == DateTimeKind.Utc && open.Kind == DateTimeKind.Utc && flatten.Kind == DateTimeKind.Utc &&

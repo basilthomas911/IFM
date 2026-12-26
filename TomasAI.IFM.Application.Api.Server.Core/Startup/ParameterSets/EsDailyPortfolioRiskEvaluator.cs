@@ -18,7 +18,7 @@ public sealed record EsDailyPublishedPortfolioRiskPolicy(EsDailyExecutionPolicy 
 /// In-memory adapter to the existing pure risk calculations. It has no storage, allocator, broker or remote actor dependency.
 /// The runtime owns this immutable prepared policy instance; no foreign cache is consulted during a submission.
 /// </summary>
-public sealed class EsDailyPortfolioRiskEvaluator : IEsDailyPortfolioRiskEvaluator
+public sealed partial class EsDailyPortfolioRiskEvaluator : IEsDailyPortfolioRiskEvaluator
 {
     readonly Guid grantId, generation;
     readonly string manifest;
@@ -62,6 +62,7 @@ public sealed class EsDailyPortfolioRiskEvaluator : IEsDailyPortfolioRiskEvaluat
                 grant.DeploymentAuthorities.Select(value => value.DeploymentKey).Distinct().Count() != 4 ||
                 !grant.DeploymentAuthorities.Contains(prepared.Financial))
                 return Reject("PublishedDeploymentGrantMismatch");
+            if(EsDailySnapshotRiskInputCodec.IsSnapshot(proposal.RiskCalculationInput))return CalculateSnapshot(prepared,grant,proposal,atUtc);
             var original = MessagePackSerializer.Deserialize<ExecuteRiskManagementPipelineCommand>(proposal.RiskCalculationInput);
             var composition = OrderCompositionContracts.ReadResult(original.CompositionResult);
             var candidate = composition.Candidate;

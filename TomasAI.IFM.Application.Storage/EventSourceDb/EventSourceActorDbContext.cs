@@ -28,6 +28,21 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb;
 public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSourceActorDbContext>,
       IEventSourceActorDbContext
 {
+    Action<string, DomainEventCollection, IReadOnlyList<EsDailyCommittedEventAssignment>>? committedObserver;
+    /// <summary>Installs an owning replay observer before writes. Invoked only after a real append commits.</summary>
+    public void InstallCommittedEventObserver(Action<string, DomainEventCollection, IReadOnlyList<EsDailyCommittedEventAssignment>> observer)
+    {
+        ArgumentNullException.ThrowIfNull(observer);
+        if (Interlocked.CompareExchange(ref committedObserver, observer, null) is not null)
+            throw new InvalidOperationException("EVENT_SOURCE.COMMITTED_OBSERVER_ALREADY_INSTALLED");
+    }
+    internal async Task<DomainEventCollection> CompleteObservedAppendAsync(string stream, DomainEventCollection events, Task<EventLogAppendResult> actualAppend)
+    {
+        var result = await actualAppend.ConfigureAwait(false);
+        var committed = this.ApplyAssignments(events, result);
+        committedObserver?.Invoke(stream, committed, result.Assignments.Select(a=>new EsDailyCommittedEventAssignment(a.EventVersion,a.StreamVersion)).ToArray());
+        return committed;
+    }
     /// <inheritdoc/>
     public Task<IReadOnlyList<TomasAI.IFM.Shared.EventSourcing.ViewModels.FuturesItiStoredInput>> ReadOriginalFuturesItiRangeAsync(
         EnlistedEventTransaction transaction, string stream, Guid epoch, long after, long through, int maximum, CancellationToken token)
@@ -508,7 +523,7 @@ public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSource
             var result = await _eventLogAppender.Value.AppendAsync(new EventLogAppendRequest(
                 eventStream, streamId, commandId, entries, null, _businessClock.GetUtcNow().UtcDateTime), cancellationToken)
             .ConfigureAwait(false);
-            return this.ApplyAssignments(domainEvents, result);
+            return await CompleteObservedAppendAsync(eventStream, domainEvents, Task.FromResult(result)).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -552,7 +567,7 @@ public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSource
             var result = await _eventLogAppender.Value.AppendAsync(new EventLogAppendRequest(
                 eventStream, streamId, commandId, entries, expectedStreamVersion, _businessClock.GetUtcNow().UtcDateTime), cancellationToken)
             .ConfigureAwait(false);
-            return this.ApplyAssignments(domainEvents, result);
+            return await CompleteObservedAppendAsync(eventStream, domainEvents, Task.FromResult(result)).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {

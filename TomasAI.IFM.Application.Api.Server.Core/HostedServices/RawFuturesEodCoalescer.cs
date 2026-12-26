@@ -10,7 +10,8 @@ using TomasAI.IFM.Shared.EventModelActor.Contracts;
 namespace TomasAI.IFM.Application.Api.Server.Core.HostedServices;
 
 /// <summary>Constant-space EOD views. Each contract has one cumulative trade view and one latest statistics view.</summary>
-public sealed class RawFuturesEodCoalescer(IActorSupervisor supervisor, ILogger<RawFuturesEodCoalescer> logger)
+public sealed class RawFuturesEodCoalescer(IActorSupervisor supervisor, ILogger<RawFuturesEodCoalescer> logger,
+    TimeProvider? timeProvider = null,IReplayBusinessScheduler? replayScheduler = null)
     : BackgroundService, IRawFuturesEodSink
 {
     readonly Lock gate = new();
@@ -55,7 +56,7 @@ public sealed class RawFuturesEodCoalescer(IActorSupervisor supervisor, ILogger<
         while (!supervisor.IsReady) await Task.Delay(50, stoppingToken).ConfigureAwait(false);
         var producer = supervisor.GetProducer(new(ActorType.Realtime, FuturesEodTradeBatchRealtimeEvent.Actor));
         var pulse = 0;
-        while (!stoppingToken.IsCancellationRequested)
+        await BusinessServiceSchedule.RunAsync(nameof(RawFuturesEodCoalescer),TimeSpan.FromSeconds(1),timeProvider??TimeProvider.System,replayScheduler,async stoppingToken =>
         {
             FuturesEodTradeBatchRealtimeEvent[] view; FuturesSessionStatisticsUpdatedRealtimeEvent[] stats;
             lock (gate)
@@ -79,9 +80,8 @@ public sealed class RawFuturesEodCoalescer(IActorSupervisor supervisor, ILogger<
                     lock (gate) sentTrades[source.EntityId] = source.Id;
                 }
             }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { throw; }
             catch (Exception error) { logger.LogError(error, "EOD coalesced publication failed; cumulative extrema remain retained"); }
-            await Task.Delay(1000, stoppingToken).ConfigureAwait(false);
-        }
+        },stoppingToken).ConfigureAwait(false);
     }
 }

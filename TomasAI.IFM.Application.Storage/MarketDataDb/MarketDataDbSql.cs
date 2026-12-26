@@ -1895,6 +1895,9 @@ public static class MarketDataDbSql
           SELECT marketdataasof,'ema',timeperiod||'/'||configurationid||'/'||observationid::text,t.ctid
           FROM market_data.futures_ema_signal t WHERE contractid=$1 AND valuedate=$2 AND isvalid
           UNION ALL
+          SELECT marketdataasof,'bollinger',timeperiod||'/'||configurationid||'/'||observationid::text,t.ctid
+          FROM market_data.futures_bollinger_band_signal t WHERE contractid=$1 AND valuedate=$2 AND isvalid AND iswarm
+          UNION ALL
           SELECT marketdataasof,'atr',timeperiod||'/'||periodlength::text||'/'||COALESCE(configurationid,'')||'/'||COALESCE(observationid::text,timestamp::text),t.ctid
           FROM market_data.futures_atr_signal t WHERE contractid=$1 AND valuedate=$2 AND isvalid AND marketdataasof IS NOT NULL
           UNION ALL
@@ -1915,6 +1918,7 @@ public static class MarketDataDbSql
           CASE p.kind
             WHEN 'price' THEN (SELECT to_jsonb(t)::text FROM market_data.futures_trade_session_bar t WHERE t.ctid=p.rowid)
             WHEN 'ema' THEN (SELECT to_jsonb(t)::text FROM market_data.futures_ema_signal t WHERE t.ctid=p.rowid)
+            WHEN 'bollinger' THEN (SELECT to_jsonb(t)::text FROM market_data.futures_bollinger_band_signal t WHERE t.ctid=p.rowid)
             WHEN 'atr' THEN (SELECT to_jsonb(t)::text FROM market_data.futures_atr_signal t WHERE t.ctid=p.rowid)
             WHEN 'adx' THEN (SELECT to_jsonb(t)::text FROM market_data.futures_adx_signal t WHERE t.ctid=p.rowid)
             WHEN 'vwap' THEN (SELECT to_jsonb(t)::text FROM market_data.futures_vwap_signal t WHERE t.ctid=p.rowid)

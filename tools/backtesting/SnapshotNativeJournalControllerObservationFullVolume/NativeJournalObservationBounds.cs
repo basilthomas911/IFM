@@ -1,0 +1,8 @@
+namespace Ifm.SnapshotNativeJournalControllerObservation;
+/// <summary>Diagnostic successor only: strict4MiB/row, measured FULL1710 256MiB aggregate and32768-row limits are unchanged.</summary>
+public static class NativeJournalObservationBounds {
+ public const long MaximumRows=32768,MaximumRowBytes=4194304,MaximumTotalBytes=268435456;
+ public static void Require(string table,long globalRows,long rowBytes,long totalBefore,bool nullPayload){var dimension=globalRows>MaximumRows?"GlobalRowCount":rowBytes<0?"InvalidRowLength":rowBytes>MaximumRowBytes?"RowBytes":totalBefore<0||rowBytes>MaximumTotalBytes-totalBefore?"AggregateBytes":nullPayload?"NullPayload":null;if(dimension is null)return;var error=new InvalidDataException($"JOURNAL.OBSERVATION.ROW_BYTE_BOUND|Dimension={dimension}|Table={table}|GlobalRows={globalRows}|RowBytes={rowBytes}|TotalBefore={totalBefore}|TotalAfter={totalBefore+rowBytes}|NullPayload={nullPayload}");error.Data["Dimension"]=dimension;error.Data["Table"]=table;error.Data["GlobalRows"]=globalRows;error.Data["RowBytes"]=rowBytes;error.Data["TotalBefore"]=totalBefore;error.Data["TotalAfter"]=totalBefore+rowBytes;error.Data["NullPayload"]=nullPayload;throw error;}
+ public static string MetadataOnlySql(string schema,string table)=>$"SELECT count(*)::bigint,COALESCE(max(octet_length(to_jsonb(t)::text)),0)::bigint,COALESCE(sum(octet_length(to_jsonb(t)::text)),0)::bigint FROM {Q(schema)}.{Q(table)} t";
+ static string Q(string v){if(string.IsNullOrWhiteSpace(v)||v.Length>128||v.Any(c=>char.IsControl(c)))throw new InvalidDataException("JOURNAL.OBSERVATION.INVALID_METADATA_IDENTIFIER");return "\""+v.Replace("\"","\"\"")+"\"";}
+}

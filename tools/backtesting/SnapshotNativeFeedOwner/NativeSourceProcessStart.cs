@@ -1,0 +1,3 @@
+using TomasAI.IFM.Application.HostLifecycle.StackOwnership;
+namespace Ifm.SnapshotNativeFeedOwner;
+public sealed record NativeSourceProcessStart(StackProcessIdentity Identity,string Stage,DateTimeOffset PhysicallyObservedAtUtc);

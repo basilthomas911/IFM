@@ -1,0 +1,8 @@
+{
+  "Schema": "IFM.SP16.NativeOwnedFeedAdmission.v1",
+  "RootAdmitted": false,
+  "BootstrapQualified": false,
+  "Profile": "FeedIntegration",
+  "RequestSha256": "UNBOUND",
+  "FinancialExecutionPermitted": false
+}

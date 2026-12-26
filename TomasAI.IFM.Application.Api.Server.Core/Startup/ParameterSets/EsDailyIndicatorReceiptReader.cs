@@ -102,6 +102,58 @@ public sealed class EsDailyIndicatorReceiptReader(IEventSourceActorDbContext sou
         finally { serial.Release(); }
     }
 
+    /// <summary>Reads a genuine completed five-minute ATR available at the actual fill; never substitutes the entry signal ATR.</summary>
+    public async Task<EsDailyIndicatorEvidence> ReadFillAtrAsync(string contract, DateOnly ownerDate, long actualFillNs, CancellationToken token)
+    {
+        if (string.IsNullOrWhiteSpace(contract) || ownerDate == default || actualFillNs <= 0)
+            throw new InvalidDataException("ES_DAILY.FILL_ATR.EXPLICIT_CUT_REQUIRED");
+        var owner = new FuturesAtrSignalEntityId(contract, ownerDate, TimeFrameType.FiveMinutes, 14);
+        var stream = new ActorSubject(ActorType.Command, GenerateFuturesAtrSignalCommand.Actor, GenerateFuturesAtrSignalCommand.Verb, owner.Format()).StreamId;
+        await serial.WaitAsync(token).ConfigureAwait(false);
+        try
+        {
+            var cache = await RefreshAsync(stream, token).ConfigureAwait(false);
+            EsDailyIndicatorEvidence? Select(IEnumerable<Receipt> rows) => rows
+                .Select(row => row.Fact is FuturesAtrSignalGeneratedEvent fact ? CompletedFillAtr(fact, row.EventId, owner, actualFillNs) : null)
+                .Where(value => value is not null).OrderByDescending(value => value!.BarEndNs)
+                .ThenByDescending(value => value!.PublishedNs).ThenByDescending(value => value!.AtrEventLogId).FirstOrDefault();
+            var candidate = Select(cache.Receipts);
+            // Later monitoring may revisit an old fill after cache eviction. Read the original captured head, rather than latest data.
+            if (candidate is null)
+            {
+                var original = await source.ReadAggregateCheckpointWindowAsync(stream, stream + ".EsDailyFillAtrRead", token,
+                    through: cache.Head, maximumCheckpointRevision: 0, replayAfter: 0).ConfigureAwait(false);
+                candidate = Select(original.Rows.Where(row => row.Event is not null)
+                    .Select(row => new Receipt(row.Event!.EventVersion, row.Event.StreamVersion, row.Event.ToDomainEvent())));
+            }
+            return candidate ?? throw new InvalidOperationException("ES_DAILY.FILL_ATR.COMPLETED_RECEIPT_UNAVAILABLE");
+        }
+        finally { serial.Release(); }
+    }
+
+    internal static EsDailyIndicatorEvidence? CompletedFillAtr(FuturesAtrSignalGeneratedEvent fact, long eventLogId,
+        FuturesAtrSignalEntityId owner, long actualFillNs)
+    {
+        var range = fact.FuturesAtrSignal;
+        // Normal ATR events carry their authoritative persisted numeric EventId; their optional payload Guid may be empty.
+        if (eventLogId <= 0 || fact.EventId != eventLogId || fact.EntityId != owner || range is not
+            { IsWarm: true, PeriodLength: 14, TimePeriod: TimeFrameType.FiveMinutes, AtrValue: > 0 }
+            || range.EntityId != owner || !double.IsFinite(range.AtrValue) || range.Metadata is not { IsValid: true } metadata
+            || metadata.ContractId != owner.ContractId || metadata.TimeFrame != TimeFrameType.FiveMinutes
+            || metadata.MarketSeriesIdentity != MarketSeriesIdentity.ForContract(owner.ContractId)
+            || fact.FuturesAtrCheckpoint is not { PeriodLength: 14, CurrentAtr: > 0 } checkpoint
+            || checkpoint.LastObservationId.Value == Guid.Empty || checkpoint.LastObservationId != metadata.ObservationId
+            || checkpoint.LastSourceSequence != metadata.SourceSequence || checkpoint.LastMarketEventUtc != metadata.MarketDataAsOfUtc
+            || (double)checkpoint.CurrentAtr.Value != range.AtrValue || checkpoint.LastIntervalEndUtc.Offset != TimeSpan.Zero
+            || checkpoint.LastObservationId != FuturesTradeSessionBarId.Create(metadata.MarketSeriesIdentity, TimeFrameType.FiveMinutes,
+                checkpoint.LastIntervalEndUtc, checkpoint.LastSourceSequence)) return null;
+        var origin=MessageOrigins.Get(fact);if(origin is null)return null;
+        var end = Ns(checkpoint.LastIntervalEndUtc); var published = Math.Max(Ns(metadata.CalculatedAtUtc),Ns(origin.OriginatedAtUtc));
+        if (end <= 0 || end % 300_000_000_000L != 0 || published < end || published > actualFillNs || end > actualFillNs
+            || metadata.MarketDataAsOfUtc > checkpoint.LastIntervalEndUtc) return null;
+        return new EsDailyIndicatorEvidence { AtrEventId = fact.Id, AtrEventLogId = eventLogId,
+            BarEndNs = end, PublishedNs = published, Atr14 = range.AtrValue };
+    }
     // PostgreSQL indicator projections retain microseconds; immutable event facts
     // retain CLR ticks. Compare that exact projection, never a general tolerance.
     internal static bool SameCapturedTime(DateTime actual, DateTime captured)
@@ -146,3 +198,4 @@ public sealed class EsDailyIndicatorReceiptReader(IEventSourceActorDbContext sou
         return cache;
     }
 }
+

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><IsPackable>false</IsPackable><BuildProjectReferences>false</BuildProjectReferences><SP12FactJournalModuleRoot Condition="'$(SP12FactJournalModuleRoot)'==''">../../../.artifacts/sp12/fact-only-journal-v1</SP12FactJournalModuleRoot></PropertyGroup>
+ <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" />
+  <Reference Include="../../../.artifacts/sp12/bounded-source-component-v7-20261220T024133532349Z/probe/*.dll" Exclude="../../../.artifacts/sp12/bounded-source-component-v7-20261220T024133532349Z/probe/TomasAI.IFM.Domain.Trade.dll;../../../.artifacts/sp12/bounded-source-component-v7-20261220T024133532349Z/probe/TomasAI.IFM.Application.Contracts.Trade.dll;../../../.artifacts/sp12/bounded-source-component-v7-20261220T024133532349Z/probe/TomasAI.IFM.Application.Api.Server.Core.dll" />
+  <Reference Include="$(SP12FactJournalModuleRoot)/domain/TomasAI.IFM.Domain.Trade.dll" />
+  <Reference Include="$(SP12FactJournalModuleRoot)/contracts/TomasAI.IFM.Application.Contracts.Trade.dll" />
+  <Reference Include="$(SP12FactJournalModuleRoot)/core/TomasAI.IFM.Application.Api.Server.Core.dll" />
+  <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.8.1" /><PackageReference Include="xunit" Version="2.9.3" /><PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" /><Using Include="Xunit" />
+ </ItemGroup>
+</Project>

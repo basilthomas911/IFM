@@ -85,6 +85,7 @@ public static class GenerateFuturesItiSignal
             VixFuturesPrice = command.VixFuturesPrice,
             SourceCursor = command.SourceCursor,
             JournalSequence = command.JournalSequence,
+            StrategyDelivery = command.StrategyDelivery,
             DeriveLongerPeriods = false,
             CreatedOn = command.OriginatedOn,
             CreatedBy = command.OriginatedBy

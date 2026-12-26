@@ -42,5 +42,5 @@ public sealed class EsDailyOpeningMonitorHandoff(IDbContextFactory databases, Es
     }
     public static EsDailyMonitoringFrame Frame(EsDailyEntryEvidence evidence, EsDailyExitSourceFrame frame) => new(
         evidence.SourceEpoch, evidence.SessionId.Contract, evidence.SessionId.Date, frame.Ordinal, frame.EventNs, frame.Price, frame.Size,
-        frame.BullExtension, frame.BullDirection, frame.BearExtension, frame.BearDirection, frame.SourceUnqualified);
+        frame.BullExtension, frame.BullDirection, frame.BearExtension, frame.BearDirection, frame.SourceUnqualified){TrendExtremeField=frame.TrendExtremeField,ObservationAvailableNs=frame.ObservationAvailableNs,TrendExtremeCoverage=frame.TrendExtremeCoverage};
 }

@@ -28,6 +28,16 @@ public sealed class NatsConnectionManager : IAsyncDisposable
     }
     readonly NatsAuthOpts? _authOptions;
     public NatsRequestReplyMode RequestReplyMode{get;}
+    /// <summary>Nonsecret identity of the actual shared connection, for destination ownership admission.</summary>
+    public string? AuthenticationPrincipal => _authOptions?.Username;
+    public string? BoundEndpoint => Volatile.Read(ref _url);
+    /// <summary>Creates an independently owned, unconnected data-plane client with the same authentication policy.</summary>
+    public NatsClient CreatePublicationClient(string url,string name)
+    {
+        ObjectDisposedException.ThrowIf(_disposed,this);
+        return new NatsClient(new NatsOpts {Url=url,Name=name,AuthOpts=_authOptions??new NatsAuthOpts(),
+            RequestReplyMode=RequestReplyMode,DrainSubscriptionsOnDispose=false});
+    }
     readonly SemaphoreSlim _gate = new(1, 1);
     NatsClient? _client;
     INatsJSContext? _jetStream;

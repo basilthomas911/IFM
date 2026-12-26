@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using TomasAI.IFM.Application.Storage.Composition;
 using TomasAI.IFM.Domain.MarketData.Securities.Persistence;
 using TomasAI.IFM.Shared.EventModelActor.Contracts;
@@ -266,6 +267,7 @@ public static partial class CoreServiceRegistration
         services.AddSingleton<ReferenceSchemaDb>();
         services.AddSingleton<SecuritiesSchemaDb>();
         services.AddSingleton<TradeSchemaDb>();
+        services.AddSingleton<TomasAI.IFM.Application.Storage.EsDailySnapshot.EsDailySnapshotSchemaDb>();
         services.AddSingleton<TomasAI.IFM.Application.Storage.ScheduledTaskDb.Schema.ScheduledTaskSchemaDb>();
         services.AddSingleton<TradePlanSchemaDb>();
         services.AddSingleton<SystemAdminSchemaDb>();
@@ -279,8 +281,9 @@ public static partial class CoreServiceRegistration
         provider.GetRequiredService<RegimeDiscoveryMarketSignalSnapshotProvider>());
 
 
+        services.TryAddSingleton<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.MarketCondition.Model.MarketConditionCalendarFactsCache>();
         services.AddSingleton(provider => new MarketConditionEventRiskAdapter(provider.GetRequiredService<IDbContextFactory>(),
-            provider.GetRequiredService<IDownloadLogQueryApi>(), preparedOnly: true));
+            provider.GetRequiredService<IDownloadLogQueryApi>(), preparedOnly: true,timeProvider:provider.GetService<TimeProvider>(),sourceFacts:provider.GetRequiredService<TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.MarketCondition.Model.MarketConditionCalendarFactsCache>()));
         services.AddSingleton<IMarketConditionEventRiskAdapter>(provider => provider.GetRequiredService<MarketConditionEventRiskAdapter>());
         services.AddSingleton<IMarketConditionAssessmentSnapshotProvider, MarketConditionAssessmentSnapshotProvider>();
 

@@ -1,0 +1,6789 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ifm:es-daily-snapshot:v1:EsDailySnapshotCase",
+  "title": "EsDailySnapshotCase",
+  "$ref": "#/$defs/EsDailySnapshotCase",
+  "$defs": {
+    "EsDailyFieldStatus": {
+      "type": "string",
+      "enum": [
+        "Present",
+        "NotObserved",
+        "NotAvailableAtCapture",
+        "NotCaptured",
+        "SourceFault"
+      ]
+    },
+    "EsDailyNumericType": {
+      "type": "string",
+      "enum": [
+        "Int64",
+        "Decimal",
+        "Float32",
+        "Float64"
+      ]
+    },
+    "EsDailyStrategyCode": {
+      "type": "string",
+      "enum": [
+        "MorningBull",
+        "MorningBear",
+        "AfternoonBullFade",
+        "AfternoonBearExtension"
+      ]
+    },
+    "EsDailyOperator": {
+      "type": "string",
+      "enum": [
+        "RegimeDiscovery",
+        "MarketCondition",
+        "TradeSelection",
+        "OrderComposition",
+        "RiskManagement"
+      ]
+    },
+    "EsDailyExecutionStatus": {
+      "type": "string",
+      "enum": [
+        "Pending",
+        "Running",
+        "Evaluated",
+        "Failed",
+        "TimedOut",
+        "NotExecuted",
+        "Interrupted"
+      ]
+    },
+    "EsDailyBusinessDecision": {
+      "type": "string",
+      "enum": [
+        "Eligible",
+        "NotEligible",
+        "NotApplicable",
+        "InputUnavailable",
+        "ConfigurationUnavailable",
+        "Selected",
+        "Composed",
+        "RiskApproved",
+        "BlockedByUpstream",
+        "NoDecision"
+      ]
+    },
+    "EsDailyRecordingIdentity": {
+      "type": "string",
+      "enum": [
+        "Actor",
+        "Controller"
+      ]
+    },
+    "EsDailyParticipation": {
+      "type": "string",
+      "enum": [
+        "ExcludedKnownNotApplicable",
+        "ExcludedKnownDisabled",
+        "ExcludedKnownNoCandidate",
+        "EligibleCandidate",
+        "PotentialContenderUnknown"
+      ]
+    },
+    "EsDailyProfile": {
+      "type": "string",
+      "enum": [
+        "SnapshotDecision",
+        "StatefulSnapshotSequence",
+        "ApplicationLifecycle",
+        "FeedIntegration",
+        "SnapshotWorkflowResearchComparison"
+      ]
+    },
+    "EsDailySchema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "major": {
+          "const": 1
+        },
+        "minor": {
+          "const": 0
+        },
+        "encodingVersion": {
+          "const": "EsDailyCanonical.v1"
+        }
+      },
+      "required": [
+        "name",
+        "major",
+        "minor",
+        "encodingVersion"
+      ]
+    },
+    "EsDailyFlag": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "value"
+      ]
+    },
+    "EsDailyNumber": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "numericType": {
+          "$ref": "#/$defs/EsDailyNumericType"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "producerVersion": {
+          "type": "string"
+        },
+        "exactText": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bitsHex": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "displayText": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "numericType",
+        "unit",
+        "producerVersion"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "numericType": {
+                "const": "Int64"
+              }
+            },
+            "required": [
+              "numericType"
+            ]
+          },
+          "then": {
+            "required": [
+              "exactText"
+            ],
+            "properties": {
+              "exactText": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)$"
+              },
+              "bitsHex": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "numericType": {
+                "const": "Decimal"
+              }
+            },
+            "required": [
+              "numericType"
+            ]
+          },
+          "then": {
+            "required": [
+              "exactText"
+            ],
+            "properties": {
+              "exactText": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+              },
+              "bitsHex": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "numericType": {
+                "const": "Float32"
+              }
+            },
+            "required": [
+              "numericType"
+            ]
+          },
+          "then": {
+            "required": [
+              "bitsHex"
+            ],
+            "properties": {
+              "bitsHex": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}$"
+              },
+              "exactText": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "numericType": {
+                "const": "Float64"
+              }
+            },
+            "required": [
+              "numericType"
+            ]
+          },
+          "then": {
+            "required": [
+              "bitsHex"
+            ],
+            "properties": {
+              "bitsHex": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{16}$"
+              },
+              "exactText": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EsDailyIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EsDailySchema"
+            },
+            {
+              "properties": {
+                "name": {
+                  "const": "EsDailyStrategySnapshot"
+                }
+              }
+            }
+          ]
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluationScopeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "originalTriggerId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "evaluationId": {
+          "type": "string",
+          "pattern": "^esdaily\\.eval\\.v1:[0-9a-f]{64}$"
+        },
+        "snapshotId": {
+          "type": "string",
+          "pattern": "^esdaily\\.snapshot\\.v1:[0-9a-f]{64}$"
+        },
+        "groupId": {
+          "type": "string",
+          "pattern": "^esdaily\\.group\\.v1:[0-9a-f]{64}$"
+        },
+        "strategyCode": {
+          "$ref": "#/$defs/EsDailyStrategyCode"
+        },
+        "horizon": {
+          "const": "Daily"
+        },
+        "builderVersion": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "schema",
+        "namespace",
+        "evaluationScopeId",
+        "originalTriggerId",
+        "evaluationId",
+        "snapshotId",
+        "groupId",
+        "strategyCode",
+        "horizon",
+        "builderVersion"
+      ]
+    },
+    "Field_EsDailyNumber": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyNumber"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EsDailyPolicyScalar": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ]
+    },
+    "EsDailyPolicyScalars": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyPolicyScalar"
+          }
+        }
+      },
+      "required": []
+    },
+    "EsDailyWindowRoster": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyWindow"
+          }
+        }
+      },
+      "required": []
+    },
+    "EsDailySessionRoster": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailySessionSummary"
+          }
+        }
+      },
+      "required": []
+    },
+    "EsDailyEconomicEventRoster": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyEconomicEvent"
+          }
+        }
+      },
+      "required": []
+    },
+    "EsDailyManifestReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "contentSha256": {
+          "type": "string"
+        },
+        "locator": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "contentSha256"
+      ]
+    },
+    "EsDailyManifestReferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyManifestReference"
+          }
+        }
+      },
+      "required": []
+    },
+    "EsDailyResultReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decisionId": {
+          "type": "string"
+        },
+        "contentSha256": {
+          "type": "string"
+        },
+        "operator": {
+          "$ref": "#/$defs/EsDailyOperator"
+        }
+      },
+      "required": [
+        "decisionId",
+        "contentSha256",
+        "operator"
+      ]
+    },
+    "EsDailyResultReferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyResultReference"
+          }
+        }
+      },
+      "required": []
+    },
+    "Field_string": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EsDailyObservationCut": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "signalCreatedNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "exchangeEventNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "originalCreatedOnNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "generatedNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "receivedNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "capturedNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "knowledgeCutNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "sourceEpoch": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "sourceOrdinal": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "providerSequence": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "sessionRevision": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "clockDomain": {
+          "$ref": "#/$defs/Field_string"
+        }
+      },
+      "required": []
+    },
+    "EsDailySourceReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourceId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "sourceVersion": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "eventId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "streamId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "streamRevision": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "logId": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "sourceEpoch": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "sourceOrdinal": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "eventNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "observedNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "calculatedNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "availableNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "knownThroughNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "knownThroughOrdinal": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "clockDomain": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "payloadSha256": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "lineageSha256": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "manifestId": {
+          "$ref": "#/$defs/Field_string"
+        }
+      },
+      "required": []
+    },
+    "Field_EsDailySourceReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyFlag": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyFlag"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyWindowRoster": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyWindowRoster"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EsDailyInstrumentSession": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "contract": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "rolloverReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "rolloverEffectiveNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "valueDate": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "calendarId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "calendarVersion": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "exchangeTimezone": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "rthStartNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "rthEndNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "isTradingSession": {
+          "$ref": "#/$defs/Field_EsDailyFlag"
+        },
+        "isHoliday": {
+          "$ref": "#/$defs/Field_EsDailyFlag"
+        },
+        "isShortened": {
+          "$ref": "#/$defs/Field_EsDailyFlag"
+        },
+        "windows": {
+          "$ref": "#/$defs/Field_EsDailyWindowRoster"
+        },
+        "flattenNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "tickSize": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "multiplier": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "currency": {
+          "$ref": "#/$defs/Field_string"
+        }
+      },
+      "required": []
+    },
+    "EsDailyWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "windowId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "startNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "endNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        }
+      },
+      "required": []
+    },
+    "EsDailyTrigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "publicationId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "publicationKind": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "correlationId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "causationId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "price": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "size": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "mode": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "trend": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "sourceId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "datasetId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "publisherId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "payloadSha256": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "checkpointReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        }
+      },
+      "required": []
+    },
+    "EsDailyEventFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "observationId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "sourceOrdinal": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "eventNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "price": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        }
+      },
+      "required": []
+    },
+    "Field_EsDailyEventFact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyEventFact"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EsDailyWaveFacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "clockId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "detectorPolicyId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "checkpointId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "waveId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "direction": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "dc": {
+          "$ref": "#/$defs/Field_EsDailyEventFact"
+        },
+        "lockedThreshold": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "dcInRth": {
+          "$ref": "#/$defs/Field_EsDailyFlag"
+        },
+        "replacement": {
+          "$ref": "#/$defs/Field_EsDailyEventFact"
+        },
+        "first15Crossing": {
+          "$ref": "#/$defs/Field_EsDailyEventFact"
+        },
+        "first25Crossing": {
+          "$ref": "#/$defs/Field_EsDailyEventFact"
+        },
+        "firstHalfCrossing": {
+          "$ref": "#/$defs/Field_EsDailyEventFact"
+        },
+        "firstExtension": {
+          "$ref": "#/$defs/Field_EsDailyEventFact"
+        },
+        "firstStrictAboveFullThreshold": {
+          "$ref": "#/$defs/Field_EsDailyEventFact"
+        },
+        "knownThrough": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        }
+      },
+      "required": []
+    },
+    "EsDailyIndicatorFacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ema20": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "ema50": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "ema200": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "atr14": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "cohortId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "intervalNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "barEndNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "publishedNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "observedNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "availableNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "warm": {
+          "$ref": "#/$defs/Field_EsDailyFlag"
+        },
+        "valid": {
+          "$ref": "#/$defs/Field_EsDailyFlag"
+        },
+        "completionPolicyId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "emaReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "atrReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        }
+      },
+      "required": []
+    },
+    "EsDailyMorningBullFeatures": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "precedingDownDc": {
+          "$ref": "#/$defs/Field_EsDailyEventFact"
+        },
+        "atrRatio": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "reversalEfficiency": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "vwapDistanceT": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "rthReturnT": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "first15DownsideT": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "derivation": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        }
+      },
+      "required": []
+    },
+    "Field_EsDailySessionRoster": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySessionRoster"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyPreparationManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyPreparationManifest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EsDailyGuardManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "forecastMonth": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "historyStartDate": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "historyEndDateExclusive": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "expectedSessions": {
+          "$ref": "#/$defs/Field_EsDailySessionRoster"
+        },
+        "eligibleSessions": {
+          "$ref": "#/$defs/Field_EsDailySessionRoster"
+        },
+        "atrQ40": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "efficiencyQ40": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "vwapQ80": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "rthReturnQ80": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "downsideQ60": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "atrSamples": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "efficiencySamples": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "vwapSamples": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "rthReturnSamples": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "downsideSamples": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "sourceMaximumNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "calculationReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "publicationReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "manifest": {
+          "$ref": "#/$defs/Field_EsDailyPreparationManifest"
+        },
+        "effectivityStartNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "effectivityEndNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        }
+      },
+      "required": []
+    },
+    "EsDailySessionSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "valueDate": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "sessionId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "eligible": {
+          "$ref": "#/$defs/Field_EsDailyFlag"
+        },
+        "complete": {
+          "$ref": "#/$defs/Field_EsDailyFlag"
+        },
+        "resolvedWaves": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "failedWaves": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "receipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        }
+      },
+      "required": []
+    },
+    "EsDailyH2Manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "clockId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "direction": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "expectedSessions": {
+          "$ref": "#/$defs/Field_EsDailySessionRoster"
+        },
+        "eligibleSessions": {
+          "$ref": "#/$defs/Field_EsDailySessionRoster"
+        },
+        "resolvedWaves": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "failedWaves": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "failureSeverity": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "maximumSourceNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "completionReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "manifest": {
+          "$ref": "#/$defs/Field_EsDailyPreparationManifest"
+        }
+      },
+      "required": []
+    },
+    "EsDailyPressureFacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "recentStartExclusiveNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "recentEndInclusiveNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "baselineStartExclusiveNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "baselineEndInclusiveNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "recentVolume": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "baselineVolume": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "baselineUsableSeconds": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "activity": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "efficiency": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "gapThresholdSeconds": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "gapVolume": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "gapVolumeShare": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "qualification": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "fallbackReason": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "maximumSourceNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "receipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        }
+      },
+      "required": []
+    },
+    "Field_EsDailyIndicatorFacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyIndicatorFacts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyEconomicEventRoster": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyEconomicEventRoster"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EsDailyMarketFacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bid": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "ask": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "bidSize": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "askSize": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "spread": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "lastTrade": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "lastTradeSize": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "quoteReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "tradeReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "feedGeneration": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "feedContinuous": {
+          "$ref": "#/$defs/Field_EsDailyFlag"
+        },
+        "feedHealthy": {
+          "$ref": "#/$defs/Field_EsDailyFlag"
+        },
+        "feedReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "currentIndicators": {
+          "$ref": "#/$defs/Field_EsDailyIndicatorFacts"
+        },
+        "economicEvents": {
+          "$ref": "#/$defs/Field_EsDailyEconomicEventRoster"
+        },
+        "eventCoverageStartNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "eventCoverageEndNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "eventCoverageReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        }
+      },
+      "required": []
+    },
+    "EsDailyEconomicEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eventId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "startNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "endNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "kind": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "receipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        }
+      },
+      "required": []
+    },
+    "Field_EsDailyPolicyScalars": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyPolicyScalars"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EsDailyResolvedConfiguration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bundleId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "policyId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "policyVersion": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "contentSha256": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "enabled": {
+          "$ref": "#/$defs/Field_EsDailyFlag"
+        },
+        "effectiveStartNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "effectiveEndNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "signalMaximumAge": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "quoteMaximumAge": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "lastTradeMaximumAge": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "feedStatusMaximumAge": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "futureClockSkew": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "completedCohortPolicy": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "calendarCoveragePolicy": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "coverageLimits": {
+          "$ref": "#/$defs/Field_EsDailyPolicyScalars"
+        },
+        "costSettings": {
+          "$ref": "#/$defs/Field_EsDailyPolicyScalars"
+        },
+        "riskSettings": {
+          "$ref": "#/$defs/Field_EsDailyPolicyScalars"
+        },
+        "fundingSettings": {
+          "$ref": "#/$defs/Field_EsDailyPolicyScalars"
+        },
+        "quantitySettings": {
+          "$ref": "#/$defs/Field_EsDailyPolicyScalars"
+        },
+        "constructionSettings": {
+          "$ref": "#/$defs/Field_EsDailyPolicyScalars"
+        },
+        "pricingSettings": {
+          "$ref": "#/$defs/Field_EsDailyPolicyScalars"
+        },
+        "roundingSettings": {
+          "$ref": "#/$defs/Field_EsDailyPolicyScalars"
+        },
+        "guardApplicability": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "pressureApplicability": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "constructionPolicy": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "pricingPolicy": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "roundingPolicy": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "costPolicy": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "riskPolicy": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "fundingPolicy": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "quantityPolicy": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "minimumMarginPerContract": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "requiredCapitalPerContract": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "maximumQuantity": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "riskLimit": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "publicationReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        }
+      },
+      "required": []
+    },
+    "EsDailyCatalogAssignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "strategyId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "deploymentId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "variantId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "productId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "capabilityVersion": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "capabilitySha256": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "assignmentScope": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "assignmentRevision": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "effectiveStartNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "effectiveEndNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "permittedWaveRegime": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "permittedOrderBias": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "esPermitted": {
+          "$ref": "#/$defs/Field_EsDailyFlag"
+        },
+        "futuresPermitted": {
+          "$ref": "#/$defs/Field_EsDailyFlag"
+        },
+        "maximumQuantity": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "receipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        }
+      },
+      "required": []
+    },
+    "EsDailyPreparationManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "preparationId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "kind": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "state": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "targetMonth": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "targetSession": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "algorithmId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "algorithmVersion": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "quantileConvention": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "schemaVersion": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "contentSha256": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "lineageSha256": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "sourceCutoffNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "maximumSourceNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "expectedSessions": {
+          "$ref": "#/$defs/Field_EsDailySessionRoster"
+        },
+        "eligibleSessions": {
+          "$ref": "#/$defs/Field_EsDailySessionRoster"
+        },
+        "sampleCounts": {
+          "$ref": "#/$defs/Field_EsDailyPolicyScalars"
+        },
+        "calculationReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "publicationReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "availableNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        }
+      },
+      "required": []
+    },
+    "EsDailyFinancialObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "accountId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "ownerId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "ownerRevision": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "cash": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "availableCapital": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "exposure": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "positions": {
+          "$ref": "#/$defs/Field_EsDailyPolicyScalars"
+        },
+        "pendingOpenings": {
+          "$ref": "#/$defs/Field_EsDailyPolicyScalars"
+        },
+        "limits": {
+          "$ref": "#/$defs/Field_EsDailyPolicyScalars"
+        },
+        "usage": {
+          "$ref": "#/$defs/Field_EsDailyPolicyScalars"
+        },
+        "assignmentState": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "grantId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "grantRevision": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "observedNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "receipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        }
+      },
+      "required": []
+    },
+    "Field_EsDailyResultReferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyResultReferences"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EsDailyPriorContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "opportunityKey": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "knownConsumed": {
+          "$ref": "#/$defs/Field_EsDailyFlag"
+        },
+        "consumptionReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "predecessors": {
+          "$ref": "#/$defs/Field_EsDailyResultReferences"
+        },
+        "groupContextSha256": {
+          "$ref": "#/$defs/Field_string"
+        }
+      },
+      "required": []
+    },
+    "Field_EsDailyManifestReferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyManifestReferences"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EsDailyProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "classification": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "sourceModelId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "sourceModelVersion": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "derivationId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "sourceSegments": {
+          "$ref": "#/$defs/Field_EsDailyManifestReferences"
+        },
+        "receipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        }
+      },
+      "required": []
+    },
+    "EsDailyProtectionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "instructionId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "trailRule": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "trailDistance": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "trailRoundingRule": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "normalExitRule": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "signalProtectionReference": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "targetRule": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "logicalTarget": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "executableTargetTicks": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "executableTargetPrice": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "drawdownAmount": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "openingCostTreatment": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "capabilityReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        }
+      },
+      "required": []
+    },
+    "Field_EsDailyWaveFacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyWaveFacts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyMorningBullFeatures": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyMorningBullFeatures"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyGuardManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyGuardManifest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyPressureFacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyPressureFacts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyH2Manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyH2Manifest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyProtectionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyProtectionPolicy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EsDailyMorningBullPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wave": {
+          "$ref": "#/$defs/Field_EsDailyWaveFacts"
+        },
+        "features": {
+          "$ref": "#/$defs/Field_EsDailyMorningBullFeatures"
+        },
+        "guard": {
+          "$ref": "#/$defs/Field_EsDailyGuardManifest"
+        },
+        "pressure": {
+          "$ref": "#/$defs/Field_EsDailyPressureFacts"
+        },
+        "history": {
+          "$ref": "#/$defs/Field_EsDailyH2Manifest"
+        },
+        "protection": {
+          "$ref": "#/$defs/Field_EsDailyProtectionPolicy"
+        }
+      },
+      "required": []
+    },
+    "EsDailyMorningBearPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wave": {
+          "$ref": "#/$defs/Field_EsDailyWaveFacts"
+        },
+        "signalIndicators": {
+          "$ref": "#/$defs/Field_EsDailyIndicatorFacts"
+        },
+        "protection": {
+          "$ref": "#/$defs/Field_EsDailyProtectionPolicy"
+        }
+      },
+      "required": []
+    },
+    "EsDailyAfternoonBullFadePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wave": {
+          "$ref": "#/$defs/Field_EsDailyWaveFacts"
+        },
+        "pressure": {
+          "$ref": "#/$defs/Field_EsDailyPressureFacts"
+        },
+        "history": {
+          "$ref": "#/$defs/Field_EsDailyH2Manifest"
+        },
+        "protection": {
+          "$ref": "#/$defs/Field_EsDailyProtectionPolicy"
+        }
+      },
+      "required": []
+    },
+    "Field_EsDailyWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyWindow"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EsDailyAfternoonBearExtensionPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wave": {
+          "$ref": "#/$defs/Field_EsDailyWaveFacts"
+        },
+        "pressure": {
+          "$ref": "#/$defs/Field_EsDailyPressureFacts"
+        },
+        "history": {
+          "$ref": "#/$defs/Field_EsDailyH2Manifest"
+        },
+        "originalEventWindow": {
+          "$ref": "#/$defs/Field_EsDailyWindow"
+        },
+        "protection": {
+          "$ref": "#/$defs/Field_EsDailyProtectionPolicy"
+        }
+      },
+      "required": []
+    },
+    "Field_EsDailyMarketFacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyMarketFacts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EsDailyFillBoundMonitoringContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "openingSnapshotId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "openingInstructionId": {
+          "$ref": "#/$defs/Field_string"
+        },
+        "actualOrderReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "actualFillReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "actualFillPrice": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "actualFillQuantity": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "actualOpeningFees": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "positionReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "protectionReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "laterObservation": {
+          "$ref": "#/$defs/Field_EsDailyEventFact"
+        },
+        "nativeExtension": {
+          "$ref": "#/$defs/Field_EsDailyEventFact"
+        },
+        "quote": {
+          "$ref": "#/$defs/Field_EsDailyMarketFacts"
+        },
+        "flattenReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "closingReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "cashJournalReceipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        }
+      },
+      "required": []
+    },
+    "Field_EsDailyObservationCut": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyObservationCut"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyInstrumentSession": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyInstrumentSession"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyTrigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyTrigger"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyResolvedConfiguration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyResolvedConfiguration"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyCatalogAssignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyCatalogAssignment"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyFinancialObservation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyFinancialObservation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyPriorContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyPriorContext"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyProvenance"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyMorningBullPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyMorningBullPayload"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyMorningBearPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyMorningBearPayload"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyAfternoonBullFadePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyAfternoonBullFadePayload"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Field_EsDailyAfternoonBearExtensionPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyFieldStatus"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyAfternoonBearExtensionPayload"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "knownThroughWatermark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawDiagnostic": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "Present"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "NotObserved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "knownThroughWatermark"
+            ],
+            "properties": {
+              "knownThroughWatermark": {
+                "not": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EsDailyStrategySnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "identity": {
+          "$ref": "#/$defs/EsDailyIdentity"
+        },
+        "snapshotHash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observationCut": {
+          "$ref": "#/$defs/Field_EsDailyObservationCut"
+        },
+        "instrumentSession": {
+          "$ref": "#/$defs/Field_EsDailyInstrumentSession"
+        },
+        "trigger": {
+          "$ref": "#/$defs/Field_EsDailyTrigger"
+        },
+        "dcIndicators": {
+          "$ref": "#/$defs/Field_EsDailyIndicatorFacts"
+        },
+        "market": {
+          "$ref": "#/$defs/Field_EsDailyMarketFacts"
+        },
+        "configuration": {
+          "$ref": "#/$defs/Field_EsDailyResolvedConfiguration"
+        },
+        "catalog": {
+          "$ref": "#/$defs/Field_EsDailyCatalogAssignment"
+        },
+        "preparation": {
+          "$ref": "#/$defs/Field_EsDailyPreparationManifest"
+        },
+        "financialObservation": {
+          "$ref": "#/$defs/Field_EsDailyFinancialObservation"
+        },
+        "priorContext": {
+          "$ref": "#/$defs/Field_EsDailyPriorContext"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Field_EsDailyProvenance"
+        },
+        "morningBull": {
+          "$ref": "#/$defs/Field_EsDailyMorningBullPayload"
+        },
+        "morningBear": {
+          "$ref": "#/$defs/Field_EsDailyMorningBearPayload"
+        },
+        "afternoonBullFade": {
+          "$ref": "#/$defs/Field_EsDailyAfternoonBullFadePayload"
+        },
+        "afternoonBearExtension": {
+          "$ref": "#/$defs/Field_EsDailyAfternoonBearExtensionPayload"
+        },
+        "extensions": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/EsDailyCanonicalValue"
+          }
+        }
+      },
+      "required": [
+        "identity"
+      ]
+    },
+    "EvaluateEsDailyStrategySnapshotCommand": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EsDailySchema"
+            },
+            {
+              "properties": {
+                "name": {
+                  "const": "EvaluateEsDailyStrategySnapshotCommand"
+                }
+              }
+            }
+          ]
+        },
+        "snapshot": {
+          "$ref": "#/$defs/EsDailyStrategySnapshot"
+        },
+        "context": {
+          "$ref": "#/$defs/EsDailyPriorContext"
+        },
+        "clock": {
+          "$ref": "#/$defs/EsDailyClockMapping"
+        },
+        "invocationId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "schema",
+        "snapshot",
+        "context",
+        "clock",
+        "invocationId"
+      ]
+    },
+    "EsDailyCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ruleCode": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "actual": {
+          "$ref": "#/$defs/EsDailyCanonicalValue"
+        },
+        "required": {
+          "$ref": "#/$defs/EsDailyCanonicalValue"
+        },
+        "missingFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "upstreamDecisionId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "ruleCode",
+        "state",
+        "explanation",
+        "actual",
+        "required",
+        "missingFields"
+      ]
+    },
+    "EsDailyOperatorResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EsDailySchema"
+            },
+            {
+              "properties": {
+                "name": {
+                  "const": "EsDailyOperatorResult"
+                }
+              }
+            }
+          ]
+        },
+        "decisionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "identity": {
+          "$ref": "#/$defs/EsDailyIdentity"
+        },
+        "snapshotHash": {
+          "type": "string"
+        },
+        "operator": {
+          "$ref": "#/$defs/EsDailyOperator"
+        },
+        "executionStatus": {
+          "$ref": "#/$defs/EsDailyExecutionStatus"
+        },
+        "businessDecision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyBusinessDecision"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recordingIdentity": {
+          "$ref": "#/$defs/EsDailyRecordingIdentity"
+        },
+        "evaluatorVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reasonCode": {
+          "type": "string",
+          "minLength": 1
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyCheck"
+          }
+        },
+        "previousResults": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyResultReference"
+          }
+        },
+        "startedNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "finishedNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "evaluatedNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "clockDomain": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "incidentCategory": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recordingReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidateAssessment": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySelectionCandidateAssessment"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "groupEvidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySelectionGroupEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "decisionId",
+        "identity",
+        "snapshotHash",
+        "operator",
+        "executionStatus",
+        "recordingIdentity",
+        "evaluatorVersion",
+        "reasonCode",
+        "explanation"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "executionStatus": {
+                "const": "Evaluated"
+              },
+              "operator": {
+                "const": "RegimeDiscovery"
+              }
+            },
+            "required": [
+              "executionStatus",
+              "operator"
+            ]
+          },
+          "then": {
+            "properties": {
+              "businessDecision": {
+                "enum": [
+                  "Eligible",
+                  "NotEligible",
+                  "NotApplicable",
+                  "InputUnavailable",
+                  "ConfigurationUnavailable"
+                ]
+              },
+              "recordingIdentity": {
+                "const": "Actor"
+              }
+            },
+            "required": [
+              "businessDecision",
+              "recordingIdentity"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "executionStatus": {
+                "const": "Evaluated"
+              },
+              "operator": {
+                "const": "MarketCondition"
+              }
+            },
+            "required": [
+              "executionStatus",
+              "operator"
+            ]
+          },
+          "then": {
+            "properties": {
+              "businessDecision": {
+                "enum": [
+                  "Eligible",
+                  "NotEligible",
+                  "NotApplicable",
+                  "InputUnavailable",
+                  "ConfigurationUnavailable",
+                  "BlockedByUpstream"
+                ]
+              },
+              "recordingIdentity": {
+                "const": "Actor"
+              }
+            },
+            "required": [
+              "businessDecision",
+              "recordingIdentity"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "executionStatus": {
+                "const": "Evaluated"
+              },
+              "operator": {
+                "const": "TradeSelection"
+              }
+            },
+            "required": [
+              "executionStatus",
+              "operator"
+            ]
+          },
+          "then": {
+            "properties": {
+              "businessDecision": {
+                "enum": [
+                  "Selected",
+                  "NotEligible",
+                  "NotApplicable",
+                  "InputUnavailable",
+                  "ConfigurationUnavailable",
+                  "BlockedByUpstream"
+                ]
+              },
+              "recordingIdentity": {
+                "const": "Actor"
+              }
+            },
+            "required": [
+              "businessDecision",
+              "recordingIdentity"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "executionStatus": {
+                "const": "Evaluated"
+              },
+              "operator": {
+                "const": "OrderComposition"
+              }
+            },
+            "required": [
+              "executionStatus",
+              "operator"
+            ]
+          },
+          "then": {
+            "properties": {
+              "businessDecision": {
+                "enum": [
+                  "Composed",
+                  "NotEligible",
+                  "NotApplicable",
+                  "InputUnavailable",
+                  "ConfigurationUnavailable",
+                  "BlockedByUpstream"
+                ]
+              },
+              "recordingIdentity": {
+                "const": "Actor"
+              }
+            },
+            "required": [
+              "businessDecision",
+              "recordingIdentity"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "executionStatus": {
+                "const": "Evaluated"
+              },
+              "operator": {
+                "const": "RiskManagement"
+              }
+            },
+            "required": [
+              "executionStatus",
+              "operator"
+            ]
+          },
+          "then": {
+            "properties": {
+              "businessDecision": {
+                "enum": [
+                  "RiskApproved",
+                  "NotEligible",
+                  "NotApplicable",
+                  "InputUnavailable",
+                  "ConfigurationUnavailable",
+                  "BlockedByUpstream"
+                ]
+              },
+              "recordingIdentity": {
+                "const": "Actor"
+              }
+            },
+            "required": [
+              "businessDecision",
+              "recordingIdentity"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "executionStatus": {
+                "const": "Pending"
+              }
+            },
+            "required": [
+              "executionStatus"
+            ]
+          },
+          "then": {
+            "properties": {
+              "businessDecision": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "executionStatus": {
+                "const": "Running"
+              }
+            },
+            "required": [
+              "executionStatus"
+            ]
+          },
+          "then": {
+            "properties": {
+              "businessDecision": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "executionStatus": {
+                "const": "Failed"
+              }
+            },
+            "required": [
+              "executionStatus"
+            ]
+          },
+          "then": {
+            "properties": {
+              "businessDecision": {
+                "const": "NoDecision"
+              }
+            },
+            "required": [
+              "businessDecision"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "executionStatus": {
+                "const": "TimedOut"
+              }
+            },
+            "required": [
+              "executionStatus"
+            ]
+          },
+          "then": {
+            "properties": {
+              "businessDecision": {
+                "const": "NoDecision"
+              }
+            },
+            "required": [
+              "businessDecision"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "executionStatus": {
+                "const": "Interrupted"
+              }
+            },
+            "required": [
+              "executionStatus"
+            ]
+          },
+          "then": {
+            "properties": {
+              "businessDecision": {
+                "const": "NoDecision"
+              }
+            },
+            "required": [
+              "businessDecision"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "executionStatus": {
+                "const": "NotExecuted"
+              }
+            },
+            "required": [
+              "executionStatus"
+            ]
+          },
+          "then": {
+            "properties": {
+              "businessDecision": {
+                "const": "NoDecision"
+              },
+              "recordingIdentity": {
+                "const": "Controller"
+              }
+            },
+            "required": [
+              "businessDecision",
+              "recordingIdentity"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "businessDecision": {
+                "const": "BlockedByUpstream"
+              }
+            },
+            "required": [
+              "businessDecision"
+            ]
+          },
+          "then": {
+            "required": [
+              "previousResults"
+            ],
+            "properties": {
+              "previousResults": {
+                "type": "array",
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "EsDailySelectionCandidateAssessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EsDailySchema"
+            },
+            {
+              "properties": {
+                "name": {
+                  "const": "SelectionCandidateAssessment"
+                }
+              }
+            }
+          ]
+        },
+        "assessmentId": {
+          "type": "string"
+        },
+        "contentHash": {
+          "type": "string"
+        },
+        "identity": {
+          "$ref": "#/$defs/EsDailyIdentity"
+        },
+        "snapshotHash": {
+          "type": "string"
+        },
+        "participation": {
+          "$ref": "#/$defs/EsDailyParticipation"
+        },
+        "reasonCode": {
+          "type": "string"
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyCheck"
+          }
+        },
+        "upstreamResults": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyResultReference"
+          }
+        },
+        "exclusionProof": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "consumptionContext": {
+          "$ref": "#/$defs/EsDailyPriorContext"
+        }
+      },
+      "required": [
+        "schema",
+        "assessmentId",
+        "contentHash",
+        "identity",
+        "snapshotHash",
+        "participation",
+        "reasonCode",
+        "explanation",
+        "checks",
+        "upstreamResults",
+        "exclusionProof",
+        "consumptionContext"
+      ]
+    },
+    "EsDailyConsumptionOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "strategyCode": {
+          "$ref": "#/$defs/EsDailyStrategyCode"
+        },
+        "opportunityKey": {
+          "type": "string"
+        },
+        "disposition": {
+          "type": "string"
+        },
+        "receipt": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        }
+      },
+      "required": [
+        "strategyCode",
+        "opportunityKey",
+        "disposition",
+        "receipt"
+      ]
+    },
+    "EsDailySelectionGroupEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EsDailySchema"
+            },
+            {
+              "properties": {
+                "name": {
+                  "const": "SelectionGroupEvidence"
+                }
+              }
+            }
+          ]
+        },
+        "groupId": {
+          "type": "string"
+        },
+        "contentHash": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "evaluationScopeId": {
+          "type": "string"
+        },
+        "originalTriggerId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "policyId": {
+          "type": "string"
+        },
+        "roster": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyStrategyCode"
+          }
+        },
+        "assessments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailySelectionCandidateAssessment"
+          }
+        },
+        "eligible": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyStrategyCode"
+          }
+        },
+        "unknown": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyStrategyCode"
+          }
+        },
+        "proposedWinner": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyStrategyCode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "consumptionOutcomes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyConsumptionOutcome"
+          }
+        },
+        "finalSelected": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyStrategyCode"
+          }
+        },
+        "sourceContext": {
+          "$ref": "#/$defs/Field_EsDailySourceReceipt"
+        },
+        "deadlineNs": {
+          "$ref": "#/$defs/Field_EsDailyNumber"
+        },
+        "outcomeCode": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "groupId",
+        "contentHash",
+        "namespace",
+        "evaluationScopeId",
+        "outcomeCode",
+        "schema"
+      ]
+    },
+    "EsDailyAggregateDimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "applicability": {
+          "type": "string"
+        },
+        "strategyState": {
+          "type": "string"
+        },
+        "inputReadiness": {
+          "type": "string"
+        },
+        "recordingState": {
+          "type": "string"
+        },
+        "financialEffect": {
+          "type": "string"
+        },
+        "handoffDisposition": {
+          "type": "string"
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "finalized": {
+          "type": "boolean"
+        },
+        "stageCounts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyStageCount"
+          }
+        }
+      },
+      "required": [
+        "applicability",
+        "strategyState",
+        "inputReadiness",
+        "recordingState",
+        "financialEffect",
+        "handoffDisposition",
+        "explanation",
+        "finalized",
+        "stageCounts"
+      ]
+    },
+    "EsDailyStageCount": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/EsDailyExecutionStatus"
+        },
+        "count": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "status",
+        "count"
+      ]
+    },
+    "EsDailyStrategySignalDecisionRecorded": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EsDailySchema"
+            },
+            {
+              "properties": {
+                "name": {
+                  "const": "EsDailyStrategySignalDecisionRecorded"
+                }
+              }
+            }
+          ]
+        },
+        "eventId": {
+          "type": "string"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/EsDailyStrategySnapshot"
+        },
+        "controlDisposition": {
+          "type": "string"
+        },
+        "stageRoster": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyOperator"
+          }
+        },
+        "recordingReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "eventId",
+        "snapshot",
+        "controlDisposition",
+        "stageRoster"
+      ]
+    },
+    "EsDailyStrategyPipelineDecisionRecorded": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EsDailySchema"
+            },
+            {
+              "properties": {
+                "name": {
+                  "const": "EsDailyStrategyPipelineDecisionRecorded"
+                }
+              }
+            }
+          ]
+        },
+        "eventId": {
+          "type": "string"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/EsDailyStrategySnapshot"
+        },
+        "result": {
+          "$ref": "#/$defs/EsDailyOperatorResult"
+        },
+        "recordingReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "eventId",
+        "snapshot",
+        "result"
+      ]
+    },
+    "EsDailyStrategyEvaluationFinalized": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EsDailySchema"
+            },
+            {
+              "properties": {
+                "name": {
+                  "const": "EsDailyStrategyEvaluationFinalized"
+                }
+              }
+            }
+          ]
+        },
+        "eventId": {
+          "type": "string"
+        },
+        "identity": {
+          "$ref": "#/$defs/EsDailyIdentity"
+        },
+        "snapshotHash": {
+          "type": "string"
+        },
+        "terminalResults": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyResultReference"
+          }
+        },
+        "aggregate": {
+          "$ref": "#/$defs/EsDailyAggregateDimensions"
+        },
+        "financialReceipts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailySourceReceipt"
+          }
+        },
+        "recordingReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "eventId",
+        "identity",
+        "snapshotHash",
+        "terminalResults",
+        "aggregate",
+        "financialReceipts"
+      ]
+    },
+    "EsDailyStrategyEvaluationIncidentRecorded": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EsDailySchema"
+            },
+            {
+              "properties": {
+                "name": {
+                  "const": "EsDailyStrategyEvaluationIncidentRecorded"
+                }
+              }
+            }
+          ]
+        },
+        "eventId": {
+          "type": "string"
+        },
+        "identity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailyIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "category": {
+          "type": "string"
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "payloadHash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "diagnostic": {
+          "$ref": "#/$defs/EsDailyCanonicalValue"
+        },
+        "recordingReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "eventId",
+        "category",
+        "explanation",
+        "diagnostic"
+      ]
+    },
+    "EsDailyStrategySelectionGroupResolved": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EsDailySchema"
+            },
+            {
+              "properties": {
+                "name": {
+                  "const": "EsDailyStrategySelectionGroupResolved"
+                }
+              }
+            }
+          ]
+        },
+        "eventId": {
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/EsDailySelectionGroupEvidence"
+        },
+        "recordingReceipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EsDailySourceReceipt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schema",
+        "eventId",
+        "evidence"
+      ]
+    },
+    "EsDailyClockMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mappingId": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "sourceDomain": {
+          "type": "string"
+        },
+        "scenarioDomain": {
+          "type": "string"
+        },
+        "physicalDomain": {
+          "type": "string"
+        },
+        "sourceOriginNs": {
+          "$ref": "#/$defs/EsDailyNumber"
+        },
+        "scenarioOriginNs": {
+          "$ref": "#/$defs/EsDailyNumber"
+        },
+        "speedNumerator": {
+          "$ref": "#/$defs/EsDailyNumber"
+        },
+        "speedDenominator": {
+          "$ref": "#/$defs/EsDailyNumber"
+        }
+      },
+      "required": [
+        "mappingId",
+        "version",
+        "sourceDomain",
+        "scenarioDomain",
+        "physicalDomain",
+        "sourceOriginNs",
+        "scenarioOriginNs",
+        "speedNumerator",
+        "speedDenominator"
+      ]
+    },
+    "EsDailyScenarioOrder": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "itemId": {
+          "type": "string"
+        },
+        "eventNs": {
+          "$ref": "#/$defs/EsDailyNumber"
+        },
+        "sourceSequence": {
+          "$ref": "#/$defs/EsDailyNumber"
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "input": {
+          "$ref": "#/$defs/EsDailyCanonicalValue"
+        },
+        "releaseAfterBarrier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "itemId",
+        "eventNs",
+        "sourceSequence",
+        "priority",
+        "kind",
+        "input"
+      ]
+    },
+    "EsDailyCausalBarrier": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "evidenceKind": {
+          "type": "string"
+        },
+        "releaseNextItemId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "physicalTimeoutNs": {
+          "$ref": "#/$defs/EsDailyNumber"
+        }
+      },
+      "required": [
+        "name",
+        "owner",
+        "evidenceKind",
+        "physicalTimeoutNs"
+      ]
+    },
+    "EsDailyEffectPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "policyId": {
+          "type": "string"
+        },
+        "contentHash": {
+          "type": "string"
+        },
+        "allowedEffects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "forbiddenEffects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "handoffDisposition": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "policyId",
+        "contentHash",
+        "allowedEffects",
+        "forbiddenEffects",
+        "handoffDisposition"
+      ]
+    },
+    "EsDailyFreshStateRecipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "type": "string"
+        },
+        "resourceRecipeId": {
+          "type": "string"
+        },
+        "brokerRoute": {
+          "type": "string"
+        },
+        "accountScope": {
+          "type": "string"
+        },
+        "freshMutableOwners": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reusableImmutablePreparation": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyManifestReference"
+          }
+        }
+      },
+      "required": [
+        "namespace",
+        "resourceRecipeId",
+        "brokerRoute",
+        "accountScope",
+        "freshMutableOwners",
+        "reusableImmutablePreparation"
+      ]
+    },
+    "EsDailyExpectedAssertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assertionId": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "derivation": {
+          "type": "string"
+        },
+        "expected": {
+          "$ref": "#/$defs/EsDailyCanonicalValue"
+        },
+        "evidencePaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "assertionId",
+        "kind",
+        "derivation",
+        "expected",
+        "evidencePaths"
+      ]
+    },
+    "EsDailyCompletionCriteria": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "physicalDeadlineNs": {
+          "$ref": "#/$defs/EsDailyNumber"
+        },
+        "drainTimeoutNs": {
+          "$ref": "#/$defs/EsDailyNumber"
+        },
+        "cleanupTimeoutNs": {
+          "$ref": "#/$defs/EsDailyNumber"
+        },
+        "requiredTerminalEvidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requiredCleanupEvidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "physicalDeadlineNs",
+        "drainTimeoutNs",
+        "cleanupTimeoutNs",
+        "requiredTerminalEvidence",
+        "requiredCleanupEvidence"
+      ]
+    },
+    "EsDailySnapshotCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schema": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/EsDailySchema"
+            },
+            {
+              "properties": {
+                "name": {
+                  "const": "EsDailySnapshotCase"
+                }
+              }
+            }
+          ]
+        },
+        "caseId": {
+          "type": "string"
+        },
+        "contentHash": {
+          "type": "string"
+        },
+        "profile": {
+          "$ref": "#/$defs/EsDailyProfile"
+        },
+        "provenance": {
+          "$ref": "#/$defs/EsDailyProvenance"
+        },
+        "freshState": {
+          "$ref": "#/$defs/EsDailyFreshStateRecipe"
+        },
+        "clock": {
+          "$ref": "#/$defs/EsDailyClockMapping"
+        },
+        "effectPolicy": {
+          "$ref": "#/$defs/EsDailyEffectPolicy"
+        },
+        "snapshots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyStrategySnapshot"
+          }
+        },
+        "causalSourceManifests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyManifestReference"
+          }
+        },
+        "operatorConfigurationPreparation": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyManifestReference"
+          }
+        },
+        "scenario": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyScenarioOrder"
+          }
+        },
+        "barriers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyCausalBarrier"
+          }
+        },
+        "assertions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EsDailyExpectedAssertion"
+          }
+        },
+        "requiredEvents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requiredProjections": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requiredUiCoverage": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "completion": {
+          "$ref": "#/$defs/EsDailyCompletionCriteria"
+        }
+      },
+      "required": [
+        "caseId",
+        "contentHash",
+        "provenance",
+        "freshState",
+        "clock",
+        "effectPolicy",
+        "completion",
+        "schema"
+      ]
+    },
+    "EsDailyCanonicalValue": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "Null"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "Boolean"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "String"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "Integer"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)$"
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "Decimal"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "Float32"
+            },
+            "bitsHex": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}$"
+            }
+          },
+          "required": [
+            "type",
+            "bitsHex"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "Float64"
+            },
+            "bitsHex": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$"
+            }
+          },
+          "required": [
+            "type",
+            "bitsHex"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "List"
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/EsDailyCanonicalValue"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "const": "Map"
+            },
+            "value": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/EsDailyCanonicalValue"
+              }
+            }
+          },
+          "required": [
+            "type",
+            "value"
+          ]
+        }
+      ]
+    }
+  }
+}

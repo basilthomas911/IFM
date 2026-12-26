@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "profileId": "w10a-sdk-buffer-component",
+  "totalAttemptPhysicalSeconds": 600,
+  "cleanupReservePhysicalSeconds": 10,
+  "fixturePreparationBudget": {
+    "value": 600,
+    "unit": "Seconds"
+  },
+  "limits": {
+    "phaseTimeout": {
+      "value": 550,
+      "unit": "Seconds"
+    },
+    "ioTimeout": {
+      "value": 10,
+      "unit": "Seconds"
+    },
+    "noProgressTimeout": {
+      "value": 550,
+      "unit": "Seconds"
+    },
+    "cleanupTimeout": {
+      "value": 5,
+      "unit": "Seconds"
+    },
+    "joinTimeout": {
+      "value": 3,
+      "unit": "Seconds"
+    },
+    "startupCausalReceiptLimit": 100000,
+    "defaultCausalReceiptLimit": 10000,
+    "queueItems": 16,
+    "queueBytes": 4194304,
+    "inFlight": 4,
+    "processMemoryBytes": 4294967296,
+    "databasePoolConnections": 64,
+    "diskBytes": 10737418240,
+    "originalRetentionBytes": 5368709120,
+    "temporaryBytes": 2147483648,
+    "freeSpaceReserveBytes": 1073741824,
+    "pageItems": 500,
+    "responseBytes": 4194304,
+    "consoleLines": 10000
+  },
+  "chart": {
+    "inFlight": 1,
+    "databaseConnections": 2,
+    "pagePoints": 500,
+    "pollPhysicalMilliseconds": 1000,
+    "maximumCharts": 3,
+    "maximumSeries": 12,
+    "pointsPerSeries": 5000,
+    "totalPoints": 60000,
+    "plotBytes": 2097152,
+    "metadataBytes": 262144
+  },
+  "metricsProfile": {
+    "role": "metrics",
+    "schemaId": "MetricsProfile.v1",
+    "schemaVersion": 1,
+    "bytes": 1547,
+    "sha256": "6810aaa6b84670eb5a2e36ec9b4a7240a5076879aa11ed34f43edfe0095b585e",
+    "path": "metrics.json"
+  }
+}

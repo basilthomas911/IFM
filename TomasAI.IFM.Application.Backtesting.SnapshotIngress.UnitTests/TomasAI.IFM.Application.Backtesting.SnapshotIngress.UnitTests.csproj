@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><IsPackable>false</IsPackable></PropertyGroup>
+<ItemGroup><PackageReference Include="NSubstitute" Version="6.0.0"/><PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.8.1"/><PackageReference Include="xunit" Version="2.9.3"/><PackageReference Include="xunit.runner.visualstudio" Version="3.1.5"/><Using Include="Xunit"/><ProjectReference Include="../TomasAI.IFM.Application.Api.Server.Core/TomasAI.IFM.Application.Api.Server.Core.csproj"/></ItemGroup>
+<ItemGroup><None Include="../tools/backtesting/fixtures/es-daily-snapshot/v1/morning-bull-profit.opening-group.json" Link="Fixtures/morning-bull-profit.opening-group.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+<ItemGroup><Compile Include="../TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests/SnapshotAdapterFixture*.cs" Link="SharedFixture/%(Filename)%(Extension)" /></ItemGroup>
+<ItemGroup><Compile Include="../TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests/SnapshotRiskFixture.cs" Link="SharedFixture/SnapshotRiskFixture.cs" /><None Include="../tools/backtesting/recipes/es-daily/funding/v1/minimum25000-required50000.candidate.json" Link="Fixtures/minimum25000-required50000.candidate.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+<ItemGroup><Compile Include="../TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests/SnapshotSemanticFixture.cs" Link="SharedFixture/SnapshotSemanticFixture.cs" /><None Include="../tools/backtesting/fixtures/es-daily-snapshot/v1/morning-bull-profit.expected.json" Link="Fixtures/morning-bull-profit.expected.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+</Project>
+

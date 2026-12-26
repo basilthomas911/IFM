@@ -1,0 +1,10 @@
+{
+  "Version": 1,
+  "Classification": "SyntheticControlled",
+  "CutUtc": "2026-11-04T14:25:00.1000000Z",
+  "Series": [
+    {"Dataset":"GLBX.MDP3","Contract":"ES20261218","ProviderSymbol":"ESZ6","Instrument":10252,"Publisher":1,"TickNanounits":250000000,"BaseNanounits":6000000000000},
+    {"Dataset":"XCBF.PITCH","Contract":"VX20261118","ProviderSymbol":"VXX6","Instrument":42,"Publisher":2,"TickNanounits":50000000,"BaseNanounits":20000000000},
+    {"Dataset":"XCBF.PITCH","Contract":"VX20261216","ProviderSymbol":"VXZ6","Instrument":44,"Publisher":2,"TickNanounits":50000000,"BaseNanounits":21000000000}
+  ]
+}

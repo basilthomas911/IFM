@@ -1,0 +1,13 @@
+This is a nonfinancial source-read qualification component. It directly executes the selected immutable `IsolatedBoundedSourcePostgresTests` method against a fresh PostgreSQL database and principal provisioned by the existing CaseResources backend. It starts no application, strategy, broker, NATS or market-native owner.
+
+The root invocation wrapper is `../Invoke-SP12BoundedJournalPrivate.ps1`. `-ValidateOnly` verifies immutable pins without creating infrastructure. Execution requires a separately authored true admission; false drafts must remain intact. The wrapper refuses an occupied port 15432. It stops its authenticated PostgreSQL instance only after the exact controller and both console drains have joined. Uncertain physical owners retain their resources for recovery.
+
+The controller validates the real backend receipt, marker, HBA, postmaster identity, fresh empty database, restricted role and four-connection cap. It also verifies that the runtime principal cannot connect to the administrative database. Credentials stay in the process and the backend's existing protected secret files. No credential is written to the admission or result.
+
+The source probe uses the normal event appender, bounded original SQL reader and normal bounded MessagePack codec. It checks payload suppression before client materialization, event and page byte caps, and complete original-source cursor reads. New source state is synthetic controlled qualification data, not financial state or evidence of an executed trade.
+
+Physical source-probe memory is sampled using the existing authenticated PG descendant sampler. The outer process deadline covers controller preparation and retirement; source SQL has its own 30-second cancellation deadline. Original files, database dump/complete decode, control evidence, access receipts and actual database/principal retirement remain mandatory. An unjoined source task must not be labelled successful or retired as a completed probe.
+
+The wrapper retains at most one MiB across stdout and stderr, using fixed buffers while continuing to drain and hash excess bytes. Overflow fails the invocation. Primary and cleanup failures are recorded separately; cleanup never replaces the primary error. The 180-second outer, 120-second controller and 40-second source-probe ceilings remain unchanged; a 50-second cleanup reserve reduces available controller time when preparation consumes the outer budget.
+
+Root acceptance requires a passed result, joined probe, real archive/retirement evidence, controller exit 0 and a successful exact-owner PostgreSQL stop receipt with no remaining selected PID or listener. This component does not qualify any financial profile or full lifecycle.

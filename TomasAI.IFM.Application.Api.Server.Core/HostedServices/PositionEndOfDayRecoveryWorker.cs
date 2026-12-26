@@ -6,32 +6,26 @@ namespace TomasAI.IFM.Application.Api.Server.Core.HostedServices;
 
 /// <summary>Drains durable closing-quote recovery jobs independently of the readiness audit.</summary>
 public sealed class PositionEndOfDayRecoveryWorker(PositionEndOfDayRecovery recovery, IActorSupervisor supervisor,
-    ILogger<PositionEndOfDayRecoveryWorker> logger, TimeProvider clock) : BackgroundService, IHealthCheck
+    ILogger<PositionEndOfDayRecoveryWorker> logger, TimeProvider clock,IReplayBusinessScheduler? replayScheduler=null) : BackgroundService, IHealthCheck
 {
     sealed record State(DateTimeOffset? PolledAt,string Error,int? Pending);
     State state=new(null,string.Empty,null);
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    protected override Task ExecuteAsync(CancellationToken stoppingToken)
+        =>BusinessServiceSchedule.RunAsync(nameof(PositionEndOfDayRecoveryWorker),TimeSpan.FromSeconds(5),clock,replayScheduler,MaintainAsync,stoppingToken);
+    async ValueTask MaintainAsync(CancellationToken stoppingToken)
     {
-        using var timer=new PeriodicTimer(TimeSpan.FromSeconds(5));
-        try
-        {
-            do
-            {
-                if(!supervisor.IsReady)continue;
-                try {
-                    var pending=await recovery.GetOutstandingCountAsync(stoppingToken).ConfigureAwait(false);
-                    Volatile.Write(ref state,new(clock.GetUtcNow(),Volatile.Read(ref state).Error,pending));
-                    await Task.WhenAll(Enumerable.Range(0,4).Select(_=>recovery.RunOneAsync(stoppingToken))).ConfigureAwait(false);
-                    Volatile.Write(ref state,new(clock.GetUtcNow(),string.Empty,await recovery.GetOutstandingCountAsync(stoppingToken).ConfigureAwait(false)));
-                }
-                catch(OperationCanceledException) when(stoppingToken.IsCancellationRequested) { throw; }
-                catch(Exception error) {
-                    Volatile.Write(ref state,new(clock.GetUtcNow(),error.Message,Volatile.Read(ref state).Pending));
-                    logger.LogError(error,"Closing-quote recovery worker failed; durable jobs remain retryable.");
-                }
-            } while(await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false));
+        if(!supervisor.IsReady)return;
+        try {
+            var pending=await recovery.GetOutstandingCountAsync(stoppingToken).ConfigureAwait(false);
+            Volatile.Write(ref state,new(clock.GetUtcNow(),Volatile.Read(ref state).Error,pending));
+            await Task.WhenAll(Enumerable.Range(0,4).Select(_=>recovery.RunOneAsync(stoppingToken))).ConfigureAwait(false);
+            Volatile.Write(ref state,new(clock.GetUtcNow(),string.Empty,await recovery.GetOutstandingCountAsync(stoppingToken).ConfigureAwait(false)));
         }
-        catch(OperationCanceledException) when(stoppingToken.IsCancellationRequested) { }
+        catch(OperationCanceledException) when(stoppingToken.IsCancellationRequested) { throw; }
+        catch(Exception error) {
+            Volatile.Write(ref state,new(clock.GetUtcNow(),error.Message,Volatile.Read(ref state).Pending));
+            logger.LogError(error,"Closing-quote recovery worker failed; durable jobs remain retryable.");
+        }
     }
 
     public Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context,CancellationToken cancellationToken=default)

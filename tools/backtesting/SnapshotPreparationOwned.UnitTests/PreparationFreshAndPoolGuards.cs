@@ -1,0 +1,11 @@
+using Ifm.SnapshotPreparationController;
+using TomasAI.IFM.Application.Backtesting.CaseSupervision;
+public sealed class PreparationFreshAndPoolGuards
+{
+ static SupervisionProfile Profile(){var d=new DirectoryInfo(AppContext.BaseDirectory);while(d is not null&&!Directory.Exists(Path.Combine(d.FullName,"tools/backtesting/SnapshotPreparationController")))d=d.Parent;var p=Path.Combine(d!.FullName,".artifacts/sp11c/prepared-normal-owned-v1/20261220T094844772719Z/inputs/resources.json");var b=File.ReadAllBytes(p);return SupervisionProfile.Read(b,TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2.WorkerV2Files.Hash(b));}
+ static PreparationAdministrativeObservation Empty()=>new(Guid.NewGuid(),1,new('a',64),true,false,new('b',64),null!,0,0,[],[],[],[]);
+ [Fact]public void Genuine_empty_baseline_requires_both_zero_rows_and_zero_sources(){PreparationFreshBaseline.Require(Empty());Assert.Throws<InvalidDataException>(()=>PreparationFreshBaseline.Require(Empty() with{TotalRows=1}));Assert.Throws<InvalidDataException>(()=>PreparationFreshBaseline.Require(Empty() with{Events=[new(1,1,"ControlledMetadata","Controlled",new('c',64))]}));}
+ [Theory][InlineData(false,false)][InlineData(true,true)]public void Incomplete_or_financial_baseline_cannot_be_fresh(bool complete,bool financial)=>Assert.Throws<InvalidDataException>(()=>PreparationFreshBaseline.Require(Empty() with{Complete=complete,HasFinancialEffects=financial}));
+ [Fact]public void Combined_external_sources_and_mutable_bytes_share_original_caps(){var p=Profile();PreparationSourceResourceMonitor.RequireCombined(p,1000000,1000000,4415485490);Assert.Throws<SupervisionException>(()=>PreparationSourceResourceMonitor.RequireCombined(p,p.DiskBytes-4415485490+1,0,4415485490));Assert.Throws<SupervisionException>(()=>PreparationSourceResourceMonitor.RequireCombined(p,0,p.OriginalRetentionBytes-4415485490+1,4415485490));}
+ [Fact]public void Completed_faulted_supervision_never_becomes_success_by_joining(){var p=Profile();using var o=new AttemptSupervisor(p,AttemptBudgetIdentity.Create(Guid.NewGuid(),new('d',64),DateTimeOffset.UtcNow,p),_=>{});o.FailResource("CONTROLLED_FAILURE_NOT_ACTUAL_READY");Assert.False(PreparationInvocationRunner.CleanTermination(o.Snapshot(),true));Assert.False(PreparationInvocationRunner.CleanTermination(o.Snapshot(),false));}
+}

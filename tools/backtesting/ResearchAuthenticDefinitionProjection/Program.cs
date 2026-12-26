@@ -1,0 +1,31 @@
+using System.Reflection;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using TomasAI.IFM.Shared.MarketData.Definitions;
+using TomasAI.IFM.Application.MarketData.Contracts;
+using TomasAI.IFM.Application.MarketData.Databento.Resiliency;
+using TomasAI.IFM.Domain.MarketData.Shared.ViewModels;
+if(args.Length!=3)throw new ArgumentException("provider supplement, expected SHA, fresh output");
+var bytes=File.ReadAllBytes(args[0]);
+if(Convert.ToHexStringLower(SHA256.HashData(bytes))!=args[1])throw new InvalidDataException("Source pin mismatch");
+if(File.Exists(args[2]))throw new IOException("Fresh output required");
+using var input=JsonDocument.Parse(bytes);
+var map=typeof(StoredFuturesContractDiscovery).GetMethod("Map",BindingFlags.NonPublic|BindingFlags.Static)??throw new MissingMethodException("Original Map");
+var snapshot=new Guid(Convert.FromHexString(input.RootElement.GetProperty("Source").GetProperty("Sha256").GetString()![..32]));
+var rows=new List<object>();
+foreach(var row in input.RootElement.GetProperty("Rows").EnumerateArray()){
+ var p=JsonNode.Parse(row.GetProperty("OriginalProviderFields").GetRawText())!.AsObject();
+ p["hd"]=new JsonObject{["rtype"]=p["rtype"]!.DeepClone(),["publisher_id"]=p["publisher_id"]!.DeepClone(),["instrument_id"]=p["instrument_id"]!.DeepClone(),["ts_event"]=p["ts_event"]!.DeepClone()};
+ var providerJson=p.ToJsonString();
+ var exact=ExactInstrumentDefinition.Parse("GLBX.MDP3",providerJson);
+ var selection=InstrumentDefinitionSelectionMapper.Map(snapshot,row.GetProperty("DecodedDefinitionArrayIndexZeroBased").GetInt64(),exact);
+ var definition=(FuturesContractV3ReadModel)map.Invoke(null,[selection,new List<FuturesContractV3ReadModel>()])!;
+ var expected=row.GetProperty("ContractId").GetString();
+ if(definition.ContractId!=expected||definition.MultiplierValue!=50m||definition.TickSize!=0.25m||definition.LastTradingUtc?.Offset!=TimeSpan.Zero||definition.LastTradingUtc!=selection.ExpirationUtc)throw new InvalidDataException("Mapped identity/economics/UTC mismatch");
+ rows.Add(new{ContractId=expected,AvailableNs=checked((long)exact.ReceivedNanoseconds),AvailableNsProvenance="ResearchSimulation: catalog publication availability equals archived provider ts_recv; not observed live catalog publication",ProviderReceivedNs=exact.ReceivedNanoseconds,ProviderEventNs=exact.EventNanoseconds,OriginalProviderRow=row,AdapterProviderJson=providerJson,Selection=selection,Definition=definition});
+}
+object Owner(Type t)=>new{Path=t.Assembly.Location,Sha256=Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(t.Assembly.Location))),Mvid=t.Assembly.ManifestModule.ModuleVersionId};
+var output=new{Version=1,Contract="ResearchAuthenticFuturesDefinitions.v1",SourceSupplement=new{Path=Path.GetFullPath(args[0]),Sha256=args[1]},ProviderSource=input.RootElement.GetProperty("Source"),DefinitionPreparation="ExactInstrumentDefinition.Parse -> existing InstrumentDefinitionSelectionMapper.Map -> exact compiled StoredFuturesContractDiscovery.Map via reflection; no discovery eligibility/publisher/DB invoked",ProviderJsonAdapter="Decoded numeric values and fields preserved; hd nests exact original header values; digest identifies this explicitly adapted decoded JSON, not an observed published JSON receipt",SnapshotIdModel="First 16 source archive SHA bytes; explicit research snapshot identity",OriginalLiveCatalogPublicationReceiptProvided=false,MapperOwner=Owner(typeof(StoredFuturesContractDiscovery)),ParserOwner=Owner(typeof(ExactInstrumentDefinition)),Rows=rows};
+File.WriteAllText(args[2],JsonSerializer.Serialize(output,new JsonSerializerOptions{WriteIndented=true}));
+Console.WriteLine(JsonSerializer.Serialize(new{Rows=rows.Count,Output=Path.GetFullPath(args[2]),Sha256=Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(args[2])))}));

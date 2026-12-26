@@ -13,6 +13,41 @@ namespace TomasAI.IFM.Domain.Application.Actor.UnitTests;
 
 public sealed class BacktestingOperationalReadinessTests
 {
+    [Fact]
+    public void Explicit_daily_futures_keeps_real_es_vx_indicators_and_ordered_input_gates_without_options()
+    {
+        var workload=TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.DailyFutures;
+        var backend=Backend();backend=backend with{Datasets=[backend.Datasets[0],backend.Datasets[0] with{Dataset="XCBF.PITCH"}]};
+        Assert.Empty(ApplicationOperationalReadiness.Missing(backend,Indicators(),Date,true,RequiredFuturesContractSet.EsAndVx,workload));
+        Assert.Contains("Futures/XCBF.PITCH",ApplicationOperationalReadiness.Missing(Backend(),Indicators(),Date,true,RequiredFuturesContractSet.EsAndVx,workload));
+        Assert.Contains("Required indicator observations absent",ApplicationOperationalReadiness.Missing(backend,[],Date,true,RequiredFuturesContractSet.EsAndVx,workload));
+        Assert.NotEmpty(ApplicationOperationalReadiness.Missing(backend,Indicators(),Date,false,RequiredFuturesContractSet.EsAndVx,workload));
+        var unexpected=backend with{Datasets=[..backend.Datasets,backend.Datasets[0] with{Role="Options"}]};
+        Assert.Contains("Options owner is outside the explicit Daily futures workload",ApplicationOperationalReadiness.Missing(unexpected,Indicators(),Date,true,RequiredFuturesContractSet.EsAndVx,workload));
+    }
+    [Fact]
+    public void Explicit_workload_excludes_option_workers_and_preserves_financial_and_ordinary_analytics_services()
+    {
+        var workload=TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Parse("DailyFutures.v1");
+        Assert.False(workload.IncludesOptions);Assert.False(workload.RunsService("OptionChainBackgroundUpdater"));
+        Assert.False(workload.RunsService("LiveOptionChainIvCollector"));
+        foreach(var required in new[]{"WorkflowInputPreparationService","SessionAnalyticsStartupService","EmaRegimeWarmupService",
+            "MarketOutlookConsolePublisher","PositionEndOfDayRecoveryWorker","TradeFeedRecoveryStartupService","InstrumentDefinitionMaintenance"})
+            Assert.True(workload.RunsService(required));
+        Assert.True(TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Parse(null).IncludesOptions);
+        Assert.Throws<ArgumentException>(()=>TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Parse("Unknown"));
+    }
+    [Fact]
+    public void Normal_es_vx_scope_still_requires_the_actual_options_owner()
+    {
+        var backend=Backend();
+        var vx=backend.Datasets[0] with {Dataset="XCBF.PITCH"};
+        backend=backend with {Datasets=[backend.Datasets[0],vx]};
+        Assert.Equal(new[]{"Options/GLBX.MDP3"},ApplicationOperationalReadiness.Missing(backend,Indicators(),Date,true,RequiredFuturesContractSet.EsAndVx));
+        var options=backend.Datasets[0] with {Role="Options"};
+        Assert.Empty(ApplicationOperationalReadiness.Missing(backend with {Datasets=[..backend.Datasets,options]},Indicators(),Date,true,RequiredFuturesContractSet.EsAndVx));
+        Assert.Contains("Options/GLBX.MDP3",ApplicationOperationalReadiness.Missing(backend with {Datasets=[..backend.Datasets,options with {Healthy=false}]},Indicators(),Date,true,RequiredFuturesContractSet.EsAndVx));
+    }
     static readonly DateOnly Date = new(2026, 11, 4);
     static ReplayTimeProvider Clock() => new(new(2026, 11, 4, 14, 30, 0, TimeSpan.Zero), new(Guid.NewGuid(), 1));
     static MarketDataBackendStatus Backend() => new(true, Date,

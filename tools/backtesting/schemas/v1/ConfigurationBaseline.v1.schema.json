@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ifm.invalid/backtesting/v1/ConfigurationBaseline.v1.schema.json",
+  "title": "ConfigurationBaseline.v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "referenceSha256": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "variantId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "configuration": {
+      "type": "object",
+      "properties": {
+        "workloadProfile": {
+          "type": "string",
+          "enum": [
+            "DailyFutures.v1"
+          ],
+          "maxLength": 256
+        },
+        "optionsExcluded": {
+          "const": true,
+          "type": "boolean"
+        },
+        "parameterRuntimeEnabled": {
+          "type": "boolean"
+        },
+        "fmpScheduleEnabled": {
+          "type": "boolean"
+        },
+        "historicalWarmupEnabled": {
+          "type": "boolean"
+        },
+        "rawFuturesStorageEnabled": {
+          "type": "boolean"
+        },
+        "marketDataRecoveryEnabled": {
+          "type": "boolean"
+        },
+        "intrinsicTimeWorkflowEnabled": {
+          "type": "boolean"
+        },
+        "esDailyOnly": {
+          "type": "boolean"
+        },
+        "localDecisionRuntimeEnabled": {
+          "type": "boolean"
+        },
+        "parameterPublications": {
+          "type": "array",
+          "items": {
+            "$ref": "Descriptor.v1.schema.json"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "workloadProfile",
+        "optionsExcluded",
+        "parameterRuntimeEnabled",
+        "fmpScheduleEnabled",
+        "historicalWarmupEnabled",
+        "rawFuturesStorageEnabled",
+        "marketDataRecoveryEnabled",
+        "intrinsicTimeWorkflowEnabled",
+        "esDailyOnly",
+        "localDecisionRuntimeEnabled"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 11
+    },
+    "policyDifferenceReason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "$ref": "Descriptor.v1.schema.json"
+      },
+      "minItems": 0,
+      "maxItems": 128
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "referenceSha256",
+    "variantId",
+    "configuration"
+  ],
+  "additionalProperties": false,
+  "maxProperties": 6
+}

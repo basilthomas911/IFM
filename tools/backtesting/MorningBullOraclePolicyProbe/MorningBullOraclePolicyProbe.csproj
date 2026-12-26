@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="FrozenRunHost"><HintPath>$(FrozenRoot)/TomasAI.IFM.Application.Backtesting.RunHost.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="FrozenTrade"><HintPath>$(FrozenRoot)/TomasAI.IFM.Domain.Trade.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="FrozenTradeContracts"><HintPath>$(FrozenRoot)/TomasAI.IFM.Application.Contracts.Trade.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="FrozenReferenceContracts"><HintPath>$(FrozenRoot)/TomasAI.IFM.Application.Contracts.Reference.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="FrozenAnalyticsContracts"><HintPath>$(FrozenRoot)/TomasAI.IFM.Application.Contracts.MarketData.Analytics.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

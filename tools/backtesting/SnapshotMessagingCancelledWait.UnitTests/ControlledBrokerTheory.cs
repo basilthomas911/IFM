@@ -1,0 +1,1 @@
+namespace TomasAI.IFM.Framework.Messaging.Nats.UnitTests; public sealed class RealtimeBrokerTheoryAttribute:TheoryAttribute {public RealtimeBrokerTheoryAttribute(){Skip="No infrastructure invocation permitted for this isolated component run.";}}

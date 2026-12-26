@@ -126,11 +126,26 @@ public static class EsDailySessionCommands
 
     extension(ObserveEsDailyFramesCommand command)
     {
-        public ServiceResult<GuidResult> Execute(EsDailySessionCommandState state, IEsDailyNativeDetector detector)
+        public ServiceResult<GuidResult> Execute(EsDailySessionCommandState state, IEsDailyNativeDetector detector, EsDailySourceFactStore? sourceFacts = null)
         {
             var native = command.NativeCursor;
             var hash = SourceFingerprint(command);
             var current = state.Definition ?? throw new InvalidOperationException("ES_DAILY.SESSION_NOT_ACTIVATED");
+            if (command.FactsOnly)
+            {
+                if (!current.Activation.CaptureOnly || native is null || native.EntryAllowed || command.AllowInputRecovery
+                    || command.FactCalibrationReceiptSha256 is not { Length: 64 } calibration
+                    || calibration.Any(c => c is not (>= '0' and <= '9') and not (>= 'a' and <= 'f'))
+                    || command.Frames is not { Length: > 0 and <= 64 }
+                    || command.Frames.Any(f => f.Indicators is null || !double.IsFinite(f.Indicators.Atr14) || f.Indicators.Atr14 <= 0))
+                    throw new ArgumentException("ES_DAILY.EXPLICIT_FACT_SOURCE_AND_CALIBRATION_REQUIRED");
+            }
+            else if (command.FactCalibrationReceiptSha256 is not null)
+                throw new ArgumentException("ES_DAILY.FACT_CALIBRATION_WITHOUT_FACT_MODE");
+            if (current.NativeFactCalibrationReceiptSha256 is { } boundCalibration
+                ? !command.FactsOnly || boundCalibration != command.FactCalibrationReceiptSha256
+                : command.FactsOnly && current.LastOrdinal != 0)
+                throw new InvalidOperationException("ES_DAILY.FACT_SOURCE_MODE_OR_CALIBRATION_CHANGED");
             if (Duplicate(current, command.CommandId, hash)) return Ok(command);
             if (native is null && current.NativeCursor is not null)
                 throw new InvalidOperationException("ES_DAILY.NATIVE_SOURCE_GAP_OR_MIXED_LINEAGE");
@@ -157,21 +172,40 @@ public static class EsDailySessionCommands
                     : current.LastOrdinal != 0)
                     throw new InvalidOperationException("ES_DAILY.NATIVE_SOURCE_GAP_OR_MIXED_LINEAGE");
             }
-            var next = current;
+            var next = command.FactsOnly ? current with { NativeFactCalibrationReceiptSha256 = command.FactCalibrationReceiptSha256 } : current;
             var exitFrames = new List<EsDailyExitSourceFrame>();
+            var retainedFacts = new List<(EsDailySourceFrame Frame, EsDailyWaveCheckpoint? Bull, EsDailyWaveCheckpoint? Bear, EsDailyWaveCheckpoint? PriorBull, EsDailyWaveCheckpoint? PriorBear)>();
+            var originalFrameIndex = 0;
             foreach (var supplied in command.Frames)
             {
-                var frame = native is null ? supplied : supplied with { Ordinal = next.LastOrdinal + 1 };
+                var frame = native is null ? supplied : supplied with { Ordinal = next.LastOrdinal + 1, OriginalSourceOrdinal = supplied.Ordinal };
+                var priorBullWave = next.BullWave; var priorBearWave = next.BearWave;
                 var previousBull = next.BullNative;
                 var previousBear = next.BearNative;
-                next = native is { IndicatorsUnavailable: true } ? EsDailySessionCalculation.ObserveUnavailable(next, frame, command.AllowInputRecovery)
+                next = command.FactsOnly ? EsDailySessionCalculation.ObserveFacts(next, frame, detector)
+                    : native is { IndicatorsUnavailable: true } ? EsDailySessionCalculation.ObserveUnavailable(next, frame, command.AllowInputRecovery)
                     : EsDailySessionCalculation.Observe(next, frame, detector, requireCurrentCohort: native is not null,
                         entryAllowed: native?.EntryAllowed ?? true, allowRecovery: command.AllowInputRecovery);
+                retainedFacts.Add((native is null ? supplied : supplied with { OriginalSourceOrdinal = supplied.Ordinal }, next.BullWave, next.BearWave, priorBullWave, priorBearWave));
+                var completeExitCapture=native is not null&&supplied.ObservationAvailableNs is >0;
+                var changedExtreme=completeExitCapture&&!ReferenceEquals(previousBull,next.BullNative)&&next.BullNative is{} currentBull&&(int)currentBull.IntrinsicTimeMode is 1 or 2 or 7;
+                EsDailyTrendExtremeField? extremeField=changedExtreme&&next.BullNative is{} actualBull&&double.IsFinite(actualBull.TrendExtreme)&&actualBull.TrendExtreme>0&&actualBull.TrendExtreme<(double)decimal.MaxValue
+                    ?new((decimal)actualBull.TrendExtreme,native!.Epoch,supplied.Ordinal,native.SourceIds[originalFrameIndex],frame.EventNs,supplied.ObservationAvailableNs!.Value,(int)actualBull.IntrinsicTimeMode,actualBull.IntrinsicTimeTrend==IntrinsicTimeTrendType.UpTrend?1:-1){AvailabilityBasis=EsDailyExitPolicyVersions.OriginalSourceReceiptAvailability}:null;
                 exitFrames.Add(new(frame.Ordinal, frame.EventNs, frame.Price, frame.Size,
                     !ReferenceEquals(previousBull, next.BullNative) && next.BullNative?.IntrinsicTimeMode == IntrinsicTimeModeType.TrendOvershootExtended,
                     next.BullNative?.IntrinsicTimeTrend == IntrinsicTimeTrendType.UpTrend ? 1 : -1,
                     !ReferenceEquals(previousBear, next.BearNative) && next.BearNative?.IntrinsicTimeMode == IntrinsicTimeModeType.TrendOvershootExtended,
-                    next.BearNative?.IntrinsicTimeTrend == IntrinsicTimeTrendType.UpTrend ? 1 : -1) { SourceUnqualified = next.SourceInputsIncomplete });
+                    next.BearNative?.IntrinsicTimeTrend == IntrinsicTimeTrendType.UpTrend ? 1 : -1)
+                {
+                    SourceUnqualified = next.SourceInputsIncomplete,
+                    OriginalNativeOrdinal = native is null ? null : supplied.Ordinal,
+                    OriginalNativeEpoch = native?.Epoch,
+                    OriginalNativeObservationId = native is null ? null : native.SourceIds[originalFrameIndex],
+                    ObservationAvailableNs=completeExitCapture?supplied.ObservationAvailableNs:null,
+                    TrendExtremeField=extremeField,
+                    TrendExtremeCoverage=completeExitCapture&&(!changedExtreme||extremeField is not null)?EsDailyExitPolicyVersions.CompleteTrendExtremeCoverage:null
+                });
+                originalFrameIndex++;
             }
             if (native is not null) next = next with { NativeCursor = native };
             var result = Commit(state, command, next, hash);
@@ -180,9 +214,15 @@ public static class EsDailySessionCommands
                 Id = global::TomasAI.IFM.Domain.Trade.Model.TradeHandoffIdentity.Create("es-daily-source-frames", command.EntityId.Format(), command.CommandId.ToString("N")),
                 CommandId = command.CommandId, EntityId = command.EntityId, SessionRevision = state.Definition!.Revision,
                 PreviousOrdinal = current.LastOrdinal, PreviousNs = current.LastEventNs, Frames = exitFrames.ToArray(), SourceEpoch = command.SourceEpoch,
-                NativeCursor = native,
+                NativeCursor = native, FactCalibrationReceiptSha256 = command.FactsOnly ? command.FactCalibrationReceiptSha256 : null,
                 Subject = new(ActorType.Event, EsDailyFramesObservedEvent.Actor, EsDailyFramesObservedEvent.Verb, command.EntityId.Format())
             }, command)) throw new InvalidOperationException("ES_DAILY.SOURCE_JOURNAL_APPLY_FAILED");
+            // Publish process-local facts only after both state transitions were applied; no rehydration callback or executable work.
+            if (sourceFacts is not null && native is not null)
+            {
+                var availableNs = checked((DateTime.UtcNow.Ticks - DateTime.UnixEpoch.Ticks) * 100);
+                foreach (var fact in retainedFacts) sourceFacts.Record(native.Epoch, fact.Frame, fact.Bull, fact.Bear, fact.PriorBull, fact.PriorBear, availableNs);
+            }
             if (!current.Completed && next.Completed)
             {
                 var summary = new EsDailyHistorySession
@@ -226,10 +266,13 @@ public static class EsDailySessionCommands
         return Ok(command);
     }
     public static string SourceFingerprint(ObserveEsDailyFramesCommand command)
+    {
         // Recovery is delivery/admission policy, like EntryAllowed. Changing it
         // must never reinterpret an already committed original source operation.
-        => command.NativeCursor is not { } native ? Hash((command.EntityId, command.ExpectedRevision, command.SourceEpoch, command.Frames))
+        var original = command.NativeCursor is not { } native ? Hash((command.EntityId, command.ExpectedRevision, command.SourceEpoch, command.Frames))
             : Hash((command.EntityId, command.SourceEpoch, native with { EntryAllowed = true }, command.Frames));
+        return command.FactsOnly ? Hash(("ES.Daily.DurableNativeFacts.v1", original, command.FactCalibrationReceiptSha256)) : original;
+    }
     static ServiceResult<GuidResult> Ok(ICommand command) => new ServiceOk<GuidResult>(new(command.CommandId));
     static string Hash<T>(T value) => Convert.ToHexStringLower(SHA256.HashData(MessagePackSerializer.Serialize(value)));
     static bool Duplicate(EsDailySessionDefinition? state, Guid commandId, string hash)

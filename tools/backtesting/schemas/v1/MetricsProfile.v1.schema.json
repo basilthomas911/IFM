@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ifm.invalid/backtesting/v1/MetricsProfile.v1.schema.json",
+  "title": "MetricsProfile.v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "sourceRole": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "Fraction",
+              "Percentage",
+              "Contracts",
+              "PricePoints",
+              "Ticks",
+              "Nanounits",
+              "Multiplier",
+              "Milliseconds",
+              "Seconds",
+              "Bytes",
+              "Items",
+              "Count",
+              "UtcTimestamp",
+              "Text",
+              "Boolean"
+            ],
+            "maxLength": 256
+          },
+          "aggregation": {
+            "type": "string",
+            "enum": [
+              "Sum",
+              "Last",
+              "Count",
+              "Maximum",
+              "Minimum",
+              "Mean"
+            ],
+            "maxLength": 256
+          },
+          "missingEvidence": {
+            "type": "string",
+            "enum": [
+              "Fail",
+              "Incomplete"
+            ],
+            "maxLength": 256
+          },
+          "financialRole": {
+            "type": "string",
+            "enum": [
+              "Capital",
+              "ConfiguredEmulatorMargin",
+              "AllocatedFunding",
+              "RiskLimit",
+              "LossLimit",
+              "Notional",
+              "Cash",
+              "Fee",
+              "RealizedPnl",
+              "PointValue"
+            ],
+            "maxLength": 256
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD"
+            ],
+            "maxLength": 256
+          },
+          "instrument": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "multiplier": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^-?(0|[1-9][0-9]{0,27})(\\.[0-9]{1,28})?$",
+            "format": "decimal-text"
+          },
+          "quantityUnit": {
+            "type": "string",
+            "enum": [
+              "PerContract",
+              "QuantityWeighted"
+            ],
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "id",
+          "sourceRole",
+          "unit",
+          "aggregation",
+          "missingEvidence"
+        ],
+        "additionalProperties": false,
+        "maxProperties": 10
+      },
+      "minItems": 1,
+      "maxItems": 256
+    },
+    "grouping": {
+      "type": "string",
+      "enum": [
+        "NormalOpeningStrategyPosition"
+      ],
+      "maxLength": 256
+    },
+    "sideClassification": {
+      "type": "string",
+      "enum": [
+        "OpeningStrategyExposure"
+      ],
+      "maxLength": 256
+    },
+    "periodAssignment": {
+      "type": "string",
+      "enum": [
+        "ExchangeValueDate"
+      ],
+      "maxLength": 256
+    },
+    "periods": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "Daily",
+          "Monthly",
+          "WholeRun"
+        ],
+        "maxLength": 256
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "netResult": {
+      "type": "string",
+      "enum": [
+        "ClosedTradeNetRealizedAfterAttributedFees"
+      ],
+      "maxLength": 256
+    },
+    "winRate": {
+      "type": "string",
+      "enum": [
+        "WinsOverClosedTradesIncludingBreakEven"
+      ],
+      "maxLength": 256
+    },
+    "averageWinLoss": {
+      "type": "string",
+      "enum": [
+        "SignedNetTotalsOverRespectiveCount"
+      ],
+      "maxLength": 256
+    },
+    "emptyDenominator": {
+      "type": "string",
+      "enum": [
+        "NotAvailable"
+      ],
+      "maxLength": 256
+    },
+    "moneyRounding": {
+      "type": "string",
+      "enum": [
+        "NormalOwningPolicy"
+      ],
+      "maxLength": 256
+    },
+    "nonTradingCashFlows": {
+      "type": "string",
+      "enum": [
+        "ExcludeFromTradingPnl"
+      ],
+      "maxLength": 256
+    },
+    "points": {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "enum": [
+            "PerContract",
+            "QuantityWeighted"
+          ],
+          "maxLength": 256
+        },
+        "instrumentRequired": {
+          "type": "boolean",
+          "const": true
+        },
+        "multiplierRequired": {
+          "type": "boolean",
+          "const": true
+        },
+        "quantityRequired": {
+          "type": "boolean",
+          "const": true
+        },
+        "aggregation": {
+          "type": "string",
+          "enum": [
+            "SameInstrumentAndUnitOnly"
+          ],
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "unit",
+        "instrumentRequired",
+        "multiplierRequired",
+        "quantityRequired",
+        "aggregation"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 5
+    },
+    "equity": {
+      "type": "object",
+      "properties": {
+        "realizedLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "markedLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+        },
+        "periodOpening": {
+          "type": "string",
+          "enum": [
+            "QualifiedOpeningEquity"
+          ],
+          "maxLength": 256
+        },
+        "flowConvention": {
+          "type": "string",
+          "enum": [
+            "AdjustExternalFlows"
+          ],
+          "maxLength": 256
+        },
+        "fees": {
+          "type": "string",
+          "enum": [
+            "DeductAttributedFees"
+          ],
+          "maxLength": 256
+        },
+        "highWatermark": {
+          "type": "string",
+          "enum": [
+            "PriorQualifiedEquity"
+          ],
+          "maxLength": 256
+        },
+        "drawdown": {
+          "type": "string",
+          "enum": [
+            "MaximumZeroPriorHighWaterMinusCurrentQualifiedEquity"
+          ],
+          "maxLength": 256
+        },
+        "missingMarks": {
+          "type": "string",
+          "enum": [
+            "UnavailableNoInterpolation"
+          ],
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "realizedLabel",
+        "markedLabel",
+        "periodOpening",
+        "flowConvention",
+        "fees",
+        "highWatermark",
+        "drawdown",
+        "missingMarks"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 8
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "$ref": "Descriptor.v1.schema.json"
+      },
+      "minItems": 0,
+      "maxItems": 128
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "metrics",
+    "grouping",
+    "sideClassification",
+    "periodAssignment",
+    "periods",
+    "netResult",
+    "winRate",
+    "averageWinLoss",
+    "emptyDenominator",
+    "moneyRounding",
+    "nonTradingCashFlows",
+    "points",
+    "equity"
+  ],
+  "additionalProperties": false,
+  "maxProperties": 15
+}

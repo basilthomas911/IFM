@@ -61,3 +61,5 @@ pub mod saved_position;
 
 pub mod compute;
 pub mod base_contracts;
+
+pub mod es_daily_snapshot;

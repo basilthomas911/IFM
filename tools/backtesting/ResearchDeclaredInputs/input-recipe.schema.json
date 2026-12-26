@@ -1,0 +1,28 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"urn:ifm:research:declared-input-recipe:v1",
+  "type":"object","additionalProperties":false,
+  "required":["schema","classification","sourceComponentSha256","calendarDataSha256","suppliesTradingAuthority","readyForInvocation","families"],
+  "properties":{
+    "schema":{"const":"SP15.DeclaredHistoricalInputRecipe.v1"},
+    "classification":{"const":"PreservedSourceWithExplicitModelsAndAbsences"},
+    "sourceComponentSha256":{"$ref":"#/$defs/hash"},
+    "calendarDataSha256":{"$ref":"#/$defs/hash"},
+    "suppliesTradingAuthority":{"const":false},
+    "readyForInvocation":{"const":false},
+    "families":{"type":"array","minItems":10,"maxItems":10,"items":{"$ref":"#/$defs/family"}}
+  },
+  "$defs":{
+    "hash":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "pin":{"type":"object","additionalProperties":false,"required":["path","bytes","sha256"],"properties":{"path":{"type":"string","minLength":1},"bytes":{"type":"integer","minimum":1},"sha256":{"$ref":"#/$defs/hash"}}},
+    "family":{"type":"object","additionalProperties":false,"required":["id","status","origin","sourcePins","algorithmOrModel","actualObservationReceiptPins","remaining"],"properties":{
+      "id":{"enum":["SessionCalendar","WindowsAndEnablement","NativeAndCausalFeatures","CurrentAndDcCohorts","GuardAndH2","WorkflowPolicy","CatalogAndProduct","QuoteFeedEconomicCalendar","CompletionTimeModel","FinancialSizingObservation"]},
+      "status":{"enum":["Available","NumericSourcesAvailableReceiptsPending","ModelOrObservationRequired","PublishedExportRequired","Absent"]},
+      "origin":{"enum":["ObservedSource","CausalDerivation","ExplicitModel","Absent"]},
+      "sourcePins":{"type":"array","maxItems":16,"items":{"$ref":"#/$defs/pin"}},
+      "algorithmOrModel":{"type":["string","null"]},
+      "actualObservationReceiptPins":{"type":"array","maxItems":16,"items":{"$ref":"#/$defs/pin"}},
+      "remaining":{"type":"string","minLength":1}
+    }}
+  }
+}

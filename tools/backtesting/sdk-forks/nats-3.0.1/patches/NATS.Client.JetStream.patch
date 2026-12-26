@@ -1,0 +1,119 @@
+--- a/src/NATS.Client.JetStream/Internal/NatsJSConsume.cs
++++ b/src/NATS.Client.JetStream/Internal/NatsJSConsume.cs
+@@ -159,7 +159,7 @@
+ 
+         // This channel is used to pass messages to the user from the subscription.
+         // Uses connection's channel options (default DropNewest) to avoid blocking socket reads.
+-        _userMsgs = Channel.CreateBounded<NatsJSMsg<TMsg>>(
++        _userMsgs = NatsBudgetChannel.CreateBounded<NatsJSMsg<TMsg>>(
+             Connection.GetBoundedChannelOpts(opts?.ChannelOpts),
+             msg => Connection.OnMessageDropped(this, _userMsgs?.Reader.Count ?? 0, msg.Msg));
+         Msgs = new ActivityEndingMsgReader<NatsJSMsg<TMsg>>(_userMsgs.Reader, this);
+@@ -457,7 +457,7 @@
+                     _logger.LogError(
+                         NatsJSLogEvents.Headers,
+                         "Can't parse headers: {HeadersBuffer}",
+-                        Encoding.ASCII.GetString(headersBuffer.Value.ToArray()));
++                        Encoding.ASCII.GetString(NatsBufferOwnership.Copy(headersBuffer.Value)));
+                     throw new NatsJSException("Can't parse headers");
+                 }
+             }
+--- a/src/NATS.Client.JetStream/Internal/NatsJSFetch.cs
++++ b/src/NATS.Client.JetStream/Internal/NatsJSFetch.cs
+@@ -75,7 +75,7 @@
+ 
+         // This channel is used to pass messages to the user from the subscription.
+         // Uses connection's channel options (default DropNewest) to avoid blocking socket reads.
+-        _userMsgs = Channel.CreateBounded<NatsJSMsg<TMsg>>(
++        _userMsgs = NatsBudgetChannel.CreateBounded<NatsJSMsg<TMsg>>(
+             Connection.GetBoundedChannelOpts(opts?.ChannelOpts),
+             msg => Connection.OnMessageDropped(this, _userMsgs?.Reader.Count ?? 0, msg.Msg));
+         Msgs = new ActivityEndingMsgReader<NatsJSMsg<TMsg>>(_userMsgs.Reader, this);
+@@ -266,7 +266,7 @@
+                     _logger.LogError(
+                         NatsJSLogEvents.Headers,
+                         "Can't parse headers: {HeadersBuffer}",
+-                        Encoding.ASCII.GetString(headersBuffer.Value.ToArray()));
++                        Encoding.ASCII.GetString(NatsBufferOwnership.Copy(headersBuffer.Value)));
+                     throw new NatsJSException("Can't parse headers");
+                 }
+             }
+--- a/src/NATS.Client.JetStream/Internal/NatsJSJsonDocumentSerializer.cs
++++ b/src/NATS.Client.JetStream/Internal/NatsJSJsonDocumentSerializer.cs
+@@ -15,7 +15,7 @@
+             return new NatsJSException("Buffer is empty");
+         }
+ 
+-        using var jsonDocument = JsonDocument.Parse(buffer);
++        using var jsonDocument = NatsBufferOwnership.Active?JsonDocument.Parse(NatsBufferOwnership.Copy(buffer)):JsonDocument.Parse(buffer);
+ 
+         if (jsonDocument.RootElement.TryGetProperty("error", out var errorElement))
+         {
+--- a/src/NATS.Client.JetStream/Internal/NatsJSOrderedConsume.cs
++++ b/src/NATS.Client.JetStream/Internal/NatsJSOrderedConsume.cs
+@@ -98,7 +98,7 @@
+             Timeout.Infinite);
+ 
+         // This channel is used to pass messages to the user from the subscription.
+-        _userMsgs = Channel.CreateBounded<NatsJSMsg<TMsg>>(
++        _userMsgs = NatsBudgetChannel.CreateBounded<NatsJSMsg<TMsg>>(
+             Connection.GetBoundedChannelOpts(opts?.ChannelOpts),
+             msg => Connection.OnMessageDropped(this, _userMsgs?.Reader.Count ?? 0, msg.Msg));
+         Msgs = new ActivityEndingMsgReader<NatsJSMsg<TMsg>>(_userMsgs.Reader, this);
+@@ -269,7 +269,7 @@
+                     _logger.LogError(
+                         NatsJSLogEvents.Headers,
+                         "Can't parse headers: {HeadersBuffer}",
+-                        Encoding.ASCII.GetString(headersBuffer.Value.ToArray()));
++                        Encoding.ASCII.GetString(NatsBufferOwnership.Copy(headersBuffer.Value)));
+                     throw new NatsJSException("Can't parse headers");
+                 }
+             }
+--- a/src/NATS.Client.JetStream/NatsJSConsumer.cs
++++ b/src/NATS.Client.JetStream/NatsJSConsumer.cs
+@@ -419,6 +419,8 @@
+ 
+         var requestOpts = BuildRequestOpts(opts.MaxMsgs);
+ 
++        var quota=await NatsBufferOwnership.EnterAsync("subscription",cancellationToken).ConfigureAwait(false);
++        using var construction=NatsBufferOwnership.BindConstructorLease("subscription",quota);
+         var sub = new NatsJSConsume<T>(
+             stream: _stream,
+             consumer: _consumer,
+@@ -465,6 +467,7 @@
+ 
+     internal async ValueTask<NatsJSOrderedConsume<T>> OrderedConsumeInternalAsync<T>(INatsDeserialize<T>? serializer, NatsJSConsumeOpts opts, CancellationToken cancellationToken)
+     {
++        if(NatsBufferOwnership.Active)throw new NatsException("NATS.BUDGET.ORDERED_CONSUME_NOT_QUALIFIED");
+         ThrowIfDeleted();
+ 
+         serializer ??= _context.Connection.Opts.SerializerRegistry.GetDeserializer<T>();
+@@ -526,6 +529,8 @@
+ 
+         var requestOpts = BuildRequestOpts(opts.MaxMsgs);
+ 
++        var quota=await NatsBufferOwnership.EnterAsync("subscription",cancellationToken).ConfigureAwait(false);
++        using var construction=NatsBufferOwnership.BindConstructorLease("subscription",quota);
+         var sub = new NatsJSFetch<T>(
+             stream: _stream,
+             consumer: _consumer,
+--- a/src/NATS.Client.JetStream/NatsJSMsg.cs
++++ b/src/NATS.Client.JetStream/NatsJSMsg.cs
+@@ -207,7 +207,7 @@
+         var reasonByteCount = Encoding.ASCII.GetByteCount(reason);
+         var totalLength = 6 + reasonByteCount; // `+TERM ` is 6 bytes
+ 
+-        var buffer = ArrayPool<byte>.Shared.Rent(totalLength);
++        var buffer = NatsOwnedArrayPool<byte>.Shared.Rent(totalLength);
+         try
+         {
+ #if NETSTANDARD2_0
+@@ -222,7 +222,7 @@
+         }
+         finally
+         {
+-            ArrayPool<byte>.Shared.Return(buffer);
++            NatsOwnedArrayPool<byte>.Shared.Return(buffer);
+         }
+     }
+ 

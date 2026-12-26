@@ -19,6 +19,7 @@ public sealed class ReplayCausalWorkRegistry : IReplayCausalMessageTracker, IRep
     readonly Dictionary<(Guid Message, string Effect), Effect> effects = [];
     readonly List<Deferred> deferred = [];
     readonly int maximumMessages, maximumDestinations;
+    int frameMaximumMessages,peakRetained,peakPending;bool frameBudgetConfigured;
     Guid activeFrame;
     bool required;
 
@@ -30,6 +31,29 @@ public sealed class ReplayCausalWorkRegistry : IReplayCausalMessageTracker, IRep
         if (maximumMessagesPerFrame is < 1 or > 100_000 || maximumDestinationsPerMessage is < 1 or > 4096)
             throw new ArgumentOutOfRangeException(nameof(maximumMessagesPerFrame));
         origins = new(clock, barrier); maximumMessages = maximumMessagesPerFrame; maximumDestinations = maximumDestinationsPerMessage;
+        frameMaximumMessages=maximumMessages;
+    }
+    public sealed record Usage(Guid FrameId,int DefaultReceiptLimit,int FrameReceiptLimit,int RetainedPublications,int RetainedEffects,int RetainedDeferred,
+        int SettledReceipts,int PendingReceipts,int PeakRetainedReceipts,int PeakPendingCausalWork,long CurrentPendingCausalWork);
+    public Usage CaptureUsage()
+    {
+        lock(sync)
+        {
+            var settled=publications.Values.Count(value=>value.Settled)+effects.Values.Count(value=>value.Settled)+deferred.Count(value=>value.Settled);
+            return new(activeFrame,maximumMessages,frameMaximumMessages,publications.Count,effects.Count,deferred.Count,settled,
+                publications.Count+effects.Count+deferred.Count-settled,peakRetained,peakPending,barrier.OutstandingCount);
+        }
+    }
+    public void ConfigureFrameReceiptLimit(ReplayCausalBarrier.Work frame,int limit)
+    {
+        frame.RequireOwner(barrier);
+        lock(sync)
+        {
+            if(clock.ReplayFrameId!=frame.FrameId||activeFrame!=frame.FrameId||frameBudgetConfigured
+                ||publications.Count+effects.Count+deferred.Count!=0||limit is <1 or >100_000)
+                throw new InvalidOperationException("REPLAY.FRAME_RECEIPT_BUDGET_NOT_ADMITTED");
+            frameMaximumMessages=limit;frameBudgetConfigured=true;
+        }
     }
 
     public void RequireFrames() { lock (sync) { required = true; origins.RequireFrames(); } }
@@ -89,6 +113,7 @@ public sealed class ReplayCausalWorkRegistry : IReplayCausalMessageTracker, IRep
                 if (publications.Values.Any(value => !value.Settled) || effects.Values.Any(value => !value.Settled) || deferred.Any(value => !value.Settled))
                     throw new InvalidOperationException("REPLAY.PREVIOUS_FRAME_EFFECTS_UNSETTLED");
                 publications.Clear(); effects.Clear(); deferred.Clear(); activeFrame = root.FrameId;
+                frameMaximumMessages=maximumMessages;frameBudgetConfigured=false;peakRetained=peakPending=0;
             }
             var clockScope = clock.EnterReplayFrame(clock.Identity.RunId, clock.WorkerGenerationId, root.FrameId);
             try { return new Combined(clockScope, EnterContext(root)); }
@@ -110,7 +135,7 @@ public sealed class ReplayCausalWorkRegistry : IReplayCausalMessageTracker, IRep
             var work = children[0];
             var arrival = children.Length == 1 ? null : children[1];
             var value = new Publication(this, origin, source.ToString(), wireSha256, work, arrival);
-            publications.Add(key, value); return value;
+            publications.Add(key, value);ObserveUsage();return value;
         }
     }
 
@@ -204,7 +229,7 @@ public sealed class ReplayCausalWorkRegistry : IReplayCausalMessageTracker, IRep
             { previous.Check(origin, effectId, payloadSha256); if (previous.RolledBack) throw new InvalidOperationException("REPLAY.ROLLED_BACK_EFFECT_ID_REUSED"); return previous; }
             CheckCapacity();
             var effect = new Effect(this, origin, effectId, payloadSha256, parent.RegisterChild(clock.Identity));
-            effects.Add(key, effect); return effect;
+            effects.Add(key, effect);ObserveUsage();return effect;
         }
     }
 
@@ -215,7 +240,7 @@ public sealed class ReplayCausalWorkRegistry : IReplayCausalMessageTracker, IRep
             if (!Validate(origin)) return null;
             CheckEffectId(owner); CheckCapacity();
             var value = new Deferred(this, origin!, owner, Parent().RegisterChild(clock.Identity));
-            deferred.Add(value); return value;
+            deferred.Add(value);ObserveUsage();return value;
         }
     }
 
@@ -317,7 +342,9 @@ public sealed class ReplayCausalWorkRegistry : IReplayCausalMessageTracker, IRep
         barrier.RequireFrame(clock.Identity, frame); return true;
     }
     void CheckCapacity()
-    { if (publications.Count + effects.Count + deferred.Count >= maximumMessages) throw new InvalidOperationException("REPLAY.MESSAGE_WORK_CAPACITY_EXCEEDED"); }
+    { if (publications.Count + effects.Count + deferred.Count >= frameMaximumMessages) throw new InvalidOperationException("REPLAY.MESSAGE_WORK_CAPACITY_EXCEEDED"); }
+    void ObserveUsage()
+    {peakRetained=Math.Max(peakRetained,publications.Count+effects.Count+deferred.Count);peakPending=Math.Max(peakPending,checked((int)barrier.OutstandingCount));}
     static void CheckHash(string hash)
     { if (hash is not { Length: 64 } || !hash.All(char.IsAsciiHexDigitLower)) throw new ArgumentException("An exact lowercase SHA-256 is required.", nameof(hash)); }
     static void CheckEffectId(string id)

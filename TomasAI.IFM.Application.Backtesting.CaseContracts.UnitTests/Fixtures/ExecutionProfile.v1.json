@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "orderingPolicy": "ReplayOrdering.v1",
+  "executionModel": "example",
+  "modelVersion": "example",
+  "commissionPerContractSide": {
+    "amount": "1",
+    "currency": "USD",
+    "financialRole": "Fee"
+  },
+  "slippageTicks": 0,
+  "brokerResponseLatency": {
+    "value": 0,
+    "unit": "Milliseconds"
+  },
+  "maximumQuoteAge": {
+    "value": 0,
+    "unit": "Milliseconds"
+  },
+  "pointValue": {
+    "amount": "1",
+    "currency": "USD",
+    "financialRole": "PointValue"
+  },
+  "tickSize": {
+    "type": "Decimal",
+    "value": "0.25",
+    "unit": "PricePoints",
+    "instrument": "ES20261218"
+  },
+  "quantity": {
+    "type": "Integer",
+    "value": 1,
+    "unit": "Contracts",
+    "instrument": "ES20261218"
+  },
+  "policyPublications": [
+    {
+      "role": "example-input",
+      "schemaId": "MessagePack.ParameterImport.v1",
+      "schemaVersion": 1,
+      "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 1,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# Financial native-source composition component
+
+`FinancialNativeSourceOwners` constructs the real held calibration, bounded original cursor, actual fact-only ingress writer, and observed Apply/commit/ACK epoch. `NativeEpoch` and `OrderedSourceConsumer` return the same object. The caller registers that exact object on both routes; no command is rebuilt from raw counters.
+
+The caller must already own the real native process, source actor startup, activated capture-only source, original source file and the one `SnapshotFinancialClock`. No constructor here starts a host, reads a database, initializes a paper account, issues a grant, starts a monitor, submits an order or enables a profile. Source activation and initialization remain separately observed effects; a supplied session definition is not proof of their runtime completion.
+
+Preparation order is: own and monitor physical resources before launch; prepare actual native prefix and committed source associations; initialize/advance the one financial clock at the genuine original cut before starting its paper monitor; initialize the actual paper owner; then call `CreateProtectionAdmissionAfterCommittedPrefix`. It binds Entry's exact session/journal/read-limit recipe and returns Entry's real admission implementation, which still checks the actual monitor, financial owner and timer lease when used. An ACK without an associated committed original cannot satisfy the prefix condition.
+
+Sealing snapshot/opening admission must not call `ObservedEpoch.StopAdmission`: the native source and logical monitor continue producing exits until the genuine financial readback is reconciled. Dispose only after producers and source writes have joined. An unconfirmed frame prevents releasing the native process and calibration handle.
+
+Eight controlled component tests verify shared object identity, no source reads during construction, exact source/clock/limit binding failures and held-resource retention across an unconfirmed Apply. They use an unstarted actual ingress and controlled native/read ports. No native process, actors, database or financial operation runs; these tests do not prove production activation or financial readiness.
+
+Still required for an actual financial apphost: authenticated process/resource owner and child task registration; genuine source actor initialization; typed immutable causal tape/quote/actual-fill producers; real paper/account/portfolio preparation and protected handoff; exact final-cut reconciliation/readback; uncertain-effect process lifetime retention; final immutable consumed package, SP12b readiness and Root admission. Existing financial runtime rejection remains unchanged.

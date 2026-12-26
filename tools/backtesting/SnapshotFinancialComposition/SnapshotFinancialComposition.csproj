@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><BuildProjectReferences>false</BuildProjectReferences><FinancialCompositionReferences Condition="'$(FinancialCompositionReferences)'==''">../../../.artifacts/sp11c/financial-composition-v1/references</FinancialCompositionReferences></PropertyGroup>
+ <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App"/><Reference Include="$(FinancialCompositionReferences)/*.dll" Exclude="$(FinancialCompositionReferences)/SnapshotFinancialComposition.dll"/><InternalsVisibleTo Include="SnapshotFinancialCausality"/></ItemGroup>
+</Project>

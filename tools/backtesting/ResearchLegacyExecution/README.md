@@ -1,0 +1,15 @@
+# Research execution/cost adapter
+
+`ResearchLegacyExecution` consumes actual shared-C# `Selected`, `Composed` and `RiskApproved` results together with original chronological raw price records. It does not evaluate strategy eligibility, place orders or call financial ports.
+
+The row protocol is `Advance(row)`, read `CurrentState` to populate the next immutable workflow snapshot, execute the normal C# workflow if a source signal exists, then `AcceptPreparedAtCurrentRow(actualOffers)` (empty when there is no signal). This ensures current-row exits release capacity before current-row strategy evaluation. `Observe(row, offers)` is a convenience wrapper for already-prepared controlled inputs.
+
+The pinned compatibility model has one global ES position or pending next-record entry. A prepared instruction fills at the next original raw record, provided the causal source, current wave and prepared interval permit it. It represents a research market fill; broker limit matching is not simulated. Simultaneous prepared instructions reject all, capacity conflicts are explained, and there is no queue. A signal on the row that closes a position may prepare a new next-record entry.
+
+Protection uses the existing pure `EsDailyMonitoring.Start(EsDailyFillProtectionInput,...)` and `Observe` implementation. The fill row is monitored. Stop/drawdown precedes native extension or price target, which precedes session cutoff. Morning native extension facts and pending-entry current-wave identities must be supplied from causal source data; they cannot be derived from saved accepted outcomes. Missing source facts fail explicitly. The model marks with half the total roundtrip cost while open and applies the full roundtrip cost at close: $29.50 before 2026-07-01, $29.48 from that date. Raw observations have explicit research weight one; this does not assert observed trade volume.
+
+The outcome retains actual modeled trades and instruction dispositions. The optional row observer streams capacity, cash, marked equity and drawdown. Raw rows are not retained by default. `retainRows:true` is intended only for bounded diagnostic tapes.
+
+Focused independent tapes cover profit, stop/extension precedence, Morning Bear cash drawdown, overlap blocking, simultaneous conflicts, missing extension facts, replaced waves, both afternoon targets, exit-row reentry, exclusive entry cutoff, the July fee boundary and split capture chronology. These component results do not establish full legacy strategy parity. That requires running the original causal source through the shared workflow and comparing untouched frozen outputs separately.
+
+Execution.v1 is restricted to source event time. Distinct modeled availability timestamps are explicitly unsupported and are rejected before any state changes. Finish reports empty or incomplete pending/open tails separately from complete flat tails, verifies realized cash and flat equity, and refuses an unfinished row. It never fabricates a closing trade at end of input.

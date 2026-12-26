@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <CandidateCoreComponentDirectory>C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\.artifacts\sp11a\bootstrap-candidate-v13-20261220T0015387538112Z\worker</CandidateCoreComponentDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="$(CandidateCoreComponentDirectory)/*.dll" />
+    <None Include="$(CandidateCoreComponentDirectory)/*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+<ItemGroup><Reference Include="TomasAI.IFM.Application.Backtesting.CaseResources"><HintPath>C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\.artifacts\sp11a\bootstrap-candidate-v13-20261220T0015387538112Z\controller\TomasAI.IFM.Application.Backtesting.CaseResources.dll</HintPath></Reference><None Include="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\.artifacts\sp11a\bootstrap-candidate-v13-20261220T0015387538112Z\controller\TomasAI.IFM.Application.Backtesting.CaseResources.dll" Link="TomasAI.IFM.Application.Backtesting.CaseResources.dll" CopyToOutputDirectory="PreserveNewest"/></ItemGroup><ItemGroup><Compile Include="../SnapshotControllerProbe/PrivateSnapshotObservation.cs" Link="OwningObserver/PrivateSnapshotObservation.cs"/></ItemGroup></Project>

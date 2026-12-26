@@ -150,6 +150,7 @@ public static partial class CoreServiceRegistration
             logger.LogInformationEvent("ApiServer", "{Component}.{Method} " + "configure HTTP request pipeline...", nameof(CoreServiceRegistration), nameof(ConfigureRequestPipeline));
             if (app.Environment.IsDevelopment())
             {
+                TomasAI.IFM.Application.Api.Server.Core.Http.Endpoints.EsDailyRolloverEndpoints.Map(app);
                 app.MapGet("/health/es-daily-execution", (HttpContext http, CancellationToken token) =>
                 {
                     http.Response.Headers.CacheControl = "no-store";

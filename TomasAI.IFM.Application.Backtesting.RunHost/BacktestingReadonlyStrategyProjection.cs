@@ -70,7 +70,7 @@ public static class BacktestingReadonlyStrategyProjection
     public static BacktestingStrategyRow Project(IntrinsicTimeStrategyUpdatesGridRow row,uint action,bool legacy=false)
     {
         var local=TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(row.OccurredAtUtc,DateTimeKind.Utc),Eastern);
-        var end=row.Status=="Started"?"In Progress":row.Outcome switch{"Completed"=>"Approved","NoTrade"=>"No Trade","PipelineFailed"=>"Pipeline Failed","TimedOut"=>"Timed Out","Cancelled"=>"Cancelled","ConsistencyFault"=>"Consistency Fault",_=>row.Outcome};
+        var end=row.EndState ?? (row.Status=="Started"?"In Progress":row.Outcome switch{"Completed"=>"Completed (submission unconfirmed)","NoTrade"=>"No Trade","PipelineFailed"=>"Pipeline Failed","TimedOut"=>"Timed Out","Cancelled"=>"Cancelled","ConsistencyFault"=>"Consistency Fault",_=>row.Outcome});
         List<BacktestingStrategyActor> actors=[];
         for(var index=0;index<Math.Min(Stages.Length,row.Stages.Length);index++)
         {
@@ -79,9 +79,10 @@ public static class BacktestingReadonlyStrategyProjection
             {
                 ("Processing",_)=>"Processing",("Completed","Proceed")=>"Continued",
                 ("Completed","Stop") when row.Outcome=="NoTrade"=>"No Trade",
-                ("Completed","Stop") when row.Outcome=="Completed"=>"Continued",
+                ("Completed","Stop") when row.Outcome=="Completed"&&end is "Submission accepted" or "Entry committed"=>"Continued",
                 ("Completed","Stop")=>"Stopped",("Completed",_)=>"Processing",("Failed",_)=>"Failed",("TimedOut",_)=>"Timed Out",("Cancelled",_)=>"Cancelled",_=>"Stopped"
             };
+            if(index==4&&row.Status=="Completed"&&end is "Submission unconfirmed" or "Completed (submission unconfirmed)" or "Entry commitment unconfirmed" or "Entry commitment pending")state="Stopped";
             actors.Add(new(Stages[index],stage.ReasonSentence??stage.ErrorMessage??"",state));
             if(state is not ("Processing" or "Continued"))break;
         }

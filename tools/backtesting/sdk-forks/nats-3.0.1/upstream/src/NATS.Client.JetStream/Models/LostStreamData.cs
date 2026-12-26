@@ -1,0 +1,23 @@
+namespace NATS.Client.JetStream.Models;
+
+/// <summary>
+/// Records messages that were damaged and unrecoverable
+/// </summary>
+
+public record LostStreamData
+{
+    /// <summary>
+    /// The messages that were lost
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName("msgs")]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public ICollection<long>? Msgs { get; set; }
+
+    /// <summary>
+    /// The number of bytes that were lost
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName("bytes")]
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    [System.ComponentModel.DataAnnotations.Range(0L, long.MaxValue)]
+    public long Bytes { get; set; }
+}

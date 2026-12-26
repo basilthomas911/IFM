@@ -12,9 +12,9 @@ use archive_window::{ArchiveWindow, WindowDecision};
 
 const MAXIMUM: usize = 1_048_576;
 struct Reader { rows: mpsc::Receiver<abi::Frame>, task: JoinHandle<Result<(), String>>, stop: CancellationToken }
-struct Server { run: String, low: u64, high: u64, session_low: u64, session_high: u64, date: u32, operation: u64, epoch: u64, readers: BTreeMap<u64, Reader> }
+struct Server { run: String, low: u64, high: u64, session_low: u64, session_high: u64, date: u32, lane: u32, operation: u64, epoch: u64, readers: BTreeMap<u64, Reader> }
 impl Server {
-    fn new() -> Self { Self { run: String::new(), low: 0, high: 0, session_low:0, session_high:0, date:0, operation: 0, epoch: 0, readers: BTreeMap::new() } }
+    fn new() -> Self { Self { run: String::new(), low: 0, high: 0, session_low:0, session_high:0, date:0, lane:1, operation: 0, epoch: 0, readers: BTreeMap::new() } }
     async fn handle(&mut self, request: &Value) -> Result<Value, String> {
         let op = u64field(request, "Operation")?;
         if request["Version"] != 1 || op != self.operation.checked_add(1).ok_or("REPLAY.PROCESS.OP_OVERFLOW")? { return Err("REPLAY.PROCESS.OP_FENCED".into()); }
@@ -24,13 +24,15 @@ impl Server {
             if self.epoch != 0 || !self.run.is_empty() { return Err("REPLAY.PROCESS.ALREADY_CREATED".into()); }
             self.run = text(request, "RunId")?.to_owned(); self.low = u64field(request, "GenerationLow")?; self.high = u64field(request, "GenerationHigh")?;
             if self.run.len() != 32 || !self.run.bytes().all(|v| v.is_ascii_hexdigit()) || (self.low == 0 && self.high == 0) { return Err("REPLAY.PROCESS.IDENTITY_REQUIRED".into()); }
-            let config = abi::Configuration { size: 48, date: number(p,"Date")?, utc_ticks: i64field(p,"UtcTicks")?, generation_low:self.low, generation_high:self.high, capacity:2048, lane:1, reserved:0 };
+            self.lane = if p.get("Lane").is_some() { number(p,"Lane")? } else { 1 };
+            if !matches!(self.lane,1|2) { return Err("REPLAY.PROCESS.DATASET_LANE_INVALID".into()); }
+            let config = abi::Configuration { size: 48, date: number(p,"Date")?, utc_ticks: i64field(p,"UtcTicks")?, generation_low:self.low, generation_high:self.high, capacity:2048, lane:self.lane, reserved:0 };
             // SAFETY: Fully initialized aligned local DTO and exclusive writable handle; neither is retained.
             check(unsafe { abi::ifm_market_data_replay_create_v1(&config, &mut self.epoch) })?;
             self.date=config.date; self.session_low=p["SessionLow"].as_u64().unwrap_or(self.low); self.session_high=p["SessionHigh"].as_u64().unwrap_or(self.high);
             check(abi::ifm_market_data_replay_session_bind_v1(self.epoch,self.low,self.high,self.session_low,self.session_high))?;
             return Ok(json!({"ProcessId":std::process::id(),"FrameBytes":136,"PublicationBytes":656,"ProviderFree":true,
-                "SessionHandoffVersion":1,"ArchiveWindowVersion":1,"SessionLow":self.session_low,"SessionHigh":self.session_high}));
+                "SessionHandoffVersion":1,"ArchiveWindowVersion":1,"SessionLow":self.session_low,"SessionHigh":self.session_high,"Lane":self.lane}));
         }
         if self.epoch == 0 || text(request,"RunId")? != self.run || u64field(request,"GenerationLow")? != self.low || u64field(request,"GenerationHigh")? != self.high { return Err("REPLAY.PROCESS.GENERATION_FENCED".into()); }
         if u64field(request,"SessionLow")? != self.session_low || u64field(request,"SessionHigh")? != self.session_high { return Err("REPLAY.PROCESS.SESSION_FENCED".into()); }
@@ -81,7 +83,7 @@ impl Server {
         check(abi::ifm_market_data_replay_handoff_ready_v1(self.epoch,self.low,self.high,sequence,ticks))?;
         let contracts=p["Contracts"].as_array().filter(|v|!v.is_empty()&&v.len()<=16).ok_or("REPLAY.PROCESS.SESSION_CONTRACT_BOUND")?;
         let sources=p["Sources"].as_array().filter(|v|!v.is_empty()&&v.len()<=128).ok_or("REPLAY.PROCESS.SESSION_SOURCE_BOUND")?;
-        let config=abi::Configuration{size:48,date,utc_ticks:next_ticks,generation_low:self.low,generation_high:self.high,capacity:2048,lane:1,reserved:0};let mut candidate=0;
+        let config=abi::Configuration{size:48,date,utc_ticks:next_ticks,generation_low:self.low,generation_high:self.high,capacity:2048,lane:self.lane,reserved:0};let mut candidate=0;
         // SAFETY: Initialized aligned local configuration and exclusive output; no caller storage is retained.
         check(unsafe{abi::ifm_market_data_replay_create_v1(&config,&mut candidate)})?;
         let prepared=(||->Result<(),String>{

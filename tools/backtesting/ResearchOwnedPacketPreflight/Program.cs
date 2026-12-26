@@ -1,0 +1,17 @@
+using System.Text.Json;
+using TomasAI.IFM.Application.Backtesting.SnapshotRuntime;
+using TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots;
+if(args.Length is not(2 or 3))throw new ArgumentException("<packet root> <NEW-output.json> [case-bundle override]");
+var root=Path.GetFullPath(args[0]);var options=EsDailySnapshotJson.CreateOptions();var bundle=args.Length==3?Path.GetFullPath(args[2]):Path.Combine(root,"case-bundle");var limits=new EsDailyCanonicalLimits(128,1048576,100000);
+T Read<T>(string path)=>JsonSerializer.Deserialize<T>(File.ReadAllBytes(path),options)??throw new InvalidDataException();
+WorkerPinnedFile Pin(string path)=>new(Path.GetFullPath(path),new FileInfo(path).Length,WorkerV2Files.Hash(File.ReadAllBytes(path)));
+var value=Read<EsDailySnapshotCase>(Path.Combine(bundle,"case.json"));var effect=Read<EsDailyEffectPolicy>(Path.Combine(bundle,"effect-policy.json"));var profile=Pin(Path.Combine(root,"worker/profiles/SnapshotWorkflowResearchComparison/profile.json"));var binding=SnapshotRuntimeProfiles.Resolve(profile,value.Profile,effect,limits);SnapshotRuntimeProfiles.RequireRuntimeReadiness(binding);
+var sourcePins=JsonSerializer.Deserialize<WorkerPinnedFile[]>(File.ReadAllBytes(Path.Combine(bundle,"source-artifacts.json")))!;
+var group=SnapshotHistoricalGroupBinding.Resolve(value,binding,value.Scenario.Single(),reference=>{var pin=sourcePins.Single(p=>p.Sha256==reference.ContentSha256);WorkerV2Files.Verify(pin);return File.ReadAllBytes(pin.Path);},limits);
+foreach(var s in group.Snapshots)_=SnapshotSuppliedCommandEncoding.Encode(s,value.Clock,value.Scenario[0].ItemId,limits);
+var clock=SnapshotRuntimeProfiles.BindClock(binding,value.Clock);clock.Advance(long.Parse(value.Scenario[0].EventNs.ExactText!),1);
+if(binding.Capability.AllowFinancialCommit||binding.Manifest.Recipe.RequiresNats||binding.Manifest.Recipe.RequiresNativeMarketData||group.Snapshots.Length!=4)throw new InvalidDataException("Research preflight permission/snapshot shape");
+var negatives=0;foreach(var bad in new[]{group.Input with{ProducerDescriptorSha256=new string('0',64)},group.Input with{SnapshotGroupSha256=new string('0',64)}}){try{var changed=value.Scenario[0]with{Input=TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots.Research.EsDailyHistoricalScenarioCodec.Write(bad)};_=SnapshotHistoricalGroupBinding.Resolve(value,binding,changed,_=>File.ReadAllBytes(Path.Combine(bundle,"producer.json")),limits);throw new Exception("Negative unexpectedly accepted");}catch(InvalidDataException){negatives++;}}
+var report=new{Schema="SP15.ActualOwnedResearchTechnicalPreflight.v1",Case=Pin(Path.Combine(bundle,"case.json")),Profile=profile,ActualProfileId=binding.Manifest.ProfileId,Group=group.Input,TargetCount=group.Snapshots.Length,RequiredOperatorCount=group.Snapshots.Length*5,ResponseBytes=binding.Resources.ResponseBytes,IndependentDescriptorAndGroupHashNegatives=negatives,ActualStrategyInvoked=false,ActualDatabaseInvoked=false,OwnedQualification=false,Admitted=false,FinancialCommit=binding.Capability.AllowFinancialCommit};
+using(var output=new FileStream(Path.GetFullPath(args[1]),FileMode.CreateNew,FileAccess.Write))JsonSerializer.Serialize(output,report,options);Console.WriteLine("Actual profile/clock/source-group/command codec preflight PASS; negative bindings2; no evaluator/PG.");

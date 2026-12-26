@@ -1,0 +1,358 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ifm.invalid/backtesting/v1/Assertions.v1.schema.json",
+  "title": "Assertions.v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "authoredIndependently": {
+      "type": "boolean",
+      "const": true
+    },
+    "targetStrategy": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "intendedItiEvents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "TrendDirectionChanged",
+              "TrendExtremeChanged",
+              "TrendReversalChanged",
+              "TrendOvershootExtended",
+              "TrendOvershootReversal",
+              "Trending"
+            ],
+            "maxLength": 256
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "Analysis",
+              "Execution"
+            ],
+            "maxLength": 256
+          },
+          "interval": {
+            "type": "object",
+            "properties": {
+              "startUtc": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "format": "date-time",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,7})?(Z|\\+00:00)$"
+              },
+              "endExclusiveUtc": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "format": "date-time",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,7})?(Z|\\+00:00)$"
+              }
+            },
+            "required": [
+              "startUtc",
+              "endExclusiveUtc"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 2
+          }
+        },
+        "required": [
+          "kind",
+          "role",
+          "interval"
+        ],
+        "additionalProperties": false,
+        "maxProperties": 3
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "allowedNoTradeRuleCodes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+      },
+      "minItems": 0,
+      "maxItems": 128
+    },
+    "normalExitCode": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "evidenceRoles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "readModelSchema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "ReadOnly"
+            ],
+            "maxLength": 256
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Pending"
+            ],
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "role",
+          "owner",
+          "readModelSchema",
+          "access",
+          "status"
+        ],
+        "additionalProperties": false,
+        "maxProperties": 5
+      },
+      "minItems": 1,
+      "maxItems": 128
+    },
+    "assertions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "caseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "strategy": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "contract": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "accountRole": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "horizon": {
+                "type": "string",
+                "enum": [
+                  "Daily",
+                  "Weekly",
+                  "Monthly"
+                ],
+                "maxLength": 256
+              }
+            },
+            "required": [
+              "strategy",
+              "contract",
+              "accountRole",
+              "horizon"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 4
+          },
+          "interval": {
+            "type": "object",
+            "properties": {
+              "startUtc": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "format": "date-time",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,7})?(Z|\\+00:00)$"
+              },
+              "endExclusiveUtc": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40,
+                "format": "date-time",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,7})?(Z|\\+00:00)$"
+              }
+            },
+            "required": [
+              "startUtc",
+              "endExclusiveUtc"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 2
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "Equals",
+              "Count",
+              "ExactlyOnce",
+              "NoUnexpected",
+              "LinkedTo",
+              "BeforeOrAt",
+              "WithinTolerance",
+              "Reconciles",
+              "EventuallyByCut"
+            ],
+            "maxLength": 256
+          },
+          "actual": {
+            "type": "object",
+            "properties": {
+              "sourceRole": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+              },
+              "field": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^/[A-Za-z0-9_~/-]{1,255}$"
+              }
+            },
+            "required": [
+              "sourceRole",
+              "field"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 2
+          },
+          "expected": {
+            "$ref": "TypedValue.v1.schema.json"
+          },
+          "sourceRoles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+            },
+            "minItems": 1,
+            "maxItems": 32
+          },
+          "comparator": {
+            "type": "string",
+            "enum": [
+              "Exact",
+              "AbsoluteTolerance",
+              "TickTolerance"
+            ],
+            "maxLength": 256
+          },
+          "tolerance": {
+            "$ref": "TypedValue.v1.schema.json"
+          },
+          "failureExplanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2048
+          },
+          "missingEvidence": {
+            "type": "string",
+            "enum": [
+              "Fail",
+              "Incomplete"
+            ],
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "id",
+          "caseId",
+          "role",
+          "scope",
+          "interval",
+          "operator",
+          "actual",
+          "expected",
+          "sourceRoles",
+          "comparator",
+          "failureExplanation",
+          "missingEvidence"
+        ],
+        "additionalProperties": false,
+        "maxProperties": 13
+      },
+      "minItems": 1,
+      "maxItems": 512
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "$ref": "Descriptor.v1.schema.json"
+      },
+      "minItems": 0,
+      "maxItems": 128
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "authoredIndependently",
+    "targetStrategy",
+    "intendedItiEvents",
+    "allowedNoTradeRuleCodes",
+    "normalExitCode",
+    "evidenceRoles",
+    "assertions"
+  ],
+  "additionalProperties": false,
+  "maxProperties": 9
+}

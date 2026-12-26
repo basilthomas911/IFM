@@ -30,3 +30,5 @@ pub mod row_data;
 
 pub mod direct_backend;
 mod direct_contracts;
+
+pub mod es_daily_snapshot;

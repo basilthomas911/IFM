@@ -1,0 +1,15 @@
+# Owned recorded normal stream qualification
+
+This separate component preserves accepted UI12 and its packages. The false admission permits no invocation. The root owner must independently review and admit the concrete packet before starting fresh private PostgreSQL/NATS or a native window.
+
+The controller restores the authenticated original 28-source/4-snapshot/20-decision archive, independently verifies its complete source/read models and absence of financial effects, then imports the two exact held normal native-projected securities rows. Seven DDL statements are extracted from the selected normal Securities schema owner; no option, portfolio or financial schema is initialized. Runtime credentials receive SELECT on the two new tables and no sequence authority.
+
+The new observer retains the generic audit/source/financial checks. Only the two exact pinned reference rows are admitted, after the unchanged normal reference codec, complete row equality, exact column types/order/nullability/defaults and primary keys are verified. All other unknown tables, including empty ones, remain rejected. Its financial-state scope explicitly excludes only these verified reference rows; it is not the unchanged generic observer's scope.
+
+One operator projection and finalization metadata are withheld transactionally. The actual original rows are retained before commit; source event-log and canonical decision/snapshot bodies remain unchanged. Restoration requires a real native normal-stream Partial summary and selected Partial detail with the original four evaluation hashes and signal times. Every restore statement uses the live owning controller lease, current Running attempt and original physical budget. A completed Prepare intent never authorizes later writes.
+
+The child owns four genuine normal query actors and a readonly source. The native carrier uses the same normal listeners, reconnect repair, selected-detail cache and physical 30-second poll. It never forces or shortens refresh. Its explicit recorded contract selects the genuine exact-contract query because the authentic on-the-run=true/rollover=false source row cannot satisfy the production current-contract filter requiring both true. No stored flag or production selector is changed.
+
+The finite native window is 38 seconds within the unchanged original resource profile. It must observe Partial then Complete summaries and selected four-to-five operator detail refresh, actual native frames, clean stream/process joins, original times and no financial commands. ES/VX and Market Outlook remain separate controlled visual fixtures. Status messages use the normal append/dedup mechanism. Financial receipt UI remains pending SP13; Harness Case Editor remains a future todo. No strategy evaluation or replay occurs.
+
+Controlled component checks and static admission-prefix checks do not establish actual SQL import/staging, four-actor transport, native window/polling or resource retirement. Those actual gates remain for the root-owned invocation and independent offline review.

@@ -1,0 +1,10 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using TomasAI.IFM.Application.Backtesting.CaseAccess;
+if(args.Length!=3)throw new ArgumentException("<qualification.json> <backend-selection.json> <new-result.json>");
+if(File.Exists(args[2]))throw new IOException("New evidence required");
+var selection=JsonSerializer.Deserialize<QualificationSelection>(await File.ReadAllBytesAsync(args[1]))??throw new InvalidDataException();
+var proof=CaseAccessReferenceQualification.Verify(await File.ReadAllBytesAsync(args[0]),selection,p=>File.ReadAllBytes(p.Path));
+var report=new{Version=1,Status="Passed",Scope=proof.Scope,proof.QualificationSha256,proof.ReferenceSha256,proof.CaseSha256,proof.QualifiedResolvedSha256,proof.NormalStartupProven,proof.FinancialLifecycleProven,proof.TradingAuthorized,NormalApplicationStarted=false,FullLifecycleExecuted=false};
+await using(var output=new FileStream(args[2],FileMode.CreateNew,FileAccess.Write,FileShare.None))await JsonSerializer.SerializeAsync(output,report,new JsonSerializerOptions{WriteIndented=true});
+Console.WriteLine(JsonSerializer.Serialize(report));

@@ -21,7 +21,7 @@ using Xunit;
 namespace TomasAI.IFM.Domain.Portfolio.UnitTests.Execution;
 
 /// <summary>Isolated component tests: synthetic standing grant and broker callbacks, not full financial qualification.</summary>
-public sealed class EsDailySingleActorRuntimeTests
+public sealed partial class EsDailySingleActorRuntimeTests
 {
     [Fact]
     public async Task MatchingClaimsWithStaleCanonicalHashRejectBeforeIdentifierAllocation()

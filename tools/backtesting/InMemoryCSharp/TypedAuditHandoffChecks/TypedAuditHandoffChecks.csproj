@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
+    <FinancialTestReferences Condition="'$(FinancialTestReferences)'==''">D:/IFM/Backtesting/TypedFinancialBridge-v1/execution-candidate-v5-final/child</FinancialTestReferences>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App"/>
+    <Reference Include="$(FinancialTestReferences)/*.dll" Exclude="$(FinancialTestReferences)/SnapshotFinancialNormalRoot.dll"/>
+    <Compile Include="../../SnapshotFinancialNormalRoot/FinancialTypedAuditHandoffBoundary.cs" Link="FinancialTypedAuditHandoffBoundary.cs"/>
+    <Compile Include="../../SnapshotFinancialNormalRoot/FinancialPreparedAuditBoundary.cs" Link="FinancialPreparedAuditBoundary.cs"/>
+  </ItemGroup>
+</Project>

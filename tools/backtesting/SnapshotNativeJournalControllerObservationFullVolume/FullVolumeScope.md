@@ -1,0 +1,5 @@
+# Full1710 encoded scan data-volume correction
+
+Actual sourceV9 independent readonly scalar observation `.artifacts/sp16/source-v9-readonly-volume-inspection-v1/actual-scalar-volume-v2.json`, SHA0f5a54c12580e8e2d122125fa29118bcd8ea9e9321976787261174d547e425f5, measured8542rows,205433713encoded JSON bytes, max185973bytes/row. event_log accounts for199228136bytes. The sole failing dimension was cumulative encoded scan128MiB; no row or row-count or physical/memory bound failed.
+
+This NEW full-source observer explicitly caps cumulative encoded scan at256MiB, preserving4MiB perrow,32768globalrows,128tables, all mixed source/financial/unknown row/sequence/event checks and exact per-row hash representation. It still reads/parses/hashes ONE bounded row at a time;256MiB is total encoded volume, not an allocation or network-response permission. Original physical budgets and process/allocation/preservation constraints stay unchanged. This has no financial-profile qualification. Prior strict128MiB artifacts and failed actual attempt remain unchanged.

@@ -1,0 +1,179 @@
+{
+  "encodingVersion": "EsDailyCanonical.v1",
+  "origin": "Independent Python stdlib reference; no C# encoder output",
+  "vectors": [
+    {
+      "name": "null",
+      "node": {
+        "type": "Null"
+      },
+      "expectedHex": "4e",
+      "expectedSha256": "8ce86a6ae65d3692e7305e2c58ac62eebd97d3d943e093f577da25c36988246b"
+    },
+    {
+      "name": "true",
+      "node": {
+        "type": "Boolean",
+        "value": true
+      },
+      "expectedHex": "4201",
+      "expectedSha256": "4cb1fd840b329ec808f95c7a17d95ccc8848275c382ab11e4dfabd290c068070"
+    },
+    {
+      "name": "ascii-A",
+      "node": {
+        "type": "String",
+        "value": "A"
+      },
+      "expectedHex": "530000000141",
+      "expectedSha256": "c59bfd434b51e2d6510cc92b58058fe20cd35e9bd75b648c351f2215ad8112f1"
+    },
+    {
+      "name": "utf8",
+      "node": {
+        "type": "String",
+        "value": "é😀"
+      },
+      "expectedHex": "5300000006c3a9f09f9880",
+      "expectedSha256": "a5f8c3911e75ab53cf91687a7125750e940387c6e9e3811e94da299f632c1a9d"
+    },
+    {
+      "name": "integer-zero",
+      "node": {
+        "type": "Integer",
+        "value": "0"
+      },
+      "expectedHex": "490000000130",
+      "expectedSha256": "45aafdd23fc0acf180aa3f65e724eab0e82c07f78cb73bc4f00f6453b3f21891"
+    },
+    {
+      "name": "integer-nanoseconds",
+      "node": {
+        "type": "Integer",
+        "value": "1793802780000000000"
+      },
+      "expectedHex": "490000001331373933383032373830303030303030303030",
+      "expectedSha256": "727abb44a19eacddf51e1cb60a57458ac0f00c0a672311d3c7adae57a8c38eb5"
+    },
+    {
+      "name": "decimal-zero",
+      "node": {
+        "type": "Decimal",
+        "value": "0.00"
+      },
+      "expectedHex": "440000000130",
+      "expectedSha256": "95b41de77d2e091afcd27dc1127428dc29a8be53e52ac7984ac9e045c9b27333"
+    },
+    {
+      "name": "decimal-negative-zero",
+      "node": {
+        "type": "Decimal",
+        "value": "-0.000"
+      },
+      "expectedHex": "440000000130",
+      "expectedSha256": "95b41de77d2e091afcd27dc1127428dc29a8be53e52ac7984ac9e045c9b27333"
+    },
+    {
+      "name": "decimal-exact",
+      "node": {
+        "type": "Decimal",
+        "value": "123456789012345678901234567890.1234500"
+      },
+      "expectedHex": "44000000243132333435363738393031323334353637383930313233343536373839302e3132333435",
+      "expectedSha256": "69ab71c3e2df28493a647af2bd80e4f01918dce906199f5507b98d74e3307563"
+    },
+    {
+      "name": "empty-list",
+      "node": {
+        "type": "List",
+        "value": []
+      },
+      "expectedHex": "4c00000000",
+      "expectedSha256": "40238b937ef192de936eeb1b5e134e241ed2c205cfb8420df81fafe3d50352c5"
+    },
+    {
+      "name": "empty-map",
+      "node": {
+        "type": "Map",
+        "value": {}
+      },
+      "expectedHex": "4d00000000",
+      "expectedSha256": "f1aaaed143d52fc31a96447a0bbfd3a28013c038ec18daa1e4dca9cefe1988bf"
+    },
+    {
+      "name": "utf8-key-order",
+      "node": {
+        "type": "Map",
+        "value": {
+          "😀": {
+            "type": "Integer",
+            "value": "2"
+          },
+          "": {
+            "type": "Integer",
+            "value": "1"
+          },
+          "A": {
+            "type": "Null"
+          }
+        }
+      },
+      "expectedHex": "4d000000035300000001414e5300000003ee80804900000001315300000004f09f9880490000000132",
+      "expectedSha256": "818b0fc34871ff2b954f14999ea925bf6c668268018005210be02d5fbba2f9ed"
+    },
+    {
+      "name": "Float64-0000000000000000",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "0000000000000000"
+      },
+      "expectedHex": "460000000000000000",
+      "expectedSha256": "88ad01ef80fc669857b436fdf9c83e4d60690557bf21f890b0cb8c9e3de72b59"
+    },
+    {
+      "name": "Float64-8000000000000000",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "8000000000000000"
+      },
+      "expectedHex": "468000000000000000",
+      "expectedSha256": "77d087042710da042d6e4a19b913fc5d32d521ed19141e990b62933120feb1c8"
+    },
+    {
+      "name": "Float64-7ff8000000000042",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "7ff8000000000042"
+      },
+      "expectedHex": "467ff8000000000042",
+      "expectedSha256": "223380c5ccb3b3e7dec87d7fc85ecc49662ecc5c92370946b9863bdb66785cd8"
+    },
+    {
+      "name": "Float64-7ff0000000000000",
+      "node": {
+        "type": "Float64",
+        "bitsHex": "7ff0000000000000"
+      },
+      "expectedHex": "467ff0000000000000",
+      "expectedSha256": "e0e16166106c47aa6a31866ec0c2c862471e1a381d882e4bb4accef059a727f5"
+    },
+    {
+      "name": "Float32-80000000",
+      "node": {
+        "type": "Float32",
+        "bitsHex": "80000000"
+      },
+      "expectedHex": "6680000000",
+      "expectedSha256": "8178d6a6c4d704e4f69b0928e0cc53c1193b373612254b8e7f213580a8025af0"
+    },
+    {
+      "name": "Float32-7fc00042",
+      "node": {
+        "type": "Float32",
+        "bitsHex": "7fc00042"
+      },
+      "expectedHex": "667fc00042",
+      "expectedSha256": "c018c193e24de7a9c4564227ccf7b0dc8fe38c91d19e6ed9f931e1825196e162"
+    }
+  ]
+}

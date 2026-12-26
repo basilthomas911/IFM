@@ -144,6 +144,45 @@ public sealed class EsDailyDeploymentTests
             Guard = new(), MarketPermissionPreparationRequested = true }).Execute(state));
     }
 
+    [Fact]
+    public void Prepared_configuration_commits_no_guard_calculation_or_activation_and_preserves_provenance()
+    {
+        var b=PreparedBegin();var state=new EsDailyDeploymentState();Assert.True(b.Execute(state).Success);
+        Assert.Equal(EsDailyDeploymentPhase.Requested,state.Definition!.Receipt.Phase);
+        var children=Enumerable.Range(0,b.Request.Strategies.Length+2).Select(_=>new ParameterVersionRef(Guid.NewGuid(),1,"controlled",new('a',64))).ToArray();
+        var receipt=new EsDailyDeploymentReceipt{Phase=EsDailyDeploymentPhase.ChildrenPublished,Children=children};
+        Assert.True(Advance(state,receipt).Execute(state).Success);
+        receipt=receipt with{Phase=EsDailyDeploymentPhase.PortfolioPublished,Portfolio=new(b.Request.Portfolio.ParameterSetId,1,ParameterSchemaRegistry.EsDailyPortfolioComponent,new('b',64))};
+        Assert.True(Advance(state,receipt).Execute(state).Success);
+        receipt=receipt with{Phase=EsDailyDeploymentPhase.Assigned,AssignmentId=Guid.NewGuid(),AssignmentRevision=1};
+        Assert.True(Advance(state,receipt).Execute(state).Success);
+        Assert.Null(state.Definition!.Receipt.Guard);Assert.Null(state.Definition.Receipt.Activation);
+        Assert.Equal(b.Request.PreparedConfiguration,state.Definition.Request.PreparedConfiguration);
+        Assert.Throws<ArgumentException>(()=>Advance(state,receipt with{Phase=EsDailyDeploymentPhase.Activated,SessionRevision=1}).Execute(state));
+    }
+    [Fact]
+    public void Prepared_wrong_owned_scope_and_fabricated_guard_checkpoint_are_rejected()
+    {
+        var b=PreparedBegin();Assert.Throws<ArgumentException>(()=>(b with{Request=b.Request with{PreparedConfiguration=b.Request.PreparedConfiguration! with{RunId=Guid.NewGuid()}}}).Execute(new()));
+        var state=new EsDailyDeploymentState();b.Execute(state);
+        Assert.Throws<InvalidOperationException>(()=>(b with{Request=b.Request with{PreparedConfiguration=b.Request.PreparedConfiguration! with{PreparedDataSha256=new('d',64)}}}).Execute(state));
+        Assert.Throws<ArgumentException>(()=>Advance(state,new(){Phase=EsDailyDeploymentPhase.GuardCalculated,Guard=new()}).Execute(state));
+    }
+    [Fact]
+    public void Legacy_begin_hash_retains_original_ten_slot_encoding()
+    {
+        var r=Begin().Request;var old=new EsDailyDeploymentCommands.LegacyRequest(r.SessionId,r.Portfolio,r.Strategies,r.Filter,r.GuardSetId,r.GuardVersion,r.GuardCalculation,r.Activation,r.ExpectedAssignmentRevision,r.PublishExecutionCatalog);
+        Assert.Equal(EsDailyDeploymentCommands.Hash(old),EsDailyDeploymentCommands.RequestHash(r));
+        var decoded=MessagePackSerializer.Deserialize<EsDailyDeploymentRequest>(MessagePackSerializer.Serialize(old));
+        Assert.Null(decoded.PreparedConfiguration);
+        Assert.Equal(EsDailyDeploymentCommands.Hash(old),EsDailyDeploymentCommands.RequestHash(decoded));
+    }
+    static BeginEsDailyDeploymentCommand PreparedBegin()
+    {
+        var b=Begin(true);var r=b.Request;
+        return b with{Request=r with{GuardCalculation=null!,Activation=r.Activation with{CaptureOnly=true},PreparedConfiguration=new(r.SessionId.ScopeId,1,Guid.NewGuid(),new('a',64),new('b',64),new('c',64),new(){ParameterSetId=r.GuardSetId,Version=r.GuardVersion,ForecastMonth=new(r.SessionId.Date.Year,r.SessionId.Date.Month,1)})}};
+    }
+
     static AdvanceEsDailyDeploymentCommand Advance(EsDailyDeploymentState state, EsDailyDeploymentReceipt receipt) => new()
     {
         CommandId = Guid.NewGuid(), EntityId = state.Definition!.Id, ExpectedRevision = state.Definition.Revision, Receipt = receipt,

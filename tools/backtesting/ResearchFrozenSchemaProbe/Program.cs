@@ -1,0 +1,14 @@
+using System.Collections;
+using System.Reflection;
+using System.Runtime.Loader;
+using System.Security.Cryptography;
+using System.Text.Json;
+if(args.Length!=3||File.Exists(args[2]))throw new ArgumentException("<actual frozen worker manifest> <new source case> <NEW receipt>");
+using var manifest=JsonDocument.Parse(File.ReadAllBytes(args[0]));var map=manifest.RootElement.GetProperty("AssemblySelection").EnumerateObject().ToDictionary(p=>p.Name,p=>p.Value.GetString()!,StringComparer.OrdinalIgnoreCase);
+var context=new AssemblyLoadContext("ActualFrozenResearchSchema",true);context.Resolving+=(_,name)=>map.TryGetValue(name.Name!,out var path)?context.LoadFromAssemblyPath(Path.GetFullPath(path)):null;
+var assembly=context.LoadFromAssemblyPath(map["TomasAI.IFM.Application.Contracts.Trade"]);var prefix="TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots.";
+Type T(string name)=>assembly.GetType(prefix+name,true)!;
+var json=(JsonSerializerOptions)T("EsDailySnapshotJson").GetMethod("CreateOptions")!.Invoke(null,null)!;var bytes=File.ReadAllBytes(args[1]);var value=JsonSerializer.Deserialize(bytes,T("EsDailySnapshotCase"),json)!;var limits=Activator.CreateInstance(T("EsDailyCanonicalLimits"),[128,1048576,100000])!;
+var snapshots=(IEnumerable)T("EsDailySnapshotCase").GetProperty("Snapshots")!.GetValue(value)!;var hashes=new List<string>();foreach(var snapshot in snapshots){var errors=(IEnumerable)T("EsDailyContractStructure").GetMethod("ValidateSnapshot")!.Invoke(null,[snapshot,limits])!;foreach(var error in errors)throw new InvalidDataException("Actual frozen schema: "+error);var actual=(string)T("EsDailySnapshotWire").GetMethod("Hash")!.Invoke(null,[snapshot,limits])!;var expected=(string)T("EsDailyStrategySnapshot").GetProperty("SnapshotHash")!.GetValue(snapshot)!;if(actual!=expected)throw new InvalidDataException("Actual frozen canonical hash differs");hashes.Add(actual);}
+if(hashes.Count!=4)throw new InvalidDataException("Exact four first-source targets required");
+var result=new{Schema="SP15.ActualFrozenContractCaseRead.v1",ManifestPath=Path.GetFullPath(args[0]),ManifestSha256=Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(args[0]))),ContractPath=assembly.Location,ContractSha256=Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(assembly.Location))),CasePath=Path.GetFullPath(args[1]),CaseSha256=Convert.ToHexStringLower(SHA256.HashData(bytes)),SchemaReadAccepted=true,ActualFrozenSnapshotHashes=hashes,StrategyExecuted=false,FinancialEffects=false};Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(args[2]))!);File.WriteAllText(args[2],JsonSerializer.Serialize(result,new JsonSerializerOptions{WriteIndented=true}));Console.WriteLine("Actual frozen worker contract decoded and validated4 source snapshots; no evaluator invoked.");context.Unload();

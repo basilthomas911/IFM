@@ -20,6 +20,11 @@ internal static class RegisterPortfolioFinancialServices
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Financial.Repository.CapacityFinancialProjection>();
         // Reader/rebuild support only. This does not register or activate the opt-in execution actor/profile.
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Persistence.EsDailyStandingGrantStore>();
+        // Retirement is an existing financial recovery owner; resolving it does not
+        // register execution actors, issue a grant or enable a submission profile.
+        services.AddSingleton(provider => new TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Persistence.EsDailyStandingGrantRetirement(
+            provider.GetRequiredService<TomasAI.IFM.Application.Storage.EventSourceDb.IPostgresEventTransaction>(),
+            provider.GetRequiredService<SimpleInjector.Container>().GetInstance<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>()));
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Financial.Repository.FinancialAuthorityProjection>();
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Financial.Repository.PortfolioOrderCompositionProjection>();
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Financial.Repository.FinancialReadProjectionRebuilder>();

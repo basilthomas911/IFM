@@ -1,0 +1,41 @@
+{
+  "encodingVersion": "EsDailyCanonical.v1",
+  "vectors": [
+    {
+      "namespace": "SyntheticControlled.SP02",
+      "evaluationScopeId": "morning-bull-profit.v1",
+      "originalTriggerId": "043f674a-bb68-4ed4-80d5-39f20f695521",
+      "strategyCode": "MorningBull",
+      "evaluationId": "esdaily.eval.v1:80f72f25e072aaa6bf62319c94c78dc0dc981c1146e5db2e6c4626a43a5c9afe",
+      "snapshotId": "esdaily.snapshot.v1:e0da18ea5ffcb0ccb02a45f7fb7c0df2a055b5a4a8b37a005d5a78c83f05d5fb",
+      "groupId": "esdaily.group.v1:a8b82544c83caa5e0b3dbe3a62fe4fa3849aafebc65287e93475b1f962793c38"
+    },
+    {
+      "namespace": "SyntheticControlled.SP02",
+      "evaluationScopeId": "morning-bull-profit.v1",
+      "originalTriggerId": "043f674a-bb68-4ed4-80d5-39f20f695521",
+      "strategyCode": "MorningBear",
+      "evaluationId": "esdaily.eval.v1:1d6c849b0ca8aa06b95f176179f2bce4a977558725e8137f324e43f691c77fe2",
+      "snapshotId": "esdaily.snapshot.v1:359151beb8eb941fc21279eff2ad26ca1245d8cc09968b9b86026ec75ef3eeb3",
+      "groupId": "esdaily.group.v1:a8b82544c83caa5e0b3dbe3a62fe4fa3849aafebc65287e93475b1f962793c38"
+    },
+    {
+      "namespace": "SyntheticControlled.SP02",
+      "evaluationScopeId": "morning-bull-profit.v1",
+      "originalTriggerId": "043f674a-bb68-4ed4-80d5-39f20f695521",
+      "strategyCode": "AfternoonBullFade",
+      "evaluationId": "esdaily.eval.v1:b4b8f220502848f0956a4c8623da617c067fa6a9f3c3af9ed0f4760d6814bbd8",
+      "snapshotId": "esdaily.snapshot.v1:2c63e9aa133a12b5889d1fb0a6140ecc759bbae1edd6725f2a30a812de303719",
+      "groupId": "esdaily.group.v1:a8b82544c83caa5e0b3dbe3a62fe4fa3849aafebc65287e93475b1f962793c38"
+    },
+    {
+      "namespace": "SyntheticControlled.SP02",
+      "evaluationScopeId": "morning-bull-profit.v1",
+      "originalTriggerId": "043f674a-bb68-4ed4-80d5-39f20f695521",
+      "strategyCode": "AfternoonBearExtension",
+      "evaluationId": "esdaily.eval.v1:94516974902a268d24bd7e8d3ae53729da6ebca3b8f720e525fffba4791da537",
+      "snapshotId": "esdaily.snapshot.v1:cc86733575684f84d7343b4ada2873e4d6838aa378a990df63a848a8d6841331",
+      "groupId": "esdaily.group.v1:a8b82544c83caa5e0b3dbe3a62fe4fa3849aafebc65287e93475b1f962793c38"
+    }
+  ]
+}

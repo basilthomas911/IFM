@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "metrics": [
+    {
+      "id": "example",
+      "sourceRole": "example",
+      "unit": "USD",
+      "aggregation": "Sum",
+      "missingEvidence": "Fail",
+      "currency": "USD",
+      "financialRole": "RealizedPnl"
+    }
+  ],
+  "grouping": "NormalOpeningStrategyPosition",
+  "sideClassification": "OpeningStrategyExposure",
+  "periodAssignment": "ExchangeValueDate",
+  "periods": [
+    "Daily",
+    "Monthly",
+    "WholeRun"
+  ],
+  "netResult": "ClosedTradeNetRealizedAfterAttributedFees",
+  "winRate": "WinsOverClosedTradesIncludingBreakEven",
+  "averageWinLoss": "SignedNetTotalsOverRespectiveCount",
+  "emptyDenominator": "NotAvailable",
+  "moneyRounding": "NormalOwningPolicy",
+  "nonTradingCashFlows": "ExcludeFromTradingPnl",
+  "points": {
+    "unit": "PerContract",
+    "instrumentRequired": true,
+    "multiplierRequired": true,
+    "quantityRequired": true,
+    "aggregation": "SameInstrumentAndUnitOnly"
+  },
+  "equity": {
+    "realizedLabel": "example",
+    "markedLabel": "example",
+    "periodOpening": "QualifiedOpeningEquity",
+    "flowConvention": "AdjustExternalFlows",
+    "fees": "DeductAttributedFees",
+    "highWatermark": "PriorQualifiedEquity",
+    "drawdown": "MaximumZeroPriorHighWaterMinusCurrentQualifiedEquity",
+    "missingMarks": "UnavailableNoInterpolation"
+  }
+}

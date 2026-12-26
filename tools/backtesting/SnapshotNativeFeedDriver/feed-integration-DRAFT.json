@@ -1,0 +1,23 @@
+{
+  "schema": "IFM.SP16.NativeCausalFeedRecipeDraft.v1",
+  "rootAdmitted": false,
+  "runtimeProfileEnabled": false,
+  "brokerRoute": "NonExecuting",
+  "workload": "DailyFuturesOnly.ES.v1",
+  "sourceOrder": "IFM.Replay.AvailabilityPrioritySourceOrdinal.v1",
+  "nativeDispatcher": "ExistingNativeReplayFrameDispatcher",
+  "preparationReuse": "RequiredQualifiedImmutablePreparedFamilies",
+  "sourceOwnerGates": {
+    "authenticatedNativeChildAndApplyAck": false,
+    "originalPrefixAndCheckpoint": false,
+    "realIndicatorEmaAtrAndGeneratedCompletion": false,
+    "independentObservedFeedHealth": false,
+    "normalPreparationCalendarGuardH2": false,
+    "normalFourTargetCaptureAndFiveOperatorWorkflow": false,
+    "ownedPostgresNatsSdkAndAccessAudit": false,
+    "originalPhysicalAttemptBudgetAndFinalCut": false
+  },
+  "optionalDisplayWorkload": ["ESCharts", "VXCharts", "MarketOutlook"],
+  "financialEffects": false,
+  "scope": "Component implementation only. Existing preflight/worker native-feed rejection remains unchanged. Controlled epoch tests are not Rust/native, feed readiness or financial proof."
+}

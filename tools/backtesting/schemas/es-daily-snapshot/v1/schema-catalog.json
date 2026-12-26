@@ -1,0 +1,21 @@
+{
+  "schema": "EsDailySchemaCatalog.v1",
+  "major": 1,
+  "minor": 0,
+  "encodingVersion": "EsDailyCanonical.v1",
+  "schemas": [
+    "EsDailyOperatorResult.schema.json",
+    "EsDailyPreparationManifest.schema.json",
+    "EsDailySelectionCandidateAssessment.schema.json",
+    "EsDailySelectionGroupEvidence.schema.json",
+    "EsDailySnapshotCase.schema.json",
+    "EsDailyStrategyEvaluationFinalized.schema.json",
+    "EsDailyStrategyEvaluationIncidentRecorded.schema.json",
+    "EsDailyStrategyPipelineDecisionRecorded.schema.json",
+    "EsDailyStrategySelectionGroupResolved.schema.json",
+    "EsDailyStrategySignalDecisionRecorded.schema.json",
+    "EsDailyStrategySnapshot.schema.json",
+    "EvaluateEsDailyStrategySnapshotCommand.schema.json"
+  ],
+  "compatibility": "Exact 1.0 only. Additive minor metadata needs explicit compatibility declaration and retained canonical extension data. Unknown versions are technical incompatibility; never NoTrade. Upcasts must be pure lossless transformations retaining original hash/content."
+}

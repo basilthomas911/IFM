@@ -1,0 +1,7 @@
+using Ifm.SnapshotNativeJournalControllerObservation;
+public class ObservationBoundTests {
+ [Fact]public void Exact_declared_limits_still_accept(){NativeJournalObservationBounds.Require("public.event_log",32768,4194304,134217728-4194304,false);}
+ [Theory][InlineData(32769,1,0,false,"GlobalRowCount")][InlineData(1,4194305,0,false,"RowBytes")][InlineData(1,4194304,134217728-4194303,false,"AggregateBytes")][InlineData(1,1,0,true,"NullPayload")][InlineData(1,-1,0,false,"InvalidRowLength")]
+ public void Same_rejected_dimensions_have_precise_immutable_metrics(long rows,long rowBytes,long total,bool absent,string expected){var e=Assert.Throws<InvalidDataException>(()=>NativeJournalObservationBounds.Require("public.event_log",rows,rowBytes,total,absent));Assert.Equal(expected,e.Data["Dimension"]);Assert.Equal("public.event_log",e.Data["Table"]);Assert.Equal(rows,e.Data["GlobalRows"]);Assert.Equal(rowBytes,e.Data["RowBytes"]);Assert.Equal(total,e.Data["TotalBefore"]);Assert.Equal(total+rowBytes,e.Data["TotalAfter"]);Assert.Equal(absent,e.Data["NullPayload"]);}
+ [Fact]public void Metadata_query_transfers_only_scalar_counts_and_sizes_with_quoted_identifiers(){var sql=NativeJournalObservationBounds.MetadataOnlySql("public","events\"quoted");Assert.Contains("FROM \"public\".\"events\"\"quoted\"",sql);Assert.DoesNotContain("THEN to_jsonb",sql);Assert.Contains("count(*)::bigint",sql);Assert.Contains("max(octet_length",sql);Assert.Contains("sum(octet_length",sql);}
+}

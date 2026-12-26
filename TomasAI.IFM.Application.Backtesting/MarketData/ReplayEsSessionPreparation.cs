@@ -9,7 +9,12 @@ namespace TomasAI.IFM.Application.Backtesting.MarketData;
 /// <summary>Publishes the frozen native ES definition only after its normal
 /// rollover assignment is committed. This is reference preparation, not strategy
 /// activation. The run store supplies its existing optimistic concurrency fence.</summary>
-public sealed class ReplayEsSessionPreparation : IReplayClockBinding, IDisposable
+public interface IReplaySessionPreparation : IReplayClockBinding, IDisposable
+{
+    Task<FuturesContractV3ReadModel[]> PrepareAsync(DateOnly valueDate, CancellationToken token);
+}
+
+public sealed class ReplayEsSessionPreparation : IReplaySessionPreparation
 {
     readonly ReplayTimeProvider clock;
     readonly DateOnly date;

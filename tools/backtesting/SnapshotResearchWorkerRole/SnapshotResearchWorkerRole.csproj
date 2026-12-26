@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><AssemblyName>SnapshotWorker</AssemblyName><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><Frozen>../../../.artifacts/research-parity/corpus-runner-readiness-v31d</Frozen></PropertyGroup>
+  <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App"/><Reference Include="$(Frozen)/*.dll" Exclude="$(Frozen)/SnapshotWorker.dll"/><Compile Include="../SnapshotWorker/*.cs" Link="ExistingWorker/%(Filename)%(Extension)"/></ItemGroup>
+</Project>

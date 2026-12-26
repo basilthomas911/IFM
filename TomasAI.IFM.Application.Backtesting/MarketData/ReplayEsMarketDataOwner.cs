@@ -11,11 +11,20 @@ using TomasAI.IFM.Framework.MarketData.DataBento;
 using TomasAI.IFM.Framework.MarketData.DataBento.TickAggregation.Contracts;
 using TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine;
 using TomasAI.IFM.Shared.MarketData.Contracts.TickAggregation;
+using TomasAI.IFM.Application.MarketData.Contracts.Historical;
+using TomasAI.IFM.Application.MarketData.Historical;
 
 namespace TomasAI.IFM.Application.Backtesting.MarketData;
 
 public sealed record ReplayLocalFile(string Path, long Bytes, string Sha256);
 public sealed record ReplayWarmupDependency(ReplayLocalFile Original, ReplayWarmupBarSource Prepared);
+
+public sealed record ReplayCompanionFuture(ReplayLocalFile OriginalDefinitions, ReplayDefinitionSource Definitions,
+    ReplayLocalFile OriginalWarmup, ReplayWarmupBarSource Warmup, IReadOnlyList<ReplayMbp10Archive> MarketArchives,
+    string Contract, string ProviderSymbol, uint Instrument, ushort Publisher, IReadOnlyList<ReplayWarmupDependency>? AdditionalWarmup = null);
+public sealed record ReplayHistoricalPackage(string PackageRoot, ReplayHistoricalProviderInput[] Inputs,
+    DatabentoHistoricalSeriesProfile[] Profiles);
+public sealed record ReplayHistoricalServiceBinding(Func<IMarketDataHistoricalApi> Api, Func<HistoricalDataLoader> Loader);
 
 /// <summary>Run-owned reference persistence and publication, supplied by the
 /// worker composition rather than resolved from Development defaults.</summary>
@@ -43,7 +52,8 @@ public sealed record ReplayEsDataset(int Version, ReplayLocalFile NativeLibrary,
     ReplayLocalFile? EconomicCalendar = null,
     DateTimeOffset? InitializationPublicationStartUtc = null,
     IReadOnlyList<ReplayLocalFile>? AdditionalEconomicCalendars = null,
-    ReplayLocalFile? ReplayExecutable = null);
+    ReplayLocalFile? ReplayExecutable = null, IReadOnlyList<ReplayCompanionFuture>? CompanionFutures = null, ReplayHistoricalPackage? Historical = null,
+    ReplayReferenceDataPackage? ReferenceData = null);
 
 /// <summary>One provider-free market-data lifetime. Prepares genuine metadata,
 /// seed sources and a quiet native book, then feeds the normal publication and
@@ -61,7 +71,7 @@ public sealed partial class ReplayEsMarketDataOwner : IAsyncDisposable
 
     readonly object sync = new();
     readonly ReplayEsDataset dataset;
-    readonly ReplayEsSessionPreparation? sessionPreparation;
+    readonly IReplaySessionPreparation? sessionPreparation;
     readonly ReplayEsCommittedSubscriptions? subscriptions;
 
     /// <summary>Final evidence must read the same store used to realize business intent.</summary>
@@ -76,9 +86,9 @@ public sealed partial class ReplayEsMarketDataOwner : IAsyncDisposable
     readonly Func<bool> initializationReady;
     readonly NativeMarketDataRuntime? decoder;
     readonly IReplayMarketEpoch native;
-    readonly ReplayMbp10ArchiveSource source;
+    readonly IReplayMarketInputSource source;
     readonly ReplayMarketState market;
-    readonly ReplayFuturesPublicationSink publication;
+    readonly IReplayApplicationPublicationSink publication;
     readonly ReplayCalibrationSourceAdmission? calibration;
     readonly ReplayInitialHistoryReceipt initialHistory;
     readonly VerifiedReplayArchive library;
@@ -87,10 +97,16 @@ public sealed partial class ReplayEsMarketDataOwner : IAsyncDisposable
     Task? initializing;
     Task? disposing;
     public RustMarketDataApi Api { get; }
+    public ReplayFuturesApplicationServices ApplicationAdapter => continuationDependencies.Application;
+    public ReplaySeedHostServices HostAdapter => continuationDependencies.Host;
+    public ReplayRawFuturesArchiveReader? RawArchiveReads { get; private set; }
     public ReplayBusinessScheduler BusinessSchedule { get; }
     public ReplayStageTimings? StageTimings { get; }
     public ulong InitialHistoryInputs => initialHistory.NativeInputs;
     public ReplayPreparedDefinitions PreparedDefinitions { get; }
+    public IReadOnlyList<ReplayPreparedDefinitions> PreparedUniverseDefinitions { get; private set; }
+    public void BindProductCatalog(TomasAI.IFM.Application.MarketData.Contracts.ITradeStrategySymbolCatalog catalog)
+        => continuationDependencies.Application.BindProductCatalog(catalog);
     public void BindDatasetAdmission(TomasAI.IFM.Application.MarketData.Databento.Resiliency.DatasetWorkerAdmissionRegistry registry,
         TomasAI.IFM.Application.MarketData.Databento.Resiliency.DatasetWorkerAdmission identity)
         => continuationDependencies.Application.BindDatasetAdmission(registry, identity);
@@ -111,9 +127,9 @@ public sealed partial class ReplayEsMarketDataOwner : IAsyncDisposable
     ReplayEsMarketDataOwner(ReplayEsDataset dataset, ReplayTimeProvider clock, ReplayCausalBarrier barrier,
         ReplayCausalWorkRegistry registry, ITickAggregationEventPublisher publisher, ITickLiveRouter router,
         Func<bool> businessReady, NativeMarketDataRuntime? decoder, IReplayMarketEpoch native,
-        ReplayMbp10ArchiveSource source, ReplayMarketState market, ReplayFuturesPublicationSink publication,
+        IReplayMarketInputSource source, ReplayMarketState market, IReplayApplicationPublicationSink publication,
         ReplayInitialHistoryReceipt initialHistory, VerifiedReplayArchive library, RustMarketDataApi api,
-        ReplayEsSessionPreparation? sessionPreparation, ReplayEsCommittedSubscriptions? subscriptions,
+        IReplaySessionPreparation? sessionPreparation, ReplayEsCommittedSubscriptions? subscriptions,
         ReplayPreparedDefinitions definitions, Func<bool> initializationReady, ReplayEsContinuationDependencies continuationDependencies, ReplayCalibrationSourceAdmission? calibration, ReplayStageTimings? stageTimings)
     {
         (this.dataset, this.clock, this.barrier, this.registry, this.publisher, this.router, this.businessReady,
@@ -125,6 +141,7 @@ public sealed partial class ReplayEsMarketDataOwner : IAsyncDisposable
         this.sessionPreparation = sessionPreparation;
         this.subscriptions = subscriptions;
         PreparedDefinitions = definitions;
+        PreparedUniverseDefinitions = Array.AsReadOnly(new[] { definitions });
         this.initializationReady = initializationReady;
         this.continuationDependencies = continuationDependencies;
         this.calibration = calibration;
@@ -137,13 +154,20 @@ public sealed partial class ReplayEsMarketDataOwner : IAsyncDisposable
         ReplayEsReferencePersistence? references = null, ReplayEsSubscriptionPersistence? subscriptionPersistence = null,
         ReplayEsCompositionPersistence? compositionPersistence = null,
         TomasAI.IFM.Domain.Trade.Shared.Recovery.ITradeFeedRecoveryStore? tradeRecovery = null,
-        Func<bool>? initializationReady = null, IReplayNativeServices? replayNativeServices = null, ReplayQuoteProjectionSettings? quoteProjection = null, ReplayCalibrationSourceAdmission? calibration = null, ReplayStageTimings? stageTimings = null)
+        Func<bool>? initializationReady = null, IReplayNativeServices? replayNativeServices = null, ReplayQuoteProjectionSettings? quoteProjection = null, ReplayCalibrationSourceAdmission? calibration = null, ReplayStageTimings? stageTimings = null,
+        Func<MarketDataLane, IReplayNativeServices>? nativeLaneFactory = null, ReplayHistoricalServiceBinding? historical = null,
+        Func<TomasAI.IFM.Application.MarketData.TradeStrategySymbols.InstrumentDefinitionRefresh>? referenceRefresh = null,
+        ReplayReferenceServiceBinding? referenceData = null)
     {
         ArgumentNullException.ThrowIfNull(dataset); ArgumentNullException.ThrowIfNull(clock);
         ArgumentNullException.ThrowIfNull(registry); ArgumentNullException.ThrowIfNull(publisher);
         ArgumentNullException.ThrowIfNull(pool); ArgumentNullException.ThrowIfNull(liveTickSink);
         ArgumentNullException.ThrowIfNull(ledger); ArgumentNullException.ThrowIfNull(emulatorClock);
         ArgumentNullException.ThrowIfNull(businessReady);
+        if (dataset.CompanionFutures is { Count: > 0 })
+            return await PrepareUniverseAsync(dataset, clock, barrier, registry, publisher, pool, liveTickSink, ledger, emulatorClock,
+                businessReady, maximumQuoteAge, originalPhysicalBudget, physicalCancellation, references, subscriptionPersistence,
+                compositionPersistence, tradeRecovery, initializationReady, replayNativeServices, quoteProjection, calibration, stageTimings, nativeLaneFactory, historical, referenceRefresh, referenceData).ConfigureAwait(false);
         registry.RequireBinding(clock, barrier); ledger.VerifyBacktestingClock(emulatorClock);
         quoteProjection?.Validate();
         if (publisher is not IReplayTickAggregationEventPublisher { JoinsSourceFrame: true } joined
@@ -250,7 +274,8 @@ public sealed partial class ReplayEsMarketDataOwner : IAsyncDisposable
                 dataset.BusinessStartUtc, originalPhysicalBudget, physicalCancellation, dataset.InitializationPublicationStartUtc).ConfigureAwait(false);
             var application = catalog is not null ? new ReplayFuturesApplicationServices(catalog, market, clock, dataset.ValueDate, maximumQuoteAge)
                 : new ReplayFuturesApplicationServices(new Dictionary<string, TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel> { [dataset.Contract] = model },
-                    new Dictionary<string, uint> { [dataset.Contract] = dataset.Instrument }, market, clock, dataset.ValueDate, maximumQuoteAge);
+                    new Dictionary<string, uint> { [dataset.Contract] = dataset.Instrument }, market, clock, dataset.ValueDate, maximumQuoteAge,
+                    new Dictionary<string,int>{{"GLBX.MDP3",(replayNativeServices as IReplayNativeProcessIdentity)?.ProcessId??0}});
             await AdmitPreparedCoreRouteAsync(application, clock, dataset.ValueDate, dataset.Contract).ConfigureAwait(false);
             if (references is not null)
                 sessionPreparation = new(clock, dataset.ValueDate, model, references.Store, references.Registrations);
@@ -259,7 +284,8 @@ public sealed partial class ReplayEsMarketDataOwner : IAsyncDisposable
             var composition = compositionPersistence is null ? null : new ReplayEsCompositionPreparation(clock, barrier, application,
                 compositionPersistence.Preparations, compositionPersistence.Plans, model, dataset.ValueDate, businessReady);
             var hostServices = new ReplaySeedHostServices(clock, [warmup], calendar, sessionPreparation, subscriptions, application, composition, tradeRecovery,
-                () => !businessReady() && clock.GetUtcNow() == initial.ReadyAtUtc ? initial.InitializationSeedCutoffUtc : null);
+                () => !businessReady() && clock.GetUtcNow() == initial.ReadyAtUtc ? initial.InitializationSeedCutoffUtc : null,
+                historical: historical?.Api, historyLoader: historical?.Loader, referenceRefresh: referenceRefresh, referenceData: referenceData);
             api = new(application, hostServices, MarketDataRecoveryOwnership.FileReplay);
             // Leave feed lifecycle authority with the normal typed startup path.
             // Preparing a private native book must not silently start the API feed.
@@ -326,7 +352,7 @@ public sealed partial class ReplayEsMarketDataOwner : IAsyncDisposable
         registry.RequireFrames();
         continuationDependencies.ProjectionAdmission.Admit();
         var dispatcher = new NativeReplayFrameDispatcher(clock, barrier, native, market, source.SourceBindings,
-            (_, frame, token) => BusinessSchedule.DispatchDueAsync(frame, token), registry, initialHistory, publication, StageTimings);
+            (_, frame, token) => BusinessSchedule.DispatchDueAsync(frame, token), registry, initialHistory, publication, StageTimings, RawArchiveReads is { } rawReads ? rawReads.ObserveApplied : null);
         var coordinator = new ReplayCoordinator<ReplayMarketFrame>(clock.Identity, clock, barrier, dispatcher, stallBudget, registry, StageTimings);
         return await coordinator.RunAsync(source.ReadRange(dataset.BusinessStartUtc, dataset.BusinessExclusiveEndUtc, readBudget),
             dataset.BusinessExclusiveEndUtc, stop.Token, stopAdmission).ConfigureAwait(false);
@@ -352,7 +378,8 @@ public sealed partial class ReplayEsMarketDataOwner : IAsyncDisposable
             try{await range.WaitAsync(TimeSpan.FromSeconds(20),TimeProvider.System,CancellationToken.None).ConfigureAwait(false);}
             catch when(range.IsCompleted){}
         }
-        router.Deactivate(dataset.Contract);
+        foreach (var contract in new[] { dataset.Contract }.Concat(dataset.CompanionFutures?.Select(companion => companion.Contract) ?? []))
+            router.Deactivate(contract);
         BusinessSchedule.Dispose();
         await Api.DisposeAsync().ConfigureAwait(false);
         if(continuousSession is not null)await continuousSession.DisposeAsync().ConfigureAwait(false);

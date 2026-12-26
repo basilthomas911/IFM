@@ -1,0 +1,9 @@
+# Cancellation-only owned source probe
+
+Use a NEW controller/recipe; keep the full1710 source recipe and original seals unchanged. Select the same qualified root, messaging, driver, source owner and original resource profile. Declare `DiagnosticCallerCancellation.v1`, requested progress delta20, `FullSourceAcceptance=false` and all financial flags false.
+
+In controller RunSourceAsync create a linked **caller** CTS from sourceOwner.AdmissionToken. Pass caller.Token to the existing actual operation; do not replace the original owner or cleanup token. Start ObserveAsync(sourceOwner, caller, actualOperation,20) immediately after obtaining the actual task, before startup/firstACK. The qualified full-source owner has exactly one progress witness: ActualNativeJournalAck, recorded only after the original native/journal ACK returns. This helper observes that original revision; it neither increments progress nor declares a journal row.
+
+Await the actual operation and the observer separately while retaining both outcomes. OCE caused by this caller is expected cancellation, not FullSourcePassed. Preserve the trigger receipt, actual partial command/journal/ACK receipts, complete original supervision and cleanup/secondary failures. Actual source/actor/native joins and independently authenticated preservation, retirement and OS PID/port absence are required; the trigger receipt alone proves none of them. A source fault before threshold remains a source failure. A watchdog/fence/resource failure must not be relabeled caller cancellation. Do not permit an incomplete/no-finance observation to become financial-absence success.
+
+The helper uses no new I/O, no TTL/auth cache, no budget changes, no production business injection, and cannot create/renew a supervision owner. Polling is5ms under the caller's declared original phase/deadlines; cancelling monitorStop aborts only observation. Root owns infrastructure invocation and independent terminal review.

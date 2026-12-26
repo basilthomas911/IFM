@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net11.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><IsPackable>false</IsPackable><IsTestProject>true</IsTestProject></PropertyGroup>
-  <ItemGroup><None Include="../test-support/backtesting-outbox/*.json" Link="Fixtures/Outbox/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../TomasAI.IFM.Application.Backtesting.RunHost/TomasAI.IFM.Application.Backtesting.RunHost.csproj" /><None Include="../test-support/backtesting-outbox/*.json" Link="Fixtures/Outbox/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+  <ItemGroup><None Include="../TomasAI.IFM.Application.MarketData.Rust/qualification/ContextWireBridge/contexts.json" Link="Fixtures/NativeOptions/contexts.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../TomasAI.IFM.Application.Backtesting/TomasAI.IFM.Application.Backtesting.csproj" />
     <ProjectReference Include="../TomasAI.IFM.Application.Backtesting.Control/TomasAI.IFM.Application.Backtesting.Control.csproj" />

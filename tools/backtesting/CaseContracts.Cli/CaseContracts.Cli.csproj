@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../TomasAI.IFM.Application.Backtesting.CaseAccess/TomasAI.IFM.Application.Backtesting.CaseAccess.csproj" />
+    <ProjectReference Include="../../../TomasAI.IFM.Application.Backtesting.CaseContracts/TomasAI.IFM.Application.Backtesting.CaseContracts.csproj" />
+    <ProjectReference Include="../../../TomasAI.IFM.Application.Backtesting.CaseCoverage/TomasAI.IFM.Application.Backtesting.CaseCoverage.csproj" />
+    <ProjectReference Include="../../../TomasAI.IFM.Application.Backtesting.CaseCoverage.NormalBridge/TomasAI.IFM.Application.Backtesting.CaseCoverage.NormalBridge.csproj" />
+    <ProjectReference Include="../../../TomasAI.IFM.Application.Backtesting.CaseBindings/TomasAI.IFM.Application.Backtesting.CaseBindings.csproj" />
+  </ItemGroup>
+</Project>

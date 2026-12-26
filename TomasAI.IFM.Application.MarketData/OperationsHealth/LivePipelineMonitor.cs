@@ -4,6 +4,7 @@ using TomasAI.IFM.Application.MarketData.Databento.Resiliency;
 using TomasAI.IFM.Domain.MarketData.Shared.ViewModels;
 using TomasAI.IFM.Shared.StatusConsole;
 using TomasAI.IFM.Shared.StatusConsole.ServiceApi;
+using TomasAI.IFM.Shared.EventModelActor.Contracts;
 
 namespace TomasAI.IFM.Application.MarketData.OperationsHealth;
 /// <summary>
@@ -11,7 +12,8 @@ namespace TomasAI.IFM.Application.MarketData.OperationsHealth;
 /// confirmation window. Downstream failures receive a one-minute confirmation window and
 /// are recovered through their own lifecycle owner.
 /// </summary>
-public sealed class LivePipelineMonitor(ILivePipelineProbe probe, TimeProvider time, ILogger<LivePipelineMonitor> logger, LivePipelineEvidence? evidence = null, IStatusConsoleWriter? statusConsole = null, LivePipelineMonitorOptions? configuredOptions = null) : BackgroundService
+public sealed class LivePipelineMonitor(ILivePipelineProbe probe, TimeProvider time, ILogger<LivePipelineMonitor> logger, LivePipelineEvidence? evidence = null, IStatusConsoleWriter? statusConsole = null, LivePipelineMonitorOptions? configuredOptions = null,
+    IReplayBusinessScheduler? replayScheduler=null) : BackgroundService
 {
     static readonly TimeSpan DownstreamRecoveryDelay = TimeSpan.FromMinutes(1);
     readonly LivePipelineMonitorOptions options = (configuredOptions ?? new()).Validate();
@@ -448,10 +450,8 @@ public sealed class LivePipelineMonitor(ILivePipelineProbe probe, TimeProvider t
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await CheckOnceAsync(stoppingToken).ConfigureAwait(false);
-        using var timer = new PeriodicTimer(TimeSpan.FromMinutes(1), time);
-        while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
-            await CheckOnceAsync(stoppingToken).ConfigureAwait(false);
+        await JoinedBusinessSchedule.RunAsync(nameof(LivePipelineMonitor),TimeSpan.FromMinutes(1),time,replayScheduler,
+            async token=>await CheckOnceAsync(token).ConfigureAwait(false),stoppingToken).ConfigureAwait(false);
     }
 
     sealed record DownstreamRecovery(DateTime UnhealthySinceUtc, int Attempts, DateTime? LastAttemptUtc, string State, string? LastError);

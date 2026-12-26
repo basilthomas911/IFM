@@ -1,0 +1,47 @@
+{
+  "schema": "EsDailyFutureScenario.v1",
+  "classification": "SyntheticControlled",
+  "tradingAuthorized": false,
+  "sourceOracleSha256": "a890dfa4a23ef558d68f1bb8308af2f100e1b7c8a641a05747fed32fac968e38",
+  "openingSnapshotArtifact": "morning-bull-profit.opening-group.json",
+  "records": [
+    {
+      "recordKind": "Quote",
+      "recordOrdinal": "1408",
+      "providerSequence": "1407",
+      "eventNs": "1793802780020000000",
+      "availableNs": "1793802780020001000",
+      "tradePrice": "0",
+      "bid": "6002",
+      "ask": "6002.25",
+      "originalRecordSha256": "3324f3bc5a10fe6c356cdae438b56897b69407f6c517e4bb8524e79de5ddbf7f"
+    },
+    {
+      "recordKind": "Trade",
+      "recordOrdinal": "1469",
+      "providerSequence": "1467",
+      "eventNs": "1793802840000000000",
+      "availableNs": "1793802840000001000",
+      "tradePrice": "6010.25",
+      "bid": "6010",
+      "ask": "6010.25",
+      "originalRecordSha256": "8ab36a5eed01af35b9b688f4d1fc3bca7e065ed79fad6fe330cbcd7dab1d7e4d"
+    },
+    {
+      "recordKind": "Quote",
+      "recordOrdinal": "1471",
+      "providerSequence": "1467",
+      "eventNs": "1793802840040000000",
+      "availableNs": "1793802840040001000",
+      "tradePrice": "0",
+      "bid": "6010.25",
+      "ask": "6010.5",
+      "originalRecordSha256": "b4d93647c68f0521f69e6bbff05d6306ec172b9ecfc1f22882c4b1623b0f5970"
+    }
+  ],
+  "barriers": [
+    "Opening workflow and single-actor handoff completed before opening executable quote admission",
+    "Native exit observation reaches monitoring owner before closing executable quote admission"
+  ],
+  "financialOutputsInjected": false
+}

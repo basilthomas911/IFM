@@ -1,0 +1,10 @@
+import json,pathlib,hashlib,shutil,sys
+repo=pathlib.Path(__file__).resolve().parents[3];root=pathlib.Path(sys.argv[1]).resolve() if len(sys.argv)>1 else pathlib.Path((repo/'.artifacts/sp11b/normal-owner-active-materialization-v2.txt').read_text().strip())
+def pin(p):
+ p=p.resolve();b=p.read_bytes();return dict(Path=str(p),Bytes=len(b),Sha256=hashlib.sha256(b).hexdigest())
+base=repo/'.artifacts/sp11a/bootstrap-candidate-v13-20261220T0015387538112Z';old=json.loads((base/'root-admission-SnapshotDecision-v13.json').read_text())
+tools=root/'tools/console-signal';tools.mkdir(parents=True)
+for name in ('CaseResource.ConsoleSignal.exe','CaseResource.ConsoleSignal.dll','CaseResource.ConsoleSignal.deps.json','CaseResource.ConsoleSignal.runtimeconfig.json'):shutil.copyfile(repo/'tools/backtesting/CaseResource.ConsoleSignal/bin/Debug/net11.0'/name,tools/name)
+pg=repo/'.artifacts/blocker-resolution/tools/postgresql-18.7-1/server/pgsql/bin'
+a=dict(Version=1,Contract='NormalAuditOwnerAdmission.v1',RootAdmitted=False,OwnerPackage=pin(root/'owner/runtime-component-normal.json'),ChildPackage=pin(root/'child/runtime-component-normal.json'),ComponentProfile=pin(root/'inputs/component-profile.json'),SourceArtifact=pin(repo/'.artifacts/sp11b/normal-audit-package-v1/20261219T2358578233120Z/inputs/committed-sources.json'),AdministrativeResources=old['AdministrativeResources'],PostgresInitializer=pin(repo/'tools/backtesting/Invoke-W04PrivatePostgres.ps1'),Infrastructure=dict(Nats=pin(repo/'.artifacts/blocker-resolution/tools/nats-2.11.0/nats-server-v2.11.0-windows-amd64/nats-server.exe'),ConsoleSignal=pin(tools/'CaseResource.ConsoleSignal.exe'),ConsoleDependencies=[pin(tools/name) for name in ('CaseResource.ConsoleSignal.dll','CaseResource.ConsoleSignal.deps.json','CaseResource.ConsoleSignal.runtimeconfig.json')],PostgresDump=pin(pg/'pg_dump.exe'),PostgresRestore=pin(pg/'pg_restore.exe')),InputRoot=str(repo),NormalEnvironment='Development')
+p=root/'normal-owner-admission-DRAFT.json';assert not p.exists();p.write_text(json.dumps(a,indent=2)+'\n');print(json.dumps(pin(p),indent=2))

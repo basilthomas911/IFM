@@ -23,6 +23,26 @@ public sealed class EsDailyPaperRoute(EsDailyExecutionGrant grant, EsDailyExecut
     internal void Adopt(EsDailyExecutionSession recovered) => Volatile.Write(ref ownerSession,recovered);
 
     readonly ConcurrentDictionary<(Guid,long),Lazy<Task<EsDailySubmissionResult>>> receipts = new();
+    /// <summary>Recover an original snapshot submission from its durable reservation/outcome. Does not dispatch or create a legacy workflow view.</summary>
+    public async Task<EsDailySubmissionResult> RecoverSnapshotReceiptAsync(Guid receipt,Guid technicalDecisionId,string evaluationId,CancellationToken token)
+    {
+        var reads=sources??throw new IOException("ES_DAILY.RECEIPT_SOURCE_UNAVAILABLE");
+        var reserved=await TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Persistence.EsDailyExecutionEventStore.FindReservationAsync(reads,grant.Lane,receipt,Guid.Empty,token).ConfigureAwait(false);
+        var outcome=reserved is null?null:await TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Persistence.EsDailyExecutionEventStore.ReadOutcomeAsync(reads,grant.Lane,reserved,token).ConfigureAwait(false);
+        if(receipt==Guid.Empty||technicalDecisionId==Guid.Empty||reserved?.Proposal is not {} proposal||reserved.Hold is not{IsClosing:false} hold||
+            reserved.OwnerGeneration!=grant.OwnerGeneration||outcome?.Transition is not(EsDailyExecutionTransition.Accepted or EsDailyExecutionTransition.Refused)||
+            proposal.DecisionId!=technicalDecisionId||proposal.IntentId!=hold.IntentId||proposal.PayloadHash!=hold.PayloadHash||
+            proposal.PayloadHash!=EsDailyExecutionPayloadHash.Compute(proposal)||proposal.Contract!=id.Contract||
+            outcome.BrokerOrderId!=$"ESD/{grant.PortfolioId}/{grant.FundId}/{hold.OrderId}/{hold.TradeId}")
+            throw new InvalidDataException("ES_DAILY.UNVERIFIED_SNAPSHOT_RESULT");
+        var protection=EsDailySnapshotProtectionInput.Read(proposal);
+        if(protection.Envelope.Protection is not{} actualProtection||actualProtection.GrantId!=grant.GrantId||actualProtection.FinancialOwnerGeneration!=grant.OwnerGeneration||actualProtection.Signal.Session!=id)
+            throw new InvalidDataException("ES_DAILY.SNAPSHOT_RECEIPT_PROTECTION_MISSING");
+        if(protection.Envelope.EvaluationId!=evaluationId||protection.Date!=id.Date||outcome.OwnerGeneration!=grant.OwnerGeneration||
+            proposal.PolicyHash!=grant.PolicyHash||proposal.ConsumptionKey!=$"{grant.GrantId:N}/snapshot/{evaluationId}")
+            throw new InvalidDataException("ES_DAILY.SNAPSHOT_RECEIPT_SCOPE_MISMATCH");
+        return new(receipt,proposal.IntentId,outcome.Transition==EsDailyExecutionTransition.Accepted?"Accepted":"Refused",outcome.Category,outcome.BrokerOrderId);
+    }
     public async Task RecoverReceiptAsync(IntrinsicTimeStrategyWorkflowView view,Guid receipt,CancellationToken token)
     {
         if(receipts.TryGetValue((view.WorkflowId.Value,view.WorkflowRevision),out var live) && live.IsValueCreated &&

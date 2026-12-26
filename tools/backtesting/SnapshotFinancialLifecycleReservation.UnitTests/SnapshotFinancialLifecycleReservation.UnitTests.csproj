@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup><AssemblyName>SnapshotFinancialOwnedInvocation.UnitTests</AssemblyName><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><IsPackable>false</IsPackable><BuildProjectReferences>false</BuildProjectReferences><ReservationOwners Condition="'$(ReservationOwners)'==''">../../../.artifacts/sp12/financial-lifecycle-reservation-v1/component</ReservationOwners></PropertyGroup>
+ <ItemGroup>
+  <Compile Include="../SnapshotFinancialOwnedInvocation.UnitTests/FinancialLifecycleReservationTests.cs"/>
+  <FrameworkReference Include="Microsoft.AspNetCore.App"/>
+  <Reference Include="$(ReservationOwners)/*.dll"/>
+  <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.8.1"/><PackageReference Include="xunit" Version="2.9.3"/><PackageReference Include="xunit.runner.visualstudio" Version="3.1.5"/><Using Include="Xunit"/>
+ </ItemGroup>
+</Project>

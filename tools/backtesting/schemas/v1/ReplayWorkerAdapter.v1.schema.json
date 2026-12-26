@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ifm.invalid/backtesting/v1/ReplayWorkerAdapter.v1.schema.json",
+  "title": "ReplayWorkerAdapter.v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "Descriptor.v1.schema.json"
+      },
+      "minItems": 1,
+      "maxItems": 4096
+    },
+    "adapterPayload": {
+      "$ref": "Descriptor.v1.schema.json",
+      "properties": {
+        "schemaId": {
+          "const": "Json.ReplayWorkerAdapter.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        }
+      }
+    },
+    "historyBindings": {
+      "$ref": "Descriptor.v1.schema.json",
+      "properties": {
+        "schemaId": {
+          "const": "Json.PreparedHistoryBindings.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        }
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "artifacts",
+    "adapterPayload",
+    "historyBindings"
+  ],
+  "additionalProperties": false,
+  "maxProperties": 4
+}

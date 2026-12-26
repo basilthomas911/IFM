@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "example",
+      "role": "example",
+      "format": "example",
+      "producerVersion": "example",
+      "artifact": {
+        "role": "example-input",
+        "schemaId": "Binary.Exe.v1",
+        "schemaVersion": 1,
+        "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "bytes": 1,
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "contracts": [
+        "example"
+      ],
+      "timeframes": [],
+      "coverage": {
+        "startUtc": "2026-11-04T14:00:00Z",
+        "endExclusiveUtc": "2026-11-04T14:38:00Z"
+      },
+      "availableAtUtc": "2026-11-04T14:25:00Z",
+      "availabilityModel": "CapturedReceiveTime.v1",
+      "provenance": {
+        "classification": "Recorded",
+        "sourceId": "example",
+        "originals": [
+          {
+            "role": "example-input",
+            "schemaId": "Binary.Exe.v1",
+            "schemaVersion": 1,
+            "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+            "bytes": 1,
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "transformations": [],
+        "limitations": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "mode": "Fresh",
+  "accountRole": "example",
+  "portfolioRole": "example",
+  "fundRole": "example",
+  "capital": {
+    "amount": "1",
+    "currency": "USD",
+    "financialRole": "Capital"
+  },
+  "configuredMarginPerContract": {
+    "amount": "1",
+    "currency": "USD",
+    "financialRole": "ConfiguredEmulatorMargin"
+  },
+  "fundingMultiplier": {
+    "value": "1",
+    "unit": "Multiplier"
+  },
+  "allocatedFundingPerContract": {
+    "amount": "1",
+    "currency": "USD",
+    "financialRole": "AllocatedFunding"
+  },
+  "maximumContracts": 1,
+  "riskLimit": {
+    "amount": "1",
+    "currency": "USD",
+    "financialRole": "RiskLimit"
+  },
+  "riskFraction": {
+    "value": "1",
+    "unit": "Fraction"
+  },
+  "lossLimit": {
+    "amount": "1",
+    "currency": "USD",
+    "financialRole": "LossLimit"
+  },
+  "normalOwnerCommands": [
+    {
+      "role": "example-input",
+      "schemaId": "Json.NormalFinancialRecipe.v1",
+      "schemaVersion": 1,
+      "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 1,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ]
+}

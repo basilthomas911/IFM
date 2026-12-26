@@ -254,6 +254,14 @@ pub fn retain_previous(
 
 
 /// Provides current contract for the market history implementation.
+/// Read an explicit archived-case contract through normal exact-contract SQL; no rollover promotion.
+pub async fn recorded_contract(backend:&Backend,registry:&Registry,selected:&str)->Result<String,String>{
+    if selected.len()!=10||!selected.starts_with("ES")||chrono::NaiveDate::parse_from_str(&selected[2..],"%Y%m%d").is_err(){return Err("Recorded snapshot contract is invalid".into());}
+    let wire=actor_requests::query(backend,registry,"TomasAI.IFM.Domain.MarketData.Shared.Queries.GetFuturesContractQuery",selected,BTreeMap::from([("ContractId".into(),selected.into())])).await?;
+    let value=super::strategy::member(registry,"TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel",&wire,"ContractId")?;
+    if value.as_str()!=Some(selected){return Err("Recorded snapshot exact-contract identity conflict".into());}Ok(selected.into())
+}
+
 pub async fn current_contract(
     backend: &Backend,
     registry: &Registry,

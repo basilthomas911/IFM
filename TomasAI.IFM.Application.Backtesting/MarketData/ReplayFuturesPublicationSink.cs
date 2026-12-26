@@ -15,7 +15,7 @@ namespace TomasAI.IFM.Application.Backtesting.MarketData;
 /// causal scope. Actual publication uses the current flush frame and original
 /// source timestamps. Borrowed publishers/router/pool must be run-owned and joined
 /// by the worker before disposal; successful Stop/EOF requires an empty reservation.</summary>
-public sealed class ReplayFuturesPublicationSink : IReplayPublicationSink, IReplayProjectionBoundary, IDisposable
+public sealed class ReplayFuturesPublicationSink : IReplayApplicationPublicationSink
 {
     readonly ReplayTimeProvider clock;
     readonly ReplayCausalBarrier barrier;
@@ -23,6 +23,7 @@ public sealed class ReplayFuturesPublicationSink : IReplayPublicationSink, IRepl
     readonly ITickLiveRouter router;
     readonly Func<bool> businessActivated;
     readonly TickContractMapping mapping;
+    readonly MarketDataLane lane;
     readonly NativeFuturesPublication publication;
     readonly ReplayCalibrationSourceAdmission? calibration;
     readonly ReplayStageTimings? stageTimings;
@@ -45,20 +46,27 @@ public sealed class ReplayFuturesPublicationSink : IReplayPublicationSink, IRepl
         this.router = router ?? throw new ArgumentNullException(nameof(router));
         this.businessActivated = businessActivated ?? throw new ArgumentNullException(nameof(businessActivated));
         ArgumentNullException.ThrowIfNull(pool);
-        if (clock.Identity != barrier.Identity || valueDate == default || mapping.Dataset != "GLBX.MDP3"
+        var es = mapping.Dataset == "GLBX.MDP3" && mapping.ContractId is { Length: 10 }
+            && mapping.ContractId.StartsWith("ES", StringComparison.Ordinal);
+        var vx = mapping.Dataset == "XCBF.PITCH" && mapping.ContractId is { Length: 10 }
+            && mapping.ContractId.StartsWith("VX", StringComparison.Ordinal);
+        if (clock.Identity != barrier.Identity || valueDate == default || !(es || vx)
             || mapping.DefinitionDate > valueDate || mapping.DefinitionDate == default || mapping.PublisherId == 0
             || mapping.InstrumentId == 0 || mapping.AssetTypeId != AssetTypeId.Futures
-            || mapping.ContractId is not { Length: 10 } || !mapping.ContractId.StartsWith("ES", StringComparison.Ordinal))
-            throw new ArgumentException("A frozen ES/GLBX replay publication binding is required.", nameof(mapping));
+            || !DateOnly.TryParseExact(mapping.ContractId[2..], "yyyyMMdd", out _))
+            throw new ArgumentException("A frozen ES/GLBX or VX/XCBF replay publication binding is required.", nameof(mapping));
+        if (vx && calibration is not null)
+            throw new ArgumentException("ES calibration cannot consume VX publications.", nameof(calibration));
         if(projectionPolicy is null&&projectionCapacity!=1||projectionCapacity is 0 or >512)
             throw new ArgumentException("Replay quote projection capacity requires an explicit bounded policy.",nameof(projectionCapacity));
         this.mapping = mapping;
+        lane = es ? MarketDataLane.FuturesGlbx : MarketDataLane.FuturesXcbf;
         this.calibration = calibration; this.businessStart = businessStart;
         Span<byte> bytes = stackalloc byte[16]; clock.WorkerGenerationId.TryWriteBytes(bytes);
         generationLow = BinaryPrimitives.ReadUInt64LittleEndian(bytes); generationHigh = BinaryPrimitives.ReadUInt64LittleEndian(bytes[8..]);
         publication = new(publisher, pool, valueDate, clock.WorkerGenerationId,
-            [(MarketDataLane.FuturesGlbx, mapping)], projectionCapacity,
-            (lane, generation) => lane == MarketDataLane.FuturesGlbx && generation == clock.WorkerGenerationId,
+            [(lane, mapping)], projectionCapacity,
+            (sourceLane, generation) => sourceLane == lane && generation == clock.WorkerGenerationId,
             router, _ => clock.WorkerGenerationId, projectionPolicy);
     }
 
@@ -66,7 +74,7 @@ public sealed class ReplayFuturesPublicationSink : IReplayPublicationSink, IRepl
         ReplayCausalBarrier.Work frame, CancellationToken physicalCancellation)
         => await DispatchCoreAsync(value, generation, frame, businessActivated(), physicalCancellation).ConfigureAwait(false);
 
-    internal async ValueTask DispatchInitializationAsync(LivePublication value, ReplayGeneration generation,
+    public async ValueTask DispatchInitializationAsync(LivePublication value, ReplayGeneration generation,
         ReplayCausalBarrier.Work frame, Func<bool> initializationReady, CancellationToken physicalCancellation)
         {
         if (businessActivated() || !initializationReady()) throw new InvalidOperationException("REPLAY.APPLICATION_PUBLICATION_NOT_READY");
@@ -87,7 +95,7 @@ public sealed class ReplayFuturesPublicationSink : IReplayPublicationSink, IRepl
         physicalCancellation.ThrowIfCancellationRequested(); frame.RequireOwner(barrier);
         if (generation != clock.Identity || clock.ReplayFrameId != frame.FrameId
             || value.Source.GenerationLow != generationLow || value.Source.GenerationHigh != generationHigh
-            || value.Source.Lane != MarketDataLane.FuturesGlbx || value.Source.Instrument != mapping.InstrumentId)
+            || value.Source.Lane != lane || value.Source.Instrument != mapping.InstrumentId)
             throw new InvalidDataException("REPLAY.APPLICATION_PUBLICATION_FENCED");
         if (!phaseReady || !publisher.IsRunning || !router.IsActive(mapping.ContractId))
             throw new InvalidOperationException("REPLAY.APPLICATION_PUBLICATION_NOT_READY");

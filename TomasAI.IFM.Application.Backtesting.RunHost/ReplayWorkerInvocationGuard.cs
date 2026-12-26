@@ -87,9 +87,20 @@ public static class ReplayWorkerInvocationGuard
             || owner.GetProperty("Generation").GetInt64() != targets.Identity.Generation || owner.GetProperty("TargetSha256").GetString() != invocation.Run.TargetRegistrySha256)
             throw new InvalidDataException("BACKTEST.WORKER.GENERATION_OWNER_CHANGED");
         var secrets = metadata.RootElement.GetProperty("Secrets");
-        if (!secrets.EnumerateObject().Select(value => value.Name).Order(StringComparer.Ordinal).SequenceEqual(new[] { "nats", "pg", "scylla" }))
+        var cqlNotSelected=metadata.RootElement.TryGetProperty("SelectedResources",out var resources)
+            &&resources.TryGetProperty("Scylla",out var selection)&&selection.GetString()=="NotSelected.FileReplay";
+        if(cqlNotSelected)
+        {
+            using var preset=JsonDocument.Parse(await BacktestingControlEvidence.ReadAsync(invocation.StrategyPresetPath,token).ConfigureAwait(false));
+            var source=await ReplayFrozenSessionSource.ReadAsync(invocation.SourceManifestPath,token).ConfigureAwait(false);
+            if(!preset.RootElement.TryGetProperty("WorkloadProfile",out var workload)||workload.GetString()!=TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.DailyFuturesProfile
+                ||source.First is not{ReplayExecutable:not null,MarketArchives.Count:>0})
+                throw new InvalidDataException("HARNESS.RESOURCES.CQL_EXCLUSION_REQUIRES_DAILY_FILE_REPLAY");
+        }
+        var requiredSecrets=cqlNotSelected?new[]{"nats","pg"}:new[]{"nats","pg","scylla"};
+        if (!secrets.EnumerateObject().Select(value => value.Name).Order(StringComparer.Ordinal).SequenceEqual(requiredSecrets))
             throw new InvalidDataException("BACKTEST.WORKER.RUNTIME_CREDENTIAL_SCOPE_INVALID");
-        foreach (var name in new[] { "pg", "scylla", "nats" })
+        foreach (var name in requiredSecrets)
         {
             var secret = secrets.GetProperty(name).GetString();
             if (secret is not { Length: 64 } || !secret.All(char.IsAsciiHexDigitLower)) throw new InvalidDataException("BACKTEST.WORKER.GENERATION_CREDENTIAL_INVALID");

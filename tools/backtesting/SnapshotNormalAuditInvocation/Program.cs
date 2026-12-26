@@ -1,0 +1,14 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using Ifm.SnapshotNormalQualification;
+using TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2;
+if(args.Length!=4||args[0]!="--execute"||args[2].Length!=64||File.Exists(args[3]))throw new ArgumentException("--execute <Root-admitted-manifest.json> <exact-sha256> <NEW-evidence.json>");
+var path=Path.GetFullPath(args[1]);WorkerV2Files.RequireSafePath(path);var data=WorkerV2Files.Read(path,1048576);
+var pin=new WorkerPinnedFile(path,data.Length,Convert.ToHexStringLower(SHA256.HashData(data)));
+if(pin.Sha256!=args[2])throw new InvalidDataException("NORMAL.AUDIT_PROBE.INVOCATION_PIN");
+var evidence=await NormalAuditInvocationRunner.ExecuteAsync(pin,CancellationToken.None);
+var output=Path.GetFullPath(args[3]);Directory.CreateDirectory(Path.GetDirectoryName(output)!);
+using(var file=new FileStream(output,FileMode.CreateNew,FileAccess.Write,FileShare.Read))JsonSerializer.Serialize(file,evidence,new JsonSerializerOptions(WorkerV2Files.Json){WriteIndented=true});
+var success=NormalAuditInvocationRunner.Successful(evidence);
+Console.WriteLine(evidence.Phase+":"+(success?"PASS":"FAILED"));
+return success?0:2;

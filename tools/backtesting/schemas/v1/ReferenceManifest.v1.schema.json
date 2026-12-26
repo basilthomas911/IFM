@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ifm.invalid/backtesting/v1/ReferenceManifest.v1.schema.json",
+  "title": "ReferenceManifest.v1",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "referenceId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
+    "sourceIdentity": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{40,64}$"
+        },
+        "modifications": {
+          "$ref": "Descriptor.v1.schema.json",
+          "properties": {
+            "schemaId": {
+              "enum": [
+                "Json.W01IdentityInventory.v1",
+                "Json.ReferenceIdentityInventory.v1"
+              ]
+            },
+            "schemaVersion": {
+              "const": 1
+            }
+          }
+        },
+        "acceptanceScope": {
+          "type": "string",
+          "enum": [
+            "W01CompatibilityOnly",
+            "SourceAndComponentQualified",
+            "FinalCandidate"
+          ],
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "revision",
+        "modifications",
+        "acceptanceScope"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 3
+    },
+    "runtimeVersions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "role",
+          "version"
+        ],
+        "additionalProperties": false,
+        "maxProperties": 2
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "enabledComponents": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+      },
+      "minItems": 1,
+      "maxItems": 256
+    },
+    "configuration": {
+      "type": "object",
+      "properties": {
+        "workloadProfile": {
+          "type": "string",
+          "enum": [
+            "DailyFutures.v1"
+          ],
+          "maxLength": 256
+        },
+        "optionsExcluded": {
+          "const": true,
+          "type": "boolean"
+        },
+        "parameterRuntimeEnabled": {
+          "type": "boolean"
+        },
+        "fmpScheduleEnabled": {
+          "type": "boolean"
+        },
+        "historicalWarmupEnabled": {
+          "type": "boolean"
+        },
+        "rawFuturesStorageEnabled": {
+          "type": "boolean"
+        },
+        "marketDataRecoveryEnabled": {
+          "type": "boolean"
+        },
+        "intrinsicTimeWorkflowEnabled": {
+          "type": "boolean"
+        },
+        "esDailyOnly": {
+          "type": "boolean"
+        },
+        "localDecisionRuntimeEnabled": {
+          "type": "boolean"
+        },
+        "parameterPublications": {
+          "type": "array",
+          "items": {
+            "$ref": "Descriptor.v1.schema.json"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "workloadProfile",
+        "optionsExcluded",
+        "parameterRuntimeEnabled",
+        "fmpScheduleEnabled",
+        "historicalWarmupEnabled",
+        "rawFuturesStorageEnabled",
+        "marketDataRecoveryEnabled",
+        "intrinsicTimeWorkflowEnabled",
+        "esDailyOnly",
+        "localDecisionRuntimeEnabled"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 11
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "Descriptor.v1.schema.json"
+      },
+      "minItems": 1,
+      "maxItems": 4096
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "$ref": "Descriptor.v1.schema.json"
+      },
+      "minItems": 0,
+      "maxItems": 128
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "referenceId",
+    "sourceIdentity",
+    "runtimeVersions",
+    "enabledComponents",
+    "configuration",
+    "artifacts"
+  ],
+  "additionalProperties": false,
+  "maxProperties": 8
+}

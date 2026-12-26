@@ -1,0 +1,12 @@
+using System.Collections.Immutable;
+using Ifm.SnapshotFinancialNativeJournal;
+using Ifm.SnapshotFinancialOwnedInvocation;
+using TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots;
+namespace Ifm.SnapshotFinancialRuntimeAdapter;
+public sealed record FinancialActualActionMaterialization(WorkerPinnedFile Inputs,FinancialActualActionOriginReceipt Origin,ImmutableArray<EsDailyStrategySnapshot> Snapshots);
+public interface IFinancialActualActionMaterializer
+{
+ Task<FinancialCapturedAction> CaptureInMemoryAsync(FinancialSnapshotAction action,NativeAcknowledgedJournalFrame? acknowledgement,Guid actualSourceCausalFrameId,FinancialActualFinancialExport financial,CancellationToken token)=>throw new NotSupportedException("FINANCIAL.ACTION.MEMORY_CAPTURE_OWNER_REQUIRED");
+ Task<FinancialActualActionMaterialization> CaptureAfterActualAcknowledgementAsync(FinancialSnapshotAction action,NativeAcknowledgedJournalFrame actualAcknowledgement,Guid actualSourceCausalFrameId,CancellationToken token);
+}

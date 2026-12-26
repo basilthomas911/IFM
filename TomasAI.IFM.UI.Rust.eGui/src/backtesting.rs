@@ -18,6 +18,8 @@ pub mod observation;
 pub mod process_identity;
 pub mod research;
 pub mod results;
+pub mod resident;
+pub mod editor;
 pub mod workspace_mode;
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -78,6 +80,10 @@ pub fn draw_run_failure_diagnostics(ui: &mut egui::Ui, run: &RunReceipt, output:
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct ControlStatus {
+    pub execution_profile: String,
+    pub save_state: String,
+    pub session_state: String,
+    pub configuration_revision: Option<i64>,
     pub mode: String,
     pub bootstrap_ready: bool,
     pub can_start: bool,
@@ -140,8 +146,12 @@ pub struct StopInput {
 pub enum Command {
     Start(StartInput),
     Stop(StopInput),
+    ResultAction(resident::SaveInput, resident::SaveAction),
+    Editor(editor::Request),
     MoreStrategy,
     Workflow(String, i64),
+    ResidentWorkflow(String, i64, String, String, i64),
+    FinancialEvidence,
     ChartDate(String),
     Refresh,
     Shutdown,
@@ -151,6 +161,12 @@ pub enum Publication {
     Inputs(Vec<InputChoice>),
     Outcome(String, Result<RunReceipt, String>),
     Output(String, i64, serde_json::Value),
+    Resident(resident::Page),
+    ResidentDetail(String,i64,serde_json::Value),
+    FinancialEvidence(Result<serde_json::Value,String>),
+    SaveOutcome(String, Result<serde_json::Value, String>),
+    EditorCatalog(Result<editor::Reply,String>),
+    EditorOutcome(String,Result<editor::Reply,String>),
     Readonly(String, i64, serde_json::Value),
     Charts(
         String,
@@ -325,7 +341,7 @@ impl ControlClient {
         }
         let path = route.split('?').next().unwrap_or(route);
         let retained = self.run_fence.as_ref().is_some_and(|(id, _)| {
-            path == format!("/api/backtesting/runs/{id}/charts") || results::route_allowed(id, path)
+            path == format!("/api/backtesting/runs/{id}/charts") || path == format!("/api/backtesting/runs/{id}/display") || results::route_allowed(id, path)
         });
         let readable = retained
             || path == "/api/backtesting/run/publications"
@@ -450,6 +466,16 @@ pub fn decode_response(response: &[u8]) -> Result<serde_json::Value, String> {
 fn operation_id() -> String {
     uuid::Uuid::new_v4().to_string()
 }
+fn editor_request(client:&ControlClient,request:&editor::Request)->Result<editor::Reply,String>{
+    let result=client.request(if request.kind==editor::Kind::Catalog{"GET"}else{"POST"},request.kind.route(),request.body.as_ref())?;
+    if request.kind==editor::Kind::Impact{return Ok(editor::Reply{result,catalog:None,resident_strategies:None,load_error:None});}
+    let mut load_error=None;
+    let resident=if request.kind==editor::Kind::RunSubset{Some(result.clone())}else if matches!(request.kind,editor::Kind::Apply|editor::Kind::Prepare){match client.request("POST","/api/backtesting/configuration/load",None){Ok(v)=>Some(v),Err(error)=>{load_error=Some(format!("Configuration saved; selected data load not confirmed: {error}"));None}}}else{client.request("GET","/api/backtesting/prepared-session",None).ok()};
+    if let Some(reason)=resident.as_ref().and_then(|v|v["unavailableReason"].as_str()){load_error=Some(format!("Selected data is not runnable: {reason}"));}
+    let resident_strategies=resident.as_ref().and_then(|v|v["selectedStrategies"].as_array()).map(|v|v.iter().filter_map(|s|s.as_str().map(str::to_owned)).collect());
+    let catalog=if request.kind==editor::Kind::RunSubset{None}else{let decoded=(||->Result<editor::Catalog,String>{let value=if request.kind==editor::Kind::Catalog{result.clone()}else{client.request("GET",editor::Kind::Catalog.route(),None)?};if !value["profiles"].is_array(){return Err("Invalid backend editor catalogue.".into());}serde_json::from_value(value).map_err(|_|"Invalid backend editor contract.".to_owned())})();match decoded{Ok(c)=>Some(c),Err(error)=>{if request.kind==editor::Kind::Catalog{return Err(error);}let refresh=format!("Request acknowledged; editor catalogue refresh failed. Refresh saved profiles before further changes: {error}");load_error=Some(load_error.map(|prior|format!("{prior}; {refresh}")).unwrap_or(refresh));None}}};
+    Ok(editor::Reply{result,catalog,resident_strategies,load_error})
+}
 pub fn run_control_worker(
     client: ControlClient,
     commands: mpsc::Receiver<Command>,
@@ -460,14 +486,19 @@ pub fn run_control_worker(
     let mut cadence = delivery::PollCadence::new(std::time::Instant::now());
     let mut sequence = 0;
     let mut load_inputs = true;
+    let mut load_editor = true;
     let mut last_output = None;
     let mut cache = observation::ObservationCache::default();
     let mut more = false;
     let mut selected: Option<(String, i64)> = None;
+    let mut selected_resident:Option<(String,i64,String,String,i64)>=None;
     let mut observer_identity = None;
     let mut chart_cursor: Option<String> = None;
     let mut chart_date: Option<String> = None;
     let mut chart_cache = charts::ChartCache::default();
+    let mut resident_identity = None;
+    let mut resident_after = 0;
+    let mut resident_cache = resident::Cache::default();
     loop {
         let pending_display = publications.pending_count() != 0;
         if publications.flush().is_err() {
@@ -515,8 +546,17 @@ pub fn run_control_worker(
                     break;
                 }
             }
-            Ok(Command::Refresh) => load_inputs = true,
+            Ok(Command::ResultAction(input, action)) => {
+                let operation = input.operation_id.clone();
+                let outcome = serde_json::to_value(&input).map_err(|_| "Invalid result action.".into())
+                    .and_then(|body| client.request("POST", &format!("/api/backtesting/runs/{}/{}",input.run_id,action.suffix()),Some(&body)));
+                if publications.send(Publication::SaveOutcome(operation,outcome)).is_err(){break;}
+            }
+            Ok(Command::Editor(request)) => {let operation=request.operation_id.clone();let result=editor_request(&client,&request);if matches!(request.kind,editor::Kind::Apply|editor::Kind::Prepare|editor::Kind::Select){load_inputs=true;}if publications.send(Publication::EditorOutcome(operation,result)).is_err(){break;}}
+            Ok(Command::Refresh) => {load_inputs = true;load_editor=true;},
             Ok(Command::MoreStrategy) => more = true,
+            Ok(Command::ResidentWorkflow(run,generation,id,strategy,revision))=>{selected_resident=Some((run,generation,id,strategy,revision));},
+            Ok(Command::FinancialEvidence)=>{let result=client.request("GET","/api/backtesting/financial-evidence",None);if publications.send(Publication::FinancialEvidence(result)).is_err(){break;}},
             Ok(Command::Workflow(id, revision)) => {
                 cache.select(&id);
                 selected = Some((id, revision));
@@ -565,6 +605,8 @@ pub fn run_control_worker(
                     }
                 }
                 let output = status.current_run.clone();
+                if status.bootstrap_ready&&status.execution_profile=="ResidentInMemory"&&load_editor&&!status.current_run.as_ref().is_some_and(|run|!run.is_terminal||matches!(status.save_state.as_str(),"NotRequested"|"Saving"|"SaveFailed")){let request=editor::Request{operation_id:operation_id(),kind:editor::Kind::Catalog,body:None};if publications.send(Publication::EditorCatalog(editor_request(&client,&request))).is_err(){break;}load_editor=false;}
+                let resident_mode = status.execution_profile == "ResidentInMemory";
                 let retained = output.as_ref().filter(|run| run.is_terminal).cloned();
                 let observer = status.worker.clone().filter(|_| !output.as_ref().is_some_and(|run| run.is_terminal));
                 if publications
@@ -574,6 +616,25 @@ pub fn run_control_worker(
                     break;
                 }
                 if let Some(run) = output {
+                    if resident_mode {
+                        let identity=(run.run_id.clone(),run.generation);
+                        if resident_identity.as_ref()!=Some(&identity){resident_after=0;chart_cursor=None;chart_date=None;chart_cache=Default::default();resident_identity=Some(identity);resident_cache.bind(&run.run_id,run.generation);}
+                        let scoped=client.for_retained(&run.run_id,run.generation);
+                        let page=scoped.as_ref().map_err(Clone::clone).and_then(|reader|reader.request("GET",&resident::route(&run.run_id,resident_after)?,None))
+                            .and_then(|value|serde_json::from_value::<resident::Page>(value).map_err(|_|"Invalid resident display.".into()));
+                        match page.and_then(|page|{if page.rows.len()>128{return Err("Resident network page exceeds its row bound.".into());}resident_cache.merge(page)?;let mut cumulative=resident_cache.page.clone().ok_or("Resident page missing.")?;cumulative.rows=resident_cache.rows.values().cloned().collect();cumulative.status_rows=resident_cache.console.iter().map(|r|resident::StatusLine{id:r.id.clone(),time:r.time.clone(),phase:String::new(),message:r.message.clone()}).collect();Ok(cumulative)}) {Ok(page)=>{resident_after=resident_cache.cursor;if page.save_state=="Discarded"{chart_cache=Default::default();chart_cache.bind(&run.run_id,run.generation);chart_cursor=None;}if publications.send(Publication::Resident(page)).is_err(){break;}},Err(error)=>{let _=publications.send(Publication::ProjectionError(ProjectionFailure::read(run.run_id.clone(),run.generation,ProjectionSource::ControllerOutput,error)));}}
+                        chart_cache.bind(&run.run_id,run.generation);
+                        if let Some((selected_run,selected_generation,id,strategy,_minimum))=selected_resident.take(){
+                            if selected_run==run.run_id&&selected_generation==run.generation {
+                                let detail=scoped.as_ref().map_err(Clone::clone).and_then(|reader|reader.request("GET",&resident::detail_route(&id,&strategy)?,None));
+                                let publication=match detail{Ok(value)=>Publication::ResidentDetail(run.run_id.clone(),run.generation,value),Err(error)=>Publication::ProjectionError(ProjectionFailure::read(run.run_id.clone(),run.generation,ProjectionSource::ControllerOutput,error))};
+                                if publications.send(publication).is_err(){break;}
+                            }
+                        }
+                        let plotted=scoped.and_then(|reader|reader.request("GET",&charts::retained_route(&run.run_id,chart_cursor.as_deref(),chart_date.as_deref())?,None));
+                        if publish_charts(plotted,run.run_id,run.generation,chart_date.as_deref(),&mut chart_cache,&mut chart_cursor,&mut publications).is_err(){break;}
+                        repaint();continue;
+                    }
                     let key = (run.run_id.clone(), run.generation, run.revision);
                     if last_output.as_ref() != Some(&key) {
                         match client.request_typed(
@@ -624,6 +685,7 @@ pub fn run_control_worker(
                             "/api/backtesting/run/publications".into()
                         };
                         more = false;
+                        let route=cache.console_route(&route);
                         Ok(cache.merge(observer.request_typed("GET", &route, None)?, append)?)
                     })();
                     let value = match outcome {
@@ -754,6 +816,10 @@ fn publish_charts(
 
 #[derive(Default)]
 pub struct Workspace {
+    pub editor: editor::Editor,
+    pub resident: resident::Cache,
+    pub retry_result_action: Option<(resident::SaveInput,resident::SaveAction)>,
+    pub queued_result_action: Option<(resident::SaveInput,resident::SaveAction)>,
     pub workspace_mode: workspace_mode::BacktestMode,
     pub research: research::Workspace,
     pub application_launch_requested: bool,
@@ -783,10 +849,23 @@ pub struct Workspace {
     pub transport_error: bool,
     pub charts: charts::ChartCache,
     pub chart_error: String,
+    pub financial_catalog:Option<serde_json::Value>,
+    pub financial_reference:usize,
+    pub financial_error:String,
     pub results: results::ResultsWorkspace,
     pub results_tab: bool,
 }
 impl Workspace {
+    /// Main update owns explicit result-action delivery; full queues retain the exact operation.
+    pub fn flush_queued_result_action(&mut self,sender:Option<&mpsc::SyncSender<Command>>)->bool {
+        let Some((input,kind))=&self.queued_result_action else{return false;};
+        if sender.is_some_and(|sender|sender.try_send(Command::ResultAction(input.clone(),*kind)).is_ok()){self.queued_result_action=None;true}else{false}
+    }
+    pub fn request_result_action(&mut self,kind:resident::SaveAction)->Result<(),String>{
+        if self.pending.is_some(){return Err("Another control operation is pending.".into());}
+        let run=self.status.current_run.as_ref().filter(|r|r.is_terminal).ok_or("A joined terminal result is required.")?;
+        let input=resident::SaveInput{run_id:run.run_id.clone(),generation:run.generation,expected_revision:run.revision,operation_id:operation_id()};self.pending=Some(input.operation_id.clone());self.retry_result_action=Some((input.clone(),kind));self.queued_result_action=Some((input,kind));Ok(())
+    }
     /// Controller lifecycle text for the isolated mode. No managed Development
     /// bridge exists here; a missing run worker is an ordinary explicit state.
     fn projection_caption(&mut self) {
@@ -822,6 +901,7 @@ impl Workspace {
             };
         }
         if let Some(run) = &self.status.current_run {
+            if self.status.execution_profile == "ResidentInMemory" {return format!("Backtesting {} — results {}",run.stage,self.status.save_state);}
             return if self.status.worker.is_none() && !run.is_terminal {
                 format!("Backtesting {} — waiting for this run's worker", run.stage)
             } else {
@@ -934,6 +1014,9 @@ impl Workspace {
                         .as_ref()
                         .map(|run| (&run.run_id, run.generation))
                 {
+                    self.resident = Default::default();
+                    self.retry_result_action = None;
+                    self.queued_result_action = None;
                     self.result = None;
                     self.readonly = None;
                     self.readonly_sequence = 0;
@@ -945,6 +1028,7 @@ impl Workspace {
                     self.chart_error.clear();
                 }
                 if let Some(run) = &status.current_run {
+                    self.resident.bind(&run.run_id,run.generation);
                     self.charts.bind(&run.run_id, run.generation);
                     self.results.bind(&run.run_id, run.generation);
                 }
@@ -967,6 +1051,7 @@ impl Workspace {
                 self.choices = choices;
                 self.selected = self.selected.min(self.choices.len().saturating_sub(1));
                 if let Some(choice) = self.choices.get(self.selected) {
+                    if self.status.execution_profile == "ResidentInMemory" {self.start_date=choice.first_date.clone();self.end_date=choice.last_date.clone();}
                     if self.start_date.is_empty() {
                         self.start_date = choice.first_date.clone();
                     }
@@ -975,6 +1060,8 @@ impl Workspace {
                     }
                 }
             }
+            Publication::EditorCatalog(reply)=>self.editor.refresh(reply),
+            Publication::EditorOutcome(operation,reply)=>{if self.pending.as_deref()==Some(&operation){self.pending=None;self.editor.complete(reply);}},
             Publication::Outcome(operation, result) => {
                 if self.pending.as_deref() != Some(&operation) {
                     return;
@@ -1027,6 +1114,25 @@ impl Workspace {
                 self.status.can_start = false;
                 self.status.can_stop = false;
             }
+            Publication::Resident(page) => {
+                if self.status.execution_profile=="ResidentInMemory"&&self.status.current_run.as_ref().is_some_and(|r|r.run_id==page.run_id&&r.generation==page.generation){
+                    let discarded=page.save_state=="Discarded";match self.resident.merge(page){Ok(())=>{if discarded{self.charts=Default::default();if let Some(r)=&self.status.current_run{self.charts.bind(&r.run_id,r.generation);}}self.projection_failures.remove(&ProjectionSource::ControllerOutput);self.projection_caption();
+                        // Resident results stay in memory until an explicit Save, Retry or Discard.
+                    },Err(error)=>self.error=error}
+                }
+            }
+            Publication::ResidentDetail(id,generation,value)=>{if self.status.current_run.as_ref().is_some_and(|r|r.run_id==id&&r.generation==generation){if let Err(error)=self.resident.merge_detail(value){self.error=error;}}}
+            Publication::FinancialEvidence(result)=>{match result.and_then(|value|{resident::validate_financial_catalog(&value)?;Ok(value)}){Ok(value)=>{self.financial_catalog=Some(value);self.financial_error.clear();},Err(error)=>self.financial_error=error}}
+            Publication::SaveOutcome(operation,outcome) => {
+                if self.pending.as_deref()!=Some(&operation){return;}self.pending=None;
+                match outcome {
+                    Ok(value)=>{
+                        let scoped=self.status.current_run.as_ref().is_some_and(|r|value["run"]["runId"].as_str()==Some(&r.run_id)&&value["run"]["generation"].as_i64()==Some(r.generation));
+                        if scoped {if let Ok(run)=serde_json::from_value::<RunReceipt>(value["run"].clone()){self.status.current_run=Some(run);}if let Some(page)=&mut self.resident.page {page.revision=value["run"]["revision"].as_i64().unwrap_or(page.revision);page.save_state=value["saveState"].as_str().unwrap_or(&page.save_state).to_owned();self.status.save_state=page.save_state.clone();page.save_error=value["saveError"].as_str().map(str::to_owned);if !value["measurements"].is_null(){page.measurements=value["measurements"].clone();}}if self.status.save_state=="Discarded"{self.resident.rows.clear();self.resident.cursor=0;self.charts=Default::default();if let Some(r)=&self.status.current_run{self.charts.bind(&r.run_id,r.generation);}}self.retry_result_action=None;self.queued_result_action=None;self.error.clear();}else{self.error="Result action response belongs to another run/generation.".into();}
+                    }
+                    Err(error)=>{if error.starts_with("HTTP 4"){self.retry_result_action=None;}self.error=error;}
+                }
+            }
             Publication::Output(id, generation, value) => {
                 if self
                     .status
@@ -1066,6 +1172,7 @@ impl Workspace {
                 }
             },
             Publication::Charts(id, generation, date, value) => {
+                if self.status.execution_profile=="ResidentInMemory" && self.status.save_state=="Discarded" && value.retention.retained_points>0 {return;}
                 if self
                     .status
                     .current_run
@@ -1115,7 +1222,7 @@ impl Workspace {
         if self.status.mode != "Backtesting"
             && std::env::var("IFM_BACKTEST_SHELL").as_deref() == Ok("1")
         {
-            ui.label("Application Backtest uses the complete isolated actor system and emulator for one trading day.");
+            ui.label("Application Backtest uses its configured isolated saved-data profile.");
             if ui
                 .add_enabled(
                     !self.application_launch_pending && !self.application_services_owned,
@@ -1141,6 +1248,7 @@ impl Workspace {
             self.application_view_initialized = true;
         }
         let mut action = None;
+        if self.status.execution_profile=="ResidentInMemory"{ui.horizontal(|ui|{ui.selectable_value(&mut self.editor.visible,false,"Run Results");ui.selectable_value(&mut self.editor.visible,true,"Strategy Configuration");});if self.editor.blocks_run(){ui.colored_label(egui::Color32::YELLOW,"Apply or discard the draft/selection before Run. Saved inputs remain unchanged.");}}
         if !self.error.is_empty() {
             ui.colored_label(egui::Color32::LIGHT_RED, &self.error);
         }
@@ -1166,9 +1274,14 @@ impl Workspace {
                 ui.strong("Input");
                 egui::ScrollArea::vertical().max_height((ui.available_height()-32.0).max(40.0)).id_salt("backtesting-input-scroll").show(ui,|ui|{
             ui.label("Every Start replaces prior mutable Backtesting state. Development history is preserved.");
-            ui.label("ES / Daily • one contract • emulator only • local historical data");
+            ui.label(if self.status.execution_profile=="ResidentInMemory"{"ES / Daily • saved session • nonfinancial in-memory replay"}else{"ES / Daily • one contract • emulator only • local historical data"});
             let locked=self.active()||self.pending.is_some();
-            if self.active() {
+            if self.status.execution_profile=="ResidentInMemory" {
+                ui.label("Saved session • explicit preparation only");
+                if let Some(choice)=self.choices.get(self.selected){ui.label(format!("{} • {}",choice.name,choice.first_date));}else{ui.label("Configuration Required — explicitly select/load prepared data.");}
+                ui.small(format!("{} • saved revision {}",self.status.session_state,self.status.configuration_revision.map(|v|v.to_string()).unwrap_or_else(||"unavailable".into())));
+                if !locked {ui.horizontal(|ui|{ui.label("Initial test capital (USD)");ui.text_edit_singleline(&mut self.initial_capital);});}
+            }else if self.active() {
                 ui.label("Current run configuration • read-only controller evidence");
                 if let Some(input)=self.active_run_input() {
                     ui.label(input.choice_name.unwrap_or("Unlisted frozen source / strategy preset"));
@@ -1211,7 +1324,7 @@ impl Workspace {
             ui.add_space((ui.available_width()-220.0-ui.spacing().item_spacing.x).max(0.0)/2.0);
             let retry=self.retry_start.is_some();
             let complete=workspace_mode::application_dates(&self.start_date).is_ok()&&serde_json::from_str::<serde_json::Value>(&self.initial_capital).is_ok_and(|value|value.is_number());
-            let can_start=self.pending.is_none()&&(retry||self.status.can_start&&!self.choices.is_empty()&&complete);
+            let can_start=self.pending.is_none()&&!self.editor.blocks_run()&&(retry||self.status.can_start&&!self.choices.is_empty()&&complete);
             if ui.add_enabled(can_start,egui::Button::new(if retry{"Retry same Start"}else{"Start"}).min_size(egui::vec2(110.0,24.0))).clicked(){
                 let input=if let Some(prior)=&self.retry_start{prior.clone()}else{
                     let choice=&self.choices[self.selected];self.start_predecessor=self.status.current_run.as_ref().map(|run|(run.run_id.clone(),run.generation));StartInput{operation_id:operation_id(),start_date:self.start_date.clone(),end_date_inclusive:self.start_date.clone(),initial_capital_usd:self.initial_capital.clone(),source_manifest_sha256:choice.source_manifest_sha256.clone(),strategy_preset_sha256:choice.strategy_preset_sha256.clone()}
@@ -1225,7 +1338,16 @@ impl Workspace {
         });
             });
         egui::CentralPanel::default().show_inside(ui,|ui|{
+            if self.status.execution_profile=="ResidentInMemory"&&self.editor.visible{let locked=self.active()||self.pending.is_some()||matches!(self.status.save_state.as_str(),"NotRequested"|"Saving"|"SaveFailed")&&self.status.current_run.is_some();let mut requested=None;egui::ScrollArea::vertical().id_salt("case-editor-workspace").show(ui,|ui|{requested=self.editor.draw(ui,locked);});if let Some(kind)=requested{match self.editor.request(kind){Ok(request)=>{self.pending=Some(request.operation_id.clone());action=Some(Command::Editor(request));},Err(error)=>self.editor.error=error}}return;}
             ui.strong("Output");
+            if self.status.execution_profile=="ResidentInMemory" {
+                if let Some(run)=self.status.current_run.clone() {
+                    let state=self.resident.page.as_ref().map(|p|p.save_state.clone()).unwrap_or_else(||self.status.save_state.clone());
+                    ui.horizontal(|ui|{for (caption,kind,enabled) in [("Save results",resident::SaveAction::Save,state=="NotRequested"),("Retry Save",resident::SaveAction::Retry,state=="SaveFailed"),("Discard",resident::SaveAction::Discard,matches!(state.as_str(),"SaveFailed"|"NotRequested"))]{if ui.add_enabled(run.is_terminal&&self.pending.is_none()&&enabled,egui::Button::new(caption)).clicked(){if let Err(error)=self.request_result_action(kind){self.error=error;}}}if let Some((input,kind))=&self.retry_result_action {if self.pending.is_none()&&ui.button("Retry same result action").clicked(){self.pending=Some(input.operation_id.clone());self.queued_result_action=Some((input.clone(),*kind));}}});
+                }
+                egui::ScrollArea::vertical().id_salt("resident-current-results").show(ui,|ui|{if let Some((id,strategy,revision))=self.resident.draw(ui){if let Some(run)=&self.status.current_run{action=Some(Command::ResidentWorkflow(run.run_id.clone(),run.generation,id,strategy,revision));}}if ui.button("Recorded financial receipts (SP13)").clicked(){action=Some(Command::FinancialEvidence);}if !self.financial_error.is_empty(){ui.colored_label(egui::Color32::YELLOW,&self.financial_error);}if let Some(catalog)=&self.financial_catalog{resident::draw_financial_catalog(ui,catalog,&mut self.financial_reference);}if let Some(date)=self.charts.draw(ui){action=Some(Command::ChartDate(date));}});
+                return;
+            }
             if let (Some(run), Some(output)) = (&self.status.current_run, &self.result) {
                 draw_run_failure_diagnostics(ui, run, output);
             }
@@ -1300,3 +1422,9 @@ fn date_input_width(ui: &mut egui::Ui, text: &mut String, salt: &str, available:
 
 #[cfg(test)]
 mod projection_lifecycle_tests;
+
+
+
+
+
+

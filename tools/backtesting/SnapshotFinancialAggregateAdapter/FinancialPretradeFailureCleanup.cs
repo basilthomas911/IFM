@@ -1,0 +1,7 @@
+using System.Text.Json;
+using Ifm.SnapshotFinancialOwnedInvocation;
+using Ifm.SnapshotFinancialCausality;
+using TomasAI.IFM.Application.Backtesting.CaseSupervision;
+using TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2;
+namespace Ifm.SnapshotFinancialAggregateAdapter;
+public sealed record FinancialPretradeFailureCleanupReceipt(int Version,string Contract,FinancialOwnedSubject Subject,Guid WorkerToken,WorkerProcessIdentity ActualChild,WorkerProcessIdentity? ActualNative,bool NativeProcessAbsent,bool NativeReleased,bool PhysicalReleased,SupervisionSnapshot Supervision,FinancialCausalWorkRegistry.Usage CausalWork,JsonElement ActualRoot,JsonElement ActualFinancialReadback);

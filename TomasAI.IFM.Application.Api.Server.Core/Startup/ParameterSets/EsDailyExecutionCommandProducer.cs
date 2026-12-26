@@ -10,7 +10,7 @@ using TomasAI.IFM.Shared.EventModelActor.Contracts;
 namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 
 /// <summary>Cache-only freezing boundary. It calculates no risk, allocates no business IDs and performs no repair or I/O.</summary>
-public sealed class EsDailyExecutionCommandProducer(EsDailyExecutionHostPermit hostPermit, TimeProvider? timeProvider = null)
+public sealed partial class EsDailyExecutionCommandProducer(EsDailyExecutionHostPermit hostPermit, TimeProvider? timeProvider = null)
 {
     readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
     Prepared? current;

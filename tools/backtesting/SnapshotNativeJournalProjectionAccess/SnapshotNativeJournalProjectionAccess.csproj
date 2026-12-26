@@ -1,0 +1,2 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><BuildProjectReferences>false</BuildProjectReferences><Frozen>../../../.artifacts/sp16/jspolicyref-v1</Frozen></PropertyGroup><ItemGroup><Reference Include="$(Frozen)/*.dll"/></ItemGroup></Project>
+

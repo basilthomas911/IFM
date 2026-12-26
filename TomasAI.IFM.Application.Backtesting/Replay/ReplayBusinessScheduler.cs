@@ -15,6 +15,7 @@ public sealed class ReplayBusinessScheduler : IReplayBusinessScheduler, IDisposa
     readonly Queue<Registration> due = new();
     bool retired, dispatching;
     public TimeProvider BusinessClock => clock;
+    public event Action<string>? CallbackCompleted;
     public IReadOnlyList<string> RegisteredOwners
     { get { lock (sync) return registrations.Keys.Order(StringComparer.Ordinal).ToArray(); } }
 
@@ -111,12 +112,14 @@ public sealed class ReplayBusinessScheduler : IReplayBusinessScheduler, IDisposa
                 using var timing = registration.TimingOwner is { } owner ? stageTimings?.BeginOwner(owner) ?? default : default;
                 await registration.Execute(physicalCancellation).ConfigureAwait(false);
                 timing.Succeed();
+                CallbackCompleted?.Invoke(registration.Name);
             }
         }
         finally { lock (sync) dispatching = false; }
     }
     sealed class Registration(ReplayBusinessScheduler owner, string name, Func<CancellationToken, ValueTask> execute, ReplayStageTimings.OwnerHandle? timingOwner) : IDisposable
     {
+        internal string Name => name;
         internal ReplayStageTimings.OwnerHandle? TimingOwner => timingOwner;
         internal ITimer? Timer;
         internal bool Retired, Pending;

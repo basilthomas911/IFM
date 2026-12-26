@@ -44,6 +44,7 @@ public sealed class DatasetWorkerCurrentValues : IDisposable
     public DateOnly? ActiveValueDate => GetStatus().ActiveValueDate;
     public bool IsRunning => GetStatus().IsRunning;
     public bool IsFeedUp => GetStatus().IsFeedUp;
+    internal long GetDatasetQuerySequence(string dataset){lock(gate)return datasets.TryGetValue(dataset,out var state)?state.LastSequence:0;}
 
     /// <summary>Whether an admitted dataset worker owns the contract's current tick route.</summary>
     public bool IsTickDataStreamActive(string contractId)

@@ -14,13 +14,20 @@ use std::sync::Arc;
 pub async fn run(
     backend: Backend,
     registry: Arc<Registry>,
-    mut actions: tokio::sync::mpsc::Receiver<u32>,
+    actions: tokio::sync::mpsc::Receiver<u32>,
     updates: tokio::sync::mpsc::Sender<Result<Snapshot, String>>,
 ) {
+    run_owned(backend,registry,actions,updates,StrategyController::default()).await;
+}
+/// Same normal listeners, physical30s polling and reconnect repair; explicit archived contract DATA.
+pub async fn run_recorded_snapshots(backend:Backend,registry:Arc<Registry>,actions:tokio::sync::mpsc::Receiver<u32>,updates:tokio::sync::mpsc::Sender<Result<Snapshot,String>>,contract:String){
+    let state=match StrategyController::for_recorded_snapshots(contract){Ok(state)=>state,Err(error)=>{let _=updates.send(Err(error)).await;return;}};
+    run_owned(backend,registry,actions,updates,state).await;
+}
+async fn run_owned(backend:Backend,registry:Arc<Registry>,mut actions:tokio::sync::mpsc::Receiver<u32>,updates:tokio::sync::mpsc::Sender<Result<Snapshot,String>>,mut state:StrategyController){
     let workflow = "TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Events.IntrinsicTimeStrategyWorkflowUpdatedNotifyEvent";
     let signal =
         "TomasAI.IFM.Domain.MarketData.Analytics.Shared.Events.FuturesItiSignalUpdatedNotifyEvent";
-    let mut state = StrategyController::default();
     let listeners = async {
         let workflow = backend
             .subscribe("Notify", "IntrinsicTimeStrategyWorkflowNotification")
@@ -98,4 +105,11 @@ pub async fn run(
             }
         }
     }
+}
+
+#[cfg(test)]mod recorded_selection_tests{
+ use super::*;
+ #[test]fn explicit_archived_selection_does_not_require_rollover(){assert!(StrategyController::for_recorded_snapshots("ES20261218".into()).is_ok());}
+ #[test]fn malformed_recorded_contract_rejects_before_subscription(){for value in ["","VX20261218","ES20261399","ES20261218.extra","ES20261131"]{assert!(StrategyController::for_recorded_snapshots(value.into()).is_err());}}
+ #[test]fn recorded_data_is_never_labeled_as_live(){let mut state=StrategyController::for_recorded_snapshots("ES20261218".into()).unwrap();let snapshot=state.snapshot(&Registry::compiled().unwrap()).unwrap();assert_eq!(snapshot.mode,"Backtesting");}
 }

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ifm.invalid/backtesting/v1/HarnessProfiles.v1.schema.json",
+  "title": "HarnessProfiles.v1",
+  "type": "object",
+  "properties": {
+    "ordering": {
+      "$ref": "Descriptor.v1.schema.json",
+      "properties": {
+        "schemaId": {
+          "const": "Json.ReplayOrderingProfile.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        }
+      }
+    },
+    "equivalence": {
+      "$ref": "Descriptor.v1.schema.json",
+      "properties": {
+        "schemaId": {
+          "const": "Json.BusinessEquivalenceProfile.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        }
+      }
+    },
+    "supervisionPlan": {
+      "$ref": "Descriptor.v1.schema.json",
+      "properties": {
+        "schemaId": {
+          "const": "Json.CaseSupervisionPlan.v1"
+        },
+        "schemaVersion": {
+          "const": 1
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "minProperties": 1
+}

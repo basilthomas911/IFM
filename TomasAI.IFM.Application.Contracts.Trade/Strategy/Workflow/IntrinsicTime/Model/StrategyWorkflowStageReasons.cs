@@ -31,6 +31,25 @@ public static partial class StrategyWorkflowStageReasons
         var market = string.IsNullOrWhiteSpace(identity.ContractId)
             ? "this market"
             : $"{identity.TimePeriod} {identity.ContractId}";
+        if (stage == StrategyWorkflowStage.RiskManagement && state.ContinuationRuleSetId == "EsDailySubmission")
+        {
+            if (state.ContinuationRuleSetVersion != 1 || state.SourceEventId == Guid.Empty || view.ExecutionGrantId == Guid.Empty
+                || state.ProcessingStatus != StrategyActorProcessingStatus.Completed
+                || state.ContinuationDecision != StrategyWorkflowContinuationDecision.Stop || view.Status != WorkflowStrategyMachineStatus.Completed)
+                return $"Risk Management: single-actor submission for {market} is unconfirmed; a verified submission receipt is unavailable.";
+            var receipt = state.SourceEventId.ToString("D");
+            if (state.ContinuationReasonCodes is ["ES_DAILY.SUBMISSION.Accepted"]
+                && view.Outcome == StrategyWorkflowOutcome.Completed)
+                return $"Risk Management: the single actor accepted the order submission for {market}. Receipt {receipt}. Fill confirmation is separate.";
+            if (state.ContinuationReasonCodes is ["ES_DAILY.SUBMISSION.Refused"]
+                && view.Outcome == StrategyWorkflowOutcome.NoTrade)
+                return $"Risk Management: the single actor refused the order submission for {market}. No opening order was accepted. Receipt {receipt}.";
+            return $"Risk Management: the order submission outcome for {market} is unconfirmed. Reconcile original receipt {receipt} before another submission.";
+        }
+        if (stage == StrategyWorkflowStage.RiskManagement && view.Status == WorkflowStrategyMachineStatus.Completed
+            && view.Outcome == StrategyWorkflowOutcome.Completed && view.EntryCommit is null
+            && state.ProcessingStatus == StrategyActorProcessingStatus.Completed)
+            return $"Risk Management completed for {market}. No verified order-submission receipt is recorded; submission is unconfirmed.";
         if (stage == StrategyWorkflowStage.RiskManagement && view.EntryCommit is { } entry)
             return entry.Phase switch
             {

@@ -1,0 +1,152 @@
+//! Additive v1 snapshot presentation. No legacy workflow ID, strategy evaluator, financial mutation or chart source.
+use serde::Deserialize;
+use chrono::{DateTime, Utc};
+use chrono_tz::Tz;
+
+pub const VERSION: &str = "EsDailySnapshotPresentation.v1";
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all="camelCase", deny_unknown_fields)]
+pub struct Page { pub schema:String, pub cursor_order:String, pub has_more:bool, pub next_evaluation_id:Option<String>, pub evaluations:Vec<Evaluation> }
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all="camelCase", deny_unknown_fields)]
+pub struct Evaluation {
+    pub evaluation_id:String, pub snapshot_id:String, pub snapshot_hash:String, pub group_id:String, pub strategy:Strategy,
+    pub original_trigger_id:String, pub horizon:String, pub contract:Option<String>, pub value_date:Option<String>,
+    pub original_signal_time:OriginalTime, pub original_exchange_time_json:Option<String>, pub original_created_time_json:Option<String>,
+    pub operators:Vec<OperatorRow>, pub recording:Recording, pub financial:Financial, pub risk_approved:bool,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+pub enum Strategy { MorningBull, MorningBear, AfternoonBullFade, AfternoonBearExtension }
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+pub enum Operator { RegimeDiscovery, MarketCondition, TradeSelection, OrderComposition, RiskManagement }
+impl Operator {
+    pub fn ordinal(self)->usize {match self {Self::RegimeDiscovery=>1,Self::MarketCondition=>2,Self::TradeSelection=>3,Self::OrderComposition=>4,Self::RiskManagement=>5}}
+    pub fn label(self)->&'static str {match self {Self::RegimeDiscovery=>"Regime Discovery",Self::MarketCondition=>"Market Condition",Self::TradeSelection=>"Trade Selection",Self::OrderComposition=>"Order Composition",Self::RiskManagement=>"Risk Management"}}
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+pub enum Execution { Pending, Running, Evaluated, Failed, TimedOut, NotExecuted, Interrupted }
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+pub enum Decision { Eligible, NotEligible, NotApplicable, InputUnavailable, ConfigurationUnavailable, Selected, Composed, RiskApproved, BlockedByUpstream, NoDecision }
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all="camelCase", deny_unknown_fields)]
+pub struct OriginalTime {pub status:String,pub exact_nanoseconds:Option<String>,pub encoding:String,pub clock_domain:Option<String>,pub original_number_json:Option<String>,pub reason:Option<String>}
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all="camelCase", deny_unknown_fields)]
+pub struct Prior {pub decision_id:String,pub content_sha256:String,pub operator:Operator}
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all="camelCase", deny_unknown_fields)]
+pub struct Check {pub rule_code:String,pub state:String,pub explanation:String,pub actual_canonical_json:String,pub required_canonical_json:String,pub missing_fields:Vec<String>,pub upstream_decision_id:Option<String>}
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all="camelCase", deny_unknown_fields)]
+pub struct OperatorRow {pub ordinal:usize,pub operator:Operator,pub projection_state:String,pub decision_id:Option<String>,pub content_sha256:Option<String>,pub execution_status:Option<Execution>,pub business_decision:Option<Decision>,pub reason_code:Option<String>,pub explanation:Option<String>,pub previous_results:Vec<Prior>,pub checks:Vec<Check>}
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all="camelCase", deny_unknown_fields)]
+pub struct Recording {pub stored_recording_state:String,pub projection_state:String,pub five_operator_rows_observed:bool,pub finalization_observed:bool,pub source_coverage:String}
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all="camelCase", deny_unknown_fields)]
+pub struct Financial {pub observation_state:String,pub recorded_financial_effect:Option<String>,pub handoff_disposition:Option<String>,pub actual_receipt_json:Vec<String>}
+
+fn hash(s:&str)->bool {s.len()==64&&s.bytes().all(|b|b.is_ascii_digit()||(b'a'..=b'f').contains(&b))}
+fn opaque(s:&str)->bool {!s.is_empty()&&s.len()<=512&&!s.chars().any(char::is_control)}
+fn identity(s:&str,prefix:&str)->bool {s.strip_prefix(prefix).is_some_and(hash)}
+fn bounded(s:&str,max:usize)->bool {s.len()<=max}
+fn integer(s:&str)->Option<i64> {let n=s.parse::<i64>().ok()?;(n.to_string()==s||s=="-0").then_some(n)}
+
+pub fn decode(bytes:&[u8])->Result<Page,String> {
+    if bytes.is_empty()||bytes.len()>32*1024*1024 {return Err("Snapshot presentation byte bound".into());}
+    let page:Page=serde_json::from_slice(bytes).map_err(|e|format!("Snapshot presentation contract: {e}"))?;
+    if page.schema!=VERSION||page.evaluations.len()>100||page.cursor_order.len()>512 {return Err("Unsupported/bounded presentation schema".into());}
+    let mut seen=std::collections::HashSet::new();
+    for evaluation in &page.evaluations {validate(evaluation)?;if !seen.insert(&evaluation.evaluation_id){return Err("Duplicate evaluation identity".into());}}
+    if page.has_more&&page.next_evaluation_id.as_ref()!=page.evaluations.last().map(|e|&e.evaluation_id) {return Err("Cursor does not bind the last actual evaluation".into());}
+    Ok(page)
+}
+fn validate(e:&Evaluation)->Result<(),String> {
+    if !identity(&e.evaluation_id,"esdaily.eval.v1:")||!identity(&e.snapshot_id,"esdaily.snapshot.v1:")||!identity(&e.group_id,"esdaily.group.v1:")||!hash(&e.snapshot_hash)||!opaque(&e.original_trigger_id)||e.horizon!="Daily"||e.operators.len()!=5 {return Err("Snapshot identity/five-slot contract".into());}
+    let time=&e.original_signal_time;
+    if !matches!(time.status.as_str(),"Present"|"NotObserved"|"NotAvailableAtCapture"|"NotCaptured"|"SourceFault")||!matches!(time.encoding.as_str(),"UnixNanoseconds.v1"|"Uninterpreted")||time.exact_nanoseconds.as_ref().is_some_and(|s|integer(s).is_none())||time.encoding=="UnixNanoseconds.v1"&&(time.status!="Present"||time.exact_nanoseconds.is_none()) {return Err("Lossless original time contract".into());}
+    let mut ids=std::collections::HashSet::new();
+    for (i,row) in e.operators.iter().enumerate() {
+        if row.ordinal!=i+1||row.operator.ordinal()!=row.ordinal||row.checks.len()>512 {return Err("Operator ordinal/roster bound".into());}
+        if row.projection_state=="NotObserved" {
+            if row.decision_id.is_some()||row.content_sha256.is_some()||row.execution_status.is_some()||row.business_decision.is_some()||row.reason_code.is_some()||row.explanation.is_some()||!row.previous_results.is_empty()||!row.checks.is_empty(){return Err("Missing stage contains fabricated result".into());}
+            continue;
+        }
+        if !matches!(row.projection_state.as_str(),"Observed"|"ObservedPriorUnavailable")||!row.decision_id.as_deref().is_some_and(opaque)||!row.content_sha256.as_deref().is_some_and(hash)||row.execution_status.is_none()||row.business_decision.is_none()||!row.reason_code.as_deref().is_some_and(opaque)||!row.explanation.as_deref().is_some_and(|s|!s.is_empty()&&bounded(s,65536))||row.previous_results.len()!=i||!ids.insert(row.decision_id.as_ref().unwrap()) {return Err("Actual result metadata/chain contract".into());}
+        let positive=match row.operator {Operator::RegimeDiscovery|Operator::MarketCondition=>Decision::Eligible,Operator::TradeSelection=>Decision::Selected,Operator::OrderComposition=>Decision::Composed,Operator::RiskManagement=>Decision::RiskApproved};
+        let legal=if row.execution_status==Some(Execution::Evaluated) {row.business_decision==Some(positive)||matches!(row.business_decision,Some(Decision::NotEligible|Decision::NotApplicable|Decision::InputUnavailable|Decision::ConfigurationUnavailable))||i>0&&row.business_decision==Some(Decision::BlockedByUpstream)}else{!matches!(row.execution_status,Some(Execution::Pending|Execution::Running))&&row.business_decision==Some(Decision::NoDecision)};
+        if !legal {return Err("Operator execution/business decision mismatch".into());}
+        let mut prior_ids=std::collections::HashSet::new();let mut unresolved=false;
+        for (p,prior) in row.previous_results.iter().enumerate() {
+            let previous=&e.operators[p];
+            if prior.operator.ordinal()!=p+1||!opaque(&prior.decision_id)||!hash(&prior.content_sha256)||!prior_ids.insert(&prior.decision_id)||previous.decision_id.as_ref().is_some_and(|id|id!=&prior.decision_id)||previous.content_sha256.as_ref().is_some_and(|h|h!=&prior.content_sha256) {return Err("Canonical earlier-stage reference conflict".into());}
+            unresolved|=previous.decision_id.is_none();
+        }
+        if (row.projection_state=="ObservedPriorUnavailable")!=unresolved {return Err("Prior projection availability mismatch".into());}
+        for check in &row.checks {if !opaque(&check.rule_code)||check.missing_fields.len()>512||!bounded(&check.explanation,65536)||!bounded(&check.actual_canonical_json,1024*1024)||!bounded(&check.required_canonical_json,1024*1024){return Err("Check payload bound".into());}}
+    }
+    let observed=e.operators.iter().filter(|o|o.decision_id.is_some()).count();
+    if e.recording.five_operator_rows_observed!=(observed==5)||e.recording.finalization_observed&&(observed!=5)||e.recording.finalization_observed!=(e.recording.projection_state=="Finalized")||!matches!(e.recording.projection_state.as_str(),"Partial"|"Finalized") {return Err("Recording dimension conflict".into());}
+    let risk=&e.operators[4];if e.risk_approved!=(risk.execution_status==Some(Execution::Evaluated)&&risk.business_decision==Some(Decision::RiskApproved)){return Err("Risk decision dimension conflict".into());}
+    if e.financial.actual_receipt_json.len()>128||e.financial.actual_receipt_json.iter().any(|s|!bounded(s,1024*1024))||!matches!(e.financial.observation_state.as_str(),"NotObserved"|"RecordedReceipts")||(e.financial.observation_state=="NotObserved")!=e.financial.actual_receipt_json.is_empty(){return Err("Financial observation dimension conflict".into());}
+    Ok(())
+}
+
+pub fn original_datetime(e:&Evaluation,zone:Tz)->Option<String> {
+    let time=&e.original_signal_time;if time.status!="Present"||time.encoding!="UnixNanoseconds.v1" {return None;}
+    let ns=integer(time.exact_nanoseconds.as_deref()?)?;
+    let utc=DateTime::<Utc>::from_timestamp(ns.div_euclid(1_000_000_000),ns.rem_euclid(1_000_000_000) as u32)?;
+    Some(utc.with_timezone(&zone).format("%Y-%m-%d %H:%M:%S%.9f %Z").to_string())
+}
+pub fn end_state(e:&Evaluation)->String {
+    if !e.recording.finalization_observed {return "Recording incomplete".into();}
+    if e.risk_approved {return if e.financial.handoff_disposition.as_deref()==Some("NotDispatchedByProfile") {"Risk approved; not submitted by profile".into()}else if e.financial.actual_receipt_json.is_empty(){"Risk approved; submission not observed".into()}else{"Risk approved; financial receipts recorded".into()};}
+    for row in &e.operators {
+        let label=match row.execution_status {Some(Execution::Failed|Execution::TimedOut|Execution::Interrupted|Execution::NotExecuted)=>"Technical outcome",_=>match row.business_decision {Some(Decision::NotEligible|Decision::NotApplicable)=>"No Trade",Some(Decision::InputUnavailable)=>"Input unavailable",Some(Decision::ConfigurationUnavailable)=>"Configuration unavailable",_=>continue}};
+        return format!("{label}: {}: {}",row.operator.label(),row.explanation.as_deref().unwrap_or("No explanation observed"));
+    }
+    "Decision recorded; inspect operator details".into()
+}
+
+/// Headless-testable egui component; selection returns the exact opaque ID, never a fabricated legacy action/Guid.
+pub fn render(ui:&mut egui::Ui,e:&Evaluation,zone:Tz)->Option<String> {
+    let mut selected=None;
+    ui.push_id(&e.evaluation_id,|ui| {
+    ui.horizontal(|ui| {
+        if ui.selectable_label(false,format!("{:?}",e.strategy)).clicked(){selected=Some(e.evaluation_id.clone());}
+        ui.label(original_datetime(e,zone).unwrap_or_else(||"—".into())).on_hover_text(format!("Original signal: {:?}; clock: {:?}; {}",e.original_signal_time.exact_nanoseconds,e.original_signal_time.clock_domain,e.original_signal_time.status));
+        for row in &e.operators {
+            let color=if matches!(row.execution_status,Some(Execution::Failed|Execution::TimedOut|Execution::Interrupted)){egui::Color32::RED}else{match row.business_decision {Some(Decision::Eligible|Decision::Selected|Decision::Composed|Decision::RiskApproved)=>egui::Color32::GREEN,Some(Decision::InputUnavailable|Decision::ConfigurationUnavailable)=>egui::Color32::YELLOW,_=>egui::Color32::GRAY}};
+            ui.colored_label(color,row.operator.label()).on_hover_text(format!("{}\n{:?} / {:?}\n{}: {}",row.projection_state,row.execution_status,row.business_decision,row.reason_code.as_deref().unwrap_or("Not observed"),row.explanation.as_deref().unwrap_or("No result observed")));
+        }
+    });let terminal=end_state(e);ui.label(short_text(&terminal,240)).on_hover_text(short_text(&terminal,4096));
+    ui.small(format!("Recording: {}; source coverage: {}; financial: {}; handoff: {}",e.recording.projection_state,e.recording.source_coverage,e.financial.observation_state,e.financial.handoff_disposition.as_deref().unwrap_or("NotObserved")));
+    });selected
+}
+fn short_text(text:&str,limit:usize)->String {let mut chars=text.chars();let mut value:String=chars.by_ref().take(limit).collect();if chars.next().is_some(){value.push('…');}value}
+
+/// All five actual operator details remain available, including downstream blocked or missing stages.
+pub fn render_details(ui:&mut egui::Ui,e:&Evaluation) {
+    ui.monospace(&e.evaluation_id);ui.small(format!("Snapshot {} / {}",e.snapshot_id,e.snapshot_hash));
+    for row in &e.operators {
+        ui.push_id((&e.evaluation_id,row.ordinal),|ui| {
+            ui.collapsing(row.operator.label(),|ui| {
+                ui.label(format!("{}; {:?}; {:?}",row.projection_state,row.execution_status,row.business_decision));
+                ui.label(row.explanation.as_deref().unwrap_or("No operator result was observed."));
+                if let Some(reason)=&row.reason_code {ui.monospace(reason);}
+                for prior in &row.previous_results {ui.small(format!("{}: {} / {}",prior.operator.label(),prior.decision_id,prior.content_sha256));}
+                for check in &row.checks {ui.collapsing(&check.rule_code,|ui| {
+                    ui.label(format!("{}: {}",check.state,check.explanation));
+                    ui.monospace(format!("Actual: {}",check.actual_canonical_json));ui.monospace(format!("Required: {}",check.required_canonical_json));
+                    for missing in &check.missing_fields {ui.label(format!("Missing: {missing}"));}
+                });}
+            });
+        });
+    }
+    ui.push_id((&e.evaluation_id,"financial"),|ui| {ui.collapsing("Observed financial receipts (independent of strategy decisions)",|ui| {
+        if e.financial.actual_receipt_json.is_empty(){ui.label("Not observed");}
+        for receipt in &e.financial.actual_receipt_json {ui.monospace(receipt);}
+    });});
+}
+
+#[cfg(test)]mod tests;
