@@ -1,0 +1,622 @@
+[
+  {
+    "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Domain/RegisterPortfolioFinancialServices.cs",
+    "Decision": "KeepMainDEVCompatibilityDelta",
+    "Reason": "Atomic later DEV retirement/grant/rollover/warmup/native-seed fixes and associated tools/tests; never a snapshot reporting admission gate",
+    "MainSha256": "a6958c1b828f4fd364d0a66745f7415d6f9f61a4ad542352d4f54a611a1b4434",
+    "CandidateSha256": "29f3cad18ef57abda903c4abaf628b390f405d9998ba70afefd929c7d83351fd",
+    "DR1Sha256": "29f3cad18ef57abda903c4abaf628b390f405d9998ba70afefd929c7d83351fd",
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/EmaRegimeWarmupService.cs",
+    "Decision": "KeepMainNormalCore_KeepCandidateV3Override",
+    "Reason": "Normal DEV source uses main; selected V3 explicitly excludes it and its own preserved override already contains the same recovery fallback plus owner hooks",
+    "MainSha256": "f97cc947c0f689b7cd93cac0e60f78fa16d3a97a7707ff9bda7694348b8b3ca3",
+    "CandidateSha256": "a1065721cf68833bdb0384095bdabf058cdfec0e2536a451ff9af71eb9ee26a9",
+    "DR1Sha256": "d252627b8c8a424c4beb14186ab23038099a462534ced97eb07ce932f8df1e24",
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/MarketOutlookConsolePublisher.cs",
+    "Decision": "PreferCandidate_NoOlderMainWholeFileOverwrite",
+    "Reason": "Later candidate transport/UI/controller implementation is foundation; new semantics qualify separately",
+    "MainSha256": "391c8e03dc2a6c5fc057e5eabc9de340484fc14af0040b15023cee4abe1c35b2",
+    "CandidateSha256": "255223e278eb95d3b8c53ce85d847c94b025b6d9d317908e98602abff6f2fb78",
+    "DR1Sha256": "255223e278eb95d3b8c53ce85d847c94b025b6d9d317908e98602abff6f2fb78",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Middleware/ApiRequestPipeline.cs",
+    "Decision": "KeepMainDEVCompatibilityDelta",
+    "Reason": "Atomic later DEV retirement/grant/rollover/warmup/native-seed fixes and associated tools/tests; never a snapshot reporting admission gate",
+    "MainSha256": "0fab9e119b9131b936399dc4cbd3ea7ed6c5b472dfca7f0bdd54cbeb892dcf13",
+    "CandidateSha256": "3a14b0ff211844f6803408ae33b2379e6cb6b1af5789474c4df84b7211810038",
+    "DR1Sha256": "3a14b0ff211844f6803408ae33b2379e6cb6b1af5789474c4df84b7211810038",
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyDeploymentEffects.cs",
+    "Decision": "KeepMainDEVCompatibilityDelta",
+    "Reason": "Atomic later DEV retirement/grant/rollover/warmup/native-seed fixes and associated tools/tests; never a snapshot reporting admission gate",
+    "MainSha256": "5fc689675dfad262afc7d6502e7663f81d4729e89f1f00deef9be751f5919e77",
+    "CandidateSha256": "1fbcad5d8d1c337bba21c1decfd1ab761947a9d023a7401d970c6378b7bea818",
+    "DR1Sha256": "1fbcad5d8d1c337bba21c1decfd1ab761947a9d023a7401d970c6378b7bea818",
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionSession.cs",
+    "Decision": "KeepMainDEVCompatibilityDelta",
+    "Reason": "Atomic later DEV retirement/grant/rollover/warmup/native-seed fixes and associated tools/tests; never a snapshot reporting admission gate",
+    "MainSha256": "0427b6e6e6a12eab151161a303f6b354633bb095344e40bd38f0f529cddcc584",
+    "CandidateSha256": "4269549e484e6685387203d29466eeab02d58e54165477be9c8b0ec40e0ebe17",
+    "DR1Sha256": "4269549e484e6685387203d29466eeab02d58e54165477be9c8b0ec40e0ebe17",
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.Monitor.cs",
+    "Decision": "KeepExistingDR1Behavior_NoRepeatedMainPort",
+    "Reason": "Already materialized in DR1; retain candidate infrastructure adaptations where applicable, do not reapply old patch",
+    "MainSha256": "7a457125cd269e0de260e8244f7ea4115f67a6fb55a405ab53993369f8f999e1",
+    "CandidateSha256": "7a457125cd269e0de260e8244f7ea4115f67a6fb55a405ab53993369f8f999e1",
+    "DR1Sha256": "7a457125cd269e0de260e8244f7ea4115f67a6fb55a405ab53993369f8f999e1",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.cs",
+    "Decision": "KeepExistingDR1Behavior_NoRepeatedMainPort",
+    "Reason": "Already materialized in DR1; retain candidate infrastructure adaptations where applicable, do not reapply old patch",
+    "MainSha256": "81bcaebf772b7ea31b247b8c052026b49a5f7cee3f8d6fb5f0151e616df45230",
+    "CandidateSha256": "81bcaebf772b7ea31b247b8c052026b49a5f7cee3f8d6fb5f0151e616df45230",
+    "DR1Sha256": "81bcaebf772b7ea31b247b8c052026b49a5f7cee3f8d6fb5f0151e616df45230",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperRoute.cs",
+    "Decision": "KeepExistingDR1Behavior_NoRepeatedMainPort",
+    "Reason": "Already materialized in DR1; retain candidate infrastructure adaptations where applicable, do not reapply old patch",
+    "MainSha256": "354dd665b5c2baf3805778c5823f36a15e8456bd9701be06eacbced888995ca8",
+    "CandidateSha256": "354dd665b5c2baf3805778c5823f36a15e8456bd9701be06eacbced888995ca8",
+    "DR1Sha256": "354dd665b5c2baf3805778c5823f36a15e8456bd9701be06eacbced888995ca8",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySubscriptionOwnershipVerifier.cs",
+    "Decision": "KeepExistingDR1Behavior_NoRepeatedMainPort",
+    "Reason": "Already materialized in DR1; retain candidate infrastructure adaptations where applicable, do not reapply old patch",
+    "MainSha256": "5328eb19a56de4a256c3e512d9651b35df88aabffb49870ecb0f869e7c0d602d",
+    "CandidateSha256": "7f37305ddc9f65f5c23835ad20f9bb8997de3ba863a413027b415de15ed43af2",
+    "DR1Sha256": "5328eb19a56de4a256c3e512d9651b35df88aabffb49870ecb0f869e7c0d602d",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/SingleActorSubscriptionOriginalSourceTests.cs",
+    "Decision": "KeepExistingDR1Behavior_NoRepeatedMainPort",
+    "Reason": "Already materialized in DR1; retain candidate infrastructure adaptations where applicable, do not reapply old patch",
+    "MainSha256": "e09577cc9733ec282f4dec43f2160e4cb6926b5f3e72079a5c3cc310651c9122",
+    "CandidateSha256": "e09577cc9733ec282f4dec43f2160e4cb6926b5f3e72079a5c3cc310651c9122",
+    "DR1Sha256": "e09577cc9733ec282f4dec43f2160e4cb6926b5f3e72079a5c3cc310651c9122",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/BacktestingReadonlyPublications.cs",
+    "Decision": "PreferCandidate_NoOlderMainWholeFileOverwrite",
+    "Reason": "Later candidate transport/UI/controller implementation is foundation; new semantics qualify separately",
+    "MainSha256": "ce75543305c505b1c874d9df9824286b7368afd1a7040e6a733c2fb73cbc48a3",
+    "CandidateSha256": "1ad38e133d93a320016cf37a0022e2597d47cc4cdff509dcf05780248513e932",
+    "DR1Sha256": "cd3bcb67558e9489e70f83df95af8bdd2188608fdb0fb5dd606182fa0fc01686",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/Charts/BacktestingChartComposition.cs",
+    "Decision": "PreferCandidate_NoOlderMainWholeFileOverwrite",
+    "Reason": "Later candidate transport/UI/controller implementation is foundation; new semantics qualify separately",
+    "MainSha256": "bc2efa608d456c9190b41ff18975662b119edba5dff2c766a1e49bc211865aea",
+    "CandidateSha256": "805e6fcb43b87b922d80adc6c00d56e64c5bf3f77fb93fc27c59efc4247a8c8a",
+    "DR1Sha256": "44c6d7d043ac51df2fbead25de503bc81c0c9d46d095ec0587609fc9f613603e",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/Charts/BacktestingMarketChartProjectionReader.cs",
+    "Decision": "PreferCandidate_NoOlderMainWholeFileOverwrite",
+    "Reason": "Later candidate transport/UI/controller implementation is foundation; new semantics qualify separately",
+    "MainSha256": "06644093aeefa8370f7d6a8aedfe286b8affc5a5e9e15b7b3dff7647a11c5022",
+    "CandidateSha256": "27c3d532d5170ea3c0e298782f07ef7dc6ac9fc7e9dec879b05729b2c158f1ff",
+    "DR1Sha256": "3f5c81943e4ddd1d2caef4012a8fa34a275faa6f46fde07fb147c3280fa84f04",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+    "Decision": "PreferCandidate_NoOlderMainWholeFileOverwrite",
+    "Reason": "Later candidate transport/UI/controller implementation is foundation; new semantics qualify separately",
+    "MainSha256": "745633146deeb837733b8b2595d7454ff0d3c231e4b580f2c7d5f660519c8f5f",
+    "CandidateSha256": "4b7addef3ccd28fcb3fd2a9bb464b450e444ee190f08aff9adc0829393a335a7",
+    "DR1Sha256": "b0169e1b74aba1dc9d2143cb450bf382a48922a76195e3508e1cf8a5b1363464",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationPreset.cs",
+    "Decision": "PreferCandidate_NoOlderMainWholeFileOverwrite",
+    "Reason": "Later candidate transport/UI/controller implementation is foundation; new semantics qualify separately",
+    "MainSha256": "84d5ac02f168ef1817cff17a9f13ba96be4912e0893c27ce502333c08193c63b",
+    "CandidateSha256": "b80c576f6ecc587bc1ef885d69fb011f6044183becdb8e32d33273be12a419f2",
+    "DR1Sha256": "ead7fd34381c442d189b7634306731fccf5f9729270608c152b68c040fd4fdd3",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayWorkerRun.cs",
+    "Decision": "PreferCandidate_NoOlderMainWholeFileOverwrite",
+    "Reason": "Later candidate transport/UI/controller implementation is foundation; new semantics qualify separately",
+    "MainSha256": "82834e137a9849098f61d42dbad7f8869b821fcd3f8227a03faf696fa800dcc0",
+    "CandidateSha256": "1f1406462e59a4a5d4cbd0a26aa7fe4a23ef525d1c7def15a8af4ce4ec3d6b0e",
+    "DR1Sha256": "a242b2878575e065f7c136581605e28096945d7f80be15161526a54d24e47b71",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/Model/StrategyWorkflowStageReasons.cs",
+    "Decision": "SelectCandidate_RejectMainMaskedNoTradeCaption",
+    "Reason": "New contract must report unavailable rather than legacy masked NoTrade",
+    "MainSha256": "d549a39ccee176994bdf8b361fc5caaa86d6d9cebbcbb045fc098c0d47d19214",
+    "CandidateSha256": "7dbfed44418b96a3267041e6ddc3cedce57961f3c46c2f8f7ecb065dee0b316d",
+    "DR1Sha256": "f59ba60ec65a781ec737adf5bd2a3839f66a5bcb9970369d2fdaa7b27f321346",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.MarketData.Rust/host/Seeding/NativeFuturesSeedReplay.cs",
+    "Decision": "KeepIdenticalCandidateDEVDelta",
+    "Reason": "Main delta is already present byte-for-byte in candidate; do not port it again",
+    "MainSha256": "a1f755cf6f10f6b431c0fae65a2b0886118b9268b71f89a8506c99be931c784b",
+    "CandidateSha256": "a1f755cf6f10f6b431c0fae65a2b0886118b9268b71f89a8506c99be931c784b",
+    "DR1Sha256": "21b1eef6be6577aed88b200344dabcf74f99b38be1105c6dec79723164300682",
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Domain.Portfolio/Execution/EsDaily/Persistence/EsDailyExecutionEventStore.cs",
+    "Decision": "KeepExistingDR1Behavior_NoRepeatedMainPort",
+    "Reason": "Already materialized in DR1; retain candidate infrastructure adaptations where applicable, do not reapply old patch",
+    "MainSha256": "2afcb815b9e50dbc27da63b3168f00e5905454020bf357ba492aa829eea4839e",
+    "CandidateSha256": "19142c563b280a17e711a78bc2ec27ce27de65641f6f173aca5d1ee1dfe94ba1",
+    "DR1Sha256": "2afcb815b9e50dbc27da63b3168f00e5905454020bf357ba492aa829eea4839e",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Domain.Portfolio/Execution/EsDaily/Persistence/EsDailySubmissionRecoveryStore.cs",
+    "Decision": "KeepMainDEVCompatibilityDelta",
+    "Reason": "Atomic later DEV retirement/grant/rollover/warmup/native-seed fixes and associated tools/tests; never a snapshot reporting admission gate",
+    "MainSha256": "063a39e46776343959766b6f1d43071727d86fef515228987a821ee52317b1ce",
+    "CandidateSha256": "268112530202ec8c02f48cee2074283d729ea6fec10e3668432491ee06450756",
+    "DR1Sha256": "268112530202ec8c02f48cee2074283d729ea6fec10e3668432491ee06450756",
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Domain.Trade.UnitTests/RealtimeDelivery/WorkflowPublicationRecoveryTests.cs",
+    "Decision": "KeepExistingDR1Behavior_NoRepeatedMainPort",
+    "Reason": "Already materialized in DR1; retain candidate infrastructure adaptations where applicable, do not reapply old patch",
+    "MainSha256": "e1798169e94fd7c759f2cf4e2ba1684cf349fa270625020cc79b292707811759",
+    "CandidateSha256": "e1798169e94fd7c759f2cf4e2ba1684cf349fa270625020cc79b292707811759",
+    "DR1Sha256": "e1798169e94fd7c759f2cf4e2ba1684cf349fa270625020cc79b292707811759",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/Actor/IIntrinsicTimeStrategyWorkflowCommandContext.cs",
+    "Decision": "KeepExistingDR1Behavior_NoRepeatedMainPort",
+    "Reason": "Already materialized in DR1; retain candidate infrastructure adaptations where applicable, do not reapply old patch",
+    "MainSha256": "43aea46477cefa1cef6f824b3d6d4c53ff46af738a4f06ad8d550b1c1c015f5b",
+    "CandidateSha256": "43aea46477cefa1cef6f824b3d6d4c53ff46af738a4f06ad8d550b1c1c015f5b",
+    "DR1Sha256": "43aea46477cefa1cef6f824b3d6d4c53ff46af738a4f06ad8d550b1c1c015f5b",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/Actor/IntrinsicTimeStrategyWorkflowCommandContext.cs",
+    "Decision": "KeepExistingDR1Behavior_NoRepeatedMainPort",
+    "Reason": "Already materialized in DR1; retain candidate infrastructure adaptations where applicable, do not reapply old patch",
+    "MainSha256": "b98661302b1211534763fb0a1ab017f625962afbed06cf84c69ca3cb30c7afd1",
+    "CandidateSha256": "b98661302b1211534763fb0a1ab017f625962afbed06cf84c69ca3cb30c7afd1",
+    "DR1Sha256": "b98661302b1211534763fb0a1ab017f625962afbed06cf84c69ca3cb30c7afd1",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/ExecuteIntrinsicTimeStrategyWorkflow.cs",
+    "Decision": "KeepExistingDR1Behavior_NoRepeatedMainPort",
+    "Reason": "Already materialized in DR1; retain candidate infrastructure adaptations where applicable, do not reapply old patch",
+    "MainSha256": "3c6b10cd804556892d6dcb484c6946ab6c3e6a67d62c80ff0adab5ce66bb09e4",
+    "CandidateSha256": "3c6b10cd804556892d6dcb484c6946ab6c3e6a67d62c80ff0adab5ce66bb09e4",
+    "DR1Sha256": "3c6b10cd804556892d6dcb484c6946ab6c3e6a67d62c80ff0adab5ce66bb09e4",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/FailRegimeDiscovery.cs",
+    "Decision": "RejectMainReadinessMask_SelectCandidate",
+    "Reason": "Candidate already removes unavailable-to-NoTrade masking; preserve original main as evidence",
+    "MainSha256": "bf1fe432daf32588a0f439073803d0e511d064c4aa1e4d231dd8fe2e49d30e3b",
+    "CandidateSha256": "a6809b99c1cdbfe89b4caca85764c3dd925a22e41e705e14dbb5675afddd80c3",
+    "DR1Sha256": "a6809b99c1cdbfe89b4caca85764c3dd925a22e41e705e14dbb5675afddd80c3",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/RedispatchCurrentStrategyPipeline.cs",
+    "Decision": "KeepExistingDR1Behavior_NoRepeatedMainPort",
+    "Reason": "Already materialized in DR1; retain candidate infrastructure adaptations where applicable, do not reapply old patch",
+    "MainSha256": "37eef0063c6594014b9aedafb616633e9c437bd5c3b10257b253d0a25d0f711f",
+    "CandidateSha256": "37eef0063c6594014b9aedafb616633e9c437bd5c3b10257b253d0a25d0f711f",
+    "DR1Sha256": "37eef0063c6594014b9aedafb616633e9c437bd5c3b10257b253d0a25d0f711f",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/Actor/IEsDailySubmissionRoute.cs",
+    "Decision": "KeepExistingDR1Behavior_NoRepeatedMainPort",
+    "Reason": "Already materialized in DR1; retain candidate infrastructure adaptations where applicable, do not reapply old patch",
+    "MainSha256": "f22fa155b5a65dc8309517456cfcf506a7629503b5ce7829aa113f8e39b374a9",
+    "CandidateSha256": "f22fa155b5a65dc8309517456cfcf506a7629503b5ce7829aa113f8e39b374a9",
+    "DR1Sha256": "f22fa155b5a65dc8309517456cfcf506a7629503b5ce7829aa113f8e39b374a9",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/WorkflowPublicationDelivery.cs",
+    "Decision": "KeepExistingDR1Behavior_NoRepeatedMainPort",
+    "Reason": "Already materialized in DR1; retain candidate infrastructure adaptations where applicable, do not reapply old patch",
+    "MainSha256": "a4eecb6929f43291c0b0fe2257c7a7fcea34c2e6bfd1588b02b3b30a6440ffa9",
+    "CandidateSha256": "a4eecb6929f43291c0b0fe2257c7a7fcea34c2e6bfd1588b02b3b30a6440ffa9",
+    "DR1Sha256": "a4eecb6929f43291c0b0fe2257c7a7fcea34c2e6bfd1588b02b3b30a6440ffa9",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.UI.Rust.eGui/src/backtesting/observation.rs",
+    "Decision": "PreferCandidate_NoOlderMainWholeFileOverwrite",
+    "Reason": "Later candidate transport/UI/controller implementation is foundation; new semantics qualify separately",
+    "MainSha256": "68f4f4ea9c1a33dbaf3c5b3bc62ebc4320f392c838f4b218d16f153829d6b4c6",
+    "CandidateSha256": "3124825d301e32a10473935a2057bc539eb2f4314469bd75eee60f844ebf1ea1",
+    "DR1Sha256": "2b18ac5ffdc27dbeae32f2b65a56293b2073cc7e517317172e3982a4a8233908",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.UI.Rust.eGui/src/main.rs",
+    "Decision": "PreferCandidate_NoOlderMainWholeFileOverwrite",
+    "Reason": "Later candidate transport/UI/controller implementation is foundation; new semantics qualify separately",
+    "MainSha256": "052d90662886adb82aa23309b48a022edfcd9341f9910c484b9af82ba1c101ad",
+    "CandidateSha256": "052d90662886adb82aa23309b48a022edfcd9341f9910c484b9af82ba1c101ad",
+    "DR1Sha256": "ba26d234f965a236030baf05878872c224e250e7acc8d56f836345a0b28268b3",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.UI.Rust.eGui/src/strategy/strategy_workspace.rs",
+    "Decision": "PreferCandidate_NoOlderMainWholeFileOverwrite",
+    "Reason": "Later candidate transport/UI/controller implementation is foundation; new semantics qualify separately",
+    "MainSha256": "45df1ebab1f02b68fc11c231e501b76bec93f6ea6b8bb16c1bc4628519dcbbd3",
+    "CandidateSha256": "45df1ebab1f02b68fc11c231e501b76bec93f6ea6b8bb16c1bc4628519dcbbd3",
+    "DR1Sha256": "dc052a82ca7d7f4b64b1007762ba8abda92ced772c8b748a6fbe0be47fdd8885",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "scripts/Backtesting/Collect-BacktestingApplicationOriginals.py",
+    "Decision": "PreferCandidate_AdaptEvidenceProtocol",
+    "Reason": "Preserve originals intent while using newer candidate ownership/worker schemas",
+    "MainSha256": "21a970f201278cab37f3922c7ab7d77766fc566e2175c4044054735af3a591f4",
+    "CandidateSha256": "012a6b6c90b82c656fd9c10a9b100514bab285d492dfc8804115a3c39c2b38f9",
+    "DR1Sha256": "012a6b6c90b82c656fd9c10a9b100514bab285d492dfc8804115a3c39c2b38f9",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "scripts/Backtesting/Verify-AfternoonLifecycles.ps1",
+    "Decision": "LegacyOnly_AdaptAssertionsForNewContracts",
+    "Reason": "Old Approved/NoTrade/Continued row acceptance is not new snapshot/financial proof; not a source of new case acceptance",
+    "MainSha256": "5d717cefe17c2f5dd72f7ab330b69d10887e5f26a74ffff4c8f9dabd54ddc560",
+    "CandidateSha256": "0654f74db1ff47ab70eaffc67f004d3d70f08716dd4541a882b3c8cb56b0b2f9",
+    "DR1Sha256": "08ae2eb06ea33b4eb4dee7609192b1c0911d088930a1208883cdf2cf3e9bcf25",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "scripts/Development/EsDailyBootstrap/Program.cs",
+    "Decision": "KeepMainDEVCompatibilityDelta",
+    "Reason": "Atomic later DEV retirement/grant/rollover/warmup/native-seed fixes and associated tools/tests; never a snapshot reporting admission gate",
+    "MainSha256": "6b3d32ce5d85b9839e14279b2e09302506716b8d4d82b5fb5be5035ef6105f49",
+    "CandidateSha256": "c786e4d39ee2916bea3c7c56f3c93792c8076e777bfcee3a8ce31d834c8d937b",
+    "DR1Sha256": "c786e4d39ee2916bea3c7c56f3c93792c8076e777bfcee3a8ce31d834c8d937b",
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Endpoints/EsDailyRolloverEndpoints.cs",
+    "Decision": "KeepMainDEVCompatibilityDelta",
+    "Reason": "Atomic later DEV retirement/grant/rollover/warmup/native-seed fixes and associated tools/tests; never a snapshot reporting admission gate",
+    "MainSha256": "0ac72355ce3628d589bde45193835dc9d415c4740f620243d61003e27c13fcf4",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyDevelopmentPreparationGate.cs",
+    "Decision": "KeepMainDEVCompatibilityDelta",
+    "Reason": "Atomic later DEV retirement/grant/rollover/warmup/native-seed fixes and associated tools/tests; never a snapshot reporting admission gate",
+    "MainSha256": "a5c5821615f36f9ba4e53930eff169c995190515662d5df2f35f91b273d4170c",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyGrantRecoveryCheckpoint.cs",
+    "Decision": "KeepMainDEVCompatibilityDelta",
+    "Reason": "Atomic later DEV retirement/grant/rollover/warmup/native-seed fixes and associated tools/tests; never a snapshot reporting admission gate",
+    "MainSha256": "506daab9bf6544462356f5f4eba204991c5138e415151df8c3c7b425c77f96fe",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/BacktestingOutlookProjectionTests.cs",
+    "Decision": "RetainMainUIRegressionIntent_NotSelectedByteCopy",
+    "Reason": "Candidate has newer transport/UI implementation but this exact test file is absent. Preserve behavior expectations; adapt a regression to actual new query/publication contracts before acceptance.",
+    "MainSha256": "9a2452a389a411e05ab84e0f2a4bd34dc1a411a3fb3ecb4b47630c54a42019d9",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/HappyWorkflowQualificationTests.cs",
+    "Decision": "LegacyOnly_AdaptAssertionsForNewContracts",
+    "Reason": "Old Approved/NoTrade/Continued row acceptance is not new snapshot/financial proof; not a source of new case acceptance",
+    "MainSha256": "b4165adf8f9ce87113370071ba5ed3f6f16708ff50aeab1cc52efe130e2728f2",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/ReplayMarketOutlookConsoleCompositionTests.cs",
+    "Decision": "RetainMainUIRegressionIntent_NotSelectedByteCopy",
+    "Reason": "Candidate has newer transport/UI implementation but this exact test file is absent. Preserve behavior expectations; adapt a regression to actual new query/publication contracts before acceptance.",
+    "MainSha256": "96e17b157e9dbcbb42f5283513441b3c7d4482b5fff273d58f7545551c43001a",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/ReplayVxMarketHistoryTests.cs",
+    "Decision": "AuthoredDisplayFixtureOnly",
+    "Reason": "Shifted VX display observations do not establish actual market/history parity",
+    "MainSha256": "b1e4a5a70dea539a4f80fef8aa16344a34d7cffcc69cfc6524f59c6fa5eba8e6",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/BacktestingMarketOutlookWire.cs",
+    "Decision": "PreferCandidate_NoOlderMainWholeFileOverwrite",
+    "Reason": "Later candidate transport/UI/controller implementation is foundation; new semantics qualify separately",
+    "MainSha256": "ab828dbfe35b33fac0c46993cdb2bad243cb44492c2a294bf6ade60e39441841",
+    "CandidateSha256": "e6f8e09b0c00ca57872040e898966101b1ca67a6179ded99127a92ce2b230bce",
+    "DR1Sha256": null,
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayHappyWorkflowQualification.cs",
+    "Decision": "LegacyOnly_AdaptAssertionsForNewContracts",
+    "Reason": "Old Approved/NoTrade/Continued row acceptance is not new snapshot/financial proof; not a source of new case acceptance",
+    "MainSha256": "de1c6004978ecf51678a0aedf603bb8216dd00a4ab5d88ee1c571a65cf4a1477",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayMarketOutlookConsoleComposition.cs",
+    "Decision": "PreferCandidate_NoOlderMainWholeFileOverwrite",
+    "Reason": "Later candidate transport/UI/controller implementation is foundation; new semantics qualify separately",
+    "MainSha256": "35cc35aa32d8bf97e9aac7dcacd48b3dc18c2e7a0d072b1d8f38a9365c75167e",
+    "CandidateSha256": "35cc35aa32d8bf97e9aac7dcacd48b3dc18c2e7a0d072b1d8f38a9365c75167e",
+    "DR1Sha256": null,
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayVxMarketHistory.cs",
+    "Decision": "AuthoredDisplayFixtureOnly",
+    "Reason": "Shifted VX display observations do not establish actual market/history parity",
+    "MainSha256": "0cbcfda9121a34a6a7d277a11e4b490dc5f756628dce1c2e76a961a9bfc25113",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.MarketData.Rust.Host.Tests/NativeSparseFiveMinuteSeedTests.cs",
+    "Decision": "KeepIdenticalCandidateDEVDelta",
+    "Reason": "Main delta is already present byte-for-byte in candidate; do not port it again",
+    "MainSha256": "7c345ce2a9021ba0a2187663fb13069f0f462c90578734547ac66a3c96bd930f",
+    "CandidateSha256": "7c345ce2a9021ba0a2187663fb13069f0f462c90578734547ac66a3c96bd930f",
+    "DR1Sha256": null,
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.MarketData.Rust.Host.Tests/NativeSparseIntradaySeedTests.cs",
+    "Decision": "KeepIdenticalCandidateDEVDelta",
+    "Reason": "Main delta is already present byte-for-byte in candidate; do not port it again",
+    "MainSha256": "a468361ef98f19b9c5dfb88f916aa8e6159346a7278a63385646069c02115c72",
+    "CandidateSha256": "a468361ef98f19b9c5dfb88f916aa8e6159346a7278a63385646069c02115c72",
+    "DR1Sha256": null,
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Domain.Portfolio.UnitTests/Execution/EsDailyExecutionHistoryTests.cs",
+    "Decision": "KeepExistingDR1Behavior_NoRepeatedMainPort",
+    "Reason": "Already materialized in DR1; retain candidate infrastructure adaptations where applicable, do not reapply old patch",
+    "MainSha256": "de3c0415d369fcf0709572b48e8722167b98df7469e490249723425902cf3e26",
+    "CandidateSha256": "0b2d9e68f84bf2ed31792b23b2b282f630361f0afc1589970d446af2c53d55ce",
+    "DR1Sha256": "de3c0415d369fcf0709572b48e8722167b98df7469e490249723425902cf3e26",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.Domain.Trade.UnitTests/RealtimeDelivery/WorkflowReadinessOutcomeTests.cs",
+    "Decision": "RejectMainMaskTest_NoCandidateReplacement",
+    "Reason": "Main regression expects masked NoTrade; candidate production correction exists but this exact candidate test file is absent. New unavailable-state regression belongs to SP05.",
+    "MainSha256": "5187c9d2a7a2adc38580ce34a210e8594e79c92f38905957a871d355974547ce",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.LivePipeline.IntegrationTests/EmaRegimeWarmupRecoveryTests.cs",
+    "Decision": "KeepIdenticalCandidateDEVDelta",
+    "Reason": "Main delta is already present byte-for-byte in candidate; do not port it again",
+    "MainSha256": "911364e2a954aa06e69b0f0530c45779c21997a69d23e61a4db8af46f2380517",
+    "CandidateSha256": "911364e2a954aa06e69b0f0530c45779c21997a69d23e61a4db8af46f2380517",
+    "DR1Sha256": null,
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.LivePipeline.IntegrationTests/EsDailyDevelopmentPreparationGateTests.cs",
+    "Decision": "KeepMainDEVCompatibilityDelta",
+    "Reason": "Atomic later DEV retirement/grant/rollover/warmup/native-seed fixes and associated tools/tests; never a snapshot reporting admission gate",
+    "MainSha256": "aa55e7c62dc952a241524f248f099a2148276d394a8024d1364ef0436f08de53",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.LivePipeline.IntegrationTests/EsDailyGrantRolloverRecoveryTests.cs",
+    "Decision": "KeepMainDEVCompatibilityDelta",
+    "Reason": "Atomic later DEV retirement/grant/rollover/warmup/native-seed fixes and associated tools/tests; never a snapshot reporting admission gate",
+    "MainSha256": "b3400a898fae8ac427302fc7a72d4c201819414c3e31a00f5f775797d15131b9",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "TomasAI.IFM.LivePipeline.IntegrationTests/EsDailyRolloverGuardTests.cs",
+    "Decision": "KeepMainDEVCompatibilityDelta",
+    "Reason": "Atomic later DEV retirement/grant/rollover/warmup/native-seed fixes and associated tools/tests; never a snapshot reporting admission gate",
+    "MainSha256": "ed462a8d66024065b4f572859145368299c2af541de1e159f265fb0eea0195ae",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "scripts/Backtesting/New-QualificationAttempt.ps1",
+    "Decision": "KeepExistingDR1Behavior_NoRepeatedMainPort",
+    "Reason": "Already materialized in DR1; retain candidate infrastructure adaptations where applicable, do not reapply old patch",
+    "MainSha256": "04742014da871556b9354943014100a183964b611807bc5dfa7b92fcd2c7e253",
+    "CandidateSha256": "144bb280fbe7778c32b69bc656d7c29d216b514ec34a736fd3db8a8d18fa1493",
+    "DR1Sha256": "04742014da871556b9354943014100a183964b611807bc5dfa7b92fcd2c7e253",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "scripts/Backtesting/Prepare-ReplayVxCompanion.py",
+    "Decision": "AuthoredDisplayFixtureOnly",
+    "Reason": "Shifted VX display observations do not establish actual market/history parity",
+    "MainSha256": "43e529252073722c0ab7071df09e9cc025ffc23925b3bbf612f06e37996a766d",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "scripts/Backtesting/Verify-EightSingleActorLifecycles.ps1",
+    "Decision": "LegacyOnly_AdaptAssertionsForNewContracts",
+    "Reason": "Old Approved/NoTrade/Continued row acceptance is not new snapshot/financial proof; not a source of new case acceptance",
+    "MainSha256": "ec4aebe2051fa9180df52a454812cd0baea6ecbccfba537ce3df551ecf801f63",
+    "CandidateSha256": "2682b2bb2bc8939a10dfb6c16268d0a5c10cd7f0911710a82de8bd2b5fd2d6fd",
+    "DR1Sha256": "5d65fd6f58e418cc86fb39ec6719809bd2eee222dd9f2be5cff7c6aefbb4d43a",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "scripts/Backtesting/Verify-HappyWorkflowUi.py",
+    "Decision": "LegacyOnly_AdaptAssertionsForNewContracts",
+    "Reason": "Old Approved/NoTrade/Continued row acceptance is not new snapshot/financial proof; not a source of new case acceptance",
+    "MainSha256": "e3f3e41f0eb708d19c318539ddffd0ace720650d3690e1a8532508752d4482d2",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "scripts/Backtesting/tests/test_qualification_attempt.py",
+    "Decision": "KeepExistingDR1Behavior_NoRepeatedMainPort",
+    "Reason": "Already materialized in DR1; retain candidate infrastructure adaptations where applicable, do not reapply old patch",
+    "MainSha256": "1358989b49966c3da7abda793e297293cb6e4e4272dacb4159019418dfb6d1c7",
+    "CandidateSha256": "1f040ced7b07fb3b16c8b8b9cbc54fd744c17c78745a6c06d561b8e0795c35cd",
+    "DR1Sha256": "1358989b49966c3da7abda793e297293cb6e4e4272dacb4159019418dfb6d1c7",
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "scripts/Backtesting/tests/test_vx_companion.py",
+    "Decision": "AuthoredDisplayFixtureOnly",
+    "Reason": "Shifted VX display observations do not establish actual market/history parity",
+    "MainSha256": "004a1963acc70fd7df3ddb8f63a4a51dede0e06d5c0f09a9f66dd4e00621b4e4",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": false,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "scripts/Development/EsDailyBootstrap/RolloverInspect.cs",
+    "Decision": "KeepMainDEVCompatibilityDelta",
+    "Reason": "Atomic later DEV retirement/grant/rollover/warmup/native-seed fixes and associated tools/tests; never a snapshot reporting admission gate",
+    "MainSha256": "95f31459ed5bea981c8aba06c181911a79d402db741dd002ecace703ede9fa6b",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  },
+  {
+    "Path": "scripts/Development/EsDailyBootstrap/RolloverStage.cs",
+    "Decision": "KeepMainDEVCompatibilityDelta",
+    "Reason": "Atomic later DEV retirement/grant/rollover/warmup/native-seed fixes and associated tools/tests; never a snapshot reporting admission gate",
+    "MainSha256": "3ce43d98b92b401b966db8f8b14087f7bae51c0cce801c29c9dbe12b821dffcf",
+    "CandidateSha256": null,
+    "DR1Sha256": null,
+    "LaterDEVDelta": true,
+    "ApplicationFileChanged": false
+  }
+]

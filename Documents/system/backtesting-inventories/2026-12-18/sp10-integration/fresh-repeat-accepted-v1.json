@@ -1,0 +1,11 @@
+{
+  "Schema": "IFM.SP10.FreshRepeatSourceReuse.v1",
+  "CaseBytesReused": true,
+  "DistinctRun": true,
+  "DistinctDatabase": true,
+  "DistinctPrincipal": true,
+  "BothFreshFinancialBaselines": true,
+  "BothIndependentOpeningDecisionsAccepted": true,
+  "FinancialLifecycleRun": false,
+  "DevelopmentStarted": false
+}

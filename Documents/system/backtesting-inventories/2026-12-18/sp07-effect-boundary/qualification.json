@@ -1,0 +1,25 @@
+{
+  "Schema": "IFM.SP07.RootComponentQualification.v1",
+  "Verdict": "PassedComponentScope",
+  "CompletedPackages": 10,
+  "TotalPackages": 20,
+  "Percent": 50,
+  "PrivateBindingChecksPassed": 18,
+  "VerifiedBindingSourceCopies": 5,
+  "VerifiedFixtureEvidence": 26,
+  "VerifiedPackageFiles": 291,
+  "CurrentCoreChecksPassed": 60,
+  "ActualStrategyEvaluationsInBindingProbe": 0,
+  "ActualFinancialSubmissions": 0,
+  "DevelopmentStarted": false,
+  "FullLifecycleTestsRun": false,
+  "BootstrapQualified": false,
+  "LifecycleQualified": false,
+  "BindingSealSha256": "32e1e0b96ea0e2b4a0df52c927f32d13760897a6c6248b8bd338f2e90b1651c1",
+  "SourceScope": "Grant-free post-decision boundary, explicit capabilities, actual nonfinancial worker binding/isolation and unchanged private database state",
+  "Limits": [
+    "The binding-only component never evaluates a strategy or publishes integrated readiness.",
+    "Current source/operator component and earlier binding package are separately pinned; immutable bootstrap must requalify the consumed closure.",
+    "Actual financial clock/fill-monitor/recovery integration and lifecycle execution remain SP12/SP13."
+  ]
+}

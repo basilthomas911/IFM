@@ -1,0 +1,110 @@
+{
+  "ApplicationStarted": false,
+  "Method": "Actual unchanged SB1 configuration.rs module with explicit Development file and current process environment",
+  "NetworkConnections": false,
+  "Schema": "IFM.SB1.UiConfiguration.v1",
+  "Values": [
+    {
+      "Key": "IFM_UI_ACTOR_HEALTH_URL",
+      "Origin": "ActualFileSettingsLayers",
+      "Present": true,
+      "Value": "http://localhost:22543/api/actor-health"
+    },
+    {
+      "Key": "IFM_UI_BROKER_ACCOUNT_ALIAS",
+      "Origin": "ActualFileSettingsLayers",
+      "Present": false,
+      "Value": null
+    },
+    {
+      "Key": "IFM_UI_BROKER_ENVIRONMENT",
+      "Origin": "ActualFileSettingsLayers",
+      "Present": false,
+      "Value": null
+    },
+    {
+      "Key": "IFM_UI_CONFIG_PATH",
+      "Origin": "ProcessEnvironment",
+      "Present": true,
+      "Value": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.UI.Net\\appsettings.Development.json"
+    },
+    {
+      "Key": "IFM_UI_LATENCY_OUTPUT",
+      "Origin": "ActualFileSettingsLayers",
+      "Present": false,
+      "Value": null
+    },
+    {
+      "Key": "IFM_UI_LIVE_PIPELINE_HEALTH_URL",
+      "Origin": "ActualFileSettingsLayers",
+      "Present": false,
+      "Value": null
+    },
+    {
+      "Key": "IFM_UI_MARKETDATA_NATS_URL",
+      "Origin": "ActualFileSettingsLayers",
+      "Present": false,
+      "Value": null
+    },
+    {
+      "Key": "IFM_UI_MARKETDATA_SCOPE",
+      "Origin": "ActualFileSettingsLayers",
+      "Present": false,
+      "Value": null
+    },
+    {
+      "Key": "IFM_UI_NATS_CREDENTIALS",
+      "Origin": "ActualFileSettingsLayers",
+      "Present": false,
+      "Value": null
+    },
+    {
+      "Key": "IFM_UI_NATS_TOKEN",
+      "Origin": "ActualFileSettingsLayers",
+      "Present": false,
+      "Value": null
+    },
+    {
+      "Key": "IFM_UI_NATS_URL",
+      "Origin": "ActualFileSettingsLayers",
+      "Present": true,
+      "Value": "nats://localhost:4222"
+    },
+    {
+      "Key": "IFM_UI_OPERATIONS_HEALTH_URL",
+      "Origin": "ActualFileSettingsLayers",
+      "Present": true,
+      "Value": "http://localhost:22543/api/market-data/operations-health"
+    },
+    {
+      "Key": "IFM_UI_OPERATOR",
+      "Origin": "ActualFileSettingsLayers",
+      "Present": false,
+      "Value": null
+    },
+    {
+      "Key": "IFM_UI_PROFILE_TRADE_SECONDS",
+      "Origin": "ActualFileSettingsLayers",
+      "Present": false,
+      "Value": null
+    },
+    {
+      "Key": "IFM_UI_REQUEST_TIMEOUT_SECONDS",
+      "Origin": "ActualFileSettingsLayers",
+      "Present": false,
+      "Value": null
+    },
+    {
+      "Key": "IFM_UI_START_MAXIMIZED",
+      "Origin": "ProcessEnvironment",
+      "Present": true,
+      "Value": "true"
+    },
+    {
+      "Key": "IFM_UI_STATUS_CONSOLE_URL",
+      "Origin": "ActualFileSettingsLayers",
+      "Present": true,
+      "Value": "http://localhost:22543/api/status-console"
+    }
+  ]
+}

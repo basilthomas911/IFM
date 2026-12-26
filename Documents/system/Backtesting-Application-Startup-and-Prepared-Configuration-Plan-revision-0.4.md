@@ -1,0 +1,186 @@
+# Backtesting API startup, reusable date-range configuration and strategy editor
+
+Revision: 0.4 — governing startup design. BS01–BS06 and the scoped SP16 historical resident proof are implemented; see the implementation status below. Full-day, live/native transport and rollout remain unqualified.
+
+Revision 0.3 is preserved in [the archive](Backtesting-Application-Startup-and-Prepared-Configuration-Plan-revision-0.3.md), SHA-256 `610859e96d49a1f06e97bb52b41a5180e6eb2d433de671115064ba79786d5967`.
+
+Revision 0.2 is preserved in [the archive](Backtesting-Application-Startup-and-Prepared-Configuration-Plan-revision-0.2.md), SHA-256 `10fde71466a98ae8b13a06961ff93b0d430384e6ff814f34b4f4e875107f91b2`.
+
+Revision 0.1 is preserved in [the archive](Backtesting-Application-Startup-and-Prepared-Configuration-Plan-revision-0.1.md), SHA-256 `c89cec4af19fa50d0045628567abac76f1a0b6a0f9c747c67579a273314979e7`.
+
+## 1. Governing rules
+
+- Configure the selected date range once, explicitly prepare its required strategy data, and save it in the persistent backtesting database. Reuse that saved configuration whenever the same range and saved settings are selected.
+- There is one default Morning Bull execution route through the existing C# workflow. Do not introduce competing Morning Bull routes. The saved configuration supports all four strategies; Morning Bull is the default run selection and first implementation proof.
+- All strategy windows and date-dependent inputs come from the saved strategy-backtest configuration. Do not substitute hardcoded windows, today's market state or a live feed.
+- API startup/restart loads saved values into memory. **No preparation checking, requalification, archive hashing, history import, recalculation, publication, repair or regeneration occurs automatically.** Run and listing/selecting saved configurations must not trigger preparation.
+- The entire nonfinancial replay runs in memory, not only the interval before its first decision. Persist results after replay as a separate operation.
+- Preserve DR1/SB1/V33/V8, original research and failed evidence. Keep Development and financial execution stopped. No strategy-rule changes, Rust implementation or financial-recovery redesign belong to this plan.
+
+## 2. One saved configuration per selected date range
+
+A saved profile identifies the selected start/end dates and data source, saved settings revision, and its completed prepared bundle. It contains shared date/session inputs plus per-strategy settings for:
+
+1. Morning Bull — default selection.
+2. Morning Bear.
+3. Afternoon Bull Fade.
+4. Afternoon Bear Extension.
+
+Each strategy has its configured evaluation window, replay coverage, timezone/session interpretation and existing strategy parameters. Preparation resolves those settings for each actual session in the range, including applicable contracts, calendar/short-session times and causally available history/indicator inputs. Shared history is prepared once for the range, not once per strategy or test.
+
+Selecting any already covered strategy or subset of strategies reuses the same prepared configuration. Enabling a covered strategy is a run selection, not a reason to prepare again. Do not silently reuse old settings merely because dates match; select the saved revision the user chose. Changes use the explicit actions and affected-data rules below. Overlapping-range merging and generic caching are unnecessary in the first implementation.
+
+**Initial Run unit: one selected trading session within the saved date range**, with one or more already covered strategies selected for that session. The range's configuration and per-session preparation stay persisted and reusable. Load only that session's replay records and required prepared context into memory before Run; prior history may cover earlier dates but cannot expose future session data. A wave fixture remains a bounded single-session test. Run does not silently process the whole date range. Multi-session batch scheduling is deferred and does not require redesigning the saved range configuration.
+
+## 3. Three lifetimes
+
+| When | Minimum work |
+|---|---|
+| Explicit Create / Apply and Prepare | Calculate missing preparation once; save a completed configuration and bundle atomically. Import existing qualified prepared values where available. |
+| API starts or a saved range/session is selected | Load the saved range configuration and catalogue, then the selected session's persisted inputs into one resident immutable context; establish reusable services once. |
+| Run is pressed | Create fresh mutable state, advance virtual time through resident records, evaluate the same C# workflow and collect results in memory. |
+
+Loading is reading/decoding saved data. It must not hide preparation, publication or source qualification. A repeat selection of the resident range/session is a reference lookup. One resident session and one active run are sufficient. Preparation and saved-data loading remain separate implementation operations; a load failure never invokes preparation.
+
+## 4. Concrete persistent store and saved payload
+
+Use the existing dedicated Backtesting PostgreSQL service: database `ifm_backtest_control` in container `ifm-backtest-postgres`, on named volume `ifm-backtest-postgres-data`. Store preparation in a distinct `backtesting_setup` schema. This is the selected implementation target, not a claim that preparation tables already exist or that live infrastructure has been inspected.
+
+The existing infrastructure script declares that volume and creates the control database only if absent. Existing per-run resources use separate case databases. Extend those existing lifetimes: normal launcher/API shutdown and Run/Stop/reset/retirement must preserve the preparation schema, control database, named volume and persistent infrastructure identity/credentials. Do not use the disposable SP16 component directories/databases. Do not add a PostgreSQL server per case or require Scylla/NATS merely to store prepared inputs.
+
+Use at most two logical tables; reuse suitable existing storage instead of duplicating it:
+
+| Logical table | Minimum content |
+|---|---|
+| `backtesting_configuration` | Profile/date range, saved revision, payload contract version, source/strategy settings, completed bundle reference and selected-profile pointer |
+| `backtesting_prepared_data` | The immutable bundle or compact per-session payloads belonging to that saved revision |
+
+The bundle contract must explicitly represent: session dates and calendars; contract/instrument references; prior-history/Guard/H2 facts needed by configured strategies; indicator seeds and timestamped publications; existing parameter/publication values; per-strategy bindings/windows; compact replay records with event/receive/availability time and original sequence; and the initial-state seed needed for a fresh run. Include existing configured test/fault inputs where applicable. Preserve missing/unavailable fields honestly.
+
+Persist data values/templates, not live services, credentials, tasks, replay clocks, case IDs, mutable detector/strategy state or account positions. The database payload must bind directly to the existing typed prepared runner inputs; do not run the configuration publisher to manufacture a new run-scoped bundle on startup or Run.
+
+An explicit prepare/save operation validates/prepares only its affected inputs once and publishes the completed configuration plus bundle references atomically. Unchanged prepared session payloads can be referenced by the new saved revision without copying or recalculating them. Failure leaves the previous completed configuration selected. Run results cannot modify prepared rows. Preserve original research archives; save compact prepared records rather than one database row per raw tick or copies of entire research archives. A selected session must not depend on re-reading its original archive during Run.
+
+Use the following small change-impact table, owned by the same backend configuration contract; do not build a general dependency engine:
+
+| User action | Save/preparation behavior |
+|---|---|
+| Choose an already prepared session or covered strategy subset | Select/load only; no preparation or new prepared bundle |
+| Rename a profile or change a remembered/default selection | Save metadata only when requested; no history calculation, source qualification or bundle replacement |
+| Apply values identical to the saved values | No-op; reuse the existing saved revision and bundle |
+| Change a supported strategy parameter/window within available data coverage | Explicitly save the changed configuration/bindings; reuse existing history and seeds unless that field's declared dependency requires a derived-data update |
+| Extend dates/coverage or change a source/indicator dependency | Explicit Apply and Prepare computes only missing/affected sessions and derived inputs; retain unaffected prepared data |
+
+The backend reports any preparation needed only when the user edits/applies a change. It must not perform this dependency check by requalifying saved data at startup, selection or Run.
+
+Database schema installation is an explicit installation/update operation. Normal startup only reads saved rows. Missing/unreadable/unsupported payloads produce one actionable load error without automatic checking, migration or rebuilding of prepared data.
+
+## 5. Exact application and execution route
+
+Extend the existing persistent `TomasAI.IFM.Application.Backtesting.Host` API/control host used by the Backtesting launcher and UI. Keep a single server session; do not start a second API server per case. Reuse the candidate `IMPreparedContext` / `IMWaveRunner` composition and the normal C# strategy workflow/policies as the minimum resident execution path.
+
+For this nonfinancial profile, route **Run, Stop, current status and current results/charts** through the resident session using the existing API/UI surface. Replacing worker preparation alone is insufficient: this profile must bypass the legacy `BacktestingRunCoordinator` durable control gateway and worker discovery/receipt-file reads in `BacktestingControlOutput`, as well as `BacktestingProcessRunEffects.ResetAsync` / `PrepareAsync`, `PrepareRuntimeMetadataAsync` and per-run worker preparation. Run acceptance, active-run state, cancellation and status/results are held in the resident session, not written to the old durable control pipeline during replay. Do not create a second API server or a new orchestration framework.
+
+The saved configuration and prepared-input database is used before Run; result persistence is used after replay. The nonfinancial resident path must not invoke a legacy background reconciliation/polling path that performs database/messaging/file work for its active run. Keep the old financial/component qualification paths separate and unchanged; do not remove their safeguards or relabel their evidence. BS01 must identify the exact dispatch boundary that selects the resident profile and ensure all four control/output operations use it.
+
+The existing IM loader is short-wave/SyntheticControlled-specific, and `PreparedWave` currently decodes MBP10 records and bounds its source to 4,096 records. It is not already a genuine full-session Trades loader. BS01/BS02 must provide the small typed-data adapter required for the saved bundle, reusing the existing `ResearchCorpusRunner` historical session reader/generator and prior-history inputs where appropriate. Keep its existing calculation ownership; do not invent a second strategy calculator, fabricate quotes, relabel synthetic input as authentic, or simply remove row/byte limits. Preparation-time source decoding/qualification stays in explicit preparation.
+
+Native-process feed qualification and a separate supplied-snapshot execution mode are deferred from this minimum startup delivery. They must not be hidden prerequisites of the one default Morning Bull route.
+
+## 6. Startup, selection and the complete Run boundary
+
+**Startup:** select Backtesting mode; connect to the persistent store; load the last completed saved range configuration/catalogue and last selected session's inputs; construct reusable services; display Ready/Data Ready once that session is resident. Do not load all sessions in the range into RAM. With no saved profile, display Configuration Required and wait for explicit configuration.
+
+**Selection:** select a saved date range, then one session and a covered strategy subset; load that session's persisted records once if not resident; display Data Ready. An unprepared range/session asks for explicit preparation. Listing/selecting saved ranges performs no source qualification. API restart restores the last completed selection without regenerating data.
+
+**Run:**
+
+1. Capture the selected immutable configuration/data references and create fresh case-local state.
+2. Advance the virtual clock directly through recorded availability/sequence order. Generate ITI/price-milestone triggers through the selected existing calculation path, capture immutable snapshots and evaluate the same five C# operators.
+3. Collect snapshots, decisions, appended status messages, chart updates and result summaries in bounded memory. The existing UI/control output endpoints read this active in-memory run view, tagged with its run ID and saved configuration revision, rather than stale database projections. UI delivery is batched and cannot pace the replay at market wall-clock speed. Keep existing chart captions; genuinely unavailable data remains unavailable.
+4. Finish or stop replay and return the available results. Save completed/partial results using the existing result mechanism in a separately measured finalization step. Keep **execution outcome (Completed / Cancelled / Failed)** independent of **save status (Saved / Not saved)**. On a save failure, preserve the actual outcome and reason: show Completed — results not saved, Cancelled — partial results not saved, or Failed — partial results not saved as appropriate. Retain the bounded in-memory result and offer explicit Retry Save. Retrying save must not repeat strategy evaluation or preparation, change the execution outcome, or create a second result identity. Use the original run/result identity with the existing result store.
+
+From Run acceptance through replay completion there are **no database queries/writes, file/archive reads or hashing, NATS-dependent strategy exchanges, preparation, history commands, parameter publication/assignment, new processes or full host/container construction**. Use the existing in-memory workflow/audit sinks. This does not remove strategy decisions, causal ordering, cancellation or genuine timer behavior. Shared policy/services are resident; small mutable workflow/dispatcher instances may be case-local.
+
+No broker, emulator, financial host or live feed is started by this profile. Future durable financial execution is a separate profile and is not advertised as memory-only.
+
+The existing completed/partial result remains available in the same in-memory view after replay. Never present an older persisted run as the current result. Because this profile is nonfinancial and memory-only during replay, API process termination can lose unsaved output; do not add automatic replay or a new recovery service. Keep at most the bounded active/latest result. Before replacing a result whose save failed, require an explicit Retry Save or Discard; do not silently lose it or accumulate an unbounded history in RAM.
+
+## 7. Fresh state, memory and editing rules
+
+Every Run receives a fresh run/evaluation identity, source epoch, availability cursor, virtual clock/timer queue, detector/wave state initialized from the saved seed, selection/capacity scratch state, cancellation source and output buffers. Do not carry previous extremes, position state, decisions or pending callbacks into the next run. A whole day's data may be resident, but operators see only inputs available at the current simulated cut.
+
+One active run is allowed. Apply/Prepare and resident-session replacement happen only when idle; editing draft fields does not change a running or selected saved configuration. Run selection, editor drafts and the completed saved configuration are distinct values, not separate services. Stop cancels and joins the case, releases mutable execution state, retains any bounded partial result and returns to Ready only after that join. An unjoined/faulted case leaves the session unavailable with an explanation, without automatic rebuild or strategy replay. Application shutdown joins active work and releases the session; the preparation database remains intact.
+
+Bound both the active input context and accumulated results. Persist the supported byte/row limits in the configuration contract; initially retain the existing approved short-case strategy/replay memory scope. BS02 must account for compact full-session records and result growth before claiming full-day support. Reject an oversized selection before Run with an explicit configuration action. If the declared result-memory limit is reached during replay, stop and join the case with **Failed — result memory limit reached**, retaining only the bounded partial results already collected. This is a technical failure, not an explained business No Trade or successful completion. Never silently drop rows/decisions, spill replay to disk, disable limits, restart or replay automatically. Saving or retrying the partial result preserves that failed outcome. No multi-dataset cache, background preload scheduler or new memory-management framework is required.
+
+## 8. Implementation sequence and follow-on editor
+
+| Step | Deliverable | Minimum completion evidence |
+|---|---|---|
+| BS01 — fix ownership and bindings | Map Run/Stop/status/results to the resident session, bypass legacy durable coordinator and worker-file output dependencies for this profile; define runner/data bindings, one-session Run and case-local state | Exact four-operation dispatch/source map and field consumers; no parallel host or strategy implementation |
+| BS02 — save date-range preparation | Add/reuse persistent storage and explicit prepare/save with the small change-impact table; persist shared plus configured per-strategy inputs | Atomic save; unchanged data reused; metadata/no-op edits cause no preparation |
+| BS03 — load the resident session | Separate load-only operations from preparation; load the saved range catalogue plus one session and construct reusable services | Restart restores the saved selection; preparation/qualification/publication calls are zero |
+| BS04 — run entirely in memory | Connect Run/Stop/status/results to fresh case-local replay and a bounded in-memory result view, with no legacy durable run reconciliation | Repeat Morning Bull run reuses inputs and records five decisions per evaluation; no active-run database/file/NATS dependencies; result-limit exhaustion stops with a technical failure |
+| BS05 — minimum UI and measurements | Retain controls/charts/captions and appended status; show load/replay/save phases and independent execution outcome/save status | Restart/repeat/Stop coverage; current-run UI output; failed-save retry preserves Completed/Cancelled/Failed and never replays; separate timings |
+| **BS06 — four-strategy backtest configuration editor (follow-on)** | **After BS01–BS05, add the editor below using the same backend contract, change-impact rules and preparation actions** | **Four-strategy field binding and save/reopen coverage; selecting covered strategies causes no preparation; unsupported fields cannot appear editable** |
+
+BS01–BS05 must define backend settings for all four strategies so BS06 is a UI addition, not a replacement data model. Functional proof starts with the single Morning Bull route. BS06 does not create four engines, add broker execution, or imply that all four full-session cases have passed. These are six local steps, not six new SP packages; accepted IM/V33 evidence is unchanged.
+
+### BS06 — required strategy backtest configuration editor
+
+Reuse the existing Backtesting screen and consolidate the earlier Harness Case Editor TODO where appropriate; do not build a second editor application.
+
+Minimum fields and actions:
+
+- A saved date-range profile selector, profile name, start/end dates, data source, session timezone and replay coverage. Select one prepared session within that range for Run; remember the last selection as metadata.
+- A section for each of Morning Bull, Morning Bear, Afternoon Bull Fade and Afternoon Bear Extension. Show enabled/default run selections, configured strategy time windows, and the existing editable strategy/test parameters supported by the shared backend contract. Defaults come from that contract, not duplicate UI formulas or hardcoded strategy windows.
+- Shared preparation settings once per range, with per-strategy settings kept in the same saved configuration. Show the saved revision and covered/prepared dates/strategies from stored metadata, without live qualification checks.
+- **Create / Edit Draft**, **Apply Changes**, **Apply and Prepare** when affected data requires preparation, and **Discard Draft**. The backend change-impact rules decide which explicit apply action is needed, without source scanning. Metadata/no-op edits never start preparation. Successful save atomically selects the completed configuration; failure preserves the previous selection.
+- Selecting a saved range or toggling which already covered strategies to run only loads/selects saved data. It does not call Prepare. Run is available after the chosen saved data is resident.
+- Explain unprepared coverage, unsaved edits or unsupported saved data concisely. Do not silently prepare, save/apply edits on Run, or replace missing fields with invented defaults.
+
+The editor and existing run/status/results views use the same resident profile and display execution outcome separately from save status. Save failure never relabels a cancelled or failed test as Completed. Do not add an editor-specific coordinator, worker endpoint or result-saving/recovery service.
+
+Before a field becomes editable, BS01/BS02 must record its backend field name/type, units, existing default, supported values/range, exact consuming C# policy/reader, and preparation impact. BS06 renders that same contract for all four strategy sections; it must not invent a separate UI model or duplicate validation/strategy formulas. A value may round-trip through storage yet be ignored by the runner, so persistence alone is not acceptance. Unsupported/unbound values are displayed read-only with an explanation until an actual binding exists. Window edits must reach the existing workflow's configured session inputs; saving a different clock label is insufficient.
+
+Advanced parameter searches, optimization dashboards, new fault designers, overlapping-range merging and additional execution modes are outside BS06. Existing supported saved fault/test settings may be exposed without another framework.
+
+## 9. Qualification and performance — keep it small
+
+Use the existing expected Morning Bull decisions and a small focused set: atomic save/load; API/session restart with no preparation; two identical single-session runs with independent state and the same immutable inputs; cancellation/join; metadata/no-op edits with zero preparation; one affected-data edit with explicit preparation; and result-save failure/retry without replay. Verify the resident Run/Stop/status/results dispatch never enters the old durable coordinator or worker discovery/file path. Exercise result-limit failure and save-status mapping with small focused fixtures, reusing the same output/save logic for Completed, Cancelled and Failed; this is not another lifecycle campaign. BS06 adds a small field-to-consumer binding and save/reopen check for each strategy plus covered-strategy selection through the same API. Reuse the same fixtures; do not add a new qualification matrix or repeat financial lifecycles for an editor binding.
+
+Measure cold startup, selected-data load, Run-to-first-decision, complete replay and result save separately. The run clock starts at Run acceptance after Data Ready; loading cannot be hidden in replay or preparation disguised as loading. Preserve previous failed SP16 attempts under their original end-to-end clocks. Keep the existing 120-second ceiling for the initial bounded Morning Bull case; it is a ceiling, not a target. A 9:30–16:00 session should run in minutes, without wall-clock pacing, but requires its own selected full-day measurement and explicit supported memory/time budget before acceptance. A short-wave pass is not full-day throughput proof.
+
+## 10. Revision 0.4 review closure and authorization
+
+Revision 0.2's six closures and revision 0.3's four clarifications remain in force. This revision closes both remaining points: (1) Run, Stop, status and results use the resident session rather than legacy durable coordinator/worker-file paths; and (2) execution outcome and save status are independent, including cancelled/failed partial results and a technical failure on result-memory exhaustion. Explicit preparation, saved date-range reuse, one-session memory-only replay and the four-strategy editor remain unchanged. BS01–BS06 are still the complete local sequence; no work package or separate service is added.
+
+This revision authorizes documentation only. No application/harness/native code edits, builds, tests, database changes, infrastructure launches, Development startup, financial execution, commit, push or baseline changes were performed or are authorized by writing this plan.
+
+## 11. Implementation status — historical resident Morning Bull
+
+BS01–BS06 are complete. SP16 is accepted for the nonfinancial historical resident source path; the strategy-snapshot plan now stands at **17/20 packages (85%)**. The original documentation-only authorization in section 10 records that revision's creation, not a restriction on the user's later implementation instructions.
+
+Explicit preparation computes the original causal prefix once and persists an immutable source-only seed, compact raw-trade rows, causal cohort publications and existing history/policies/calendar. Payload v2 supports this source profile within the original 64 MiB input bound; v1 remains compatible and keeps its 4,096-row cap. Startup loads stored data and builds resident typed indexes; it does not reimport, recompute or requalify source archives. Each Run restores fresh private source state and uses the same C# workflow in memory, with no per-signal serialization/content hashing and no active preparation/store/datasource access.
+
+The genuine 09:30–11:00 proof processes 114,371 original trades into 303 trigger groups and 6,060 operator decisions per fresh Run. Two runs reproduce the full-source business/reference digest. Actual cancellation and fresh restart also pass. Model declarations are hashed once during cold binding, outside the source/evaluation loop. Result export is a separate bounded action; a full legacy export may exceed the unchanged 16 MiB limit and is not silently expanded. The installed qualification configuration covers Morning Bull only, while each trigger still captures all four peer snapshots.
+
+Evidence: [SP16 acceptance](D:/IFM/Backtesting/SP16-Closure-v1/acceptance-v1.json) and [actual resident report](D:/IFM/Backtesting/SP16-Closure-v1/resident-provenance-qualification-report-v2.md). This proof uses saved JSON through the prepared-store interface and actual host/controller delegates in process. It does not claim a running HTTP listener, PostgreSQL wire roundtrip, native-process/live feed publication, VX/Market Outlook coverage or financial execution. Those limits do not become artificial Ready data or successful trade claims.
+
+Development and financial execution stay stopped. DR1/SB1/V33/V8 are preserved. SP17 UI/query integration, SP18 broader performance/storage qualification and SP19 final compatibility/migration/rollback/rollout remain separate.
+
+## 12. Scoped C# baseline completion through SP19
+
+BS01–BS06 and the declared historical resident SP16–SP19 scope are complete. Explicit preparation persists date-range inputs/configuration; startup loads the saved revision and Run consumes resident typed inputs with fresh state. Final UI/query qualification retains original times and five decisions, appended status, explicit missing coverage and separate historical financial receipts. Save is explicitly requested after completion; failure/retry/discard does not rerun strategy. The 16 MiB legacy export bound remains unchanged.
+
+The genuine prepared Morning Bull 09:30–11:00 replay runs in approximately 1.18 seconds. This is not cold API startup or a financial lifecycle. The optimized nonfinancial runner and frozen V33 eight-lifecycle financial fallback remain distinct. No full deployed API/UI startup, live/native feed, all-four/full-day resident coverage or new financial-package qualification is claimed. The immutable Harness Case Editor remains a future TODO, separate from the completed four-strategy configuration editor.
+
+[Final scoped dossier](D:/IFM/Backtesting/SP19-Dossier-v1/README.md). DR1/SB1/V33/V8 remain frozen. Development and financial execution remain stopped. No commit, push or rollout accompanies this completion.
+
+
+## 13. Separate typed financial profile qualification
+
+The current snapshot financial bridge is now independently qualified for all eight controlled profit/loss cases using the same typed C# workflow, normal risk, single actor and emulator. Reused prepared inputs and fresh isolated financial state pass in 86.7–115.3 seconds per full invocation, including financial infrastructure and durable shutdown. [Accepted qualification](D:/IFM/Backtesting/TypedFinancialBridge-v1/final-qualification-v8-v1/README.md).
+
+This financial qualification is separate from the resident nonfinancial Run timing and default startup profile above. Preparation remains explicit, resident inputs remain reusable, and the existing default does not silently activate financial execution. Development remains stopped; DR1/SB1/V33/original V8, research data and existing IFM data are preserved. Complete Development/live-feed/financial-UI cutover retains its own scope.

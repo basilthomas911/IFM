@@ -1,0 +1,258 @@
+{
+  "Schema": "IFM.LegacyResearch.VerifierProjectReferenceGraph.v1",
+  "SourceMeaning": "Current original-main verifier transitive source capture, not proof of original legacy compiled assembly equality. Saved build-kkt binaries retained separately.",
+  "Projects": [
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Domain.MarketData.Analytics\\TomasAI.IFM.Domain.MarketData.Analytics.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.EventProjector\\TomasAI.IFM.Application.EventProjector.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.MarketData\\TomasAI.IFM.Application.MarketData.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Storage\\TomasAI.IFM.Application.Storage.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.CommandPipeline\\TomasAI.IFM.Application.CommandPipeline.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData.Analytics\\TomasAI.IFM.Application.Contracts.MarketData.Analytics.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData.Feed\\TomasAI.IFM.Application.Contracts.MarketData.Feed.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Trade\\TomasAI.IFM.Application.Contracts.Trade.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData\\TomasAI.IFM.Application.Contracts.MarketData.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.EventSourcing.Persistence\\TomasAI.IFM.Application.EventSourcing.Persistence.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.EventModelActor\\TomasAI.IFM.Application.EventModelActor.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.EventSourcing.Projections\\TomasAI.IFM.Application.EventSourcing.Projections.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Identity\\TomasAI.IFM.Application.Identity.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.Identity\\TomasAI.IFM.Application.Identity.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.SequenceId\\TomasAI.IFM.Framework.SequenceId.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj",
+      "ProjectReferences": []
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Framework.SequenceId\\TomasAI.IFM.Framework.SequenceId.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.EventSourcing.Projections\\TomasAI.IFM.Application.EventSourcing.Projections.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Storage\\TomasAI.IFM.Application.Storage.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.EventSourcing\\TomasAI.IFM.Application.EventSourcing.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.EventSourcing\\TomasAI.IFM.Application.EventSourcing.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.Storage\\TomasAI.IFM.Application.Storage.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.Telemetry\\TomasAI.IFM.Framework.Telemetry.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.MarketData\\TomasAI.IFM.Application.MarketData.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.SequenceId\\TomasAI.IFM.Framework.SequenceId.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.Storage\\TomasAI.IFM.Framework.Storage.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.MarketData\\TomasAI.IFM.Framework.MarketData.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData.Analytics\\TomasAI.IFM.Application.Contracts.MarketData.Analytics.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Trade\\TomasAI.IFM.Application.Contracts.Trade.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Reference\\TomasAI.IFM.Application.Contracts.Reference.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.SystemAdmin\\TomasAI.IFM.Application.Contracts.SystemAdmin.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.OptionPricer\\TomasAI.IFM.Framework.OptionPricer.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData.Feed\\TomasAI.IFM.Application.Contracts.MarketData.Feed.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData\\TomasAI.IFM.Application.Contracts.MarketData.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Portfolio\\TomasAI.IFM.Application.Contracts.Portfolio.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.EventSourcing\\TomasAI.IFM.Application.EventSourcing.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.BrokerAccount\\TomasAI.IFM.Application.Contracts.BrokerAccount.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.Caching\\TomasAI.IFM.Framework.Caching.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Framework.Caching\\TomasAI.IFM.Framework.Caching.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.BrokerAccount\\TomasAI.IFM.Application.Contracts.BrokerAccount.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.TradeBroker\\TomasAI.IFM.Application.TradeBroker.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.TradeBroker\\TomasAI.IFM.Application.TradeBroker.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.TradeBroker\\TomasAI.IFM.Framework.TradeBroker.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Framework.TradeBroker\\TomasAI.IFM.Framework.TradeBroker.csproj",
+      "ProjectReferences": []
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Portfolio\\TomasAI.IFM.Application.Contracts.Portfolio.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData.Analytics\\TomasAI.IFM.Application.Contracts.MarketData.Analytics.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Strategy\\TomasAI.IFM.Application.Contracts.Strategy.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Strategy\\TomasAI.IFM.Application.Contracts.Strategy.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData.Analytics\\TomasAI.IFM.Application.Contracts.MarketData.Analytics.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData.Analytics\\TomasAI.IFM.Application.Contracts.MarketData.Analytics.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData\\TomasAI.IFM.Application.Contracts.MarketData.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData\\TomasAI.IFM.Application.Contracts.MarketData.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData.Feed\\TomasAI.IFM.Application.Contracts.MarketData.Feed.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData.Analytics\\TomasAI.IFM.Application.Contracts.MarketData.Analytics.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData\\TomasAI.IFM.Application.Contracts.MarketData.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Trade\\TomasAI.IFM.Application.Contracts.Trade.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Trade\\TomasAI.IFM.Application.Contracts.Trade.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.Serialization\\TomasAI.IFM.Framework.Serialization.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData.Analytics\\TomasAI.IFM.Application.Contracts.MarketData.Analytics.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData\\TomasAI.IFM.Application.Contracts.MarketData.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Strategy\\TomasAI.IFM.Application.Contracts.Strategy.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Portfolio\\TomasAI.IFM.Application.Contracts.Portfolio.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Framework.Serialization\\TomasAI.IFM.Framework.Serialization.csproj",
+      "ProjectReferences": []
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Framework.OptionPricer\\TomasAI.IFM.Framework.OptionPricer.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.SystemAdmin\\TomasAI.IFM.Application.Contracts.SystemAdmin.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Trade\\TomasAI.IFM.Application.Contracts.Trade.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Reference\\TomasAI.IFM.Application.Contracts.Reference.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData.Analytics\\TomasAI.IFM.Application.Contracts.MarketData.Analytics.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Trade\\TomasAI.IFM.Application.Contracts.Trade.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData\\TomasAI.IFM.Application.Contracts.MarketData.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.MarketData\\TomasAI.IFM.Framework.MarketData.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Strategy\\TomasAI.IFM.Application.Contracts.Strategy.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Framework.MarketData\\TomasAI.IFM.Framework.MarketData.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Framework.Storage\\TomasAI.IFM.Framework.Storage.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.Serialization\\TomasAI.IFM.Framework.Serialization.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.MarketData\\TomasAI.IFM.Application.MarketData.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.OptionPricer\\TomasAI.IFM.Framework.OptionPricer.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData.Analytics\\TomasAI.IFM.Application.Contracts.MarketData.Analytics.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Reference\\TomasAI.IFM.Application.Contracts.Reference.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData\\TomasAI.IFM.Application.Contracts.MarketData.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.MarketData\\TomasAI.IFM.Framework.MarketData.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.MarketData.DataBento\\TomasAI.IFM.Framework.MarketData.DataBento.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.Messaging.Nats\\TomasAI.IFM.Framework.Messaging.Nats.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData.Feed\\TomasAI.IFM.Application.Contracts.MarketData.Feed.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Framework.Messaging.Nats\\TomasAI.IFM.Framework.Messaging.Nats.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.Serialization\\TomasAI.IFM.Framework.Serialization.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Framework.MarketData.DataBento\\TomasAI.IFM.Framework.MarketData.DataBento.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.MarketData\\TomasAI.IFM.Framework.MarketData.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Framework.Telemetry\\TomasAI.IFM.Framework.Telemetry.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.EventModelActor\\TomasAI.IFM.Application.EventModelActor.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.EventSourcing\\TomasAI.IFM.Application.EventSourcing.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.EventSourcing.Persistence\\TomasAI.IFM.Application.EventSourcing.Persistence.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Storage\\TomasAI.IFM.Application.Storage.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.EventSourcing\\TomasAI.IFM.Application.EventSourcing.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.CommandPipeline\\TomasAI.IFM.Application.CommandPipeline.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.Storage\\TomasAI.IFM.Framework.Storage.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Trade\\TomasAI.IFM.Application.Contracts.Trade.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.MarketData\\TomasAI.IFM.Application.Contracts.MarketData.csproj"
+      ]
+    },
+    {
+      "Project": "C:\\repos\\IFM\\TomasAI.IFM.Application.EventProjector\\TomasAI.IFM.Application.EventProjector.csproj",
+      "ProjectReferences": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Storage\\TomasAI.IFM.Application.Storage.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Framework.Messaging.Nats\\TomasAI.IFM.Framework.Messaging.Nats.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Shared.Contracts\\TomasAI.IFM.Shared.Contracts.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.EventSourcing.Persistence\\TomasAI.IFM.Application.EventSourcing.Persistence.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.EventModelActor\\TomasAI.IFM.Application.EventModelActor.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.EventSourcing\\TomasAI.IFM.Application.EventSourcing.csproj",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.EventSourcing.Projections\\TomasAI.IFM.Application.EventSourcing.Projections.csproj"
+      ]
+    }
+  ],
+  "Faults": []
+}

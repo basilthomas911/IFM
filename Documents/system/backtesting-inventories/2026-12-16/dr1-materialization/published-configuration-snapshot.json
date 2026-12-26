@@ -1,0 +1,657 @@
+{
+  "Version": 1,
+  "PrivateSnapshotPath": "C:\\Users\\basil\\AppData\\Local\\TomasAI\\IFM\\Baselines\\DR1-faa42a0360e0\\reference-configuration-catalog.json",
+  "Sha256": "400e686bb6ec640a06b89a1e7f8d66a021f165462f13fa06c6baac743f49ab9c",
+  "Bytes": 14404374,
+  "Snapshot": {
+    "Database": "ifm_application_development",
+    "ReadOnly": "on",
+    "Snapshot": "65485090:65485090:",
+    "CapturedAtUtc": "2026-12-16T20:32:47.614926+00:00"
+  },
+  "Tables": [
+    {
+      "Name": "configuration_baseline_application",
+      "Rows": 1,
+      "Sha256": "99e7abd0334c87a213e59f10268c608025302e57accedcad44b991253539855b"
+    },
+    {
+      "Name": "es_daily_deployment_owner",
+      "Rows": 2,
+      "Sha256": "ae41807cf51c5975adf99ace086174b1ae2856ab79be1330c60e7c639a671e2e"
+    },
+    {
+      "Name": "intrinsic_time_strategy_workflow_parameter_set",
+      "Rows": 15,
+      "Sha256": "cb2a2b1688f12c736c68ce0191092c5bf8436138439c8ea5d7dc6d65577363d9"
+    },
+    {
+      "Name": "legacy_trade_strategy_family_mapping",
+      "Rows": 3,
+      "Sha256": "dd07c17ab57e371c6dc2d6435d804157de8f0b73a60de39b2d9a93b9c54ee622"
+    },
+    {
+      "Name": "lookup_definition",
+      "Rows": 12,
+      "Sha256": "d6334729c544b90cd279d9795acc5600cd65d1ba3b171aa7eb6114eb3f3d2147"
+    },
+    {
+      "Name": "market_condition_assessment_parameter_set",
+      "Rows": 120,
+      "Sha256": "f3dae43a2a2cd1619e8ffb68bd3457e0e7e6cddbb9f0929d91dd0ad52c67a889"
+    },
+    {
+      "Name": "market_condition_parameter_set",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "order_composition_parameter_set",
+      "Rows": 15,
+      "Sha256": "89a61c62d0fc5087a695146623291a7cf0a496bca02b37967f4144a0b4c2e311"
+    },
+    {
+      "Name": "parameter_area",
+      "Rows": 5,
+      "Sha256": "0f5a5bfba454036b17639495dc3694ea1a1de68b1fe69996b55a6a83c6ee9640"
+    },
+    {
+      "Name": "parameter_assignment",
+      "Rows": 2,
+      "Sha256": "19c1531beb7d60fc6263d36c42f5fd3d3cc3fdf749d1f121d0dc7068dcabba68"
+    },
+    {
+      "Name": "parameter_assignment_revision",
+      "Rows": 2,
+      "Sha256": "3cbf11511833f2eb1c4a0971930bfd13fef7822e825d0e84b8e3a464627b5a1d"
+    },
+    {
+      "Name": "parameter_catalog_assignment",
+      "Rows": 5,
+      "Sha256": "0f32a0a25b06da9e75d07d6cb69dbf3779626cde5eb7f1fd9c7aece84b955310"
+    },
+    {
+      "Name": "parameter_catalog_assignment_reference",
+      "Rows": 5,
+      "Sha256": "2ddbfb3be99b02499720bac3e2c96b3eccbdb0e2e8de0fc95287df9daad590d1"
+    },
+    {
+      "Name": "parameter_catalog_assignment_scope",
+      "Rows": 5,
+      "Sha256": "42409d5dcc12e55aa01eac2b20f2fbdfb93f6aba7c0c7bcf474d8cea1be73b63"
+    },
+    {
+      "Name": "parameter_catalog_audit",
+      "Rows": 45,
+      "Sha256": "be74d44da26fe25bf66126febd3639ff24e717bc525940567785dd9f690f518c"
+    },
+    {
+      "Name": "parameter_catalog_audit_after",
+      "Rows": 45,
+      "Sha256": "f4f1a03927dd8e435c90f13b459d5f64de5425b154d58c5f425e98454efa79a1"
+    },
+    {
+      "Name": "parameter_catalog_audit_after_assignment",
+      "Rows": 5,
+      "Sha256": "988dc9cd3edd16904d9401aef39c44e93047394ad483d4574befa68179488536"
+    },
+    {
+      "Name": "parameter_catalog_audit_after_assignment_reference",
+      "Rows": 5,
+      "Sha256": "1ec83518fd1f177b52b42a3cc44150f5745bbb5292716a6928ce3f897b52acce"
+    },
+    {
+      "Name": "parameter_catalog_audit_after_assignment_scope",
+      "Rows": 5,
+      "Sha256": "7399b9131abf8363c297687105758494d6f73aac2cf3b94804dcb41d96e71bd2"
+    },
+    {
+      "Name": "parameter_catalog_audit_after_reference",
+      "Rows": 40,
+      "Sha256": "b6450592a3374bf4270eed44d4f68cb87ed50166be8be94d292713be8ae1bdfc"
+    },
+    {
+      "Name": "parameter_catalog_audit_before",
+      "Rows": 26,
+      "Sha256": "d78c4a7b8a651db31b447f068f64f4823ce9cf74b45ea921c731403b94b4174d"
+    },
+    {
+      "Name": "parameter_catalog_audit_before_assignment",
+      "Rows": 2,
+      "Sha256": "c57ca2e914097c6819ebb058601cdaee47b43858b73012a2b173642f35b718e8"
+    },
+    {
+      "Name": "parameter_catalog_audit_before_assignment_reference",
+      "Rows": 2,
+      "Sha256": "81232717bd87de46eee1da51739b91d3d3e21ac338f6f69de5ed803a2445d7af"
+    },
+    {
+      "Name": "parameter_catalog_audit_before_assignment_scope",
+      "Rows": 2,
+      "Sha256": "547d739205f01fc0e1949b8fbb4d3de6043f6fb64d0155689fcc4b0a5c5a2c80"
+    },
+    {
+      "Name": "parameter_catalog_audit_before_reference",
+      "Rows": 24,
+      "Sha256": "71bbe0f4a05640d68c998398d852972f4571c44f62e4ad0c29708a5f16e3fe3c"
+    },
+    {
+      "Name": "parameter_catalog_migration",
+      "Rows": 1,
+      "Sha256": "94578292f607dcfb8482362499c517014a2cdcd2558c38996fe9077ea5806f80"
+    },
+    {
+      "Name": "parameter_catalog_operation",
+      "Rows": 1034,
+      "Sha256": "4d7382338395a412231085a395c2bebd38dd4172d9040d1e56e97a6c9900a2c8"
+    },
+    {
+      "Name": "parameter_catalog_startup",
+      "Rows": 964,
+      "Sha256": "06cbea6949efc7a4571a764df8e102cc28d5416231583817452bfe97ecc49b55"
+    },
+    {
+      "Name": "parameter_catalog_startup_plan",
+      "Rows": 964,
+      "Sha256": "5fb74aff42daf77ed0343147cec40e9ef6d1028b159252f61c4e4903e398de9b"
+    },
+    {
+      "Name": "parameter_catalog_startup_plan_issues",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_catalog_startup_plan_steps",
+      "Rows": 780,
+      "Sha256": "ded18e1c2c63c7ca7aab70fcd7a06a9dcb88b1186ebc5b54ba5cf4364093a1b5"
+    },
+    {
+      "Name": "parameter_catalog_startup_plan_steps_consumers",
+      "Rows": 780,
+      "Sha256": "e369697c0eda67e18830e3963c9a2827890d296120afabbe189a97a269dcfa33"
+    },
+    {
+      "Name": "parameter_catalog_startup_plan_steps_consumers_key",
+      "Rows": 780,
+      "Sha256": "1596db6a442863c795f872dcbf41be6b73edaafa28cf92014680df39e09c0fa7"
+    },
+    {
+      "Name": "parameter_catalog_startup_plan_steps_key",
+      "Rows": 780,
+      "Sha256": "360c3ecd08cbb32e885e20acee1673e9c02604442886d42b3f3ddb87d203266f"
+    },
+    {
+      "Name": "parameter_catalog_startup_report",
+      "Rows": 25,
+      "Sha256": "107bf9d7d32d67b6a6913981436916d5de5ec7d6dc38a594de329a8619df0327"
+    },
+    {
+      "Name": "parameter_catalog_startup_report_outcomes",
+      "Rows": 750,
+      "Sha256": "a932e9f96d2536d6ebcbad8079f5e94e3cadddc1d2f6181b16474ef7305c18b6"
+    },
+    {
+      "Name": "parameter_catalog_startup_report_outcomes_key",
+      "Rows": 750,
+      "Sha256": "444a4f29b70eea115b7b4bb5cb7deed63bc2680de9f5d1753038c8d9d28439f2"
+    },
+    {
+      "Name": "parameter_catalog_startup_scopes",
+      "Rows": 1876,
+      "Sha256": "986b0423be474270823bb003abe5f4d61db4e7dd8a2bba97390d9740368211ba"
+    },
+    {
+      "Name": "parameter_catalog_startup_scopes_reference",
+      "Rows": 1876,
+      "Sha256": "c194508d8b9f2336fefb1b217eef24c77fc7772a4205bbf822dbb15da2f2766f"
+    },
+    {
+      "Name": "parameter_catalog_startup_scopes_scope",
+      "Rows": 1876,
+      "Sha256": "08b2a036ac67965f15daf295f576022e7537a436db4a228b1e7918a117a933d3"
+    },
+    {
+      "Name": "parameter_catalog_startup_state",
+      "Rows": 964,
+      "Sha256": "ca284a91dd994062404b7314f69b10f6cd08fe8765c78e28e550bba79f1946e2"
+    },
+    {
+      "Name": "parameter_catalog_startup_versions",
+      "Rows": 1876,
+      "Sha256": "9f7c5277405b3504cf66a38085751fd4108f1c4f7f362561fac3dfc829ebf2d2"
+    },
+    {
+      "Name": "parameter_catalog_startup_versions_legacy_source",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_catalog_startup_versions_reference",
+      "Rows": 1876,
+      "Sha256": "25a018026babee1f235bc1590db76a90b1b2054c9f013bda9b7b5965e05282ee"
+    },
+    {
+      "Name": "parameter_catalog_version",
+      "Rows": 22,
+      "Sha256": "ea96ab87df98e20afbbbcfda5dd8238eaa5acc77c61184ef7eecc09c507cca02"
+    },
+    {
+      "Name": "parameter_catalog_version_legacy_source",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_catalog_version_reference",
+      "Rows": 22,
+      "Sha256": "29e666f90c24a685039924b0065e5efac67fbddd9d92f7807beda27067cf63ea"
+    },
+    {
+      "Name": "parameter_component",
+      "Rows": 12,
+      "Sha256": "5687a2728398f0db094ce9bdef2eb76dd1776e9d53878c283c611b3e5fda3039"
+    },
+    {
+      "Name": "parameter_es_daily_failure_filter",
+      "Rows": 1,
+      "Sha256": "8eebda24d6bd5740a3ad169017faf83acbf24ddd576af3715b7f7a92beefc31d"
+    },
+    {
+      "Name": "parameter_es_daily_failure_filter_scope",
+      "Rows": 1,
+      "Sha256": "0dd8f2f02921d2905382b94663cc60f2cea9da01bb37277e0f5e9d0725f7abf2"
+    },
+    {
+      "Name": "parameter_es_daily_morning_guard",
+      "Rows": 2,
+      "Sha256": "ef0e884c1405cb34d6768a0266f8840368fcce92be377eed901ca28ed789a196"
+    },
+    {
+      "Name": "parameter_es_daily_morning_guard_scope",
+      "Rows": 2,
+      "Sha256": "41043f20d14428ca47886531eb0ec2236ff6ba76389084349f1aa37804e5b40f"
+    },
+    {
+      "Name": "parameter_es_daily_portfolio",
+      "Rows": 3,
+      "Sha256": "615ae5615be24195636b56b137eb073c0147ae34f6fbc6d3d9be103d48eedad7"
+    },
+    {
+      "Name": "parameter_es_daily_portfolio_filter",
+      "Rows": 3,
+      "Sha256": "eb961fe60bbc5c6cc9f775f0bf75b62172daf4e9d2f373f9b6f2e36f9585717f"
+    },
+    {
+      "Name": "parameter_es_daily_portfolio_guard",
+      "Rows": 3,
+      "Sha256": "b86c8f94190300c8b3ff2f44aa8407ded0674a2e018a0bbc7c6ebe237e65e917"
+    },
+    {
+      "Name": "parameter_es_daily_portfolio_scope",
+      "Rows": 3,
+      "Sha256": "ef201454db8000040018b3e275fbffc204130791860ac00cb943b82b31b6af0d"
+    },
+    {
+      "Name": "parameter_es_daily_portfolio_single_actor_execution",
+      "Rows": 1,
+      "Sha256": "d07ac4139c4594a9acfc9c068a5bfda92353159e1bfc18eb1ab3c1c71ccc0485"
+    },
+    {
+      "Name": "parameter_es_daily_portfolio_strategies",
+      "Rows": 11,
+      "Sha256": "e6f03628fd81c9927f4b0d6db15abcad09362d95bef4b81c8dc95803c2839690"
+    },
+    {
+      "Name": "parameter_es_daily_strategy",
+      "Rows": 7,
+      "Sha256": "857cd4275fbf847456e6f8464b1f6c7579cbbacaeb1e58417ffdf01b02bb8f57"
+    },
+    {
+      "Name": "parameter_es_daily_strategy_entry_windows",
+      "Rows": 9,
+      "Sha256": "d78dd9ca1f3bf3bcd5f9d7714711572e7c5815a4eacfbccd2783a3f6e11d603e"
+    },
+    {
+      "Name": "parameter_es_daily_strategy_morning_bear",
+      "Rows": 1,
+      "Sha256": "95c02e72255401592f9a60e9f03fc1eaa8fa4fb749a19f498f17a4b1991843f9"
+    },
+    {
+      "Name": "parameter_es_daily_strategy_scope",
+      "Rows": 7,
+      "Sha256": "0001165b84499da577645ea81c22b799f5dc5f978483947317d8a368ec22748c"
+    },
+    {
+      "Name": "parameter_es_daily_strategy_workflow",
+      "Rows": 7,
+      "Sha256": "4ae66efea1625f047c77f9c39bed2aad29142df79534c1ce12aa6bbb45593788"
+    },
+    {
+      "Name": "parameter_es_daily_strategy_workflow_deployment",
+      "Rows": 7,
+      "Sha256": "988d0e1cb95cf3d43e3dbe7edac853f167d5a4128252bbfbba032b9851b0cff4"
+    },
+    {
+      "Name": "parameter_futures_iti_signal",
+      "Rows": 1,
+      "Sha256": "619c538a6c4967e01d96a386947b6ea6fd98c4e5df14367ae84bab9a9acdb351"
+    },
+    {
+      "Name": "parameter_futures_iti_signal_default_trading_days",
+      "Rows": 1,
+      "Sha256": "21ff8942bd242a3f6840903ab5c532d9e00e2550ea8aaf380c519841f09f69d3"
+    },
+    {
+      "Name": "parameter_iron_condor_market_selection",
+      "Rows": 1,
+      "Sha256": "bf2c3897ea49d9fa49c0065887d58bac07defe1115a933561a2b778780a3dff5"
+    },
+    {
+      "Name": "parameter_iron_condor_market_selection_symbols",
+      "Rows": 1,
+      "Sha256": "4fe44b1911f5775a726ad75455bd94ab5888aa7efcf58bd8a5f3a01be3bb1837"
+    },
+    {
+      "Name": "parameter_legacy_reference",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_operation",
+      "Rows": 14,
+      "Sha256": "18dda0d508603eb8e440ca79ab92d100a127cb8aca497118d48d45a63558a544"
+    },
+    {
+      "Name": "parameter_option_volatility_consumer_rules",
+      "Rows": 1,
+      "Sha256": "af0184be9c2b8b66307ff3edd70ad3a0644a0c091e17601ab8cc5aef2a5102c6"
+    },
+    {
+      "Name": "parameter_option_volatility_consumer_rules_numerical_rules",
+      "Rows": 1,
+      "Sha256": "ed4409a6c6f41eeb1dc4aa533bb0c3c0aa48d5c542215589c7de1f90729bef93"
+    },
+    {
+      "Name": "parameter_option_volatility_retention",
+      "Rows": 1,
+      "Sha256": "9c1ed91d6c5510b5349ddf5c021b0e97bb321e2ec7797e7ed1f1d1602f3db8df"
+    },
+    {
+      "Name": "parameter_option_volatility_retention_historical_sources",
+      "Rows": 2,
+      "Sha256": "99c0d5d8d68ef284e14c493e4a4ea522582acc10aef2771390f0053951c78d78"
+    },
+    {
+      "Name": "parameter_option_volatility_retention_isolated_environments",
+      "Rows": 3,
+      "Sha256": "8a5a00dfb1ad6797a401807d974e3fbade02c90031adc9a7979e05296cb85037"
+    },
+    {
+      "Name": "parameter_option_volatility_series",
+      "Rows": 1,
+      "Sha256": "bfe69d4a6e788ffdd37a2dfe18dfc0a4cb4f4181b8ecdcb3a79b630349bca514"
+    },
+    {
+      "Name": "parameter_option_volatility_series_eligible_product_families",
+      "Rows": 3,
+      "Sha256": "0278d0795daa52d8d0eea2ad962698c5071c5a8d79821220d435f6664fe79a0a"
+    },
+    {
+      "Name": "parameter_option_volatility_series_pricers",
+      "Rows": 2,
+      "Sha256": "c3a09e23a753b2a893c910e680ca5faf47c9ed8029246687856d4d3620ff7fa8"
+    },
+    {
+      "Name": "parameter_option_volatility_series_pricers_pricer_versions",
+      "Rows": 3,
+      "Sha256": "115267f773cca66ed15b1d246e9a86a6abfd3ff43e0d04f09f785f6deafae4b0"
+    },
+    {
+      "Name": "parameter_projection_pending",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_projection_record",
+      "Rows": 1061,
+      "Sha256": "6d75bc6e630d3c89a26e020aeeeeff5cfd94df30b3328edd76e64c9377edc860"
+    },
+    {
+      "Name": "parameter_regime_discovery",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_regime_discovery_data_quality",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_regime_discovery_data_quality_approved_c_65f3d75001b7",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_regime_discovery_data_quality_supported__450c80e543a1",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_regime_discovery_freshness",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_regime_discovery_fusion",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_regime_discovery_horizon",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_regime_discovery_horizon_time_frames",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_regime_discovery_market_structure",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_regime_discovery_observation_metrics",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_regime_discovery_signal_metrics",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_regime_discovery_signal_requirements",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_regime_discovery_trend",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_regime_discovery_volatility",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "Name": "parameter_revision_fence",
+      "Rows": 1,
+      "Sha256": "32713b6d44b83be37c3785cb761c203b960750136a14b83c71b25cada9fc70dc"
+    },
+    {
+      "Name": "parameter_schema_version",
+      "Rows": 16,
+      "Sha256": "0930971c102a434f37a057ae71ba14d2408ea1d4d6c38635d3b05b6bdb9e5682"
+    },
+    {
+      "Name": "parameter_set",
+      "Rows": 16,
+      "Sha256": "f96ff1e92905538dcc72f246255a9fc581600145c0bba76afd3c5f1973f01c3b"
+    },
+    {
+      "Name": "parameter_set_audit",
+      "Rows": 16,
+      "Sha256": "97b6bd3fc131e80e5c1b9c34f2055c241a9625d1679e4a5a0e08381987e339d4"
+    },
+    {
+      "Name": "parameter_set_version",
+      "Rows": 9,
+      "Sha256": "f7defa6055d7e2470e2be9cc232bd627623e6f00c9df79c6625000182f840d98"
+    },
+    {
+      "Name": "parameter_startup_report",
+      "Rows": 25,
+      "Sha256": "50d79789fe863ff29d41bba97e00fb1064d6085877e2cb36285a7943f85e2da9"
+    },
+    {
+      "Name": "parameter_startup_run",
+      "Rows": 263,
+      "Sha256": "1e53ded805acd8d0395a1352adb2ab27669550074a009c2b93f4bdfc7663cd8d"
+    },
+    {
+      "Name": "parameter_strategy_option_chain",
+      "Rows": 3,
+      "Sha256": "9f7936fe5b8bc2b6baebfee84353b5891258a3f2080bada31c7323762ac841ae"
+    },
+    {
+      "Name": "parameter_strategy_option_chain_bias_rows",
+      "Rows": 9,
+      "Sha256": "f1409f99dd4d08323c7eae6d8f84c7bd690504903371a6147d1833f4ffc698cd"
+    },
+    {
+      "Name": "parameter_strategy_option_chain_bias_rows_call_delta",
+      "Rows": 9,
+      "Sha256": "67246b4f387b6d8ae55bd798a53653acdb1066d4b3a6d3a323d88c97949c9675"
+    },
+    {
+      "Name": "parameter_strategy_option_chain_bias_rows_call_wing_widths",
+      "Rows": 9,
+      "Sha256": "37467773c67604c4a770dcb8b7d95afed4584cee4ab166a094cd8346e6ac4ad9"
+    },
+    {
+      "Name": "parameter_strategy_option_chain_bias_rows_put_delta",
+      "Rows": 9,
+      "Sha256": "49ca9b17547806f5bbb70893bd084549162c2bfff7c9bf6d796f3f9157c276ab"
+    },
+    {
+      "Name": "parameter_strategy_option_chain_bias_rows_put_wing_widths",
+      "Rows": 9,
+      "Sha256": "ee1105c92f4d0823647b375d1d1f0506e7de1fa59b7cdc38c143dc8ecaaef5c2"
+    },
+    {
+      "Name": "parameter_value_version",
+      "Rows": 22,
+      "Sha256": "d9ce72f3f377c94913c28e1caffac90b31d65418d137aff5b0a8d83f927f40fb"
+    },
+    {
+      "Name": "parameter_vertical_spread_market_selection",
+      "Rows": 1,
+      "Sha256": "c548aca3d660d287bc2c90bd5f43ab292b929780bdeea8ee6de6d61e6792538e"
+    },
+    {
+      "Name": "parameter_vertical_spread_market_selection_symbols",
+      "Rows": 1,
+      "Sha256": "5c4960bc0ac942319e85b43b6cdb532ad807b627e88b247f8b218f1de5774980"
+    },
+    {
+      "Name": "regime_discovery_parameter_set",
+      "Rows": 6,
+      "Sha256": "c33b6e15ae56f8ef2d32c3984f57bb1ca428ceb096b61496566d59a555ea8cb6"
+    },
+    {
+      "Name": "risk_management_parameter_set",
+      "Rows": 10,
+      "Sha256": "a23bbd4e80d8e4dbe370375e3093b99006ca3957cab4ad88c2f16a6bc8b4e696"
+    },
+    {
+      "Name": "strategy_capability_requirement",
+      "Rows": 131,
+      "Sha256": "18834fec97a7bd41f73095a6da49ba927d7ed00753ba53cccf7c5cf7338bee05"
+    },
+    {
+      "Name": "strategy_catalog_identity",
+      "Rows": 90,
+      "Sha256": "3019fd3584a29495fa40156842d1055b98dbe257a22c2c44aa2395c6dd800379"
+    },
+    {
+      "Name": "strategy_catalog_version",
+      "Rows": 137,
+      "Sha256": "d15402466320882a489972919e30f4aaa1fd9505e18d59920c197951859a9b09"
+    },
+    {
+      "Name": "strategy_deployment_catalog_parameter_binding",
+      "Rows": 25,
+      "Sha256": "f8007c10434632bc7f4c6de3218cf1b3201116c257739a88d7ed1d54c8e184be"
+    },
+    {
+      "Name": "strategy_deployment_parameter_binding",
+      "Rows": 75,
+      "Sha256": "27ed7b7656a364a51e8150bc5bd5264e738f7bc93ed9eec0f50e8f6c2be1dbf3"
+    },
+    {
+      "Name": "strategy_deployment_product",
+      "Rows": 28,
+      "Sha256": "883465b3949f31ce6977df96b3152294928c7ff35277b8d403bafe770cb1c143"
+    },
+    {
+      "Name": "strategy_deployment_structure_variant",
+      "Rows": 97,
+      "Sha256": "f7bfd8f252c04811aa75c8498ed32fb6a6af3de56b04a7f9f5ec9b5511042b7f"
+    },
+    {
+      "Name": "strategy_family_membership",
+      "Rows": 11,
+      "Sha256": "0db6b1760a25ab7d7ea3f884b8c4d60a6444e2706662ac70586ce3e5345aa459"
+    },
+    {
+      "Name": "strategy_position_risk_parameter_set",
+      "Rows": 1,
+      "Sha256": "329b1f44173fc2563f0cab618d232819ad46e120a5f62635aa0336042356c348"
+    },
+    {
+      "Name": "strategy_structure_assignment",
+      "Rows": 15,
+      "Sha256": "e44b215c53bc88de65705d304de7857469d3fb2f3459994d3c3fec003cb5b4db"
+    },
+    {
+      "Name": "structure_expiry_group",
+      "Rows": 15,
+      "Sha256": "fcc42f5615a5efe7c8fe78059bce2828282e4bdd74819845d07db2281e2dcbeb"
+    },
+    {
+      "Name": "structure_leg_definition",
+      "Rows": 25,
+      "Sha256": "9a45bb3125916f83a4392a1616db6392c8630def84b1eaf05d3ff4adb18e0f6b"
+    },
+    {
+      "Name": "structure_variant_leg_rule",
+      "Rows": 109,
+      "Sha256": "0d16d08016f565b3d4065352344440b9c6418782b6e3daa9f7192f2c6a06345b"
+    },
+    {
+      "Name": "trade_selection_parameter_set",
+      "Rows": 10,
+      "Sha256": "f2d46cd28a67df6e021675fc159a2db02a437d11efaf7ec39c39f35162a39fad"
+    },
+    {
+      "Name": "volatility_series_definition",
+      "Rows": 0,
+      "Sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "RuntimeProfileResolution": false,
+  "ApplicationCredentialValidation": false,
+  "DatabaseWrites": false
+}

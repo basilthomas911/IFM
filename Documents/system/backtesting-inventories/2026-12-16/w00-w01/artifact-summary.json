@@ -1,0 +1,327 @@
+{
+  "Version": 1,
+  "ManagedSourceCorrespondence": [
+    {
+      "Role": "DevelopmentApi",
+      "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Api.Server.Core.dll",
+      "Sha256": "67f04993743905684d2179f5c13b7fc9e28fe9ca35313ea9d2ebe30a10686f07",
+      "ProductVersion": "1.0.0+fc4816478f3d870f893576b8cb5aa4f2ecaee30f",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 194,
+        "DiffersFromWorkingBytes": 6,
+        "SourceFileMissing": 53
+      },
+      "DifferentDocuments": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server.Core\\HostedServices\\MarketOutlookConsolePublisher.cs",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailyPaperOwner.cs",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailyPaperOwner.Monitor.cs",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailyPaperRoute.cs",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailySubscriptionOwnershipVerifier.cs",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server.Core\\obj\\Debug\\net11.0\\TomasAI.IFM.Application.Api.Server.Core.AssemblyInfo.cs"
+      ]
+    },
+    {
+      "Role": "DevelopmentApi",
+      "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Api.Server.dll",
+      "Sha256": "4fc77a1df5313c7eae75db553362ef4738b41c8327d00a4e3248aa5916975b99",
+      "ProductVersion": "1.0.0+fc4816478f3d870f893576b8cb5aa4f2ecaee30f",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 6,
+        "DiffersFromWorkingBytes": 1,
+        "SourceFileMissing": 2
+      },
+      "DifferentDocuments": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server\\obj\\Debug\\net11.0\\TomasAI.IFM.Application.Api.Server.AssemblyInfo.cs"
+      ]
+    },
+    {
+      "Role": "DevelopmentApi",
+      "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.Trade.dll",
+      "Sha256": "4345050f2fcbef92f5d1b10bd6ba3a634b64a9519ec9541ba844a55b7938e40f",
+      "ProductVersion": "1.0.0+fc4816478f3d870f893576b8cb5aa4f2ecaee30f",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 1086,
+        "DiffersFromWorkingBytes": 2,
+        "SourceFileMissing": 867
+      },
+      "DifferentDocuments": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Trade\\Strategy\\Workflow\\IntrinsicTime\\Model\\StrategyWorkflowStageReasons.cs",
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Trade\\obj\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.Trade.AssemblyInfo.cs"
+      ]
+    },
+    {
+      "Role": "DevelopmentApi",
+      "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0\\TomasAI.IFM.Domain.Portfolio.dll",
+      "Sha256": "d832a65fcc6b0d69da4c8d339a3312c4145c3b9559643e88d75833b87fbd0a19",
+      "ProductVersion": "1.0.0+fc4816478f3d870f893576b8cb5aa4f2ecaee30f",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 379,
+        "DiffersFromWorkingBytes": 3,
+        "SourceFileMissing": 1
+      },
+      "DifferentDocuments": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Domain.Portfolio\\Execution\\EsDaily\\Command\\Model\\EsDailyExecutionModel.cs",
+        "C:\\repos\\IFM\\TomasAI.IFM.Domain.Portfolio\\Execution\\EsDaily\\Persistence\\EsDailyExecutionEventStore.cs",
+        "C:\\repos\\IFM\\TomasAI.IFM.Domain.Portfolio\\obj\\Debug\\net11.0\\TomasAI.IFM.Domain.Portfolio.AssemblyInfo.cs"
+      ]
+    },
+    {
+      "Role": "DevelopmentApi",
+      "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0\\TomasAI.IFM.Domain.Trade.dll",
+      "Sha256": "304f0ebbecb29952f9350e2120705197f6d063c209739de5ba1cebb788d4de57",
+      "ProductVersion": "1.0.0+fc4816478f3d870f893576b8cb5aa4f2ecaee30f",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 887,
+        "DiffersFromWorkingBytes": 8,
+        "SourceFileMissing": 5
+      },
+      "DifferentDocuments": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Command\\Actor\\IIntrinsicTimeStrategyWorkflowCommandContext.cs",
+        "C:\\repos\\IFM\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Command\\Actor\\IntrinsicTimeStrategyWorkflowCommandContext.cs",
+        "C:\\repos\\IFM\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Command\\ExecuteIntrinsicTimeStrategyWorkflow.cs",
+        "C:\\repos\\IFM\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Command\\FailRegimeDiscovery.cs",
+        "C:\\repos\\IFM\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Command\\RedispatchCurrentStrategyPipeline.cs",
+        "C:\\repos\\IFM\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Realtime\\Actor\\IEsDailySubmissionRoute.cs",
+        "C:\\repos\\IFM\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Realtime\\WorkflowPublicationDelivery.cs",
+        "C:\\repos\\IFM\\TomasAI.IFM.Domain.Trade\\obj\\Debug\\net11.0\\TomasAI.IFM.Domain.Trade.AssemblyInfo.cs"
+      ]
+    },
+    {
+      "Role": "DevelopmentManager",
+      "Path": "C:\\repos\\IFM\\.artifacts\\rust-marketdata-development\\Manager\\TomasAI.IFM.Application.Contracts.Trade.dll",
+      "Sha256": "20b4d035f41cc497ff7d1d48474023c9e6d86b9022fd5404caddd605a8c17f38",
+      "ProductVersion": "1.0.0+fc4816478f3d870f893576b8cb5aa4f2ecaee30f",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 1085,
+        "DiffersFromWorkingBytes": 3,
+        "SourceFileMissing": 867
+      },
+      "DifferentDocuments": [
+        "C:\\repos\\ifm\\TomasAI.IFM.Application.Contracts.Trade\\Strategy\\Workflow\\IntrinsicTime\\Events\\WorkflowStrategyStateUpdatedEvent.cs",
+        "C:\\repos\\ifm\\TomasAI.IFM.Application.Contracts.Trade\\Strategy\\Workflow\\IntrinsicTime\\Model\\StrategyWorkflowStageReasons.cs",
+        "C:\\repos\\ifm\\TomasAI.IFM.Application.Contracts.Trade\\obj\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.Trade.AssemblyInfo.cs"
+      ]
+    },
+    {
+      "Role": "DevelopmentMarketHost",
+      "Path": "C:\\repos\\IFM\\.artifacts\\rust-marketdata-package\\Debug\\TomasAI.IFM.Application.Contracts.Trade.dll",
+      "Sha256": "20b4d035f41cc497ff7d1d48474023c9e6d86b9022fd5404caddd605a8c17f38",
+      "ProductVersion": "1.0.0+fc4816478f3d870f893576b8cb5aa4f2ecaee30f",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 1085,
+        "DiffersFromWorkingBytes": 3,
+        "SourceFileMissing": 867
+      },
+      "DifferentDocuments": [
+        "C:\\repos\\ifm\\TomasAI.IFM.Application.Contracts.Trade\\Strategy\\Workflow\\IntrinsicTime\\Events\\WorkflowStrategyStateUpdatedEvent.cs",
+        "C:\\repos\\ifm\\TomasAI.IFM.Application.Contracts.Trade\\Strategy\\Workflow\\IntrinsicTime\\Model\\StrategyWorkflowStageReasons.cs",
+        "C:\\repos\\ifm\\TomasAI.IFM.Application.Contracts.Trade\\obj\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.Trade.AssemblyInfo.cs"
+      ]
+    },
+    {
+      "Role": "LocalCoreBuild",
+      "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server.Core\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Api.Server.Core.dll",
+      "Sha256": "3f8653514be38fa9ba62cd7f5e110cc86ea7bd6caa46db29d8f5201c23b6d24b",
+      "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 200,
+        "SourceFileMissing": 53
+      },
+      "DifferentDocuments": []
+    },
+    {
+      "Role": "LocalCoreBuild",
+      "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server.Core\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.Trade.dll",
+      "Sha256": "a5fab721a43cb53ea09153c2b5b9c6a97c98a58da94d8fa224d1622061133159",
+      "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 1088,
+        "SourceFileMissing": 867
+      },
+      "DifferentDocuments": []
+    },
+    {
+      "Role": "LocalCoreBuild",
+      "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server.Core\\bin\\Debug\\net11.0\\TomasAI.IFM.Domain.Portfolio.dll",
+      "Sha256": "4d3165c37d1fa193cc11efa887e502ebdb00a3694ce99ceec5439f50a1e0adfe",
+      "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 382,
+        "SourceFileMissing": 1
+      },
+      "DifferentDocuments": []
+    },
+    {
+      "Role": "LocalCoreBuild",
+      "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server.Core\\bin\\Debug\\net11.0\\TomasAI.IFM.Domain.Trade.dll",
+      "Sha256": "727b8df86f7b5588f8aca74492bc7f45fde29c005ead64eba4a1087cb7b0abed",
+      "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 895,
+        "SourceFileMissing": 5
+      },
+      "DifferentDocuments": []
+    },
+    {
+      "Role": "BacktestingWorker",
+      "Path": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Api.Server.Core.dll",
+      "Sha256": "3f8653514be38fa9ba62cd7f5e110cc86ea7bd6caa46db29d8f5201c23b6d24b",
+      "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 200,
+        "SourceFileMissing": 53
+      },
+      "DifferentDocuments": []
+    },
+    {
+      "Role": "BacktestingWorker",
+      "Path": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Backtesting.Control.dll",
+      "Sha256": "2f8701d24052e646062a83d477e78bb5840c857882a158173a644b578049383c",
+      "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 33
+      },
+      "DifferentDocuments": []
+    },
+    {
+      "Role": "BacktestingWorker",
+      "Path": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Backtesting.RunHost.dll",
+      "Sha256": "b7ac90862aaa9c2dd3d13740912102ac60a1007d8024cc3b56ddd6c8eb5ed628",
+      "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 36,
+        "DiffersFromWorkingBytes": 1,
+        "SourceFileMissing": 2
+      },
+      "DifferentDocuments": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Backtesting.RunHost\\ReplayApplicationHost.cs"
+      ]
+    },
+    {
+      "Role": "BacktestingWorker",
+      "Path": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Contracts.Trade.dll",
+      "Sha256": "a5fab721a43cb53ea09153c2b5b9c6a97c98a58da94d8fa224d1622061133159",
+      "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 1088,
+        "SourceFileMissing": 867
+      },
+      "DifferentDocuments": []
+    },
+    {
+      "Role": "BacktestingWorker",
+      "Path": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Domain.Portfolio.dll",
+      "Sha256": "4d3165c37d1fa193cc11efa887e502ebdb00a3694ce99ceec5439f50a1e0adfe",
+      "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 382,
+        "SourceFileMissing": 1
+      },
+      "DifferentDocuments": []
+    },
+    {
+      "Role": "BacktestingWorker",
+      "Path": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Domain.Trade.dll",
+      "Sha256": "727b8df86f7b5588f8aca74492bc7f45fde29c005ead64eba4a1087cb7b0abed",
+      "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 895,
+        "SourceFileMissing": 5
+      },
+      "DifferentDocuments": []
+    },
+    {
+      "Role": "BacktestingHost",
+      "Path": "E:\\IFM\\Backtesting\\launcher\\Host\\TomasAI.IFM.Application.Backtesting.Control.dll",
+      "Sha256": "e535cf9bb6e36ac8e4c39931dd66cae69f26a69dfef475863de75649f61c856d",
+      "ProductVersion": "1.0.0+fc4816478f3d870f893576b8cb5aa4f2ecaee30f",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 30,
+        "ExternalOrGenerated_NotCompared": 3
+      },
+      "DifferentDocuments": []
+    },
+    {
+      "Role": "BacktestingHost",
+      "Path": "E:\\IFM\\Backtesting\\launcher\\Host\\TomasAI.IFM.Application.Backtesting.Host.dll",
+      "Sha256": "1f1cf8c8be91c82aafc61f5032a6a8368e173f418172b2e0ee9560f7151fedf8",
+      "ProductVersion": "1.0.0+fc4816478f3d870f893576b8cb5aa4f2ecaee30f",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 2,
+        "ExternalOrGenerated_NotCompared": 4
+      },
+      "DifferentDocuments": []
+    },
+    {
+      "Role": "BacktestingHost",
+      "Path": "E:\\IFM\\Backtesting\\launcher\\Host\\TomasAI.IFM.Application.Contracts.Trade.dll",
+      "Sha256": "46683023272a991cd2937f91e165a78fab000dc5a08620b4530e57ff0265d4af",
+      "ProductVersion": "1.0.0+fc4816478f3d870f893576b8cb5aa4f2ecaee30f",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 1084,
+        "DiffersFromWorkingBytes": 1,
+        "ExternalOrGenerated_NotCompared": 870
+      },
+      "DifferentDocuments": [
+        "C:\\repos\\IFM\\TomasAI.IFM.Application.Contracts.Trade\\Strategy\\Workflow\\IntrinsicTime\\Model\\StrategyWorkflowStageReasons.cs"
+      ]
+    },
+    {
+      "Role": "BacktestingLauncher",
+      "Path": "E:\\IFM\\Backtesting\\launcher\\Launcher\\TomasAI.IFM.Application.Backtesting.Launcher.dll",
+      "Sha256": "fc305c9cc5eca39109acdb6d60da2d898ec205fb1b2d9eaee29919e6dedbbee8",
+      "ProductVersion": "1.0.0+fc4816478f3d870f893576b8cb5aa4f2ecaee30f",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 2,
+        "ExternalOrGenerated_NotCompared": 3
+      },
+      "DifferentDocuments": []
+    }
+  ],
+  "NativeUi": [
+    {
+      "Path": "C:\\repos\\IFM\\.artifacts\\standalone-rust-ui\\app\\TomasAI.IFM.UI.Rust.eGui.exe",
+      "Exists": true,
+      "Sha256": "c36cc93261ac3a962ff2e84c4cd01b4511effb0dc79354edc8efbbf572f1d313",
+      "SourceCorrespondenceVerified": false
+    },
+    {
+      "Path": "C:\\repos\\IFM\\.artifacts\\rust-ui\\app\\ifm-ui-rust.exe",
+      "Exists": true,
+      "Sha256": "f3896208bcafbe5887273a7fdf1057a5e9e0ecfcb92d41a873cbfa0c066dcf72",
+      "SourceCorrespondenceVerified": false
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\launcher\\UI\\ifm-ui-egui.exe",
+      "Exists": true,
+      "Sha256": "0c5268e1fe3e59926c345ee6474059f9b4aadb5bc986e17fd5234de82cb68105",
+      "SourceCorrespondenceVerified": false
+    }
+  ],
+  "Limits": [
+    "PDB document hashes cover represented compilation units, not new/unrepresented source files or the complete dependency closure.",
+    "Product-version commit stamps alone do not prove source correspondence.",
+    "No packages promoted, rebuilt or launched."
+  ]
+}

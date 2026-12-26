@@ -1,0 +1,494 @@
+{
+  "Version": 1,
+  "HistoricalManifest": {
+    "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\worker-binaries.json",
+    "Sha256": "902b7d6e3480ff2295d7506aa981a657ef7813fa636b8bb96202bb54ddf48dac"
+  },
+  "Files": [
+    {
+      "Name": "TomasAI.IFM.Application.Actor.dll",
+      "RecordedSha256": "063b21e454678f0c5c4e45577c9b6f071e738b5f026f7d4befd3e60419f60ccc",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Actor.dll",
+      "CurrentSha256": "063b21e454678f0c5c4e45577c9b6f071e738b5f026f7d4befd3e60419f60ccc",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Api.Nats.Client.dll",
+      "RecordedSha256": "020a9cda103225010fcc6717a1bcbe70950633d611bb58d4ed17a9d0c3284201",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Api.Nats.Client.dll",
+      "CurrentSha256": "020a9cda103225010fcc6717a1bcbe70950633d611bb58d4ed17a9d0c3284201",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Api.Server.Core.dll",
+      "RecordedSha256": "e39470ec44873842d2029ca1604e9a2686db439f78a473e3900125da84d9e213",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Api.Server.Core.dll",
+      "CurrentSha256": "3f8653514be38fa9ba62cd7f5e110cc86ea7bd6caa46db29d8f5201c23b6d24b",
+      "Matches": false
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Backtesting.Control.dll",
+      "RecordedSha256": "2f8701d24052e646062a83d477e78bb5840c857882a158173a644b578049383c",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Backtesting.Control.dll",
+      "CurrentSha256": "2f8701d24052e646062a83d477e78bb5840c857882a158173a644b578049383c",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Backtesting.dll",
+      "RecordedSha256": "8d3c4d79c5f6b84c7e099affd5848ac4a485f163dfebb9a8f6e130b4ee71dc33",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Backtesting.dll",
+      "CurrentSha256": "8d3c4d79c5f6b84c7e099affd5848ac4a485f163dfebb9a8f6e130b4ee71dc33",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Backtesting.RunHost.dll",
+      "RecordedSha256": "5002b210e80f29aac9f9e5472cebf61a05934e09699398590c6580135c36328f",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Backtesting.RunHost.dll",
+      "CurrentSha256": "b7ac90862aaa9c2dd3d13740912102ac60a1007d8024cc3b56ddd6c8eb5ed628",
+      "Matches": false
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Backtesting.Worker.dll",
+      "RecordedSha256": "4d21a1ea503912ae80735c407ad7d5bb280b5c073fbd1bb3377d5279c5eb00bf",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Backtesting.Worker.dll",
+      "CurrentSha256": "68807eca1c1ff1ab149d2af7c6fe2cb72f52085ad801e7b73a5b84edef028ef8",
+      "Matches": false
+    },
+    {
+      "Name": "TomasAI.IFM.Application.CommandPipeline.dll",
+      "RecordedSha256": "3c9c6c2dfce5b0d94bf184bfc04d5ca4e4b49e8c09d4544ef483b57ac84018f7",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.CommandPipeline.dll",
+      "CurrentSha256": "3c9c6c2dfce5b0d94bf184bfc04d5ca4e4b49e8c09d4544ef483b57ac84018f7",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Contracts.Application.dll",
+      "RecordedSha256": "b3f88f37b22220235a46b5360c7d3c7e379d536d3b38be3a29f603219586ea17",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Contracts.Application.dll",
+      "CurrentSha256": "b3f88f37b22220235a46b5360c7d3c7e379d536d3b38be3a29f603219586ea17",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Contracts.BrokerAccount.dll",
+      "RecordedSha256": "241b477ca30b059f6ccd02b0a21dc5e6ef120b358daf448d46e6a66f03102e89",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Contracts.BrokerAccount.dll",
+      "CurrentSha256": "241b477ca30b059f6ccd02b0a21dc5e6ef120b358daf448d46e6a66f03102e89",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Contracts.MarketData.Analytics.dll",
+      "RecordedSha256": "337a374ab6eb324012e871b6ea1a74b94bb13c8e4fbe521ad02bad36a71e7425",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Contracts.MarketData.Analytics.dll",
+      "CurrentSha256": "337a374ab6eb324012e871b6ea1a74b94bb13c8e4fbe521ad02bad36a71e7425",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Contracts.MarketData.dll",
+      "RecordedSha256": "aa51c432ac02b1b96019ea3a6bb17dd5a396fb6f0c57c8408acc79b15db3f786",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Contracts.MarketData.dll",
+      "CurrentSha256": "aa51c432ac02b1b96019ea3a6bb17dd5a396fb6f0c57c8408acc79b15db3f786",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Contracts.MarketData.Feed.dll",
+      "RecordedSha256": "f996b39050dd6ecbfff951796cd57778213765d6ea626f1a061ef52a7977cd0d",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Contracts.MarketData.Feed.dll",
+      "CurrentSha256": "f996b39050dd6ecbfff951796cd57778213765d6ea626f1a061ef52a7977cd0d",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Contracts.Portfolio.dll",
+      "RecordedSha256": "305e84fcecacd890ea15297bdd3e7fda4b90e1f28237b590f7e5233a847d1c8b",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Contracts.Portfolio.dll",
+      "CurrentSha256": "305e84fcecacd890ea15297bdd3e7fda4b90e1f28237b590f7e5233a847d1c8b",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Contracts.Reference.dll",
+      "RecordedSha256": "770d13028dc1f64940c5e385e5786d25f37e0019473c0ae268a4e60d00c5f739",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Contracts.Reference.dll",
+      "CurrentSha256": "770d13028dc1f64940c5e385e5786d25f37e0019473c0ae268a4e60d00c5f739",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Contracts.Strategy.dll",
+      "RecordedSha256": "b75abd5b03a5628e19fd98903578a13e7a0ecfbb54594c73208ccd40ee672287",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Contracts.Strategy.dll",
+      "CurrentSha256": "b75abd5b03a5628e19fd98903578a13e7a0ecfbb54594c73208ccd40ee672287",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Contracts.Supervisor.dll",
+      "RecordedSha256": "6a5aae5436a254c9e9d632072d11242b6ebad08ac27a5080f95632208c3ce795",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Contracts.Supervisor.dll",
+      "CurrentSha256": "6a5aae5436a254c9e9d632072d11242b6ebad08ac27a5080f95632208c3ce795",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Contracts.SystemAdmin.dll",
+      "RecordedSha256": "2e7773ae4b01208f171ab46eed9d5b49e13b60c7f95b15b64d64d1e1600ebd4b",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Contracts.SystemAdmin.dll",
+      "CurrentSha256": "2e7773ae4b01208f171ab46eed9d5b49e13b60c7f95b15b64d64d1e1600ebd4b",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Contracts.Trade.dll",
+      "RecordedSha256": "87cadb883ba69269e8228ea6cbe3159650ef7c0c1085d220ec1a2780d94092b7",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Contracts.Trade.dll",
+      "CurrentSha256": "a5fab721a43cb53ea09153c2b5b9c6a97c98a58da94d8fa224d1622061133159",
+      "Matches": false
+    },
+    {
+      "Name": "TomasAI.IFM.Application.EventModelActor.dll",
+      "RecordedSha256": "52485aff880e48ce931368e187e86c68f98205c975d82fbcfeb016269c33dd22",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.EventModelActor.dll",
+      "CurrentSha256": "52485aff880e48ce931368e187e86c68f98205c975d82fbcfeb016269c33dd22",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.EventProjector.dll",
+      "RecordedSha256": "b767c749d0b04f556e55885c2fcfdc128acb0529d300f2e7facde4d7ac343576",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.EventProjector.dll",
+      "CurrentSha256": "b767c749d0b04f556e55885c2fcfdc128acb0529d300f2e7facde4d7ac343576",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.EventServices.dll",
+      "RecordedSha256": "cf4211bd1f5a331397413b2ec67c70061ac10279bffbb919264a79f86d12b556",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.EventServices.dll",
+      "CurrentSha256": "cf4211bd1f5a331397413b2ec67c70061ac10279bffbb919264a79f86d12b556",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.EventSourcing.dll",
+      "RecordedSha256": "2dd2b7c0c6e156b9ff5ff63c077ad55de4734daee0cf9b5bc55640d9bcd22e7c",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.EventSourcing.dll",
+      "CurrentSha256": "2dd2b7c0c6e156b9ff5ff63c077ad55de4734daee0cf9b5bc55640d9bcd22e7c",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.EventSourcing.Persistence.dll",
+      "RecordedSha256": "90672f72118fc90e76609185de9a2fc682ac7d3b39aa484c6efc40b3b48b4f9d",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.EventSourcing.Persistence.dll",
+      "CurrentSha256": "90672f72118fc90e76609185de9a2fc682ac7d3b39aa484c6efc40b3b48b4f9d",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.EventSourcing.Projections.dll",
+      "RecordedSha256": "93ebdb3e3b978b156ba0af3f3bdc7ea4da2d411b54b308e7a2cd097aad748cee",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.EventSourcing.Projections.dll",
+      "CurrentSha256": "93ebdb3e3b978b156ba0af3f3bdc7ea4da2d411b54b308e7a2cd097aad748cee",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.HostLifecycle.dll",
+      "RecordedSha256": "bd41ddd1b1de13b04e15e133c668b73808cbd5eed870b953234d0542638937e3",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.HostLifecycle.dll",
+      "CurrentSha256": "bd41ddd1b1de13b04e15e133c668b73808cbd5eed870b953234d0542638937e3",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Identity.dll",
+      "RecordedSha256": "992043c622ccd87c8ab9f86025af66c0fab8983baad8c997220371c0b7c7649b",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Identity.dll",
+      "CurrentSha256": "992043c622ccd87c8ab9f86025af66c0fab8983baad8c997220371c0b7c7649b",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.MarketData.dll",
+      "RecordedSha256": "4cfd539bacb85faae98e1ef2dbcb7e33159edfe3ec8b1f9e1542744e60e68d00",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.MarketData.dll",
+      "CurrentSha256": "4cfd539bacb85faae98e1ef2dbcb7e33159edfe3ec8b1f9e1542744e60e68d00",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.MarketData.Host.Worker.dll",
+      "RecordedSha256": "35eb03478760dff02299b1878bc45b7aebbd96ac676abee66f8849b99b9c6769",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.MarketData.Host.Worker.dll",
+      "CurrentSha256": "35eb03478760dff02299b1878bc45b7aebbd96ac676abee66f8849b99b9c6769",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.MarketData.Rust.dll",
+      "RecordedSha256": "6dd1ef1c47a6264c41c5c2aa8c4b19f501011f9eeb2b5b8ce061d39a8fbc4b9c",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.MarketData.Rust.dll",
+      "CurrentSha256": "6dd1ef1c47a6264c41c5c2aa8c4b19f501011f9eeb2b5b8ce061d39a8fbc4b9c",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.OptionPricing.dll",
+      "RecordedSha256": "2d657d3b1e8d60e288dc1c9194bdf3388f40e6e164fc58c4ab141b5e56c8a2e9",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.OptionPricing.dll",
+      "CurrentSha256": "2d657d3b1e8d60e288dc1c9194bdf3388f40e6e164fc58c4ab141b5e56c8a2e9",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.ScheduledTask.Shared.dll",
+      "RecordedSha256": "ca5c4af112d22c3b65ecd46f6312f7526c8da27fe730dccea630771d1f6e4bb9",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.ScheduledTask.Shared.dll",
+      "CurrentSha256": "ca5c4af112d22c3b65ecd46f6312f7526c8da27fe730dccea630771d1f6e4bb9",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Serialization.dll",
+      "RecordedSha256": "2a035f4e77a94adbee96f2add98bde1a1b222673ccd8692eb0f5c14775efffbf",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Serialization.dll",
+      "CurrentSha256": "2a035f4e77a94adbee96f2add98bde1a1b222673ccd8692eb0f5c14775efffbf",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.ServerManager.Contracts.dll",
+      "RecordedSha256": "0310299abff63e8909744337d09d9b8029b760d5b8d6ef15abee0370180498f7",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.ServerManager.Contracts.dll",
+      "CurrentSha256": "0310299abff63e8909744337d09d9b8029b760d5b8d6ef15abee0370180498f7",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Storage.Composition.dll",
+      "RecordedSha256": "b0ba3409f2d1462f19060575b1a6960276a44ec360409f0f24bedf4c956ad586",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Storage.Composition.dll",
+      "CurrentSha256": "b0ba3409f2d1462f19060575b1a6960276a44ec360409f0f24bedf4c956ad586",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Storage.dll",
+      "RecordedSha256": "f3ef60d759633aeed6c3ad5e438ac1ef0c9d3f1d14dbd4dd6ead5bcca3404c16",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Storage.dll",
+      "CurrentSha256": "f3ef60d759633aeed6c3ad5e438ac1ef0c9d3f1d14dbd4dd6ead5bcca3404c16",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.Strategy.dll",
+      "RecordedSha256": "f02d2898eb797e1e837f1dd7193e52d38b32723e1e5041652c1e2df9a3185f69",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.Strategy.dll",
+      "CurrentSha256": "f02d2898eb797e1e837f1dd7193e52d38b32723e1e5041652c1e2df9a3185f69",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.SystemAdmin.dll",
+      "RecordedSha256": "af4e49bc9ab18a3b7c15dc7e077110910e1d673616108af413baa94633ae75be",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.SystemAdmin.dll",
+      "CurrentSha256": "af4e49bc9ab18a3b7c15dc7e077110910e1d673616108af413baa94633ae75be",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Application.TradeBroker.dll",
+      "RecordedSha256": "41b575937a03f5e91b578bcd74c2bf04b7eef3b019e05dd8f02fbf41f8eff9ab",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Application.TradeBroker.dll",
+      "CurrentSha256": "41b575937a03f5e91b578bcd74c2bf04b7eef3b019e05dd8f02fbf41f8eff9ab",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Domain.Application.Actor.dll",
+      "RecordedSha256": "68e82ba7b85b1554239b698855766259bc85cee8b8d68b9cdf1a38d4b0e55843",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Domain.Application.Actor.dll",
+      "CurrentSha256": "68e82ba7b85b1554239b698855766259bc85cee8b8d68b9cdf1a38d4b0e55843",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Domain.BrokerAccount.dll",
+      "RecordedSha256": "ff8d822310bfffe0a82e09e563ff90c634442a62d05d1a8cae7827290e86c81a",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Domain.BrokerAccount.dll",
+      "CurrentSha256": "ff8d822310bfffe0a82e09e563ff90c634442a62d05d1a8cae7827290e86c81a",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Domain.MarketData.Analytics.dll",
+      "RecordedSha256": "95f9873f1c921c3900b45bd63be402a4b3a22e0323ffad0fb5d9b5688ea50fe8",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Domain.MarketData.Analytics.dll",
+      "CurrentSha256": "95f9873f1c921c3900b45bd63be402a4b3a22e0323ffad0fb5d9b5688ea50fe8",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Domain.MarketData.dll",
+      "RecordedSha256": "21ab59a9842c366c648dc8641833a35fbb471185b925a7364eac0c049924e950",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Domain.MarketData.dll",
+      "CurrentSha256": "21ab59a9842c366c648dc8641833a35fbb471185b925a7364eac0c049924e950",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Domain.MarketData.Feed.dll",
+      "RecordedSha256": "a9289e3251fc5b97d7bf1002937b616487a041ab545d713c706ab13f0e6989cb",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Domain.MarketData.Feed.dll",
+      "CurrentSha256": "a9289e3251fc5b97d7bf1002937b616487a041ab545d713c706ab13f0e6989cb",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Domain.MarketData.Securities.dll",
+      "RecordedSha256": "c3831613e0ba130a6a7472a0b9c54277ea1d03aa51413394e690d1ebcd16aac2",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Domain.MarketData.Securities.dll",
+      "CurrentSha256": "c3831613e0ba130a6a7472a0b9c54277ea1d03aa51413394e690d1ebcd16aac2",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Domain.Portfolio.dll",
+      "RecordedSha256": "4d3165c37d1fa193cc11efa887e502ebdb00a3694ce99ceec5439f50a1e0adfe",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Domain.Portfolio.dll",
+      "CurrentSha256": "4d3165c37d1fa193cc11efa887e502ebdb00a3694ce99ceec5439f50a1e0adfe",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Domain.Reference.dll",
+      "RecordedSha256": "4deb762042f14f323f91f430488c4f1bbec01080766318a87d89c7c139dbcab2",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Domain.Reference.dll",
+      "CurrentSha256": "4deb762042f14f323f91f430488c4f1bbec01080766318a87d89c7c139dbcab2",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Domain.Supervisor.dll",
+      "RecordedSha256": "3430b5458c6d1b675f525de542f4a28e4be20066068012d1d6aa0cc2156b21a8",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Domain.Supervisor.dll",
+      "CurrentSha256": "3430b5458c6d1b675f525de542f4a28e4be20066068012d1d6aa0cc2156b21a8",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Domain.SystemAdmin.Backtesting.dll",
+      "RecordedSha256": "84ad28d60f03d72b46c89b4ff76877413d9854270a3409a16b7946cc661c5191",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Domain.SystemAdmin.Backtesting.dll",
+      "CurrentSha256": "84ad28d60f03d72b46c89b4ff76877413d9854270a3409a16b7946cc661c5191",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Domain.SystemAdmin.dll",
+      "RecordedSha256": "842e638ade7c82026d8825cd18ccb5a32c55f0b4c4ca462f8d736c01e99c64bd",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Domain.SystemAdmin.dll",
+      "CurrentSha256": "842e638ade7c82026d8825cd18ccb5a32c55f0b4c4ca462f8d736c01e99c64bd",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Domain.Trade.dll",
+      "RecordedSha256": "f18786273e5a5daa7a385f8cb81966f9ded6fc3b66891dd9c3f6b2d57b183731",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Domain.Trade.dll",
+      "CurrentSha256": "727b8df86f7b5588f8aca74492bc7f45fde29c005ead64eba4a1087cb7b0abed",
+      "Matches": false
+    },
+    {
+      "Name": "TomasAI.IFM.Framework.Caching.dll",
+      "RecordedSha256": "d285f3da1e683eff65a8d8f850664b4e379a18762694bae83572765ce2e046d2",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Framework.Caching.dll",
+      "CurrentSha256": "d285f3da1e683eff65a8d8f850664b4e379a18762694bae83572765ce2e046d2",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Framework.MarketData.DataBento.dll",
+      "RecordedSha256": "8b1d23ce0bea33e0342160f06bea8511157161a2adac8716f4efe57a1bd4b6bb",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Framework.MarketData.DataBento.dll",
+      "CurrentSha256": "8b1d23ce0bea33e0342160f06bea8511157161a2adac8716f4efe57a1bd4b6bb",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Framework.MarketData.dll",
+      "RecordedSha256": "44941ebf3044a237efb84fd062e377169679a2fcf78345f8d545ea6161af3847",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Framework.MarketData.dll",
+      "CurrentSha256": "44941ebf3044a237efb84fd062e377169679a2fcf78345f8d545ea6161af3847",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Framework.MarketData.FinancialModelingPrep.dll",
+      "RecordedSha256": "ad86c23892ee388cc4b1acdf22c551feee9c973e2ef15d018807d59e52f181f0",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Framework.MarketData.FinancialModelingPrep.dll",
+      "CurrentSha256": "ad86c23892ee388cc4b1acdf22c551feee9c973e2ef15d018807d59e52f181f0",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Framework.Messaging.dll",
+      "RecordedSha256": "7cac16f796ed4da69db652ac5ee65b21010a1da222668744b17149a8f7c3d2e2",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Framework.Messaging.dll",
+      "CurrentSha256": "7cac16f796ed4da69db652ac5ee65b21010a1da222668744b17149a8f7c3d2e2",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Framework.Messaging.Nats.dll",
+      "RecordedSha256": "f7e96ab8aa1c6cfc0568c4ca79d51c3c472ed8056294823a9b7516f4da1cd0b4",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Framework.Messaging.Nats.dll",
+      "CurrentSha256": "f7e96ab8aa1c6cfc0568c4ca79d51c3c472ed8056294823a9b7516f4da1cd0b4",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Framework.OptionPricer.dll",
+      "RecordedSha256": "020e3892db3216046f890c0d469d86b83addd33c46dc5742af4946a0eadd4c94",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Framework.OptionPricer.dll",
+      "CurrentSha256": "020e3892db3216046f890c0d469d86b83addd33c46dc5742af4946a0eadd4c94",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Framework.SequenceId.dll",
+      "RecordedSha256": "baa31e9e79c15d4a8f73dbb16bb7f1cc528edb4a3227e07fd13a9efb75edd22c",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Framework.SequenceId.dll",
+      "CurrentSha256": "baa31e9e79c15d4a8f73dbb16bb7f1cc528edb4a3227e07fd13a9efb75edd22c",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Framework.SequenceId.Postgres.dll",
+      "RecordedSha256": "4a04dd47ea8420e6be4a9ec7b7bcc3d4b77f329dda26a567f5f90c5a71659162",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Framework.SequenceId.Postgres.dll",
+      "CurrentSha256": "4a04dd47ea8420e6be4a9ec7b7bcc3d4b77f329dda26a567f5f90c5a71659162",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Framework.Serialization.dll",
+      "RecordedSha256": "fb7b0bad6ffcbf4f421bb8b938763ba980be48816c14e5e6034a95cef9917ba8",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Framework.Serialization.dll",
+      "CurrentSha256": "fb7b0bad6ffcbf4f421bb8b938763ba980be48816c14e5e6034a95cef9917ba8",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Framework.Storage.Azure.dll",
+      "RecordedSha256": "c22f58d0309ed3c765901355d1ee6c653a32cd7d48811a7e10be54a412224842",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Framework.Storage.Azure.dll",
+      "CurrentSha256": "c22f58d0309ed3c765901355d1ee6c653a32cd7d48811a7e10be54a412224842",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Framework.Storage.dll",
+      "RecordedSha256": "f06eeeec0c5d593c3d1ed8f3fbc2d8f9d6d85c2aef21801bb834bbfcff8c03ff",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Framework.Storage.dll",
+      "CurrentSha256": "f06eeeec0c5d593c3d1ed8f3fbc2d8f9d6d85c2aef21801bb834bbfcff8c03ff",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Framework.Telemetry.dll",
+      "RecordedSha256": "0f6ee0002ee5b9c18d8cc8b76f607b0e1fcfb757f3f7b85dd7e39f91d95eaf14",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Framework.Telemetry.dll",
+      "CurrentSha256": "0f6ee0002ee5b9c18d8cc8b76f607b0e1fcfb757f3f7b85dd7e39f91d95eaf14",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Framework.TradeBroker.dll",
+      "RecordedSha256": "7028339b16c863da603472b883ba1f751eb4040ff35530216ef620889e0fa339",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Framework.TradeBroker.dll",
+      "CurrentSha256": "7028339b16c863da603472b883ba1f751eb4040ff35530216ef620889e0fa339",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.dll",
+      "RecordedSha256": "8edaf5234c5909a0a72c00ee664a0617ffc1f421433b5cadbff6bd7923e4eb96",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.dll",
+      "CurrentSha256": "8edaf5234c5909a0a72c00ee664a0617ffc1f421433b5cadbff6bd7923e4eb96",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Service.StatusConsole.dll",
+      "RecordedSha256": "b07b0c3d8b80037de62b3a157e18a5957390acff87650653f221837c7b9ffbac",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Service.StatusConsole.dll",
+      "CurrentSha256": "b07b0c3d8b80037de62b3a157e18a5957390acff87650653f221837c7b9ffbac",
+      "Matches": true
+    },
+    {
+      "Name": "TomasAI.IFM.Shared.dll",
+      "RecordedSha256": "7615fae148c1d6982ef616a37eada02a0d4a856b3c7ca50f962c246574c40459",
+      "CurrentPath": "E:\\IFM\\Backtesting\\launcher\\Worker\\TomasAI.IFM.Shared.dll",
+      "CurrentSha256": "7615fae148c1d6982ef616a37eada02a0d4a856b3c7ca50f962c246574c40459",
+      "Matches": true
+    }
+  ],
+  "Matches": 63,
+  "Differences": [
+    "TomasAI.IFM.Application.Api.Server.Core.dll",
+    "TomasAI.IFM.Application.Backtesting.RunHost.dll",
+    "TomasAI.IFM.Application.Backtesting.Worker.dll",
+    "TomasAI.IFM.Application.Contracts.Trade.dll",
+    "TomasAI.IFM.Domain.Trade.dll"
+  ],
+  "Limits": "The historical manifest covers 68 managed DLLs, not a complete runnable package or proof of preserved original executables/native/UI/configuration. No historical package restored."
+}

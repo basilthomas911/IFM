@@ -1,0 +1,330 @@
+{
+  "Version": 1,
+  "LayerSources": [
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server/appsettings.json",
+      "Sha256": "6c73f52500b7426bfd917aa95242f537506fd03cfe35edef83a15f417354893a"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server/appsettings.Development.json",
+      "Sha256": "19f8b7601d22f713c38c37f88f0c437f9849dfb9b357411de687787916fe169a"
+    }
+  ],
+  "DevelopmentJsonProjection": {
+    "TradeBroker:Emulator:OfflineSimulation:Enabled": false,
+    "ApplicationStartup:AutoStartAfterBootstrap": true,
+    "ApplicationStartup:BootstrapTimeout": "00:02:00",
+    "ApplicationStartup:ParticipantTimeout": "00:02:00",
+    "ApplicationStartup:HandoffObservationTimeout": "00:00:10",
+    "ApplicationStartup:HandoffRetryDelay": "00:00:01",
+    "ApplicationStartup:HandoffMaximumAttempts": 3,
+    "MarketDataRecovery:Enabled": true,
+    "MarketDataRecovery:NativeBackend": "Rust",
+    "MarketDataRecovery:PollInterval": "00:00:15",
+    "MarketDataRecovery:ProbeTimeout": "00:00:01",
+    "MarketDataRecovery:AttemptTwoDelay": "00:00:05",
+    "MarketDataRecovery:AttemptThreeDelay": "00:00:15",
+    "MarketDataRecovery:PersistenceRetryDelay": "00:00:00.100",
+    "MarketDataRecovery:HardStallTimeout": "00:05:00",
+    "MarketDataRecovery:DatasetTeardownTimeout": "00:00:10",
+    "MarketDataRecovery:DatasetQualificationTimeout": "00:00:30",
+    "MarketDataRecovery:Stage4:Enabled": false,
+    "MarketDataRecovery:Stage3:Enabled": true,
+    "MarketDataRecovery:Stage3:LiveTradingPollInterval": "00:01:00",
+    "MarketDataRecovery:Stage3:LiveTradingEscalationWindow": "00:05:00",
+    "MarketDataRecovery:Stage3:LiveTradingMaximumCooperativeAttempts": 5,
+    "MarketDataRecovery:Stage3:LiveTradingHealthyQualificationPeriod": "00:01:00",
+    "MarketDataRecovery:Stage3:OffTradingPollInterval": "00:05:00",
+    "MarketDataRecovery:Stage3:OffTradingStallTimeout": "00:15:00",
+    "MarketDataRecovery:Stage3:WorkerHandshakeTimeout": "00:00:10",
+    "MarketDataRecovery:Stage3:WorkerStartTimeout": "00:02:30",
+    "MarketDataRecovery:Stage3:WorkerCommandTimeout": "00:00:10",
+    "MarketDataRecovery:Stage3:WorkerGracefulStopTimeout": "00:00:10",
+    "MarketDataRecovery:Stage3:WorkerForceKillTimeout": "00:00:05",
+    "MarketDataRecovery:Stage3:WorkerQualificationTimeout": "00:00:30",
+    "MarketDataRecovery:Stage3:MaximumProcessReplacementsPerIncident": 3,
+    "MarketDataRecovery:Stage3:ProcessReplacementWindow": "00:15:00",
+    "MarketDataRecovery:Stage3:ControlFrameMaximumBytes": 4194304,
+    "MarketDataRecovery:Stage3:AllowDevelopmentLiveQualification": true,
+    "MarketDataRecovery:Stage3:DevelopmentWorkerAssemblyPath": "../../../../TomasAI.IFM.Application.MarketData.Host.Worker/bin/Debug/net11.0/TomasAI.IFM.Application.MarketData.Host.Worker.dll",
+    "MarketDataRecovery:DevelopmentVerification:Enabled": true,
+    "MarketDataRecovery:HardRecovery:Pipeline:Enabled": true,
+    "MarketDataRecovery:HardRecovery:Pipeline:OverallTimeout": "00:07:00",
+    "MarketDataRecovery:HardRecovery:Pipeline:SupervisorTimeout": "00:00:30",
+    "MarketDataRecovery:HardRecovery:Pipeline:DownstreamTimeout": "00:00:45",
+    "MarketDataRecovery:HardRecovery:Episode:EpisodeTimeout": "00:06:00",
+    "MarketDataRecovery:HardRecovery:Episode:MaximumContributingReasons": 16,
+    "MarketDataRecovery:HardRecovery:Attempts:OverallTimeout": "00:05:00",
+    "MarketDataRecovery:HardRecovery:Attempts:AttemptTwoDelay": "00:00:05",
+    "MarketDataRecovery:HardRecovery:Attempts:AttemptThreeDelay": "00:00:15",
+    "MarketDataRecovery:HardRecovery:Runtime:MaximumManifestAge": "00:06:00",
+    "MarketDataRecovery:HardRecovery:Runtime:ContainmentTimeout": "00:00:20",
+    "MarketDataRecovery:HardRecovery:Runtime:QualificationTimeout": "00:01:00",
+    "MarketDataRecovery:HardRecovery:Runtime:MaximumInputAge": "00:00:10",
+    "MarketDataRecovery:HardRecovery:CandidateProof:HoldingCapacityPerDataset": 2048,
+    "MarketDataRecovery:HardRecovery:CandidateProof:ProofTimeout": "00:00:30",
+    "MarketDataRecovery:HardRecovery:CandidateProof:DrainTimeout": "00:00:05",
+    "MarketDataRecovery:HardRecovery:SoftGate:ProbeTimeout": "00:00:05",
+    "MarketDataRecovery:HardRecovery:SoftGate:OverallTimeout": "00:00:30",
+    "MarketDataRecovery:HardRecovery:SoftGate:RetryDelay": "00:00:02",
+    "MarketDataRecovery:HardRecovery:SoftGate:MaximumRounds": 3,
+    "MarketDataRecovery:HardRecovery:FatalShutdown:GracefulTimeout": "00:00:30",
+    "MarketDataRecovery:HardRecovery:FatalShutdown:TelemetryTimeout": "00:00:02",
+    "MarketDataRecovery:HardRecovery:FatalShutdown:ExitCode": 42,
+    "MarketDataRecovery:LivePipeline:HardResetDelay": "00:05:00",
+    "MarketDataRecovery:LivePipeline:RecoveryObservationWindow": "00:05:00",
+    "MarketDataRecovery:LivePipeline:ForceOneHardResetAfterStartup": false,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:Enabled": true,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:EsDailyOnly": true,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:PublishAnalysisUpdates": true,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:ExecuteDevelopmentOpenings": true,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:PortfolioId": 101,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:FundId": 701,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:LocalDecisionRuntimeEnabled": false,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:MarketConditionAssessmentProfileId": "ES.Standard",
+    "AppSettings:IntrinsicTimeStrategyWorkflow:ProvisionDevelopmentMarketConditionAssessmentDefaults": true,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:Enabled": true,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:PortfolioName": "IFM Development Paper Portfolio v3",
+    "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:ExecutionAccountReference": "IFM-EMULATOR-PAPER-V3",
+    "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:InstrumentRoot": "ES",
+    "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:Currency": "USD",
+    "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:DevelopmentCapital": 1000000,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:ProtectedReserve": 100000,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumRiskPerTrade": 10000,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumAggregateRisk": 100000,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumMargin": 500000,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumGrossNotional": 5000000,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumContracts": 100,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumOpenPositions": 100,
+    "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumDrawdown": 200000,
+    "AppSettings:Fmp:Enabled": true,
+    "Telemetry:Logs:Enabled": true,
+    "RawFuturesStorage:Enabled": true,
+    "RawFuturesStorage:Scope": "development",
+    "RawFuturesStorage:BatchCount": 64,
+    "RawFuturesStorage:FlushMilliseconds": 10,
+    "MarketDataHost:Enabled": true,
+    "MarketDataHost:NatsUrl": "nats://localhost:4222",
+    "MarketDataHost:Scope": "development"
+  },
+  "ReplayOverrides": [
+    {
+      "Key": "Storage:PostgresConnection",
+      "DevelopmentJsonValue": "NotProjected",
+      "ReplayExpression": "$\"Host=127.0.0.1;Port=15432;Database={targets.PostgresDatabase};Timeout=5;Command Timeout=30\"",
+      "Line": 141,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "ApplicationStartup:AutoStartAfterBootstrap",
+      "DevelopmentJsonValue": true,
+      "ReplayExpression": "\"false\"",
+      "Line": 145,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "MarketDataHost:Enabled",
+      "DevelopmentJsonValue": true,
+      "ReplayExpression": "\"true\"",
+      "Line": 145,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "MarketDataRecovery:Enabled",
+      "DevelopmentJsonValue": true,
+      "ReplayExpression": "\"false\"",
+      "Line": 146,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "MarketDataRecovery:HardRecovery:Pipeline:Enabled",
+      "DevelopmentJsonValue": true,
+      "ReplayExpression": "\"false\"",
+      "Line": 146,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "TradeBroker:Emulator:OfflineSimulation:Enabled",
+      "DevelopmentJsonValue": false,
+      "ReplayExpression": "\"false\"",
+      "Line": 147,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:Enabled",
+      "DevelopmentJsonValue": true,
+      "ReplayExpression": "run is null ? builder.Configuration[\"AppSettings:IntrinsicTimeStrategyWorkflow:Enabled\"] : \"true\"",
+      "Line": 148,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:EsDailyOnly",
+      "DevelopmentJsonValue": true,
+      "ReplayExpression": "run is null ? builder.Configuration[\"AppSettings:IntrinsicTimeStrategyWorkflow:EsDailyOnly\"] : \"true\"",
+      "Line": 149,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:LocalDecisionRuntimeEnabled",
+      "DevelopmentJsonValue": false,
+      "ReplayExpression": "run is null ? builder.Configuration[\"AppSettings:IntrinsicTimeStrategyWorkflow:LocalDecisionRuntimeEnabled\"] : \"false\"",
+      "Line": 150,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:ExecuteDevelopmentOpenings",
+      "DevelopmentJsonValue": true,
+      "ReplayExpression": "\"false\"",
+      "Line": 151,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "TradeBroker:Emulator:LedgerPath",
+      "DevelopmentJsonValue": "NotProjected",
+      "ReplayExpression": "Path.Combine(targets.MutableDirectory",
+      "Line": 152,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "TradeBroker:Emulator:AccountAlias",
+      "DevelopmentJsonValue": "NotProjected",
+      "ReplayExpression": "run?.AccountAlias ?? \"IFM-BACKTEST-\" + generation.RunId.ToString(\"N\")",
+      "Line": 153,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "Actors:RealtimeMailboxes:Directory",
+      "DevelopmentJsonValue": "NotProjected",
+      "ReplayExpression": "Path.Combine(targets.MutableDirectory",
+      "Line": 154,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "Actors:RealtimeMailboxes:Enabled",
+      "DevelopmentJsonValue": "NotProjected",
+      "ReplayExpression": "\"false\"",
+      "Line": 155,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "Actors:SessionCapture:Enabled",
+      "DevelopmentJsonValue": "NotProjected",
+      "ReplayExpression": "\"false\"",
+      "Line": 155,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "ScheduledTasks:OutputRoot",
+      "DevelopmentJsonValue": "NotProjected",
+      "ReplayExpression": "Path.Combine(targets.MutableDirectory",
+      "Line": 156,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "DatabaseBackup:OutputRoot",
+      "DevelopmentJsonValue": "NotProjected",
+      "ReplayExpression": "Path.Combine(targets.MutableDirectory",
+      "Line": 157,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "Backtesting:MutableDirectory",
+      "DevelopmentJsonValue": "NotProjected",
+      "ReplayExpression": "targets.MutableDirectory",
+      "Line": 158,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "RawFuturesStorage:Enabled",
+      "DevelopmentJsonValue": true,
+      "ReplayExpression": "\"false\"",
+      "Line": 159,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "SessionCapture:Enabled",
+      "DevelopmentJsonValue": "NotProjected",
+      "ReplayExpression": "\"false\"",
+      "Line": 159,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "AppSettings:Fmp:Enabled",
+      "DevelopmentJsonValue": true,
+      "ReplayExpression": "\"false\"",
+      "Line": 163,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "Logging:Console:Enabled",
+      "DevelopmentJsonValue": "NotProjected",
+      "ReplayExpression": "\"false\"",
+      "Line": 164,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "Telemetry:Logs:Enabled",
+      "DevelopmentJsonValue": true,
+      "ReplayExpression": "\"false\"",
+      "Line": 164,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "Logging:File:Path",
+      "DevelopmentJsonValue": "NotProjected",
+      "ReplayExpression": "Path.Combine(targets.MutableDirectory",
+      "Line": 165,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "EsDailyArchiveBootstrap:Enabled",
+      "DevelopmentJsonValue": false,
+      "ReplayExpression": "\"true\";",
+      "Line": 181,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "EsDailyArchiveBootstrap:ManifestPath",
+      "DevelopmentJsonValue": "NotProjected",
+      "ReplayExpression": "historyInput.ManifestPath;",
+      "Line": 182,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "EsDailyArchiveBootstrap:ManifestSha256",
+      "DevelopmentJsonValue": "NotProjected",
+      "ReplayExpression": "historyInput.ManifestSha256;",
+      "Line": 183,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "ApplicationStartup:ParticipantTimeout",
+      "DevelopmentJsonValue": "00:02:00",
+      "ReplayExpression": "\"00:30:00\";",
+      "Line": 184,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "AppSettings:Fmp:Schedule:LookbackDays",
+      "DevelopmentJsonValue": 7,
+      "ReplayExpression": "\"1\";",
+      "Line": 185,
+      "Role": "SourceExpression_NotExecuted"
+    },
+    {
+      "Key": "AppSettings:Fmp:Schedule:ForwardDays",
+      "DevelopmentJsonValue": 7,
+      "ReplayExpression": "\"1\";",
+      "Line": 186,
+      "Role": "SourceExpression_NotExecuted"
+    }
+  ],
+  "EffectiveRuntimeConfigurationVerified": false,
+  "MissingLayers": [
+    "No running development API process environment",
+    "Default WebApplication builder environment/command-line/user-secret providers not instantiated",
+    "Operational/published database assignments not exported",
+    "ServerManager generated package configuration may differ from repository profile"
+  ],
+  "Classification": "JSON-layer source comparison only; never an accepted effective runtime snapshot"
+}

@@ -1,0 +1,58 @@
+{
+  "Schema": "IFM.LegacyResearch.DependencyAndAbsenceRegister.v1",
+  "Scope": "Preserve original sources/results/code by content-addressed verified copies. No research executed or expected data regenerated. No four-strategy/current-C# parity claim.",
+  "PrimaryRoots": [
+    ".test-results/iti-atr-scaled-transfer-v1",
+    ".test-results/es-daily-three-strategy-implementation/reference",
+    ".test-results/es-morning-bear-atr10-dd2000-two-raw-years-v1",
+    ".test-results/es-four-strategy-morning-bear-dd2000-two-raw-years-v1"
+  ],
+  "Discovery": "Static literal existing research-directory closure over original top-level .py/.ps1/.cs/.rs sources, plus recursive source/data files excluding recorded environment/unrelated Development build folders, plus all absolute source/warmup/prepared paths in 756 plans. Includes scripts/Research and original main ES/Daily C# source/contracts. No code was imported/executed. Dynamic external/environment dependencies are not silently considered qualified.",
+  "ScopeFiles": {
+    "Directories": "discovered-directories.json",
+    "ArchiveInputs": "archive-input-inventory.json",
+    "VerifiedCopies": "archive-manifest.json",
+    "Coverage": "coverage-register.json",
+    "Fields": "source-to-snapshot-recoverability.json",
+    "Environment": "environment-absence-register.json"
+  },
+  "Conventions": {
+    "Detector": "Original asymmetric archived detector; Original Bull=max(ATR,10), Bear15; retain other prespecified scale variants separately.",
+    "Indicators": "Completedfive-minute ATR14; nativeDC-locked threshold; preserve saved warmup and eligible-session roster. Original ratio reciprocal/tie adjustment preserved separately, never silently normalized.",
+    "MorningGuard": "Q40/S80/E15/DownsideT60, prior six completed months; bars seed initial raw history.",
+    "Pressure": "H2_FailureConditionedPressure, own prior five eligible sessions; MorningBear not H2-gated.",
+    "FourStrategyAddition": "MorningBear strongbear EMA atDC, fixed15/DC50%,09:30-11,signalATR>=10,$2000 marked-equity drawdown, original extension/cutoff and costs.",
+    "Costs": "Original protocol $29.50 roundtrip inclusive slippage; $29.48 fromJuly2026. Preserve each original trade Costs/Gross/Net and source model without mixing new candidate fees.",
+    "Fills": "Original source-row/next-record conventions; raw12 little-endian int64ns/int32quarterprice; bar/hybrid and ticks remain separate.",
+    "Capacity": "OneES globally; firstsignal whenflat; sameexitrow signal allowed; nofill reserves nextrow; simultaneous conflicts rejectall; no queued entry.",
+    "ResearchFinancials": "Legacy netP&L/oneES arbitration is not a broker/emulator/ledger durability receipt."
+  },
+  "Absences": [
+    {
+      "Id": "ENV-01",
+      "Disposition": "Pending",
+      "Evidence": "environment-absence-register.json",
+      "Gap": "Original numerical/interpreter/compiler executable environment is not fully frozen. At least plot-deps/pylab.py is unreadable; no ACL changes or installation."
+    },
+    {
+      "Id": "OBS-01",
+      "Disposition": "NotQualifiedForScope",
+      "Gap": "Historical quotes/depth/feedhealth/calendarcoverage and physical ITI capture/publication knowledge receipts not retained by trade/secondbar data."
+    },
+    {
+      "Id": "FIN-01",
+      "Disposition": "NotQualifiedForScope",
+      "Gap": "No authentic historical financial authority/grants/current published workflow/catalog/funding receipts."
+    },
+    {
+      "Id": "ADAPTER-01",
+      "Disposition": "PendingSP15",
+      "Gap": "Causal source-to-snapshot builder, exact native/canonical opportunity mapping, dynamic dependency audit and layered differences not implemented or run bySP14."
+    },
+    {
+      "Id": "PARITY-01",
+      "Disposition": "NotClaimed",
+      "Gap": "Archive preserves original expected outputs and verifiers. No redesigned five-stage/eightcase/financial parity follows from legacy Passed fields."
+    }
+  ]
+}

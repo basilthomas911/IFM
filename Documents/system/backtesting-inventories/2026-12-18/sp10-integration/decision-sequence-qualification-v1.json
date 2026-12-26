@@ -1,0 +1,684 @@
+{
+  "Schema": "IFM.SP10.DecisionSequenceQualification.v1",
+  "Accepted": true,
+  "Scope": "Same immutable V13 nonfinancial shared-Csharp workflow, source/SQL/drain/retirement; no financial lifecycle, live-feed or normal-host acceptance",
+  "Cases": 16,
+  "Groups": 26,
+  "Snapshots": 104,
+  "OperatorDecisions": 520,
+  "Selected": [
+    {
+      "CaseId": "MorningBull.FreshRepeat",
+      "Case": {
+        "Sha256": "279dd37bc6b3c2c99db9a39937babc8a50c46a76aacbd0670cbeaba88ebcdb76",
+        "Bytes": 1753238,
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\provenance-rebound-v11\\20261219T225815870546Z\\opening\\case.json"
+      },
+      "Admission": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\root-admission-SnapshotDecision-v13.json",
+        "Bytes": 2998,
+        "Sha256": "4b263114548d50ec5022ed296dd5251cafb031013559fd7c9b5ec88060c95164"
+      },
+      "Verification": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-main-reviewed-verification-v2\\MorningBull.FreshRepeat\\verification-result.json",
+        "Bytes": 4185,
+        "Sha256": "818b0a8164baa2e2a9fe1394f9d9c65058224b4d761d494d73581716c0e6e7dc"
+      },
+      "Invocation": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-batch-fb3cd0a62cdc40b5b3d53bce519571ad\\01-MorningBull.FreshRepeat-991df5874b914f0f902f249dc8a9ab97-invocation.json",
+        "Bytes": 2198,
+        "Sha256": "6702941a7a5d841ebf211ef3ea870181af90d8bc1b62d9415c3a8f268495ecd0"
+      },
+      "RunId": "206ba0e9-f835-4829-b701-dec140dff4ce",
+      "WorkerManifest": {
+        "Bytes": 128943,
+        "Sha256": "a3ee8e29192e19dc6b98da5427f9f6bbefa30928316266aed00700cb72fe0e4f",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\runtime-bootstrap-SnapshotDecision.json"
+      },
+      "Profile": {
+        "Bytes": 2301,
+        "Sha256": "f6a2d46748ff7cc4e8e3980b16303ec62badec6400e8756b6c17ed835ff714a6",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\profiles\\SnapshotDecision\\profile.json"
+      },
+      "Database": "ifm_backtest_131b1ad62b43987d8e0b7be06d7c8642",
+      "Principal": "ifm_bt_rt_131b1ad62b43987d8e0b7be06d7c8642",
+      "Groups": 1,
+      "Snapshots": 4,
+      "OperatorDecisions": 20
+    },
+    {
+      "CaseId": "MorningBull.StatefulOneShot",
+      "Case": {
+        "Sha256": "7712062579b0764c86e854c948414c75db29cdb5891aad296da98887c8f182e8",
+        "Bytes": 6972106,
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\provenance-rebound-v11\\20261219T225815870546Z\\matrix12\\MorningBull.StatefulOneShot\\case.json"
+      },
+      "Admission": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\root-admission-StatefulSnapshotSequence-v13.json",
+        "Bytes": 3046,
+        "Sha256": "6a0e947f7bd333e88cee6754f1856656de62dc5018f0a95cb62be7021ab3834c"
+      },
+      "Verification": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-main-reviewed-verification-v2\\MorningBull.StatefulOneShot\\verification-result.json",
+        "Bytes": 4584,
+        "Sha256": "7415ae5eb5effefe8fab2fd8499b80062cecb8cabe84c7d6ca62b45b7365a5f4"
+      },
+      "Invocation": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-batch-fb3cd0a62cdc40b5b3d53bce519571ad\\02-MorningBull.StatefulOneShot-6aa5493030f249ae865171af9ee77044-invocation.json",
+        "Bytes": 2286,
+        "Sha256": "0fe4e6c4e1d0c065b00fb8995c7943c795f38a1933785950b78332e4298b7235"
+      },
+      "RunId": "e0fd3c6f-5353-46c3-9586-01f1523ad007",
+      "WorkerManifest": {
+        "Bytes": 128951,
+        "Sha256": "8eed1ff04753c499dccc23a5b97ab3c244b33f15a5c2f1d0575eeb939d09f07a",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\runtime-bootstrap-StatefulSnapshotSequence.json"
+      },
+      "Profile": {
+        "Bytes": 2333,
+        "Sha256": "d46d742b86d6b97d691e4b884a002c749750d196e6ae756ead05bf01459d0529",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\profiles\\StatefulSnapshotSequence\\profile.json"
+      },
+      "Database": "ifm_backtest_c7a2b2f8786cb1a5ec6a5d8b104e1057",
+      "Principal": "ifm_bt_rt_c7a2b2f8786cb1a5ec6a5d8b104e1057",
+      "Groups": 3,
+      "Snapshots": 12,
+      "OperatorDecisions": 60
+    },
+    {
+      "CaseId": "MorningBull.OutsideWindow",
+      "Case": {
+        "Sha256": "f69265f5ff5394fe6e6834a9e2c8d771a05b8195f5809e978d3293be8591b3ca",
+        "Bytes": 2318105,
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\provenance-rebound-v11\\20261219T225815870546Z\\matrix12\\MorningBull.OutsideWindow\\case.json"
+      },
+      "Admission": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\root-admission-SnapshotDecision-v13.json",
+        "Bytes": 2998,
+        "Sha256": "4b263114548d50ec5022ed296dd5251cafb031013559fd7c9b5ec88060c95164"
+      },
+      "Verification": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-main-reviewed-verification-v2\\MorningBull.OutsideWindow\\verification-result.json",
+        "Bytes": 4194,
+        "Sha256": "ccb967764d715e3159233a19230198339a28e2779229de6193a11cb08e6efdaa"
+      },
+      "Invocation": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-batch-fb3cd0a62cdc40b5b3d53bce519571ad\\03-MorningBull.OutsideWindow-42684076a6064b3297d4abcb5bd2023d-invocation.json",
+        "Bytes": 2265,
+        "Sha256": "5ea58fbba88594d5418bc6e312c862d6750f3cd18f198846906568ef78618a84"
+      },
+      "RunId": "f73cf8f5-b5fb-4c4e-852f-9d9750ee1600",
+      "WorkerManifest": {
+        "Bytes": 128943,
+        "Sha256": "a3ee8e29192e19dc6b98da5427f9f6bbefa30928316266aed00700cb72fe0e4f",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\runtime-bootstrap-SnapshotDecision.json"
+      },
+      "Profile": {
+        "Bytes": 2301,
+        "Sha256": "f6a2d46748ff7cc4e8e3980b16303ec62badec6400e8756b6c17ed835ff714a6",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\profiles\\SnapshotDecision\\profile.json"
+      },
+      "Database": "ifm_backtest_399161748ba0db376cae8dc1582f0a35",
+      "Principal": "ifm_bt_rt_399161748ba0db376cae8dc1582f0a35",
+      "Groups": 1,
+      "Snapshots": 4,
+      "OperatorDecisions": 20
+    },
+    {
+      "CaseId": "MorningBull.Unavailable",
+      "Case": {
+        "Sha256": "35e015f6fb5888329b7cd964621a85e28973730ea5781710a56f9297fea0e8a8",
+        "Bytes": 2317412,
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\provenance-rebound-v11\\20261219T225815870546Z\\matrix12\\MorningBull.Unavailable\\case.json"
+      },
+      "Admission": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\root-admission-SnapshotDecision-v13.json",
+        "Bytes": 2998,
+        "Sha256": "4b263114548d50ec5022ed296dd5251cafb031013559fd7c9b5ec88060c95164"
+      },
+      "Verification": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-main-reviewed-verification-v2\\MorningBull.Unavailable\\verification-result.json",
+        "Bytes": 4188,
+        "Sha256": "3002188b458cf7e31e75d7ee00d4f922f18f7976e511ec3f19eb2bb56bb67ead"
+      },
+      "Invocation": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-batch-fb3cd0a62cdc40b5b3d53bce519571ad\\04-MorningBull.Unavailable-324466778ea04f639d82c52fbce05a46-invocation.json",
+        "Bytes": 2251,
+        "Sha256": "11a4d379f4adf37268d891214352bc186e8103ef544cfde1d52594fc38f5883b"
+      },
+      "RunId": "2f45e339-9bc2-4c7e-b046-8e35565efe7b",
+      "WorkerManifest": {
+        "Bytes": 128943,
+        "Sha256": "a3ee8e29192e19dc6b98da5427f9f6bbefa30928316266aed00700cb72fe0e4f",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\runtime-bootstrap-SnapshotDecision.json"
+      },
+      "Profile": {
+        "Bytes": 2301,
+        "Sha256": "f6a2d46748ff7cc4e8e3980b16303ec62badec6400e8756b6c17ed835ff714a6",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\profiles\\SnapshotDecision\\profile.json"
+      },
+      "Database": "ifm_backtest_db0ed699d97ba1bf4404ec13cd8bdf1f",
+      "Principal": "ifm_bt_rt_db0ed699d97ba1bf4404ec13cd8bdf1f",
+      "Groups": 1,
+      "Snapshots": 4,
+      "OperatorDecisions": 20
+    },
+    {
+      "CaseId": "MorningBear.StatefulOneShot",
+      "Case": {
+        "Sha256": "0512ebf44f6f4269426bb37c411d57e34033b8493581f98e9a9f3bfcb9f234d1",
+        "Bytes": 6851668,
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\provenance-rebound-v11\\20261219T225815870546Z\\matrix12\\MorningBear.StatefulOneShot\\case.json"
+      },
+      "Admission": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\root-admission-StatefulSnapshotSequence-v13.json",
+        "Bytes": 3046,
+        "Sha256": "6a0e947f7bd333e88cee6754f1856656de62dc5018f0a95cb62be7021ab3834c"
+      },
+      "Verification": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-main-reviewed-verification-v2\\MorningBear.StatefulOneShot\\verification-result.json",
+        "Bytes": 4584,
+        "Sha256": "d054239d078fc6e4c78ecaabf14be920aa838ae864cc2a7fab8bc242788e7e31"
+      },
+      "Invocation": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-batch-fb3cd0a62cdc40b5b3d53bce519571ad\\05-MorningBear.StatefulOneShot-55edf942dc3b4a96b07a5d0976fe9216-invocation.json",
+        "Bytes": 2287,
+        "Sha256": "b6c6e1fb1b562275497cd5abed1f57767f483c5c3736df87259abcc7313e43d7"
+      },
+      "RunId": "d35a34ef-e96d-4364-b2f5-f37bbf1d6950",
+      "WorkerManifest": {
+        "Bytes": 128951,
+        "Sha256": "8eed1ff04753c499dccc23a5b97ab3c244b33f15a5c2f1d0575eeb939d09f07a",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\runtime-bootstrap-StatefulSnapshotSequence.json"
+      },
+      "Profile": {
+        "Bytes": 2333,
+        "Sha256": "d46d742b86d6b97d691e4b884a002c749750d196e6ae756ead05bf01459d0529",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\profiles\\StatefulSnapshotSequence\\profile.json"
+      },
+      "Database": "ifm_backtest_1558b5a11c4c4294834d6da66bbdff67",
+      "Principal": "ifm_bt_rt_1558b5a11c4c4294834d6da66bbdff67",
+      "Groups": 3,
+      "Snapshots": 12,
+      "OperatorDecisions": 60
+    },
+    {
+      "CaseId": "MorningBear.OutsideWindow",
+      "Case": {
+        "Sha256": "f70f59e10442f0f0b25361976749486b26f751542ac1abc999c18eb93f7d8225",
+        "Bytes": 2285263,
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\provenance-rebound-v11\\20261219T225815870546Z\\matrix12\\MorningBear.OutsideWindow\\case.json"
+      },
+      "Admission": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\root-admission-SnapshotDecision-v13.json",
+        "Bytes": 2998,
+        "Sha256": "4b263114548d50ec5022ed296dd5251cafb031013559fd7c9b5ec88060c95164"
+      },
+      "Verification": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-main-reviewed-verification-v2\\MorningBear.OutsideWindow\\verification-result.json",
+        "Bytes": 4194,
+        "Sha256": "5eee986820f26862810f26f6cf0216c0d8cbb9f179c3c12d79c0adfe0b5b57ca"
+      },
+      "Invocation": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-batch-fb3cd0a62cdc40b5b3d53bce519571ad\\06-MorningBear.OutsideWindow-ebcd9d45f7cc4f30bd637c62beaf00c2-invocation.json",
+        "Bytes": 2265,
+        "Sha256": "d7f9498669367fb983a93be9e46b194be0f7f634c6877333dd6537b07cbceecd"
+      },
+      "RunId": "c26932dc-40b5-49bf-bccc-6f634ff0bb8d",
+      "WorkerManifest": {
+        "Bytes": 128943,
+        "Sha256": "a3ee8e29192e19dc6b98da5427f9f6bbefa30928316266aed00700cb72fe0e4f",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\runtime-bootstrap-SnapshotDecision.json"
+      },
+      "Profile": {
+        "Bytes": 2301,
+        "Sha256": "f6a2d46748ff7cc4e8e3980b16303ec62badec6400e8756b6c17ed835ff714a6",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\profiles\\SnapshotDecision\\profile.json"
+      },
+      "Database": "ifm_backtest_cf1bf97c79652e9967019df9001894ee",
+      "Principal": "ifm_bt_rt_cf1bf97c79652e9967019df9001894ee",
+      "Groups": 1,
+      "Snapshots": 4,
+      "OperatorDecisions": 20
+    },
+    {
+      "CaseId": "MorningBear.Unavailable",
+      "Case": {
+        "Sha256": "c6551493b377b0c5591015aff157826926133a846d2bb239d75a6cdc7296aab9",
+        "Bytes": 2284570,
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\provenance-rebound-v11\\20261219T225815870546Z\\matrix12\\MorningBear.Unavailable\\case.json"
+      },
+      "Admission": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\root-admission-SnapshotDecision-v13.json",
+        "Bytes": 2998,
+        "Sha256": "4b263114548d50ec5022ed296dd5251cafb031013559fd7c9b5ec88060c95164"
+      },
+      "Verification": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-main-reviewed-verification-v2\\MorningBear.Unavailable\\verification-result.json",
+        "Bytes": 4188,
+        "Sha256": "d1eecef68c024767a799c0c0acccf6df5f412e917eebbf5d3b26dea01f4e1364"
+      },
+      "Invocation": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-batch-fb3cd0a62cdc40b5b3d53bce519571ad\\07-MorningBear.Unavailable-b70ff2f41ba4435f98d7d2c77b37a2b7-invocation.json",
+        "Bytes": 2251,
+        "Sha256": "35b6888e57846024725845fb53b173176f986fbe9d59bbd761d2ad1cfbea3562"
+      },
+      "RunId": "61af0ae4-e8ae-4198-9ecf-c4a5830fc7c4",
+      "WorkerManifest": {
+        "Bytes": 128943,
+        "Sha256": "a3ee8e29192e19dc6b98da5427f9f6bbefa30928316266aed00700cb72fe0e4f",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\runtime-bootstrap-SnapshotDecision.json"
+      },
+      "Profile": {
+        "Bytes": 2301,
+        "Sha256": "f6a2d46748ff7cc4e8e3980b16303ec62badec6400e8756b6c17ed835ff714a6",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\profiles\\SnapshotDecision\\profile.json"
+      },
+      "Database": "ifm_backtest_472c7c017ba29429f6ed7af1c86228a3",
+      "Principal": "ifm_bt_rt_472c7c017ba29429f6ed7af1c86228a3",
+      "Groups": 1,
+      "Snapshots": 4,
+      "OperatorDecisions": 20
+    },
+    {
+      "CaseId": "AfternoonBullFade.StatefulOneShot",
+      "Case": {
+        "Sha256": "3ed4846799aabad32d924773ab5b0d0d6141220a3d8864c5fad97a5e36817b8d",
+        "Bytes": 6800344,
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\provenance-rebound-v11\\20261219T225815870546Z\\matrix12\\AfternoonBullFade.StatefulOneShot\\case.json"
+      },
+      "Admission": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\root-admission-StatefulSnapshotSequence-v13.json",
+        "Bytes": 3046,
+        "Sha256": "6a0e947f7bd333e88cee6754f1856656de62dc5018f0a95cb62be7021ab3834c"
+      },
+      "Verification": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-main-reviewed-verification-v2\\AfternoonBullFade.StatefulOneShot\\verification-result.json",
+        "Bytes": 4602,
+        "Sha256": "44f98e8e83d4fd692f6d3048a0d508882be1e6beafe7710fd156cea87cccdd97"
+      },
+      "Invocation": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-batch-fb3cd0a62cdc40b5b3d53bce519571ad\\08-AfternoonBullFade.StatefulOneShot-4099fdaa2ef049df89d15b83d3a424ff-invocation.json",
+        "Bytes": 2329,
+        "Sha256": "9e9809dfc1f2f1d7392239a565d2c100a20e61367ce4005f46c69555d431f51e"
+      },
+      "RunId": "1255a2fe-9b2e-476f-aafe-1c3ac9fdbd8a",
+      "WorkerManifest": {
+        "Bytes": 128951,
+        "Sha256": "8eed1ff04753c499dccc23a5b97ab3c244b33f15a5c2f1d0575eeb939d09f07a",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\runtime-bootstrap-StatefulSnapshotSequence.json"
+      },
+      "Profile": {
+        "Bytes": 2333,
+        "Sha256": "d46d742b86d6b97d691e4b884a002c749750d196e6ae756ead05bf01459d0529",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\profiles\\StatefulSnapshotSequence\\profile.json"
+      },
+      "Database": "ifm_backtest_91a30d94d72a9499e1221c15578df2a0",
+      "Principal": "ifm_bt_rt_91a30d94d72a9499e1221c15578df2a0",
+      "Groups": 3,
+      "Snapshots": 12,
+      "OperatorDecisions": 60
+    },
+    {
+      "CaseId": "AfternoonBullFade.OutsideWindow",
+      "Case": {
+        "Sha256": "28bd0d73b0bec180881f7320a8396819ce0b3aebd6617c2f9140f90f79f0cd49",
+        "Bytes": 2264519,
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\provenance-rebound-v11\\20261219T225815870546Z\\matrix12\\AfternoonBullFade.OutsideWindow\\case.json"
+      },
+      "Admission": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\root-admission-SnapshotDecision-v13.json",
+        "Bytes": 2998,
+        "Sha256": "4b263114548d50ec5022ed296dd5251cafb031013559fd7c9b5ec88060c95164"
+      },
+      "Verification": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-main-reviewed-verification-v2\\AfternoonBullFade.OutsideWindow\\verification-result.json",
+        "Bytes": 4209,
+        "Sha256": "108e15fa4de8c19c3a3f6763527b02a1c214c30a26b267ff12681c4bc5a89b7e"
+      },
+      "Invocation": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-batch-fb3cd0a62cdc40b5b3d53bce519571ad\\09-AfternoonBullFade.OutsideWindow-e1872a74a9c944e9bab1b6e29b421a11-invocation.json",
+        "Bytes": 2307,
+        "Sha256": "b970b29f733ab78db16bd52fe2dca2b524051ffc91cf21dd19e661e85f2eefbf"
+      },
+      "RunId": "700f3199-0756-491b-a4c1-a67c4df8d0ba",
+      "WorkerManifest": {
+        "Bytes": 128943,
+        "Sha256": "a3ee8e29192e19dc6b98da5427f9f6bbefa30928316266aed00700cb72fe0e4f",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\runtime-bootstrap-SnapshotDecision.json"
+      },
+      "Profile": {
+        "Bytes": 2301,
+        "Sha256": "f6a2d46748ff7cc4e8e3980b16303ec62badec6400e8756b6c17ed835ff714a6",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\profiles\\SnapshotDecision\\profile.json"
+      },
+      "Database": "ifm_backtest_93267f27003ad34969181afa1e31e3b6",
+      "Principal": "ifm_bt_rt_93267f27003ad34969181afa1e31e3b6",
+      "Groups": 1,
+      "Snapshots": 4,
+      "OperatorDecisions": 20
+    },
+    {
+      "CaseId": "AfternoonBullFade.Unavailable",
+      "Case": {
+        "Sha256": "b1861dcc12473de74207c976637daaf0f0e16c99563b645a043c293ad51255bf",
+        "Bytes": 2263826,
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\provenance-rebound-v11\\20261219T225815870546Z\\matrix12\\AfternoonBullFade.Unavailable\\case.json"
+      },
+      "Admission": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\root-admission-SnapshotDecision-v13.json",
+        "Bytes": 2998,
+        "Sha256": "4b263114548d50ec5022ed296dd5251cafb031013559fd7c9b5ec88060c95164"
+      },
+      "Verification": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-main-reviewed-verification-v2\\AfternoonBullFade.Unavailable\\verification-result.json",
+        "Bytes": 4206,
+        "Sha256": "5788b2886c50b2ed5ae4290382de2bc224f22fe54007ba2081546d019211b2c4"
+      },
+      "Invocation": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-batch-fb3cd0a62cdc40b5b3d53bce519571ad\\10-AfternoonBullFade.Unavailable-905182f9951142a2beafa378fd6be76c-invocation.json",
+        "Bytes": 2293,
+        "Sha256": "31c3523f9cdaff9a6aa5d32bfdd27e67f50786cb026ecdff4150dbcedbdc7714"
+      },
+      "RunId": "ade88028-4bcb-4862-af1e-611d38b9e77e",
+      "WorkerManifest": {
+        "Bytes": 128943,
+        "Sha256": "a3ee8e29192e19dc6b98da5427f9f6bbefa30928316266aed00700cb72fe0e4f",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\runtime-bootstrap-SnapshotDecision.json"
+      },
+      "Profile": {
+        "Bytes": 2301,
+        "Sha256": "f6a2d46748ff7cc4e8e3980b16303ec62badec6400e8756b6c17ed835ff714a6",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\profiles\\SnapshotDecision\\profile.json"
+      },
+      "Database": "ifm_backtest_2a1c63d824fa814b1ba8fcb640e8dd98",
+      "Principal": "ifm_bt_rt_2a1c63d824fa814b1ba8fcb640e8dd98",
+      "Groups": 1,
+      "Snapshots": 4,
+      "OperatorDecisions": 20
+    },
+    {
+      "CaseId": "AfternoonBearExtension.StatefulOneShot",
+      "Case": {
+        "Sha256": "1f2f71250d4596c5dd9a73a0be1d080a319151507c92dcda7c39548102ed0869",
+        "Bytes": 6737583,
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\provenance-rebound-v11\\20261219T225815870546Z\\matrix12\\AfternoonBearExtension.StatefulOneShot\\case.json"
+      },
+      "Admission": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\root-admission-StatefulSnapshotSequence-v13.json",
+        "Bytes": 3046,
+        "Sha256": "6a0e947f7bd333e88cee6754f1856656de62dc5018f0a95cb62be7021ab3834c"
+      },
+      "Verification": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-main-reviewed-verification-v2\\AfternoonBearExtension.StatefulOneShot\\verification-result.json",
+        "Bytes": 4617,
+        "Sha256": "e190412032a42b8b25cffee100303ee519009547991819edf5b0506b42884586"
+      },
+      "Invocation": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-batch-fb3cd0a62cdc40b5b3d53bce519571ad\\11-AfternoonBearExtension.StatefulOneShot-14dfe0ef55f44186a3563a636889c171-invocation.json",
+        "Bytes": 2364,
+        "Sha256": "87b95fdc237d8f8bd3e7c9a64ecab5ad7469c972ca82fe188597f3a3bfe70a14"
+      },
+      "RunId": "9a0198eb-9aa0-4a71-8fce-80d62c01fd4c",
+      "WorkerManifest": {
+        "Bytes": 128951,
+        "Sha256": "8eed1ff04753c499dccc23a5b97ab3c244b33f15a5c2f1d0575eeb939d09f07a",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\runtime-bootstrap-StatefulSnapshotSequence.json"
+      },
+      "Profile": {
+        "Bytes": 2333,
+        "Sha256": "d46d742b86d6b97d691e4b884a002c749750d196e6ae756ead05bf01459d0529",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\profiles\\StatefulSnapshotSequence\\profile.json"
+      },
+      "Database": "ifm_backtest_bd7ea79a8e6c232167c037ee74049315",
+      "Principal": "ifm_bt_rt_bd7ea79a8e6c232167c037ee74049315",
+      "Groups": 3,
+      "Snapshots": 12,
+      "OperatorDecisions": 60
+    },
+    {
+      "CaseId": "AfternoonBearExtension.OutsideWindow",
+      "Case": {
+        "Sha256": "f8af97be73c0accc2e7a93165c150c98df24396674a19521c05ff81df4b01ee3",
+        "Bytes": 2243612,
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\provenance-rebound-v11\\20261219T225815870546Z\\matrix12\\AfternoonBearExtension.OutsideWindow\\case.json"
+      },
+      "Admission": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\root-admission-SnapshotDecision-v13.json",
+        "Bytes": 2998,
+        "Sha256": "4b263114548d50ec5022ed296dd5251cafb031013559fd7c9b5ec88060c95164"
+      },
+      "Verification": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-main-reviewed-verification-v2\\AfternoonBearExtension.OutsideWindow\\verification-result.json",
+        "Bytes": 4227,
+        "Sha256": "c8fef76c37db51c9a4fd2e50bd45f34a8a8b19370510a26b5b25cca009cecedb"
+      },
+      "Invocation": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-batch-fb3cd0a62cdc40b5b3d53bce519571ad\\12-AfternoonBearExtension.OutsideWindow-9154774fe3534bbf8cf6c05d2664883b-invocation.json",
+        "Bytes": 2342,
+        "Sha256": "5146853ac44bc2021df772211680d2e9e6fdb91a52f656948e13e39f6e0e9ae0"
+      },
+      "RunId": "7bc3f53c-d545-49af-922f-794cadb03ea8",
+      "WorkerManifest": {
+        "Bytes": 128943,
+        "Sha256": "a3ee8e29192e19dc6b98da5427f9f6bbefa30928316266aed00700cb72fe0e4f",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\runtime-bootstrap-SnapshotDecision.json"
+      },
+      "Profile": {
+        "Bytes": 2301,
+        "Sha256": "f6a2d46748ff7cc4e8e3980b16303ec62badec6400e8756b6c17ed835ff714a6",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\profiles\\SnapshotDecision\\profile.json"
+      },
+      "Database": "ifm_backtest_4f414bc8624afd9a0246ba4031329050",
+      "Principal": "ifm_bt_rt_4f414bc8624afd9a0246ba4031329050",
+      "Groups": 1,
+      "Snapshots": 4,
+      "OperatorDecisions": 20
+    },
+    {
+      "CaseId": "AfternoonBearExtension.Unavailable",
+      "Case": {
+        "Sha256": "6122cb0aabbf0acb5643333293f7351149285c8757b6f2bf2e2ba96d4ac9019b",
+        "Bytes": 2242919,
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\provenance-rebound-v11\\20261219T225815870546Z\\matrix12\\AfternoonBearExtension.Unavailable\\case.json"
+      },
+      "Admission": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\root-admission-SnapshotDecision-v13.json",
+        "Bytes": 2998,
+        "Sha256": "4b263114548d50ec5022ed296dd5251cafb031013559fd7c9b5ec88060c95164"
+      },
+      "Verification": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-main-reviewed-verification-v2\\AfternoonBearExtension.Unavailable\\verification-result.json",
+        "Bytes": 4221,
+        "Sha256": "9d3289d2694695bd3bf62af20128378d9a3be4ab17f6cef1771ca2f283f14044"
+      },
+      "Invocation": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-batch-fb3cd0a62cdc40b5b3d53bce519571ad\\13-AfternoonBearExtension.Unavailable-86cf0d940bd64ab0934ffdf3793fedb5-invocation.json",
+        "Bytes": 2328,
+        "Sha256": "dad9b3075411a377e0eac518901537acbbaabfcf1d3cd3b240fcb02a931267da"
+      },
+      "RunId": "414f659a-ec5b-4b6f-9762-7457e7e9c7b4",
+      "WorkerManifest": {
+        "Bytes": 128943,
+        "Sha256": "a3ee8e29192e19dc6b98da5427f9f6bbefa30928316266aed00700cb72fe0e4f",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\runtime-bootstrap-SnapshotDecision.json"
+      },
+      "Profile": {
+        "Bytes": 2301,
+        "Sha256": "f6a2d46748ff7cc4e8e3980b16303ec62badec6400e8756b6c17ed835ff714a6",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\profiles\\SnapshotDecision\\profile.json"
+      },
+      "Database": "ifm_backtest_1584950be8bdceac007a3b218b4053fe",
+      "Principal": "ifm_bt_rt_1584950be8bdceac007a3b218b4053fe",
+      "Groups": 1,
+      "Snapshots": 4,
+      "OperatorDecisions": 20
+    },
+    {
+      "CaseId": "AfternoonBearExtension.SecondWindowPositive.v1",
+      "Case": {
+        "Sha256": "a6e471aa8e538457aae4e5b44fd15272c35a49ef037750c12e1efa612db72d81",
+        "Bytes": 2242844,
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\provenance-rebound-v11\\20261219T225815870546Z\\afbear3\\SecondWindowPositive\\case.json"
+      },
+      "Admission": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\root-admission-SnapshotDecision-v13.json",
+        "Bytes": 2998,
+        "Sha256": "4b263114548d50ec5022ed296dd5251cafb031013559fd7c9b5ec88060c95164"
+      },
+      "Verification": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-main-reviewed-verification-v2\\AfternoonBearExtension.SecondWindowPositive.v1\\verification-result.json",
+        "Bytes": 5363,
+        "Sha256": "945ff34bcc13e60c20bf801aab0c5a3d210fb073a2dfb07bd906aa33af41cf53"
+      },
+      "Invocation": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-batch-fb3cd0a62cdc40b5b3d53bce519571ad\\14-AfternoonBearExtension.SecondWindowPositive.v1-6d46ec4ea1e04a55847820012cdd7fdd-invocation.json",
+        "Bytes": 2358,
+        "Sha256": "86a05a7c4fc5b9d98fd54cd5477d521bd1a10253dd943de7ac3cbab50d754aab"
+      },
+      "RunId": "c217bc01-3328-4dcc-b714-6090da0ef088",
+      "WorkerManifest": {
+        "Bytes": 128943,
+        "Sha256": "a3ee8e29192e19dc6b98da5427f9f6bbefa30928316266aed00700cb72fe0e4f",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\runtime-bootstrap-SnapshotDecision.json"
+      },
+      "Profile": {
+        "Bytes": 2301,
+        "Sha256": "f6a2d46748ff7cc4e8e3980b16303ec62badec6400e8756b6c17ed835ff714a6",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\profiles\\SnapshotDecision\\profile.json"
+      },
+      "Database": "ifm_backtest_9e4af50636a1e41e63d79898e055568c",
+      "Principal": "ifm_bt_rt_9e4af50636a1e41e63d79898e055568c",
+      "Groups": 1,
+      "Snapshots": 4,
+      "OperatorDecisions": 20
+    },
+    {
+      "CaseId": "AfternoonBearExtension.CrossWindowConsumed.v1",
+      "Case": {
+        "Sha256": "5db08cdc2fc7651d6847ea65d8e85fc54fb5b66f2ae5c585090ad7b3eefbd428",
+        "Bytes": 4476720,
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\provenance-rebound-v11\\20261219T225815870546Z\\afbear3\\CrossWindowConsumed\\case.json"
+      },
+      "Admission": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\root-admission-StatefulSnapshotSequence-v13.json",
+        "Bytes": 3046,
+        "Sha256": "6a0e947f7bd333e88cee6754f1856656de62dc5018f0a95cb62be7021ab3834c"
+      },
+      "Verification": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-boundaries-repeat-verification-v1\\AfternoonBearExtension.CrossWindowConsumed.v1\\verification-result.json",
+        "Bytes": 5361,
+        "Sha256": "b1c1cad1c2cf0bf301e5a7cd886388fb5c028d09ec3bf9ba99236f1e7e6db074"
+      },
+      "Invocation": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-batch-379becf21bd1424abaa45b7e1091ff95\\01-AfternoonBearExtension.CrossWindowConsumed.v1-0713795f34d34284acb2632b20aefae8-invocation.json",
+        "Bytes": 2358,
+        "Sha256": "5db00ca54fce3506151f16d31da8d0f07280e09967cb141a8e7731266c57b4e3"
+      },
+      "RunId": "1675a779-2d87-4442-8d5b-746ab1e8a6d4",
+      "WorkerManifest": {
+        "Bytes": 128951,
+        "Sha256": "8eed1ff04753c499dccc23a5b97ab3c244b33f15a5c2f1d0575eeb939d09f07a",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\runtime-bootstrap-StatefulSnapshotSequence.json"
+      },
+      "Profile": {
+        "Bytes": 2333,
+        "Sha256": "d46d742b86d6b97d691e4b884a002c749750d196e6ae756ead05bf01459d0529",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\profiles\\StatefulSnapshotSequence\\profile.json"
+      },
+      "Database": "ifm_backtest_bdab2ebb5ee786a23dd1c76a5fbe919b",
+      "Principal": "ifm_bt_rt_bdab2ebb5ee786a23dd1c76a5fbe919b",
+      "Groups": 2,
+      "Snapshots": 8,
+      "OperatorDecisions": 40
+    },
+    {
+      "CaseId": "AfternoonBearExtension.CrossWindowClosed.v1",
+      "Case": {
+        "Sha256": "700f75767dd29ab11457955f574fe1070faad4ab23182a8ced6d6f290cbebeb6",
+        "Bytes": 4475784,
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\provenance-rebound-v11\\20261219T225815870546Z\\afbear3\\CrossWindowClosed\\case.json"
+      },
+      "Admission": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\root-admission-StatefulSnapshotSequence-v13.json",
+        "Bytes": 3046,
+        "Sha256": "6a0e947f7bd333e88cee6754f1856656de62dc5018f0a95cb62be7021ab3834c"
+      },
+      "Verification": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-boundaries-repeat-verification-v1\\AfternoonBearExtension.CrossWindowClosed.v1\\verification-result.json",
+        "Bytes": 4972,
+        "Sha256": "8c6a1cc32a8ad3182e54e54f053e7ca8baeb0648f03f3c6559ea493b15f42605"
+      },
+      "Invocation": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-batch-379becf21bd1424abaa45b7e1091ff95\\02-AfternoonBearExtension.CrossWindowClosed.v1-836821da55df458bb582856b662a0208-invocation.json",
+        "Bytes": 2345,
+        "Sha256": "81fec0b87f74456199155b5b326de471c67a89f052b64ea98bd8cf141c3da1c4"
+      },
+      "RunId": "37cc2467-51f1-4974-a957-22700021c868",
+      "WorkerManifest": {
+        "Bytes": 128951,
+        "Sha256": "8eed1ff04753c499dccc23a5b97ab3c244b33f15a5c2f1d0575eeb939d09f07a",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\runtime-bootstrap-StatefulSnapshotSequence.json"
+      },
+      "Profile": {
+        "Bytes": 2333,
+        "Sha256": "d46d742b86d6b97d691e4b884a002c749750d196e6ae756ead05bf01459d0529",
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\worker\\profiles\\StatefulSnapshotSequence\\profile.json"
+      },
+      "Database": "ifm_backtest_e491bd7acc92b79a07a533becee72b3d",
+      "Principal": "ifm_bt_rt_e491bd7acc92b79a07a533becee72b3d",
+      "Groups": 2,
+      "Snapshots": 8,
+      "OperatorDecisions": 40
+    }
+  ],
+  "CompleteDeclaredRoster": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\bootstrap-candidate-v13-20261220T0015387538112Z\\root-decision-matrix-batch-v13-profile-corrected.json",
+    "Bytes": 17790,
+    "Sha256": "2d13f9565d3d262baf2727fb2843240f05d7d62199ad60f86264812cee4c6d90"
+  },
+  "PostRunVerifications": [
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-main-reviewed-verification-v2\\verification-summary.json",
+      "Bytes": 15860,
+      "Sha256": "542c74af1c037bdf3cc804a17e52c8b53e911c1b048ec79a7fa00c359d12c457"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-v13-boundaries-repeat-verification-v1\\verification-summary.json",
+      "Bytes": 3747,
+      "Sha256": "c5b24a78e6e9005092e2dff72f731b74ae1367308ea4daadefbbb51ea05254e7"
+    }
+  ],
+  "FreshOpeningRepeat": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\v13-fresh-opening-repeat-proof-v1.json",
+    "Bytes": 3826,
+    "Sha256": "74999e27a7eb4fa10108d01956049e00515c483666b8fcd677a7aac25e9bdae5"
+  },
+  "RetainedFailedOriginalAttempt": true,
+  "OriginalMainBatchFailedCase": "AfternoonBearExtension.CrossWindowConsumed.v1",
+  "OriginalMainBatchFailure": "Wrong profile before evaluation; corrected fresh attempt separately accepted",
+  "FrozenPostRunWrapper": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\offline-batch-verifier-execution-v5-tuple\\manifest.json",
+    "Bytes": 1550,
+    "Sha256": "69dc7747f65e6bc7b7094a1af76dfc622084c1907b0cecbbaee84669fbc23754"
+  },
+  "PricingReview": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\pricing-oracle-supplement-v1\\20261219T233444539766Z\\independent-review.json",
+    "Bytes": 11790,
+    "Sha256": "8b7e7be6ac8d4a5306cf1624747f312f42296729d54824c0663b5fba4daa92e7"
+  },
+  "TupleReview": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp10\\regime-boundary-oracle-supplement-v1\\20261220T004359461814Z\\independent-review.json",
+    "Bytes": 13054,
+    "Sha256": "a8b991c710792a18bd625a6bc2386214773e3fc86ae42e305268ca881fe468f4"
+  },
+  "Preservation": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp18\\preservation-after-overlap-v1\\verification.json",
+    "Bytes": 2258,
+    "Sha256": "c2e6e5ec5aafb12f46b7cff3f4fad335b660091dcc9eff01c270d3fc782cd668"
+  },
+  "DevelopmentStarted": false,
+  "FinancialLifecycleRun": false,
+  "PackageProgressCompleted": 12,
+  "PackageProgressTotal": 20
+}

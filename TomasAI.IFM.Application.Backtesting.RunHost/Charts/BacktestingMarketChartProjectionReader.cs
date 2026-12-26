@@ -8,12 +8,15 @@ namespace TomasAI.IFM.Application.Backtesting.RunHost.Charts;
 /// <summary>Only owning committed read contexts. No actor request, replay ticket,
 /// quote/provider operation, indicator calculation or account refresh occurs here.</summary>
 public sealed class BacktestingMarketChartProjectionReader(IMarketDataDbReadContext store,
-    Func<BacktestingChartReadContext, CancellationToken, Task<object?>>? financial = null, Action? resetFinancial = null) : IBacktestingChartProjectionReader
+    Func<BacktestingChartReadContext, CancellationToken, Task<object?>>? financial = null, Action? resetFinancial = null,
+    Func<string,DateOnly,MarketOutlookReadModel?>? currentOutlook = null,
+    ReplayVxRecording? vxHistory = null) : IBacktestingChartProjectionReader
 {
     static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     { NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals };
     readonly Dictionary<Guid, HashSet<string>> financialPoints = [];
-    public void Reset() { financialPoints.Clear(); resetFinancial?.Invoke(); }
+    readonly Dictionary<Guid,int> vxOffsets = [];
+    public void Reset() { financialPoints.Clear(); vxOffsets.Clear(); resetFinancial?.Invoke(); }
 
     public async Task<BacktestingChartProjectionBatch> ReadAsync(BacktestingChartReadContext context,
         CommittedMarketChartCursor? after, int limit, CancellationToken cancellationToken)
@@ -22,6 +25,8 @@ public sealed class BacktestingMarketChartProjectionReader(IMarketDataDbReadCont
         if (string.IsNullOrWhiteSpace(context.Contract) || context.LogicalUtc.Offset != TimeSpan.Zero || limit is < 1 or > 2048
             || after is not null && (after.SourceUtc.Offset != TimeSpan.Zero || after.Kind.Length > 32 || after.Identity.Length > 512))
             throw new ArgumentException("An exact bounded committed chart page is required.");
+        // Capture the same hot-cache cut before database awaits can advance replay to a later frame.
+        var cachedOutlook=currentOutlook?.Invoke(context.Contract,context.ValueDate);
         var rows = await store.ReadCommittedMarketChartPageAsync(context.Contract, context.ValueDate,
             context.LogicalUtc, after, limit, cancellationToken).ConfigureAwait(false);
         if (rows.Count > limit) throw new InvalidDataException("BACKTEST.CHARTS.READ_BOUND");
@@ -55,14 +60,31 @@ public sealed class BacktestingMarketChartProjectionReader(IMarketDataDbReadCont
                 case "vwap": Add("vwap", "vwap", "VWAP", "#56b6c2"); Add("vwap", "lastprice", "ES last", "#61afef"); break;
             }
         }
-        var outlook = await store.GetMarketOutlookSnapshotAsync(context.Contract, context.ValueDate, cancellationToken).ConfigureAwait(false);
+        var outlook = currentOutlook is not null ? cachedOutlook
+            : await store.GetMarketOutlookSnapshotAsync(context.Contract, context.ValueDate, cancellationToken).ConfigureAwait(false);
         var missing = new Dictionary<string, string>(StringComparer.Ordinal);
         object? observed = null;
-        if (outlook is not null && outlook.ValueDate == context.ValueDate
+        if (outlook is not null && outlook.ContractId == context.Contract && outlook.ValueDate == context.ValueDate
             && outlook.MarketDataAsOfUtc <= context.LogicalUtc.UtcDateTime && outlook.UpdatedAtUtc <= context.LogicalUtc.UtcDateTime)
-            observed = JsonSerializer.SerializeToElement(outlook, Json);
+        {
+            observed = BacktestingMarketOutlookWire.Serialize(outlook);
+            if(vxHistory is null && outlook.VixFuturesPrice is > 0)
+                points.Add(new($"{context.SessionEpoch:N}/vx/{outlook.MarketDataAsOfUtc.Ticks}","vx","VX","#e5c07b",
+                    new DateTimeOffset(DateTime.SpecifyKind(outlook.MarketDataAsOfUtc,DateTimeKind.Utc)),(double)outlook.VixFuturesPrice.Value));
+        }
         else missing["marketOutlook"] = "No committed Market Outlook snapshot at the captured logical time.";
-        if (outlook?.VixFuturesPrice is null) missing["vx"] = "No recorded VX futures coverage in this run; no VIX spot substitute.";
+        if(vxHistory is not null && vxHistory.ValueDate==context.ValueDate)
+        {
+            var offset=vxOffsets.GetValueOrDefault(context.SessionEpoch);
+            while(offset<vxHistory.Points.Length && vxHistory.Points[offset].AtUtc<=context.LogicalUtc.UtcDateTime)
+            {
+                var point=vxHistory.Points[offset];
+                points.Add(new($"{context.SessionEpoch:N}/vx-recording/{offset}","vx",vxHistory.Contract,"#e5c07b",new(point.AtUtc),(double)point.Price,
+                    $"{vxHistory.EvidenceKind} frozen VX observation"));offset++;
+            }
+            vxOffsets[context.SessionEpoch]=offset;
+        }
+        if (observed is null || outlook?.VixFuturesPrice is null) missing["vx"] = "No recorded VX futures coverage in this run; no VIX spot substitute.";
         var calendar = await store.GetEconomicCalendarsAsync(context.ValueDate.ToDateTime(TimeOnly.MinValue), "US", cancellationToken).ConfigureAwait(false);
         var known = calendar.Where(value => value.CreatedOn <= context.LogicalUtc.UtcDateTime).Select(value => (object)new
         { value.EventDate, value.CountryCode, value.EventName, value.Actual, value.Forecast, value.Prior, value.Impact, value.CreatedOn }).ToArray();

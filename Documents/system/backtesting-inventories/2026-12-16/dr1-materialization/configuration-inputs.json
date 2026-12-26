@@ -1,0 +1,62 @@
+{
+  "Version": 1,
+  "Inputs": [
+    {
+      "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net10.0\\appsettings.json",
+      "Bytes": 7737,
+      "Sha256": "6c73f52500b7426bfd917aa95242f537506fd03cfe35edef83a15f417354893a"
+    },
+    {
+      "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net10.0\\appsettings.Development.json",
+      "Bytes": 7810,
+      "Sha256": "17f3126d7aef175a2d6c2df71d1e29f9fbd661b1940e79c78747d8b3ae2ef7a7"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server\\appsettings.json",
+      "Bytes": 7737,
+      "Sha256": "6c73f52500b7426bfd917aa95242f537506fd03cfe35edef83a15f417354893a"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server\\appsettings.Development.json",
+      "Bytes": 7810,
+      "Sha256": "19f8b7601d22f713c38c37f88f0c437f9849dfb9b357411de687787916fe169a"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.UI.Net\\appsettings.Development.json",
+      "Bytes": 550,
+      "Sha256": "1aba7f9c4438841930ea47322f933e76a1b0721d925863e1c140bfde251f4ee0"
+    },
+    {
+      "Path": "C:\\repos\\IFM\\.artifacts\\scheduled-tasks\\development\\scheduler.settings.json",
+      "Bytes": 12580,
+      "Sha256": "5f9e4e7b32472e9c38185e9ab0a7a2f940989463767102c6e402b27612770cbc"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\scheduled-tasks\\development\\scheduler.settings.json",
+      "Bytes": 6020,
+      "Sha256": "f6934a50627c02e22db4851992b2584f8c326f0b04399a0268591d24c813170f"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\rust-marketdata-development\\Manager\\appsettings.json",
+      "Bytes": 2804,
+      "Sha256": "d35eb2cffd0bc1db4e685676b1c618800cf3b7206eaadc89fa2e8da631f792da"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\rust-marketdata-development\\Manager\\appsettings.Development.json",
+      "Bytes": 5873,
+      "Sha256": "2d75be59b33d8dc5d3fedc5f31b2de52c564a11e39f4ef8b2c6df463b08a7d74"
+    }
+  ],
+  "ApiContentRoot": "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net10.0",
+  "PersistentOwnersPreserved": 21,
+  "PackageOnlyBindings": [
+    "Manager/API/native/Scheduler/eGui executable roots",
+    "Scheduler DeploymentRoot uses isolated task packages; existing TaskRunRoot retained",
+    "API Stage3 recovery-worker assembly redirected to DR1 package"
+  ],
+  "SourceProfileDifference": [
+    "Preserved API Development profile differs from source only at MarketDataRecovery:Stage3:DevelopmentWorkerAssemblyPath; overridden to new DR1 worker in process configuration."
+  ],
+  "RuntimeStarted": false,
+  "PrivateSpecPath": "C:\\Users\\basil\\AppData\\Local\\TomasAI\\IFM\\Baselines\\DR1-faa42a0360e0\\configuration-probe-spec.json"
+}

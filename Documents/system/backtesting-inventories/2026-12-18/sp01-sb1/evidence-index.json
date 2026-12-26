@@ -1,0 +1,42 @@
+{
+  "Schema": "IFM.SP01.SB1.EvidenceIndex.v1",
+  "CapturedAtUtc": "2026-12-19T02:16:00.4972482Z",
+  "ReferenceId": "SB1-a91d0deec37c",
+  "Files": [
+    {
+      "Path": "adapter-requirements.json",
+      "Bytes": 7850,
+      "Sha256": "7ba2d2e9670447c90d537eafd0dc7375731b384f0784732ff3700a5dc0ee38ca"
+    },
+    {
+      "Path": "compatibility-blockers.json",
+      "Bytes": 7544,
+      "Sha256": "5b04ffc62b77ec5fc911e527d6989384c5c970b489e22e63ca534553c2167131"
+    },
+    {
+      "Path": "data-requirements.json",
+      "Bytes": 15823,
+      "Sha256": "cd521da07ef5a9adc31dc5d71bc888df6ff67f8741601a2b75c565e977f16442"
+    },
+    {
+      "Path": "morning-bull-oracle-reuse.json",
+      "Bytes": 7359,
+      "Sha256": "17b90034b972c9f3f9605f8597997877193ac7a941474237f5fd09be98397a5d"
+    },
+    {
+      "Path": "preservation-verification.json",
+      "Bytes": 1003,
+      "Sha256": "f7d21647ff1a3e633bad1dff29856f1b4e0c5c15208ada41c6d48dceca691757"
+    },
+    {
+      "Path": "SP01-SB1-Closure-and-SP02-Handoff.md",
+      "Bytes": 26516,
+      "Sha256": "f5235a2affbf85a6fdf756defd3b3ee5d5486bfbdc7622c30489391df063632e"
+    },
+    {
+      "Path": "sp01-status.json",
+      "Bytes": 2527,
+      "Sha256": "f7cea376ee7df5c87ee62252e60519b00d6af2564fecc6da8bfb9bbbbc5d0241"
+    }
+  ]
+}

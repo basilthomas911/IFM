@@ -1,0 +1,322 @@
+{
+  "Schema": "IFM.SP04.PreparationSourceReceipt.v1",
+  "Status": "SP04CurrentCompatibleComponentQualificationV4",
+  "OriginalDR1SB1Modified": false,
+  "DevelopmentStarted": false,
+  "FullLifecyclesRun": false,
+  "Files": [
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Storage/RegisterStorageServices.cs",
+      "Bytes": 22825,
+      "Sha256": "d8f8d7a424350c1f61317a4ce5de64672f82c740ef64146277ad3aebe3b28279",
+      "CopySha256": "d8f8d7a424350c1f61317a4ce5de64672f82c740ef64146277ad3aebe3b28279"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterEsDailySnapshotCapture.cs",
+      "Bytes": 7219,
+      "Sha256": "7d8cab9d28f3d669bdc5c23d4b819cecc38db3c95c11fd04a870f6518f20c01d",
+      "CopySha256": "7d8cab9d28f3d669bdc5c23d4b819cecc38db3c95c11fd04a870f6518f20c01d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Bytes": 35029,
+      "Sha256": "220e470b58a748ce087592a3aaf5c37dbbe78c85c93dca71ace4d5f45d98acac",
+      "CopySha256": "220e470b58a748ce087592a3aaf5c37dbbe78c85c93dca71ace4d5f45d98acac"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyCandidateFundingBinding.cs",
+      "Bytes": 2620,
+      "Sha256": "7ef56a0044c568bfd5fc4f71eb41f0f61ee9a992931ec1e0b7b10d748acc6020",
+      "CopySha256": "7ef56a0044c568bfd5fc4f71eb41f0f61ee9a992931ec1e0b7b10d748acc6020"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyFactOnlyNativeIntake.cs",
+      "Bytes": 8406,
+      "Sha256": "ca1f558032ac8fb3eed3475225ccba576dbfc045bffad4d9440fb91398b66068",
+      "CopySha256": "ca1f558032ac8fb3eed3475225ccba576dbfc045bffad4d9440fb91398b66068"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyFactOnlyNativeMemory.cs",
+      "Bytes": 4430,
+      "Sha256": "640c8f52f2e8f911e5c3f99c532bb10b4490b60538723d6b7d6792e1f46d3674",
+      "CopySha256": "640c8f52f2e8f911e5c3f99c532bb10b4490b60538723d6b7d6792e1f46d3674"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPreparedSnapshotSourceReader.cs",
+      "Bytes": 2051,
+      "Sha256": "3f7310a2e1081056148e6e307369539527f3741f51d95834b4d0866c19029c79",
+      "CopySha256": "3f7310a2e1081056148e6e307369539527f3741f51d95834b4d0866c19029c79"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySnapshotFinancialPublication.cs",
+      "Bytes": 10059,
+      "Sha256": "2439fc8234c7077167b853ccd7756dc0b2b64e7f624e10e7df01bd3e5f56485b",
+      "CopySha256": "2439fc8234c7077167b853ccd7756dc0b2b64e7f624e10e7df01bd3e5f56485b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySnapshotFutureDefinitionProjection.cs",
+      "Bytes": 3571,
+      "Sha256": "a3d02d7ff276038b4edd2a6522daa6f7b742b629dacbf23304e9e70995b9c42a",
+      "CopySha256": "a3d02d7ff276038b4edd2a6522daa6f7b742b629dacbf23304e9e70995b9c42a"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySnapshotOpeningHandoff.cs",
+      "Bytes": 5586,
+      "Sha256": "cb2e1d950a1ad39691a0c1494ac3b312f94ef16ef74053a514335ec677af8407",
+      "CopySha256": "cb2e1d950a1ad39691a0c1494ac3b312f94ef16ef74053a514335ec677af8407"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySnapshotOpeningPreparation.cs",
+      "Bytes": 917,
+      "Sha256": "bfe72ff442e5e90fb1bfd235ece607c1647d9776e41e50536e76388c22a70edf",
+      "CopySha256": "bfe72ff442e5e90fb1bfd235ece607c1647d9776e41e50536e76388c22a70edf"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySnapshotPreparationMemory.cs",
+      "Bytes": 5720,
+      "Sha256": "3a946e73ad75cf76f2f5012bb9f26f4250023c648c96945980beae0e5d490626",
+      "CopySha256": "3a946e73ad75cf76f2f5012bb9f26f4250023c648c96945980beae0e5d490626"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySnapshotPreparationOwner.cs",
+      "Bytes": 14477,
+      "Sha256": "5fd093ca7d141a36fc24c394a797787badc1c51e1a933a6543237be9fcddf335",
+      "CopySha256": "5fd093ca7d141a36fc24c394a797787badc1c51e1a933a6543237be9fcddf335"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySnapshotPreparationProjection.cs",
+      "Bytes": 13778,
+      "Sha256": "a454eeeb1662c2eb8802789e0d9f0ae182c9a48e4a2bea0bbc7894df23ab360d",
+      "CopySha256": "a454eeeb1662c2eb8802789e0d9f0ae182c9a48e4a2bea0bbc7894df23ab360d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySnapshotRiskInputEnvelope.cs",
+      "Bytes": 5236,
+      "Sha256": "e0281f32f1c78004500eb21be1628ecbb72bab15a2fbc833328b842c24935423",
+      "CopySha256": "e0281f32f1c78004500eb21be1628ecbb72bab15a2fbc833328b842c24935423"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySnapshotWorkflowConfiguration.cs",
+      "Bytes": 22185,
+      "Sha256": "8f53b3c15bfbdd33505dfd3fb11b10167978b52cc1264d9094f61227d1d5460a",
+      "CopySha256": "8f53b3c15bfbdd33505dfd3fb11b10167978b52cc1264d9094f61227d1d5460a"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/TomasAI.IFM.Application.Api.Server.Core.csproj",
+      "Bytes": 7569,
+      "Sha256": "eb7952a2a20c795fa00111d4ce45cb7260858782056cca8c2e77c50576caca3b",
+      "CopySha256": "eb7952a2a20c795fa00111d4ce45cb7260858782056cca8c2e77c50576caca3b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests/Sp04AuxiliaryPublicationTests.cs",
+      "Bytes": 3037,
+      "Sha256": "32499a8106860efd8746537cc92640a135523ef40608aea173a27dfe795e6837",
+      "CopySha256": "32499a8106860efd8746537cc92640a135523ef40608aea173a27dfe795e6837"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests/Sp04PolicyBindingTests.cs",
+      "Bytes": 4089,
+      "Sha256": "b0488b854cbef6e43ee5b6192c3348d95daa9d7ec662964d4949e9f6a01cdadb",
+      "CopySha256": "b0488b854cbef6e43ee5b6192c3348d95daa9d7ec662964d4949e9f6a01cdadb"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests/CalendarSourcePublicationTests.cs",
+      "Bytes": 6016,
+      "Sha256": "20055a0678ea0af4cba6564ac86e31fcb780f338ea8a820039a52f6de5d8be3b",
+      "CopySha256": "20055a0678ea0af4cba6564ac86e31fcb780f338ea8a820039a52f6de5d8be3b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests/FactOnlyNativeSourceTests.cs",
+      "Bytes": 7769,
+      "Sha256": "d2792a3804ccb11c439996b5f908b16d6438f1fa19aa9db6af9a165f853ea4bd",
+      "CopySha256": "d2792a3804ccb11c439996b5f908b16d6438f1fa19aa9db6af9a165f853ea4bd"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests/FutureDefinitionProjectionTests.cs",
+      "Bytes": 3008,
+      "Sha256": "9ea6dcd4656ef5d57cdbe94908c29b7e327dd16af318d11aaabf188a270bd5b1",
+      "CopySha256": "9ea6dcd4656ef5d57cdbe94908c29b7e327dd16af318d11aaabf188a270bd5b1"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests/Sp04CandidateFundingBindingTests.cs",
+      "Bytes": 3027,
+      "Sha256": "da81ca00e00230f4db7c0958dcc6b60c9ad677874dc69e30f5750f4a8b190d2c",
+      "CopySha256": "da81ca00e00230f4db7c0958dcc6b60c9ad677874dc69e30f5750f4a8b190d2c"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests/Sp04FinancialPublicationTests.cs",
+      "Bytes": 6088,
+      "Sha256": "b87021f6dbe2a20b4f873f5d371ca4741b3b9a1e3698999cc0040a98bc1914ed",
+      "CopySha256": "b87021f6dbe2a20b4f873f5d371ca4741b3b9a1e3698999cc0040a98bc1914ed"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests/Sp04PreparationOwnerTests.cs",
+      "Bytes": 26860,
+      "Sha256": "5378938d419910dccc3cbd8226c4991d7313081a8bee53f92f1ea825565e8b5d",
+      "CopySha256": "5378938d419910dccc3cbd8226c4991d7313081a8bee53f92f1ea825565e8b5d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests/Sp04ProjectionRegimeInteropTests.cs",
+      "Bytes": 2911,
+      "Sha256": "cbd45ed4e6c762d5c90c0a530bb200f61621232c44a57ee0a11da09659c646c5",
+      "CopySha256": "cbd45ed4e6c762d5c90c0a530bb200f61621232c44a57ee0a11da09659c646c5"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests/Sp04PublishedGraphFixture.cs",
+      "Bytes": 3699,
+      "Sha256": "0fbad8e88876ac3cff33f3fb83f9aaea872e288d122e0adc2c2f9003f06d7498",
+      "CopySha256": "0fbad8e88876ac3cff33f3fb83f9aaea872e288d122e0adc2c2f9003f06d7498"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests/TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests.csproj",
+      "Bytes": 1814,
+      "Sha256": "693339828e95048454ea387193bdf218f05f21bd8b6b221a64d2239cae635cd4",
+      "CopySha256": "693339828e95048454ea387193bdf218f05f21bd8b6b221a64d2239cae635cd4"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailyNativeClockIdentity.cs",
+      "Bytes": 766,
+      "Sha256": "3d38aec9b80db019d93fb12f04df2d0b0697cab1d8a6cf2c054870776d9c148a",
+      "CopySha256": "3d38aec9b80db019d93fb12f04df2d0b0697cab1d8a6cf2c054870776d9c148a"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Capture/EsDailyRetainedFactsSnapshotAdapter.cs",
+      "Bytes": 7764,
+      "Sha256": "52caf7943d2c8cf6481f6073964e58723c24f7968a6e580540b8a094362ee193",
+      "CopySha256": "52caf7943d2c8cf6481f6073964e58723c24f7968a6e580540b8a094362ee193"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Capture/EsDailySnapshotAuxiliaryPublication.cs",
+      "Bytes": 3598,
+      "Sha256": "04394ec4a02bbb7451e02de9ec665206b2bfbb85e430c1b79c38d742d1f06fe9",
+      "CopySha256": "04394ec4a02bbb7451e02de9ec665206b2bfbb85e430c1b79c38d742d1f06fe9"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/EsDailyCandidateFundingRecipe.cs",
+      "Bytes": 7984,
+      "Sha256": "0a752229ce22680df6db3f9397994eca0a97e72048c864ae15fce3eebe7f8fcd",
+      "CopySha256": "0a752229ce22680df6db3f9397994eca0a97e72048c864ae15fce3eebe7f8fcd"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/EsDailySnapshotPolicyContracts.cs",
+      "Bytes": 2884,
+      "Sha256": "b76cf26a689dc093967a58956c5027d6453a98f5ce03d6bdd5e9d15ea390ceda",
+      "CopySha256": "b76cf26a689dc093967a58956c5027d6453a98f5ce03d6bdd5e9d15ea390ceda"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade.UnitTests/EsDailySnapshotPreparationTests.cs",
+      "Bytes": 3987,
+      "Sha256": "c504c2b365c8e0f5cf8a32f2e3b0eb87e569135fc097dadd577182de7e72b099",
+      "CopySha256": "c504c2b365c8e0f5cf8a32f2e3b0eb87e569135fc097dadd577182de7e72b099"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/History/EsDailySnapshotPreparation.cs",
+      "Bytes": 9744,
+      "Sha256": "75b5760eb7979087c180217930935eb6f086bbab897740f0838cbce2ee8e9135",
+      "CopySha256": "75b5760eb7979087c180217930935eb6f086bbab897740f0838cbce2ee8e9135"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Session/EsDailySessionCalculation.cs",
+      "Bytes": 19918,
+      "Sha256": "ca4e54e11d23397529eb7776fd7a17fd183daf5c391908b7a6f0a19180edb25c",
+      "CopySha256": "ca4e54e11d23397529eb7776fd7a17fd183daf5c391908b7a6f0a19180edb25c"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/MarketCondition/Model/MarketConditionEventRiskAdapter.cs",
+      "Bytes": 10136,
+      "Sha256": "415ea6248800f10d2e82efe6cdbe801c3cf9536b213abd85de6219fe143d9d8b",
+      "CopySha256": "415ea6248800f10d2e82efe6cdbe801c3cf9536b213abd85de6219fe143d9d8b"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/MarketCondition/Model/MarketConditionPreparedCalendarFacts.cs",
+      "Bytes": 3674,
+      "Sha256": "1fa33ecb2f01a0843e19d153bd8a819ff70b66d3a0929e82ef1ca69d50c091fe",
+      "CopySha256": "1fa33ecb2f01a0843e19d153bd8a819ff70b66d3a0929e82ef1ca69d50c091fe"
+    },
+    {
+      "Path": "tools/backtesting/recipes/es-daily/funding/v1/explicit-binding.example.json",
+      "Bytes": 391,
+      "Sha256": "fd3d236df16ce2a03dc025d1f4796f5a8b6244ede55b729c397d3e9761515712",
+      "CopySha256": "fd3d236df16ce2a03dc025d1f4796f5a8b6244ede55b729c397d3e9761515712"
+    },
+    {
+      "Path": "tools/backtesting/recipes/es-daily/funding/v1/minimum25000-required50000.candidate.json",
+      "Bytes": 1317,
+      "Sha256": "08eba585c5b453b79291b7381761d4a17fcbcce2eb3eb4db5fda7ffe793c12c7",
+      "CopySha256": "08eba585c5b453b79291b7381761d4a17fcbcce2eb3eb4db5fda7ffe793c12c7"
+    },
+    {
+      "Path": "tools/backtesting/recipes/es-daily/funding/v1/README.md",
+      "Bytes": 2199,
+      "Sha256": "53dfab90a73fcc7435c26b4ce8a68b9840e9bce837237dc235a1f2cbe237fb81",
+      "CopySha256": "53dfab90a73fcc7435c26b4ce8a68b9840e9bce837237dc235a1f2cbe237fb81"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-funding-recipe/v1/EsDailyCandidateFundingRecipe.schema.json",
+      "Bytes": 4086,
+      "Sha256": "e7c07470f1fe1f0205d8b1f0106647aa4e01ee250568fb744ecdbc394c7d8d41",
+      "CopySha256": "e7c07470f1fe1f0205d8b1f0106647aa4e01ee250568fb744ecdbc394c7d8d41"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-funding-recipe/v1/README.md",
+      "Bytes": 2026,
+      "Sha256": "d1498ba2b59a976737d74d2c8c0844234889695112c87f3d4c6af8e686bb2136",
+      "CopySha256": "d1498ba2b59a976737d74d2c8c0844234889695112c87f3d4c6af8e686bb2136"
+    }
+  ],
+  "QualificationReceipts": [
+    {
+      "Path": ".artifacts/sp04/test-results/sp04-owner-validated-publications-final.trx",
+      "Sha256": "f855a342c3fac27a2a0e79bd1b7d07dcb2300abd494163891c4f14ca6a4660a8"
+    },
+    {
+      "Path": ".artifacts/sp04/test-results/sp04-owner-source-genuine-calendar.trx",
+      "Sha256": "31423f85c5964d0adc027b5703b77204ab05b2e1e6336974baf7080e3dc80a2e"
+    },
+    {
+      "Path": ".artifacts/sp04/test-results/sp04-owner-independent-cuts-staged-corrections.trx",
+      "Sha256": "e44a01262d6c48d393bb4d65750b46439a56fcf6021bb1735b64d886dd1f1d30"
+    },
+    {
+      "Path": ".artifacts/sp04/test-results/sp04-capture-publication.trx",
+      "Sha256": "fbb7f86377437c815ac66b12b7e8e7043110342b2b25e5506f9d82a9d58ca7cd"
+    },
+    {
+      "Path": ".artifacts/sp04/test-results/sp04-owner-incompatible-family-freeze-v2.trx",
+      "Sha256": "f301f46ff1fdb7bf18234049b8975f69b7a6d8329d7e6b0be483f32c24102a9f"
+    },
+    {
+      "Path": ".artifacts/sp04/test-results/sp04-h2-calendar-source-qualification.trx",
+      "Sha256": "f56465c532e7582e72c3c8304575e207038db21bd044c49070bf2934f8791102",
+      "Passed": 19,
+      "Failed": 0,
+      "Skipped": 0
+    },
+    {
+      "Path": ".artifacts/sp16/test-results/sp04-sp16-current-source-owner-qualification.trx",
+      "Sha256": "19a191fc028a6e6d35d1823d3c0d741e7a78c3ce14bcee7801474c42118aecdd",
+      "Passed": 29,
+      "Failed": 0,
+      "Skipped": 0,
+      "SP04": 22,
+      "SP16SeparateCandidateSlice": 7
+    }
+  ],
+  "PlanExitEvidence": {
+    "ImmutablePreparationAndManifests": "Committed checkpoint, exactsourceID/log/stream fence, rosters/history byte hash, pinned original guard/H2 algorithms, strict lineage/reference/recipe/contract/session identity. MorningBear NotRequired.",
+    "BackgroundScheduling": "Actual RefreshScheduledAsync path discovers currentfrontcontract and logicalvalueDate from genuineCMEcalendar; memoryonlyhotpath; actual owner tests midpointstartup/month/contractroll.",
+    "ConfigurationAndBindings": "Genuine typed published root/children pass actual parameter validation; actual normal activation/catalog/profile/market/risk/composer resolvers with exact hashes; captured bounded-binding validity; explicit candidatefunding binding absent bydefault.",
+    "IndependentCutViews": "Separate config/catalog/instrument/preparation/financial publications; source availability admitted by knowledgecut independently of logical exactcontract/session scope. Missing sources stay explicit.",
+    "LateReadyAndCorrections": "Guard/H2 firstReady families freeze independently with exact family source hashes/original availability. Initial late missing family may become Ready during current session. Same-binding correction after familyReady is staged for future qualified session. Incompatible recipe/lineage/reference/calculator/scope cannot reuse old Ready under new config; repeated refresh stays unavailable/staged for history-dependent targets; MorningBear remains independent. Full staged identity/hashes retained.",
+    "NoEconomicPolicyOrFinancialEffects": "No session activation, grant/reservation, order, financial write, production parameter publication or host startup.",
+    "CommittedH2ConsumerInteroperability": "Actual committed source session identity and original completion log/stream/ordinal receipts retained; Complete is true only with that evidence. Incomplete legacy receipts remain unavailable. Explicit owning native Bull/Bear clock identity version is shared by preparation producer and native adapter. Actual owner-to-native-snapshot-to-Selection assessment passes.",
+    "CalendarSourceExport": "Actual EventRiskAdapter publishes bounded immutable raw calendar rows, original download coverage and post-validation availability; zero events distinct from missing coverage. Strategy window decisions remain in operators."
+  },
+  "UnresolvedImplementationBlockers": [],
+  "QualificationLimits": [
+    "Controlled source/API/event-cache inputs exercise actual owner and normal resolvers; this is not evidence of currently running Development configuration or an observed historical-market parity claim.",
+    "Existing planned FeedIntegration/lifecycle/UI/final package gates remain separately required; no gate silently waived.",
+    "V4 pins compatibility with candidate fact-only source composition; SP16 seven tests are a separate partial slice. Price-only Bear and pressure enhancement pending under SP16. No observed feed/financial or lifecycle claim."
+  ],
+  "SupersedesSourceReceiptSha256": "fd5e4cf4a94fdb9d4ea6ed0efd33efdd4fa80ba6dd27cc2b1cebc78e35bd4f0d"
+}

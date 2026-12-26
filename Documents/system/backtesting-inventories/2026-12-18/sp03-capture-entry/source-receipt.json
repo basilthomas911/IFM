@@ -1,0 +1,244 @@
+{
+  "Schema": "IFM.SP03.CaptureEntry.SourceReceipt.v1",
+  "CapturedAtUtc": "2026-12-19T15:05:52.495632+00:00",
+  "Baseline": "SB1-a91d0deec37c + SP02 qualified delta",
+  "Root": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm",
+  "QualifiedSourceFiles": [
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterEsDailySnapshotCapture.cs",
+      "Bytes": 4333,
+      "Sha256": "5f3426325b71492a7feb19c14f1323134cd91216b7be54e01ecc1fda05c29bc1"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Bytes": 33628,
+      "Sha256": "58b2c81972e042d73bf08e871fb50d965354655e24b017005d9cf29376f9b2e2"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyLiveSnapshotIngress.cs",
+      "Bytes": 4505,
+      "Sha256": "d9e1d6f563ca351cf2260c2562bb52be9ea0146f345524faca6faf6cf0d0193f"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests/SnapshotCaptureTests.cs",
+      "Bytes": 5230,
+      "Sha256": "057a47b0ec98b94fc8ab46649be014093ef194dba2eab258f859dd71f96830c8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests/SourceFactRetentionTests.cs",
+      "Bytes": 4601,
+      "Sha256": "56caf100527dcea3c57e8d0899ce4fdc40f962b2dcd2b39b3390bd65fb87e71b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests/Sp03CompletionSourceTests.cs",
+      "Bytes": 1305,
+      "Sha256": "e17f00a28ecd1575f64e28db48a4c37b57d320fed8ff702f476f022691379d5b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests/Sp03IngressTests.cs",
+      "Bytes": 3664,
+      "Sha256": "58df433e0cfa89fa90e60f48d8528174e01f69d5e46f8b5a59ee95347c092a72"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests/LiveIngressTests.cs",
+      "Bytes": 6436,
+      "Sha256": "367e4f1f2d7970e09b19463a99e434ff69acc59155905ef05fc0bfe11065c30c"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests/ReceiverIndependenceTests.cs",
+      "Bytes": 2869,
+      "Sha256": "b877be403916a69257f7d9d49a2f58d754a043f7ef46683e71310fd39f60cbfa"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests/ResidentEntryRouteTests.cs",
+      "Bytes": 594,
+      "Sha256": "6bcfe57704e08d38d93de2e0ee9577192b5c5033149055d1071d966a52e49c8d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests/TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests.csproj",
+      "Bytes": 573,
+      "Sha256": "281096bd3eec7d9ae5521d05dccd04302c3dcb47ee1145ee6acfb805043fa6d9"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.MarketData.Analytics/Events/FuturesItiSignalGeneratedCompleteEvent.cs",
+      "Bytes": 3507,
+      "Sha256": "48cdb38fade8dfcb3ff3cf760f0ad87d9ba6c9676bca30fcb674301a28524d11"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.MarketData.Analytics/Events/FuturesItiSignalGeneratedEvent.cs",
+      "Bytes": 8354,
+      "Sha256": "4d477ec04b50f5994134a6b97f61472b49f840bace355b74eff7dd34eadbd889"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailySessionContracts.cs",
+      "Bytes": 14844,
+      "Sha256": "36f95f87ce906b82826f4757545b90f3f502bc794e735e91c540728e8fcced28"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailySourceFactStore.cs",
+      "Bytes": 2717,
+      "Sha256": "69fd5ed8fe6b3bf24baec821aa51ac57d4916408d0ffe6e426502187c5abfa94"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailyWaveSourceFacts.cs",
+      "Bytes": 1368,
+      "Sha256": "ac1e264666286a0c45dfa797c8c95cb75113d526c43a0dc07d33effd90c9700d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Capture/EsDailyRetainedFactsSnapshotAdapter.cs",
+      "Bytes": 6067,
+      "Sha256": "b9926a7c49438ae664bedf45f384c29922bc2cf9419a2061518c36a953b3f2c4"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Capture/EsDailySnapshotAuxiliaryPublication.cs",
+      "Bytes": 3023,
+      "Sha256": "d2409e99029827a7953c1ac47255ba0f6e8290a07f393d6382fa9d3e894ddd6b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Capture/EsDailySnapshotCapture.cs",
+      "Bytes": 6798,
+      "Sha256": "9c5f6a611ded1ccd3e06fa0fc54a676832422013cc948b4c829040fbc7e14a19"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Entry/EsDailySnapshotIngress.cs",
+      "Bytes": 4520,
+      "Sha256": "d4c8659c6f0baf58b625b92b420c05c72bea77f0fe915a78ea52b67334dd8dd3"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Entry/IEsDailyLiveCompletionIngress.cs",
+      "Bytes": 483,
+      "Sha256": "51f5f3259ad047181cd8164d4a8759824edac3206989d440147916276f0736cb"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Entry/IEsDailySnapshotCommandConsumer.cs",
+      "Bytes": 384,
+      "Sha256": "0ef6784596f3e88dae0bd94c4d33d2c22a49b44af7b4228aa22ac0d2c3aedf89"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Event/FuturesItiSignalGeneratedComplete.cs",
+      "Bytes": 15894,
+      "Sha256": "d9bda124627a79f60be5c8b44548e7bac2cf28d07be2a50bc491a5b882058bf9"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Session/Actor/EsDailyStrategySessionCommandActor.cs",
+      "Bytes": 8537,
+      "Sha256": "a4d3c8346e245b6d205f1142c1c6243d65484903c0c06c46ffbb546d8d12472e"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Session/Actor/EsDailyStrategySessionCommandContext.cs",
+      "Bytes": 2305,
+      "Sha256": "bdb2ae52efc3236188c04d92ae01b3c4de9d3d282a87ed6c59cec579d56c49cb"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Session/EsDailyOpeningDispatch.cs",
+      "Bytes": 1091,
+      "Sha256": "590e33538598323f7af812dd6b5c88346769cea5f9219a4001b94087734b77b9"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Session/EsDailySessionCalculation.cs",
+      "Bytes": 18915,
+      "Sha256": "5cccc5aa18d038b2c5830a1b242b9c58905b78e778247336ba153c0dd7c508ba"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Session/EsDailySessionCommands.cs",
+      "Bytes": 20393,
+      "Sha256": "5df31e8ab1a3a256a85d66daa2095f5d542d73a07df5e5cc751f130a624ee75d"
+    }
+  ],
+  "OtherPendingUnqualifiedNewFiles": [
+    "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPreparedSnapshotSourceReader.cs",
+    "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySnapshotPreparationOwner.cs",
+    "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySnapshotPreparationProjection.cs",
+    "TomasAI.IFM.Application.Backtesting.SnapshotAudit.UnitTests/AuditProjectionTests.cs",
+    "TomasAI.IFM.Application.Backtesting.SnapshotAudit.UnitTests/TomasAI.IFM.Application.Backtesting.SnapshotAudit.UnitTests.csproj",
+    "TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests/Sp04AuxiliaryPublicationTests.cs",
+    "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests/SnapshotEconomicTests.cs",
+    "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests/TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests.csproj",
+    "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Events/EsDailyAuditEvents.cs",
+    "TomasAI.IFM.Application.EventProjector/EsDailySnapshotAuditProjectionDescriptors.cs",
+    "TomasAI.IFM.Application.Storage/EsDailySnapshot/EsDailyCommittedAuditReader.cs",
+    "TomasAI.IFM.Application.Storage/EsDailySnapshot/EsDailySnapshotAuditAppender.cs",
+    "TomasAI.IFM.Application.Storage/EsDailySnapshot/EsDailySnapshotProjection.cs",
+    "TomasAI.IFM.Application.Storage/EsDailySnapshot/EsDailySnapshotQueries.cs",
+    "TomasAI.IFM.Application.Storage/EsDailySnapshot/EsDailySnapshotSchema.cs",
+    "TomasAI.IFM.Application.Storage/EsDailySnapshot/EsDailySnapshotSchemaDb.cs",
+    "TomasAI.IFM.Domain.Trade.UnitTests/EsDailySnapshotPreparationTests.cs",
+    "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/History/EsDailySnapshotPreparation.cs",
+    "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation/EsDailySnapshotEconomicRules.cs",
+    "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation/EsDailySnapshotStages.cs",
+    "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation/EsDailySnapshotWorkflow.cs",
+    "tools/backtesting/schemas/es-daily-snapshot/v1/SP08-Migration-and-Rebuild.md"
+  ],
+  "ComponentArtifacts": [
+    {
+      "Path": ".artifacts/sp03/component-artifacts/TomasAI.IFM.Application.Contracts.Trade.dll",
+      "Bytes": 4980736,
+      "Sha256": "ea0d95d2814e1ed464de9392b22ea37a4f4cd88b9d1b4cab6b45ed5058033a8e"
+    },
+    {
+      "Path": ".artifacts/sp03/component-artifacts/TomasAI.IFM.Application.Contracts.Trade.pdb",
+      "Bytes": 2450800,
+      "Sha256": "c3c2a8e4f81e063b5e35d953b594cd568a2185c102c3c17b1f0f68821f6605eb"
+    },
+    {
+      "Path": ".artifacts/sp03/component-artifacts/TomasAI.IFM.Domain.Trade.dll",
+      "Bytes": 3673088,
+      "Sha256": "b5e7df97b1ecac336b784b0552ba03e3fc3a0dce939100e16bf1f696e84bc618"
+    },
+    {
+      "Path": ".artifacts/sp03/component-artifacts/TomasAI.IFM.Domain.Trade.pdb",
+      "Bytes": 884364,
+      "Sha256": "5e3282b92aef021902812ea0a5947b6a91532fdd07488d1e8dc2f9598bae3d1d"
+    },
+    {
+      "Path": ".artifacts/sp03/component-artifacts/TomasAI.IFM.Domain.MarketData.Analytics.dll",
+      "Bytes": 1686016,
+      "Sha256": "b86fef601fbf8f9fbaf95d7d492fde871d74aacfbac97135f745a0fbb1de3fa8"
+    },
+    {
+      "Path": ".artifacts/sp03/component-artifacts/TomasAI.IFM.Domain.MarketData.Analytics.pdb",
+      "Bytes": 450572,
+      "Sha256": "9f5b9919d56e4becb4c554ace2e7d32e2ac4e09e6aa573f211f553768eab0f5a"
+    },
+    {
+      "Path": ".artifacts/sp03/component-artifacts/TomasAI.IFM.Application.Api.Server.Core.dll",
+      "Bytes": 3211776,
+      "Sha256": "735c711768b0b3f763fdbcb8f521f0c0a9551a70265a1d530f59cccf8cc15205"
+    },
+    {
+      "Path": ".artifacts/sp03/component-artifacts/TomasAI.IFM.Application.Api.Server.Core.pdb",
+      "Bytes": 623280,
+      "Sha256": "4d59787c1e72e9e27dac24906fe37ba4c0e7f3ee309060311ebb6387f29379f0"
+    },
+    {
+      "Path": ".artifacts/sp03/component-artifacts/TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests.dll",
+      "Bytes": 44544,
+      "Sha256": "4eec51a004288fb2ca16fb3377d28e605e8a6aa409aeda13a5514bf02775783a"
+    },
+    {
+      "Path": ".artifacts/sp03/component-artifacts/TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests.pdb",
+      "Bytes": 23900,
+      "Sha256": "02f1ee4cc7440e5a25495a9643beaa9e1f59a9657e7a25401b603a292c7b7272"
+    },
+    {
+      "Path": ".artifacts/sp03/component-artifacts/TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests.dll",
+      "Bytes": 47104,
+      "Sha256": "ee37e6333f714dad76af1f9bae6c5c7cfa4aa223bf8ce20b1b8070e20aff3372"
+    },
+    {
+      "Path": ".artifacts/sp03/component-artifacts/TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests.pdb",
+      "Bytes": 48488,
+      "Sha256": "887286f6e61536af510ea8a974a3fe94ce5be4014f28decc4bf6e1f50e795221"
+    }
+  ],
+  "PackageQualification": false,
+  "DevelopmentStarted": false,
+  "FullLifecycleTestsRun": false,
+  "FinancialSubmissionPerformed": false,
+  "ExistingFinancialRecoveryModified": false,
+  "Tests": {
+    "SnapshotContracts": 38,
+    "ActualCoreIngress": 7
+  },
+  "ParallelSourceNote": "Component builds may include independent SP04/SP05/SP08 drafts; only SP03 source behavior has the stated qualification. No whole-application package accepted."
+}

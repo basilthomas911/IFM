@@ -212,7 +212,7 @@ def original_paths(report_path,raw,accepted,output,inv,mutable,control):
     paths=[]
     names=['worker-execution.json','worker-execution.json.startup.log','worker-execution.json.startup-status.json','market-data-process.json','emulator-ledger.json','readiness-evidence.json','resolved-financial-input.json','financial-authority-maintenance.json','subscription-reconciliation-original.json','required-projection-reconciliation-original.json','completion-evidence.json']
     if (mutable/'single-actor-original-evidence.json').is_file():names.append('single-actor-original-evidence.json')
-    for optional in ['history-reuse.json','fresh-trading-state.json','execution-monitor-work.json','replay-intake-timings.json','morning-bear-entry-original.json','afternoon-entry-original.json']:
+    for optional in ['history-reuse.json','fresh-trading-state.json','execution-monitor-work.json','replay-intake-timings.json','morning-bear-entry-original.json','afternoon-entry-original.json','workflow-ui-proof.json','ui-display-proof.json']:
         if (mutable/optional).is_file():names.append(optional)
     for name in names:paths.append((mutable/name,Path('mutable')/name,None))
     for name in ['completed.json','ready.json']:paths.append((control/name,Path('controller')/name,None))
@@ -241,6 +241,11 @@ def original_paths(report_path,raw,accepted,output,inv,mutable,control):
                     original=C.inside(fixture['Path'],C.STATE/'prepared-history')
                     require(type(fixture['Bytes'])is int and 0<fixture['Bytes']<=32*1024**2 and re.fullmatch('[0-9a-f]{64}',fixture['Sha256']),'Invalid prepared history descriptor')
                     paths.append((original,Path('immutable/prepared-history-fixture.json'),(fixture['Bytes'],fixture['Sha256'])))
+                vx=json.loads(C.read(p,1024**2)).get('VxMarketHistory')
+                if vx is not None:
+                    original=C.inside(vx['Path'],C.STATE/'qualification')
+                    require(type(vx['Bytes'])is int and 0<vx['Bytes']<=1024**2 and re.fullmatch('[0-9a-f]{64}',vx['Sha256']),'Invalid frozen VX descriptor')
+                    paths.append((original,Path('immutable/vx-market-history.json'),(vx['Bytes'],vx['Sha256'])))
     require(len(paths)<=384 and all(p.is_file()for p,_,_ in paths),'Required original missing/file count exceeded');return paths
 
 def validate_deadlines(deadline,statement_seconds):

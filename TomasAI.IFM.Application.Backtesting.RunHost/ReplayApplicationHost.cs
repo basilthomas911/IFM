@@ -226,6 +226,7 @@ public static class ReplayApplicationHost
             builder.Services.AddSingleton<TomasAI.IFM.Domain.Trade.Shared.Recovery.ITradeFeedRecoveryStore,
                 TomasAI.IFM.Application.Storage.TradeDb.TradeFeedRecoveryStore>();
             run?.ConfigureServices(builder.Services, clock, barrier);
+            ReplayMarketOutlookConsoleComposition.Apply(builder.Services);
             if (historyInput is not null)
             {
                 var calendarSource = dataset.EconomicCalendar ?? throw new InvalidDataException("Frozen historical calendar evidence is required.");

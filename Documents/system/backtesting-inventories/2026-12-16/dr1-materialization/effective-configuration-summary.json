@@ -1,0 +1,1200 @@
+{
+  "Version": 1,
+  "Method": "ConfigurationProviderResolutionOnly_NoHostBuildOrStart",
+  "PrivateSnapshot": {
+    "Path": "C:\\Users\\basil\\AppData\\Local\\TomasAI\\IFM\\Baselines\\DR1-faa42a0360e0\\effective-configuration.json",
+    "Bytes": 493985,
+    "Sha256": "432fbb3776541f79ef5c45f0655189a18ebabd79c9a8e849adb2b218e2c3595b"
+  },
+  "Roles": [
+    {
+      "Name": "ServerManager",
+      "Kind": "Manager",
+      "Directory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\rust-marketdata-development\\Manager",
+      "ContentRoot": null,
+      "ProviderCount": 3,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.json' (Required)"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.Development.json' (Optional)"
+        }
+      ],
+      "ResolvedKeyCount": 140,
+      "SelectedValues": [],
+      "BoundManagerOptionsValidated": true
+    },
+    {
+      "Name": "api",
+      "Kind": "Api",
+      "Directory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0",
+      "ContentRoot": "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net10.0",
+      "ProviderCount": 12,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider Prefix: 'ASPNETCORE_'"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider Prefix: 'DOTNET_'"
+        },
+        {
+          "Index": 3,
+          "Type": "Microsoft.Extensions.Configuration.CommandLine.CommandLineConfigurationProvider",
+          "Description": "CommandLineConfigurationProvider"
+        },
+        {
+          "Index": 4,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 5,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.json' (Optional)"
+        },
+        {
+          "Index": 6,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.Development.json' (Optional)"
+        },
+        {
+          "Index": 7,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.Api.Server.settings.json' (Optional)"
+        },
+        {
+          "Index": 8,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.Api.Server.settings.Development.json' (Optional)"
+        },
+        {
+          "Index": 9,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        },
+        {
+          "Index": 10,
+          "Type": "Microsoft.Extensions.Configuration.CommandLine.CommandLineConfigurationProvider",
+          "Description": "CommandLineConfigurationProvider"
+        },
+        {
+          "Index": 11,
+          "Type": "Microsoft.Extensions.Configuration.ChainedConfigurationProvider",
+          "Description": "Microsoft.Extensions.Configuration.ChainedConfigurationProvider"
+        }
+      ],
+      "ResolvedKeyCount": 535,
+      "SelectedValues": [
+        {
+          "Key": "Actors:RealtimeMailboxes:Directory",
+          "Value": "C:\\Users\\basil\\AppData\\Local\\IFM\\realtime-mailboxes",
+          "WinningProvider": 9,
+          "Providers": [
+            9
+          ]
+        },
+        {
+          "Key": "ApplicationStartup:AutoStartAfterBootstrap",
+          "Value": "True",
+          "WinningProvider": 6,
+          "Providers": [
+            5,
+            6
+          ]
+        },
+        {
+          "Key": "ApplicationStartup:BootstrapTimeout",
+          "Value": "00:02:00",
+          "WinningProvider": 6,
+          "Providers": [
+            5,
+            6
+          ]
+        },
+        {
+          "Key": "ApplicationStartup:HandoffMaximumAttempts",
+          "Value": "3",
+          "WinningProvider": 6,
+          "Providers": [
+            5,
+            6
+          ]
+        },
+        {
+          "Key": "ApplicationStartup:HandoffObservationTimeout",
+          "Value": "00:00:10",
+          "WinningProvider": 6,
+          "Providers": [
+            5,
+            6
+          ]
+        },
+        {
+          "Key": "ApplicationStartup:HandoffRetryDelay",
+          "Value": "00:00:01",
+          "WinningProvider": 6,
+          "Providers": [
+            5,
+            6
+          ]
+        },
+        {
+          "Key": "ApplicationStartup:ParticipantTimeout",
+          "Value": "00:02:00",
+          "WinningProvider": 6,
+          "Providers": [
+            5,
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio",
+          "Value": null,
+          "WinningProvider": null,
+          "Providers": []
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:Currency",
+          "Value": "USD",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:DevelopmentCapital",
+          "Value": "1000000",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:Enabled",
+          "Value": "True",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:ExecutionAccountReference",
+          "Value": "IFM-EMULATOR-PAPER-V3",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:InstrumentRoot",
+          "Value": "ES",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumAggregateRisk",
+          "Value": "100000",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumContracts",
+          "Value": "100",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumDrawdown",
+          "Value": "200000",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumGrossNotional",
+          "Value": "5000000",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumMargin",
+          "Value": "500000",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumOpenPositions",
+          "Value": "100",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumRiskPerTrade",
+          "Value": "10000",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:PortfolioName",
+          "Value": "IFM Development Paper Portfolio v3",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:ProtectedReserve",
+          "Value": "100000",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:Enabled",
+          "Value": "True",
+          "WinningProvider": 6,
+          "Providers": [
+            5,
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:EsDailyOnly",
+          "Value": "True",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:ExecuteDevelopmentOpenings",
+          "Value": "True",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:FundId",
+          "Value": "701",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:LocalDecisionRuntimeEnabled",
+          "Value": "False",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:MarketConditionAssessmentProfileId",
+          "Value": "ES.Standard",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:PortfolioId",
+          "Value": "101",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:ProvisionDevelopmentMarketConditionAssessmentDefaults",
+          "Value": "True",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:PublishAnalysisUpdates",
+          "Value": "True",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "MarketDataHost:Enabled",
+          "Value": "True",
+          "WinningProvider": 6,
+          "Providers": [
+            6
+          ]
+        },
+        {
+          "Key": "MarketDataRecovery:Stage3:DevelopmentWorkerAssemblyPath",
+          "Value": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\dr1-recovery-worker\\TomasAI.IFM.Application.MarketData.Host.Worker.dll",
+          "WinningProvider": 9,
+          "Providers": [
+            6,
+            9
+          ]
+        },
+        {
+          "Key": "TradeBroker:Emulator:LedgerPath",
+          "Value": "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net10.0\\data\\trade-broker\\emulator-ledger.json",
+          "WinningProvider": 9,
+          "Providers": [
+            9
+          ]
+        }
+      ],
+      "BoundManagerOptionsValidated": false
+    },
+    {
+      "Name": "scheduler",
+      "Kind": "Scheduler",
+      "Directory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\scheduled-tasks\\development\\Host",
+      "ContentRoot": null,
+      "ProviderCount": 10,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider Prefix: 'DOTNET_'"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 3,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.json' (Optional)"
+        },
+        {
+          "Index": 4,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.Development.json' (Optional)"
+        },
+        {
+          "Index": 5,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.ServerManager.SchedulerHost.settings.json' (Optional)"
+        },
+        {
+          "Index": 6,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.ServerManager.SchedulerHost.settings.Development.json' (Optional)"
+        },
+        {
+          "Index": 7,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        },
+        {
+          "Index": 8,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'scheduler.settings.json' (Required)"
+        },
+        {
+          "Index": 9,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        }
+      ],
+      "ResolvedKeyCount": 251,
+      "SelectedValues": [
+        {
+          "Key": "SchedulerHost:ActorManaged",
+          "Value": "True",
+          "WinningProvider": 8,
+          "Providers": [
+            8
+          ]
+        },
+        {
+          "Key": "SchedulerHost:DependencyEndpoints:API",
+          "Value": "http://localhost:22543/health/launch-ready",
+          "WinningProvider": 8,
+          "Providers": [
+            3,
+            8
+          ]
+        },
+        {
+          "Key": "SchedulerHost:DependencyEndpoints:NATS",
+          "Value": "nats://localhost:4222",
+          "WinningProvider": 8,
+          "Providers": [
+            3,
+            8
+          ]
+        },
+        {
+          "Key": "SchedulerHost:DeploymentRoot",
+          "Value": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\scheduled-tasks\\development",
+          "WinningProvider": 8,
+          "Providers": [
+            3,
+            8
+          ]
+        },
+        {
+          "Key": "SchedulerHost:SeedInitialSchedules",
+          "Value": "False",
+          "WinningProvider": 8,
+          "Providers": [
+            3,
+            8
+          ]
+        },
+        {
+          "Key": "SchedulerHost:TaskRunRoot",
+          "Value": "C:\\repos\\IFM\\.artifacts\\scheduled-tasks\\development\\TaskRuns",
+          "WinningProvider": 8,
+          "Providers": [
+            3,
+            8
+          ]
+        }
+      ],
+      "BoundManagerOptionsValidated": false
+    },
+    {
+      "Name": "market-data",
+      "Kind": "MarketData",
+      "Directory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\rust-marketdata-package\\Debug",
+      "ContentRoot": null,
+      "ProviderCount": 15,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider Prefix: 'ASPNETCORE_'"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider Prefix: 'DOTNET_'"
+        },
+        {
+          "Index": 3,
+          "Type": "Microsoft.Extensions.Configuration.CommandLine.CommandLineConfigurationProvider",
+          "Description": "CommandLineConfigurationProvider"
+        },
+        {
+          "Index": 4,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 5,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.json' (Optional)"
+        },
+        {
+          "Index": 6,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.Development.json' (Optional)"
+        },
+        {
+          "Index": 7,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.MarketData.Host.settings.json' (Optional)"
+        },
+        {
+          "Index": 8,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.MarketData.Host.settings.Development.json' (Optional)"
+        },
+        {
+          "Index": 9,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        },
+        {
+          "Index": 10,
+          "Type": "Microsoft.Extensions.Configuration.CommandLine.CommandLineConfigurationProvider",
+          "Description": "CommandLineConfigurationProvider"
+        },
+        {
+          "Index": 11,
+          "Type": "Microsoft.Extensions.Configuration.ChainedConfigurationProvider",
+          "Description": "Microsoft.Extensions.Configuration.ChainedConfigurationProvider"
+        },
+        {
+          "Index": 12,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 13,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        },
+        {
+          "Index": 14,
+          "Type": "Microsoft.Extensions.Configuration.CommandLine.CommandLineConfigurationProvider",
+          "Description": "CommandLineConfigurationProvider"
+        }
+      ],
+      "ResolvedKeyCount": 309,
+      "SelectedValues": [
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio",
+          "Value": null,
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:Currency",
+          "Value": "USD",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:DevelopmentCapital",
+          "Value": "1000000",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:Enabled",
+          "Value": "True",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:ExecutionAccountReference",
+          "Value": "IFM-EMULATOR-PAPER-V3",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:InstrumentRoot",
+          "Value": "ES",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumAggregateRisk",
+          "Value": "100000",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumContracts",
+          "Value": "100",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumDrawdown",
+          "Value": "200000",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumGrossNotional",
+          "Value": "5000000",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumMargin",
+          "Value": "500000",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumOpenPositions",
+          "Value": "100",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:MaximumRiskPerTrade",
+          "Value": "10000",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:PortfolioName",
+          "Value": "IFM Development Paper Portfolio v3",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:ProtectedReserve",
+          "Value": "100000",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:Enabled",
+          "Value": "True",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:EsDailyOnly",
+          "Value": "True",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:ExecuteDevelopmentOpenings",
+          "Value": "True",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:FundId",
+          "Value": "701",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:LocalDecisionRuntimeEnabled",
+          "Value": "False",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:MarketConditionAssessmentProfileId",
+          "Value": "ES.Standard",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:PortfolioId",
+          "Value": "101",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:ProvisionDevelopmentMarketConditionAssessmentDefaults",
+          "Value": "True",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:PublishAnalysisUpdates",
+          "Value": "True",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "MarketDataHost:ApiConfigurationDirectory",
+          "Value": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server",
+          "WinningProvider": 14,
+          "Providers": [
+            3,
+            10,
+            14
+          ]
+        },
+        {
+          "Key": "MarketDataRecovery:Stage3:DevelopmentWorkerAssemblyPath",
+          "Value": "../../../../TomasAI.IFM.Application.MarketData.Host.Worker/bin/Debug/net11.0/TomasAI.IFM.Application.MarketData.Host.Worker.dll",
+          "WinningProvider": 12,
+          "Providers": [
+            12
+          ]
+        },
+        {
+          "Key": "urls",
+          "Value": "http://127.0.0.1:22544",
+          "WinningProvider": 14,
+          "Providers": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ]
+        }
+      ],
+      "BoundManagerOptionsValidated": false
+    },
+    {
+      "Name": "SchedulerAdministration",
+      "Kind": "Administration",
+      "Directory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\scheduled-tasks\\development\\Administration",
+      "ContentRoot": null,
+      "ProviderCount": 3,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'scheduler.settings.json' (Required)"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        }
+      ],
+      "ResolvedKeyCount": 248,
+      "SelectedValues": [
+        {
+          "Key": "SchedulerHost:ActorManaged",
+          "Value": "True",
+          "WinningProvider": 1,
+          "Providers": [
+            1
+          ]
+        },
+        {
+          "Key": "SchedulerHost:DependencyEndpoints:API",
+          "Value": "http://localhost:22543/health/launch-ready",
+          "WinningProvider": 1,
+          "Providers": [
+            1
+          ]
+        },
+        {
+          "Key": "SchedulerHost:DependencyEndpoints:NATS",
+          "Value": "nats://localhost:4222",
+          "WinningProvider": 1,
+          "Providers": [
+            1
+          ]
+        },
+        {
+          "Key": "SchedulerHost:DeploymentRoot",
+          "Value": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\scheduled-tasks\\development",
+          "WinningProvider": 1,
+          "Providers": [
+            1
+          ]
+        },
+        {
+          "Key": "SchedulerHost:SeedInitialSchedules",
+          "Value": "False",
+          "WinningProvider": 1,
+          "Providers": [
+            1
+          ]
+        },
+        {
+          "Key": "SchedulerHost:TaskRunRoot",
+          "Value": "C:\\repos\\IFM\\.artifacts\\scheduled-tasks\\development\\TaskRuns",
+          "WinningProvider": 1,
+          "Providers": [
+            1
+          ]
+        }
+      ],
+      "BoundManagerOptionsValidated": false
+    },
+    {
+      "Name": "FuturesMarketClose",
+      "Kind": "Task",
+      "Directory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\scheduled-tasks\\development\\Tasks\\FuturesMarketClose",
+      "ContentRoot": null,
+      "ProviderCount": 8,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider Prefix: 'DOTNET_'"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 3,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.json' (Optional)"
+        },
+        {
+          "Index": 4,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.Development.json' (Optional)"
+        },
+        {
+          "Index": 5,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.ScheduledTask.FuturesMarketClose.settings.json' (Optional)"
+        },
+        {
+          "Index": 6,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.ScheduledTask.FuturesMarketClose.settings.Development.json' (Optional)"
+        },
+        {
+          "Index": 7,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        }
+      ],
+      "ResolvedKeyCount": 154,
+      "SelectedValues": [],
+      "BoundManagerOptionsValidated": false
+    },
+    {
+      "Name": "FuturesMarketOpen",
+      "Kind": "Task",
+      "Directory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\scheduled-tasks\\development\\Tasks\\FuturesMarketOpen",
+      "ContentRoot": null,
+      "ProviderCount": 9,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider Prefix: 'DOTNET_'"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 3,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.json' (Optional)"
+        },
+        {
+          "Index": 4,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.Development.json' (Optional)"
+        },
+        {
+          "Index": 5,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.ScheduledTask.FuturesMarketOpen.settings.json' (Optional)"
+        },
+        {
+          "Index": 6,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.ScheduledTask.FuturesMarketOpen.settings.Development.json' (Optional)"
+        },
+        {
+          "Index": 7,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'secrets.json' (Optional)"
+        },
+        {
+          "Index": 8,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        }
+      ],
+      "ResolvedKeyCount": 154,
+      "SelectedValues": [],
+      "BoundManagerOptionsValidated": false
+    },
+    {
+      "Name": "SetClosingPrice",
+      "Kind": "Task",
+      "Directory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\scheduled-tasks\\development\\Tasks\\SetClosingPrice",
+      "ContentRoot": null,
+      "ProviderCount": 9,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider Prefix: 'DOTNET_'"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 3,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.json' (Optional)"
+        },
+        {
+          "Index": 4,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.Development.json' (Optional)"
+        },
+        {
+          "Index": 5,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.ScheduledTask.SetClosingPrice.settings.json' (Optional)"
+        },
+        {
+          "Index": 6,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.ScheduledTask.SetClosingPrice.settings.Development.json' (Optional)"
+        },
+        {
+          "Index": 7,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'secrets.json' (Optional)"
+        },
+        {
+          "Index": 8,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        }
+      ],
+      "ResolvedKeyCount": 159,
+      "SelectedValues": [],
+      "BoundManagerOptionsValidated": false
+    },
+    {
+      "Name": "RecoveryWorkerLogging",
+      "Kind": "Worker",
+      "Directory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\dr1-recovery-worker",
+      "ContentRoot": null,
+      "ProviderCount": 3,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        }
+      ],
+      "ResolvedKeyCount": 168,
+      "SelectedValues": [
+        {
+          "Key": "Actors:RealtimeMailboxes:Directory",
+          "Value": "C:\\Users\\basil\\AppData\\Local\\IFM\\realtime-mailboxes",
+          "WinningProvider": 2,
+          "Providers": [
+            2
+          ]
+        },
+        {
+          "Key": "MarketDataRecovery:Stage3:DevelopmentWorkerAssemblyPath",
+          "Value": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\dr1-recovery-worker\\TomasAI.IFM.Application.MarketData.Host.Worker.dll",
+          "WinningProvider": 2,
+          "Providers": [
+            2
+          ]
+        },
+        {
+          "Key": "TradeBroker:Emulator:LedgerPath",
+          "Value": "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net10.0\\data\\trade-broker\\emulator-ledger.json",
+          "WinningProvider": 2,
+          "Providers": [
+            2
+          ]
+        }
+      ],
+      "BoundManagerOptionsValidated": false
+    }
+  ],
+  "Ui": {
+    "Method": "Actual DR1 FileSettings library, explicit Development profile plus captured process environment",
+    "Values": [
+      {
+        "Key": "IFM_UI_ACTOR_HEALTH_URL",
+        "Value": "http://localhost:22543/api/actor-health"
+      },
+      {
+        "Key": "IFM_UI_BROKER_ACCOUNT_ALIAS",
+        "Value": null
+      },
+      {
+        "Key": "IFM_UI_BROKER_ENVIRONMENT",
+        "Value": null
+      },
+      {
+        "Key": "IFM_UI_CONFIG_PATH",
+        "Value": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.UI.Net\\appsettings.Development.json"
+      },
+      {
+        "Key": "IFM_UI_LATENCY_OUTPUT",
+        "Value": null
+      },
+      {
+        "Key": "IFM_UI_LIVE_PIPELINE_HEALTH_URL",
+        "Value": null
+      },
+      {
+        "Key": "IFM_UI_MARKETDATA_NATS_URL",
+        "Value": null
+      },
+      {
+        "Key": "IFM_UI_MARKETDATA_SCOPE",
+        "Value": null
+      },
+      {
+        "Key": "IFM_UI_NATS_CREDENTIALS",
+        "Value": null
+      },
+      {
+        "Key": "IFM_UI_NATS_TOKEN",
+        "Value": null
+      },
+      {
+        "Key": "IFM_UI_NATS_URL",
+        "Value": "nats://localhost:4222"
+      },
+      {
+        "Key": "IFM_UI_OPERATIONS_HEALTH_URL",
+        "Value": "http://localhost:22543/api/market-data/operations-health"
+      },
+      {
+        "Key": "IFM_UI_OPERATOR",
+        "Value": null
+      },
+      {
+        "Key": "IFM_UI_PROFILE_TRADE_SECONDS",
+        "Value": null
+      },
+      {
+        "Key": "IFM_UI_REQUEST_TIMEOUT_SECONDS",
+        "Value": null
+      },
+      {
+        "Key": "IFM_UI_START_MAXIMIZED",
+        "Value": null
+      },
+      {
+        "Key": "IFM_UI_STATUS_CONSOLE_URL",
+        "Value": "http://localhost:22543/api/status-console"
+      }
+    ],
+    "PrivateSnapshotPath": "C:\\Users\\basil\\AppData\\Local\\TomasAI\\IFM\\Baselines\\DR1-faa42a0360e0\\effective-ui-configuration.json",
+    "Sha256": "69706dfe2a73edf0fdde471b1646e09e24b44da3cba50f1f274e636799e91c84"
+  },
+  "RuntimeOnlyBindings": "Session/handoff/recovery-directory identities are assigned only at actual launch and were not synthesized.",
+  "Launcher": "CLI/ownership/handoff based: executable and planned repository/Manager inputs captured, no lease, session, handoff or startup allocated.",
+  "RecoveryWorker": "Logging providers resolved. Dataset/recovery IPC parameters remain request-bound; no recovery request synthesized.",
+  "ScheduledTasks": "Base host providers resolved; runtime run IDs and per-invocation arguments not synthesized.",
+  "Scope": "Configuration providers resolved without service registration or host Build/Start. Database catalog captured separately; no runtime generation initialization, policy-selection verdict, live authentication or health acceptance claimed.",
+  "ResolvedConnectionStringsPersisted": false
+}

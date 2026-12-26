@@ -1,0 +1,15 @@
+{
+  "Version": 1,
+  "ReferenceId": "DR1-faa42a0360e0",
+  "Source": "Recommended_18FrozenOverridesOnHEAD",
+  "Packages": "BuildRequired_NoExistingSetSelected",
+  "EffectiveConfiguration": "Pending",
+  "W00": "Blocked",
+  "W01": "Blocked",
+  "W02": "NotStarted",
+  "Testing": "Stopped",
+  "ApplicationCodeChanged": false,
+  "BuildExecuted": false,
+  "WorktreeCreated": false,
+  "PackagesDeployed": false
+}

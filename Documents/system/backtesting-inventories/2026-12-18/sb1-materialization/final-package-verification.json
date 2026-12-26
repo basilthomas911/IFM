@@ -1,0 +1,10 @@
+{
+  "Schema": "IFM.SB1.PackageVerification.v1",
+  "CapturedAtUtc": "2026-12-19T01:49:44.4467951Z",
+  "ManifestSha256": "55358b13cc7df9724cca853eb2b050b5383a76b13703543101685d1230609afb",
+  "Roles": 14,
+  "FilesChecked": 1965.0,
+  "MismatchesOrMissing": [],
+  "Passed": true,
+  "Scope": "ReadOnlyFileIntegrity_NoApplicationExecution"
+}

@@ -1,0 +1,54 @@
+{
+  "Version": 1,
+  "Files": [
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\inventory.json",
+      "Sha256": "594318c8dad11bd7c53a32fac6570ac40685fc714af2619371f58c5260a65036",
+      "Bytes": 4180,
+      "NewExecution": false
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\worker-binaries.json",
+      "Sha256": "902b7d6e3480ff2295d7506aa981a657ef7813fa636b8bb96202bb54ddf48dac",
+      "Bytes": 11806,
+      "NewExecution": false
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\eight-lifecycles-proof.json",
+      "Sha256": "fefcd694d192657fb0427c9372480842de55c97997b83216370613be49741451",
+      "Bytes": 12282,
+      "NewExecution": false
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\runs-v2\\eight-case-proof.json",
+      "Sha256": "05edfdf9f2a52c9261debef5cc8331c936fbd0b5d1dd1f0e8b1f0cadf3ca4eaf",
+      "Bytes": 5204,
+      "NewExecution": false
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\execution-regression-tests.log",
+      "Sha256": "8bf6029be79521f43f4e1c2b0d29b727e12fd650c5e2cc17f6acbca97e94c5c8",
+      "Bytes": 357,
+      "NewExecution": false
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\financial-regression-tests.log",
+      "Sha256": "8c38d6b06fa1fa2951fc0a74d1535e9b80b5300f56239599b9a0532bb30c1b10",
+      "Bytes": 343,
+      "NewExecution": false
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\review-runhost-tests-v4.log",
+      "Sha256": "e39764f6609187e73bbc769cc5ec2a4b29f734ad8d2437e69a2c709c60fa4479",
+      "Bytes": 11511,
+      "NewExecution": false
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\review-python-tests.log",
+      "Sha256": "610f293a862ab0d4ded889c2784ac0142728f66e9afc0caa90282e911faabe76",
+      "Bytes": 510,
+      "NewExecution": false
+    }
+  ],
+  "QualificationScope": "Existing recorded regression and financial lifecycle results; no reruns, fresh verification of original full lifecycle evidence, native UI acceptance or full service parity claimed."
+}

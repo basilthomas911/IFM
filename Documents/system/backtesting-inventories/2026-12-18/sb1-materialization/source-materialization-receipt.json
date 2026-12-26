@@ -1,0 +1,31 @@
+{
+  "RecommendationId": "SB1-a91d0deec37c",
+  "Layers": [
+    {
+      "Layer": "DR1Base",
+      "Files": 18293,
+      "VerifiedInPriorCompletedPass": true
+    },
+    {
+      "Layer": "CandidatePending",
+      "Files": 1168,
+      "Verified": true
+    },
+    {
+      "Layer": "MainDEVDelta",
+      "Files": 19,
+      "Verified": true
+    },
+    {
+      "Layer": "PinnedSDK",
+      "Files": 365,
+      "Verified": true
+    }
+  ],
+  "FinalFiles": 19378,
+  "FinalHashMismatches": 0,
+  "ApplicationAlgorithmsEdited": false,
+  "Builds": false,
+  "Tests": false,
+  "SP02": false
+}

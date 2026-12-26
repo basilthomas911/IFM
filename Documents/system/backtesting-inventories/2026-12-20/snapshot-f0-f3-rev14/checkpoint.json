@@ -1,0 +1,28 @@
+{
+  "schema": "IFM.F0F3.MorningBullProfitReadinessCheckpoint.v1",
+  "capturedAtUtc": "2026-12-20T16:57:27.048840+00:00",
+  "status": "NotReadyForLifecycle",
+  "f0": "AcceptedInventoryAndPreservation",
+  "f1": "FixtureContractPinnedRuntimeObligationsPending",
+  "f2": "ComponentQualifiedFullRootInvocationPending",
+  "f3": "CompiledComponentCandidate_QualifiedContractBlockers",
+  "financialReady": false,
+  "f4Authorized": false,
+  "developmentStarted": false,
+  "lifecycleStarted": false,
+  "acceptedPackages": 12,
+  "totalPackages": 20,
+  "completionPercent": 60,
+  "blockers": [
+    "F3-BOOTSTRAP-01",
+    "F3-AUDIT-FRAME-02"
+  ],
+  "rootReview": {
+    "path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\f0-f3-rev14\\root-evidence-review.json",
+    "sha256": "80f3d0b57bcbbc1043a52b9760d71a682bf6c7d4a2b39804470fb5d1f604a8bc"
+  },
+  "report": {
+    "path": "C:\\repos\\IFM\\Documents\\system\\backtesting-inventories\\2026-12-20\\snapshot-f0-f3-rev14\\Readiness.md",
+    "sha256": "dee410588ec02601cdc84362eb0d57db950ebf12c3d8385d544c69f887836be1"
+  }
+}

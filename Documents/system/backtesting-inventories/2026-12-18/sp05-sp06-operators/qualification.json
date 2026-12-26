@@ -1,0 +1,361 @@
+{
+  "Schema": "IFM.SP05.SP06.RootComponentQualification.v2",
+  "Verdict": "PassedComponentScope",
+  "Packages": [
+    "SP05",
+    "SP06"
+  ],
+  "CompletedPackages": 9,
+  "TotalPackages": 20,
+  "Percent": 45,
+  "OperatorChecksPassed": 111,
+  "OriginalHelperChecksPassed": 13,
+  "CoreFactoryBoundaryChecksPassed": 11,
+  "QualifiedSources": [
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\Session\\EsDailySessionStateRepository.cs",
+      "Sha256": "f0dcb29cd1dc049f537a56f80269fb30b9a1b1d65c84ae5c2d331c8bcac208b0"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\EsDailySnapshotCompositionPolicy.cs",
+      "Sha256": "c6c64c4e8771749f3de9342408adf6f3d6899573cbe484ab6379901be6c265fc"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\EsDailyIndicatorCohort.cs",
+      "Sha256": "4255b9ae95c240c79b2343168ba391d7ec27584e38b0d7ff1f5433b204acd044"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests\\TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests.csproj",
+      "Sha256": "109b2d8be80281ab9fd5818229a061569f53a200485383ba204150d3fac17698"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\Selection\\EsDailySnapshotSelectionCoordinator.cs",
+      "Sha256": "4dfc6552d14869e3f3bb98121710bf108e29a03af714171185fde8598d63693a"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\EsDailySnapshotWorkflow.cs",
+      "Sha256": "afe91dda0ce829e8f6d372d2bc2dd21f21d76daf25981248258658d19f539a7c"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\Query\\EsDailyStrategyQueryContext.cs",
+      "Sha256": "674f0f9f32ec64e1d7263286b57d1e22e55737d6fd422e8c927c9dbbf9dcdeab"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\EsDailySnapshotMarketPolicy.cs",
+      "Sha256": "22b95e6eaa425b4557e9209d15528b5891ffd1600f5b2ce4843ce53ca0268d20"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\Session\\EsDailySessionCommandState.cs",
+      "Sha256": "8f5c87b3fae37e29c8d38b61a1d4c113dfc3ed91973b24644b94fdae798d1261"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\History\\EsDailyHistoryCommandState.cs",
+      "Sha256": "c1b4b2256b842cf91b0660bb04c3d55df38d768856229beb267d49d9afafb8ee"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\EsDailyMonitoring.cs",
+      "Sha256": "23701028c6e21785d52ddb42c9aa316e01cb8b970f54ec53c96499b599ff56ae"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests\\SuppliedSnapshotSemanticQualificationTests.cs",
+      "Sha256": "b508df90759fc7b8d39bd010fe1891c50dcb3ed57c489becd8492b44084a8374"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\EsDailySnapshotRead.cs",
+      "Sha256": "17c9b4cde7070014c8151c7f7655c11790005e05fecc0a9beb720edb24e89edc"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\Session\\EsDailySessionEventProjector.cs",
+      "Sha256": "861d9886134184d4a0e16ced5facc2cdd3813dace58fbe20e4d5c8b533e1005d"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\EsDailySnapshotRiskPolicy.cs",
+      "Sha256": "23e423c93485c6b60773532616d86f258713a283bad21c5fa50f35cf84db3888"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests\\SelectionCoordinatorTests.cs",
+      "Sha256": "d34838f52b639816863a86a2ef60c11a559d17592ab96086fa47cd2208affb52"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests\\CompositionConstraintParityTests.cs",
+      "Sha256": "bd40b087f25a34c568a87b8065c5850839782200258b8a2fc841d1191325291f"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\Session\\Actor\\EsDailyStrategySessionCommandActor.cs",
+      "Sha256": "a4d3c8346e245b6d205f1142c1c6243d65484903c0c06c46ffbb546d8d12472e"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets\\EsDailySnapshotRiskInputEnvelope.cs",
+      "Sha256": "e0281f32f1c78004500eb21be1628ecbb72bab15a2fbc833328b842c24935423"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\EsDailyWorkflowEntry.cs",
+      "Sha256": "65cf3315a61a7c1910ee5e56d4f05e524ddef0f9545b9bf0dda944b439d77ef4"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\History\\EsDailyHistoryEventProjector.cs",
+      "Sha256": "7c47803ca73f86e5f6c6d68b783129ef49b0dcbb1479aa8583c6595175d4af79"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\EsDailySnapshotProtectionMath.cs",
+      "Sha256": "45a82872e7668799240788a504e10c7146344425304c7fdbb1b2496d7450e428"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\History\\EsDailyPressureHistoryContext.cs",
+      "Sha256": "2d38a661d75b405a3b9525bdf26955db7786f713559fdb1d2b7f96729442e06c"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\History\\EsDailySnapshotPreparation.cs",
+      "Sha256": "75b5760eb7979087c180217930935eb6f086bbab897740f0838cbce2ee8e9135"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\History\\Actor\\EsDailyStrategyHistoryCommandActor.cs",
+      "Sha256": "adc14fb42ba7d99263158e77d45310e001d9856783aab5d0e37223e48d7e26dc"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\EsDailyEntryRules.cs",
+      "Sha256": "a9777cf4f2ff94c99c0fd3b3d17cc754f316717451672b33e1d070f2ab1f2391"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests\\SnapshotAdapterFixture.cs",
+      "Sha256": "504e727e1c63125c3735082f47998364bea004c42a29b45265680a5f2ee79aa9"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\EsDailyPriceVolume.cs",
+      "Sha256": "f7be2e3d67adbb6e2c3d37c093c2bd0eb20dd2cfda1bb0cb0c7f1e83e4e969f0"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\EsDailyNativeCommandFactory.cs",
+      "Sha256": "1c9b1b1aa83bbcd69b4a4d4a497cb33b4dfc9ae1ca014436e6907cf3084a106f"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests\\SnapshotRiskAdapterTests.cs",
+      "Sha256": "e653c8253b7932faa6166d55ea5cae9e7019380e79a79500fc2e92324018dd4d"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\Query\\EsDailyStrategyQueryActor.cs",
+      "Sha256": "489806458d58ac55a4fabbf301b26f0a7fce0c55cd81cfc538d2723157e36e8f"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\EsDailyExitFrameCursor.cs",
+      "Sha256": "f9b8d949845f5b0616df6d0e972a6ede29b25fd9b012f53cea60b1f38d677f8f"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\EsDailySnapshotStages.cs",
+      "Sha256": "190afdbc816212c3a7fdcfca2202aad3e36fc9f5c0671a2558617fb3d1cfa8f0"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\EsDailySourceReadStore.cs",
+      "Sha256": "db643ebb53c513a70a69818afeb841848ec8c429e59ee215a9a4d598bc43c72b"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\History\\EsDailyHistoryCalculations.cs",
+      "Sha256": "340addc46719b7ad77ad78df80c65e59740e6bada8a15a4c8e35ae2ccf8ec8df"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\History\\CalculateEsDailyGuard.cs",
+      "Sha256": "dce2855385f90e9143085adc243e50ea7fdcac55d77b496380d67b08637f489b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests\\SnapshotMarketAdapterTests.cs",
+      "Sha256": "a1907fd35f542854707539644230f70b8793c47248390a7d0fd8ee627ba33c53"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests\\SnapshotSemanticFixture.cs",
+      "Sha256": "fb9ed17ba9662aaa6873efbc136de0847a7e8f450e246acb970580904dd27b06"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\Snapshots\\Financial\\EsDailyHandoffCapability.cs",
+      "Sha256": "84021f37a6bef9c07497e7a76e0ae11888aab60d123d55b6e05d72eb7e460130"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\Session\\EsDailyPositionMonitorDispatch.cs",
+      "Sha256": "4adec1faaa9825f9df80cfe435d8a344e006f4e45a2b165d1bba39b6770980ab"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests\\SnapshotAdapterFixture.Configuration.cs",
+      "Sha256": "0e46a895d9818929c0b9c03fe9636d9a8820da3edbd8e666568114f0345b136e"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\History\\AcceptEsDailyHistorySession.cs",
+      "Sha256": "73b4520e497669d44fe910a244c76dcc69194196bac7178e48c270414840dc6d"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\Snapshots\\Financial\\IEsDailySnapshotPostDecisionHandoff.cs",
+      "Sha256": "acfd30ab09da083ed3bcb8b6b47dde127a83ed7febfc188bc761d9f7469cfaf4"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\EsDailyOpeningMonitorHandoff.cs",
+      "Sha256": "adec6195b6ec47be465ae728a695e36abe3e161511d8504763238be108187d1e"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\EsDailyProjectorReliability.cs",
+      "Sha256": "20021cc1579ec1bb2c54a7a59b231007e87225dde7a912c0d464763268677f43"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\History\\Actor\\EsDailyStrategyHistoryCommandContext.cs",
+      "Sha256": "b556596914a4d8a93ade6048421b8660ed745d17d6bd313ee1a19240e790c52e"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests\\SnapshotRiskFixture.cs",
+      "Sha256": "4332c8b232845afc62493ea4f81a38e2128af8f59735dd8de2cf24e68cc6b20e"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\EsDailyFrozenRegime.cs",
+      "Sha256": "b29a0862b9142286956f6ce4341509374ee58b3d3ab72354b6eab64b5a36272b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests\\SnapshotEconomicBoundaryMatrixTests.cs",
+      "Sha256": "78cb09275ecb522c1ac889055b94d49df61b701d613561e486f7ae60a222e44f"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets\\EsDailySnapshotOpeningHandoff.cs",
+      "Sha256": "cb2e1d950a1ad39691a0c1494ac3b312f94ef16ef74053a514335ec677af8407"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests\\SnapshotApplicabilityBoundaryTests.cs",
+      "Sha256": "5730406fc331953ae3b85dbfc687ca7db89f9c334a110ebdbef6da805a6db9ec"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\EsDailySnapshotEconomicRules.cs",
+      "Sha256": "371041416f59199219c8e85f7d0d30a7330d9bd3831bfb51f02fbeff22e4952c"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests\\SnapshotEconomicTests.cs",
+      "Sha256": "a1fec201c2296272baa2032e152d335815a8423f711bb40d1afa525ad791c990"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\Session\\EsDailyHistorySessionHandoff.cs",
+      "Sha256": "e4aa712104fb33f15a4bb28b89ccf457ae3b1608cd127032a443236954cc5bb9"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\History\\EsDailyHistoryStateRepository.cs",
+      "Sha256": "98a8fbf205c8e6d7b4aa1cac571943adb7906cf794def9d7b13317a9c78e5962"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\Session\\Actor\\EsDailyStrategySessionCommandContext.cs",
+      "Sha256": "bdb2ae52efc3236188c04d92ae01b3c4de9d3d282a87ed6c59cec579d56c49cb"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\EsDailyDecisionSourceVerifier.cs",
+      "Sha256": "33f10b96fe724800ae08eca2544650a540d219e652e8c7290656b9d50573a67a"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests\\SnapshotLazyEconomicInputsTests.cs",
+      "Sha256": "7c26ed8616a8668540232800d052d153dc2e7a8f384f030cc5216e8b98502bab"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\Session\\EsDailySessionCalculation.cs",
+      "Sha256": "f00ae1782c8d058c6f6a08767913d7addba53780490daa7a350a593b3212c496"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\History\\EsDailyHistoryReceiptVerifier.cs",
+      "Sha256": "4f1b53013d72761e8680a1a2eda3fae3b145335fa04eb5975182c195c31fa4ab"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests\\SnapshotAdapterFixture.Native.cs",
+      "Sha256": "38ac1e663b7f71994f0850c1fc76d1e3c07a14580d4ad00198f180e5004d1331"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\Session\\EsDailyOpeningDispatch.cs",
+      "Sha256": "590e33538598323f7af812dd6b5c88346769cea5f9219a4001b94087734b77b9"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\Session\\EsDailySessionCommands.cs",
+      "Sha256": "d64d8d967ea1921aedeb07ff48f55a8531ae3545f6889caf88978a1401df123a"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\EsDailyCalculations.cs",
+      "Sha256": "a75a4c3601d6bc4deb8e248d0eebc0dcace3fab1787551250d9e22963caa1a8a"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests\\SnapshotStopArithmeticTests.cs",
+      "Sha256": "80435ab1e60161379fe16a9536a33058ec32bb3266ec4bf8076b075422922756"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily\\EsDailyCapacitySettlementService.cs",
+      "Sha256": "1ed3e369e6acc8f108cb4142c84886cdbd7126c0e333b52269da0392f0da4f94"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests\\SnapshotCompositionAdapterTests.cs",
+      "Sha256": "550397b04d1a55abe2880bf4fa06fdabf19da357946be1d9b459056e14f8841f"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets\\EsDailySnapshotOpeningPreparation.cs",
+      "Sha256": "bfe72ff442e5e90fb1bfd235ece607c1647d9776e41e50536e76388c22a70edf"
+    }
+  ],
+  "SupportingTestSources": [
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterEsDailySnapshotWorkflow.cs",
+      "Sha256": "f1ce7be93d026c257172eb562c268f55dcd2ada1698f1e75a065f907b69bd950"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests/SharedWorkflowCompositionQualificationTests.cs",
+      "Sha256": "25c2e290dc8ebebce5307e2ffbeb9f5f9488505b397197e995ef4c223f245524"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests/SnapshotSingleActorCompatibilityTests.cs",
+      "Sha256": "af60b3a68ab211b9e41332d36b4050492b2a01d0ac5e2d62b5473ffb38fbd3ba"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests/Sp07OpeningBoundaryTests.cs",
+      "Sha256": "03f5a558f2af6947db9da5661a246a7de4c023efa2bc64008e4f31718581d3ad"
+    }
+  ],
+  "CompiledOwners": [
+    {
+      "OriginalOutputPath": "TomasAI.IFM.Domain.Trade/bin/Debug/net11.0/TomasAI.IFM.Domain.Trade.dll",
+      "ActualConsumedTestCopy": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests\\bin\\Debug\\net11.0\\TomasAI.IFM.Domain.Trade.dll",
+      "Sha256": "929b3cdbef6584bde67f0ddba1c11dd1be1342c671fb06d9422f85bebd188434",
+      "RetainedCopy": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp05\\component-closure-v2\\compiled\\TomasAI.IFM.Domain.Trade.dll"
+    },
+    {
+      "OriginalOutputPath": "TomasAI.IFM.Application.Api.Server.Core/bin/Debug/net11.0/TomasAI.IFM.Application.Api.Server.Core.dll",
+      "ActualConsumedTestCopy": "TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Api.Server.Core.dll",
+      "Sha256": "3f5a99bf7851fc2a7a59348114ef332f35038e76466a098bba130061c0934671",
+      "RetainedCopy": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp05\\component-closure-v2\\compiled\\TomasAI.IFM.Application.Api.Server.Core.dll"
+    }
+  ],
+  "Receipts": [
+    {
+      "Path": ".artifacts/sp16/test-results/sp05-sp06-current-final.trx",
+      "Sha256": "721ac73451ab200ef02575e7f11576e9f7bcdb9c0d27f66e7f34d20fbf6ebb92"
+    },
+    {
+      "Path": ".artifacts/sp16/test-results/sp05-original-helpers-current.trx",
+      "Sha256": "acd76d1308d03be0440453e515c16c2f7fadc011e7b88c91a26aae25204e1619"
+    },
+    {
+      "Path": ".artifacts/sp16/test-results/sp05-sp07-current-source-boundary.trx",
+      "Sha256": "e968549e69ec24645d7918f42b24e5cc462576ab9ba5fc612d9ca3460ed38808"
+    },
+    {
+      "Path": ".artifacts/sp16/sp05-sp06-current-component-sources.json",
+      "Sha256": "5cc9c9a8e362df85eb69ca61a26fa50f65fc248c19b6d017bc9f30df7ef4a940"
+    },
+    {
+      "Path": ".artifacts/sp16/sp05-sp07-current-source-boundary-evidence.json",
+      "Sha256": "468cc590606581c9ed0c8d358400571cd3bd9fdbdc489deb83e0930b70973f66"
+    },
+    {
+      "Path": ".artifacts/sp05/SP05-SP06-qualification-matrix.md",
+      "Sha256": "31c5c6a42801e40aa4a701a40e1e81732ff35967f8e9284f534f8e375bf7148c"
+    }
+  ],
+  "DevelopmentStarted": false,
+  "FullLifecycleTestsRun": false,
+  "BootstrapQualified": false,
+  "IntegratedWorkerQualified": false,
+  "FinancialExecutionQualified": false,
+  "PreservedBaselines": [
+    "DR1",
+    "SB1"
+  ],
+  "Limits": [
+    "SP05/SP06 shared operator and process-local coordination scope only.",
+    "SP07 actual nonfinancial binding/effect proof and actual financial execution retain independent gates.",
+    "SP09b/SP11a/SP10 integration and SP16 observed source ownership are not passed here.",
+    "Compiled owners retained from exact matching consumed Core test copies; concurrent later project outputs are separate builds."
+  ]
+}

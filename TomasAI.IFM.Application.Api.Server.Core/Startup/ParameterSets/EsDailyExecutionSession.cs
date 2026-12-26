@@ -144,6 +144,9 @@ public sealed class EsDailyExecutionSession : IAsyncDisposable
                 store.CommitAsync(grant.Lane, events, publishCommitted, ct), session.lifetime.Token);
             if (!session.actor.RestorePreparedHistory(checkpoint, [], state.Revision, session.permit).Success)
                 throw new InvalidOperationException("ES_DAILY.OWNER_RESTORE_FAILED");
+            checkpoint = await EsDailyGrantRecoveryCheckpoint.PrepareAsync(grant,state,clock.GetUtcNow().UtcDateTime,
+                recovery.ReadRetirementAsync,async (command,ct)=>{session.Control(command);await session.FlushAsync(ct).ConfigureAwait(false);},
+                ct=>store.LoadAsync(grant.Lane,ct),token).ConfigureAwait(false);
             var evidence = await recovery.CaptureFromCurrentOwnerAsync(grant, attempt,
                 profile.BrokerRecoveryMaximumRecords, checkpoint, token).ConfigureAwait(false);
             session.OwnerEpoch = evidence.BrokerOwnerEpoch;

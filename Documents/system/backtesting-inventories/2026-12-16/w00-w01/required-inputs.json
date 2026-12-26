@@ -1,0 +1,110 @@
+{
+  "Version": 1,
+  "Status": "ConditionalInitialRoster_NotAcceptedCaseSchema",
+  "Inputs": [
+    {
+      "Component": "configuration",
+      "Required": [
+        "Published effective profile versions",
+        "Assignments and activation eligibility",
+        "Provider provenance"
+      ],
+      "ExactPublishedVersionResolved": false
+    },
+    {
+      "Component": "session-contracts",
+      "Required": [
+        "Session calendar and timezone",
+        "Qualified ES and front/next VX identities",
+        "Ticks, multipliers and session boundaries"
+      ],
+      "ExactPublishedVersionResolved": false
+    },
+    {
+      "Component": "market-ingress",
+      "Required": [
+        "Ordered market events with causal timestamps",
+        "History archives and seed cutoff",
+        "Declared synthetic provenance"
+      ],
+      "ExactPublishedVersionResolved": false
+    },
+    {
+      "Component": "analytics",
+      "Required": [
+        "Required frame/horizon bars",
+        "EMA/ADX/DI/ATR/RSI/MACD/Bollinger and derived metrics per selected policy",
+        "Validated warmup observation counts"
+      ],
+      "ExactPublishedVersionResolved": false
+    },
+    {
+      "Component": "workflow-preparation",
+      "Required": [
+        "Parameter runtime generation",
+        "Regime and market-condition profiles",
+        "Economic calendar",
+        "Strategy catalog and deployment/selection assignments"
+      ],
+      "ExactPublishedVersionResolved": false
+    },
+    {
+      "Component": "iti-workflow",
+      "Required": [
+        "Real ITI trigger events",
+        "Normal stage evidence and expiry rules",
+        "No readiness-to-NoTrade masking"
+      ],
+      "ExactPublishedVersionResolved": false
+    },
+    {
+      "Component": "portfolio-single-actor",
+      "Required": [
+        "Fresh fund/account state and ledger",
+        "Margin/risk configuration",
+        "Authoritative reservations and receipts"
+      ],
+      "ExactPublishedVersionResolved": false
+    },
+    {
+      "Component": "execution-and-recovery",
+      "Required": [
+        "Execution fills and price path",
+        "Durable orders/fills/ledger/publication",
+        "Reconciliation and close evidence"
+      ],
+      "ExactPublishedVersionResolved": false
+    },
+    {
+      "Component": "market-outlook-ui",
+      "Required": [
+        "Normal ES/VX chart histories and live values",
+        "Normal Outlook snapshots and captions",
+        "Append-only console notices and attributable end states"
+      ],
+      "ExactPublishedVersionResolved": false
+    },
+    {
+      "Component": "timer-effect-ownership",
+      "Required": [
+        "Logical timer ordering and pending obligations",
+        "External-effect deny/allow ownership",
+        "Storage, subscription and recovery boundaries"
+      ],
+      "ExactPublishedVersionResolved": false
+    }
+  ],
+  "Rules": [
+    "Resolve selected effective policy first; not every possible indicator/options API is required by every case.",
+    "Daily, Weekly and Monthly preparation demands and corresponding warmup must be resolved from enabled configuration.",
+    "Pin all data/config identities and causal availability; never supply future records to satisfy readiness.",
+    "Reuse only compatible immutable history; trading state and durable financial records remain fresh per attempt.",
+    "Opening and closing expectations must be independently derived from actual durable source facts."
+  ],
+  "Unresolved": [
+    "Published profile and strategy assignment version IDs",
+    "Full multi-horizon/contract data closure",
+    "Native API and subscription contract coverage",
+    "Effective external provider configuration"
+  ]
+}

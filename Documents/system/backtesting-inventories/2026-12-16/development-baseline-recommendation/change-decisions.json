@@ -1,0 +1,413 @@
+{
+  "Version": 1,
+  "ReferenceId": "DR1-faa42a0360e0",
+  "Counts": {
+    "DEFER_OUTSIDE_REFERENCE": 22,
+    "KEEP_FROZEN_REVIEW_VERSION": 18,
+    "REJECT_BASELINE_CHANGE": 3
+  },
+  "Files": [
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/MarketOutlookConsolePublisher.cs",
+      "CurrentSha256": "391c8e03dc2a6c5fc057e5eabc9de340484fc14af0040b15023cee4abe1c35b2",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": "6b51c6d3192520cdb1d69f72f306506c481794f7",
+      "SelectedOrigin": "HEAD",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.Monitor.cs",
+      "CurrentSha256": "7a457125cd269e0de260e8244f7ea4115f67a6fb55a405ab53993369f8f999e1",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Exact reservation/outcome/grant reads and bounded pages remove the lifetime 100000-event ceiling.",
+      "SelectedContentId": "7a457125cd269e0de260e8244f7ea4115f67a6fb55a405ab53993369f8f999e1",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailyPaperOwner.Monitor.cs",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.cs",
+      "CurrentSha256": "81bcaebf772b7ea31b247b8c052026b49a5f7cee3f8d6fb5f0151e616df45230",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Financial receipt durability and pending-output ownership; real-time intent stays disposable.",
+      "SelectedContentId": "81bcaebf772b7ea31b247b8c052026b49a5f7cee3f8d6fb5f0151e616df45230",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailyPaperOwner.cs",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperRoute.cs",
+      "CurrentSha256": "354dd665b5c2baf3805778c5823f36a15e8456bd9701be06eacbced888995ca8",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Financial receipt durability and pending-output ownership; real-time intent stays disposable.",
+      "SelectedContentId": "354dd665b5c2baf3805778c5823f36a15e8456bd9701be06eacbced888995ca8",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailyPaperRoute.cs",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySubscriptionOwnershipVerifier.cs",
+      "CurrentSha256": "5328eb19a56de4a256c3e512d9651b35df88aabffb49870ecb0f869e7c0d602d",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Exact reservation/outcome/grant reads and bounded pages remove the lifetime 100000-event ceiling.",
+      "SelectedContentId": "5328eb19a56de4a256c3e512d9651b35df88aabffb49870ecb0f869e7c0d602d",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailySubscriptionOwnershipVerifier.cs",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/BacktestingOutlookProjectionTests.cs",
+      "CurrentSha256": "9a2452a389a411e05ab84e0f2a4bd34dc1a411a3fb3ecb4b47630c54a42019d9",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": null,
+      "SelectedOrigin": "Excluded untracked addition",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/HappyWorkflowQualificationTests.cs",
+      "CurrentSha256": "b4165adf8f9ce87113370071ba5ed3f6f16708ff50aeab1cc52efe130e2728f2",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": null,
+      "SelectedOrigin": "Excluded untracked addition",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/ReplayMarketOutlookConsoleCompositionTests.cs",
+      "CurrentSha256": "96e17b157e9dbcbb42f5283513441b3c7d4482b5fff273d58f7545551c43001a",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": null,
+      "SelectedOrigin": "Excluded untracked addition",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/ReplayVxMarketHistoryTests.cs",
+      "CurrentSha256": "b1e4a5a70dea539a4f80fef8aa16344a34d7cffcc69cfc6524f59c6fa5eba8e6",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": null,
+      "SelectedOrigin": "Excluded untracked addition",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/SingleActorSubscriptionOriginalSourceTests.cs",
+      "CurrentSha256": "e09577cc9733ec282f4dec43f2160e4cb6926b5f3e72079a5c3cc310651c9122",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Exact reservation/outcome/grant reads and bounded pages remove the lifetime 100000-event ceiling.",
+      "SelectedContentId": "e09577cc9733ec282f4dec43f2160e4cb6926b5f3e72079a5c3cc310651c9122",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Application.Backtesting.RunHost.UnitTests\\SingleActorSubscriptionOriginalSourceTests.cs",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/BacktestingMarketOutlookWire.cs",
+      "CurrentSha256": "ab828dbfe35b33fac0c46993cdb2bad243cb44492c2a294bf6ade60e39441841",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": null,
+      "SelectedOrigin": "Excluded untracked addition",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/BacktestingReadonlyPublications.cs",
+      "CurrentSha256": "ce75543305c505b1c874d9df9824286b7368afd1a7040e6a733c2fb73cbc48a3",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": "bffdd8d70bb698c0a085e1d1047e32f4e4037103",
+      "SelectedOrigin": "HEAD",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/Charts/BacktestingChartComposition.cs",
+      "CurrentSha256": "bc2efa608d456c9190b41ff18975662b119edba5dff2c766a1e49bc211865aea",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": "375335e17057a59959a4eed2baf86afa3916e3e2",
+      "SelectedOrigin": "HEAD",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/Charts/BacktestingMarketChartProjectionReader.cs",
+      "CurrentSha256": "06644093aeefa8370f7d6a8aedfe286b8affc5a5e9e15b7b3dff7647a11c5022",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": "fff1b6c70fbfa7d87e4bbae210d288bbc4ff23b5",
+      "SelectedOrigin": "HEAD",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "CurrentSha256": "745633146deeb837733b8b2595d7454ff0d3c231e4b580f2c7d5f660519c8f5f",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": "3eba2b02c8802a9e73d8f0c009ff3a37c1431099",
+      "SelectedOrigin": "HEAD",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationPreset.cs",
+      "CurrentSha256": "84d5ac02f168ef1817cff17a9f13ba96be4912e0893c27ce502333c08193c63b",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": "1bca748a20b273b274a6d1805e3496eec9f8e002",
+      "SelectedOrigin": "HEAD",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayHappyWorkflowQualification.cs",
+      "CurrentSha256": "de1c6004978ecf51678a0aedf603bb8216dd00a4ab5d88ee1c571a65cf4a1477",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": null,
+      "SelectedOrigin": "Excluded untracked addition",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayMarketOutlookConsoleComposition.cs",
+      "CurrentSha256": "35cc35aa32d8bf97e9aac7dcacd48b3dc18c2e7a0d072b1d8f38a9365c75167e",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": null,
+      "SelectedOrigin": "Excluded untracked addition",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayVxMarketHistory.cs",
+      "CurrentSha256": "0cbcfda9121a34a6a7d277a11e4b490dc5f756628dce1c2e76a961a9bfc25113",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": null,
+      "SelectedOrigin": "Excluded untracked addition",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayWorkerRun.cs",
+      "CurrentSha256": "82834e137a9849098f61d42dbad7f8869b821fcd3f8227a03faf696fa800dcc0",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": "3d0f75448d6bbb70ac55ceb4a5c46bf5eb05e39f",
+      "SelectedOrigin": "HEAD",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/Model/StrategyWorkflowStageReasons.cs",
+      "CurrentSha256": "d549a39ccee176994bdf8b361fc5caaa86d6d9cebbcbb045fc098c0d47d19214",
+      "Action": "REJECT_BASELINE_CHANGE",
+      "Rationale": "Missing required configuration must remain a failure; a NoTrade mapping/test would hide the preparation defect.",
+      "SelectedContentId": "2ee834188c25d680b26dab8e13a07b58ac11640a",
+      "SelectedOrigin": "HEAD",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Portfolio.UnitTests/Execution/EsDailyExecutionHistoryTests.cs",
+      "CurrentSha256": "de3c0415d369fcf0709572b48e8722167b98df7469e490249723425902cf3e26",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Exact reservation/outcome/grant reads and bounded pages remove the lifetime 100000-event ceiling.",
+      "SelectedContentId": "de3c0415d369fcf0709572b48e8722167b98df7469e490249723425902cf3e26",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Portfolio.UnitTests\\Execution\\EsDailyExecutionHistoryTests.cs",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Portfolio/Execution/EsDaily/Persistence/EsDailyExecutionEventStore.cs",
+      "CurrentSha256": "2afcb815b9e50dbc27da63b3168f00e5905454020bf357ba492aa829eea4839e",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Exact reservation/outcome/grant reads and bounded pages remove the lifetime 100000-event ceiling.",
+      "SelectedContentId": "2afcb815b9e50dbc27da63b3168f00e5905454020bf357ba492aa829eea4839e",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Portfolio\\Execution\\EsDaily\\Persistence\\EsDailyExecutionEventStore.cs",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade.UnitTests/RealtimeDelivery/WorkflowPublicationRecoveryTests.cs",
+      "CurrentSha256": "e1798169e94fd7c759f2cf4e2ba1684cf349fa270625020cc79b292707811759",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Financial receipt durability and pending-output ownership; real-time intent stays disposable.",
+      "SelectedContentId": "e1798169e94fd7c759f2cf4e2ba1684cf349fa270625020cc79b292707811759",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Trade.UnitTests\\RealtimeDelivery\\WorkflowPublicationRecoveryTests.cs",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade.UnitTests/RealtimeDelivery/WorkflowReadinessOutcomeTests.cs",
+      "CurrentSha256": "5187c9d2a7a2adc38580ce34a210e8594e79c92f38905957a871d355974547ce",
+      "Action": "REJECT_BASELINE_CHANGE",
+      "Rationale": "Missing required configuration must remain a failure; a NoTrade mapping/test would hide the preparation defect.",
+      "SelectedContentId": null,
+      "SelectedOrigin": "Excluded untracked addition",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/Actor/IIntrinsicTimeStrategyWorkflowCommandContext.cs",
+      "CurrentSha256": "43aea46477cefa1cef6f824b3d6d4c53ff46af738a4f06ad8d550b1c1c015f5b",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Financial receipt durability and pending-output ownership; real-time intent stays disposable.",
+      "SelectedContentId": "43aea46477cefa1cef6f824b3d6d4c53ff46af738a4f06ad8d550b1c1c015f5b",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Command\\Actor\\IIntrinsicTimeStrategyWorkflowCommandContext.cs",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/Actor/IntrinsicTimeStrategyWorkflowCommandContext.cs",
+      "CurrentSha256": "b98661302b1211534763fb0a1ab017f625962afbed06cf84c69ca3cb30c7afd1",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Financial receipt durability and pending-output ownership; real-time intent stays disposable.",
+      "SelectedContentId": "b98661302b1211534763fb0a1ab017f625962afbed06cf84c69ca3cb30c7afd1",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Command\\Actor\\IntrinsicTimeStrategyWorkflowCommandContext.cs",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/ExecuteIntrinsicTimeStrategyWorkflow.cs",
+      "CurrentSha256": "3c6b10cd804556892d6dcb484c6946ab6c3e6a67d62c80ff0adab5ce66bb09e4",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Financial receipt durability and pending-output ownership; real-time intent stays disposable.",
+      "SelectedContentId": "3c6b10cd804556892d6dcb484c6946ab6c3e6a67d62c80ff0adab5ce66bb09e4",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Command\\ExecuteIntrinsicTimeStrategyWorkflow.cs",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/FailRegimeDiscovery.cs",
+      "CurrentSha256": "bf1fe432daf32588a0f439073803d0e511d064c4aa1e4d231dd8fe2e49d30e3b",
+      "Action": "REJECT_BASELINE_CHANGE",
+      "Rationale": "Missing required configuration must remain a failure; a NoTrade mapping/test would hide the preparation defect.",
+      "SelectedContentId": "0b56e70d0b9bc4efeb44e4cdb2c28a90961dfa37",
+      "SelectedOrigin": "HEAD",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/RedispatchCurrentStrategyPipeline.cs",
+      "CurrentSha256": "37eef0063c6594014b9aedafb616633e9c437bd5c3b10257b253d0a25d0f711f",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Financial receipt durability and pending-output ownership; real-time intent stays disposable.",
+      "SelectedContentId": "37eef0063c6594014b9aedafb616633e9c437bd5c3b10257b253d0a25d0f711f",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Command\\RedispatchCurrentStrategyPipeline.cs",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/Actor/IEsDailySubmissionRoute.cs",
+      "CurrentSha256": "f22fa155b5a65dc8309517456cfcf506a7629503b5ce7829aa113f8e39b374a9",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Financial receipt durability and pending-output ownership; real-time intent stays disposable.",
+      "SelectedContentId": "f22fa155b5a65dc8309517456cfcf506a7629503b5ce7829aa113f8e39b374a9",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Realtime\\Actor\\IEsDailySubmissionRoute.cs",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/WorkflowPublicationDelivery.cs",
+      "CurrentSha256": "a4eecb6929f43291c0b0fe2257c7a7fcea34c2e6bfd1588b02b3b30a6440ffa9",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Financial receipt durability and pending-output ownership; real-time intent stays disposable.",
+      "SelectedContentId": "a4eecb6929f43291c0b0fe2257c7a7fcea34c2e6bfd1588b02b3b30a6440ffa9",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Realtime\\WorkflowPublicationDelivery.cs",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Rust.eGui/src/backtesting/observation.rs",
+      "CurrentSha256": "68f4f4ea9c1a33dbaf3c5b3bc62ebc4320f392c838f4b218d16f153829d6b4c6",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": "52510de06af1291dd8b1a831638ab7a8ccddeb13",
+      "SelectedOrigin": "HEAD",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Rust.eGui/src/main.rs",
+      "CurrentSha256": "052d90662886adb82aa23309b48a022edfcd9341f9910c484b9af82ba1c101ad",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": "8b627f781268ed97464b66da65d404c67f3abf31",
+      "SelectedOrigin": "HEAD",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Rust.eGui/src/strategy/strategy_workspace.rs",
+      "CurrentSha256": "45df1ebab1f02b68fc11c231e501b76bec93f6ea6b8bb16c1bc4628519dcbbd3",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": "d40f20ddace4b9eb4ceb44232399989643aab9bc",
+      "SelectedOrigin": "HEAD",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "scripts/Backtesting/Collect-BacktestingApplicationOriginals.py",
+      "CurrentSha256": "21a970f201278cab37f3922c7ab7d77766fc566e2175c4044054735af3a591f4",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": "798b7b0e54143477d33f36608a772a4681941193",
+      "SelectedOrigin": "HEAD",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "scripts/Backtesting/New-QualificationAttempt.ps1",
+      "CurrentSha256": "04742014da871556b9354943014100a183964b611807bc5dfa7b92fcd2c7e253",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Preserve interrupted-attempt evidence and existing financial suite orchestration; retain the pre-UI-gate version.",
+      "SelectedContentId": "04742014da871556b9354943014100a183964b611807bc5dfa7b92fcd2c7e253",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\scripts\\Backtesting\\New-QualificationAttempt.ps1",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "scripts/Backtesting/Prepare-ReplayVxCompanion.py",
+      "CurrentSha256": "43e529252073722c0ab7071df09e9cc025ffc23925b3bbf612f06e37996a766d",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": null,
+      "SelectedOrigin": "Excluded untracked addition",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "scripts/Backtesting/Verify-AfternoonLifecycles.ps1",
+      "CurrentSha256": "5d717cefe17c2f5dd72f7ab330b69d10887e5f26a74ffff4c8f9dabd54ddc560",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Preserve interrupted-attempt evidence and existing financial suite orchestration; retain the pre-UI-gate version.",
+      "SelectedContentId": "08ae2eb06ea33b4eb4dee7609192b1c0911d088930a1208883cdf2cf3e9bcf25",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\scripts\\Backtesting\\Verify-AfternoonLifecycles.ps1",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "scripts/Backtesting/Verify-EightSingleActorLifecycles.ps1",
+      "CurrentSha256": "ec4aebe2051fa9180df52a454812cd0baea6ecbccfba537ce3df551ecf801f63",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Preserve interrupted-attempt evidence and existing financial suite orchestration; retain the pre-UI-gate version.",
+      "SelectedContentId": "5d65fd6f58e418cc86fb39ec6719809bd2eee222dd9f2be5cff7c6aefbb4d43a",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\scripts\\Backtesting\\Verify-EightSingleActorLifecycles.ps1",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "scripts/Backtesting/Verify-HappyWorkflowUi.py",
+      "CurrentSha256": "e3f3e41f0eb708d19c318539ddffd0ace720650d3690e1a8532508752d4482d2",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": null,
+      "SelectedOrigin": "Excluded untracked addition",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "scripts/Backtesting/tests/test_qualification_attempt.py",
+      "CurrentSha256": "1358989b49966c3da7abda793e297293cb6e4e4272dacb4159019418dfb6d1c7",
+      "Action": "KEEP_FROZEN_REVIEW_VERSION",
+      "Rationale": "Preserve interrupted-attempt evidence and existing financial suite orchestration; retain the pre-UI-gate version.",
+      "SelectedContentId": "1358989b49966c3da7abda793e297293cb6e4e4272dacb4159019418dfb6d1c7",
+      "SelectedOrigin": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\scripts\\Backtesting\\tests\\test_qualification_attempt.py",
+      "ApplicationFilesChanged": false
+    },
+    {
+      "Path": "scripts/Backtesting/tests/test_vx_companion.py",
+      "CurrentSha256": "004a1963acc70fd7df3ddb8f63a4a51dede0e06d5c0f09a9f66dd4e00621b4e4",
+      "Action": "DEFER_OUTSIDE_REFERENCE",
+      "Rationale": "Preserve for W02/W04/W05/W09/W10/W11 review; useful UI/data transport intent is not qualified development parity. No deletion recommended.",
+      "SelectedContentId": null,
+      "SelectedOrigin": "Excluded untracked addition",
+      "ApplicationFilesChanged": false
+    }
+  ],
+  "ExactMixedFiles": [
+    {
+      "Path": "scripts/Backtesting/Verify-AfternoonLifecycles.ps1",
+      "Recommendation": "Use entire verified frozen review version, excluding later happy-UI gates",
+      "FrozenSha256": "08ae2eb06ea33b4eb4dee7609192b1c0911d088930a1208883cdf2cf3e9bcf25",
+      "CurrentSha256": "5d717cefe17c2f5dd72f7ab330b69d10887e5f26a74ffff4c8f9dabd54ddc560"
+    },
+    {
+      "Path": "scripts/Backtesting/Verify-EightSingleActorLifecycles.ps1",
+      "Recommendation": "Use entire verified frozen review version, excluding later happy-UI gates",
+      "FrozenSha256": "5d65fd6f58e418cc86fb39ec6719809bd2eee222dd9f2be5cff7c6aefbb4d43a",
+      "CurrentSha256": "ec4aebe2051fa9180df52a454812cd0baea6ecbccfba537ce3df551ecf801f63"
+    }
+  ],
+  "RejectDoesNotMeanDeleteNow": true
+}

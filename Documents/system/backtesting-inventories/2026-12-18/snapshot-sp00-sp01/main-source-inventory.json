@@ -1,0 +1,447 @@
+{
+  "Schema": "IFM.SnapshotPlan.SourceInventory.v1",
+  "CapturedAtUtc": "2026-12-19T01:02:51.3591098Z",
+  "Root": "C:/repos/IFM",
+  "Head": "5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+  "Branch": "main",
+  "StatusRecords": 144,
+  "NonDocumentationRecords": 62,
+  "TrackedChanged": 35,
+  "Untracked": 27,
+  "Files": [
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Domain/RegisterPortfolioFinancialServices.cs",
+      "Length": 5905,
+      "Sha256": "a6958c1b828f4fd364d0a66745f7415d6f9f61a4ad542352d4f54a611a1b4434",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/EmaRegimeWarmupService.cs",
+      "Length": 10199,
+      "Sha256": "f97cc947c0f689b7cd93cac0e60f78fa16d3a97a7707ff9bda7694348b8b3ca3",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/MarketOutlookConsolePublisher.cs",
+      "Length": 6419,
+      "Sha256": "391c8e03dc2a6c5fc057e5eabc9de340484fc14af0040b15023cee4abe1c35b2",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Middleware/ApiRequestPipeline.cs",
+      "Length": 13490,
+      "Sha256": "0fab9e119b9131b936399dc4cbd3ea7ed6c5b472dfca7f0bdd54cbeb892dcf13",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyDeploymentEffects.cs",
+      "Length": 23977,
+      "Sha256": "5fc689675dfad262afc7d6502e7663f81d4729e89f1f00deef9be751f5919e77",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionSession.cs",
+      "Length": 19012,
+      "Sha256": "0427b6e6e6a12eab151161a303f6b354633bb095344e40bd38f0f529cddcc584",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.Monitor.cs",
+      "Length": 14925,
+      "Sha256": "7a457125cd269e0de260e8244f7ea4115f67a6fb55a405ab53993369f8f999e1",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.cs",
+      "Length": 16681,
+      "Sha256": "81bcaebf772b7ea31b247b8c052026b49a5f7cee3f8d6fb5f0151e616df45230",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperRoute.cs",
+      "Length": 13300,
+      "Sha256": "354dd665b5c2baf3805778c5823f36a15e8456bd9701be06eacbced888995ca8",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySubscriptionOwnershipVerifier.cs",
+      "Length": 3763,
+      "Sha256": "5328eb19a56de4a256c3e512d9651b35df88aabffb49870ecb0f869e7c0d602d",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/SingleActorSubscriptionOriginalSourceTests.cs",
+      "Length": 7449,
+      "Sha256": "e09577cc9733ec282f4dec43f2160e4cb6926b5f3e72079a5c3cc310651c9122",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/BacktestingReadonlyPublications.cs",
+      "Length": 11968,
+      "Sha256": "ce75543305c505b1c874d9df9824286b7368afd1a7040e6a733c2fb73cbc48a3",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/Charts/BacktestingChartComposition.cs",
+      "Length": 5076,
+      "Sha256": "bc2efa608d456c9190b41ff18975662b119edba5dff2c766a1e49bc211865aea",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/Charts/BacktestingMarketChartProjectionReader.cs",
+      "Length": 9827,
+      "Sha256": "06644093aeefa8370f7d6a8aedfe286b8affc5a5e9e15b7b3dff7647a11c5022",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Length": 38999,
+      "Sha256": "745633146deeb837733b8b2595d7454ff0d3c231e4b580f2c7d5f660519c8f5f",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationPreset.cs",
+      "Length": 1392,
+      "Sha256": "84d5ac02f168ef1817cff17a9f13ba96be4912e0893c27ce502333c08193c63b",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayWorkerRun.cs",
+      "Length": 42162,
+      "Sha256": "82834e137a9849098f61d42dbad7f8869b821fcd3f8227a03faf696fa800dcc0",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/Model/StrategyWorkflowStageReasons.cs",
+      "Length": 28826,
+      "Sha256": "d549a39ccee176994bdf8b361fc5caaa86d6d9cebbcbb045fc098c0d47d19214",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/host/Seeding/NativeFuturesSeedReplay.cs",
+      "Length": 39178,
+      "Sha256": "a1f755cf6f10f6b431c0fae65a2b0886118b9268b71f89a8506c99be931c784b",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Domain.Portfolio/Execution/EsDaily/Persistence/EsDailyExecutionEventStore.cs",
+      "Length": 12464,
+      "Sha256": "2afcb815b9e50dbc27da63b3168f00e5905454020bf357ba492aa829eea4839e",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Domain.Portfolio/Execution/EsDaily/Persistence/EsDailySubmissionRecoveryStore.cs",
+      "Length": 16236,
+      "Sha256": "063a39e46776343959766b6f1d43071727d86fef515228987a821ee52317b1ce",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Domain.Trade.UnitTests/RealtimeDelivery/WorkflowPublicationRecoveryTests.cs",
+      "Length": 13469,
+      "Sha256": "e1798169e94fd7c759f2cf4e2ba1684cf349fa270625020cc79b292707811759",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/Actor/IIntrinsicTimeStrategyWorkflowCommandContext.cs",
+      "Length": 2431,
+      "Sha256": "43aea46477cefa1cef6f824b3d6d4c53ff46af738a4f06ad8d550b1c1c015f5b",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/Actor/IntrinsicTimeStrategyWorkflowCommandContext.cs",
+      "Length": 4811,
+      "Sha256": "b98661302b1211534763fb0a1ab017f625962afbed06cf84c69ca3cb30c7afd1",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/ExecuteIntrinsicTimeStrategyWorkflow.cs",
+      "Length": 21840,
+      "Sha256": "3c6b10cd804556892d6dcb484c6946ab6c3e6a67d62c80ff0adab5ce66bb09e4",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/FailRegimeDiscovery.cs",
+      "Length": 12707,
+      "Sha256": "bf1fe432daf32588a0f439073803d0e511d064c4aa1e4d231dd8fe2e49d30e3b",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/RedispatchCurrentStrategyPipeline.cs",
+      "Length": 8870,
+      "Sha256": "37eef0063c6594014b9aedafb616633e9c437bd5c3b10257b253d0a25d0f711f",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/Actor/IEsDailySubmissionRoute.cs",
+      "Length": 747,
+      "Sha256": "f22fa155b5a65dc8309517456cfcf506a7629503b5ce7829aa113f8e39b374a9",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/WorkflowPublicationDelivery.cs",
+      "Length": 12448,
+      "Sha256": "a4eecb6929f43291c0b0fe2257c7a7fcea34c2e6bfd1588b02b3b30a6440ffa9",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.UI.Rust.eGui/src/backtesting/observation.rs",
+      "Length": 12321,
+      "Sha256": "68f4f4ea9c1a33dbaf3c5b3bc62ebc4320f392c838f4b218d16f153829d6b4c6",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.UI.Rust.eGui/src/main.rs",
+      "Length": 76237,
+      "Sha256": "052d90662886adb82aa23309b48a022edfcd9341f9910c484b9af82ba1c101ad",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "TomasAI.IFM.UI.Rust.eGui/src/strategy/strategy_workspace.rs",
+      "Length": 41235,
+      "Sha256": "45df1ebab1f02b68fc11c231e501b76bec93f6ea6b8bb16c1bc4628519dcbbd3",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "scripts/Backtesting/Collect-BacktestingApplicationOriginals.py",
+      "Length": 31276,
+      "Sha256": "21a970f201278cab37f3922c7ab7d77766fc566e2175c4044054735af3a591f4",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "scripts/Backtesting/Verify-AfternoonLifecycles.ps1",
+      "Length": 7213,
+      "Sha256": "5d717cefe17c2f5dd72f7ab330b69d10887e5f26a74ffff4c8f9dabd54ddc560",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": " M",
+      "Path": "scripts/Development/EsDailyBootstrap/Program.cs",
+      "Length": 30106,
+      "Sha256": "6b3d32ce5d85b9839e14279b2e09302506716b8d4d82b5fb5be5035ef6105f49",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Endpoints/EsDailyRolloverEndpoints.cs",
+      "Length": 8126,
+      "Sha256": "0ac72355ce3628d589bde45193835dc9d415c4740f620243d61003e27c13fcf4",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyDevelopmentPreparationGate.cs",
+      "Length": 3865,
+      "Sha256": "a5c5821615f36f9ba4e53930eff169c995190515662d5df2f35f91b273d4170c",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyGrantRecoveryCheckpoint.cs",
+      "Length": 1988,
+      "Sha256": "506daab9bf6544462356f5f4eba204991c5138e415151df8c3c7b425c77f96fe",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/BacktestingOutlookProjectionTests.cs",
+      "Length": 2507,
+      "Sha256": "9a2452a389a411e05ab84e0f2a4bd34dc1a411a3fb3ecb4b47630c54a42019d9",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/HappyWorkflowQualificationTests.cs",
+      "Length": 2840,
+      "Sha256": "b4165adf8f9ce87113370071ba5ed3f6f16708ff50aeab1cc52efe130e2728f2",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/ReplayMarketOutlookConsoleCompositionTests.cs",
+      "Length": 2068,
+      "Sha256": "96e17b157e9dbcbb42f5283513441b3c7d4482b5fff273d58f7545551c43001a",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/ReplayVxMarketHistoryTests.cs",
+      "Length": 1889,
+      "Sha256": "b1e4a5a70dea539a4f80fef8aa16344a34d7cffcc69cfc6524f59c6fa5eba8e6",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/BacktestingMarketOutlookWire.cs",
+      "Length": 1019,
+      "Sha256": "ab828dbfe35b33fac0c46993cdb2bad243cb44492c2a294bf6ade60e39441841",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayHappyWorkflowQualification.cs",
+      "Length": 1749,
+      "Sha256": "de1c6004978ecf51678a0aedf603bb8216dd00a4ab5d88ee1c571a65cf4a1477",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayMarketOutlookConsoleComposition.cs",
+      "Length": 1558,
+      "Sha256": "35cc35aa32d8bf97e9aac7dcacd48b3dc18c2e7a0d072b1d8f38a9365c75167e",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayVxMarketHistory.cs",
+      "Length": 3682,
+      "Sha256": "0cbcfda9121a34a6a7d277a11e4b490dc5f756628dce1c2e76a961a9bfc25113",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.Application.MarketData.Rust.Host.Tests/NativeSparseFiveMinuteSeedTests.cs",
+      "Length": 6431,
+      "Sha256": "7c345ce2a9021ba0a2187663fb13069f0f462c90578734547ac66a3c96bd930f",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.Application.MarketData.Rust.Host.Tests/NativeSparseIntradaySeedTests.cs",
+      "Length": 6461,
+      "Sha256": "a468361ef98f19b9c5dfb88f916aa8e6159346a7278a63385646069c02115c72",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.Domain.Portfolio.UnitTests/Execution/EsDailyExecutionHistoryTests.cs",
+      "Length": 4498,
+      "Sha256": "de3c0415d369fcf0709572b48e8722167b98df7469e490249723425902cf3e26",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.Domain.Trade.UnitTests/RealtimeDelivery/WorkflowReadinessOutcomeTests.cs",
+      "Length": 2660,
+      "Sha256": "5187c9d2a7a2adc38580ce34a210e8594e79c92f38905957a871d355974547ce",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.LivePipeline.IntegrationTests/EmaRegimeWarmupRecoveryTests.cs",
+      "Length": 6432,
+      "Sha256": "911364e2a954aa06e69b0f0530c45779c21997a69d23e61a4db8af46f2380517",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.LivePipeline.IntegrationTests/EsDailyDevelopmentPreparationGateTests.cs",
+      "Length": 10737,
+      "Sha256": "aa55e7c62dc952a241524f248f099a2148276d394a8024d1364ef0436f08de53",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.LivePipeline.IntegrationTests/EsDailyGrantRolloverRecoveryTests.cs",
+      "Length": 5629,
+      "Sha256": "b3400a898fae8ac427302fc7a72d4c201819414c3e31a00f5f775797d15131b9",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "TomasAI.IFM.LivePipeline.IntegrationTests/EsDailyRolloverGuardTests.cs",
+      "Length": 3389,
+      "Sha256": "ed462a8d66024065b4f572859145368299c2af541de1e159f265fb0eea0195ae",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "scripts/Backtesting/New-QualificationAttempt.ps1",
+      "Length": 868,
+      "Sha256": "04742014da871556b9354943014100a183964b611807bc5dfa7b92fcd2c7e253",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "scripts/Backtesting/Prepare-ReplayVxCompanion.py",
+      "Length": 3218,
+      "Sha256": "43e529252073722c0ab7071df09e9cc025ffc23925b3bbf612f06e37996a766d",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "scripts/Backtesting/Verify-EightSingleActorLifecycles.ps1",
+      "Length": 5028,
+      "Sha256": "ec4aebe2051fa9180df52a454812cd0baea6ecbccfba537ce3df551ecf801f63",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "scripts/Backtesting/Verify-HappyWorkflowUi.py",
+      "Length": 5578,
+      "Sha256": "e3f3e41f0eb708d19c318539ddffd0ace720650d3690e1a8532508752d4482d2",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "scripts/Backtesting/tests/test_qualification_attempt.py",
+      "Length": 3511,
+      "Sha256": "1358989b49966c3da7abda793e297293cb6e4e4272dacb4159019418dfb6d1c7",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "scripts/Backtesting/tests/test_vx_companion.py",
+      "Length": 1432,
+      "Sha256": "004a1963acc70fd7df3ddb8f63a4a51dede0e06d5c0f09a9f66dd4e00621b4e4",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "scripts/Development/EsDailyBootstrap/RolloverInspect.cs",
+      "Length": 7228,
+      "Sha256": "95f31459ed5bea981c8aba06c181911a79d402db741dd002ecace703ede9fa6b",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    },
+    {
+      "Status": "??",
+      "Path": "scripts/Development/EsDailyBootstrap/RolloverStage.cs",
+      "Length": 17268,
+      "Sha256": "3ce43d98b92b401b966db8f8b14087f7bae51c0cce801c29c9dbe12b821dffcf",
+      "Disposition": "Preserve_NoAdoptionOrRevert"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "Schema": "IFM.LegacyResearch.SavedReferenceCounts.v1",
+  "Meaning": "Read saved original arrays only. No execution or independent correctness/parity claim.",
+  "Counts": {
+    "es-morning-bear-atr10-dd2000-two-raw-years-v1/all-paths.json": {
+      "None": 83,
+      "DD2000": 83
+    },
+    "es-morning-bear-atr10-dd2000-two-raw-years-v1/accepted-trades.json": {
+      "None": 67,
+      "DD2000": 73
+    },
+    "es-four-strategy-morning-bear-dd2000-two-raw-years-v1/trades.json": {
+      "ExistingThree": 355,
+      "PlusMorningBear": 428
+    },
+    "es-daily-three-strategy-implementation/reference/trades.json": {
+      "Bars": 530,
+      "Ticks": 355
+    }
+  }
+}

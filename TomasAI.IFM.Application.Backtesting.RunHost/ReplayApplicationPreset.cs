@@ -15,4 +15,4 @@ public sealed record ReplayApplicationPreset(int Version, ReplayLocalFile Histor
     string FuturesCashPolicy, decimal IntradayFuturesMarginPerContractUsd,
     decimal CommissionPerContractSideUsd, int SlippageTicks, TimeSpan BrokerResponseLatency,
     TimeSpan MaximumQuoteAge, TimeSpan PhysicalLifetime, TimeSpan PhysicalStallBudget, TimeSpan SourceReadBudget, ReplayQuoteProjectionSettings? QuoteProjection = null,
-    string? QualificationCase = null,ReplayLocalFile? PreparedHistoryFixture = null);
+    string? QualificationCase = null,ReplayLocalFile? PreparedHistoryFixture = null,ReplayLocalFile? VxMarketHistory = null);

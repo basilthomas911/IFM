@@ -1,0 +1,212 @@
+{
+  "Version": 1,
+  "ReferenceCommit": "9d002d5b56ec58fd5af4730391cb492cd82e1107",
+  "Blockers": [
+    {
+      "Id": "BASE-01",
+      "Status": "ClosedForStaticReference",
+      "Title": "Source/package identity",
+      "Evidence": "DR1.1 commit and eleven package roles are attributable; rejected readiness masking is absent. Runtime behavior remains untested.",
+      "Closure": "No package substitution; hold existing source/package identities.",
+      "Refs": [
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/FailRegimeDiscovery.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Command\\FailRegimeDiscovery.cs",
+          "Line": 1,
+          "Sha256": "a6809b99c1cdbfe89b4caca85764c3dd925a22e41e705e14dbb5675afddd80c3"
+        }
+      ],
+      "ApplicationCodeChanged": false
+    },
+    {
+      "Id": "BLOCK-01",
+      "Status": "Open_HarnessComposition",
+      "Title": "Development-gated assignment and authority",
+      "Evidence": "RequiresAssignment and ExecuteDevelopmentOpenings are gated by IsDevelopment; normal assignment refresher and paper-owner startup differ under Backtesting.",
+      "Closure": "Use explicit run-owned IntrinsicTimeStrategyWorkflowOptions/assignments, normal owner registration and normal typed publication/activation APIs. Reproduce all selected conditions; never impersonate Development or consume its operational files. If public seams cannot express the condition, stop and propose shared composition change.",
+      "Refs": [
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server.Core\\DependencyInjection\\Trading\\RegisterWorkflowServices.cs",
+          "Line": 1,
+          "Sha256": "0d07a0da2964aa1987bce787a2bc2a19ddab6d92480b42a3ca0f84c148bb08bb"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/DevelopmentApplicationStartup.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\Application\\DevelopmentApplicationStartup.cs",
+          "Line": 1,
+          "Sha256": "666d4225c966aa0606dcc0e98bd088c5c939f9773d6b57bd83ca6f0a576cf784"
+        }
+      ],
+      "ApplicationCodeChanged": false
+    },
+    {
+      "Id": "BLOCK-02",
+      "Status": "Open_DataAndPreparation",
+      "Title": "Generation and ordinary input preparation",
+      "Evidence": "Replay ApplicationAnalyticsScope explicitly excludes WorkflowInputPreparationService, daily bars/VX and normal regime bundle while PublishAnalysisUpdates remains true in DR1.",
+      "Closure": "Compose ordinary preparation plus causal published data; verify applied ParameterRuntime.RunId, prepared profile/template generations and normal readiness. Existing one-second replay scheduler support is source-confirmed. Missing preparation stays a failure.",
+      "Refs": [
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/ApplicationAnalyticsScope.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\Application\\ApplicationAnalyticsScope.cs",
+          "Line": 1,
+          "Sha256": "184d13a00571f363b9017a0937b1b91f62a4b006ba11ed377f45a90f20f57e04"
+        },
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Runtime/WorkflowInputPreparationService.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Runtime\\WorkflowInputPreparationService.cs",
+          "Line": 1,
+          "Sha256": "1331b5f1c1ae130be8a5740bcb4f04ec66ad7f8eeb781ec9086ec5b1fe6a7abb"
+        },
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/RegimeDiscovery/Realtime/StartRegimeDiscoveryPipeline.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\RegimeDiscovery\\Realtime\\StartRegimeDiscoveryPipeline.cs",
+          "Line": 1,
+          "Sha256": "e6d37a15e21c9ed249562cadeef6fdc1fdee9f3e38b489f63a8e053fca48c451"
+        }
+      ],
+      "ApplicationCodeChanged": false
+    },
+    {
+      "Id": "BLOCK-03",
+      "Status": "Open_SharedPresentationProposal",
+      "Title": "Definitive submission semantics and native UI delivery",
+      "Evidence": "DR1 common Risk formatter has no single-actor receipt-specific branch and can say accepted evidence. Backtesting marks Completed as Approved, overwrites sidebar publications and omits normal Outlook publication.",
+      "Closure": "Shared presentation proposal SP-01 is required for common definitive receipt text. Harness transport must preserve normal renderers and append identity-bearing messages; no alternative green/NoTrade semantics. UI acceptance remains blocked until a separately reviewed common presentation reference exists.",
+      "Refs": [
+        {
+          "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/Model/StrategyWorkflowStageReasons.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Contracts.Trade\\Strategy\\Workflow\\IntrinsicTime\\Model\\StrategyWorkflowStageReasons.cs",
+          "Line": 1,
+          "Sha256": "f59ba60ec65a781ec737adf5bd2a3839f66a5bcb9970369d2fdaa7b27f321346"
+        },
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/CompleteRiskManagement.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Command\\CompleteRiskManagement.cs",
+          "Line": 1,
+          "Sha256": "506df0a6965ae6eaf0a02d6dc476607f962ff9385288b6a8b5d2d4a2f2014854"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting.RunHost/BacktestingReadonlyStrategyProjection.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting.RunHost\\BacktestingReadonlyStrategyProjection.cs",
+          "Line": 1,
+          "Sha256": "bb3627e340831f558bb7300a67abaf15dcb368c626d8892bff4594715341b994"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting.RunHost/BacktestingReadonlyPublications.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting.RunHost\\BacktestingReadonlyPublications.cs",
+          "Line": 1,
+          "Sha256": "cd3bcb67558e9489e70f83df95af8bdd2188608fdb0fb5dd606182fa0fc01686"
+        }
+      ],
+      "ApplicationCodeChanged": false
+    },
+    {
+      "Id": "BLOCK-04",
+      "Status": "Open_AdaptersAndCoverage",
+      "Title": "ES-only facade and producer coverage",
+      "Evidence": "Replay contract validation permits ES economics only; RequiredFuturesContractSet.ReplayEsDaily excludes the two VX contracts. Generated defaults and partial concrete owners leave required operations uncovered.",
+      "Closure": "Implement AD-03..AD-08 at normal typed boundaries; record each overload demand, source schema, producer and ownership. VX plot samples cannot substitute for normal VX reference/quote/term-structure producers.",
+      "Refs": [
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+          "Line": 1,
+          "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+          "Line": 1,
+          "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.MarketData/DataBento/Resiliency/RequiredFuturesContractSet.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.MarketData\\DataBento\\Resiliency\\RequiredFuturesContractSet.cs",
+          "Line": 1,
+          "Sha256": "fef737f5ee39e12a4b944b5e896c2f7f8149ab3d4ce4ae7848c8c3ffa120ab19"
+        },
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/RegimeDiscovery/Model/RegimeDiscoverySnapshotRequestFactory.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\RegimeDiscovery\\Model\\RegimeDiscoverySnapshotRequestFactory.cs",
+          "Line": 1,
+          "Sha256": "f9529815a05beb2504289c5880a7ebdfdb00b4fe068dcdd21310d9722ee2e327"
+        }
+      ],
+      "ApplicationCodeChanged": false
+    },
+    {
+      "Id": "BLOCK-05",
+      "Status": "Open_ClockAndEffects",
+      "Title": "Full-workload scheduling and external effects",
+      "Evidence": "Reduced scope omits ordinary timers/jobs. Development startup default provisioning uses DateTime.UtcNow, independent of run clock.",
+      "Closure": "Prefer explicitly authored, causally effective publications and normal APIs instead of wall-clock Development provisioning. Register every enabled business timer against the one logical scheduler; classify physical supervision separately. Fence external effects and preserve financial recovery. An unavoidable wall-clock business path requires a separate shared-clock proposal.",
+      "Refs": [
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/DevelopmentApplicationStartup.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\Application\\DevelopmentApplicationStartup.cs",
+          "Line": 1,
+          "Sha256": "666d4225c966aa0606dcc0e98bd088c5c939f9773d6b57bd83ca6f0a576cf784"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/ApplicationBusinessServices.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\Application\\ApplicationBusinessServices.cs",
+          "Line": 1,
+          "Sha256": "435f0df1f4d13db8654a3779ac9ee72218122a61d076b745b9fd3a654caa7344"
+        },
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Runtime/WorkflowInputPreparationService.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Runtime\\WorkflowInputPreparationService.cs",
+          "Line": 1,
+          "Sha256": "1331b5f1c1ae130be8a5740bcb4f04ec66ad7f8eeb781ec9086ec5b1fe6a7abb"
+        }
+      ],
+      "ApplicationCodeChanged": false
+    },
+    {
+      "Id": "BLOCK-06",
+      "Status": "Open_DynamicClosure",
+      "Title": "Conditional registry and effect completeness",
+      "Evidence": "ActorRegistry is obtained from SimpleInjector current registrations; repositories and actors depend on loaded assemblies and factories. Source project/owner candidates are inventoried, not instantiated.",
+      "Closure": "Keep every unresolved registration, owner, branch, API/effect explicitly blocked. Complete an attributable side-effect-safe descriptor/registry proof before enabling each path; runtime readiness remains W06. No reflection/source-count shortcut certifies capability.",
+      "Refs": [
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Actors/RegisterActorRuntimeServices.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server.Core\\DependencyInjection\\Actors\\RegisterActorRuntimeServices.cs",
+          "Line": 1,
+          "Sha256": "2e54b52d4b70b7a66e6d6fabdd30324828a1409ae2025d3dc332bd0d9b0988c8"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Actors/RegisterActorGenericTypes.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server.Core\\DependencyInjection\\Actors\\RegisterActorGenericTypes.cs",
+          "Line": 1,
+          "Sha256": "8cdebb3db5061b484dee6530825f837e55fde6e7ae943442250f0247fcfe6e91"
+        }
+      ],
+      "ApplicationCodeChanged": false
+    },
+    {
+      "Id": "BLOCK-07",
+      "Status": "Open_HarnessDataDrivenContract",
+      "Title": "Case-name behavior and funding/expected-result branches",
+      "Evidence": "ReplaySingleActorQualification selects policy/outcome/pressure semantics by case name and hardcodes margin 25000, two-times funding, one contract, 5 percent risk and 2500 loss budget for selected cases.",
+      "Closure": "W02 authors explicit financial/execution/policy/assertion references; W04/W10 remove name-selected execution and oracle coupling in harness only. Preserve normal risk validators. Morning Bull existing 2 percent and other approved recipes remain distinct input variants.",
+      "Refs": [
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplaySingleActorQualification.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting.RunHost\\ReplaySingleActorQualification.cs",
+          "Line": 1,
+          "Sha256": "dbfff48e24514b31ea7d1c08d13109ec879438735308c6e15e97b088edcbefbc"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayWorkerRun.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting.RunHost\\ReplayWorkerRun.cs",
+          "Line": 1,
+          "Sha256": "a242b2878575e065f7c136581605e28096945d7f80be15161526a54d24e47b71"
+        }
+      ],
+      "ApplicationCodeChanged": false
+    }
+  ]
+}

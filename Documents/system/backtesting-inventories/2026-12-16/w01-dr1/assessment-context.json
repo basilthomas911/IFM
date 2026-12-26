@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Commit": "9d002d5b56ec58fd5af4730391cb492cd82e1107",
+  "Tree": "334adbc2334ecccfbff2d95bc2c44da113db9317",
+  "SourceRoot": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm",
+  "PackageManifestSha256": "bcfee99230fbde89feaf52d59e4dcf6a6b239b766c04195e56044ace39943741",
+  "EffectiveConfigurationSha256": "432fbb3776541f79ef5c45f0655189a18ebabd79c9a8e849adb2b218e2c3595b",
+  "CatalogSnapshotSha256": "400e686bb6ec640a06b89a1e7f8d66a021f165462f13fa06c6baac743f49ab9c",
+  "Scope": "Source and contract assessment only; no host construction, service resolution, tests, builds, database access or application code changes",
+  "W02": "NotStarted"
+}

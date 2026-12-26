@@ -1,0 +1,63 @@
+{
+  "scope": "Current shared factory, actual boundary and controlled financial compatibility components; not live financial execution",
+  "domainAssembly": {
+    "sha256": "929b3cdbef6584bde67f0ddba1c11dd1be1342c671fb06d9422f85bebd188434",
+    "path": "TomasAI.IFM.Domain.Trade/bin/Debug/net11.0/TomasAI.IFM.Domain.Trade.dll"
+  },
+  "coreAssembly": {
+    "sha256": "3f5a99bf7851fc2a7a59348114ef332f35038e76466a098bba130061c0934671",
+    "path": "TomasAI.IFM.Application.Api.Server.Core/bin/Debug/net11.0/TomasAI.IFM.Application.Api.Server.Core.dll"
+  },
+  "sources": [
+    {
+      "sha256": "cb2e1d950a1ad39691a0c1494ac3b312f94ef16ef74053a514335ec677af8407",
+      "path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets\\EsDailySnapshotOpeningHandoff.cs"
+    },
+    {
+      "sha256": "bfe72ff442e5e90fb1bfd235ece607c1647d9776e41e50536e76388c22a70edf",
+      "path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets\\EsDailySnapshotOpeningPreparation.cs"
+    },
+    {
+      "sha256": "e0281f32f1c78004500eb21be1628ecbb72bab15a2fbc833328b842c24935423",
+      "path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets\\EsDailySnapshotRiskInputEnvelope.cs"
+    },
+    {
+      "sha256": "c6c64c4e8771749f3de9342408adf6f3d6899573cbe484ab6379901be6c265fc",
+      "path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\EsDailySnapshotCompositionPolicy.cs"
+    },
+    {
+      "sha256": "371041416f59199219c8e85f7d0d30a7330d9bd3831bfb51f02fbeff22e4952c",
+      "path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\EsDailySnapshotEconomicRules.cs"
+    },
+    {
+      "sha256": "22b95e6eaa425b4557e9209d15528b5891ffd1600f5b2ce4843ce53ca0268d20",
+      "path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\EsDailySnapshotMarketPolicy.cs"
+    },
+    {
+      "sha256": "45a82872e7668799240788a504e10c7146344425304c7fdbb1b2496d7450e428",
+      "path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\EsDailySnapshotProtectionMath.cs"
+    },
+    {
+      "sha256": "17c9b4cde7070014c8151c7f7655c11790005e05fecc0a9beb720edb24e89edc",
+      "path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\EsDailySnapshotRead.cs"
+    },
+    {
+      "sha256": "23e423c93485c6b60773532616d86f258713a283bad21c5fa50f35cf84db3888",
+      "path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\EsDailySnapshotRiskPolicy.cs"
+    },
+    {
+      "sha256": "190afdbc816212c3a7fdcfca2202aad3e36fc9f5c0671a2558617fb3d1cfa8f0",
+      "path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\EsDailySnapshotStages.cs"
+    },
+    {
+      "sha256": "afe91dda0ce829e8f6d372d2bc2dd21f21d76daf25981248258658d19f539a7c",
+      "path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\EsDailySnapshotWorkflow.cs"
+    },
+    {
+      "sha256": "4dfc6552d14869e3f3bb98121710bf108e29a03af714171185fde8598d63693a",
+      "path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Evaluation\\Selection\\EsDailySnapshotSelectionCoordinator.cs"
+    }
+  ],
+  "passed": 11,
+  "receipt": ".artifacts/sp16/test-results/sp05-sp07-current-source-boundary.trx"
+}

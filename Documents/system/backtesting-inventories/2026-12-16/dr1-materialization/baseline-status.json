@@ -1,0 +1,19 @@
+{
+  "Version": 1,
+  "ReferenceId": "DR1-faa42a0360e0",
+  "MaterializationRevision": "DR1.1-SourceCompletenessSupplement",
+  "Commit": "9d002d5b56ec58fd5af4730391cb492cd82e1107",
+  "Branch": "codex/dr1-baseline",
+  "Checkout": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm",
+  "Source": "Frozen_18SelectedChangesPlus2ExistingIgnoredRequiredSources",
+  "Packages": "Built_11DevelopmentRoles_StaticChecksComplete",
+  "PackageManifestSha256": "bcfee99230fbde89feaf52d59e4dcf6a6b239b766c04195e56044ace39943741",
+  "Configuration": "ResolvedProviders_9ManagedRoles_PlusActualUiFileSettings_AndReadOnlyCatalogCut",
+  "RuntimeQualification": "NotExecuted",
+  "W00": "MaterializedAndPackaged_ConfigurationCaptured",
+  "W01": "CompatibilityBlockersRemain_NoRuntimeClosureClaim",
+  "W02": "NotStarted",
+  "Tests": "Stopped",
+  "Deployed": false,
+  "ApplicationStarted": false
+}

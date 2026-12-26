@@ -1,0 +1,72 @@
+[
+  {
+    "Id": "SBC-01",
+    "Issue": "No accepted combined source/overlay/reference set; prepared cache has strict older producer binding",
+    "Evidence": "Main/candidate hashes differ at ten common pending paths. Candidate handoff pins cache `596b610b...`, producer `85ee96db...`, 133 sessions/58,426,824 rows; current CoreInfraV3 differs.",
+    "RequiredDisposition": "SP00/01 source disposition, SP04/SP11 history/package identity. Preserve cache. After producer freeze prove exact fingerprint compatibility; otherwise prepare one distinct qualified cache and reuse it. Never rewrite old headers or rebuild per test.",
+    "Status": "Open_NewSnapshotScope"
+  },
+  {
+    "Id": "SBC-02",
+    "Issue": "Upstream filters prevent unconditional per-trigger reporting",
+    "Evidence": "Main completion receiver `FuturesItiSignalGeneratedComplete.cs:156,190–192` checks Enabled/assignment. Main and candidate `EsDailyWorkflowEntry.cs:14` require accepted decision; workflow entry also resolves broker early.",
+    "RequiredDisposition": "SP03 shared unconditional command/reporting route; SP04 independent preparation; SP07 late effect boundary. Missing business context becomes captured absence and operator disposition.",
+    "Status": "Open_NewSnapshotScope"
+  },
+  {
+    "Id": "SBC-03",
+    "Issue": "Exact both-clock early-crossing/native-source context is not proven by completion schema",
+    "Evidence": "Generated-to-complete conversion preserves IDs/time/payload, and trigger is CommandId. Generic completion schema alone does not establish Bull/Bear checkpoints, exact source ordinal or first-event publication coverage.",
+    "RequiredDisposition": "SP01 source-to-field contract and SP03 adapter; SP16 genuine Q02.source proof. Raise a source-contract change if necessary; no invented trigger/backdate/catch-up.",
+    "Status": "Open_NewSnapshotScope"
+  },
+  {
+    "Id": "SBC-04",
+    "Issue": "Operators still fetch configuration/source state instead of a complete immutable input",
+    "Evidence": "Regime `StartRegimeDiscoveryPipeline.cs:73–108`, Market `StartMarketConditionPipeline.cs:39`, Selection `StartTradeSelectionPipeline.cs:38`; these inspected files are identical in main/candidate. Selection evaluator `:201–209` still requires committed accepted evidence.",
+    "RequiredDisposition": "SP02 schemas/numeric/status mappings; SP05 shared rules, explicit result/context and denied fallback reads; SP06 group/one-shot ownership. No legacy accepted-decision shortcut.",
+    "Status": "Open_NewSnapshotScope"
+  },
+  {
+    "Id": "SBC-05",
+    "Issue": "Risk path has financial effects before a qualified decision-only boundary",
+    "Evidence": "Main Risk `ExecuteRiskManagement.cs:57–63,92–101`; `ExecuteRiskFinancialHandoff.cs` calls ReserveAsync (candidate line36). Existing reserve/fund/authorization phases are financial work.",
+    "RequiredDisposition": "SP07 shared calculation/handoff seam and nonexecuting collector before reservation/admission; real isolated owner for lifecycle. Do not inject approvals or disable real financial recovery.",
+    "Status": "Open_NewSnapshotScope"
+  },
+  {
+    "Id": "SBC-06",
+    "Issue": "Current four-policy effective catalog/protection compatibility not established",
+    "Evidence": "Source recognizes policies, but no current payload/builder qualification proves Up-wave/Short Bull Fade, exact midpoint translation, native exits, cash drawdown and actual-fill target support.",
+    "RequiredDisposition": "SP01 payload/capability inventory; SP05/SP07 actual builder/policy compatibility; SP12/13 real authority/protection proof. Captured financial facts are not spending permission.",
+    "Status": "Open_NewSnapshotScope"
+  },
+  {
+    "Id": "SBC-07",
+    "Issue": "New event/result/group/SQL/UI contracts are not qualified implementations",
+    "Evidence": "Existing UI/harness results are older shapes; main readiness mask remains, candidate correction exists. New immutable snapshots, five-result/group evidence and explicit PostgreSQL models require versioned implementation.",
+    "RequiredDisposition": "SP02/WIRE contract artifacts, SP06/08 persistence/projection, SP10 decision truth and SP17 UI. Preserve the candidate mask correction; do not turn unavailability into NoTrade.",
+    "Status": "Open_NewSnapshotScope"
+  },
+  {
+    "Id": "SBC-08",
+    "Issue": "New case/owner/access closure and transport composition remain pending",
+    "Evidence": "Current 121-artifact case is schema-ready only; ten components Pending. Existing W04 proofs bind earlier owner/reference/case hashes.",
+    "RequiredDisposition": "SP02/09 new snapshot profile and bindings; SP11a actual selected owner/source/configuration/case/access-effect proof. Broader source requirements stay in FeedIntegration scope instead of blocking supplied snapshots.",
+    "Status": "Open_NewSnapshotScope"
+  },
+  {
+    "Id": "SBC-09",
+    "Issue": "SDK components are qualified, but final runtime supervision is not",
+    "Evidence": "Saved worker/controller receipts say BootstrapPackageReady=false. Aggregate process/disk/native/DB/queue enforcement and final SDK-binding coverage need exact new runtime evidence.",
+    "RequiredDisposition": "SP09a enforcing-owner matrix and scoped SDK disposition, SP09b controls/clocks, SP11a package before SP10; do not replace physical deadlines or claim sampler equals OS hard cap.",
+    "Status": "Open_NewSnapshotScope"
+  },
+  {
+    "Id": "SBC-10",
+    "Issue": "No frozen new shared/lifecycle package or new integrated acceptance",
+    "Evidence": "Old source/component packages differ from selected future Core/SDK; no current snapshot decision/feed/UI/eight-lifecycle pass is claimed.",
+    "RequiredDisposition": "SP11a/b/c staged packages; SP12b readiness; SP13.1 then SP13r then remaining cases, with exact invalidation/repeat rules. SP16 source and SP17 UI remain independent claims.",
+    "Status": "Open_NewSnapshotScope"
+  }
+]

@@ -1,0 +1,107 @@
+{
+  "Version": 1,
+  "CapturedAtUtc": "2026-12-16T20:01:09.891239+00:00",
+  "OriginalNonDocumentationFileCount": 43,
+  "CurrentNonDocumentationFileCount": 43,
+  "ChangedOriginalFiles": [],
+  "AddedNonDocumentationFiles": [],
+  "RemovedNonDocumentationFiles": [],
+  "SourceBytesUnchanged": true,
+  "TestsExecuted": false,
+  "BuildsExecuted": false,
+  "ApplicationStarted": false,
+  "DatabaseWrites": false,
+  "Files": [
+    {
+      "Path": "api-capability-matrix.json",
+      "Bytes": 7585,
+      "Sha256": "cd92de26602039025b5542c088af5e9c4934fc7348ff5531765bb25cc21802b9"
+    },
+    {
+      "Path": "artifact-and-pdb-inventory.json",
+      "Bytes": 8812656,
+      "Sha256": "03d9666ad44f3287241183550921fc31c46ae098be39839b5d08ff36b9bbdca1"
+    },
+    {
+      "Path": "artifact-summary.json",
+      "Bytes": 15839,
+      "Sha256": "bbe68f5e92d15f1969efd61a411834a4f9eabcd8fb575377aa20d496eccf8787"
+    },
+    {
+      "Path": "assessment-context.json",
+      "Bytes": 480,
+      "Sha256": "5db9d21c31e73e58055b6cf0b42e71580df1d1695a2fa1b23e40eef07b44802f"
+    },
+    {
+      "Path": "blocker-ledger.json",
+      "Bytes": 9267,
+      "Sha256": "ae0df06a60931bd63c58204079512081fb2af7b6c9d3209391219549bc24197b"
+    },
+    {
+      "Path": "configuration-parity.json",
+      "Bytes": 14993,
+      "Sha256": "26b0787c1272570f74a807348dfcc487eb94090d4113ba44544a355d0602755b"
+    },
+    {
+      "Path": "dependency-registry.json",
+      "Bytes": 8834,
+      "Sha256": "34612a51c4ee4e95eb0536ac5757a2924166f9d076771a215675ccc236145ab7"
+    },
+    {
+      "Path": "environment-and-effect-surfaces.json",
+      "Bytes": 107285,
+      "Sha256": "62d5f230b391b4ec662c5859090d80217aee6d0de487c9006623fde47a2f7f61"
+    },
+    {
+      "Path": "existing-evidence-inventory.json",
+      "Bytes": 5499,
+      "Sha256": "0c5dd17ad7591990420bdfca0b157927d0fd4d5917e8a1f0ab0683501fe07f04"
+    },
+    {
+      "Path": "host-api-capability-matrix.json",
+      "Bytes": 7917,
+      "Sha256": "cd964e8517234d6806fc422fbf537953cb708ea4db7006c32f216a3426c21f22"
+    },
+    {
+      "Path": "operational-file-inventory.json",
+      "Bytes": 1706,
+      "Sha256": "a7dff4de9e41af7669598f90835ac6efb3fb246956143d5e94f9e422a5fbba86"
+    },
+    {
+      "Path": "reference-baseline.json",
+      "Bytes": 843,
+      "Sha256": "26b99ed28a7afb92ddef07fac5f19078af0d6fd4b1d1aef872208b157935d003"
+    },
+    {
+      "Path": "required-inputs.json",
+      "Bytes": 3797,
+      "Sha256": "76ad53da056f70d3160acf0916da40498420eae17cba8dc1336aaf388ebca971"
+    },
+    {
+      "Path": "source-inventory.json",
+      "Bytes": 375161,
+      "Sha256": "51c0ef154ab626a4befcfe061816904f69549002be630414797c9669cf41caba"
+    },
+    {
+      "Path": "static-registration-inventory.json",
+      "Bytes": 293204,
+      "Sha256": "e5810d1b5e46df7d0fc9fe6ae41fad166a8862d817e4e318625df971a072c2fe"
+    },
+    {
+      "Path": "W00-W01-Assessment.md",
+      "Bytes": 8166,
+      "Sha256": "90ebcce5c0964b9285887c791da3079959defd014774deaeb20c9df93f1424fa"
+    },
+    {
+      "Path": "w00-w01-status.json",
+      "Bytes": 590,
+      "Sha256": "edfd249a69eb02bd734497069ba948458958c04cd73c7f12c4291fc85c559d04"
+    },
+    {
+      "Path": "work-disposition.json",
+      "Bytes": 25640,
+      "Sha256": "c0ca49b62d7a9483fc6c0299c236372cc4b26d9989689a86ae0e245c9fe31b13"
+    }
+  ],
+  "ManifestScope": "Hashes of assessment documents only; this manifest intentionally excludes itself"
+}

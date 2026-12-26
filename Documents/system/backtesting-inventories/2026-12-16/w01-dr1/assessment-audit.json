@@ -1,0 +1,93 @@
+{
+  "Version": 1,
+  "SealedAtUtc": "2026-12-16T22:43:04.348893+00:00",
+  "ReferenceCommit": "9d002d5b56ec58fd5af4730391cb492cd82e1107",
+  "SourceFilesChecked": 8851,
+  "ChangedSourceFiles": [],
+  "Original43PendingFilesUnchanged": true,
+  "BaselinePackageFilesChecked": 1161,
+  "BaselinePackagesUnchanged": true,
+  "DeclaredDependencyGraphAcyclic": true,
+  "AllInputAdapterReferencesValid": true,
+  "AllApiBlockerReferencesValid": true,
+  "LexicalClosure": "Source candidates are blocked, not supported; dynamic runtime graph unverified",
+  "TestsExecuted": false,
+  "BuildsExecuted": false,
+  "DatabaseAccess": false,
+  "ApplicationStarted": false,
+  "W02": "NotStarted",
+  "Files": [
+    {
+      "Path": "adapter-requirements.json",
+      "Bytes": 6224,
+      "Sha256": "e5877557cae1a5d34cfbde5aa6a35af6f6a0f7a2d25f8ddd532ee06ea4b05827"
+    },
+    {
+      "Path": "api-capability-matrix.json",
+      "Bytes": 157202,
+      "Sha256": "b6dd8bc8a129f7c36e699b1220c7b084a64b7c75eaba6ea388f43835cdef5e9a"
+    },
+    {
+      "Path": "assessment-context.json",
+      "Bytes": 676,
+      "Sha256": "8059c0d512477825143960efe6ee64b1b727d7df3adac6c8f3eeb6af580d3dd3"
+    },
+    {
+      "Path": "blocker-ledger.json",
+      "Bytes": 14541,
+      "Sha256": "4dc724bb81632aa7d28a613224eb3c5de8f6ba73bd54d8a855e4fc1d584aec23"
+    },
+    {
+      "Path": "compatibility-proofs.json",
+      "Bytes": 4388,
+      "Sha256": "e84dbd3465123ec14327eb1db98ce2f30f5a821f002cecdb7b854b3911c7949b"
+    },
+    {
+      "Path": "dependency-registry.json",
+      "Bytes": 3983,
+      "Sha256": "376b3e46b45c34a75f0350d31e285e68d386c07eba8fd335406d6e81de2d4506"
+    },
+    {
+      "Path": "native-boundary-inventory.json",
+      "Bytes": 251250,
+      "Sha256": "4df2c9b937bd2f0bf9a255df92305e8a7c93f094eed9181522d97373ca9b75b1"
+    },
+    {
+      "Path": "normal-development-demand.json",
+      "Bytes": 4588,
+      "Sha256": "9165179ea0f5b04e7d13e3adfb8a7ec20bcc3d7358be7d6d96b5b0e9545f17a4"
+    },
+    {
+      "Path": "published-input-candidates.json",
+      "Bytes": 124352,
+      "Sha256": "c3c28786d8a4b8d0dd84747fd010a1523b51fc86a85e975377e875fa4c1d8aa5"
+    },
+    {
+      "Path": "required-inputs.json",
+      "Bytes": 22805,
+      "Sha256": "4c128f91c9b4e7af186e01adc0fe1b0d3a363f395069534aeb0ae64c5609b822"
+    },
+    {
+      "Path": "shared-change-proposals.json",
+      "Bytes": 2083,
+      "Sha256": "8820cdc731fbbc726e5bf1fb4a1b686b23a470971e633dbff2f678f66e1aca38"
+    },
+    {
+      "Path": "source-owner-candidates.json",
+      "Bytes": 7726683,
+      "Sha256": "25e93d958ac947e25b1cdae96c84eb99b27beb4a14b06202a5cfa55c265afc93"
+    },
+    {
+      "Path": "W01-DR1-Compatibility-Assessment.md",
+      "Bytes": 16887,
+      "Sha256": "e359a31ab381bb7973327899fc0bdb84a884bacdc17d41d35ddc8807bf50243f"
+    },
+    {
+      "Path": "w01-status.json",
+      "Bytes": 614,
+      "Sha256": "1d21f1b9a439df81402767bac10de40e7a9ab1de10d7a13b02d2a059c15ac8ce"
+    }
+  ],
+  "ImplementationPlanSha256": "1907435a24009d2c8fd41f8115662973375fb1de5866b29ec0be540bb4696f89",
+  "ManifestScope": "Evidence hashes; excludes itself"
+}

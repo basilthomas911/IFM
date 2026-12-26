@@ -1,0 +1,173 @@
+{
+  "Version": 1,
+  "Scope": "ActualBindingOnlyWorkerAndResourceComponent",
+  "ComponentRoot": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0",
+  "Status": "Passed",
+  "Checks": 18,
+  "StrategyEvaluations": 0,
+  "IntegratedReadiness": false,
+  "SourceStateScope": "Actual shared ownership marker plus all private user table row hashes, columns, constraints and sequence states; owned nonfinancial canary exercised mutation detection and exact restore",
+  "Sources": [
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\tools\\backtesting\\SnapshotWorkerBindingProbe\\Program.cs",
+      "RetainedPath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp09b\\binding-component-seal\\tools_backtesting_SnapshotWorkerBindingProbe_Program.cs",
+      "Sha256": "3b8ed3ea45c46be743d204b35ffa09ea0d1da51dc0d4ed52cdb72c394ca24c50"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\tools\\backtesting\\SnapshotWorkerBindingProbe\\SnapshotWorkerBindingProbe.csproj",
+      "RetainedPath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp09b\\binding-component-seal\\tools_backtesting_SnapshotWorkerBindingProbe_SnapshotWorkerBindingProbe.csproj",
+      "Sha256": "db284d28c618747724dfa1f9dcf620e7ebdcc5ca068c6764106983f927d4636a"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\tools\\backtesting\\SnapshotWorker\\Program.cs",
+      "RetainedPath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp09b\\binding-component-seal\\tools_backtesting_SnapshotWorker_Program.cs",
+      "Sha256": "73dbc8ff065d0e6685a86c799d8040b68c2e4834ffa22b883b0cb07959bc23d4"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\tools\\backtesting\\SnapshotWorker\\SnapshotWorker.csproj",
+      "RetainedPath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp09b\\binding-component-seal\\tools_backtesting_SnapshotWorker_SnapshotWorker.csproj",
+      "Sha256": "4189d2847250a194f2f68466ef5c2131220b0871862a93b3a2790f64ea955e02"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp09b\\Test-PrivateWorkerBindings.ps1",
+      "RetainedPath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp09b\\binding-component-seal\\.artifacts_sp09b_Test-PrivateWorkerBindings.ps1",
+      "Sha256": "c000d3f0cc6671e5d93c9a044f69181f06347e5eade5099ac285108f69126d04"
+    }
+  ],
+  "Evidence": [
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\infrastructure-owner.json",
+      "Bytes": 311,
+      "Sha256": "360686e5977d5467b2cfe96c1f1e25f5a56aa1fcec7ba7536b57039893bc5821"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\postgres-owner.json",
+      "Bytes": 5927,
+      "Sha256": "38e9f364954ef8d2a041b95ac5b6fe24fd312e2f9381d9ba3c84cf0482da2a0b"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\postgres-stop-06cc856a812f46d7bdf951a8854b46ad.json",
+      "Bytes": 792,
+      "Sha256": "bfd12a684c5c15868adc3a67823a9163cb38b6e439f51d08095219022c776583"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\profile-registration-22df9943af7a4ae98793848d641f49be.json",
+      "Bytes": 776,
+      "Sha256": "28408fdb3c3a66d1967754a7873bdaa244bb518a5c682753f5b56072c99d8296"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\profile-registration-5699ca5d4722449da6c3592e4b2bb503.json",
+      "Bytes": 776,
+      "Sha256": "78a53d7022e1028f91c575f193506bc1af3fc5281d9aea800f72f47c46349791"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\snapshot-resource-evidence.json",
+      "Bytes": 31724,
+      "Sha256": "bcc6a889d6eb5623157f297396f21c9a03e496f5fbb40f74ad37563574cc152a"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\probe-control-snapshot-resource-evidence\\head.json",
+      "Bytes": 102,
+      "Sha256": "c60b2041fe8978a214d329f9f6dda08bc13608d94cc8bcbcbf26131a67c213d3"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\probe-control-snapshot-resource-evidence\\inventories\\191404e9d4be933defea55c230e0430a40569c05cb2796c62d5eb8b1b7ca1ad8.json",
+      "Bytes": 424,
+      "Sha256": "191404e9d4be933defea55c230e0430a40569c05cb2796c62d5eb8b1b7ca1ad8"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\probe-control-snapshot-resource-evidence\\snapshots\\307a00d27fad5241e15ae250598f5d39c288f1d101aa19b337e0242ff7356c66.json",
+      "Bytes": 3550,
+      "Sha256": "307a00d27fad5241e15ae250598f5d39c288f1d101aa19b337e0242ff7356c66"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\probe-control-snapshot-resource-evidence\\snapshots\\446e82d3f4402a30c34c82ea5efad801313300a323fbd337b6a2115b7b8b4329.json",
+      "Bytes": 331,
+      "Sha256": "446e82d3f4402a30c34c82ea5efad801313300a323fbd337b6a2115b7b8b4329"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\probe-control-snapshot-resource-evidence\\snapshots\\6c8b29a9b106fe0d3e650b5da4606367e080bf1ce3f47d97975c2a48a0b9650d.json",
+      "Bytes": 3101,
+      "Sha256": "6c8b29a9b106fe0d3e650b5da4606367e080bf1ce3f47d97975c2a48a0b9650d"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\probe-control-snapshot-resource-evidence\\snapshots\\79e2139e3e4d239b401aa4c477455a2520a93869bfd470fe693297ad25dda541.json",
+      "Bytes": 2446,
+      "Sha256": "79e2139e3e4d239b401aa4c477455a2520a93869bfd470fe693297ad25dda541"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\probe-control-snapshot-resource-evidence\\snapshots\\89bfac2ea01f974b209a72dbd18bc67065163a93e585211104017eab5206d019.json",
+      "Bytes": 2900,
+      "Sha256": "89bfac2ea01f974b209a72dbd18bc67065163a93e585211104017eab5206d019"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\probe-control-snapshot-resource-evidence\\snapshots\\9c54b1a10ad5dcde654930a75be56ce295b6c0ffb25a5a429dbc01a3610753f3.json",
+      "Bytes": 2448,
+      "Sha256": "9c54b1a10ad5dcde654930a75be56ce295b6c0ffb25a5a429dbc01a3610753f3"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\probe-control-snapshot-resource-evidence\\snapshots\\ac94949897ad063d8858741b9279a5baa10c02108cce85af7ff655c4fa5b6909.json",
+      "Bytes": 331,
+      "Sha256": "ac94949897ad063d8858741b9279a5baa10c02108cce85af7ff655c4fa5b6909"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\runtime\\preserved\\22df9943af7a4ae98793848d641f49be\\actual-control-no-business-admission.json",
+      "Bytes": 1896,
+      "Sha256": "6fd57137f8b5a89480878ee7aab0729abda1f318febd7771b3856be98ba3498a"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\runtime\\preserved\\22df9943af7a4ae98793848d641f49be\\preservation-manifest.json",
+      "Bytes": 735,
+      "Sha256": "68eca9671c79a6aadd30c847f89b205315829d9a7deb08b42ff63e46ed1cdf27"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\runtime\\preserved\\5699ca5d4722449da6c3592e4b2bb503\\actual-control-no-business-admission.json",
+      "Bytes": 2193,
+      "Sha256": "23ded43728bb0d35e3ed5180fe226ea2eca8b8c71a9a4c270113864de22e6e70"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\runtime\\preserved\\5699ca5d4722449da6c3592e4b2bb503\\EffectAudit-effect-proof.json",
+      "Bytes": 663,
+      "Sha256": "2b055ba38db31fbbc063dc9b28eb3bfbc6f5f2c1e7b3dbe684c3b209a30e7882"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\runtime\\preserved\\5699ca5d4722449da6c3592e4b2bb503\\independent-source-state-262f6ee629518b488be9bd56b4901af81143aa0107fb2cf6df0742cce390a2f4.json",
+      "Bytes": 1246,
+      "Sha256": "262f6ee629518b488be9bd56b4901af81143aa0107fb2cf6df0742cce390a2f4"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\runtime\\preserved\\5699ca5d4722449da6c3592e4b2bb503\\independent-source-state-b8fce3c65b27e08c129bea774a2b6fb679d794aa8550a825b5bacaa1f94e629e.json",
+      "Bytes": 1247,
+      "Sha256": "b8fce3c65b27e08c129bea774a2b6fb679d794aa8550a825b5bacaa1f94e629e"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\runtime\\preserved\\5699ca5d4722449da6c3592e4b2bb503\\independent-source-state-fa243a99614b3848c54e0734bedee7037fc8e95592c90029fd3db851b67177bd.json",
+      "Bytes": 1247,
+      "Sha256": "fa243a99614b3848c54e0734bedee7037fc8e95592c90029fd3db851b67177bd"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\runtime\\preserved\\5699ca5d4722449da6c3592e4b2bb503\\preservation-manifest.json",
+      "Bytes": 1757,
+      "Sha256": "50fc0d97a5d369a2aaf6e6721139a81cd607409e1f6d73ed5a2a89fb0913c213"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\runtime\\preserved\\5699ca5d4722449da6c3592e4b2bb503\\StrategyAuditSource-source-proof.json",
+      "Bytes": 278,
+      "Sha256": "f5d462a0555c9fa16df913e62367372b241d800c1869c065adbbfe99969373fd"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\runtime\\preserved\\5699ca5d4722449da6c3592e4b2bb503\\StrategyReadModels-readmodel-proof.json",
+      "Bytes": 249,
+      "Sha256": "e9073287778916e78ea4101c475e1c6f71fef711b81e6b1eb0a316a200f5cba3"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp09-bindings-848da051d0\\runtime\\preserved\\5699ca5d4722449da6c3592e4b2bb503\\WorkerFinalization-snapshot-worker-exit.json",
+      "Bytes": 1511,
+      "Sha256": "103bebb0d08a7e2a14187fbfdd3280d6b45a7d5f3415e7e6af0b93cd1f95d910"
+    }
+  ],
+  "ConsumedWorkerPackage": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp09b\\binding-worker-component-20261219T1838509694513Z",
+  "OriginalPreliminaryReceiptsRetained": true,
+  "DevelopmentStarted": false,
+  "FinancialLifecycleExecuted": false
+}

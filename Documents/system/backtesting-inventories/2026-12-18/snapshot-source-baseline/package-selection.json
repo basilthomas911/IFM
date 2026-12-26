@@ -1,0 +1,244 @@
+{
+  "Schema": "IFM.SnapshotPlan.PackageRecommendation.v1",
+  "Status": "ExactProjectSelection_ExistingComponentPinsOnly_NewRuntimeBuildRequired",
+  "Selector": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/SupervisedSdkRuntime.references.props",
+  "SelectorSha256": "767b87b6aa7eb522f056cfc2053e37866ffce99135db9dc55d9e6151376aacdb",
+  "SelectedOwners": [
+    {
+      "Project": "tools/backtesting/sdk-forks/nats-3.0.1/candidate/Core/NATS.Client.Core.Candidate.csproj",
+      "ProjectSha256": "5da29c7cf5ab8b806911b5a5923f850973214fcee45d311be6dba88efa2faa0f",
+      "AssemblyName": "NATS.Client.Core",
+      "TargetFramework": "net10.0",
+      "Selection": "SelectedForFutureSB1Build_NotQualifiedRuntime"
+    },
+    {
+      "Project": "tools/backtesting/sdk-forks/nats-3.0.1/candidate/JetStream/NATS.Client.JetStream.Candidate.csproj",
+      "ProjectSha256": "5b53e944b264501925310b40624c3c80d9465c7040a4ef881724abd3dcaa9577",
+      "AssemblyName": "NATS.Client.JetStream",
+      "TargetFramework": "net10.0",
+      "Selection": "SelectedForFutureSB1Build_NotQualifiedRuntime"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/CoreInfraV3/Core.AccessReference.csproj",
+      "ProjectSha256": "fb8e882a6e1c6e761c74054d2ab2751067fc212f0fe7cc48748328f1432ea964",
+      "AssemblyName": "TomasAI.IFM.Application.Api.Server.Core",
+      "TargetFramework": "net11.0",
+      "Selection": "SelectedForFutureSB1Build_NotQualifiedRuntime"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/StorageInfraV2/Storage.AccessOverlay.csproj",
+      "ProjectSha256": "ba8e0d4aa9ceebc6316c8f3eb5b49b424b21d89d90d1581b74d69d46b4bdbcf0",
+      "AssemblyName": "TomasAI.IFM.Framework.Storage",
+      "TargetFramework": "net11.0",
+      "Selection": "SelectedForFutureSB1Build_NotQualifiedRuntime"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/MessagingInfraV3/Messaging.AccessOverlay.csproj",
+      "ProjectSha256": "a00fcd6ff88ced92d776487cfe8f426c25f58ed4f7e16807427e5dcd5f9bf654",
+      "AssemblyName": "TomasAI.IFM.Framework.Messaging.Nats",
+      "TargetFramework": "net11.0",
+      "Selection": "SelectedForFutureSB1Build_NotQualifiedRuntime"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/ApplicationStorageInfraV2/ApplicationStorage.AccessOverlay.csproj",
+      "ProjectSha256": "4a6d1f0ee5a38ec952dae15c887a310978ffbce7637146861a2b996d9519dad9",
+      "AssemblyName": "TomasAI.IFM.Application.Storage",
+      "TargetFramework": "net11.0",
+      "Selection": "SelectedForFutureSB1Build_NotQualifiedRuntime"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/ManagedNative/ManagedNative.AccessReference.csproj",
+      "ProjectSha256": "3ee4578fb2b01cc11270120f92f0629465a275df279bfe2da2c6739971a4b581",
+      "AssemblyName": "TomasAI.IFM.Application.MarketData.Rust",
+      "TargetFramework": "net11.0",
+      "Selection": "SelectedForFutureSB1Build_NotQualifiedRuntime"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/NativeControl/NativeControl.AccessReference.csproj",
+      "ProjectSha256": "04f781fffdc65d6ba3f9734bf211c2ac04e84fa87ecc69bc2dc2e86576d378d4",
+      "AssemblyName": "TomasAI.IFM.Application.Backtesting.Control",
+      "TargetFramework": "net11.0",
+      "Selection": "SelectedForFutureSB1Build_NotQualifiedRuntime"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/Worker/Worker.AccessReference.csproj",
+      "ProjectSha256": "dba02d501267f18c8c35f41cd21ecb850468511f66526076680ed3e98e91b87b",
+      "AssemblyName": "TomasAI.IFM.Application.Backtesting.Worker",
+      "TargetFramework": "net11.0",
+      "Selection": "SelectedForFutureSB1Build_NotQualifiedRuntime"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/Emulator/Emulator.AccessReference.csproj",
+      "ProjectSha256": "194ca700f003db94e39ff5e17d81b6019ffeca16dc5929c4b6316c825bcc0bd0",
+      "AssemblyName": "TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator",
+      "TargetFramework": "net11.0",
+      "Selection": "SelectedForFutureSB1Build_NotQualifiedRuntime"
+    }
+  ],
+  "ControllerProject": "tools/backtesting/CaseControl.Host/CaseControl.Host.csproj",
+  "RunHostProject": "TomasAI.IFM.Application.Backtesting.RunHostV2/TomasAI.IFM.Application.Backtesting.RunHostV2.csproj",
+  "WorkerComponentPins": {
+    "NATS.Client.Core": "680ac98a0fba59e1976eac9802f0a2c50188b9030559af619389283675984f2b",
+    "NATS.Client.JetStream": "6520e29917441ce4babaef15b35e378af65b09d5ea09afe050abac2e2937cedb",
+    "TomasAI.IFM.Application.Api.Server.Core": "e477e9b7f421b23d4ca015b4f219431a3c5f4cf8649da55a17885157f3bc18d9",
+    "TomasAI.IFM.Framework.Storage": "94f627b8ac89caf06534032beff62f4dad1051f51891cb9aea6e85244ace619a",
+    "TomasAI.IFM.Framework.Messaging.Nats": "c88523360cf548f587419c8f0d25915a1111c48d959168bd451332e70c1f252e",
+    "TomasAI.IFM.Application.Storage": "a60533e65649cc15885fc7a7b0ec813c481aec35f45c1eda0e2df2fcbb22c767",
+    "TomasAI.IFM.Application.Backtesting.CaseSupervision": "d345bef467e66ac66afb5d19a1a1fa3d95ea6fba12dc41fd59194b2ced2b79ee",
+    "TomasAI.IFM.Application.Backtesting.CaseAccess": "4eb5b9a67491c514e7825c333c75cbd0ccda14349144c733cb96baaa09b35f99",
+    "TomasAI.IFM.Application.Backtesting.RunHostV2": "29fc591df02d4a2d0bdf792175f38bd54f4cf4bca4585fe81df78d45bbd1fb8d",
+    "TomasAI.IFM.Application.Backtesting": "724cf236802084ce7c0e7d31f53e2811245c300280614491b90b0ed7e6e60351",
+    "TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2": "6dd3b57eb76b51e8cab8e8d57480554c2d9de9f9577c50dd2738753c249f276e",
+    "TomasAI.IFM.Application.Backtesting.CaseScheduling": "55647457f808328b5ea80470a7b83e45dbafb91f67647bbabbbd68f2343301fa",
+    "TomasAI.IFM.Application.Backtesting.CaseControl": "3c78deaf99f268804f87421cc98cf2b185e89e59be2e5c8caf7ef7c34e9356d5"
+  },
+  "ControllerDependencyPins": {
+    "NATS.Client.Core": "680ac98a0fba59e1976eac9802f0a2c50188b9030559af619389283675984f2b",
+    "NATS.Client.JetStream": "6520e29917441ce4babaef15b35e378af65b09d5ea09afe050abac2e2937cedb",
+    "TomasAI.IFM.Application.Api.Server.Core": "e477e9b7f421b23d4ca015b4f219431a3c5f4cf8649da55a17885157f3bc18d9",
+    "TomasAI.IFM.Framework.Messaging.Nats": "c88523360cf548f587419c8f0d25915a1111c48d959168bd451332e70c1f252e",
+    "TomasAI.IFM.Framework.Storage": "94f627b8ac89caf06534032beff62f4dad1051f51891cb9aea6e85244ace619a",
+    "TomasAI.IFM.Application.Storage": "a60533e65649cc15885fc7a7b0ec813c481aec35f45c1eda0e2df2fcbb22c767"
+  },
+  "SDKVersion": "3.0.1",
+  "SDKUpstreamCommit": "8405853a0b30c16d487755d47d12782ea5379dd8",
+  "SDKClosureSha256": "0fac30e29b87cc9e01dbfd45dfdc52f460bd740a1c4c58ea04093bde131bf7d4",
+  "SDKLiveSourceComparedToFrozen": {
+    "Differences": 0,
+    "Files": 365
+  },
+  "BootstrapPackageReady": false,
+  "RunnableClosureAccepted": false,
+  "BuildsPerformed": false,
+  "QualifiedExistingControllerPackagePath": null,
+  "CurrentWildcardReferencePath": "TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/*.dll",
+  "WildcardIsNotAnAcceptedManifest": true,
+  "RequiredProjectInputs": [
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.CaseAccess/TomasAI.IFM.Application.Backtesting.CaseAccess.csproj",
+      "Exists": true,
+      "Sha256": "18a3e9ad5acd98416d85c77d1fe89895432b007f896e87e9be176338c29b19f2",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.CaseBindings/TomasAI.IFM.Application.Backtesting.CaseBindings.csproj",
+      "Exists": true,
+      "Sha256": "965cb59af2bfc207eb960b5b65b45da91ac4436eb18a3cbdd1c570a8f354992e",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.CaseContracts/TomasAI.IFM.Application.Backtesting.CaseContracts.csproj",
+      "Exists": true,
+      "Sha256": "1c1252610da60fc5c1bafad2ddc0870fcfe496b2e3583840c2f8f9fe1b151f2b",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.CaseControl.Hosting/TomasAI.IFM.Application.Backtesting.CaseControl.Hosting.csproj",
+      "Exists": true,
+      "Sha256": "d0b7a87a4d387be161c9e3fd02a6a314fbae3ddb0d91a4a7f9d4442f874ac29c",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.CaseControl.LegacyBridge/TomasAI.IFM.Application.Backtesting.CaseControl.LegacyBridge.csproj",
+      "Exists": true,
+      "Sha256": "c96ab47ca1af77a64934a310e2bcd592c67c551f44c0f289ba406970844df7d1",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.CaseControl.Persistence/TomasAI.IFM.Application.Backtesting.CaseControl.Persistence.csproj",
+      "Exists": true,
+      "Sha256": "32db0bdaf1ef5fbf7727a621e31a32be1a275d939c1697f1bfddbe9a02d04837",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.CaseControl.WorkerBridge/TomasAI.IFM.Application.Backtesting.CaseControl.WorkerBridge.csproj",
+      "Exists": true,
+      "Sha256": "6ff43e81eb031cdbf640a8b9853e57a10d5af0b54b3f00daf91be6caecc6dd40",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.CaseControl/TomasAI.IFM.Application.Backtesting.CaseControl.csproj",
+      "Exists": true,
+      "Sha256": "be1f7f7c0d9851699dc10a041ce917146eaab23a98e0d9df588d0a508f83d124",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.CaseCoverage.NormalBridge/TomasAI.IFM.Application.Backtesting.CaseCoverage.NormalBridge.csproj",
+      "Exists": true,
+      "Sha256": "23f14997ff4413275fa2a0136625512707eada4e3585f8fd33e35024619bef79",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.CaseCoverage/TomasAI.IFM.Application.Backtesting.CaseCoverage.csproj",
+      "Exists": true,
+      "Sha256": "0a92722fa8fb5f01d0c8621c5491b8e265ef241c1e325a39f0ca08fb4952190d",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.CaseEquivalence/TomasAI.IFM.Application.Backtesting.CaseEquivalence.csproj",
+      "Exists": true,
+      "Sha256": "0cfa9d0c0d26795b4bd66b1a897e8022a5d45a6b6e67281526ec7f4dd547d3b0",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.CasePreparation/TomasAI.IFM.Application.Backtesting.CasePreparation.csproj",
+      "Exists": true,
+      "Sha256": "6ca702dd1105cf271e23cf2c4a20972853dc47639f3d2f66c246a952db6f4884",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.CaseResources/TomasAI.IFM.Application.Backtesting.CaseResources.csproj",
+      "Exists": true,
+      "Sha256": "6c54d58fe5883a2227ff9c18aa2f383389ad5900c3ea5991751f45346da3bac2",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.CaseScheduling/TomasAI.IFM.Application.Backtesting.CaseScheduling.csproj",
+      "Exists": true,
+      "Sha256": "3197f9536570043671bd5d2785ed0c85fa16f978f224948957a1584445efea2b",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.CaseSupervision/TomasAI.IFM.Application.Backtesting.CaseSupervision.csproj",
+      "Exists": true,
+      "Sha256": "71edd7bd51004deafd8465b7c106bf8e878496dd374ecde7e673d34e9a1c94aa",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.EpochOverlay/TomasAI.IFM.Application.Backtesting.EpochOverlay.csproj",
+      "Exists": true,
+      "Sha256": "c9ca7ccb518e795e5c11ca58243e714516c0cff8495b30df1f03d6d3ca88374c",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Backtesting.RunHostV2/TomasAI.IFM.Application.Backtesting.RunHostV2.csproj",
+      "Exists": true,
+      "Sha256": "eeb2fa15d26e2c211dd3f7ae93fdbd37170008cd3b4481a84fdf914e0be1b7e8",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Application.Contracts.Trade/TomasAI.IFM.Application.Contracts.Trade.csproj",
+      "Exists": true,
+      "Sha256": "4516a7733e6bea1321aff4476d426a2b45ad753f6e893edcfa2bf38bd6fc1d1e",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Domain.Portfolio/TomasAI.IFM.Domain.Portfolio.csproj",
+      "Exists": true,
+      "Sha256": "b351fc970099e0e4f5be47a964fc33427c00fe02eda88a035edaedad9c43169f",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "TomasAI.IFM.Domain.Trade/TomasAI.IFM.Domain.Trade.csproj",
+      "Exists": true,
+      "Sha256": "64bcb8ca60eca4f0c9be47825af527236a26c912b6e7228d220fa9839271fb48",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    },
+    {
+      "Project": "tools/backtesting/CaseControl.Host/CaseControl.Host.csproj",
+      "Exists": true,
+      "Sha256": "2ffae9860774d42149948157b4588f2e41913d205c705d23678461f820cc88ea",
+      "Role": "SourceBuildInput_NotAcceptedRuntimeOutput"
+    }
+  ]
+}

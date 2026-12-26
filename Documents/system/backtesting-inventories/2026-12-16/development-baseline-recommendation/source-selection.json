@@ -1,0 +1,272 @@
+{
+  "Version": 1,
+  "Id": "DR1-faa42a0360e0",
+  "Status": "Recommended_NotMaterializedOrQualified",
+  "RecipeSha256": "faa42a0360e0b576b71f73e7747b243b2fcf4887a4143122086d6881e670ff18",
+  "Recipe": {
+    "BaseCommit": "5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+    "BaseTree": "c96da26f5ef4861fdcd5c906e81495a135c0042f",
+    "Overrides": [
+      {
+        "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.Monitor.cs",
+        "Bytes": 14925,
+        "Sha256": "7a457125cd269e0de260e8244f7ea4115f67a6fb55a405ab53993369f8f999e1",
+        "GitBlobSha1": "9bb51b7a5c9eb47f5fb549a02588129a0a789143"
+      },
+      {
+        "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.cs",
+        "Bytes": 16681,
+        "Sha256": "81bcaebf772b7ea31b247b8c052026b49a5f7cee3f8d6fb5f0151e616df45230",
+        "GitBlobSha1": "d2f25e21baab326660052791d9a523849ad50c40"
+      },
+      {
+        "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperRoute.cs",
+        "Bytes": 13300,
+        "Sha256": "354dd665b5c2baf3805778c5823f36a15e8456bd9701be06eacbced888995ca8",
+        "GitBlobSha1": "360764321381df3b52ea2394a2e7728fa41c203a"
+      },
+      {
+        "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySubscriptionOwnershipVerifier.cs",
+        "Bytes": 3763,
+        "Sha256": "5328eb19a56de4a256c3e512d9651b35df88aabffb49870ecb0f869e7c0d602d",
+        "GitBlobSha1": "23263cd23c31ba6aaa4e5e63ed486dc7594e9982"
+      },
+      {
+        "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/SingleActorSubscriptionOriginalSourceTests.cs",
+        "Bytes": 7449,
+        "Sha256": "e09577cc9733ec282f4dec43f2160e4cb6926b5f3e72079a5c3cc310651c9122",
+        "GitBlobSha1": "0b98728dd52aee10163186e2b7bc033a275679a2"
+      },
+      {
+        "Path": "TomasAI.IFM.Domain.Portfolio.UnitTests/Execution/EsDailyExecutionHistoryTests.cs",
+        "Bytes": 4498,
+        "Sha256": "de3c0415d369fcf0709572b48e8722167b98df7469e490249723425902cf3e26",
+        "GitBlobSha1": "b2fb94a1f260f6ab578b4776d0d174659c347c3b"
+      },
+      {
+        "Path": "TomasAI.IFM.Domain.Portfolio/Execution/EsDaily/Persistence/EsDailyExecutionEventStore.cs",
+        "Bytes": 12464,
+        "Sha256": "2afcb815b9e50dbc27da63b3168f00e5905454020bf357ba492aa829eea4839e",
+        "GitBlobSha1": "bedde7bcbb22a2acb85a2396cbfabc89980bcd97"
+      },
+      {
+        "Path": "TomasAI.IFM.Domain.Trade.UnitTests/RealtimeDelivery/WorkflowPublicationRecoveryTests.cs",
+        "Bytes": 13469,
+        "Sha256": "e1798169e94fd7c759f2cf4e2ba1684cf349fa270625020cc79b292707811759",
+        "GitBlobSha1": "1ccb0faff56f0f32bb026f5ecbf5e0ffe94156b5"
+      },
+      {
+        "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/Actor/IIntrinsicTimeStrategyWorkflowCommandContext.cs",
+        "Bytes": 2431,
+        "Sha256": "43aea46477cefa1cef6f824b3d6d4c53ff46af738a4f06ad8d550b1c1c015f5b",
+        "GitBlobSha1": "c08ee3993f913f43c46e9f9fb1ed878052c803e6"
+      },
+      {
+        "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/Actor/IntrinsicTimeStrategyWorkflowCommandContext.cs",
+        "Bytes": 4811,
+        "Sha256": "b98661302b1211534763fb0a1ab017f625962afbed06cf84c69ca3cb30c7afd1",
+        "GitBlobSha1": "ca13608c6b23cc7aa02e3b4d912d37117a111a72"
+      },
+      {
+        "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/ExecuteIntrinsicTimeStrategyWorkflow.cs",
+        "Bytes": 21840,
+        "Sha256": "3c6b10cd804556892d6dcb484c6946ab6c3e6a67d62c80ff0adab5ce66bb09e4",
+        "GitBlobSha1": "189d836e6e126bbc280ea2557db50f7add4c3ea4"
+      },
+      {
+        "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/RedispatchCurrentStrategyPipeline.cs",
+        "Bytes": 8870,
+        "Sha256": "37eef0063c6594014b9aedafb616633e9c437bd5c3b10257b253d0a25d0f711f",
+        "GitBlobSha1": "7e6b90f52968edee62812e39b062514e28f4d3b4"
+      },
+      {
+        "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/Actor/IEsDailySubmissionRoute.cs",
+        "Bytes": 747,
+        "Sha256": "f22fa155b5a65dc8309517456cfcf506a7629503b5ce7829aa113f8e39b374a9",
+        "GitBlobSha1": "1d782a320c3a826f99856a3b01fd2f837fdfbc79"
+      },
+      {
+        "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/WorkflowPublicationDelivery.cs",
+        "Bytes": 12448,
+        "Sha256": "a4eecb6929f43291c0b0fe2257c7a7fcea34c2e6bfd1588b02b3b30a6440ffa9",
+        "GitBlobSha1": "54d89ab8326beab31d30633a4de1636572db7a84"
+      },
+      {
+        "Path": "scripts/Backtesting/New-QualificationAttempt.ps1",
+        "Bytes": 868,
+        "Sha256": "04742014da871556b9354943014100a183964b611807bc5dfa7b92fcd2c7e253",
+        "GitBlobSha1": "8e6e9cf3137b9bb6800f0f84ce52eaedc0b13be3"
+      },
+      {
+        "Path": "scripts/Backtesting/Verify-AfternoonLifecycles.ps1",
+        "Bytes": 6637,
+        "Sha256": "08ae2eb06ea33b4eb4dee7609192b1c0911d088930a1208883cdf2cf3e9bcf25",
+        "GitBlobSha1": "320e7e770bc5a4130e6e5713a0fd89d1523e615b"
+      },
+      {
+        "Path": "scripts/Backtesting/Verify-EightSingleActorLifecycles.ps1",
+        "Bytes": 4757,
+        "Sha256": "5d65fd6f58e418cc86fb39ec6719809bd2eee222dd9f2be5cff7c6aefbb4d43a",
+        "GitBlobSha1": "8eb11932aeabeb77c7359b131d43d9cc8b3ebe70"
+      },
+      {
+        "Path": "scripts/Backtesting/tests/test_qualification_attempt.py",
+        "Bytes": 3511,
+        "Sha256": "1358989b49966c3da7abda793e297293cb6e4e4272dacb4159019418dfb6d1c7",
+        "GitBlobSha1": "d21a2647bb635538b8a4df085d9189fbe8807c5c"
+      }
+    ],
+    "Rule": "Use HEAD for every other tracked path; exclude every untracked file except explicitly listed additions. Raw archive bytes define overrides; no working-tree-wide overlay."
+  },
+  "ArchiveInventory": {
+    "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\inventory.json",
+    "Sha256": "594318c8dad11bd7c53a32fac6570ac40685fc714af2619371f58c5260a65036"
+  },
+  "Overrides": [
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.Monitor.cs",
+      "Bytes": 14925,
+      "Sha256": "7a457125cd269e0de260e8244f7ea4115f67a6fb55a405ab53993369f8f999e1",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailyPaperOwner.Monitor.cs",
+      "GitBlobSha1": "9bb51b7a5c9eb47f5fb549a02588129a0a789143",
+      "CurrentMatchesFrozen": true
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.cs",
+      "Bytes": 16681,
+      "Sha256": "81bcaebf772b7ea31b247b8c052026b49a5f7cee3f8d6fb5f0151e616df45230",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailyPaperOwner.cs",
+      "GitBlobSha1": "d2f25e21baab326660052791d9a523849ad50c40",
+      "CurrentMatchesFrozen": true
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperRoute.cs",
+      "Bytes": 13300,
+      "Sha256": "354dd665b5c2baf3805778c5823f36a15e8456bd9701be06eacbced888995ca8",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailyPaperRoute.cs",
+      "GitBlobSha1": "360764321381df3b52ea2394a2e7728fa41c203a",
+      "CurrentMatchesFrozen": true
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySubscriptionOwnershipVerifier.cs",
+      "Bytes": 3763,
+      "Sha256": "5328eb19a56de4a256c3e512d9651b35df88aabffb49870ecb0f869e7c0d602d",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailySubscriptionOwnershipVerifier.cs",
+      "GitBlobSha1": "23263cd23c31ba6aaa4e5e63ed486dc7594e9982",
+      "CurrentMatchesFrozen": true
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/SingleActorSubscriptionOriginalSourceTests.cs",
+      "Bytes": 7449,
+      "Sha256": "e09577cc9733ec282f4dec43f2160e4cb6926b5f3e72079a5c3cc310651c9122",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Application.Backtesting.RunHost.UnitTests\\SingleActorSubscriptionOriginalSourceTests.cs",
+      "GitBlobSha1": "0b98728dd52aee10163186e2b7bc033a275679a2",
+      "CurrentMatchesFrozen": true
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Portfolio.UnitTests/Execution/EsDailyExecutionHistoryTests.cs",
+      "Bytes": 4498,
+      "Sha256": "de3c0415d369fcf0709572b48e8722167b98df7469e490249723425902cf3e26",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Portfolio.UnitTests\\Execution\\EsDailyExecutionHistoryTests.cs",
+      "GitBlobSha1": "b2fb94a1f260f6ab578b4776d0d174659c347c3b",
+      "CurrentMatchesFrozen": true
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Portfolio/Execution/EsDaily/Persistence/EsDailyExecutionEventStore.cs",
+      "Bytes": 12464,
+      "Sha256": "2afcb815b9e50dbc27da63b3168f00e5905454020bf357ba492aa829eea4839e",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Portfolio\\Execution\\EsDaily\\Persistence\\EsDailyExecutionEventStore.cs",
+      "GitBlobSha1": "bedde7bcbb22a2acb85a2396cbfabc89980bcd97",
+      "CurrentMatchesFrozen": true
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade.UnitTests/RealtimeDelivery/WorkflowPublicationRecoveryTests.cs",
+      "Bytes": 13469,
+      "Sha256": "e1798169e94fd7c759f2cf4e2ba1684cf349fa270625020cc79b292707811759",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Trade.UnitTests\\RealtimeDelivery\\WorkflowPublicationRecoveryTests.cs",
+      "GitBlobSha1": "1ccb0faff56f0f32bb026f5ecbf5e0ffe94156b5",
+      "CurrentMatchesFrozen": true
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/Actor/IIntrinsicTimeStrategyWorkflowCommandContext.cs",
+      "Bytes": 2431,
+      "Sha256": "43aea46477cefa1cef6f824b3d6d4c53ff46af738a4f06ad8d550b1c1c015f5b",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Command\\Actor\\IIntrinsicTimeStrategyWorkflowCommandContext.cs",
+      "GitBlobSha1": "c08ee3993f913f43c46e9f9fb1ed878052c803e6",
+      "CurrentMatchesFrozen": true
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/Actor/IntrinsicTimeStrategyWorkflowCommandContext.cs",
+      "Bytes": 4811,
+      "Sha256": "b98661302b1211534763fb0a1ab017f625962afbed06cf84c69ca3cb30c7afd1",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Command\\Actor\\IntrinsicTimeStrategyWorkflowCommandContext.cs",
+      "GitBlobSha1": "ca13608c6b23cc7aa02e3b4d912d37117a111a72",
+      "CurrentMatchesFrozen": true
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/ExecuteIntrinsicTimeStrategyWorkflow.cs",
+      "Bytes": 21840,
+      "Sha256": "3c6b10cd804556892d6dcb484c6946ab6c3e6a67d62c80ff0adab5ce66bb09e4",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Command\\ExecuteIntrinsicTimeStrategyWorkflow.cs",
+      "GitBlobSha1": "189d836e6e126bbc280ea2557db50f7add4c3ea4",
+      "CurrentMatchesFrozen": true
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/RedispatchCurrentStrategyPipeline.cs",
+      "Bytes": 8870,
+      "Sha256": "37eef0063c6594014b9aedafb616633e9c437bd5c3b10257b253d0a25d0f711f",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Command\\RedispatchCurrentStrategyPipeline.cs",
+      "GitBlobSha1": "7e6b90f52968edee62812e39b062514e28f4d3b4",
+      "CurrentMatchesFrozen": true
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/Actor/IEsDailySubmissionRoute.cs",
+      "Bytes": 747,
+      "Sha256": "f22fa155b5a65dc8309517456cfcf506a7629503b5ce7829aa113f8e39b374a9",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Realtime\\Actor\\IEsDailySubmissionRoute.cs",
+      "GitBlobSha1": "1d782a320c3a826f99856a3b01fd2f837fdfbc79",
+      "CurrentMatchesFrozen": true
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/WorkflowPublicationDelivery.cs",
+      "Bytes": 12448,
+      "Sha256": "a4eecb6929f43291c0b0fe2257c7a7fcea34c2e6bfd1588b02b3b30a6440ffa9",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Realtime\\WorkflowPublicationDelivery.cs",
+      "GitBlobSha1": "54d89ab8326beab31d30633a4de1636572db7a84",
+      "CurrentMatchesFrozen": true
+    },
+    {
+      "Path": "scripts/Backtesting/New-QualificationAttempt.ps1",
+      "Bytes": 868,
+      "Sha256": "04742014da871556b9354943014100a183964b611807bc5dfa7b92fcd2c7e253",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\scripts\\Backtesting\\New-QualificationAttempt.ps1",
+      "GitBlobSha1": "8e6e9cf3137b9bb6800f0f84ce52eaedc0b13be3",
+      "CurrentMatchesFrozen": true
+    },
+    {
+      "Path": "scripts/Backtesting/Verify-AfternoonLifecycles.ps1",
+      "Bytes": 6637,
+      "Sha256": "08ae2eb06ea33b4eb4dee7609192b1c0911d088930a1208883cdf2cf3e9bcf25",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\scripts\\Backtesting\\Verify-AfternoonLifecycles.ps1",
+      "GitBlobSha1": "320e7e770bc5a4130e6e5713a0fd89d1523e615b",
+      "CurrentMatchesFrozen": false
+    },
+    {
+      "Path": "scripts/Backtesting/Verify-EightSingleActorLifecycles.ps1",
+      "Bytes": 4757,
+      "Sha256": "5d65fd6f58e418cc86fb39ec6719809bd2eee222dd9f2be5cff7c6aefbb4d43a",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\scripts\\Backtesting\\Verify-EightSingleActorLifecycles.ps1",
+      "GitBlobSha1": "8eb11932aeabeb77c7359b131d43d9cc8b3ebe70",
+      "CurrentMatchesFrozen": false
+    },
+    {
+      "Path": "scripts/Backtesting/tests/test_qualification_attempt.py",
+      "Bytes": 3511,
+      "Sha256": "1358989b49966c3da7abda793e297293cb6e4e4272dacb4159019418dfb6d1c7",
+      "ArchivePath": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\source-v2\\files\\scripts\\Backtesting\\tests\\test_qualification_attempt.py",
+      "GitBlobSha1": "d21a2647bb635538b8a4df085d9189fbe8807c5c",
+      "CurrentMatchesFrozen": true
+    }
+  ],
+  "RuntimeQualification": false
+}

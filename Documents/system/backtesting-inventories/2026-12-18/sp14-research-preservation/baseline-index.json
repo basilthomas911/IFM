@@ -1,0 +1,76 @@
+{
+  "Schema": "IFM.LegacyResearch.BaselineIndex.v1",
+  "BaselineName": "SP14.LegacyResearchPreservation.v1",
+  "ArchiveReceipt": "archive-receipt.json",
+  "Status": "VerifiedPreservationWithExplicitEnvironmentAndComparisonGaps",
+  "OriginalsModified": false,
+  "ResearchExecuted": false,
+  "ParityClaim": false,
+  "Files": [
+    {
+      "Path": "archive-manifest.json",
+      "Bytes": 13086523,
+      "Sha256": "a6d77459f78446fbc89571744c6f660d603bda2abf24458429b2b8b039ede0dd"
+    },
+    {
+      "Path": "archive-receipt.json",
+      "Bytes": 386,
+      "Sha256": "d54acb835a29d24abb7974b72a39893e197ae42aee42395f7fa923e31a0c8db8"
+    },
+    {
+      "Path": "archive-input-inventory.json",
+      "Bytes": 4037270,
+      "Sha256": "dd3a2b6725a43d9eb424babc58531d6f525ed37ea4ca0a1f7d23c186d8bd3a87"
+    },
+    {
+      "Path": "verifier-source-supplement.json",
+      "Bytes": 2704352,
+      "Sha256": "abe8e42b5b77a80893a00911fc7b8d1265b2c7397a0ac891b35ff3d9e4413664"
+    },
+    {
+      "Path": "verifier-project-reference-graph.json",
+      "Bytes": 16873,
+      "Sha256": "ecb212adf2cbcc219ce1c94c15f0fd02817dfbd0bb08e5d26a69f4eb09bfd905"
+    },
+    {
+      "Path": "dependency-absence-register.json",
+      "Bytes": 4005,
+      "Sha256": "f4f6f7315392f1fd1a29dfc9398ed7da00cfe0f937afb75e4908dde7591e24fd"
+    },
+    {
+      "Path": "coverage-register.json",
+      "Bytes": 656978,
+      "Sha256": "9b44fd0350caec316ea64c0947ac368a46d22afb012daced400b7fa2bf8f31ca"
+    },
+    {
+      "Path": "source-to-snapshot-recoverability.json",
+      "Bytes": 138699,
+      "Sha256": "49107da9bedf2f9e1784467fb827bd464cb3b03346999086fd6db8871d2a83f4"
+    },
+    {
+      "Path": "saved-reference-counts.json",
+      "Bytes": 690,
+      "Sha256": "6406748c22828c73fd5744f281f07b196292e7859ae26449169a96150d659dbb"
+    },
+    {
+      "Path": "environment-absence-register.json",
+      "Bytes": 1132,
+      "Sha256": "abbb34b45414a9213e52c4fe02fe6bd82dadab9191a45f2167b713f9b943f29c"
+    },
+    {
+      "Path": "discovered-directories.json",
+      "Bytes": 2474,
+      "Sha256": "b0076e14fee7f0992e94ca2def8832072a59bb777aa8c437aa94dbdab0a976c0"
+    },
+    {
+      "Path": "README.md",
+      "Bytes": 3004,
+      "Sha256": "a43f5d0be8f28ea9db09213740181bd6136b899e5ac2c4b198a425040faee812"
+    },
+    {
+      "Path": "archive_legacy.py",
+      "Bytes": 3278,
+      "Sha256": "4e3cd92dab1df298d17397616157b8d66fc4f728018ac794b77dc507f82603d0"
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "Schema": "IFM.SP12.DeclaredNativeCalibration.Component.v1",
+  "Scope": "SyntheticControlledDataAndManagedComponentOnly",
+  "DataOnly": true,
+  "Policy": "SyntheticControlled.HoldOriginalOpeningAtr14.v1",
+  "Passed": 3,
+  "Failed": 0,
+  "Skipped": 0,
+  "OriginalRecords": 1710,
+  "OriginalTradeRows": 1706,
+  "QuotesWithoutInventedCalibration": 4,
+  "AtrBitsHex": "4024000000000000",
+  "ActualNormalBullThreshold": 10,
+  "ThresholdChosenFromLockedThreshold": false,
+  "StrategyWorkflowInvoked": false,
+  "NativeProcessInvoked": false,
+  "ActorInvoked": false,
+  "DatabaseAccessed": false,
+  "FinancialLifecycleInvoked": false,
+  "LegacyResearchParityClaimed": false,
+  "OriginalOraclePin": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp12\\lifecycle-fixtures\\morning-bull-profit-v4\\assertions\\independent-expected.json",
+    "Length": 3060,
+    "Sha256": "0b461918355f78d807718617125b572ede91c9ad9be50fddfadf2e1bea21afef"
+  },
+  "Files": [
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp12\\morning-bull-native-calibration-v1\\calibration.json",
+      "Length": 106647,
+      "Sha256": "dbe86b354d30b17072bc86246d3d7a1d783b8c33a9a26a967bba9ce9ecbd8a40"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp12\\morning-bull-native-calibration-v1\\raw-roster.json",
+      "Length": 495853,
+      "Sha256": "31358159ce7555e893e61897f2e7513949e1a8b95d9e893fa8c7724cfc11efcf"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp12\\morning-bull-native-calibration-v1\\provenance.json",
+      "Length": 2216,
+      "Sha256": "02706dbdfecc02e15c54ee33d4c918faa5e8c34f8e50c15819989b09364fecb0"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp12\\morning-bull-native-calibration-v1\\source-inventory.json",
+      "Length": 4953,
+      "Sha256": "8e54c2925b74ced677294abab3390a000d2747b304b664f21b31ef6a0c823459"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp12\\morning-bull-native-calibration-v1\\README.md",
+      "Length": 1864,
+      "Sha256": "4b2c57a836648d8002354b2886389f9490791dc39aba0039700eb49fe5eaffd4"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp12\\morning-bull-native-calibration-v1\\test-results\\morning-bull-declared-calibration-v2.trx",
+      "Length": 6377,
+      "Sha256": "0d8ae36ff682997ec55d12a1fadae1d860cf2f5dcf65c696ed16cedc50377506"
+    }
+  ],
+  "Source": [
+    {
+      "Original": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\tools\\backtesting\\Author-SP12MorningBullCalibration.py",
+      "Copy": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp12\\morning-bull-native-calibration-v1\\source\\Author-SP12MorningBullCalibration.py",
+        "Length": 4648,
+        "Sha256": "8ac4b98cec9828d700231572a0b4eff7b5f175cf1f9173c2ad9379e03817b5e9"
+      }
+    },
+    {
+      "Original": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\tools\\backtesting\\SnapshotNativeCalibration.UnitTests\\CalibrationTests.cs",
+      "Copy": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp12\\morning-bull-native-calibration-v1\\source\\CalibrationTests.cs",
+        "Length": 5347,
+        "Sha256": "cc84025579afaaac297f608c5c0815fcb16d5cadfd6a0bdf25045ef2d220fcea"
+      }
+    },
+    {
+      "Original": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\tools\\backtesting\\SnapshotNativeCalibration.UnitTests\\SnapshotNativeCalibration.UnitTests.csproj",
+      "Copy": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp12\\morning-bull-native-calibration-v1\\source\\SnapshotNativeCalibration.UnitTests.csproj",
+        "Length": 1141,
+        "Sha256": "448ce11bd0cde6ab4e23aefbcfa84f8a09191cc45210fe769296847cf1d7555a"
+      }
+    }
+  ],
+  "ConsumedModules": [
+    {
+      "ActualTestInput": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\tools\\backtesting\\SnapshotNativeCalibration.UnitTests\\bin\\Debug\\net11.0\\SnapshotFinancialNativeJournal.dll",
+      "Copy": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp12\\morning-bull-native-calibration-v1\\modules\\SnapshotFinancialNativeJournal.dll",
+        "Length": 49152,
+        "Sha256": "d2c3032315411e5e1b6b0b7d78b119d475e424613bc7e1203db90350e94e6be5"
+      }
+    },
+    {
+      "ActualTestInput": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\tools\\backtesting\\SnapshotNativeCalibration.UnitTests\\bin\\Debug\\net11.0\\SnapshotNativeTapeProbe.dll",
+      "Copy": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp12\\morning-bull-native-calibration-v1\\modules\\SnapshotNativeTapeProbe.dll",
+        "Length": 43520,
+        "Sha256": "4245373371e8108f34d156df055c7f73622da81ede6a8a2f7850e6679b2493d3"
+      }
+    },
+    {
+      "ActualTestInput": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\tools\\backtesting\\SnapshotNativeCalibration.UnitTests\\bin\\Debug\\net11.0\\TomasAI.IFM.Domain.Trade.dll",
+      "Copy": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp12\\morning-bull-native-calibration-v1\\modules\\TomasAI.IFM.Domain.Trade.dll",
+        "Length": 3856384,
+        "Sha256": "aa8c476ddcd8249ede1687a7fcdd178b0d866f809c2dba9033d2adf730480f03"
+      }
+    },
+    {
+      "ActualTestInput": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\tools\\backtesting\\SnapshotNativeCalibration.UnitTests\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.Trade.dll",
+      "Copy": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp12\\morning-bull-native-calibration-v1\\modules\\TomasAI.IFM.Application.Contracts.Trade.dll",
+        "Length": 5151744,
+        "Sha256": "eeb8c65cdc9f2187712dac22ee3247d1b870e19a370508ba7df9cce1c97453d7"
+      }
+    },
+    {
+      "ActualTestInput": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\tools\\backtesting\\SnapshotNativeCalibration.UnitTests\\bin\\Debug\\net11.0\\TomasAI.IFM.Domain.MarketData.Analytics.dll",
+      "Copy": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp12\\morning-bull-native-calibration-v1\\modules\\TomasAI.IFM.Domain.MarketData.Analytics.dll",
+        "Length": 1688064,
+        "Sha256": "e893a4d6daa567646cbf93277a2fd8b769892bdf58f00e1c4296d942c18cd24c"
+      }
+    },
+    {
+      "ActualTestInput": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\tools\\backtesting\\SnapshotNativeCalibration.UnitTests\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.MarketData.Analytics.dll",
+      "Copy": {
+        "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp12\\morning-bull-native-calibration-v1\\modules\\TomasAI.IFM.Application.Contracts.MarketData.Analytics.dll",
+        "Length": 1739776,
+        "Sha256": "08d19286fb112d83fee6c4fa2105e68ca91069d5e63bc2796ca292528efe6c9d"
+      }
+    }
+  ],
+  "ProducerOracleInputs": false,
+  "FinancialReady": false
+}

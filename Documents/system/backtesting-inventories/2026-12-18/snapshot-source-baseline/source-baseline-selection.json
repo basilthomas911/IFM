@@ -1,0 +1,149 @@
+{
+  "Schema": "IFM.SnapshotPlan.SourceBaselineSelection.v1",
+  "CapturedAtUtc": "2026-12-19T01:19:24.8315728Z",
+  "RecommendationId": "SB1-a91d0deec37c",
+  "RecipeSha256": "a91d0deec37c011d05b0277aa8d045f7c3c12c7b3e31217315620b5cfd8cd608",
+  "Status": "Recommended_NotMaterialized_NotBuilt_NotRuntimeQualified",
+  "Recipe": {
+    "Schema": "IFM.SnapshotPlan.SourceBaselineRecipe.v1",
+    "BaseReference": "DR1-faa42a0360e0",
+    "BaseCommit": "9d002d5b56ec58fd5af4730391cb492cd82e1107",
+    "BaseMaterializedSourceManifest": "Documents/system/backtesting-inventories/2026-12-16/dr1-materialization/materialized-source-files.json",
+    "BaseSourceManifestSha256": "fbd291ceec61f27319fb91d5d953d0d7c41bf9aa4db5d34596687d4a4729f4eb",
+    "CandidateRoot": "C:/Users/basil/.codex/worktrees/ifm-dr1-blockers/ifm",
+    "CandidatePendingInventory": "Documents/system/backtesting-inventories/2026-12-18/snapshot-sp00-sp01/candidate-source-inventory.json",
+    "CandidatePendingInventorySha256": "71229330996078d173812094d43ba30d1f1d5ebd45f4f6584b41de009d51da88",
+    "CandidateDispositionSha256": "608216089684b147737b04accfe035b6511ab6b350ba1e27ee3f38c3c3fc2d8b",
+    "MainDispositionSha256": "e3f94454c7cf1a79e0d885aadd41a4eb9de818e4cba6331256b4f61a91cbca4d",
+    "MainDEVDelta": [
+      {
+        "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Domain/RegisterPortfolioFinancialServices.cs",
+        "MainSha256": "a6958c1b828f4fd364d0a66745f7415d6f9f61a4ad542352d4f54a611a1b4434",
+        "Decision": "KeepMainDEVCompatibilityDelta"
+      },
+      {
+        "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/EmaRegimeWarmupService.cs",
+        "MainSha256": "f97cc947c0f689b7cd93cac0e60f78fa16d3a97a7707ff9bda7694348b8b3ca3",
+        "Decision": "KeepMainNormalCore_KeepCandidateV3Override"
+      },
+      {
+        "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Middleware/ApiRequestPipeline.cs",
+        "MainSha256": "0fab9e119b9131b936399dc4cbd3ea7ed6c5b472dfca7f0bdd54cbeb892dcf13",
+        "Decision": "KeepMainDEVCompatibilityDelta"
+      },
+      {
+        "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyDeploymentEffects.cs",
+        "MainSha256": "5fc689675dfad262afc7d6502e7663f81d4729e89f1f00deef9be751f5919e77",
+        "Decision": "KeepMainDEVCompatibilityDelta"
+      },
+      {
+        "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionSession.cs",
+        "MainSha256": "0427b6e6e6a12eab151161a303f6b354633bb095344e40bd38f0f529cddcc584",
+        "Decision": "KeepMainDEVCompatibilityDelta"
+      },
+      {
+        "Path": "TomasAI.IFM.Application.MarketData.Rust/host/Seeding/NativeFuturesSeedReplay.cs",
+        "MainSha256": "a1f755cf6f10f6b431c0fae65a2b0886118b9268b71f89a8506c99be931c784b",
+        "Decision": "KeepIdenticalCandidateDEVDelta"
+      },
+      {
+        "Path": "TomasAI.IFM.Domain.Portfolio/Execution/EsDaily/Persistence/EsDailySubmissionRecoveryStore.cs",
+        "MainSha256": "063a39e46776343959766b6f1d43071727d86fef515228987a821ee52317b1ce",
+        "Decision": "KeepMainDEVCompatibilityDelta"
+      },
+      {
+        "Path": "scripts/Development/EsDailyBootstrap/Program.cs",
+        "MainSha256": "6b3d32ce5d85b9839e14279b2e09302506716b8d4d82b5fb5be5035ef6105f49",
+        "Decision": "KeepMainDEVCompatibilityDelta"
+      },
+      {
+        "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Endpoints/EsDailyRolloverEndpoints.cs",
+        "MainSha256": "0ac72355ce3628d589bde45193835dc9d415c4740f620243d61003e27c13fcf4",
+        "Decision": "KeepMainDEVCompatibilityDelta"
+      },
+      {
+        "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyDevelopmentPreparationGate.cs",
+        "MainSha256": "a5c5821615f36f9ba4e53930eff169c995190515662d5df2f35f91b273d4170c",
+        "Decision": "KeepMainDEVCompatibilityDelta"
+      },
+      {
+        "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyGrantRecoveryCheckpoint.cs",
+        "MainSha256": "506daab9bf6544462356f5f4eba204991c5138e415151df8c3c7b425c77f96fe",
+        "Decision": "KeepMainDEVCompatibilityDelta"
+      },
+      {
+        "Path": "TomasAI.IFM.Application.MarketData.Rust.Host.Tests/NativeSparseFiveMinuteSeedTests.cs",
+        "MainSha256": "7c345ce2a9021ba0a2187663fb13069f0f462c90578734547ac66a3c96bd930f",
+        "Decision": "KeepIdenticalCandidateDEVDelta"
+      },
+      {
+        "Path": "TomasAI.IFM.Application.MarketData.Rust.Host.Tests/NativeSparseIntradaySeedTests.cs",
+        "MainSha256": "a468361ef98f19b9c5dfb88f916aa8e6159346a7278a63385646069c02115c72",
+        "Decision": "KeepIdenticalCandidateDEVDelta"
+      },
+      {
+        "Path": "TomasAI.IFM.LivePipeline.IntegrationTests/EmaRegimeWarmupRecoveryTests.cs",
+        "MainSha256": "911364e2a954aa06e69b0f0530c45779c21997a69d23e61a4db8af46f2380517",
+        "Decision": "KeepIdenticalCandidateDEVDelta"
+      },
+      {
+        "Path": "TomasAI.IFM.LivePipeline.IntegrationTests/EsDailyDevelopmentPreparationGateTests.cs",
+        "MainSha256": "aa55e7c62dc952a241524f248f099a2148276d394a8024d1364ef0436f08de53",
+        "Decision": "KeepMainDEVCompatibilityDelta"
+      },
+      {
+        "Path": "TomasAI.IFM.LivePipeline.IntegrationTests/EsDailyGrantRolloverRecoveryTests.cs",
+        "MainSha256": "b3400a898fae8ac427302fc7a72d4c201819414c3e31a00f5f775797d15131b9",
+        "Decision": "KeepMainDEVCompatibilityDelta"
+      },
+      {
+        "Path": "TomasAI.IFM.LivePipeline.IntegrationTests/EsDailyRolloverGuardTests.cs",
+        "MainSha256": "ed462a8d66024065b4f572859145368299c2af541de1e159f265fb0eea0195ae",
+        "Decision": "KeepMainDEVCompatibilityDelta"
+      },
+      {
+        "Path": "scripts/Development/EsDailyBootstrap/RolloverInspect.cs",
+        "MainSha256": "95f31459ed5bea981c8aba06c181911a79d402db741dd002ecace703ede9fa6b",
+        "Decision": "KeepMainDEVCompatibilityDelta"
+      },
+      {
+        "Path": "scripts/Development/EsDailyBootstrap/RolloverStage.cs",
+        "MainSha256": "3ce43d98b92b401b966db8f8b14087f7bae51c0cce801c29c9dbe12b821dffcf",
+        "Decision": "KeepMainDEVCompatibilityDelta"
+      }
+    ],
+    "ActiveSelector": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/SupervisedSdkRuntime.references.props",
+    "ActiveSelectorSha256": "767b87b6aa7eb522f056cfc2053e37866ffce99135db9dc55d9e6151376aacdb",
+    "CoreEmaSubstitution": {
+      "SelectedCoreInfraV3Override": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/CoreInfraV3/Overrides/HostedServices/EmaRegimeWarmupService.cs",
+      "BehaviorAlreadyIncludesMainResumeFallback": true,
+      "NoSynthesizedMergedSourceRequiredForThisChoice": true,
+      "KeepExistingAccessClockOwnershipHooks": true,
+      "OverrideSha256": "33a5e689649942ff4bad8022187a5ee6987cf9d095c3df11a80504ca461ed876",
+      "NormalCore": "Take main EmaRegimeWarmupService.cs from MainDEVDelta"
+    },
+    "SDK": {
+      "ManifestSha256": "0fac30e29b87cc9e01dbfd45dfdc52f460bd740a1c4c58ea04093bde131bf7d4",
+      "Version": "3.0.1",
+      "LiveDifferences": 0,
+      "LiveFilesCompared": 365,
+      "NormalNuGetOrDevelopmentSDKReplacement": false,
+      "UpstreamCommit": "8405853a0b30c16d487755d47d12782ea5379dd8",
+      "FrozenSourceRoot": ".artifacts/w10a/source/nats-sdk-final-v1"
+    },
+    "Workload": "DailyFutures",
+    "OptionsEnabled": false,
+    "Policy": "BestEffortRealtime_ImmutableSnapshots_NoOperationalStrategyReplay",
+    "NormalDevelopmentGatesAreNotSnapshotAdmission": true,
+    "HistoricalCacheCannotBeRelabeled": true
+  },
+  "ProposedFutureCheckout": "C:/Users/basil/.codex/worktrees/ifm-snapshot-sb1/ifm",
+  "CheckoutCreated": false,
+  "MainReplaced": false,
+  "CandidateReplaced": false,
+  "DR1Modified": false,
+  "SP02Started": false,
+  "ApplicationCodeChanges": false,
+  "BuildsRun": false,
+  "TestsRun": false
+}

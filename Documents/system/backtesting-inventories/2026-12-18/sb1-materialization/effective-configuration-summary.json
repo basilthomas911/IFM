@@ -1,0 +1,609 @@
+{
+  "Schema": "IFM.SB1.EffectiveConfigurationSummary.v1",
+  "CapturedAtUtc": "2026-12-19T01:49:58.4286341Z",
+  "Method": "ActualFrameworkConfigurationProvidersOnly_NoIFMHostBuildOrStart",
+  "ManagedRoles": [
+    {
+      "Name": "api",
+      "Kind": "Api",
+      "Directory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0",
+      "ContentRoot": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0",
+      "ProviderCount": 10,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider Prefix: 'ASPNETCORE_'"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider Prefix: 'DOTNET_'"
+        },
+        {
+          "Index": 3,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 4,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.json' (Optional)"
+        },
+        {
+          "Index": 5,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.Development.json' (Optional)"
+        },
+        {
+          "Index": 6,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.Api.Server.settings.json' (Optional)"
+        },
+        {
+          "Index": 7,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.Api.Server.settings.Development.json' (Optional)"
+        },
+        {
+          "Index": 8,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        },
+        {
+          "Index": 9,
+          "Type": "Microsoft.Extensions.Configuration.ChainedConfigurationProvider",
+          "Description": "Microsoft.Extensions.Configuration.ChainedConfigurationProvider"
+        }
+      ],
+      "ResolvedKeyCount": 496,
+      "EffectiveConfigurationSha256": "a26e8820f0c33cf7cb8168d3ba25d07835e1691b7f151bf45cfb310ddc9d1cfd",
+      "BoundOptionsValidated": false,
+      "BoundManagerProcessPaths": null
+    },
+    {
+      "Name": "ServerManager",
+      "Kind": "Manager",
+      "Directory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ServerManager\\bin\\Debug\\net11.0-windows7.0",
+      "ContentRoot": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ServerManager\\bin\\Debug\\net11.0-windows7.0",
+      "ProviderCount": 4,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.json' (Required)"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.Development.json' (Optional)"
+        },
+        {
+          "Index": 3,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        }
+      ],
+      "ResolvedKeyCount": 119,
+      "EffectiveConfigurationSha256": "1d7982a30565acc85a2e1c01b9755c286b932f8ddab6f39a53391580907907eb",
+      "BoundOptionsValidated": true,
+      "BoundManagerProcessPaths": [
+        {
+          "Key": "api",
+          "WorkingDirectory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0",
+          "ExecutablePath": "TomasAI.IFM.Application.Api.Server.exe"
+        },
+        {
+          "Key": "ui",
+          "WorkingDirectory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\.artifacts\\standalone-rust-ui\\app",
+          "ExecutablePath": "TomasAI.IFM.UI.Rust.eGui.exe"
+        },
+        {
+          "Key": "scheduler",
+          "WorkingDirectory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ServerManager.SchedulerHost\\bin\\Debug\\net11.0",
+          "ExecutablePath": "TomasAI.IFM.Application.ServerManager.SchedulerHost.exe"
+        },
+        {
+          "Key": "market-data",
+          "WorkingDirectory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\.artifacts\\rust-marketdata-package\\Debug",
+          "ExecutablePath": "TomasAI.IFM.Application.MarketData.Host.exe"
+        }
+      ]
+    },
+    {
+      "Name": "scheduler",
+      "Kind": "Scheduler",
+      "Directory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ServerManager.SchedulerHost\\bin\\Debug\\net11.0",
+      "ContentRoot": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ServerManager.SchedulerHost\\bin\\Debug\\net11.0",
+      "ProviderCount": 10,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider Prefix: 'DOTNET_'"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 3,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.json' (Optional)"
+        },
+        {
+          "Index": 4,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.Development.json' (Optional)"
+        },
+        {
+          "Index": 5,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.ServerManager.SchedulerHost.settings.json' (Optional)"
+        },
+        {
+          "Index": 6,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.ServerManager.SchedulerHost.settings.Development.json' (Optional)"
+        },
+        {
+          "Index": 7,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        },
+        {
+          "Index": 8,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.json' (Required)"
+        },
+        {
+          "Index": 9,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        }
+      ],
+      "ResolvedKeyCount": 233,
+      "EffectiveConfigurationSha256": "2452a5f457f0055ef27276f23e9535b8692c4a85fcc6e2848b7fb4941ab627f3",
+      "BoundOptionsValidated": false,
+      "BoundManagerProcessPaths": null
+    },
+    {
+      "Name": "SchedulerAdministration",
+      "Kind": "Administration",
+      "Directory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ScheduledTask.Administration\\bin\\Debug\\net11.0",
+      "ContentRoot": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ScheduledTask.Administration\\bin\\Debug\\net11.0",
+      "ProviderCount": 3,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.json' (Required)"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        }
+      ],
+      "ResolvedKeyCount": 230,
+      "EffectiveConfigurationSha256": "25651aa3d74dc3385def2f71290e679433bca4a0e2b6e0c3f4b86cad3f328e80",
+      "BoundOptionsValidated": false,
+      "BoundManagerProcessPaths": null
+    },
+    {
+      "Name": "FuturesMarketOpen",
+      "Kind": "Task",
+      "Directory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ScheduledTask.FuturesMarketOpen\\bin\\Debug\\net11.0",
+      "ContentRoot": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ScheduledTask.FuturesMarketOpen\\bin\\Debug\\net11.0",
+      "ProviderCount": 9,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider Prefix: 'DOTNET_'"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 3,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.json' (Optional)"
+        },
+        {
+          "Index": 4,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.Development.json' (Optional)"
+        },
+        {
+          "Index": 5,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.ScheduledTask.FuturesMarketOpen.settings.json' (Optional)"
+        },
+        {
+          "Index": 6,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.ScheduledTask.FuturesMarketOpen.settings.Development.json' (Optional)"
+        },
+        {
+          "Index": 7,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'secrets.json' (Optional)"
+        },
+        {
+          "Index": 8,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        }
+      ],
+      "ResolvedKeyCount": 145,
+      "EffectiveConfigurationSha256": "3a776c09e47da3431e3967615eba390e5e6843b86e2b5c540e6c16da65cfee08",
+      "BoundOptionsValidated": false,
+      "BoundManagerProcessPaths": null
+    },
+    {
+      "Name": "FuturesMarketClose",
+      "Kind": "Task",
+      "Directory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ScheduledTask.FuturesMarketClose\\bin\\Debug\\net11.0",
+      "ContentRoot": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ScheduledTask.FuturesMarketClose\\bin\\Debug\\net11.0",
+      "ProviderCount": 8,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider Prefix: 'DOTNET_'"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 3,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.json' (Optional)"
+        },
+        {
+          "Index": 4,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.Development.json' (Optional)"
+        },
+        {
+          "Index": 5,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.ScheduledTask.FuturesMarketClose.settings.json' (Optional)"
+        },
+        {
+          "Index": 6,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.ScheduledTask.FuturesMarketClose.settings.Development.json' (Optional)"
+        },
+        {
+          "Index": 7,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        }
+      ],
+      "ResolvedKeyCount": 145,
+      "EffectiveConfigurationSha256": "49524846e2adf901cfd1b6d852159669686ee49feddc63bdae15cffa865b23c6",
+      "BoundOptionsValidated": false,
+      "BoundManagerProcessPaths": null
+    },
+    {
+      "Name": "SetClosingPrice",
+      "Kind": "Task",
+      "Directory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ScheduledTask.SetClosingPrice\\bin\\Debug\\net11.0",
+      "ContentRoot": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ScheduledTask.SetClosingPrice\\bin\\Debug\\net11.0",
+      "ProviderCount": 9,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider Prefix: 'DOTNET_'"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 3,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.json' (Optional)"
+        },
+        {
+          "Index": 4,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.Development.json' (Optional)"
+        },
+        {
+          "Index": 5,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.ScheduledTask.SetClosingPrice.settings.json' (Optional)"
+        },
+        {
+          "Index": 6,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.ScheduledTask.SetClosingPrice.settings.Development.json' (Optional)"
+        },
+        {
+          "Index": 7,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'secrets.json' (Optional)"
+        },
+        {
+          "Index": 8,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        }
+      ],
+      "ResolvedKeyCount": 150,
+      "EffectiveConfigurationSha256": "1c19ec8f021bc70175d76d48a1ff1d305c78d4f83f5662598aa17e337284f020",
+      "BoundOptionsValidated": false,
+      "BoundManagerProcessPaths": null
+    },
+    {
+      "Name": "RecoveryWorkerLogging",
+      "Kind": "Worker",
+      "Directory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\.artifacts\\sb1-recovery-worker",
+      "ContentRoot": null,
+      "ProviderCount": 3,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        }
+      ],
+      "ResolvedKeyCount": 120,
+      "EffectiveConfigurationSha256": "7db7627dc2f8ca41c12b1e401361b322ea5b73be912ea36162e363dc4e3a6428",
+      "BoundOptionsValidated": false,
+      "BoundManagerProcessPaths": null
+    },
+    {
+      "Name": "market-data",
+      "Kind": "MarketData",
+      "Directory": "C:/Users/basil/.codex/worktrees/ifm-snapshot-sb1/ifm/.artifacts/rust-marketdata-package/Debug",
+      "ContentRoot": "C:/Users/basil/.codex/worktrees/ifm-snapshot-sb1/ifm/.artifacts/rust-marketdata-package/Debug",
+      "ProviderCount": 13,
+      "Providers": [
+        {
+          "Index": 0,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 1,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider Prefix: 'ASPNETCORE_'"
+        },
+        {
+          "Index": 2,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider Prefix: 'DOTNET_'"
+        },
+        {
+          "Index": 3,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 4,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.json' (Optional)"
+        },
+        {
+          "Index": 5,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'appsettings.Development.json' (Optional)"
+        },
+        {
+          "Index": 6,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.MarketData.Host.settings.json' (Optional)"
+        },
+        {
+          "Index": 7,
+          "Type": "Microsoft.Extensions.Configuration.Json.JsonConfigurationProvider",
+          "Description": "JsonConfigurationProvider for 'TomasAI.IFM.Application.MarketData.Host.settings.Development.json' (Optional)"
+        },
+        {
+          "Index": 8,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        },
+        {
+          "Index": 9,
+          "Type": "Microsoft.Extensions.Configuration.ChainedConfigurationProvider",
+          "Description": "Microsoft.Extensions.Configuration.ChainedConfigurationProvider"
+        },
+        {
+          "Index": 10,
+          "Type": "Microsoft.Extensions.Configuration.Memory.MemoryConfigurationProvider",
+          "Description": "MemoryConfigurationProvider"
+        },
+        {
+          "Index": 11,
+          "Type": "Microsoft.Extensions.Configuration.EnvironmentVariables.EnvironmentVariablesConfigurationProvider",
+          "Description": "EnvironmentVariablesConfigurationProvider"
+        },
+        {
+          "Index": 12,
+          "Type": "Microsoft.Extensions.Configuration.CommandLine.CommandLineConfigurationProvider",
+          "Description": "CommandLineConfigurationProvider"
+        }
+      ],
+      "ResolvedKeyCount": 306,
+      "EffectiveConfigurationSha256": "f7612e390dd611dfba4c05b3a18161d75be4dc58b67335a93a963f5da48b87a6",
+      "BoundOptionsValidated": false,
+      "BoundManagerProcessPaths": null
+    }
+  ],
+  "InputFiles": [
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\.artifacts\\rust-marketdata-package\\Debug\\appsettings.Development.json",
+      "Exists": false,
+      "Sha256": null
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\.artifacts\\rust-marketdata-package\\Debug\\appsettings.json",
+      "Exists": false,
+      "Sha256": null
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\.artifacts\\sb1-recovery-worker\\appsettings.Development.json",
+      "Exists": false,
+      "Sha256": null
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\.artifacts\\sb1-recovery-worker\\appsettings.json",
+      "Exists": false,
+      "Sha256": null
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0\\appsettings.Development.json",
+      "Exists": true,
+      "Sha256": "19f8b7601d22f713c38c37f88f0c437f9849dfb9b357411de687787916fe169a"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0\\appsettings.json",
+      "Exists": true,
+      "Sha256": "6c73f52500b7426bfd917aa95242f537506fd03cfe35edef83a15f417354893a"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ScheduledTask.Administration\\bin\\Debug\\net11.0\\appsettings.Development.json",
+      "Exists": false,
+      "Sha256": null
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ScheduledTask.Administration\\bin\\Debug\\net11.0\\appsettings.json",
+      "Exists": true,
+      "Sha256": "7e4c5282f0c7e48ee77de77cd4fc9b0aa15d0b24127787ed1b5cb811bed05246"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ScheduledTask.FuturesMarketClose\\bin\\Debug\\net11.0\\appsettings.Development.json",
+      "Exists": true,
+      "Sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ScheduledTask.FuturesMarketClose\\bin\\Debug\\net11.0\\appsettings.json",
+      "Exists": true,
+      "Sha256": "b04bf6e16dda0eed17f96e48ae1da2f847d9e0da31515d5dac1a3ee6e490f324"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ScheduledTask.FuturesMarketOpen\\bin\\Debug\\net11.0\\appsettings.Development.json",
+      "Exists": true,
+      "Sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ScheduledTask.FuturesMarketOpen\\bin\\Debug\\net11.0\\appsettings.json",
+      "Exists": true,
+      "Sha256": "c39cdf39d14ca0962f063425f403954ca778afe091d2b131365bba8d88ab4e06"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ScheduledTask.SetClosingPrice\\bin\\Debug\\net11.0\\appsettings.Development.json",
+      "Exists": true,
+      "Sha256": "e3566b3a06430868d71e9287dfd6c6c520a3da027aabea01951d407ee131dc2f"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ScheduledTask.SetClosingPrice\\bin\\Debug\\net11.0\\appsettings.json",
+      "Exists": true,
+      "Sha256": "67f93d81e954c2a16c60ab5539328de91beac4d131611703ac8023090c55f2b8"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ServerManager.SchedulerHost\\bin\\Debug\\net11.0\\appsettings.Development.json",
+      "Exists": false,
+      "Sha256": null
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ServerManager.SchedulerHost\\bin\\Debug\\net11.0\\appsettings.json",
+      "Exists": true,
+      "Sha256": "7e4c5282f0c7e48ee77de77cd4fc9b0aa15d0b24127787ed1b5cb811bed05246"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ServerManager\\bin\\Debug\\net11.0-windows7.0\\appsettings.Development.json",
+      "Exists": true,
+      "Sha256": "0821710e4d71e4c82e1208009d4459a37b33af09227917827aed237bebbfd526"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ServerManager\\bin\\Debug\\net11.0-windows7.0\\appsettings.json",
+      "Exists": true,
+      "Sha256": "d35eb2cffd0bc1db4e685676b1c618800cf3b7206eaadc89fa2e8da631f792da"
+    }
+  ],
+  "PackageOverridesScope": "Inspection-only explicit in-memory package bindings; source files and OS environment unchanged",
+  "SchedulerSettings": "Explicit built SchedulerHost appsettings.json selected for inspection; no persisted scheduler deployment/session allocated",
+  "ApiContentRoot": "New SB1 API package, not live net10 data owner",
+  "PersistentOwners": "Source/package/current-process provider paths captured; no directories allocated or owner reads/writes",
+  "RuntimeAuthorityOrSessionPolicy": "NotObserved_NoCaseOrGrantAllocated",
+  "PublishedCatalog": "Historical retained files only; no fresh database export",
+  "UiConfiguration": "Captured_17Keys_ActualUnchangedSB1FileSettingsModule",
+  "Disclosure": "Safe nested bool/number/path/profile/backend values; sensitive keys and unknown env values redacted; whole config hash computed in memory",
+  "SP02Started": false,
+  "ApplicationStarted": false,
+  "TestsExecuted": false,
+  "DatabaseAccess": false,
+  "FinalManagerRecapturedAfterUiPackageReady": true,
+  "SelectedUiPackage": {
+    "ApplicationStarted": false,
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\.artifacts\\standalone-rust-ui\\app\\TomasAI.IFM.UI.Rust.eGui.exe",
+    "Exists": true,
+    "Sha256": "74111982380af2a9d5636b0817afd6bef68c56590ae0c6dc111b181575e88700"
+  },
+  "ExplicitPackageBindings": {
+    "ServerManager:Processes:2:WorkingDirectory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ServerManager.SchedulerHost\\bin\\Debug\\net11.0",
+    "ServerManager:Processes:3:WorkingDirectory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\.artifacts\\rust-marketdata-package\\Debug",
+    "ServerManager:Processes:0:WorkingDirectory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0",
+    "ServerManager:Processes:2:Arguments:1": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.ServerManager.SchedulerHost\\bin\\Debug\\net11.0\\appsettings.json",
+    "ServerManager:Processes:0:EnvironmentVariables:MarketDataRecovery__Stage3__DevelopmentWorkerAssemblyPath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\.artifacts\\sb1-recovery-worker\\TomasAI.IFM.Application.MarketData.Host.Worker.dll",
+    "ServerManager:Processes:3:EnvironmentVariables:MarketDataHost__ApiConfigurationDirectory": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0"
+  }
+}

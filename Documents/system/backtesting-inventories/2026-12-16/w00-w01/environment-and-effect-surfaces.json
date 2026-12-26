@@ -1,0 +1,2554 @@
+{
+  "Version": 1,
+  "EnvironmentAndConfigConditions": [
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Actors/Recovery/OptionPipelineRecoveryCoordinator.cs",
+      "Line": 131,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"IFM_API_RECOVERY_CONTROLLER\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Actors/RegisterActorGenericTypes.cs",
+      "Line": 150,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"ScheduledTasks:OutputRoot\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Actors/RegisterActorGenericTypes.cs",
+      "Line": 150,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"IFM_REPOSITORY_ROOT\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Actors/RegisterActorGenericTypes.cs",
+      "Line": 153,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"DatabaseBackup:OutputRoot\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Actors/RegisterActorGenericTypes.cs",
+      "Line": 153,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"IFM_REPOSITORY_ROOT\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Actors/RegisterActorGenericTypes.cs",
+      "Line": 208,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"IFM_TEST_ACTOR_DOMAIN\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Actors/RegisterActorRuntimeServices.cs",
+      "Line": 160,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"IFM_TEST_NATS_URL\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Actors/SessionCaptureServiceRegistration.cs",
+      "Line": 20,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Domain/RegisterPortfolioFinancialServices.cs",
+      "Line": 30,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterMarketDataRuntimeServices.cs",
+      "Line": 196,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"IFM_TEST_POSTGRES_CONNECTION\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterMarketDataRuntimeServices.cs",
+      "Line": 196,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"Storage:PostgresConnection\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterMarketDataRuntimeServices.cs",
+      "Line": 340,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:TradeSessionBarRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterMarketDataRuntimeServices.cs",
+      "Line": 341,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterMarketDataRuntimeServices.cs",
+      "Line": 343,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:ItiIngressRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterMarketDataRuntimeServices.cs",
+      "Line": 344,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterMarketDataRuntimeServices.cs",
+      "Line": 346,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:TdiResultRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterMarketDataRuntimeServices.cs",
+      "Line": 347,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterMarketDataRuntimeServices.cs",
+      "Line": 349,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:IronCondorPositionRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterMarketDataRuntimeServices.cs",
+      "Line": 350,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterRemoteMarketDataRuntimeServices.cs",
+      "Line": 178,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"MarketDataHost:NatsUrl\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterRemoteMarketDataRuntimeServices.cs",
+      "Line": 178,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"MarketDataHost:Scope\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterRemoteMarketDataRuntimeServices.cs",
+      "Line": 184,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"MarketDataHost:NatsUrl\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterRemoteMarketDataRuntimeServices.cs",
+      "Line": 282,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:TradeSessionBarRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterRemoteMarketDataRuntimeServices.cs",
+      "Line": 283,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterRemoteMarketDataRuntimeServices.cs",
+      "Line": 285,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:ItiIngressRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterRemoteMarketDataRuntimeServices.cs",
+      "Line": 286,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterRemoteMarketDataRuntimeServices.cs",
+      "Line": 288,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:TdiResultRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterRemoteMarketDataRuntimeServices.cs",
+      "Line": 289,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterRemoteMarketDataRuntimeServices.cs",
+      "Line": 291,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:IronCondorPositionRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterRemoteMarketDataRuntimeServices.cs",
+      "Line": 292,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Recovery/RegisterRecoveryServices.cs",
+      "Line": 171,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/RegisterApiServerCore.cs",
+      "Line": 145,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsEnvironment(\"Backtesting\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/RegisterApiServerCore.cs",
+      "Line": 149,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"Backtesting:MutableDirectory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/RegisterApiServerCore.cs",
+      "Line": 164,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"IFM_TEST_ACTOR_DOMAIN\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/RegistrationHelpers.cs",
+      "Line": 168,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"DOTNET_HOST_PATH\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Storage/RegisterStorageServices.cs",
+      "Line": 153,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"IFM_TEST_POSTGRES_CONNECTION\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Storage/RegisterStorageServices.cs",
+      "Line": 155,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"Storage:PostgresConnection\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Storage/RegisterStorageServices.cs",
+      "Line": 218,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Storage/RegisterStorageServices.cs",
+      "Line": 223,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterTradeBrokerEmulator.cs",
+      "Line": 141,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"TradeBroker:Emulator:AccountAlias\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterTradeBrokerEmulator.cs",
+      "Line": 143,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"IFM_TEST_ACTOR_DOMAIN\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterTradeBrokerEmulator.cs",
+      "Line": 145,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"TradeBroker:Emulator:LedgerPath\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterTradeBrokerEmulator.cs",
+      "Line": 153,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"TradeBroker:Emulator:LedgerPath\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterTradeBrokerEmulator.cs",
+      "Line": 193,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 185,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:FuturesOptionRoutingRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 186,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 188,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:FuturesRoutingRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 189,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 191,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:DailyFuturesExitRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 192,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 195,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:WorkflowInitializationRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 196,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 198,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:WorkflowCompositionRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 199,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 201,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:WorkflowMarketConditionRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 202,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 204,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:WorkflowReservationRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 205,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 207,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:WorkflowCompositionFunctionRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 208,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 210,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:WorkflowSelectionFunctionRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 211,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 213,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:WorkflowAssessmentFunctionRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 214,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 216,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:WorkflowRegimeFunctionRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 217,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 219,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"AppSettings:WorkflowPublicationRecovery:Directory\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 219,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 226,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 227,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"IFM_TEST_ACTOR_DOMAIN\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 229,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 268,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 268,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"IFM_TEST_ACTOR_DOMAIN\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 280,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsEnvironment(\"Backtesting\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 285,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 294,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 294,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"IFM_TEST_ACTOR_DOMAIN\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 295,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 330,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 330,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"IFM_TEST_ACTOR_DOMAIN\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Development/Provisioning/DevelopmentExecutionProjectionRecovery.cs",
+      "Line": 15,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Development/Provisioning/DevelopmentOptionChainParameterSeeder.cs",
+      "Line": 18,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Development/Verification/DiscardIronCondorMarketMarkRecovery.cs",
+      "Line": 21,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"Storage:PostgresConnection\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Development/Verification/DiscardIronCondorMarketMarkRecovery.cs",
+      "Line": 67,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"MarketDataHost:NatsUrl\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Development/Verification/Oct1OptionPricingReferenceMaintenance.cs",
+      "Line": 26,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"DOTNET_ENVIRONMENT\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Development/Verification/Oct1OptionPricingReferenceMaintenance.cs",
+      "Line": 32,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"IFM_TEST_POSTGRES_CONNECTION\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Development/Verification/Oct1OptionPricingReferenceMaintenance.cs",
+      "Line": 32,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"Storage:PostgresConnection\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Development/Verification/OptionRecoveryLiveVerificationService.cs",
+      "Line": 22,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/ApiServerBuilderConfiguration.cs",
+      "Line": 25,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/ApiServerBuilderConfiguration.cs",
+      "Line": 40,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "Configuration[\"Logging:File:Path\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/ApiServerProcess.cs",
+      "Line": 20,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"DATABENTO_API_KEY\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/ApiServerProcess.cs",
+      "Line": 32,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"IFM_TEST_NATS_URL\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiDevelopmentExpiryMode.cs",
+      "Line": 192,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiDevelopmentTradeAccountRepairMode.cs",
+      "Line": 51,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiEmulatorOpeningCashReconciliationMode.cs",
+      "Line": 16,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiEmulatorScenarioQuarantineMode.cs",
+      "Line": 26,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiIronCondorCurrencyReconciliationMode.cs",
+      "Line": 21,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiLegacyRealizationCashReconciliationMode.cs",
+      "Line": 28,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiServerModes.cs",
+      "Line": 34,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiServerModes.cs",
+      "Line": 41,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/EventLogQualification.cs",
+      "Line": 116,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"IFM_QUALIFICATION_SCYLLA_PORT\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/EventLogQualification.cs",
+      "Line": 145,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"IFM_QUALIFICATION_EXISTING_SCYLLA\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/EventLogQualification.cs",
+      "Line": 148,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"DATABENTO_API_KEY\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/HistoricalSessionReplay.cs",
+      "Line": 85,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"IFM_REPLAY_CONTROL_TOKEN\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/HistoricalSessionReplay.cs",
+      "Line": 226,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsEnvironment(\"Test\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Endpoints/MarketCloseEndpoints.cs",
+      "Line": 20,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Endpoints/SessionCaptureBoundaryEndpoints.cs",
+      "Line": 15,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Endpoints/SessionCaptureBoundaryEndpoints.cs",
+      "Line": 23,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Endpoints/SessionCaptureBoundaryEndpoints.cs",
+      "Line": 26,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "Configuration[\"SessionCapture:AccessToken\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Endpoints/SessionCaptureConfiguration.cs",
+      "Line": 11,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Endpoints/SessionCaptureEndpoints.cs",
+      "Line": 17,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Endpoints/SessionCaptureEndpoints.cs",
+      "Line": 17,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsEnvironment(\"Test\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Endpoints/SessionCaptureEndpoints.cs",
+      "Line": 18,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "Configuration[\"SessionCapture:AccessToken\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Endpoints/SessionCaptureEndpoints.cs",
+      "Line": 50,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Endpoints/SessionCaptureEndpoints.cs",
+      "Line": 72,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsEnvironment(\"Test\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Endpoints/SessionCaptureEndpoints.cs",
+      "Line": 80,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Http/Middleware/ApiRequestPipeline.cs",
+      "Line": 151,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/MarketData/InstrumentDefinitions/InstrumentDefinitionMaintenance.cs",
+      "Line": 11,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "configuration[\"MarketDataHost:NatsUrl\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/MarketData/InstrumentDefinitions/InstrumentDefinitionMaintenance.cs",
+      "Line": 11,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "configuration[\"MarketDataHost:Scope\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/MarketData/OptionPricing/EsOptionPremiumMaintenance.cs",
+      "Line": 36,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"Storage:PostgresConnection\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/MarketData/OptionPricing/OptionPricingReferenceMaintenance.cs",
+      "Line": 26,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"OptionReference:Root\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/MarketData/OptionPricing/OptionPricingReferenceMaintenance.cs",
+      "Line": 29,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"OptionReference:Expiry\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/MarketData/OptionPricing/OptionPricingReferenceMaintenance.cs",
+      "Line": 34,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"IFM_TEST_POSTGRES_CONNECTION\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/MarketData/OptionPricing/OptionPricingReferenceMaintenance.cs",
+      "Line": 34,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "config[\"Storage:PostgresConnection\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/MarketData/Sessions/MarketCloseOperations.cs",
+      "Line": 47,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "configuration[\"Nats:Url\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Observability/Logging/RecoveryFatalOpenTelemetry.cs",
+      "Line": 17,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "configuration[\"Telemetry:FatalRecovery:OtlpEndpoint\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Observability/Logging/RecoveryFatalOpenTelemetry.cs",
+      "Line": 18,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "configuration[\"Telemetry:Metrics:OtlpEndpoint\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Observability/Logging/RecoveryFatalOpenTelemetry.cs",
+      "Line": 21,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "configuration[\"Telemetry:FatalRecovery:OtlpProtocol\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Observability/Logging/RecoveryFatalOpenTelemetry.cs",
+      "Line": 22,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "configuration[\"Telemetry:Metrics:OtlpProtocol\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Recovery/Databento/HardRecovery/ApiDatabentoRecoveryPipeline.cs",
+      "Line": 285,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"DATABENTO_API_KEY\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Recovery/Shutdown/ApiFatalRecoveryShutdown.cs",
+      "Line": 210,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"DATABENTO_API_KEY\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/DevelopmentApplicationStartup.cs",
+      "Line": 12,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/DevelopmentApplicationStartup.cs",
+      "Line": 33,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/DevelopmentApplicationStartup.cs",
+      "Line": 35,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "configuration[\"IFM_TEST_ACTOR_DOMAIN\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyArchiveImportReader.cs",
+      "Line": 20,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsEnvironment(\"Backtesting\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyArchiveImportReader.cs",
+      "Line": 27,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyArchiveImportReader.cs",
+      "Line": 30,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "configuration[\"EsDailyArchiveBootstrap:ManifestPath\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyArchiveImportReader.cs",
+      "Line": 31,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "configuration[\"EsDailyArchiveBootstrap:ManifestSha256\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionStage.cs",
+      "Line": 36,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionStage.cs",
+      "Line": 94,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.cs",
+      "Line": 55,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.cs",
+      "Line": 82,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsEnvironment(\"Backtesting\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.cs",
+      "Line": 83,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "IsDevelopment()",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Control/BacktestingControlRuntime.cs",
+      "Line": 29,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Host/Program.cs",
+      "Line": 207,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Launcher/Program.cs",
+      "Line": 60,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"IFM_BACKTEST_EXTERNAL_UI_PID\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Launcher/Program.cs",
+      "Line": 87,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Launcher/Program.cs",
+      "Line": 88,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Launcher/Program.cs",
+      "Line": 139,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"IFM_STACK_PREPARATION_PARENT_PID\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Line": 125,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Line": 126,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Line": 148,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "Configuration[\"AppSettings:IntrinsicTimeStrategyWorkflow:Enabled\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Line": 149,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "Configuration[\"AppSettings:IntrinsicTimeStrategyWorkflow:EsDailyOnly\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Line": 150,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "Configuration[\"AppSettings:IntrinsicTimeStrategyWorkflow:LocalDecisionRuntimeEnabled\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Line": 181,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "Configuration[\"EsDailyArchiveBootstrap:Enabled\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Line": 182,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "Configuration[\"EsDailyArchiveBootstrap:ManifestPath\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Line": 183,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "Configuration[\"EsDailyArchiveBootstrap:ManifestSha256\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Line": 184,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "Configuration[\"ApplicationStartup:ParticipantTimeout\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Line": 185,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "Configuration[\"AppSettings:Fmp:Schedule:LookbackDays\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Line": 186,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "Configuration[\"AppSettings:Fmp:Schedule:ForwardDays\"]",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayWorkerInvocationGuard.cs",
+      "Line": 27,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetFolderPath(",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayWorkerRun.cs",
+      "Line": 52,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"IFM_BACKTEST_QUALIFICATION_DISABLE_CHARTS\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Realtime/FuturesItiCausalContinuationImport.cs",
+      "Line": 25,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"IFM_ITI_CAUSAL_CONTINUATION_MANIFEST\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Realtime/FuturesItiCausalContinuationImport.cs",
+      "Line": 26,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"IFM_ITI_CAUSAL_CONTINUATION_SHA256\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Realtime/FuturesItiCausalPrefixImport.cs",
+      "Line": 31,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"IFM_ITI_CAUSAL_PREFIX_MANIFEST\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Realtime/FuturesItiCausalPrefixImport.cs",
+      "Line": 32,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"IFM_ITI_CAUSAL_PREFIX_SHA256\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Realtime/FuturesItiInputWal.cs",
+      "Line": 24,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"IFM_ITI_INPUT_WAL_MAX_BYTES\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Order/Query/GetTradeOrderPreview.cs",
+      "Line": 59,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"DOTNET_ENVIRONMENT\"",
+      "RuntimeValueCaptured": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Order/Query/PrepareTradeOrder.cs",
+      "Line": 78,
+      "Kind": "EnvironmentOrConfigurationCondition",
+      "Expression": "GetEnvironmentVariable(\"DOTNET_ENVIRONMENT\"",
+      "RuntimeValueCaptured": false
+    }
+  ],
+  "EffectCandidates": [
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Actors/Recovery/RealtimePublicationRecoveryService.cs",
+      "Line": 37,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/MarketData/RegisterRemoteMarketDataRuntimeServices.cs",
+      "Line": 236,
+      "Surface": "HttpClient",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Observability/RegisterHostOptionsAndHealth.cs",
+      "Line": 230,
+      "Surface": "IHttpClientFactory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Storage/RegisterStorageServices.cs",
+      "Line": 220,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterTradeBrokerEmulator.cs",
+      "Line": 181,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 242,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 245,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 263,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 267,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 272,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 282,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 290,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 303,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 315,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+      "Line": 329,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Deployment/Validation/DeploymentIdentityEnforcementService.cs",
+      "Line": 16,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Development/Verification/OptionRecoveryLiveVerificationService.cs",
+      "Line": 27,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Development/Verification/OptionRecoveryLiveVerificationService.cs",
+      "Line": 30,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Development/Verification/OptionRecoveryLiveVerificationService.cs",
+      "Line": 40,
+      "Surface": "File.ReadAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Development/Verification/OptionRecoveryLiveVerificationService.cs",
+      "Line": 181,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/ApiRecoveryRestartEscalation.cs",
+      "Line": 31,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/ApiRecoveryRestartEscalation.cs",
+      "Line": 35,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/EmaRegimeWarmupService.cs",
+      "Line": 38,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/IndicatorHealthMonitor.cs",
+      "Line": 74,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/IndicatorHealthMonitor.cs",
+      "Line": 192,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/IndicatorHealthMonitor.cs",
+      "Line": 304,
+      "Surface": "PublishConsoleAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/IndicatorHealthMonitor.cs",
+      "Line": 308,
+      "Surface": "PublishConsoleAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/IndicatorHealthMonitor.cs",
+      "Line": 326,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/IronCondorAutomaticExitWorker.cs",
+      "Line": 9,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/MarketOutlookConsolePublisher.cs",
+      "Line": 73,
+      "Surface": "PublishConsoleAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/MarketOutlookConsolePublisher.cs",
+      "Line": 91,
+      "Surface": "PublishConsoleAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/OpenPositionEndOfDayMonitor.cs",
+      "Line": 38,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/OptionFeedRecoveryNotificationService.cs",
+      "Line": 42,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/OptionFeedRecoveryNotificationService.cs",
+      "Line": 70,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/OptionPipelineRecoveryHostedService.cs",
+      "Line": 14,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/PortfolioDecisionStatePreparationService.cs",
+      "Line": 21,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/PortfolioDecisionStatePreparationService.cs",
+      "Line": 31,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/PositionEndOfDayRecoveryWorker.cs",
+      "Line": 15,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/SessionAnalyticsStartupService.cs",
+      "Line": 20,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/TradeFeedRecoveryStartupService.cs",
+      "Line": 23,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/TradeRealtimeCacheExpiryService.cs",
+      "Line": 31,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/TradeRealtimeCacheExpiryService.cs",
+      "Line": 41,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiDevelopmentExpiryMode.cs",
+      "Line": 194,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiDevelopmentExpiryMode.cs",
+      "Line": 212,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiDevelopmentExpiryMode.cs",
+      "Line": 213,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiDevelopmentExpiryMode.cs",
+      "Line": 215,
+      "Surface": "File.ReadAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiDevelopmentExpiryMode.cs",
+      "Line": 217,
+      "Surface": "File.ReadAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiDevelopmentExpiryMode.cs",
+      "Line": 284,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiDevelopmentTradeAccountRepairMode.cs",
+      "Line": 53,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiDevelopmentTradeAccountRepairMode.cs",
+      "Line": 61,
+      "Surface": "File.ReadAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiDevelopmentTradeAccountRepairMode.cs",
+      "Line": 132,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiDevelopmentTradeAccountRepairMode.cs",
+      "Line": 133,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiDevelopmentTradeAccountRepairMode.cs",
+      "Line": 136,
+      "Surface": "File.ReadAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiDevelopmentTradeAccountRepairMode.cs",
+      "Line": 195,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiEmulatorOpeningCashReconciliationMode.cs",
+      "Line": 18,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiEmulatorOpeningCashReconciliationMode.cs",
+      "Line": 64,
+      "Surface": "File.ReadAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiEmulatorOpeningCashReconciliationMode.cs",
+      "Line": 72,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiEmulatorOpeningCashReconciliationMode.cs",
+      "Line": 74,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiEmulatorOpeningCashReconciliationMode.cs",
+      "Line": 99,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiEmulatorScenarioQuarantineMode.cs",
+      "Line": 28,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiEmulatorScenarioQuarantineMode.cs",
+      "Line": 59,
+      "Surface": "File.ReadAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiEmulatorScenarioQuarantineMode.cs",
+      "Line": 83,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiEmulatorScenarioQuarantineMode.cs",
+      "Line": 136,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiLegacyRealizationCashReconciliationMode.cs",
+      "Line": 30,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiLegacyRealizationCashReconciliationMode.cs",
+      "Line": 58,
+      "Surface": "File.ReadAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiLegacyRealizationCashReconciliationMode.cs",
+      "Line": 82,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiLegacyRealizationCashReconciliationMode.cs",
+      "Line": 83,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ApiLegacyRealizationCashReconciliationMode.cs",
+      "Line": 114,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/HistoricalSessionReplay.cs",
+      "Line": 242,
+      "Surface": "File.OpenRead",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/RecordedMonitoringAuthority.cs",
+      "Line": 57,
+      "Surface": "File.OpenRead",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Hosting/Modes/ReplayMonitoringAuthority.cs",
+      "Line": 18,
+      "Surface": "File.OpenRead",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/MarketData/Imports/FmpMarketDataImportHostedService.cs",
+      "Line": 40,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/MarketData/Rollover/FuturesRolloverPreparationHostedService.cs",
+      "Line": 25,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Observability/Logging/SupervisorFileHistoryPersistence.cs",
+      "Line": 29,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Observability/Logging/SupervisorFileHistoryPersistence.cs",
+      "Line": 85,
+      "Surface": "File.OpenRead",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/ApiApplicationStartupActivities.cs",
+      "Line": 53,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyArchiveImportReader.cs",
+      "Line": 14,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyDeploymentEffects.cs",
+      "Line": 16,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyDevelopmentPermissions.cs",
+      "Line": 10,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyDevelopmentPermissions.cs",
+      "Line": 10,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionSession.cs",
+      "Line": 75,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionSession.cs",
+      "Line": 95,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionSession.cs",
+      "Line": 178,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionSession.cs",
+      "Line": 179,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionSession.cs",
+      "Line": 206,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionSession.cs",
+      "Line": 217,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionSession.cs",
+      "Line": 219,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionSession.cs",
+      "Line": 224,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionStage.cs",
+      "Line": 40,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionStage.cs",
+      "Line": 77,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionStage.cs",
+      "Line": 83,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionStage.cs",
+      "Line": 100,
+      "Surface": "File.ReadAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyInputRecoveryJournal.cs",
+      "Line": 39,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyNativeIntake.cs",
+      "Line": 17,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyOpeningPreparation.cs",
+      "Line": 24,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyOpeningPreparation.cs",
+      "Line": 25,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.Monitor.cs",
+      "Line": 78,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.Monitor.cs",
+      "Line": 84,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.cs",
+      "Line": 26,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.cs",
+      "Line": 27,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.cs",
+      "Line": 94,
+      "Surface": "File.ReadAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPreparedHistoryFixture.cs",
+      "Line": 152,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySessionAdmission.cs",
+      "Line": 18,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySessionCoordinator.cs",
+      "Line": 14,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyWorkflowStartPolicy.cs",
+      "Line": 11,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/FuturesItiSignalDefaultParameterSet.cs",
+      "Line": 18,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/OptionSpreadStrategyDefaultParameterSets.cs",
+      "Line": 25,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/OptionSpreadStrategyDefaultParameterSets.cs",
+      "Line": 31,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/OptionSpreadStrategyDefaultParameterSets.cs",
+      "Line": 81,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/OptionVolatilityDefaultParameterSets.cs",
+      "Line": 38,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/OptionVolatilityDefaultParameterSets.cs",
+      "Line": 46,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Control/BacktestingControlEvidence.cs",
+      "Line": 23,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Control/BacktestingControlRuntime.cs",
+      "Line": 30,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Control/BacktestingFrozenInputPreparation.cs",
+      "Line": 190,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Control/BacktestingGenerationReset.cs",
+      "Line": 93,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Control/BacktestingHostLifecycleDiagnostics.cs",
+      "Line": 51,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Control/BacktestingResultsRelay.cs",
+      "Line": 14,
+      "Surface": "HttpClient",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Control/BacktestingRetainedCharts.cs",
+      "Line": 38,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Control/BacktestingRetainedCharts.cs",
+      "Line": 53,
+      "Surface": "File.OpenRead",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Control/BacktestingRetainedCharts.cs",
+      "Line": 57,
+      "Surface": "File.OpenRead",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Host/Program.cs",
+      "Line": 38,
+      "Surface": "File.ReadAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Host/Program.cs",
+      "Line": 103,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Launcher/Program.cs",
+      "Line": 48,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Launcher/Program.cs",
+      "Line": 50,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Launcher/Program.cs",
+      "Line": 51,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Launcher/Program.cs",
+      "Line": 110,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Launcher/Program.cs",
+      "Line": 111,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Launcher/Program.cs",
+      "Line": 112,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Research.Runner/Program.cs",
+      "Line": 16,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/Charts/BacktestingChartPublisher.cs",
+      "Line": 129,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/Charts/BacktestingChartPublisher.cs",
+      "Line": 239,
+      "Surface": "File.OpenRead",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/Charts/BacktestingChartPublisher.cs",
+      "Line": 244,
+      "Surface": "File.OpenRead",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Line": 207,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Line": 262,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Line": 262,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Line": 342,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Line": 439,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Line": 453,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplaySingleActorQualification.cs",
+      "Line": 82,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplaySingleActorQualification.cs",
+      "Line": 144,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayWorkerRun.cs",
+      "Line": 129,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayWorkerRun.cs",
+      "Line": 145,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayWorkerRun.cs",
+      "Line": 484,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/ArchiveReplayProbe.cs",
+      "Line": 90,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/CalendarArchiveProbe.cs",
+      "Line": 33,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/CalendarArchiveProbe.cs",
+      "Line": 39,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/ControlRuntimeProbe.cs",
+      "Line": 18,
+      "Surface": "File.ReadAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/ControlRuntimeProbe.cs",
+      "Line": 202,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/ControlRuntimeProbe.cs",
+      "Line": 203,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/ControlStorageProbe.cs",
+      "Line": 18,
+      "Surface": "File.ReadAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/ControlStorageProbe.cs",
+      "Line": 102,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/ControlStorageProbe.cs",
+      "Line": 103,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/DefinitionPreparationProbe.cs",
+      "Line": 48,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/EsMarketDataOwnerProbe.cs",
+      "Line": 141,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/EsMarketDataOwnerProbe.cs",
+      "Line": 206,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/GenerationResourceProbe.cs",
+      "Line": 45,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/GenerationResourceProbe.cs",
+      "Line": 76,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/HostStorageProbe.cs",
+      "Line": 12,
+      "Surface": "File.ReadAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/HostStorageProbe.cs",
+      "Line": 62,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/HostStorageProbe.cs",
+      "Line": 63,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/InitialHistoryProbe.cs",
+      "Line": 57,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/MessagingProbe.cs",
+      "Line": 26,
+      "Surface": "File.ReadAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/MessagingProbe.cs",
+      "Line": 116,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/MessagingProbe.cs",
+      "Line": 117,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/Program.cs",
+      "Line": 146,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/ReplayReferencePreparationProbe.cs",
+      "Line": 127,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/SuccessorResetProbe.cs",
+      "Line": 17,
+      "Surface": "File.ReadAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/SuccessorResetProbe.cs",
+      "Line": 87,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/SuccessorResetProbe.cs",
+      "Line": 126,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Tools/WarmupPreparationProbe.cs",
+      "Line": 56,
+      "Surface": "File.WriteAllTextAsync",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Worker/Preparation/EsDailyHistoricalPreparation.cs",
+      "Line": 30,
+      "Surface": "IParameterSetsApi",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Worker/Preparation/EsDailyHistoricalPreparation.cs",
+      "Line": 30,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Worker/Preparation/ReplayCalendarUpdatesPreparation.cs",
+      "Line": 46,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Worker/Preparation/ReplayFinancialAuthorityMaintenance.cs",
+      "Line": 62,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting/Replay/ReplayBusinessScheduler.cs",
+      "Line": 56,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting/Results/BacktestingResultsFileStore.cs",
+      "Line": 30,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting/Results/BacktestingResultsFileStore.cs",
+      "Line": 98,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Command/State/FuturesItiResidentCoordinator.cs",
+      "Line": 114,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Realtime/Actor/FuturesItiSignalRealtimeActor.cs",
+      "Line": 128,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Realtime/FuturesItiCausalContinuationImport.cs",
+      "Line": 69,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Realtime/FuturesItiCausalPrefixImport.cs",
+      "Line": 117,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Realtime/FuturesItiIngressRecovery.cs",
+      "Line": 42,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Realtime/FuturesItiInputWal.cs",
+      "Line": 99,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Realtime/FuturesItiRecoveryCoverage.cs",
+      "Line": 16,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Realtime/FuturesItiReplayAuthority.cs",
+      "Line": 24,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesRsiSignal/Event/Model/FuturesRsiSignalTimer.cs",
+      "Line": 205,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesTdiSignal/Realtime/Actor/FuturesTdiSignalRealtimeActor.cs",
+      "Line": 88,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesTdiSignal/Realtime/Actor/FuturesTdiSignalRealtimeActor.cs",
+      "Line": 151,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesTdiSignal/Realtime/FuturesTdiResultReceipts.cs",
+      "Line": 42,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesTdiSignal/Realtime/FuturesTdiResultReceipts.cs",
+      "Line": 43,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesTdiSignal/Realtime/FuturesTdiResultReceipts.cs",
+      "Line": 124,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesTradeSessionBarSignal/Realtime/Actor/FuturesTradeSessionBarSignalRealtimeActor.cs",
+      "Line": 133,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesTradeSessionBarSignal/Realtime/Actor/FuturesTradeSessionBarSignalRealtimeActor.cs",
+      "Line": 220,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/FuturesTradeSessionBarSignal/Realtime/Model/FuturesTradeSessionBarCheckpointStore.cs",
+      "Line": 24,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/MarketOutlookSnapshot/Model/Processing/LatestMarketOutlookSnapshotPublisher.cs",
+      "Line": 129,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/SignalSampling/Model/PeriodSignalTimerRegistry.cs",
+      "Line": 139,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Futures/Option/Position/IronCondor/Plan/Model/IronCondorMonitoringInputReader.cs",
+      "Line": 83,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Futures/Option/Realtime/TradeRealtimeCacheRegistry.cs",
+      "Line": 86,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Futures/Option/Realtime/TradeRealtimeCacheRegistry.cs",
+      "Line": 102,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Futures/Option/Realtime/TradeRealtimeCacheRegistry.cs",
+      "Line": 135,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Futures/Option/Realtime/TradeRealtimeCacheRegistry.cs",
+      "Line": 164,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Futures/Position/Realtime/DailyFuturesFlattenService.cs",
+      "Line": 62,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Futures/Position/Realtime/DailyFuturesFlattenService.cs",
+      "Line": 74,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Order/Broker/Command/Actor/BrokerOrderCommandContext.cs",
+      "Line": 18,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Order/Broker/Command/Actor/BrokerOrderCommandContext.cs",
+      "Line": 33,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Order/Broker/Command/Actor/BrokerOrderCommandContext.cs",
+      "Line": 47,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Order/Broker/Command/Actor/IBrokerOrderCommandContext.cs",
+      "Line": 24,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Order/Broker/Realtime/Actor/BrokerOrderRealtimeContext.cs",
+      "Line": 10,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Order/Broker/Realtime/Actor/BrokerOrderRealtimeContext.cs",
+      "Line": 16,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Order/Broker/Realtime/Actor/IBrokerOrderRealtimeContext.cs",
+      "Line": 9,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Order/Broker/Realtime/BrokerOrderObservationBridge.cs",
+      "Line": 16,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Persistence/AtomicDurableFile.cs",
+      "Line": 37,
+      "Surface": "Directory.CreateDirectory",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/ExecuteIntrinsicTimeStrategyWorkflow.cs",
+      "Line": 124,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Development/DevelopmentWorkflowAssignmentRefreshService.cs",
+      "Line": 15,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailyCapacitySettlementService.cs",
+      "Line": 19,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Execution/StrategyExecutionHandoffRecoveryService.cs",
+      "Line": 54,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/Actor/IntrinsicTimeStrategyWorkflowOptions.cs",
+      "Line": 36,
+      "Surface": "ITradeBroker",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/IntrinsicTimeSignalQueueRecoveryService.cs",
+      "Line": 53,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/IntrinsicTimeSignalQueueRecoveryService.cs",
+      "Line": 63,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/WorkflowReservationRecovery.cs",
+      "Line": 76,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/WorkflowReservationRecovery.cs",
+      "Line": 86,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Runtime/MarketConditionHistoryPreparationService.cs",
+      "Line": 19,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Runtime/WorkflowInputPreparationService.cs",
+      "Line": 37,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Runtime/WorkflowInputPreparationService.cs",
+      "Line": 55,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Runtime/WorkflowLocalDispatcher.cs",
+      "Line": 74,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Runtime/WorkflowRuntimeRecoveryService.cs",
+      "Line": 28,
+      "Surface": "Schedule(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Runtime/WorkflowRuntimeRecoveryService.cs",
+      "Line": 38,
+      "Surface": "PeriodicTimer(",
+      "Disposition": "RequiresOwnerOrAdapterMapping_NoRuntimeInvocation"
+    }
+  ],
+  "SecretValuesCaptured": false,
+  "Completeness": "Conservative lexical inventory; not semantic access enforcement or full repository certification"
+}

@@ -1,0 +1,46 @@
+{
+  "Schema": "IFM.SP01.SB1.ReadOnlyPreservation.v1",
+  "CapturedAtUtc": "2026-12-19T02:02:50.023006+00:00",
+  "Results": [
+    {
+      "Scope": "SB1Source",
+      "FilesChecked": 19378,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "SB1Packages",
+      "FilesChecked": 1965,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "DR1Source",
+      "FilesChecked": 18293,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "DR1Packages",
+      "FilesChecked": 1161,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "main",
+      "FilesChecked": 62,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "candidate",
+      "FilesChecked": 1168,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    }
+  ],
+  "Builds": false,
+  "Tests": false,
+  "ApplicationStarted": false,
+  "SourceFilesChanged": false
+}

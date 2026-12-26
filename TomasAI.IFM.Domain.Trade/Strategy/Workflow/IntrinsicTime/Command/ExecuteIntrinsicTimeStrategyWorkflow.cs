@@ -83,7 +83,9 @@ public static class ExecuteIntrinsicTimeStrategyWorkflow
                     command.TriggerEventId, command.CommandId, command.ProposedWorkflowId);
                 return Ok(command);
             }
-            if (current is { Status: WorkflowStrategyMachineStatus.Started } && !CanExpire(current, now))
+            if (current is { Status: WorkflowStrategyMachineStatus.Started } &&
+                (!CanExpire(current, now) || context is IIntrinsicTimeStrategyWorkflowCommandContext typed &&
+                    Realtime.WorkflowPublicationDelivery.HasPendingFinancialOutput(typed.WorkflowPublications,current)))
             {
                 if (context.Logger.IsEnabled(global::Microsoft.Extensions.Logging.LogLevel.Warning))
                     global::TomasAI.IFM.Domain.Trade.TradeBoundaryDiagnosticLog.Write16(context.Logger, nameof(ExecuteIntrinsicTimeStrategyWorkflow), nameof(Execute), command.EntityId.Format(), current.WorkflowId, current.WorkflowRevision);

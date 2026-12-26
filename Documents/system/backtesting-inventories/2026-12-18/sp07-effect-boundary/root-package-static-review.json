@@ -1,0 +1,15 @@
+{
+  "Schema": "IFM.SP09b.RootComponentPackageStaticReview.v1",
+  "Manifest": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp09b\\binding-worker-component-20261219T1838509694513Z\\runtime-package-SnapshotDecision.json",
+  "ManifestSha256": "d82b779f7c3ea9a88168365948a55ca69d12b3337ca981c205fb35a8ba93ff9e",
+  "Qualification": "ComponentOnly",
+  "Profile": "SnapshotDecision.Runtime.v1",
+  "FilesVerified": 291,
+  "HashMismatches": 0,
+  "ManagedSelections": 167,
+  "Scope": "Exact ComponentOnly file pins, no bootstrap or runtime acceptance",
+  "WorkerLaunchedByRoot": false,
+  "DatabaseProofPending": "Marker plus row/sequence canary regression rerun",
+  "DevelopmentStarted": false,
+  "FullLifecycleTestsRun": false
+}

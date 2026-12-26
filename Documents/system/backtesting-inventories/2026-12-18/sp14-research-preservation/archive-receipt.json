@@ -1,0 +1,12 @@
+{
+  "Schema": "IFM.LegacyResearch.ArchiveReceipt.v1",
+  "ManifestSha256": "a6d77459f78446fbc89571744c6f660d603bda2abf24458429b2b8b039ede0dd",
+  "OriginalPaths": 23340,
+  "ArchivedOriginalBytes": 21382488840,
+  "UniqueBlobs": 19087,
+  "ReadOrCopyFaults": 0,
+  "DeclaredHashMismatches": 0,
+  "AllCopiedBlobsVerified": true,
+  "ResearchExecuted": false,
+  "ParityClaim": false
+}

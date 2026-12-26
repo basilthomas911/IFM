@@ -56,6 +56,14 @@ pub struct WorkflowRow {
     pub actors: Vec<WorkflowActor>,
 }
 
+/// Full terminal explanation in the same grid cell; full text remains available on hover.
+pub fn end_state_text(row:&WorkflowRow)->String {
+    let Some(actor)=row.actors.last().filter(|actor|row.end_state!="In Progress" && !actor.value.is_empty()) else{return row.end_state.clone();};
+    let stage=match actor.name.as_str(){"RD"=>"Regime Discovery","MC"=>"Market Condition","TS"=>"Trade Selection","OC"=>"Order Composition","RM"=>"Risk Management",name=>name};
+    let reason=if actor.value.starts_with(stage){actor.value.clone()}else{format!("{stage}: {}",actor.value)};
+    format!("{}: {reason}",row.end_state)
+}
+
 /// Published actor-stage result used to paint the pipeline indicator.
 #[derive(Clone, Debug, Default, serde::Deserialize, serde::Serialize)]
 pub struct WorkflowActor {
@@ -579,7 +587,7 @@ impl StrategyWorkspace {
                                     .column(egui_extras::Column::initial(90.0).at_least(65.0))
                                     .column(egui_extras::Column::initial(85.0).at_least(65.0))
                                     .column(egui_extras::Column::initial(235.0).at_least(100.0))
-                                    .column(egui_extras::Column::initial(135.0).at_least(100.0))
+                                    .column(egui_extras::Column::initial(370.0).at_least(135.0))
                                     .header(24.0, |mut header| {
                                         for key in [
                                             strings::STRATEGY_DATE_TIME,
@@ -671,7 +679,8 @@ impl StrategyWorkspace {
                                                 });
                                             });
                                             table_row.col(|ui| {
-                                                let mut label = egui::RichText::new(&row.end_state);
+                                                let end_text=end_state_text(row);
+                                                let mut label = egui::RichText::new(&end_text);
                                                 match row.end_state.as_str() {
                                                     "No Trade" => label = label.color(pipeline_color("No Trade")),
                                                     "Pipeline Failed" | "Invalid Result" | "Timed Out" | "Consistency Fault" => {
@@ -679,7 +688,7 @@ impl StrategyWorkspace {
                                                     }
                                                     _ => {}
                                                 }
-                                                ui.trading_label(label);
+                                                ui.add(crate::presentation::label_widget(label).truncate()).on_hover_text(&end_text);
                                             });
                                             if table_row.response().clicked() {
                                                 action = Some(row.action);

@@ -1,0 +1,313 @@
+{
+  "Version": 1,
+  "SealedAtUtc": "2026-12-16T20:45:50.557749+00:00",
+  "Commit": "9d002d5b56ec58fd5af4730391cb492cd82e1107",
+  "Files": [
+    {
+      "Path": "artifact-and-pdb-inventory.json",
+      "Bytes": 6644405,
+      "Sha256": "579bddbcfbe02584553762fc10c772a593d2a6e2329bd187b71269c55261565c"
+    },
+    {
+      "Path": "baseline-status.json",
+      "Bytes": 891,
+      "Sha256": "1a0b1e0d052a800865fa56bcd678dba9a42164a60f6286eec29854054f697ace"
+    },
+    {
+      "Path": "build-api.log",
+      "Bytes": 24640,
+      "Sha256": "839bed8cd963a87a91166be7f1a8cff3f2542902b74537fa0d76809efdf99d2d"
+    },
+    {
+      "Path": "build-egui-pinned.log",
+      "Bytes": 20542,
+      "Sha256": "199ff8a67ae9333c0392bdbb2984c18cee5f41333dadee1067216528e2cf15f1"
+    },
+    {
+      "Path": "build-egui-rust.log",
+      "Bytes": 930,
+      "Sha256": "a2418d21f6ba6678676a382ca042ce9f2d426789c4ba9bf25f54ad8eb2460cd6"
+    },
+    {
+      "Path": "build-launcher.log",
+      "Bytes": 1524,
+      "Sha256": "e8f03dcf168050c3669022288b03fd2d0f13b87836182bc290a9aaa7b634b405"
+    },
+    {
+      "Path": "build-manager.log",
+      "Bytes": 5728,
+      "Sha256": "0f714289fb9ccf4e51d7b83be5d4602ab8ee4e46ea531067df04536d6ae0af78"
+    },
+    {
+      "Path": "build-native-host.log",
+      "Bytes": 17276,
+      "Sha256": "421965bb7aea96d0453b8d62ea012aa9a955441888c59c3129bf8729e62dff57"
+    },
+    {
+      "Path": "build-native-rust.log",
+      "Bytes": 19952,
+      "Sha256": "52747fa7f591c4c54bb1e6fdab313b9a22f6ce9cfa6d45abe74ad30c6ae53491"
+    },
+    {
+      "Path": "build-recovery-worker.log",
+      "Bytes": 6998,
+      "Sha256": "d6427093b16302c10a3537b99a854e0d8fe3ca0f4a933682bdf93f074f782c2a"
+    },
+    {
+      "Path": "build-scheduler-admin.log",
+      "Bytes": 11456,
+      "Sha256": "b5af7b61dadef0fd888a57d34b6bceefa7e4cb653f221e6005cc0ea370afcc62"
+    },
+    {
+      "Path": "build-scheduler.log",
+      "Bytes": 10968,
+      "Sha256": "ef997fb0f1718dafcdb9ae64fceb255f242c99de6f2ba52a0f66467ed4c313cd"
+    },
+    {
+      "Path": "build-task-close.log",
+      "Bytes": 10726,
+      "Sha256": "286612e58c81cd1e3b4a22e9beb7b9c35a0e87fb4e0dac93ae76e160b0302d09"
+    },
+    {
+      "Path": "build-task-closing-price.log",
+      "Bytes": 10684,
+      "Sha256": "272813d48844aaf192cf8981e0d97fd9af4316af439a57cb5f910054a1c9e357"
+    },
+    {
+      "Path": "build-task-open.log",
+      "Bytes": 10712,
+      "Sha256": "cfc030ed1fcd8bcc84ead48fe24ca4dd04d6781575933b85fc9430336572c6b6"
+    },
+    {
+      "Path": "catalog-identities.json",
+      "Bytes": 35205,
+      "Sha256": "1976f011a00481c7b9baedf07de346f06e697260a71d2400eb15117e2b074d78"
+    },
+    {
+      "Path": "configuration-inputs.json",
+      "Bytes": 3017,
+      "Sha256": "e00ba90d35d635607bb5deb0641d2644097712ecddb5d15d6530818dbd4aca2c"
+    },
+    {
+      "Path": "configuration-probe-build.log",
+      "Bytes": 311,
+      "Sha256": "64042b52ea5e1d4dc6ee40ffee99de74fd588de5bb12b91f5c2834de3694048a"
+    },
+    {
+      "Path": "configuration-probe.log",
+      "Bytes": 73,
+      "Sha256": "c45c0b41d4421d6e4a94bb6f6bdf65c5a5ba430c15c40fb3cb148a652221a044"
+    },
+    {
+      "Path": "containers-after.txt",
+      "Bytes": 341,
+      "Sha256": "c9711fa3860e13bfb611a0e2e049c50ef255fa6497f85b96305534c4e176c847"
+    },
+    {
+      "Path": "credential-source-presence.json",
+      "Bytes": 767,
+      "Sha256": "7c4bd66ccc7229d1c9a2fecf1de9abfd007f885cc613f91ed5c8aa2c9b378cdc"
+    },
+    {
+      "Path": "development-package-manifest.json",
+      "Bytes": 307551,
+      "Sha256": "bcfee99230fbde89feaf52d59e4dcf6a6b239b766c04195e56044ace39943741"
+    },
+    {
+      "Path": "dotnet-toolchain.txt",
+      "Bytes": 1685,
+      "Sha256": "d1b24e77ea3fa495daa655001f9ea3d6a8cbdb69097ffedc7d93f9180a6dc25f"
+    },
+    {
+      "Path": "DR1-Baseline-Receipt.md",
+      "Bytes": 6828,
+      "Sha256": "7ab00dc3a298bc1734a91948ef27d28711572d61eb7fc229bf5f9101a079887a"
+    },
+    {
+      "Path": "effective-configuration-summary.json",
+      "Bytes": 41978,
+      "Sha256": "b91420c5f56beaf17e1daf3e4f3346897c7b3a2e1120e2f846c6e000ff4f3764"
+    },
+    {
+      "Path": "egui-rust-toolchain.txt",
+      "Bytes": 201,
+      "Sha256": "20815ee828e9107afea25520937957032db8ca234a25409cc7acffbdfbd4d392"
+    },
+    {
+      "Path": "execution-record.json",
+      "Bytes": 1509,
+      "Sha256": "ab7bde0adfb4117d5a09c2bbd3d3aa3874d8fd9c57f104329ad63f807dacfe21"
+    },
+    {
+      "Path": "ignored-source-discovery.json",
+      "Bytes": 460,
+      "Sha256": "776b330811fea2f25b1b498246450393bebb6527679e2637e86be02a2e3c9081"
+    },
+    {
+      "Path": "ignored-source-pdb/artifact-and-pdb-inventory.json",
+      "Bytes": 9640,
+      "Sha256": "41308edbc9d5f71c9fa846aa6c112da32eca925f4a8950059830a052b9488e90"
+    },
+    {
+      "Path": "installed-artifacts-before.json",
+      "Bytes": 221030,
+      "Sha256": "87017d016b0bccd7f6e84f95aa11458032eb60cd24c53ab853c5387dfff4de11"
+    },
+    {
+      "Path": "managed-restore-inputs.json",
+      "Bytes": 28268,
+      "Sha256": "45816b931f8211a361a81490d158e667fdf314a57438f85284039c974f938ddc"
+    },
+    {
+      "Path": "materialized-source-files.json",
+      "Bytes": 4049539,
+      "Sha256": "fbd291ceec61f27319fb91d5d953d0d7c41bf9aa4db5d34596687d4a4729f4eb"
+    },
+    {
+      "Path": "native-rust-toolchain.txt",
+      "Bytes": 203,
+      "Sha256": "2244e48104495fbaf8d87bb7a74c497f6b6ce10ff3a8bbfc303a2ffc054e3bbd"
+    },
+    {
+      "Path": "original-source-before.json",
+      "Bytes": 6618,
+      "Sha256": "0540c41583ec9f27b90f7ef2cf7220883aadec04c94b0442f618eb60b3c63567"
+    },
+    {
+      "Path": "package-coherence.json",
+      "Bytes": 1341,
+      "Sha256": "34fd724fcb5dacbc3b60ff4c45cd32629250e69f6dc943f8bec7de9e984dbc75"
+    },
+    {
+      "Path": "package-egui-audit.log",
+      "Bytes": 1594,
+      "Sha256": "2f8879b730c210ed2929a80ef85ac6379f7341efcbae5a0957ced25185ad55f8"
+    },
+    {
+      "Path": "package-metadata.log",
+      "Bytes": 3189,
+      "Sha256": "236e304ad8873a8c3e3fa66d58b28449a79ad63c7c4651bf5ceeb327db2956ee"
+    },
+    {
+      "Path": "package-source-correspondence.json",
+      "Bytes": 8242,
+      "Sha256": "ba8e0b5b01507c26a3ea593fe64828e4bfc67388cc864d2c81769b6543fe4ec3"
+    },
+    {
+      "Path": "preservation-proof.json",
+      "Bytes": 764,
+      "Sha256": "0b0c757c2e72d89f8b3f397880ac0ac420f37a0a4bd54491722568c7a3ad8578"
+    },
+    {
+      "Path": "processes-after.json",
+      "Bytes": 234,
+      "Sha256": "64287aee494905a89cfa5903896cc72788d80481882d350e0ff877ad090d8381"
+    },
+    {
+      "Path": "processes-before.json",
+      "Bytes": 234,
+      "Sha256": "64287aee494905a89cfa5903896cc72788d80481882d350e0ff877ad090d8381"
+    },
+    {
+      "Path": "published-configuration-snapshot.json",
+      "Bytes": 22693,
+      "Sha256": "fcd8005ae2324ca3ec6d0332dbfefdb6496dcda094a1d3a87f3c21cae9976428"
+    },
+    {
+      "Path": "source-completeness-supplement.json",
+      "Bytes": 1049,
+      "Sha256": "06e9d19c730d5977506ba531c5b5bff5f85ffa1d58908b6d3a59971ef57fea22"
+    },
+    {
+      "Path": "source-receipt.json",
+      "Bytes": 10005,
+      "Sha256": "43be187a6b01acb50065b86f83c9061878b422eacb737018c30e03f94ed1b1be"
+    },
+    {
+      "Path": "ui-configuration-probe-build.log",
+      "Bytes": 0,
+      "Sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "PrivateSnapshotFiles": [
+    {
+      "Path": "C:\\Users\\basil\\AppData\\Local\\TomasAI\\IFM\\Baselines\\DR1-faa42a0360e0\\configuration-probe-spec.json",
+      "Bytes": 16034,
+      "Sha256": "4e522b895512dad041d51de5f59fc93a326c0f0a8cb6342ed23c3dd957eddc9c"
+    },
+    {
+      "Path": "C:\\Users\\basil\\AppData\\Local\\TomasAI\\IFM\\Baselines\\DR1-faa42a0360e0\\effective-configuration.json",
+      "Bytes": 493985,
+      "Sha256": "432fbb3776541f79ef5c45f0655189a18ebabd79c9a8e849adb2b218e2c3595b"
+    },
+    {
+      "Path": "C:\\Users\\basil\\AppData\\Local\\TomasAI\\IFM\\Baselines\\DR1-faa42a0360e0\\effective-ui-configuration.json",
+      "Bytes": 1702,
+      "Sha256": "69706dfe2a73edf0fdde471b1646e09e24b44da3cba50f1f274e636799e91c84"
+    },
+    {
+      "Path": "C:\\Users\\basil\\AppData\\Local\\TomasAI\\IFM\\Baselines\\DR1-faa42a0360e0\\environment-after.json",
+      "Bytes": 12650,
+      "Sha256": "bfe5854d4541045a43162e356ec2f0c205b3e94d68124bc9e29060f39769a0c7"
+    },
+    {
+      "Path": "C:\\Users\\basil\\AppData\\Local\\TomasAI\\IFM\\Baselines\\DR1-faa42a0360e0\\environment-before.json",
+      "Bytes": 12650,
+      "Sha256": "cb79a115e22457db1358fad4768d2a256349fdac49559a980a680385ccde006f"
+    },
+    {
+      "Path": "C:\\Users\\basil\\AppData\\Local\\TomasAI\\IFM\\Baselines\\DR1-faa42a0360e0\\launch-bindings.json",
+      "Bytes": 6662,
+      "Sha256": "f80583cd6ea34b32adc87c8be87a48441688925ce835a4ae3914a30e20d3e206"
+    },
+    {
+      "Path": "C:\\Users\\basil\\AppData\\Local\\TomasAI\\IFM\\Baselines\\DR1-faa42a0360e0\\reference-configuration-catalog.json",
+      "Bytes": 14404374,
+      "Sha256": "400e686bb6ec640a06b89a1e7f8d66a021f165462f13fa06c6baac743f49ab9c"
+    },
+    {
+      "Path": "C:\\Users\\basil\\AppData\\Local\\TomasAI\\IFM\\Baselines\\DR1-faa42a0360e0\\storage-owners-input.json",
+      "Bytes": 2858,
+      "Sha256": "319192196d9fd5a120886ce51007a27eff4326bb792016a1f351337660566f12"
+    },
+    {
+      "Path": "C:\\Users\\basil\\AppData\\Local\\TomasAI\\IFM\\Baselines\\DR1-faa42a0360e0\\ui-probe-spec.json",
+      "Bytes": 10714,
+      "Sha256": "719801bacbdb68a3b8182ffe987e41c703c3f7f462316f2631d683489ece1806"
+    }
+  ],
+  "ExternalBuildAndInspectionSources": [
+    {
+      "Path": "C:\\Users\\basil\\Documents\\Codex\\2026-12-14\\i-x20\\work\\Build-DR1-Managed.ps1",
+      "Sha256": "d4d40da684f02953603cd09eaab125b13ee6ef50d2376542060f2b0f3d6bc064"
+    },
+    {
+      "Path": "C:\\Users\\basil\\Documents\\Codex\\2026-12-14\\i-x20\\work\\Build-DR1-Dependencies.ps1",
+      "Sha256": "e5fdfbd2d1651d29163bf0d3122aa4b266f3178c3f9be84f4eb634023d2b91fd"
+    },
+    {
+      "Path": "C:\\Users\\basil\\Documents\\Codex\\2026-12-14\\i-x20\\work\\Build-DR1-EguiPinned.ps1",
+      "Sha256": "9b6ed343b30ffb43e8db9b44cf1cf83792abb4dff55520a1ab76051c7580c7d2"
+    },
+    {
+      "Path": "C:\\Users\\basil\\Documents\\Codex\\2026-12-14\\i-x20\\work\\Stage-DR1-Configuration.py",
+      "Sha256": "cb6e50b636b26c8ce06a43456c8a4c09283fec55793e180a7cac9f11cffc3b3f"
+    },
+    {
+      "Path": "C:\\Users\\basil\\Documents\\Codex\\2026-12-14\\i-x20\\work\\Dr1ConfigurationProbe\\Program.cs",
+      "Sha256": "1a34d7ce77c9802b14c7269171c4b71765ec26b7c0a6ee95c13591f460e4af4b"
+    },
+    {
+      "Path": "C:\\Users\\basil\\Documents\\Codex\\2026-12-14\\i-x20\\work\\dr1_ui_configuration_probe.rs",
+      "Sha256": "b39c87fd547ce90d2d9f86b53466fc38e59b710296700e05a9fb87f8f888097b"
+    }
+  ],
+  "ImplementationPlanSha256": "79771e1ce7dbb936565769e356d49ff69ce1c9efbc63887f37e9a9920a981504",
+  "SameExistingProcesses": true,
+  "OriginalMainHeadUnchanged": true,
+  "TrackedBaselineSourceClean": true,
+  "GeneratedUntrackedOutput": "Preparation/Launcher package only; not application source",
+  "TestsStopped": true,
+  "W02": "NotStarted",
+  "Scope": "Seals evidence hashes; does not claim runtime qualification. Manifest excludes itself."
+}

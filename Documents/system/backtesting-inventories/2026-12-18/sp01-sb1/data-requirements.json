@@ -1,0 +1,353 @@
+{
+  "Schema": "IFM.SP01.SB1.DataRequirementsInventory.v1",
+  "SourceRoot": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm",
+  "Scope": "InventoryOnly_NotSP02Schema",
+  "Blocks": [
+    {
+      "Id": "D01",
+      "Block": "Original trigger and technical scope",
+      "Fields": [
+        "OriginalTriggerId",
+        "PublicationId/kind",
+        "EvaluationScopeId",
+        "namespace",
+        "original CreatedOn",
+        "exchange EventNs",
+        "received/available/captured times",
+        "source epoch/record ordinal/provider sequence",
+        "knowledge cut"
+      ],
+      "Consumers": [
+        "Regime",
+        "all trace links"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Event/FuturesItiSignalGeneratedComplete.cs:152-193",
+        "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailySessionContracts.cs:52"
+      ],
+      "RequiredAdapter": "Completion preserves CommandId and DateTime fields but does not prove exact native ordinal/epoch or both-clock event coverage. Never replace original time with handler time.",
+      "CapturePrerequisite": "No business-value readiness requirement; capture explicit statuses",
+      "WireSchemasCreated": false
+    },
+    {
+      "Id": "D02",
+      "Block": "Instrument/session/calendar",
+      "Fields": [
+        "exact contract",
+        "rollover receipt/effectivity",
+        "value date",
+        "Daily horizon",
+        "timezone/calendar version",
+        "RTH/session/holiday/shortened-day facts",
+        "per-target window",
+        "flatten",
+        "tick/multiplier/currency"
+      ],
+      "Consumers": [
+        "Regime",
+        "Composition",
+        "Risk"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySessionCoordinator.cs:26-66"
+      ],
+      "RequiredAdapter": "Resolve once into status-bearing facts; no dated-contract logic, per-stage calendar lookup or applicability check in capture.",
+      "CapturePrerequisite": "No business-value readiness requirement; capture explicit statuses",
+      "WireSchemasCreated": false
+    },
+    {
+      "Id": "D03",
+      "Block": "Ordered native event facts",
+      "Fields": [
+        "clock/checkpoint identity",
+        "DC identity/ordinal/ns/price/locked threshold",
+        "RTH fact",
+        "replacement DC",
+        "first15/25/half crossings each observed/ordinal/ns/price",
+        "first extension observed/ordinal/ns/price",
+        "known-through watermark"
+      ],
+      "Consumers": [
+        "Regime",
+        "Selection"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailySessionContracts.cs:60-76",
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Session/EsDailySessionCalculation.cs:82-110"
+      ],
+      "RequiredAdapter": "Existing checkpoint lacks exact first crossing and extension tuples. Add facts retention independent of Accepted/consumed outcome; missing is not NotObserved.",
+      "CapturePrerequisite": "No business-value readiness requirement; capture explicit statuses",
+      "WireSchemasCreated": false
+    },
+    {
+      "Id": "D04",
+      "Block": "Indicator provenance and cohorts",
+      "Fields": [
+        "original double EMA20/50/200/ATR14",
+        "EMA/ATR event/log IDs",
+        "bar-end/published/observed/available times",
+        "DC cohort",
+        "current ATR cohort",
+        "producer warm/valid/fault evidence",
+        "completion/skew contract"
+      ],
+      "Consumers": [
+        "Regime DC EMA",
+        "Market current cohort",
+        "Selection MorningBear cutoff"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailySessionContracts.cs:37-49",
+        "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyIndicatorReceiptReader.cs:29-99",
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailyFrozenRegime.cs:69-93"
+      ],
+      "RequiredAdapter": "Keep float types/bits; do not cast EMA to decimal or fabricate true status. Separate producer integrity from operator contextual checks; published-before-barEnd is a versioned clock-proof issue, not a capture gate.",
+      "CapturePrerequisite": "No business-value readiness requirement; capture explicit statuses",
+      "WireSchemasCreated": false
+    },
+    {
+      "Id": "D05",
+      "Block": "Morning Bull measured features",
+      "Fields": [
+        "preceding down-DC identity",
+        "ATR ratio",
+        "reversal efficiency",
+        "VWAPdistance/T",
+        "RTHreturn/T",
+        "first15 downside/T",
+        "original DC T",
+        "derivation/lineage receipts"
+      ],
+      "Consumers": [
+        "MorningBull Selection"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailySessionContracts.cs:56",
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Session/EsDailySessionCalculation.cs:146-186"
+      ],
+      "RequiredAdapter": "Current GuardInput is created under economic gates. New fact projection must expose available measured values/absence without approval or current-time recomputation.",
+      "CapturePrerequisite": "No business-value readiness requirement; capture explicit statuses",
+      "WireSchemasCreated": false
+    },
+    {
+      "Id": "D06",
+      "Block": "Monthly guard manifest",
+      "Fields": [
+        "forecast month",
+        "prior six complete calendar months",
+        "expected/eligible roster",
+        "five linear quantiles",
+        "per-feature/downside counts",
+        "source cutoff/max ns",
+        "calculator/source/publication IDs and hashes",
+        "effectivity/status"
+      ],
+      "Consumers": [
+        "MorningBull Selection"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailySessionContracts.cs:17-34",
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/History/EsDailyHistoryCalculations.cs:28-47"
+      ],
+      "RequiredAdapter": "Reuse immutable calibration; absent/empty distributions remain explicit. No fitting or history reads in snapshot/operator. MorningBear and afternoon do not require this guard.",
+      "CapturePrerequisite": "No business-value readiness requirement; capture explicit statuses",
+      "WireSchemasCreated": false
+    },
+    {
+      "Id": "D07",
+      "Block": "H2 and incremental pressure",
+      "Fields": [
+        "Bull/up or Bear/down clock context",
+        "exact five prior eligible-session roster",
+        "resolved/failed/counts/severity",
+        "completion receipts/fence",
+        "recent30s/baseline1800s bounds",
+        "baseline>=900s coverage",
+        "gap>60s/share<=.05",
+        "activity/efficiency",
+        "qualification/fallback reason"
+      ],
+      "Consumers": [
+        "MorningBull and afternoon Selection"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailySessionContracts.cs:78-82",
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/History/EsDailyHistoryCalculations.cs:6-25",
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/History/EsDailyPressureHistoryContext.cs:8-13"
+      ],
+      "RequiredAdapter": "Retain zero-wave sessions; expected missing is not insufficient-history fallback. MorningBear has no H2 dependency/veto. Keep unfinished-second state outside completed pressure evidence.",
+      "CapturePrerequisite": "No business-value readiness requirement; capture explicit statuses",
+      "WireSchemasCreated": false
+    },
+    {
+      "Id": "D08",
+      "Block": "Market/readiness observations",
+      "Fields": [
+        "trigger-cut bid/ask/sizes/spread",
+        "last trade and record kind",
+        "source times/sequences",
+        "feed health/generation/continuity",
+        "event-risk intervals and coverage",
+        "current ATR when profile requires",
+        "exact age/skew/cohort policies"
+      ],
+      "Consumers": [
+        "Market",
+        "Composition reference quote"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/MarketCondition/Model/MarketConditionAssessmentSnapshotProvider.DailyFutures.cs:24-88"
+      ],
+      "RequiredAdapter": "Existing provider retries current on-the-run/latest reads then seals. Need original-cut views/absence; sealing latest reads is not source consistency.",
+      "CapturePrerequisite": "No business-value readiness requirement; capture explicit statuses",
+      "WireSchemasCreated": false
+    },
+    {
+      "Id": "D09",
+      "Block": "Resolved target policy/catalog",
+      "Fields": [
+        "enabled/effective status",
+        "bundle/policy/version/content hash",
+        "direction mapping",
+        "strategy/deployment/variant/product",
+        "pricing/rounding/cost/protection forms",
+        "freshness/calendar settings",
+        "permissions",
+        "target risk/funding/quantity policy"
+      ],
+      "Consumers": [
+        "all operators conditionally"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/RegimeDiscovery/Realtime/StartRegimeDiscoveryPipeline.cs:73-108",
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/MarketCondition/Realtime/StartMarketConditionPipeline.cs:34-48",
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/TradeSelection/StartTradeSelectionPipeline.cs:30-38",
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/OrderComposer/Model/CompositionBindingResolver.cs:9"
+      ],
+      "RequiredAdapter": "Resolve once; no stage fallback lookup. Prove actual Up-wave/Short BullFade and fill-bound/native protection capabilities separately; current published payloads not queried.",
+      "CapturePrerequisite": "No business-value readiness requirement; capture explicit statuses",
+      "WireSchemasCreated": false
+    },
+    {
+      "Id": "D10",
+      "Block": "Financial observation",
+      "Fields": [
+        "cash/available capital",
+        "exposure/position/pending openings",
+        "limits/usage",
+        "account/assignment state",
+        "observation time/revision",
+        "funding/loss/fee policy",
+        "authority references if known"
+      ],
+      "Consumers": [
+        "Risk calculation",
+        "financial execution boundary"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/RiskManager/Realtime/ExecuteRiskManagement.cs:92-101",
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/RiskManager/Realtime/PreparedPortfolioRisk.cs:46-60"
+      ],
+      "RequiredAdapter": "Status-bearing captured facts are not spending authority. Decision profiles must not commit/reserve/authorize; lifecycle uses actual current owners.",
+      "CapturePrerequisite": "No business-value readiness requirement; capture explicit statuses",
+      "WireSchemasCreated": false
+    },
+    {
+      "Id": "D11",
+      "Block": "Explicit decision/group/consumption context",
+      "Fields": [
+        "immutable preceding stage IDs/hashes/results",
+        "four-peer assessment/exclusion proof",
+        "group technical ID",
+        "wave opportunity key",
+        "known prior use",
+        "live compare-and-mark receipt",
+        "final eligible/proposed/consumed/selected sets"
+      ],
+      "Consumers": [
+        "Selection then Composition/Risk"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/TradeSelection/Model/TradeSelectionEvaluator.cs:201-209",
+        "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailySessionContracts.cs:60-76"
+      ],
+      "RequiredAdapter": "Current accepted-opportunity gate is not this contract. Candidate assessment precedes group resolution and consumption; no provisional terminal Selected or new gate before capture.",
+      "CapturePrerequisite": "No business-value readiness requirement; capture explicit statuses",
+      "WireSchemasCreated": false
+    },
+    {
+      "Id": "D12",
+      "Block": "Fill-bound lifecycle observations",
+      "Fields": [
+        "opening snapshot/instruction IDs",
+        "actual opening order/fill/fees",
+        "position/protection state",
+        "later original frames/native extensions",
+        "actual quote/depth/latency model",
+        "session/flatten observations",
+        "close receipts/cash/journals"
+      ],
+      "Consumers": [
+        "existing monitoring/exit and financial verifier"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.Monitor.cs:153-192",
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailyMonitoring.cs"
+      ],
+      "RequiredAdapter": "New adapter must avoid manufacturing accepted legacy stop evidence. Future observations/fills never enter opening snapshot; real effects remain financially durable.",
+      "CapturePrerequisite": "No business-value readiness requirement; capture explicit statuses",
+      "WireSchemasCreated": false
+    },
+    {
+      "Id": "D13",
+      "Block": "Audit/result/query publication",
+      "Fields": [
+        "same immutable target snapshot/hash",
+        "five legal operator results and reasons/checks",
+        "actor/controller origin",
+        "group evidence",
+        "append stream positions",
+        "projection checkpoints",
+        "financial receipt links",
+        "query/UI dimensions"
+      ],
+      "Consumers": [
+        "event source",
+        "three PG projections",
+        "UI"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/FailRegimeDiscovery.cs:74-75"
+      ],
+      "RequiredAdapter": "New named snapshot-bearing events/read models are not implemented in inspected source; no live DB schema inspection. Keep unsupported/missing/NoTrade distinct and all-green stages separate from Submitted.",
+      "CapturePrerequisite": "No business-value readiness requirement; capture explicit statuses",
+      "WireSchemasCreated": false
+    },
+    {
+      "Id": "D14",
+      "Block": "Case/profile/clock/effect invocation",
+      "Fields": [
+        "version/profile/schema/encoding",
+        "immutable case/group hashes",
+        "source/scenario/physical clock mapping",
+        "equal-time order/barriers",
+        "effect allowlist",
+        "fresh-state/resource recipe",
+        "prepared references",
+        "assertions/evidence/cleanup bounds"
+      ],
+      "Consumers": [
+        "controller",
+        "worker",
+        "shared entry"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2/WorkerProtocolContracts.cs:8-40",
+        "TomasAI.IFM.Application.Backtesting.RunHostV2/Program.cs:21-40"
+      ],
+      "RequiredAdapter": "Only NormalApplication and ProtocolQualificationOnly exist. Add explicit snapshot modes; never reinterpret protocol-only bypass as real decision execution. Reject unknown modes structurally without normal-app fallback.",
+      "CapturePrerequisite": "No business-value readiness requirement; capture explicit statuses",
+      "WireSchemasCreated": false
+    }
+  ]
+}

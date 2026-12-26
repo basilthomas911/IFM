@@ -1,0 +1,162 @@
+[
+  {
+    "Package": ".artifacts/w13/overlay/TomasAI.IFM.Application.Backtesting.RunHostV2/net11.0",
+    "Assembly": "TomasAI.IFM.Framework.Messaging.Nats.dll",
+    "OwnerSource": ".artifacts/w10a/overlays/MessagingInfraV3/net11.0/TomasAI.IFM.Framework.Messaging.Nats.dll",
+    "ExpectedSha256": "e46d2b4205a25c29afbfef2d4b5bb415dc8dd51ae33c36a926e8d349af8c62af",
+    "ActualSha256": "e46d2b4205a25c29afbfef2d4b5bb415dc8dd51ae33c36a926e8d349af8c62af",
+    "Matches": true
+  },
+  {
+    "Package": ".artifacts/w13/overlay/TomasAI.IFM.Application.Backtesting.RunHostV2/net11.0",
+    "Assembly": "TomasAI.IFM.Application.Backtesting.Control.dll",
+    "OwnerSource": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/NativeControl/bin/Debug/net11.0/TomasAI.IFM.Application.Backtesting.Control.dll",
+    "ExpectedSha256": "a1f5512535197678e569c8e82a7523ce5387a6984ecfdf4a7c8c7e1906a6ea84",
+    "ActualSha256": "a1f5512535197678e569c8e82a7523ce5387a6984ecfdf4a7c8c7e1906a6ea84",
+    "Matches": true
+  },
+  {
+    "Package": ".artifacts/w13/overlay/TomasAI.IFM.Application.Backtesting.RunHostV2/net11.0",
+    "Assembly": "TomasAI.IFM.Application.Storage.dll",
+    "OwnerSource": ".artifacts/w10a/overlays/ApplicationStorageInfraV2/net11.0/TomasAI.IFM.Application.Storage.dll",
+    "ExpectedSha256": "77a48f42838754aa7d5456ae1868213df3a3d52ddcb1cc01a9110aa060c82efe",
+    "ActualSha256": "77a48f42838754aa7d5456ae1868213df3a3d52ddcb1cc01a9110aa060c82efe",
+    "Matches": true
+  },
+  {
+    "Package": ".artifacts/w13/overlay/TomasAI.IFM.Application.Backtesting.RunHostV2/net11.0",
+    "Assembly": "TomasAI.IFM.Application.Api.Server.Core.dll",
+    "OwnerSource": ".artifacts/w10a/overlays/CoreInfraV3/net11.0/TomasAI.IFM.Application.Api.Server.Core.dll",
+    "ExpectedSha256": "1e5a5a8382b01fa3bf905e9e17cffd5bd7506db976d9fb048e05e7f7b8e37f97",
+    "ActualSha256": "1e5a5a8382b01fa3bf905e9e17cffd5bd7506db976d9fb048e05e7f7b8e37f97",
+    "Matches": true
+  },
+  {
+    "Package": ".artifacts/w13/overlay/TomasAI.IFM.Application.Backtesting.RunHostV2/net11.0",
+    "Assembly": "NATS.Client.Core.dll",
+    "OwnerSource": ".artifacts/w10a/sdk-fork/Core/net10.0/NATS.Client.Core.dll",
+    "ExpectedSha256": "6cd7ed1bc2db744cc69bc5ec8485cb7e150783656c939c92b1d8f767caaa2457",
+    "ActualSha256": "6cd7ed1bc2db744cc69bc5ec8485cb7e150783656c939c92b1d8f767caaa2457",
+    "Matches": true
+  },
+  {
+    "Package": ".artifacts/w13/overlay/TomasAI.IFM.Application.Backtesting.RunHostV2/net11.0",
+    "Assembly": "NATS.Client.JetStream.dll",
+    "OwnerSource": ".artifacts/w10a/sdk-fork/JetStream/net10.0/NATS.Client.JetStream.dll",
+    "ExpectedSha256": "9054ae766badda26b7e609a053933389322fad325566cbb9a266f76c79e467b2",
+    "ActualSha256": "9054ae766badda26b7e609a053933389322fad325566cbb9a266f76c79e467b2",
+    "Matches": true
+  },
+  {
+    "Package": ".artifacts/w13/overlay/TomasAI.IFM.Application.Backtesting.RunHostV2/net11.0",
+    "Assembly": "TomasAI.IFM.Framework.Storage.dll",
+    "OwnerSource": ".artifacts/w10a/overlays/StorageInfraV2/net11.0/TomasAI.IFM.Framework.Storage.dll",
+    "ExpectedSha256": "91bcab0f72338e0969adb7e5131826c5c09733d7a1b4593e1d8b49f0792e9124",
+    "ActualSha256": "91bcab0f72338e0969adb7e5131826c5c09733d7a1b4593e1d8b49f0792e9124",
+    "Matches": true
+  },
+  {
+    "Package": ".artifacts/w13/overlay/TomasAI.IFM.Application.Backtesting.RunHostV2/net11.0",
+    "Assembly": "TomasAI.IFM.Application.Backtesting.Worker.dll",
+    "OwnerSource": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/Worker/bin/Debug/net11.0/TomasAI.IFM.Application.Backtesting.Worker.dll",
+    "ExpectedSha256": "96410ef50ef66456a7efa1b562278c6a5f493d1e6d4dfdd3b1a9911da323bae8",
+    "ActualSha256": "96410ef50ef66456a7efa1b562278c6a5f493d1e6d4dfdd3b1a9911da323bae8",
+    "Matches": true
+  },
+  {
+    "Package": ".artifacts/w13/overlay/TomasAI.IFM.Application.Backtesting.RunHostV2/net11.0",
+    "Assembly": "TomasAI.IFM.Application.MarketData.Rust.dll",
+    "OwnerSource": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/ManagedNative/bin/Debug/net11.0/TomasAI.IFM.Application.MarketData.Rust.dll",
+    "ExpectedSha256": "6cb2936486acc96ccbc14c42861ef65e2e43c76ea50e6aea4d89b55439e75320",
+    "ActualSha256": "6cb2936486acc96ccbc14c42861ef65e2e43c76ea50e6aea4d89b55439e75320",
+    "Matches": true
+  },
+  {
+    "Package": ".artifacts/w13/overlay/TomasAI.IFM.Application.Backtesting.RunHostV2/net11.0",
+    "Assembly": "TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.dll",
+    "OwnerSource": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/Emulator/bin/Debug/net11.0/TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.dll",
+    "ExpectedSha256": "adc5261ff2397b36d9b23fe7605137bef59f5de0cd33817ab3c111b0160d5e63",
+    "ActualSha256": "adc5261ff2397b36d9b23fe7605137bef59f5de0cd33817ab3c111b0160d5e63",
+    "Matches": true
+  },
+  {
+    "Package": "tools/backtesting/CaseControl.Host/bin/Debug/net11.0",
+    "Assembly": "TomasAI.IFM.Framework.Messaging.Nats.dll",
+    "OwnerSource": ".artifacts/w10a/overlays/MessagingInfraV3/net11.0/TomasAI.IFM.Framework.Messaging.Nats.dll",
+    "ExpectedSha256": "e46d2b4205a25c29afbfef2d4b5bb415dc8dd51ae33c36a926e8d349af8c62af",
+    "ActualSha256": "e46d2b4205a25c29afbfef2d4b5bb415dc8dd51ae33c36a926e8d349af8c62af",
+    "Matches": true
+  },
+  {
+    "Package": "tools/backtesting/CaseControl.Host/bin/Debug/net11.0",
+    "Assembly": "TomasAI.IFM.Application.Backtesting.Control.dll",
+    "OwnerSource": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/NativeControl/bin/Debug/net11.0/TomasAI.IFM.Application.Backtesting.Control.dll",
+    "ExpectedSha256": "a1f5512535197678e569c8e82a7523ce5387a6984ecfdf4a7c8c7e1906a6ea84",
+    "ActualSha256": "a1f5512535197678e569c8e82a7523ce5387a6984ecfdf4a7c8c7e1906a6ea84",
+    "Matches": true
+  },
+  {
+    "Package": "tools/backtesting/CaseControl.Host/bin/Debug/net11.0",
+    "Assembly": "TomasAI.IFM.Application.Storage.dll",
+    "OwnerSource": ".artifacts/w10a/overlays/ApplicationStorageInfraV2/net11.0/TomasAI.IFM.Application.Storage.dll",
+    "ExpectedSha256": "77a48f42838754aa7d5456ae1868213df3a3d52ddcb1cc01a9110aa060c82efe",
+    "ActualSha256": "77a48f42838754aa7d5456ae1868213df3a3d52ddcb1cc01a9110aa060c82efe",
+    "Matches": true
+  },
+  {
+    "Package": "tools/backtesting/CaseControl.Host/bin/Debug/net11.0",
+    "Assembly": "TomasAI.IFM.Application.Api.Server.Core.dll",
+    "OwnerSource": ".artifacts/w10a/overlays/CoreInfraV3/net11.0/TomasAI.IFM.Application.Api.Server.Core.dll",
+    "ExpectedSha256": "1e5a5a8382b01fa3bf905e9e17cffd5bd7506db976d9fb048e05e7f7b8e37f97",
+    "ActualSha256": "1e5a5a8382b01fa3bf905e9e17cffd5bd7506db976d9fb048e05e7f7b8e37f97",
+    "Matches": true
+  },
+  {
+    "Package": "tools/backtesting/CaseControl.Host/bin/Debug/net11.0",
+    "Assembly": "NATS.Client.Core.dll",
+    "OwnerSource": ".artifacts/w10a/sdk-fork/Core/net10.0/NATS.Client.Core.dll",
+    "ExpectedSha256": "6cd7ed1bc2db744cc69bc5ec8485cb7e150783656c939c92b1d8f767caaa2457",
+    "ActualSha256": "6cd7ed1bc2db744cc69bc5ec8485cb7e150783656c939c92b1d8f767caaa2457",
+    "Matches": true
+  },
+  {
+    "Package": "tools/backtesting/CaseControl.Host/bin/Debug/net11.0",
+    "Assembly": "NATS.Client.JetStream.dll",
+    "OwnerSource": ".artifacts/w10a/sdk-fork/JetStream/net10.0/NATS.Client.JetStream.dll",
+    "ExpectedSha256": "9054ae766badda26b7e609a053933389322fad325566cbb9a266f76c79e467b2",
+    "ActualSha256": "9054ae766badda26b7e609a053933389322fad325566cbb9a266f76c79e467b2",
+    "Matches": true
+  },
+  {
+    "Package": "tools/backtesting/CaseControl.Host/bin/Debug/net11.0",
+    "Assembly": "TomasAI.IFM.Framework.Storage.dll",
+    "OwnerSource": ".artifacts/w10a/overlays/StorageInfraV2/net11.0/TomasAI.IFM.Framework.Storage.dll",
+    "ExpectedSha256": "91bcab0f72338e0969adb7e5131826c5c09733d7a1b4593e1d8b49f0792e9124",
+    "ActualSha256": "91bcab0f72338e0969adb7e5131826c5c09733d7a1b4593e1d8b49f0792e9124",
+    "Matches": true
+  },
+  {
+    "Package": "tools/backtesting/CaseControl.Host/bin/Debug/net11.0",
+    "Assembly": "TomasAI.IFM.Application.Backtesting.Worker.dll",
+    "OwnerSource": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/Worker/bin/Debug/net11.0/TomasAI.IFM.Application.Backtesting.Worker.dll",
+    "ExpectedSha256": "96410ef50ef66456a7efa1b562278c6a5f493d1e6d4dfdd3b1a9911da323bae8",
+    "ActualSha256": "96410ef50ef66456a7efa1b562278c6a5f493d1e6d4dfdd3b1a9911da323bae8",
+    "Matches": true
+  },
+  {
+    "Package": "tools/backtesting/CaseControl.Host/bin/Debug/net11.0",
+    "Assembly": "TomasAI.IFM.Application.MarketData.Rust.dll",
+    "OwnerSource": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/ManagedNative/bin/Debug/net11.0/TomasAI.IFM.Application.MarketData.Rust.dll",
+    "ExpectedSha256": "6cb2936486acc96ccbc14c42861ef65e2e43c76ea50e6aea4d89b55439e75320",
+    "ActualSha256": "6cb2936486acc96ccbc14c42861ef65e2e43c76ea50e6aea4d89b55439e75320",
+    "Matches": true
+  },
+  {
+    "Package": "tools/backtesting/CaseControl.Host/bin/Debug/net11.0",
+    "Assembly": "TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.dll",
+    "OwnerSource": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/Emulator/bin/Debug/net11.0/TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.dll",
+    "ExpectedSha256": "adc5261ff2397b36d9b23fe7605137bef59f5de0cd33817ab3c111b0160d5e63",
+    "ActualSha256": "adc5261ff2397b36d9b23fe7605137bef59f5de0cd33817ab3c111b0160d5e63",
+    "Matches": true
+  }
+]

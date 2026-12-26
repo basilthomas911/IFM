@@ -273,6 +273,7 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
         var requiredTimerOwners = ApplicationAnalyticsScope.RequiredLogicalTimerOwners
             .Append(ReplayFinancialAuthorityMaintenance.Owner)
             .Concat(SingleActorQualification ? new[] { "EsDailyExecution.Monitor","EsDailyExecution.Refill","EsDailyExecution.Exposure" } : []).ToArray();
+        using var vxRecording=preset.VxMarketHistory is {} vxFile ? ReplayVxMarketHistory.Start(session,vxFile,dataset.ValueDate,dataset.Contract) : null;
         await session.Market.BusinessSchedule.WaitForOwnersAsync(requiredTimerOwners,
             TimeSpan.FromSeconds(30), token).ConfigureAwait(false);
         var capabilityPath = Path.Combine(invocation.MutableDirectory, "observer-capability.txt");
@@ -311,7 +312,8 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
             var reader = BacktestingChartComposition.CreateReader(session.Services, session.Clock, preset.FinancialRecipe,
                 invocation.Input.StartDate, () => session.Ledger.Snapshot(),
                 currentSession: () => CaptureChartContexts().LastOrDefault(context =>
-                    context.ValueDate == session.Market.Api.GetRuntimeStatus().ActiveValueDate));
+                    context.ValueDate == session.Market.Api.GetRuntimeStatus().ActiveValueDate),
+                vxHistory:preset.VxMarketHistory is {} chartVxFile ? ReplayVxMarketHistory.Load(chartVxFile,dataset.ValueDate) : null);
             charts = new(invocation.Run.Id.Value, invocation.Run.Generation, session.Clock.WorkerGenerationId, CaptureChartContexts,
                 reader, Path.Combine(invocation.MutableDirectory, "readonly-charts"));
             observerTask = Task.WhenAll(resultsTask, Task.Run(() => charts.RunAsync(observerStop.Token), CancellationToken.None));
@@ -339,6 +341,11 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
         if (SingleActorQualification)
         {
             if (replay.Stopped) throw new InvalidOperationException("BACKTEST.EXECUTION.INCOMPLETE_QUALIFICATION");
+            var uiProof=await ReplayHappyWorkflowQualification.VerifyAsync(session.Services.GetRequiredService<IDbContextFactory>().TradeDb,
+                new(PortfolioId,FundId,"Future"),dataset.Contract,dataset.ValueDate,
+                DateTime.SpecifyKind(dataset.ValueDate.ToDateTime(TimeOnly.MinValue),DateTimeKind.Utc),
+                session.Clock.GetUtcNow().UtcDateTime,token);
+            await WriteAtomicAsync(Path.Combine(invocation.MutableDirectory,"workflow-ui-proof.json"),JsonSerializer.SerializeToUtf8Bytes(uiProof),token);
             // The owner retired its flat grant inside the admitted monitor frame; EOF performs read-only verification.
             if (session.Services.GetRequiredService<EsDailyPaperOwner>().ReplayEvidence is not { Retired:true })
                 throw new InvalidOperationException("BACKTEST.EXECUTION.FLAT_GRANT_NOT_RETIRED");
@@ -400,6 +407,23 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
             ? await resultsObserver.FinalizeAsync(financial, token).ConfigureAwait(false)
             : await resultsObserver.RetainQualifiedPrefixAsync(token).ConfigureAwait(false);
         BacktestingChartArchive? chartArchive = charts is null ? null : await charts.CompleteAndArchiveAsync(token).ConfigureAwait(false);
+        if(SingleActorQualification && preset.VxMarketHistory is not null)
+        {
+            var hotCache=session.Services.GetRequiredService<SimpleInjector.Container>()
+                .GetInstance<TomasAI.IFM.Application.MarketData.MarketOutlook.IMarketOutlookHotCache>();
+            var hasOutlook=hotCache.TryGetCurrent(new(dataset.Contract,dataset.ValueDate),out var outlook);
+            var notices=session.Services.GetRequiredService<TomasAI.IFM.Application.Api.Server.Core.HostedServices.MarketOutlookConsolePublisher>().ReadRecentNotices();
+            var now=session.Clock.GetUtcNow();
+            if(!hasOutlook || outlook.ContractId!=dataset.Contract || outlook.ValueDate!=dataset.ValueDate ||
+                outlook.MarketDataAsOfUtc>now.UtcDateTime || outlook.UpdatedAtUtc>now.UtcDateTime ||
+                outlook.VixFuturesPrice is not >0 || outlook.FuturesEodData.ClosePrice<=0 || notices.Length<2 || chartArchive is null)
+                throw new InvalidDataException("BACKTEST.HAPPY.UI_DISPLAY_NOT_QUALIFIED");
+            await EvidenceAsync(Path.Combine(invocation.MutableDirectory,"ui-display-proof.json"),new {
+                Version=1,Passed=true,Contract=dataset.Contract,ValueDate=dataset.ValueDate,LogicalUtc=now,
+                Outlook=BacktestingMarketOutlookWire.Serialize(outlook),ConsoleNotices=notices,
+                VxEvidence=preset.VxMarketHistory,ChartArchive=chartArchive,
+                NativePresentation="Shared Development Market Outlook, ES/VX chart and appended Status Console components" },token);
+        }
         var evidencePath = Path.Combine(invocation.MutableDirectory, "completion-evidence.json");
         var hash = await EvidenceAsync(evidencePath, new { Replay = replay, SessionRange=sessionRange,
             QuoteProjection = new { Policy=preset.QuoteProjection?.PolicyVersion??"Immediate.v1", Capacity=preset.QuoteProjection?.Capacity??1,

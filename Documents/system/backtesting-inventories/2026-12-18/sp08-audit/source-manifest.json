@@ -1,0 +1,127 @@
+[
+  {
+    "Path": "TomasAI.IFM.Application.Api.Server.Core\\DependencyInjection\\Trading\\RegisterEsDailySnapshotAudit.cs",
+    "Bytes": 4121,
+    "Sha256": "ce9b84573821fc5269745df98c3dbe8ac3fd4e1bfa8fd6cf095d57c738e843cc"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailyAuditSinkLifecycle.cs",
+    "Bytes": 1487,
+    "Sha256": "ec713a36cd7350172e6a488bb00b95bfaa88f0fd6987684d4c8b5b7ea10ba6b9"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailyBoundedAuditSink.cs",
+    "Bytes": 19513,
+    "Sha256": "ea8606a59f717f5b53ade758e4e6e8a2444406556c574bac393deea8411f0973"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.SnapshotAudit.UnitTests\\AuditProjectionTests.cs",
+    "Bytes": 6911,
+    "Sha256": "5e826e718593a9553427bbe90c18ce4bec0fd5fa5d9a73d182aab512c8a01d8a"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.SnapshotAudit.UnitTests\\DescriptorIsolationTests.cs",
+    "Bytes": 1843,
+    "Sha256": "1dd83c173187c82589c48f40a4e66a525b1080d4c2c16496ba90f6651807634e"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.SnapshotAudit.UnitTests\\IsolatedPostgresAuditTests.cs",
+    "Bytes": 15450,
+    "Sha256": "16ca462bdfc3cfa1f945da1e3d9b0df3334706e8d801dedcf4af0d2ec4305510"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.SnapshotAudit.UnitTests\\IsolatedPostgresAuditTests.SourcePipeline.cs",
+    "Bytes": 9212,
+    "Sha256": "0a0aa3a500309ce7ad29c020c47f50b547d79b7de52eea99c3b37c9dceaf96f0"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.SnapshotAudit.UnitTests\\RebuildAndLimitTests.cs",
+    "Bytes": 5313,
+    "Sha256": "f5b24f973df477ae14ab1fd2318707f79b1331e7045db6b7daca5ed723902c4a"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.SnapshotAuditSink.UnitTests\\AuditSinkTests.cs",
+    "Bytes": 10889,
+    "Sha256": "520d9e64acd7f4976239ae9651bf9bf06c0404b25c81068be441dd2b70d45681"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.SnapshotAuditSink.UnitTests\\WorkflowAuditIsolationTests.cs",
+    "Bytes": 3142,
+    "Sha256": "1f1218a1ddfd3427ec98041ab65d8e11a8fd693258d435fcbc435ad7d17b4ba4"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Contracts.Trade\\Strategy\\Workflow\\IntrinsicTime\\EsDaily\\Snapshots\\Events\\EsDailyAuditEvents.cs",
+    "Bytes": 5080,
+    "Sha256": "80981c387f25b55e516561cea975521ea9053df7f877dc1ea0ca5ff96f5365da"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Contracts.Trade\\Strategy\\Workflow\\IntrinsicTime\\EsDaily\\Snapshots\\Events\\IEsDailyCommittedAuditDelivery.cs",
+    "Bytes": 297,
+    "Sha256": "1017ab5b03dfbaffc8176b86fc06e7ab8f0f88475a6ea4db76c5da55494851d5"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.EventProjector\\EsDailyAuditProjectorDelivery.cs",
+    "Bytes": 714,
+    "Sha256": "8040fa9ebb38f9243ed94e8646539f1d963f094dbb2af55c3b151e0e37d82c9b"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.EventProjector\\EsDailySnapshotAuditProjectionDescriptors.cs",
+    "Bytes": 4041,
+    "Sha256": "c7068a8278d0116756e6f70170e92427d7b97b37ec07a74467900ee3222836b9"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Storage\\EsDailySnapshot\\EsDailyCommittedAuditReader.cs",
+    "Bytes": 4515,
+    "Sha256": "1bd823211e4c083e61d6c07a6392cca57226980ba5a42289e8ea7afffaf7b430"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Storage\\EsDailySnapshot\\EsDailyProjectionComparison.cs",
+    "Bytes": 5066,
+    "Sha256": "f0a57b7a396d41bdcb9d5064600e4d55f4e7100beca3a94dec7fb0f212974028"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Storage\\EsDailySnapshot\\EsDailySnapshotAuditAppender.cs",
+    "Bytes": 1592,
+    "Sha256": "ea7c44aad4f7d4f15ba3bac405f20f59e8260d31cdd17f019b35e94ca62c3ac7"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Storage\\EsDailySnapshot\\EsDailySnapshotProjection.cs",
+    "Bytes": 18425,
+    "Sha256": "39839df0fd691e0954ad7dcc87ec12cbac09871b570368bebf9427437f3afc56"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Storage\\EsDailySnapshot\\EsDailySnapshotQueries.cs",
+    "Bytes": 4544,
+    "Sha256": "c58842b6c48fe3a5d0b388503c3ae93310dd7d4abc10030249c9d902a3298e13"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Storage\\EsDailySnapshot\\EsDailySnapshotRebuild.cs",
+    "Bytes": 2112,
+    "Sha256": "782b61601b6b4a516c4a8664b758177b3c4cb7c3b278f2b0ed5ec20f4198dc65"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Storage\\EsDailySnapshot\\EsDailySnapshotSchema.cs",
+    "Bytes": 4648,
+    "Sha256": "2ba151a2f68d94079b9b895007aea0062d8910232d8ceb1a712e1868189b7681"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Storage\\EsDailySnapshot\\EsDailySnapshotSchemaDb.cs",
+    "Bytes": 818,
+    "Sha256": "1e85d8e4b38a1aaf8268240d09c0af74fc55e3e29222638e60eb863796cfba38"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Storage\\EsDailySnapshot\\EsDailySourceOwnedAuditReader.cs",
+    "Bytes": 1175,
+    "Sha256": "df896ad9e0f3644864d479f6a7d86d08ea330691eaf6b81e8bbe314054d408cb"
+  },
+  {
+    "Path": "tools\\backtesting\\schemas\\es-daily-snapshot\\v1\\SP08-Audit-Fact-Sink.md",
+    "Bytes": 3722,
+    "Sha256": "b185194b30012d486c5867417abd5e74e8fa23fd9bbd44b3a148f722d094fae5"
+  },
+  {
+    "Path": "tools\\backtesting\\schemas\\es-daily-snapshot\\v1\\SP08-Migration-and-Rebuild.md",
+    "Bytes": 5813,
+    "Sha256": "ff10a7f641b89938e03554a44beca4d69eef8a03788fc34832887df77a4bf9b2"
+  }
+]

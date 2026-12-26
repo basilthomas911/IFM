@@ -1,0 +1,255 @@
+{
+  "Version": 1,
+  "Base": {
+    "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+    "Sha256": "397f3d9b5ade5d41f3122f6906004ce4ea65a327074027ac6753631f204ab9dc",
+    "Line": 5,
+    "Pattern": "class ReplayApplicationServicesBase",
+    "Found": true
+  },
+  "Concrete": {
+    "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+    "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf",
+    "Line": 16,
+    "Pattern": "class ReplayFuturesApplicationServices",
+    "Found": true
+  },
+  "Methods": [
+    {
+      "Name": "DisposeAsync",
+      "DeclaredAt": 7,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "DiscoverOptionContractExpiriesAsync",
+      "DeclaredAt": 8,
+      "ConcreteOverride": false,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetFuturesContractAsync",
+      "DeclaredAt": 9,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetFuturesContractsAsync",
+      "DeclaredAt": 10,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetFuturesLastPriceReader",
+      "DeclaredAt": 11,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetFuturesMarketHealth",
+      "DeclaredAt": 12,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetFuturesOptionChainContractsAsync",
+      "DeclaredAt": 13,
+      "ConcreteOverride": false,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetFuturesOptionChainContractsByRootAsync",
+      "DeclaredAt": 14,
+      "ConcreteOverride": false,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetFuturesOptionChainContractsByRootAsync",
+      "DeclaredAt": 15,
+      "ConcreteOverride": false,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetFuturesOptionChainContractsBySymbolAsync",
+      "DeclaredAt": 16,
+      "ConcreteOverride": false,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetFuturesOptionContractAsync",
+      "DeclaredAt": 17,
+      "ConcreteOverride": false,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetFuturesOptionContractsAsync",
+      "DeclaredAt": 18,
+      "ConcreteOverride": false,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetFuturesOptionLastPriceReader",
+      "DeclaredAt": 19,
+      "ConcreteOverride": false,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetFuturesOptionPriceAsync",
+      "DeclaredAt": 20,
+      "ConcreteOverride": false,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetFuturesPriceAsync",
+      "DeclaredAt": 21,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetRuntimeStatus",
+      "DeclaredAt": 22,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetTradeStrategySymbolsAsync",
+      "DeclaredAt": 23,
+      "ConcreteOverride": false,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "IsDatabentoFeedUp",
+      "DeclaredAt": 24,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "IsTickDataStreamActive",
+      "DeclaredAt": 25,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "StartAsync",
+      "DeclaredAt": 26,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "StartStreamingFuturesOptionTickDataAsync",
+      "DeclaredAt": 27,
+      "ConcreteOverride": false,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "StartStreamingFuturesTickDataAsync",
+      "DeclaredAt": 28,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "StopAsync",
+      "DeclaredAt": 29,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "StopStreamingFuturesOptionTickDataAsync",
+      "DeclaredAt": 30,
+      "ConcreteOverride": false,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "StopStreamingFuturesTickDataAsync",
+      "DeclaredAt": 31,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "TryGetFuturesSessionStatistics",
+      "DeclaredAt": 32,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "TryGetFuturesTermStructureContracts",
+      "DeclaredAt": 33,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "TryGetLastOptionTickPrice",
+      "DeclaredAt": 34,
+      "ConcreteOverride": false,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "TryGetLastTickPrice",
+      "DeclaredAt": 35,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "TryGetMarketInstrumentId",
+      "DeclaredAt": 36,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "TryGetOnTheRunFuturesContract",
+      "DeclaredAt": 37,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "UpdateFuturesTermStructureContractsAsync",
+      "DeclaredAt": 38,
+      "ConcreteOverride": false,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "UpdateOnTheRunFuturesContractAsync",
+      "DeclaredAt": 39,
+      "ConcreteOverride": true,
+      "DefaultThrowsNoCoverage": true,
+      "RuntimeContractVerified": false
+    }
+  ],
+  "Limitations": [
+    "An override is not proof of full contract support: current concrete scope restricts ES and date/contract economics.",
+    "Overload coverage and native/core delegation require semantic completion.",
+    "Required closure is unresolved until selected configuration and published parameters are pinned."
+  ]
+}

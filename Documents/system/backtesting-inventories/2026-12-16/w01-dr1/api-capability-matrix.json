@@ -1,0 +1,1966 @@
+{
+  "Version": 1,
+  "Members": [
+    {
+      "Id": "Application-7",
+      "Family": "Application",
+      "Name": "DisposeAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.ValueTask DisposeAsync() => global::System.Threading.Tasks.ValueTask.CompletedTask;",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 7,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": false,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-8",
+      "Family": "Application",
+      "Name": "DiscoverOptionContractExpiriesAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Domain.MarketData.Shared.ViewModels.OptionContractExpiryReadModel[]> DiscoverOptionContractExpiriesAsync(global::System.String underlyingSymbol, global::System.DateOnly fromExpiry, global::System.DateOnly throughExpiry, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(DiscoverOptionContractExpiriesAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 8,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-9",
+      "Family": "Application",
+      "Name": "GetFuturesContractAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel?> GetFuturesContractAsync(global::System.String futuresContractId) => throw new ReplayNoCoverageException(nameof(GetFuturesContractAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 9,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-10",
+      "Family": "Application",
+      "Name": "GetFuturesContractsAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel[]> GetFuturesContractsAsync(global::System.String[] futuresContractIds) => throw new ReplayNoCoverageException(nameof(GetFuturesContractsAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 10,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-11",
+      "Family": "Application",
+      "Name": "GetFuturesLastPriceReader",
+      "Declaration": "public virtual global::TomasAI.IFM.Shared.MarketData.Contracts.LastPrice.IFuturesLastPriceReader GetFuturesLastPriceReader(global::System.String futuresContractId) => throw new ReplayNoCoverageException(nameof(GetFuturesLastPriceReader));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 11,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-12",
+      "Family": "Application",
+      "Name": "GetFuturesMarketHealth",
+      "Declaration": "public virtual global::TomasAI.IFM.Application.MarketData.Contracts.FuturesMarketHealthSnapshot GetFuturesMarketHealth(global::System.String contractId) => throw new ReplayNoCoverageException(nameof(GetFuturesMarketHealth));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 12,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-13",
+      "Family": "Application",
+      "Name": "GetFuturesOptionChainContractsAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionContractReadModel[]> GetFuturesOptionChainContractsAsync(global::System.String futuresContractId, global::System.DateOnly maturityDate) => throw new ReplayNoCoverageException(nameof(GetFuturesOptionChainContractsAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 13,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-14",
+      "Family": "Application",
+      "Name": "GetFuturesOptionChainContractsByRootAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionContractReadModel[]> GetFuturesOptionChainContractsByRootAsync(global::System.String underlyingSymbol, global::System.String providerRoot, global::System.DateOnly maturityDate) => throw new ReplayNoCoverageException(nameof(GetFuturesOptionChainContractsByRootAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 14,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-15",
+      "Family": "Application",
+      "Name": "GetFuturesOptionChainContractsByRootAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionContractReadModel[]> GetFuturesOptionChainContractsByRootAsync(global::System.String underlyingSymbol, global::System.String providerRoot, global::System.DateOnly fromMaturityDate, global::System.DateOnly throughMaturityDate, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(GetFuturesOptionChainContractsByRootAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 15,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-16",
+      "Family": "Application",
+      "Name": "GetFuturesOptionChainContractsBySymbolAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionContractReadModel[]> GetFuturesOptionChainContractsBySymbolAsync(global::System.String underlyingSymbol, global::System.DateOnly fromMaturityDate, global::System.DateOnly throughMaturityDate) => throw new ReplayNoCoverageException(nameof(GetFuturesOptionChainContractsBySymbolAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 16,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-17",
+      "Family": "Application",
+      "Name": "GetFuturesOptionContractAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionContractReadModel?> GetFuturesOptionContractAsync(global::System.String futuresOptionContractId) => throw new ReplayNoCoverageException(nameof(GetFuturesOptionContractAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 17,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-18",
+      "Family": "Application",
+      "Name": "GetFuturesOptionContractsAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionContractReadModel[]> GetFuturesOptionContractsAsync(global::System.String[] futuresOptionContractIds) => throw new ReplayNoCoverageException(nameof(GetFuturesOptionContractsAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 18,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-19",
+      "Family": "Application",
+      "Name": "GetFuturesOptionLastPriceReader",
+      "Declaration": "public virtual global::TomasAI.IFM.Shared.MarketData.Contracts.LastPrice.IFuturesOptionLastPriceReader GetFuturesOptionLastPriceReader(global::System.String futuresOptionContractId) => throw new ReplayNoCoverageException(nameof(GetFuturesOptionLastPriceReader));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 19,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-20",
+      "Family": "Application",
+      "Name": "GetFuturesOptionPriceAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::System.Decimal?> GetFuturesOptionPriceAsync(global::System.String futuresOptionContractId) => throw new ReplayNoCoverageException(nameof(GetFuturesOptionPriceAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 20,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-21",
+      "Family": "Application",
+      "Name": "GetFuturesPriceAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::System.Decimal?> GetFuturesPriceAsync(global::System.String futuresContractId) => throw new ReplayNoCoverageException(nameof(GetFuturesPriceAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 21,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-22",
+      "Family": "Application",
+      "Name": "GetRuntimeStatus",
+      "Declaration": "public virtual global::TomasAI.IFM.Domain.MarketData.Feed.Shared.ViewModels.MarketDataFeedRuntimeStatusReadModel GetRuntimeStatus() => throw new ReplayNoCoverageException(nameof(GetRuntimeStatus));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 22,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-23",
+      "Family": "Application",
+      "Name": "GetTradeStrategySymbolsAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Shared.EventSourcing.ServiceResult<global::TomasAI.IFM.Domain.MarketData.Shared.ViewModels.TradeStrategySymbolReadModel[]>> GetTradeStrategySymbolsAsync(global::TomasAI.IFM.Domain.Reference.Shared.ViewModels.TradeStrategyFamilyType family, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(GetTradeStrategySymbolsAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 23,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-24",
+      "Family": "Application",
+      "Name": "IsDatabentoFeedUp",
+      "Declaration": "public virtual global::System.Boolean IsDatabentoFeedUp(global::System.TimeSpan? timeout = default) => throw new ReplayNoCoverageException(nameof(IsDatabentoFeedUp));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 24,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-25",
+      "Family": "Application",
+      "Name": "IsTickDataStreamActive",
+      "Declaration": "public virtual global::System.Boolean IsTickDataStreamActive(global::System.String contractId) => throw new ReplayNoCoverageException(nameof(IsTickDataStreamActive));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 25,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-26",
+      "Family": "Application",
+      "Name": "StartAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task StartAsync(global::System.DateOnly valueDate, global::System.Func<global::System.Guid, global::System.Int32, global::System.String, global::System.Threading.Tasks.Task>? errorMessageHandler = null, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(StartAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 26,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-27",
+      "Family": "Application",
+      "Name": "StartStreamingFuturesOptionTickDataAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::System.Boolean> StartStreamingFuturesOptionTickDataAsync(global::System.String futuresOptionContractId, global::TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner? owner = default) => throw new ReplayNoCoverageException(nameof(StartStreamingFuturesOptionTickDataAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 27,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-28",
+      "Family": "Application",
+      "Name": "StartStreamingFuturesTickDataAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::System.Boolean> StartStreamingFuturesTickDataAsync(global::System.String futuresContractId, global::TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner? owner = default) => throw new ReplayNoCoverageException(nameof(StartStreamingFuturesTickDataAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 28,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-29",
+      "Family": "Application",
+      "Name": "StopAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task StopAsync(global::System.DateOnly valueDate) => throw new ReplayNoCoverageException(nameof(StopAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 29,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-30",
+      "Family": "Application",
+      "Name": "StopStreamingFuturesOptionTickDataAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::System.Boolean> StopStreamingFuturesOptionTickDataAsync(global::System.String futuresOptionContractId, global::TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner? owner = default) => throw new ReplayNoCoverageException(nameof(StopStreamingFuturesOptionTickDataAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 30,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-31",
+      "Family": "Application",
+      "Name": "StopStreamingFuturesTickDataAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::System.Boolean> StopStreamingFuturesTickDataAsync(global::System.String futuresContractId, global::TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner? owner = default) => throw new ReplayNoCoverageException(nameof(StopStreamingFuturesTickDataAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 31,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-32",
+      "Family": "Application",
+      "Name": "TryGetFuturesSessionStatistics",
+      "Declaration": "public virtual global::System.Boolean TryGetFuturesSessionStatistics(global::System.String contractId, out global::TomasAI.IFM.Domain.MarketData.Feed.Shared.ViewModels.FuturesSessionStatisticsSnapshot snapshot) => throw new ReplayNoCoverageException(nameof(TryGetFuturesSessionStatistics));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 32,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-33",
+      "Family": "Application",
+      "Name": "TryGetFuturesTermStructureContracts",
+      "Declaration": "public virtual global::System.Boolean TryGetFuturesTermStructureContracts(global::System.String symbol, out global::TomasAI.IFM.Application.MarketData.Contracts.FuturesTermStructureContracts contracts) => throw new ReplayNoCoverageException(nameof(TryGetFuturesTermStructureContracts));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 33,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-34",
+      "Family": "Application",
+      "Name": "TryGetLastOptionTickPrice",
+      "Declaration": "public virtual global::System.Boolean TryGetLastOptionTickPrice(global::System.String contractId, out global::TomasAI.IFM.Shared.MarketData.Contracts.Ticker.OptionTickerPriceSnapshot snapshot) => throw new ReplayNoCoverageException(nameof(TryGetLastOptionTickPrice));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 34,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-35",
+      "Family": "Application",
+      "Name": "TryGetLastTickPrice",
+      "Declaration": "public virtual global::System.Boolean TryGetLastTickPrice(global::System.String contractId, out global::TomasAI.IFM.Domain.MarketData.Feed.Shared.FuturesMarketPrice.Events.FuturesMarketPriceSnapshot snapshot) => throw new ReplayNoCoverageException(nameof(TryGetLastTickPrice));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 35,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-36",
+      "Family": "Application",
+      "Name": "TryGetMarketInstrumentId",
+      "Declaration": "public virtual global::System.Boolean TryGetMarketInstrumentId(global::System.String contractId, out global::System.UInt32 marketInstrumentId) => throw new ReplayNoCoverageException(nameof(TryGetMarketInstrumentId));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 36,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-37",
+      "Family": "Application",
+      "Name": "TryGetOnTheRunFuturesContract",
+      "Declaration": "public virtual global::System.Boolean TryGetOnTheRunFuturesContract(global::System.String symbol, out global::TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel contract) => throw new ReplayNoCoverageException(nameof(TryGetOnTheRunFuturesContract));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 37,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-38",
+      "Family": "Application",
+      "Name": "UpdateFuturesTermStructureContractsAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::System.Boolean> UpdateFuturesTermStructureContractsAsync(global::System.String symbol, global::System.DateOnly valueDate, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(UpdateFuturesTermStructureContractsAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 38,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Application-39",
+      "Family": "Application",
+      "Name": "UpdateOnTheRunFuturesContractAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::System.Boolean> UpdateOnTheRunFuturesContractAsync(global::System.String symbol, global::System.DateOnly valueDate, global::System.Threading.CancellationToken cancellationToken = default, global::System.Boolean forceProviderRefresh = false) => throw new ReplayNoCoverageException(nameof(UpdateOnTheRunFuturesContractAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayApplicationServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayApplicationServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "512a80b5729b972ac559baa83d354a750ff09e988c0fd72a1f15c87045b9ca60"
+      },
+      "Line": 39,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+        "Line": 1,
+        "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-04",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-7",
+      "Family": "Host",
+      "Name": "OptionChainCache",
+      "Declaration": "public virtual global::TomasAI.IFM.Application.MarketData.Contracts.IOptionChainCache OptionChainCache => throw new ReplayNoCoverageException(nameof(OptionChainCache));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 7,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-8",
+      "Family": "Host",
+      "Name": "AcquireMonitoredOptionAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::System.Boolean> AcquireMonitoredOptionAsync(global::TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner owner, global::TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionContractReadModel contract, global::System.DateOnly valueDate, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(AcquireMonitoredOptionAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 8,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-9",
+      "Family": "Host",
+      "Name": "AcquireOptionScopeAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Pricing.CompositionDiscoveryResult> AcquireOptionScopeAsync(global::TomasAI.IFM.Application.MarketData.Pricing.CompositionDiscoveryRequest request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(AcquireOptionScopeAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 9,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-10",
+      "Family": "Host",
+      "Name": "AcquireSelectedSubscriptionLeasesAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Contracts.SubscriptionLeaseResult> AcquireSelectedSubscriptionLeasesAsync(global::TomasAI.IFM.Application.MarketData.Contracts.SubscriptionAcquireBatchRequest request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(AcquireSelectedSubscriptionLeasesAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 10,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-11",
+      "Family": "Host",
+      "Name": "CaptureCompositionAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Pricing.CompositionSnapshotResult> CaptureCompositionAsync(global::System.String dataset, global::TomasAI.IFM.Application.MarketData.Pricing.CompositionSnapshotRequest request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(CaptureCompositionAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 11,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-12",
+      "Family": "Host",
+      "Name": "CaptureOptionRiskAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Pricing.MarketCompositionSnapshot?> CaptureOptionRiskAsync(global::System.String contractId, global::System.DateOnly valueDate, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(CaptureOptionRiskAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 12,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-13",
+      "Family": "Host",
+      "Name": "CloseTradeFeedRecoveryAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::System.Boolean> CloseTradeFeedRecoveryAsync(global::System.DateOnly date, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(CloseTradeFeedRecoveryAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 13,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-14",
+      "Family": "Host",
+      "Name": "DisableTradeFeedRecoveryAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::System.Boolean> DisableTradeFeedRecoveryAsync(global::System.String tradeId, global::System.DateOnly date, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(DisableTradeFeedRecoveryAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 14,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-15",
+      "Family": "Host",
+      "Name": "EnableTradeFeedRecoveryAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::System.Boolean> EnableTradeFeedRecoveryAsync(global::System.String tradeId, global::System.DateOnly date, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(EnableTradeFeedRecoveryAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 15,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-16",
+      "Family": "Host",
+      "Name": "EstimateHistoricalAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Contracts.Historical.MarketDataHistoricalEstimate> EstimateHistoricalAsync(global::TomasAI.IFM.Application.MarketData.Contracts.Historical.MarketDataHistoricalRequest request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(EstimateHistoricalAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 16,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-17",
+      "Family": "Host",
+      "Name": "EvaluateOptionChainAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Shared.EventSourcing.ServiceResult<global::TomasAI.IFM.Domain.MarketData.Shared.ViewModels.EvaluatedOptionChainReadModel>> EvaluateOptionChainAsync(global::TomasAI.IFM.Domain.MarketData.Shared.Queries.GetEvaluatedOptionChainQuery query, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(EvaluateOptionChainAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 17,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-18",
+      "Family": "Host",
+      "Name": "GetBackendReadSnapshotAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Contracts.MarketDataReadSnapshot> GetBackendReadSnapshotAsync(global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(GetBackendReadSnapshotAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 18,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-19",
+      "Family": "Host",
+      "Name": "GetBackendStatusAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Contracts.MarketDataBackendStatus> GetBackendStatusAsync(global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(GetBackendStatusAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 19,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-20",
+      "Family": "Host",
+      "Name": "GetHistoricalAvailableEndAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::System.DateTimeOffset?> GetHistoricalAvailableEndAsync(global::TomasAI.IFM.Application.MarketData.Contracts.Historical.MarketDataHistoricalRequest request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(GetHistoricalAvailableEndAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 20,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-21",
+      "Family": "Host",
+      "Name": "GetSubscriptionLeasesAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Contracts.SubscriptionLeaseResult> GetSubscriptionLeasesAsync(global::TomasAI.IFM.Application.MarketData.Contracts.SubscriptionOwnerQuery request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(GetSubscriptionLeasesAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 21,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-22",
+      "Family": "Host",
+      "Name": "InjectDevelopmentOptionWorkerFaultAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::System.Boolean> InjectDevelopmentOptionWorkerFaultAsync(global::TomasAI.IFM.Application.MarketData.Contracts.MarketDataDevelopmentFaultRequest request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(InjectDevelopmentOptionWorkerFaultAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 22,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-23",
+      "Family": "Host",
+      "Name": "LoadHistoricalAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Contracts.Historical.HistoricalDataLoaderState> LoadHistoricalAsync(global::TomasAI.IFM.Application.MarketData.Contracts.Historical.MarketDataHistoricalRequest request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(LoadHistoricalAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 23,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-24",
+      "Family": "Host",
+      "Name": "LoadTradeFeedRecoveryAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::System.Boolean> LoadTradeFeedRecoveryAsync(global::System.String tradeId, global::System.DateOnly date, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(LoadTradeFeedRecoveryAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 24,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-25",
+      "Family": "Host",
+      "Name": "PrepareCachedCompositionAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Pricing.CompositionPreparationResult> PrepareCachedCompositionAsync(global::TomasAI.IFM.Application.MarketData.Pricing.CompositionPreparationKey key, global::TomasAI.IFM.Application.MarketData.Contracts.OptionChainSnapshotRequest request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(PrepareCachedCompositionAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 25,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-26",
+      "Family": "Host",
+      "Name": "PrepareCompositionAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Pricing.CompositionPreparationResult> PrepareCompositionAsync(global::TomasAI.IFM.Application.MarketData.Pricing.CompositionPreparationKey key, global::TomasAI.IFM.Application.MarketData.Pricing.CompositionMarketDataPlan plan, global::System.String horizon, global::System.DateTimeOffset deadline, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(PrepareCompositionAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 26,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-27",
+      "Family": "Host",
+      "Name": "PrepareSessionAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel[]> PrepareSessionAsync(global::System.DateOnly valueDate, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(PrepareSessionAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 27,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-28",
+      "Family": "Host",
+      "Name": "ReadEconomicCalendarAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Shared.MarketData.Contracts.EconomicCalendarEntry[]> ReadEconomicCalendarAsync(global::System.DateOnly fromInclusive, global::System.DateOnly toInclusive, global::System.String[]? countryCodes, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(ReadEconomicCalendarAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 28,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-29",
+      "Family": "Host",
+      "Name": "ReadEmaSeedBarsAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSignal.FuturesTradeSessionBarReadModel[]> ReadEmaSeedBarsAsync(global::System.String contractId, global::TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType timeFrame, global::System.Int32 count, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(ReadEmaSeedBarsAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 29,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-30",
+      "Family": "Host",
+      "Name": "ReadFiveMinuteSeedBarsAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSignal.FuturesTradeSessionBarReadModel[]> ReadFiveMinuteSeedBarsAsync(global::System.String contractId, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(ReadFiveMinuteSeedBarsAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 30,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-31",
+      "Family": "Host",
+      "Name": "ReadIndicatorSeedBarsAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSignal.FuturesTradeSessionBarReadModel[]> ReadIndicatorSeedBarsAsync(global::System.String contractId, global::TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType timeFrame, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(ReadIndicatorSeedBarsAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 31,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-32",
+      "Family": "Host",
+      "Name": "ReadTradeFeedRecoveryAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Domain.Trade.Shared.Recovery.TradeFeedRecoveryRegistration[]> ReadTradeFeedRecoveryAsync(global::System.DateOnly date, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(ReadTradeFeedRecoveryAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 32,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-33",
+      "Family": "Host",
+      "Name": "ReadTreasuryCurveAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Shared.MarketData.Contracts.TreasuryCurveSnapshot?> ReadTreasuryCurveAsync(global::System.DateOnly asOfDate, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(ReadTreasuryCurveAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 33,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-34",
+      "Family": "Host",
+      "Name": "ReadTreasuryCurvesAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Shared.MarketData.Contracts.TreasuryCurveSnapshot[]> ReadTreasuryCurvesAsync(global::System.DateOnly fromInclusive, global::System.DateOnly toInclusive, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(ReadTreasuryCurvesAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 34,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-35",
+      "Family": "Host",
+      "Name": "ReconcileCommittedSubscriptionsAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Subscriptions.DurableRealization?> ReconcileCommittedSubscriptionsAsync(global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(ReconcileCommittedSubscriptionsAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 35,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": true,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-36",
+      "Family": "Host",
+      "Name": "RecoverMarketDataAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Contracts.MarketDataRecoveryResult> RecoverMarketDataAsync(global::TomasAI.IFM.Application.MarketData.Contracts.MarketDataRecoveryRequest request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(RecoverMarketDataAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 36,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-37",
+      "Family": "Host",
+      "Name": "RefreshInstrumentDefinitionsAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Contracts.InstrumentDefinitionSnapshot> RefreshInstrumentDefinitionsAsync(global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(RefreshInstrumentDefinitionsAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 37,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-38",
+      "Family": "Host",
+      "Name": "RefreshOptionCalendarAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::System.Int32> RefreshOptionCalendarAsync(global::System.String symbol, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(RefreshOptionCalendarAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 38,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-39",
+      "Family": "Host",
+      "Name": "ReleaseCompositionAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Pricing.WorkerOptionChainResult> ReleaseCompositionAsync(global::System.String dataset, global::TomasAI.IFM.Application.MarketData.Pricing.WorkerOptionChainRelease request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(ReleaseCompositionAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 39,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-40",
+      "Family": "Host",
+      "Name": "ReleaseMonitoredOptionAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::System.Boolean> ReleaseMonitoredOptionAsync(global::TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner owner, global::System.String contractId, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(ReleaseMonitoredOptionAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 40,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-41",
+      "Family": "Host",
+      "Name": "ReleaseOptionScopeAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Pricing.WorkerOptionChainResult> ReleaseOptionScopeAsync(global::TomasAI.IFM.Application.MarketData.Pricing.WorkerOptionChainRequest request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(ReleaseOptionScopeAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 41,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-42",
+      "Family": "Host",
+      "Name": "ReleaseSubscriptionLeaseAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Contracts.SubscriptionLeaseResult> ReleaseSubscriptionLeaseAsync(global::TomasAI.IFM.Application.MarketData.Contracts.SubscriptionReleaseRequest request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(ReleaseSubscriptionLeaseAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 42,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-43",
+      "Family": "Host",
+      "Name": "RenewSubscriptionLeaseAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Contracts.SubscriptionLeaseResult> RenewSubscriptionLeaseAsync(global::TomasAI.IFM.Application.MarketData.Contracts.SubscriptionRenewRequest request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(RenewSubscriptionLeaseAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 43,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-44",
+      "Family": "Host",
+      "Name": "RepairOptionObservationsAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Contracts.OptionObservationRepairResult> RepairOptionObservationsAsync(global::TomasAI.IFM.Application.MarketData.Contracts.OptionObservationRepairRequest request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(RepairOptionObservationsAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 44,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-45",
+      "Family": "Host",
+      "Name": "ResetMarketDataAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task ResetMarketDataAsync(global::System.DateOnly valueDate, global::System.Guid operationId, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(ResetMarketDataAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 45,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-46",
+      "Family": "Host",
+      "Name": "StartStreamingFuturesOptionChainDataAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Contracts.SubscriptionLeaseResult> StartStreamingFuturesOptionChainDataAsync(global::TomasAI.IFM.Application.MarketData.Contracts.SubscriptionAcquireRequest request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(StartStreamingFuturesOptionChainDataAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 46,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-47",
+      "Family": "Host",
+      "Name": "StartStreamingFuturesOptionTickDataAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Contracts.SubscriptionLeaseResult> StartStreamingFuturesOptionTickDataAsync(global::TomasAI.IFM.Application.MarketData.Contracts.SubscriptionAcquireRequest request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(StartStreamingFuturesOptionTickDataAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 47,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-48",
+      "Family": "Host",
+      "Name": "StartStreamingFuturesTickDataAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Contracts.SubscriptionLeaseResult> StartStreamingFuturesTickDataAsync(global::TomasAI.IFM.Application.MarketData.Contracts.SubscriptionAcquireRequest request, global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(StartStreamingFuturesTickDataAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 48,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Id": "Host-49",
+      "Family": "Host",
+      "Name": "WarmTreasuryPricingAsync",
+      "Declaration": "public virtual global::System.Threading.Tasks.Task<global::TomasAI.IFM.Application.MarketData.Pricing.TreasuryPricingResult> WarmTreasuryPricingAsync(global::System.Threading.CancellationToken cancellationToken = default) => throw new ReplayNoCoverageException(nameof(WarmTreasuryPricingAsync));",
+      "Base": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayHostServicesBase.Generated.cs",
+        "Line": 1,
+        "Sha256": "4c783ec82cd87f867cdde02a9396a1ec1f2185c7ec7ba5e5b6462f6a8a61bd0c"
+      },
+      "Line": 49,
+      "Concrete": {
+        "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+        "Line": 1,
+        "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+      },
+      "ConcreteOverrideByName": false,
+      "DefaultNoCoverage": true,
+      "SemanticSupport": "Unqualified",
+      "RequiredWhen": "Any enabled consumer invokes this overload; selected-case closure must justify exclusions",
+      "Adapter": "AD-05",
+      "Blocker": "BLOCK-04"
+    }
+  ],
+  "MarketDataFacadeSources": [
+    {
+      "Source": {
+        "Path": "TomasAI.IFM.Application.MarketData/Contracts/IMarketDataApi.Backend.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.MarketData\\Contracts\\IMarketDataApi.Backend.cs",
+        "Line": 1,
+        "Sha256": "01c44a5fc9cc2dfbc7ef8cd06c018a3e7e5030dde3ef7d1e6ff594eef70cc4cc"
+      },
+      "DeclaredSource": "using MessagePack;\nusing TomasAI.IFM.Application.MarketData.Contracts.Historical;\nusing TomasAI.IFM.Application.MarketData.Pricing;\nnamespace TomasAI.IFM.Application.MarketData.Contracts;\n\n/// <summary>Marks operations whose authority belongs to Host rather than an individual provider worker.</summary>\n[AttributeUsage(AttributeTargets.Method)]\npublic sealed class MarketDataHostOperationAttribute : Attribute;\n\npublic partial interface IMarketDataApi\n{\n    /// <summary>Cached backend lifecycle authority. Native datasets supervise themselves;\n    /// callers must not start a second recovery episode or reset API actors for them.</summary>\n    MarketDataRecoveryOwnership DatasetRecoveryOwnership => MarketDataRecoveryOwnership.Process;\n    [MarketDataHostOperation]\n    Task<bool> InjectDevelopmentOptionWorkerFaultAsync(MarketDataDevelopmentFaultRequest request, CancellationToken cancellationToken = default)\n        => Task.FromException<bool>(new NotSupportedException(\"Development fault injection is not configured.\"));\n    [MarketDataHostOperation]\n    Task<Pricing.TreasuryPricingResult> WarmTreasuryPricingAsync(CancellationToken cancellationToken = default)\n        => Task.FromException<Pricing.TreasuryPricingResult>(new NotSupportedException(\"Backend reference operation is not configured.\"));\n\n    [MarketDataHostOperation]\n    Task<TomasAI.IFM.Shared.MarketData.Contracts.TreasuryCurveSnapshot?> ReadTreasuryCurveAsync(DateOnly asOfDate, CancellationToken cancellationToken = default)\n        => Task.FromException<TomasAI.IFM.Shared.MarketData.Contracts.TreasuryCurveSnapshot?>(new NotSupportedException(\"Backend reference operation is not configured.\"));\n\n    [MarketDataHostOperation]\n    Task<TomasAI.IFM.Shared.MarketData.Contracts.TreasuryCurveSnapshot[]> ReadTreasuryCurvesAsync(DateOnly fromInclusive, DateOnly toInclusive, CancellationToken cancellationToken = default)\n        => Task.FromException<TomasAI.IFM.Shared.MarketData.Contracts.TreasuryCurveSnapshot[]>(new NotSupportedException(\"Backend reference operation is not configured.\"));\n\n    [MarketDataHostOperation]\n    Task<TomasAI.IFM.Shared.MarketData.Contracts.EconomicCalendarEntry[]> ReadEconomicCalendarAsync(DateOnly fromInclusive, DateOnly toInclusive, string[]? countryCodes, CancellationToken cancellationToken = default)\n        => Task.FromException<TomasAI.IFM.Shared.MarketData.Contracts.EconomicCalendarEntry[]>(new NotSupportedException(\"Backend reference operation is not configured.\"));\n\n    [MarketDataHostOperation]\n    Task<InstrumentDefinitionSnapshot> RefreshInstrumentDefinitionsAsync(CancellationToken cancellationToken = default)\n        => Task.FromException<InstrumentDefinitionSnapshot>(new NotSupportedException(\"Backend reference operation is not configured.\"));\n\n    [MarketDataHostOperation]\n    Task<int> RefreshOptionCalendarAsync(string symbol, CancellationToken cancellationToken = default)\n        => Task.FromException<int>(new NotSupportedException(\"Backend reference operation is not configured.\"));\n\n    [MarketDataHostOperation]\n    Task<TomasAI.IFM.Shared.EventSourcing.ServiceResult<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.EvaluatedOptionChainReadModel>> EvaluateOptionChainAsync(\n        TomasAI.IFM.Domain.MarketData.Shared.Queries.GetEvaluatedOptionChainQuery query, CancellationToken cancellationToken = default)\n        => Task.FromException<TomasAI.IFM.Shared.EventSourcing.ServiceResult<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.EvaluatedOptionChainReadModel>>(new NotSupportedException(\"Option chain evaluation is not configured.\"));\n    [MarketDataHostOperation]\n    Task ResetMarketDataAsync(DateOnly valueDate, Guid operationId, CancellationToken cancellationToken = default)\n        => Task.FromException(new NotSupportedException(\"Backend reset is not configured.\"));\n    [MarketDataHostOperation]\n    Task<Subscriptions.DurableRealization?> ReconcileCommittedSubscriptionsAsync(CancellationToken cancellationToken = default)\n        => Task.FromException<Subscriptions.DurableRealization?>(new NotSupportedException(\"Backend committed ownership is not configured.\"));\n    [MarketDataHostOperation]\n    Task<WorkerOptionChainResult> ReleaseCompositionAsync(string dataset, WorkerOptionChainRelease request, CancellationToken cancellationToken = default)\n        => Task.FromException<WorkerOptionChainResult>(new NotSupportedException(\"Backend composition release is not configured.\"));\n    [MarketDataHostOperation]\n    Task<bool> AcquireMonitoredOptionAsync(TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner owner,\n        TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesOptionContractReadModel contract, DateOnly valueDate, CancellationToken cancellationToken = default)\n        => Task.FromException<bool>(new NotSupportedException(\"Backend monitoring is not configured.\"));\n    [MarketDataHostOperation]\n    Task<bool> ReleaseMonitoredOptionAsync(TomasAI.IFM.Shared.MarketData.Contracts.Ticker.TickerStreamOwner owner,\n        string contractId, CancellationToken cancellationToken = default)\n        => Task.FromException<bool>(new NotSupportedException(\"Backend monitoring is not configured.\"));\n    [MarketDataHostOperation]\n    Task<TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSignal.FuturesTradeSessionBarReadModel[]> ReadFiveMinuteSeedBarsAsync(string contractId, CancellationToken cancellationToken = default)\n        => Task.FromException<TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSignal.FuturesTradeSessionBarReadModel[]>(new NotSupportedException(\"Backend seed replay is not configured.\"));\n    /// <summary>Reads 48 completed intraday indicator bars using local live replay and zero-cost historical acquisition.</summary>\n    [MarketDataHostOperation]\n    Task<TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSignal.FuturesTradeSessionBarReadModel[]> ReadIndicatorSeedBarsAsync(\n        string contractId, TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType timeFrame, CancellationToken cancellationToken = default)\n        => Task.FromException<TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSignal.FuturesTradeSessionBarReadModel[]>(new NotSupportedException(\"Backend indicator seed replay is not configured.\"));\n    [MarketDataHostOperation]\n    Task<MarketDataReadSnapshot> GetBackendReadSnapshotAsync(CancellationToken cancellationToken = default)\n        => Task.FromException<MarketDataReadSnapshot>(new NotSupportedException(\"Backend cache synchronization is not configured.\"));\n    /// <summary>Acquires a bounded, complete EMA bootstrap independently of ordinary indicator warmup.</summary>\n    [MarketDataHostOperation]\n    Task<TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSignal.FuturesTradeSessionBarReadModel[]> ReadEmaSeedBarsAsync(\n        string contractId, TomasAI.IFM.Domain.MarketData.Analytics.Shared.TimeFrameType timeFrame, int count, CancellationToken cancellationToken = default)\n        => Task.FromException<TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSignal.FuturesTradeSessionBarReadModel[]>(new NotSupportedException(\"EMA historical acquisition is not configured.\"));\n    [MarketDataHostOperation]\n    Task<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel[]> PrepareSessionAsync(DateOnly valueDate, CancellationToken cancellationToken = default)\n        => Task.FromException<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel[]>(new NotSupportedException(\"Backend session preparation is not configured.\"));\n    [MarketDataHostOperation]\n    Task<MarketDataBackendStatus> GetBackendStatusAsync(CancellationToken cancellationToken = default)\n        => Task.FromException<MarketDataBackendStatus>(new NotSupportedException(\"Backend status is not configured.\"));\n    [MarketDataHostOperation]\n    Task<MarketDataRecoveryResult> RecoverMarketDataAsync(MarketDataRecoveryRequest request, CancellationToken cancellationToken = default)\n        => Task.FromException<MarketDataRecoveryResult>(new NotSupportedException(\"Backend recovery is not configured.\"));\n    [MarketDataHostOperation]\n    Task<OptionObservationRepairResult> RepairOptionObservationsAsync(OptionObservationRepairRequest request, CancellationToken cancellationToken = default)\n        => Task.FromException<OptionObservationRepairResult>(new NotSupportedException(\"Option observation repair is not configured.\"));\n    [MarketDataHostOperation]\n    Task<CompositionDiscoveryResult> AcquireOptionScopeAsync(CompositionDiscoveryRequest request, CancellationToken cancellationToken = default)\n        => Task.FromException<CompositionDiscoveryResult>(new NotSupportedException(\"Option discovery is not configured.\"));\n    [MarketDataHostOperation]\n    Task<WorkerOptionChainResult> ReleaseOptionScopeAsync(WorkerOptionChainRequest request, CancellationToken cancellationToken = default)\n        => Task.FromException<WorkerOptionChainResult>(new NotSupportedException(\"Option discovery is not configured.\"));\n    [MarketDataHostOperation]\n    Task<CompositionSnapshotResult> CaptureCompositionAsync(string dataset, CompositionSnapshotRequest request, CancellationToken cancellationToken = default)\n        => Task.FromException<CompositionSnapshotResult>(new NotSupportedException(\"Composition capture is not configured.\"));\n    [MarketDataHostOperation]\n    Task<MarketCompositionSnapshot?> CaptureOptionRiskAsync(string contractId, DateOnly valueDate, CancellationToken cancellationToken = default)\n        => Task.FromException<MarketCompositionSnapshot?>(new NotSupportedException(\"Option risk capture is not configured.\"));\n    [MarketDataHostOperation]\n    Task<CompositionPreparationResult> PrepareCompositionAsync(CompositionPreparationKey key, CompositionMarketDataPlan plan,\n        string horizon, DateTimeOffset deadline, CancellationToken cancellationToken = default)\n        => Task.FromException<CompositionPreparationResult>(new NotSupportedException(\"Composition preparation is not configured.\"));\n    [MarketDataHostOperation]\n    Task<CompositionPreparationResult> PrepareCachedCompositionAsync(CompositionPreparationKey key, OptionChainSnapshotRequest request,\n        CancellationToken cancellationToken = default)\n        => Task.FromException<CompositionPreparationResult>(new NotSupportedException(\"Composition preparation is not configured.\"));\n    /// <summary>Reads the exclusive provider availability boundary without acquiring data.</summary>\n    [MarketDataHostOperation]\n    Task<DateTimeOffset?> GetHistoricalAvailableEndAsync(MarketDataHistoricalRequest request, CancellationToken cancellationToken = default)\n        => Task.FromResult<DateTimeOffset?>(null);\n    [MarketDataHostOperation]\n    Task<MarketDataHistoricalEstimate> EstimateHistoricalAsync(MarketDataHistoricalRequest request, CancellationToken cancellationToken = default)\n        => Task.FromException<MarketDataHistoricalEstimate>(new NotSupportedException(\"Historical estimates are not configured.\"));\n    [MarketDataHostOperation]\n    Task<HistoricalDataLoaderState> LoadHistoricalAsync(MarketDataHistoricalRequest request, CancellationToken cancellationToken = default)\n        => Task.FromException<HistoricalDataLoaderState>(new NotSupportedException(\"Historical loading is not configured.\"));\n}\n\n/// <summary>Immutable backend observation; process and dataset identities remain distinct.</summary>\n[MessagePackObject]\npublic sealed record MarketDataBackendStatus([property: Key(0)] bool Ready, [property: Key(1)] DateOnly? ValueDate,\n    [property: Key(2)] IReadOnlyList<MarketDataDatasetStatus> Datasets,\n    [property: Key(3)] Guid HostInstanceId = default, [property: Key(4)] long Revision = 0,\n    [property: Key(5)] byte[][]? WorkerObservations = null,\n    [property: Key(6)] Recovery.OptionFeedProcessingFailure? OptionProcessingFailure = null,\n    [property: Key(7)] string[]? EnabledOptionTrades = null,\n    [property: Key(8)] MarketDataRecoveryOwnership RecoveryOwnership = MarketDataRecoveryOwnership.Process,\n    [property: Key(9)] MarketDataRecoveryAuditHealth? RecoveryAudit = null);\n\n/// <summary>Passive audit-delivery diagnostics. These never determine dataset connectivity or trigger dataset recovery.</summary>\n[MessagePackObject]\npublic sealed record MarketDataRecoveryAuditHealth(\n    [property: Key(0)] long PendingRecords, [property: Key(1)] long PendingBytes,\n    [property: Key(2)] long? OldestUnacknowledgedAgeMilliseconds, [property: Key(3)] long DeliveryAttempts,\n    [property: Key(4)] long DeliveryRetries, [property: Key(5)] long WriteFailures,\n    [property: Key(6)] long DeliveryFailures, [property: Key(7)] long RejectedRecords,\n    [property: Key(8)] long CaptureFailures, [property: Key(9)] long UndurableRecords,\n    [property: Key(10)] string? LastError);\n\n/// <summary>Identifies the resource whose replacement proves recovery. Missing\n/// wire values retain the existing separate-process recovery contract.</summary>\npublic enum MarketDataRecoveryOwnership\n{\n    /// <summary>Local client has not received its backend ownership snapshot.</summary>\n    Unknown = -1,\n    Process = 0,\n    TokioDatasetOwner = 1,\n    /// <summary>Immutable local-file replay. Only the Backtesting controller may\n    /// replace its run; live reconnect, dataset recovery and provider fallback\n    /// are unavailable.</summary>\n    FileReplay = 2\n}\n[MessagePackObject]\npublic sealed record MarketDataDatasetStatus([property: Key(0)] string Role, [property: Key(1)] string Dataset,\n    [property: Key(2)] Guid WorkerInstanceId, [property: Key(3)] Guid GenerationId,\n    [property: Key(4)] int ProcessId, [property: Key(5)] bool Running, [property: Key(6)] bool Healthy,\n    [property: Key(7)] string Lifecycle, [property: Key(8)] string? Error,\n    [property: Key(9)] DateOnly? ValueDate = null, [property: Key(10)] Guid OperationId = default,\n    [property: Key(11)] long ManifestRevision = 1, [property: Key(12)] DateTimeOffset ChangedAtUtc = default,\n    [property: Key(13)] DateTimeOffset? RecoveryDeadlineUtc = null,\n    [property: Key(14)] IReadOnlyDictionary<string, long>? Counters = null);\n[MessagePackObject]\npublic sealed record MarketDataRecoveryRequest([property: Key(0)] Guid OperationId, [property: Key(1)] string Role,\n    [property: Key(2)] string Dataset, [property: Key(3)] Guid ExpectedWorkerInstanceId,\n    [property: Key(4)] Guid ExpectedGenerationId, [property: Key(5)] DateOnly ValueDate, [property: Key(6)] string Reason,\n    [property: Key(7)] bool ReplaceProcessImmediately = false, [property: Key(8)] DateTimeOffset? DeadlineUtc = null);\n[MessagePackObject]\npublic sealed record MarketDataRecoveryResult([property: Key(0)] Guid OperationId, [property: Key(1)] string Role,\n    [property: Key(2)] string Dataset, [property: Key(3)] bool Recovered,\n    [property: Key(4)] bool CleanupConfirmed, [property: Key(5)] bool LiveFeedEnabled,\n    [property: Key(6)] string? Error, [property: Key(7)] Guid WorkerInstanceId, [property: Key(8)] Guid GenerationId);\n\n[MessagePackObject]\npublic sealed record OptionObservationRepairRequest([property: Key(0)] Guid OperationId, [property: Key(1)] DateOnly ValueDate,\n    [property: Key(2)] Guid GenerationId, [property: Key(3)] string[] Contracts, [property: Key(4)] DateTimeOffset DeadlineUtc);\n[MessagePackObject]\npublic sealed record OptionObservationRepairResult([property: Key(0)] string[] Reconnected, [property: Key(1)] string[] Errors);\n\n[MessagePackObject]\npublic sealed record MarketDataReadSnapshot([property: Key(0)] MarketDataBackendStatus Status,\n    [property: Key(1)] Databento.Workers.DatasetSubscriptionManifest[] Manifests,\n    [property: Key(2)] TomasAI.IFM.Domain.MarketData.Shared.ViewModels.FuturesContractV3ReadModel[] Contracts,\n    [property: Key(3)] Databento.Workers.DatasetPublicationEnvelope[] CurrentValues,\n    [property: Key(4)] OptionChainCache.OptionChainPublication[]? OptionChains = null,\n    [property: Key(5)] MarketDataBootstrapPrice[]? BootstrapPrices = null,\n    [property: Key(6)] Databento.Workers.DatasetPublicationEnvelope[]? OptionObservations = null,\n    [property: Key(7)] NativeOptionWorkloadEvidence? NativeOptionWorkload = null,\n    [property: Key(8)] DatasetPublicationOrigin[]? PublicationOrigins = null);\n\n/// <summary>Additive snapshot metadata beside the unchanged eight-key publication envelope.</summary>\n[MessagePackObject]\npublic sealed record DatasetPublicationOrigin(\n    [property: Key(0)] string Dataset,\n    [property: Key(1)] Guid WorkerInstanceId,\n    [property: Key(2)] Guid GenerationId,\n    [property: Key(3)] long PublicationSequence,\n    [property: Key(4)] string OriginJson);\n\n/// <summary>Native-only copied ownership evidence. Empty scopes prove idle only\n/// when replacement is complete; readiness alone never proves cached pricing.\n/// Version 1 attests installed native subscriptions and reference/pricing/broker/\n/// persistence components for this exact replacement, independently of quote\n/// arrival or completed valuations. This permits valid\n/// background workloads with no executable candidates; loaded-trade checks remain\n/// independent and mandatory.</summary>\n[MessagePackObject]\npublic sealed record NativeOptionWorkloadEvidence([property: Key(0)] Guid GenerationId,\n    [property: Key(1)] DateTimeOffset ObservedAtUtc, [property: Key(2)] bool ReplacementPending,\n    [property: Key(3)] string[] Scopes, [property: Key(4)] string[] ReadyScopes,\n    [property: Key(5)] string[] OptionScopes,\n    [property: Key(6)] int FormatVersion = 0,\n    [property: Key(7)] bool NativeResourceProofsComplete = false);\n[MessagePackObject]\npublic sealed record MarketDataBootstrapPrice([property: Key(0)] TomasAI.IFM.Domain.MarketData.Feed.Shared.FuturesMarketPrice.Events.FuturesMarketPriceSnapshot Price,\n    [property: Key(1)] string Source);\n",
+      "Disposition": "Full partial-interface source retained for contract review; default implementations and Rust forwarding must be accounted for, not just generated service names",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Source": {
+        "Path": "TomasAI.IFM.Application.MarketData/Contracts/IMarketDataApi.TradeFeedRecovery.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.MarketData\\Contracts\\IMarketDataApi.TradeFeedRecovery.cs",
+        "Line": 1,
+        "Sha256": "619f77e53c1a67fc716cb0bec57c6c3d72bc0dec921547881361e3c65b6c3912"
+      },
+      "DeclaredSource": "using TomasAI.IFM.Domain.Trade.Shared.Recovery;\n\nnamespace TomasAI.IFM.Application.MarketData.Contracts;\n\npublic partial interface IMarketDataApi\n{\n    [MarketDataHostOperation]\n    Task<bool> CloseTradeFeedRecoveryAsync(DateOnly date, CancellationToken cancellationToken = default)\n        => Task.FromException<bool>(new NotSupportedException(\"Trade feed recovery is not configured.\"));\n    [MarketDataHostOperation]\n    Task<TradeFeedRecoveryRegistration[]> ReadTradeFeedRecoveryAsync(DateOnly date, CancellationToken cancellationToken = default)\n        => Task.FromException<TradeFeedRecoveryRegistration[]>(new NotSupportedException(\"Trade feed recovery is not configured.\"));\n    [MarketDataHostOperation]\n    Task<bool> LoadTradeFeedRecoveryAsync(string tradeId, DateOnly date, CancellationToken cancellationToken = default)\n        => Task.FromException<bool>(new NotSupportedException(\"Trade feed recovery is not configured.\"));\n    [MarketDataHostOperation]\n    Task<bool> EnableTradeFeedRecoveryAsync(string tradeId, DateOnly date, CancellationToken cancellationToken = default)\n        => Task.FromException<bool>(new NotSupportedException(\"Trade feed recovery is not configured.\"));\n    [MarketDataHostOperation]\n    Task<bool> DisableTradeFeedRecoveryAsync(string tradeId, DateOnly date, CancellationToken cancellationToken = default)\n        => Task.FromException<bool>(new NotSupportedException(\"Trade feed recovery is not configured.\"));\n}\n",
+      "Disposition": "Full partial-interface source retained for contract review; default implementations and Rust forwarding must be accounted for, not just generated service names",
+      "Blocker": "BLOCK-04"
+    },
+    {
+      "Source": {
+        "Path": "TomasAI.IFM.Application.MarketData/Contracts/IMarketDataApi.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.MarketData\\Contracts\\IMarketDataApi.cs",
+        "Line": 1,
+        "Sha256": "bd484081318c4b9ff9ee7adbf99af628f4df5cb34e561c8fc1c4e71ba34492b9"
+      },
+      "DeclaredSource": "using TomasAI.IFM.Domain.MarketData.Shared.ViewModels;\nusing TomasAI.IFM.Domain.MarketData.Feed.Shared.FuturesMarketPrice.Events;\nusing TomasAI.IFM.Shared.MarketData.Contracts.LastPrice;\nusing TomasAI.IFM.Shared.MarketData.Contracts.Ticker;\nusing TomasAI.IFM.Domain.MarketData.Feed.Shared.ViewModels;\n\nnamespace TomasAI.IFM.Application.MarketData.Contracts;\n\n/// <summary>\n/// Defines the application boundary for querying futures and futures-option\n/// contracts and prices and controlling their live market-data streams.\n/// </summary>\n/// <remarks>\n/// Contract identifiers are canonical domain identifiers. Provider-specific\n/// symbols, instruments, requests, and subscription models do not cross this\n/// interface. Contract-definition queries, hot-price access, and live-stream\n/// controls share this single application boundary; the provider implementation\n/// may use multiple protocol-specific transports internally.\n/// </remarks>\npublic partial interface IMarketDataApi\n{\n    /// <summary>Reads prepared strategy option snapshots immediately without acquiring market data.</summary>\n    IOptionChainCache OptionChainCache => UnavailableOptionChainCache.Instance;\n\n    /// <summary>\n    /// Resolves the provider market-instrument identity already associated with a canonical\n    /// domain contract in the active market-data epoch.\n    /// </summary>\n    bool TryGetMarketInstrumentId(string contractId, out uint marketInstrumentId)\n    {\n        marketInstrumentId = 0;\n        return false;\n    }\n\n    /// <summary>Reads the selected futures contract's feed/cache admission, independent of unrelated datasets.</summary>\n    FuturesMarketHealthSnapshot GetFuturesMarketHealth(string contractId)\n        => new(false, false, string.Empty, null, DateTimeOffset.UtcNow, 0);\n    Task<TomasAI.IFM.Shared.EventSourcing.ServiceResult<TradeStrategySymbolReadModel[]>> GetTradeStrategySymbolsAsync(\n        TomasAI.IFM.Domain.Reference.Shared.ViewModels.TradeStrategyFamilyType family,\n        CancellationToken cancellationToken = default)\n        => Task.FromResult<TomasAI.IFM.Shared.EventSourcing.ServiceResult<TradeStrategySymbolReadModel[]>>(\n            new TomasAI.IFM.Shared.EventSourcing.ServiceFailed<TradeStrategySymbolReadModel[]>(503, \"Trade strategy symbol catalog is not configured.\"));\n\n    // Additive Stage 4 contract. Until the qualified coordinator is installed, these fail closed\n    // rather than forwarding an owner-aware request to a legacy ownerless/boolean route.\n    Task<SubscriptionLeaseResult> StartStreamingFuturesTickDataAsync(\n        SubscriptionAcquireRequest request, CancellationToken cancellationToken = default)\n        \n    {\n        ArgumentNullException.ThrowIfNull(request);\n        return Task.FromResult(SubscriptionLeaseResult.Disabled(request.OperationId));\n    }\n\n    Task<bool> StartStreamingFuturesTickDataAsync(\n        string futuresContractId,\n        TickerStreamOwner? owner = null);\n\n    [System.Diagnostics.CodeAnalysis.SuppressMessage(\"Design\", \"S4144\", Justification = \"Each distinct API operation has an explicit unsupported default for providers that do not implement that capability.\")]\n    Task<SubscriptionLeaseResult> StartStreamingFuturesOptionTickDataAsync(\n        SubscriptionAcquireRequest request, CancellationToken cancellationToken = default)\n        \n    {\n        ArgumentNullException.ThrowIfNull(request);\n        return Task.FromResult(SubscriptionLeaseResult.Disabled(request.OperationId));\n    }\n\n    Task<bool> StartStreamingFuturesOptionTickDataAsync(\n        string futuresOptionContractId,\n        TickerStreamOwner? owner = null);\n\n    [System.Diagnostics.CodeAnalysis.SuppressMessage(\"Design\", \"S4144\", Justification = \"Each distinct API operation has an explicit unsupported default for providers that do not implement that capability.\")]\n    Task<SubscriptionLeaseResult> StartStreamingFuturesOptionChainDataAsync(\n        SubscriptionAcquireRequest request, CancellationToken cancellationToken = default)\n        \n    {\n        ArgumentNullException.ThrowIfNull(request);\n        return Task.FromResult(SubscriptionLeaseResult.Disabled(request.OperationId));\n    }\n\n    Task<SubscriptionLeaseResult> RenewSubscriptionLeaseAsync(\n        SubscriptionRenewRequest request, CancellationToken cancellationToken = default)\n        \n    {\n        ArgumentNullException.ThrowIfNull(request);\n        return Task.FromResult(SubscriptionLeaseResult.Disabled(request.OperationId));\n    }\n\n    Task<SubscriptionLeaseResult> ReleaseSubscriptionLeaseAsync(\n        SubscriptionReleaseRequest request, CancellationToken cancellationToken = default)\n        \n    {\n        ArgumentNullException.ThrowIfNull(request);\n        return Task.FromResult(SubscriptionLeaseResult.Disabled(request.OperationId));\n    }\n\n    Task<SubscriptionLeaseResult> AcquireSelectedSubscriptionLeasesAsync(\n        SubscriptionAcquireBatchRequest request, CancellationToken cancellationToken = default)\n        \n    {\n        ArgumentNullException.ThrowIfNull(request);\n        return Task.FromResult(SubscriptionLeaseResult.Disabled(request.OperationId));\n    }\n\n    Task<SubscriptionLeaseResult> GetSubscriptionLeasesAsync(\n        SubscriptionOwnerQuery request, CancellationToken cancellationToken = default)\n        => Task.FromResult(SubscriptionLeaseResult.Disabled(Guid.Empty));\n\n    /// <summary>\n    /// Synchronously reports whether every configured Databento transport and its managed\n    /// aggregation worker are currently running.\n    /// </summary>\n    /// <remarks>\n    /// This is a connection/runtime liveness check, not a market-data freshness check. A quiet\n    /// but connected feed is considered up. Expected operational failures return\n    /// <see langword=\"false\"/>.\n    /// </remarks>\n    bool IsDatabentoFeedUp(TimeSpan? timeout = null) => false;\n\n    /// <summary>Whether the supervised dataset worker owns the core futures tick routes.</summary>\n    bool CoreFuturesRoutesAreRuntimeOwned => false;\n\n    /// <summary>Reads provider-neutral runtime state without changing feed ownership.</summary>\n    MarketDataFeedRuntimeStatusReadModel GetRuntimeStatus()\n        => new()\n        {\n            IsRunning = false,\n            ActiveValueDate = null,\n            ObservedAtUtc = DateTimeOffset.UtcNow\n        };\n\n    /// <summary>\n    /// Reads the startup-validated on-the-run futures contract for a root symbol\n    /// from the in-memory rollover registry.\n    /// </summary>\n    /// <param name=\"symbol\">The futures root symbol, such as <c>ES</c> or <c>VX</c>.</param>\n    /// <param name=\"contract\">The current contract when the symbol is registered.</param>\n    /// <returns><see langword=\"true\"/> when a current contract is available.</returns>\n    bool TryGetOnTheRunFuturesContract(\n        string symbol,\n        out FuturesContractV3ReadModel contract);\n\n    /// <summary>Reads the startup-resolved front and immediately following futures contracts.</summary>\n    bool TryGetFuturesTermStructureContracts(\n        string symbol,\n        out FuturesTermStructureContracts contracts)\n    {\n        contracts = default;\n        return false;\n    }\n\n    /// <summary>\n    /// Resolves and registers the front and immediately following contracts before\n    /// the market-data epoch is started.\n    /// </summary>\n    Task<bool> UpdateFuturesTermStructureContractsAsync(\n        string symbol,\n        DateOnly valueDate,\n        CancellationToken cancellationToken = default) => Task.FromResult(false);\n\n    /// <summary>\n    /// Resolves and persists the on-the-run futures contract when the\n    /// symbol's rollover configuration is incomplete, due, or explicitly\n    /// refreshed by startup reconciliation.\n    /// </summary>\n    /// <returns>\n    /// <see langword=\"true\"/> when the stored next-rollover date was first set\n    /// or changed; otherwise <see langword=\"false\"/>.\n    /// </returns>\n    [System.Diagnostics.CodeAnalysis.SuppressMessage(\"Design\", \"CA1068\", Justification = \"Preserve the existing public contract and named argument compatibility; changing parameter names or order would break callers.\")]\n    Task<bool> UpdateOnTheRunFuturesContractAsync(\n        string symbol,\n        DateOnly valueDate,\n        CancellationToken cancellationToken = default,\n        bool forceProviderRefresh = false);\n\n    /// <summary>\n    /// Reads the latest normalized market-price hot-cache snapshot without checking stream ownership.\n    /// </summary>\n    bool TryGetLastTickPrice(\n        string contractId,\n        out FuturesMarketPriceSnapshot snapshot);\n\n    /// <summary>\n    /// Reads the latest futures-option hot-cache snapshot without checking stream ownership.\n    /// </summary>\n    bool TryGetLastOptionTickPrice(\n        string contractId,\n        out OptionTickerPriceSnapshot snapshot);\n\n    /// <summary>Reads the latest complete session open/high/low snapshot.</summary>\n    bool TryGetFuturesSessionStatistics(\n        string contractId,\n        out FuturesSessionStatisticsSnapshot snapshot)\n    {\n        snapshot = default;\n        return false;\n    }\n\n    /// <summary>\n    /// Returns whether at least one workflow currently owns the contract's transient tick stream.\n    /// This check is independent from the last-price cache.\n    /// </summary>\n    bool IsTickDataStreamActive(string contractId);\n\n    Task StartAsync(\n        DateOnly valueDate,\n        Func<Guid, int, string, Task>? errorMessageHandler = null,\n        CancellationToken cancellationToken = default);\n    Task StopAsync(DateOnly valueDate);\n\n    Task<FuturesContractV3ReadModel?> GetFuturesContractAsync(\n        string futuresContractId);\n\n    Task<FuturesContractV3ReadModel[]> GetFuturesContractsAsync(\n        string[] futuresContractIds);\n\n    Task<FuturesOptionContractReadModel?> GetFuturesOptionContractAsync(\n        string futuresOptionContractId);\n\n    Task<FuturesOptionContractReadModel[]> GetFuturesOptionContractsAsync(\n        string[] futuresOptionContractIds);\n\n    /// <summary>\n    /// Gets every currently available call and put definition for one futures\n    /// option chain so the domain layer can apply its own filtering.\n    /// </summary>\n    /// <param name=\"futuresContractId\">\n    /// The canonical domain contract ID of the underlying futures contract.\n    /// </param>\n    /// <param name=\"maturityDate\">The exact option-chain maturity date.</param>\n    /// <returns>\n    /// Domain futures-option contracts ordered by strike, option type, and\n    /// contract ID; an empty array when no definitions exist.\n    /// </returns>\n    Task<FuturesOptionContractReadModel[]> GetFuturesOptionChainContractsAsync(\n        string futuresContractId,\n        DateOnly maturityDate);\n\n    /// <summary>Gets every Databento option definition listed for an underlying symbol in an inclusive date range.</summary>\n    Task<FuturesOptionContractReadModel[]> GetFuturesOptionChainContractsBySymbolAsync(\n        string underlyingSymbol,\n        DateOnly fromMaturityDate,\n        DateOnly throughMaturityDate) =>\n        throw new NotSupportedException(\"Underlying-symbol option-chain discovery is unavailable.\");\n\n    Task<OptionContractExpiryReadModel[]> DiscoverOptionContractExpiriesAsync(\n        string underlyingSymbol,\n        DateOnly fromExpiry,\n        DateOnly throughExpiry,\n        CancellationToken cancellationToken = default) =>\n        throw new NotSupportedException(\"Option-expiry discovery is unavailable.\");\n\n    Task<FuturesOptionContractReadModel[]> GetFuturesOptionChainContractsByRootAsync(\n        string underlyingSymbol,\n        string providerRoot,\n        DateOnly maturityDate) =>\n        throw new NotSupportedException(\"Provider-root option-chain discovery is unavailable.\");\n\n    Task<FuturesOptionContractReadModel[]> GetFuturesOptionChainContractsByRootAsync(\n        string underlyingSymbol, string providerRoot, DateOnly fromMaturityDate,\n        DateOnly throughMaturityDate, CancellationToken cancellationToken = default) =>\n        throw new NotSupportedException(\"Provider-root option-chain range discovery is unavailable.\");\n\n    Task<decimal?> GetFuturesPriceAsync(\n        string futuresContractId);\n\n    Task<decimal?> GetFuturesOptionPriceAsync(\n        string futuresOptionContractId);\n\n    /// <summary>\n    /// Gets the epoch-bound hot-value reader for one domain futures contract.\n    /// Getting a reader does not start a subscription.\n    /// </summary>\n    IFuturesLastPriceReader GetFuturesLastPriceReader(\n        string futuresContractId);\n\n    /// <summary>\n    /// Gets the epoch-bound hot-value reader for one domain futures-option contract.\n    /// Getting a reader does not start a subscription.\n    /// </summary>\n    IFuturesOptionLastPriceReader GetFuturesOptionLastPriceReader(\n        string futuresOptionContractId);\n\n    Task<bool> StopStreamingFuturesTickDataAsync(\n        string futuresContractId,\n        TickerStreamOwner? owner = null);\n\n    Task<bool> StopStreamingFuturesOptionTickDataAsync(\n        string futuresOptionContractId,\n        TickerStreamOwner? owner = null);\n\n}\n",
+      "Disposition": "Full partial-interface source retained for contract review; default implementations and Rust forwarding must be accounted for, not just generated service names",
+      "Blocker": "BLOCK-04"
+    }
+  ],
+  "RustFacadeSources": [
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/managed/Api/RustMarketDataApi.Lifecycle.cs",
+      "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.MarketData.Rust\\managed\\Api\\RustMarketDataApi.Lifecycle.cs",
+      "Line": 1,
+      "Sha256": "6a1449cedf925c9dd4f6cf77ba1affec052f5b9aeae54b1d4b7399e663950ca9"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/managed/Api/RustMarketDataApi.Operations.cs",
+      "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.MarketData.Rust\\managed\\Api\\RustMarketDataApi.Operations.cs",
+      "Line": 1,
+      "Sha256": "3ac3911c06aa1683749bdc9fa11a3e039e04060e5e66a8bf9351273e6fdc14f3"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/managed/Api/RustMarketDataApi.cs",
+      "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.MarketData.Rust\\managed\\Api\\RustMarketDataApi.cs",
+      "Line": 1,
+      "Sha256": "be63423c02b6305f1f8a7a9706058f6dbe30e7d63858fdeacd0c45c8ceaeeadf"
+    }
+  ],
+  "Rules": [
+    "Override-by-name is a lexical locator, not overload or behavioral completeness.",
+    "Required direct reads fail on missing data; Try discovery may return false only when the corresponding normal contract permits absence.",
+    "No live/native-current-owner fallback; no inherited interface default may silently supply a clock or disable a required subscription.",
+    "Schema/version/economics, timestamps, operation identity, cancellation and ownership all belong to adapter semantics."
+  ]
+}

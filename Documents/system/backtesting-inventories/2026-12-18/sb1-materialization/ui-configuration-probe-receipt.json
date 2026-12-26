@@ -1,0 +1,35 @@
+{
+  "Schema": "IFM.SB1.UiConfigurationProbeReceipt.v1",
+  "Method": "Direct inclusion of unchanged actual SB1 src/backend/configuration.rs module; not alternate configuration logic",
+  "Module": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.UI.Rust.eGui\\src\\backend\\configuration.rs",
+    "Sha256": "c1702301188b605defb277e4fcde26a8e6583195344065b99c9c4bb3280a1feb"
+  },
+  "Dependencies": [
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.UI.Rust.eGui\\target\\x86_64-pc-windows-msvc\\development\\deps\\libreqwest-d2836566491e39f0.rlib",
+      "Sha256": "03f5ef55fee46fa6503f2fc54635d1831357a35ffae396f4db05fbe1f82e702b"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.UI.Rust.eGui\\target\\x86_64-pc-windows-msvc\\development\\deps\\libserde_json-931544f9905a8ee8.rlib",
+      "Sha256": "e41706197a712989c2337551e5593702447e6dca71cc3a1d29fd376a9177a22c"
+    }
+  ],
+  "Toolchain": "rustup run 1.97.1 rustc --edition=2024 --target=x86_64-pc-windows-msvc",
+  "HostProcMacroDependencyRoot": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.UI.Rust.eGui\\target\\development\\deps",
+  "ProbeSource": "C:/Users/basil/Documents/Codex/2026-12-14/i-x20/work/Sb1ConfigurationProbe/sb1_ui_configuration_module_probe.rs",
+  "CapturedKeys": 17,
+  "RawCredentialValuesPersisted": false,
+  "ApplicationStarted": false,
+  "NetworkConnected": false,
+  "SP02Started": false,
+  "FullUiCrateAcceptance": "Separate parent package build, not proven by module inspector",
+  "PackageInspectionEnvironment": {
+    "Scope": "Child inspector process only; no OS/user/machine environment changes",
+    "DOTNET_ENVIRONMENT": "Development",
+    "IFM_UI_START_MAXIMIZED": "true",
+    "IFM_UI_CONFIG_PATH": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm\\TomasAI.IFM.UI.Net\\appsettings.Development.json"
+  },
+  "ModuleMatchesMaterializedSourceReceipt": true,
+  "ModuleSourceLayer": "DR1Base, materialized-source-manifest.json"
+}

@@ -1,0 +1,23 @@
+{
+  "Schema": "IFM.LegacyResearch.EnvironmentAbsence.v1",
+  "ResearchExecuted": false,
+  "OriginalACLChanged": false,
+  "Items": [
+    {
+      "Path": "C:\\repos\\IFM\\.test-results\\es-daily-three-strategy-implementation\\python-packages",
+      "Disposition": "LegacyNumericalEnvironmentNotFullyArchived",
+      "Reason": "Original compiled NumPy/environment provenance and interpreter/compiler pinning require separate qualification; no replacement environment or pip installation performed."
+    },
+    {
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-year-v1\\plot-deps\\pylab.py",
+      "Bytes": 110,
+      "Readable": false,
+      "Error": "[Errno 13] Permission denied: 'C:\\\\repos\\\\IFM\\\\.test-results\\\\hmm-year-v1\\\\plot-deps\\\\pylab.py'"
+    },
+    {
+      "Path": "C:\\repos\\IFM\\.test-results\\hmm-year-v1\\plot-deps",
+      "Disposition": "LegacyNumericalEnvironmentNotFullyArchived",
+      "Reason": "Original compiled NumPy/environment provenance and interpreter/compiler pinning require separate qualification; no replacement environment or pip installation performed."
+    }
+  ]
+}

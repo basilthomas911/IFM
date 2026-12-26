@@ -1,0 +1,21 @@
+{
+  "Schema": "IFM.SP04.RootQualification.v1",
+  "Verdict": "PassedComponentScope",
+  "CompletedPackages": 7,
+  "TotalPackages": 20,
+  "Percent": 35,
+  "VerifiedSealedSourceCopies": 43,
+  "SourceReceiptSha256": "86b44a9d06a2558c3ee30296b865a53e47608185ec04b9d63740c31841ec5305",
+  "LatestCombinedChecksPassed": 29,
+  "SP04ChecksInLatest": 22,
+  "SeparateSP16PartialChecks": 7,
+  "ReceiptFilesVerified": 7,
+  "DevelopmentStarted": false,
+  "FullLifecycleTestsRun": false,
+  "FeedIntegrationQualified": false,
+  "PreservedBaselines": [
+    "DR1",
+    "SB1"
+  ],
+  "SourceReceipt": "source-receipt-v4.json"
+}

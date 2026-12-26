@@ -1,0 +1,177 @@
+{
+  "Version": 1,
+  "ReferenceCommit": "9d002d5b56ec58fd5af4730391cb492cd82e1107",
+  "Roots": [
+    "Normal Application startup and its enabled preparation/business actors",
+    "Captured enabled workflow/portfolio/analysis configuration",
+    "Published assignments plus conditional global/background consumers",
+    "Normal UI publications",
+    "Infrastructure and external effects"
+  ],
+  "Components": [
+    {
+      "Id": "AD-01",
+      "DependsOn": [],
+      "RequiredInputs": [
+        "IN-01"
+      ],
+      "Status": "BlockedByDeclaredCompatibilityRequirements",
+      "Blockers": [
+        "BLOCK-01",
+        "BLOCK-02"
+      ]
+    },
+    {
+      "Id": "AD-02",
+      "DependsOn": [
+        "AD-01"
+      ],
+      "RequiredInputs": [],
+      "Status": "BlockedByDeclaredCompatibilityRequirements",
+      "Blockers": [
+        "BLOCK-01",
+        "BLOCK-02",
+        "BLOCK-06"
+      ]
+    },
+    {
+      "Id": "AD-03",
+      "DependsOn": [
+        "AD-01"
+      ],
+      "RequiredInputs": [
+        "IN-02"
+      ],
+      "Status": "BlockedByDeclaredCompatibilityRequirements",
+      "Blockers": [
+        "BLOCK-04"
+      ]
+    },
+    {
+      "Id": "AD-04",
+      "DependsOn": [
+        "AD-03"
+      ],
+      "RequiredInputs": [
+        "IN-03"
+      ],
+      "Status": "BlockedByDeclaredCompatibilityRequirements",
+      "Blockers": [
+        "BLOCK-04"
+      ]
+    },
+    {
+      "Id": "AD-05",
+      "DependsOn": [
+        "AD-03"
+      ],
+      "RequiredInputs": [
+        "IN-04"
+      ],
+      "Status": "BlockedByDeclaredCompatibilityRequirements",
+      "Blockers": [
+        "BLOCK-04"
+      ]
+    },
+    {
+      "Id": "AD-06",
+      "DependsOn": [
+        "AD-01",
+        "AD-04",
+        "AD-05"
+      ],
+      "RequiredInputs": [
+        "IN-05",
+        "IN-08"
+      ],
+      "Status": "BlockedByDeclaredCompatibilityRequirements",
+      "Blockers": [
+        "BLOCK-02",
+        "BLOCK-04"
+      ]
+    },
+    {
+      "Id": "AD-07",
+      "DependsOn": [
+        "AD-03"
+      ],
+      "RequiredInputs": [
+        "IN-06"
+      ],
+      "Status": "BlockedByDeclaredCompatibilityRequirements",
+      "Blockers": [
+        "BLOCK-04",
+        "BLOCK-05"
+      ]
+    },
+    {
+      "Id": "AD-08",
+      "DependsOn": [
+        "AD-01",
+        "AD-04",
+        "AD-05",
+        "AD-07"
+      ],
+      "RequiredInputs": [
+        "IN-07"
+      ],
+      "Status": "BlockedByDeclaredCompatibilityRequirements",
+      "Blockers": [
+        "BLOCK-02",
+        "BLOCK-04"
+      ]
+    },
+    {
+      "Id": "AD-09",
+      "DependsOn": [
+        "AD-01",
+        "AD-04",
+        "AD-06"
+      ],
+      "RequiredInputs": [
+        "IN-09",
+        "IN-10"
+      ],
+      "Status": "BlockedByDeclaredCompatibilityRequirements",
+      "Blockers": [
+        "BLOCK-01",
+        "BLOCK-07"
+      ]
+    },
+    {
+      "Id": "AD-10",
+      "DependsOn": [
+        "AD-06",
+        "AD-09"
+      ],
+      "RequiredInputs": [
+        "IN-11"
+      ],
+      "Status": "BlockedByDeclaredCompatibilityRequirements",
+      "Blockers": [
+        "BLOCK-03"
+      ]
+    },
+    {
+      "Id": "AD-11",
+      "DependsOn": [],
+      "RequiredInputs": [
+        "IN-12"
+      ],
+      "Status": "BlockedByDeclaredCompatibilityRequirements",
+      "Blockers": [
+        "BLOCK-05",
+        "BLOCK-06"
+      ]
+    }
+  ],
+  "RuntimeProjectInventory": "source-owner-candidates.json",
+  "ApiInventory": "api-capability-matrix.json",
+  "UnresolvedClosure": {
+    "Blocker": "BLOCK-06",
+    "Owner": "Normal registration pipeline and IActorRegistry",
+    "Rule": "All conditional factory/loaded-assembly ownership beyond declared contracts remains fail-closed; none becomes Supported through a lexical match."
+  },
+  "AllSourceCandidatesAccountedForByNamedBlocker": true,
+  "InstantiatedEnabledGraphVerified": false
+}

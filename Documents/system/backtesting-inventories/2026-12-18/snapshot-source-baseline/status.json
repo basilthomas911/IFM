@@ -1,0 +1,31 @@
+{
+  "Schema": "IFM.SnapshotPlan.SourceBaselineRecommendationStatus.v1",
+  "CapturedAtUtc": "2026-12-19T01:22:26.0351162Z",
+  "RecommendationId": "SB1-a91d0deec37c",
+  "SourceSelection": "Recommended_ExactRecipeRecorded_NotMaterialized",
+  "RuntimePackages": "OwnerGraphSelected_NewBuildAndClosureRequired",
+  "SP02": "NotStarted",
+  "SourceChecks": [
+    {
+      "Root": "main",
+      "FilesChecked": 62,
+      "ChangedOrMissing": [],
+      "Unchanged": true
+    },
+    {
+      "Root": "candidate",
+      "FilesChecked": 1168,
+      "ChangedOrMissing": [],
+      "Unchanged": true
+    }
+  ],
+  "DevelopmentStopped": true,
+  "RemainingApplications": [],
+  "DR1PackageManifestSha256": "bcfee99230fbde89feaf52d59e4dcf6a6b239b766c04195e56044ace39943741",
+  "DR1TrackedStatus": [],
+  "Builds": false,
+  "Tests": false,
+  "LifecycleRuns": false,
+  "ApplicationCodeChanged": false,
+  "NewWorktreeCreated": false
+}

@@ -1,0 +1,79 @@
+{
+  "Version": 1,
+  "Proofs": [
+    {
+      "Id": "CP-01",
+      "Seam": "Ordinary input preparation can use replay time",
+      "Result": "SourceConfirmed_ExistingSeam",
+      "Evidence": {
+        "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Runtime/WorkflowInputPreparationService.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Runtime\\WorkflowInputPreparationService.cs",
+        "Line": 37,
+        "Sha256": "1331b5f1c1ae130be8a5740bcb4f04ec66ad7f8eeb781ec9086ec5b1fe6a7abb"
+      },
+      "Remaining": "Compose the service and provide real configuration/generations; later readiness test required"
+    },
+    {
+      "Id": "CP-02",
+      "Seam": "Backtesting isolated authority can match Development guards",
+      "Result": "Blocked_ExplicitCompositionRequired",
+      "Evidence": {
+        "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server.Core\\DependencyInjection\\Trading\\RegisterWorkflowServices.cs",
+        "Line": 226,
+        "Sha256": "0d07a0da2964aa1987bce787a2bc2a19ddab6d92480b42a3ca0f84c148bb08bb"
+      },
+      "Remaining": "Explicit options, assignment refresh and normal owner registration; reject Development-environment impersonation"
+    },
+    {
+      "Id": "CP-03",
+      "Seam": "Same normal single-actor durable submission path",
+      "Result": "SourceConfirmed_CandidateSeam",
+      "Evidence": {
+        "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/CompleteRiskManagement.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Command\\CompleteRiskManagement.cs",
+        "Line": 71,
+        "Sha256": "506df0a6965ae6eaf0a02d6dc476607f962ff9385288b6a8b5d2d4a2f2014854"
+      },
+      "Remaining": "Fresh normal grant/deployment/receipt data and runtime proof remain pending"
+    },
+    {
+      "Id": "CP-04",
+      "Seam": "Common definitive risk/submission tooltip",
+      "Result": "SharedPresentationGap_SeparateProposalRequired",
+      "Evidence": {
+        "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/Model/StrategyWorkflowStageReasons.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Contracts.Trade\\Strategy\\Workflow\\IntrinsicTime\\Model\\StrategyWorkflowStageReasons.cs",
+        "Line": 190,
+        "Sha256": "f59ba60ec65a781ec737adf5bd2a3839f66a5bcb9970369d2fdaa7b27f321346"
+      },
+      "Remaining": "SP-01; no backtesting-only success description or code change in W01"
+    },
+    {
+      "Id": "CP-05",
+      "Seam": "UI publication snapshot/follow",
+      "Result": "Blocked_PublicationSpecificProtocolRequired",
+      "Evidence": {
+        "Path": "TomasAI.IFM.Application.Backtesting.RunHost/BacktestingReadonlyPublications.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting.RunHost\\BacktestingReadonlyPublications.cs",
+        "Line": 1,
+        "Sha256": "cd3bcb67558e9489e70f83df95af8bdd2188608fdb0fb5dd606182fa0fc01686"
+      },
+      "Remaining": "Bounded committed strategy page exists; atomic initial/follow cut and normal Outlook/console/chart coverage are not certified"
+    },
+    {
+      "Id": "CP-06",
+      "Seam": "Default development provisioning at historical time",
+      "Result": "WallClockPath_NotReusableAsHistoricalProvisioner",
+      "Evidence": {
+        "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/DevelopmentApplicationStartup.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\Application\\DevelopmentApplicationStartup.cs",
+        "Line": 17,
+        "Sha256": "666d4225c966aa0606dcc0e98bd088c5c939f9773d6b57bd83ca6f0a576cf784"
+      },
+      "Remaining": "Case-authored pinned publications via existing typed APIs; separate shared-clock proposal only if unavoidable"
+    }
+  ],
+  "NoApplicationExecuted": true,
+  "NoReflectionInstantiationProof": true
+}

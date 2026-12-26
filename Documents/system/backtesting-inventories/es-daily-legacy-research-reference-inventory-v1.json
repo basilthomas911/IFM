@@ -1,0 +1,59 @@
+{
+  "Schema": "IFM.LegacyResearch.ReferenceInventory.v1",
+  "CapturedAtUtc": "2026-12-18T23:46:52.264103+00:00",
+  "Scope": "PartialInventory_NotFullLegacyFreeze",
+  "OriginalFilesModified": false,
+  "TestsRun": false,
+  "Coverage": "Saved three-family references and current comparison/export scripts. No full four-strategy parity or complete raw archive preservation is certified. Morning Bear full reference requires a separate inventory.",
+  "RequiredFollowup": "Inventory/hash all transitive source datasets, calendars, seeds, versions and execution assumptions; retain originals separately from new outputs. Never regenerate expected references from redesigned results.",
+  "Files": [
+    {
+      "Path": ".test-results/es-daily-three-strategy-implementation/reference/trades.json",
+      "Exists": true,
+      "Bytes": 746433,
+      "Sha256": "16c5c995cc3d9119ff45ebeabce7ad2c264ff125b40899a1a6e79834fe1610c0"
+    },
+    {
+      "Path": ".test-results/es-daily-three-strategy-implementation/reference/monthly.json",
+      "Exists": true,
+      "Bytes": 38684,
+      "Sha256": "e8d9fcf085ce3a47f9efd88379241d9fb86fb6fdddb99bd112125d7077125313"
+    },
+    {
+      "Path": ".test-results/es-daily-three-strategy-implementation/reference/annual.json",
+      "Exists": true,
+      "Bytes": 3530,
+      "Sha256": "1cbc8e1f226b88e470570244271baa1815e82a16eee6c9a9dde174881c8720ad"
+    },
+    {
+      "Path": ".test-results/iti-atr-scaled-transfer-v1/plans.json",
+      "Exists": true,
+      "Bytes": 514346,
+      "Sha256": "1b6c1e1ebe8feaaa15c22b16037e017d797590f0f3a5fb9816c59ed14540fd89"
+    },
+    {
+      "Path": ".test-results/iti-atr-scaled-transfer-v1/folds.json",
+      "Exists": true,
+      "Bytes": 96830,
+      "Sha256": "9aa50a971849746337c8fd57f98f912fe47741f9e32ba3ec505e4a952d35c3a1"
+    },
+    {
+      "Path": "scripts/Research/Verify-EsDailyCSharpParity.py",
+      "Exists": true,
+      "Bytes": 4954,
+      "Sha256": "3a0f4d9e61ad707b55a16ad1b6f651761c34a57dbf2982a9b6256f2c7ab8f143"
+    },
+    {
+      "Path": "scripts/Research/Verify-EsDailyResearchParity.py",
+      "Exists": true,
+      "Bytes": 3775,
+      "Sha256": "22727de37b36fe0bd4c1782ec2d341582f848ae3f4c7192ce30d4f0237ce3e00"
+    },
+    {
+      "Path": "scripts/Research/Export-EsDailyThreeStrategyReference.py",
+      "Exists": true,
+      "Bytes": 9457,
+      "Sha256": "35112c8ca35e4643d1d1d80656a5ea3e709dfa545bf7cb4ed31ad573e13d13c3"
+    }
+  ]
+}

@@ -16,10 +16,18 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActorService actors,
     IEventSourceActorDbContext source, EsDailySourceReadStore sessions, IMarketSessionCalendar calendar, IEsDailySessionAdmission admission,
     EsDailyExecutionCatalogPublisher? executionCatalog = null, ILogger<EsDailyDeploymentEffects>? logger = null,
-    IEsDailyDeploymentActivationGate? activationGate = null)
+    IEsDailyDeploymentActivationGate? activationGate = null, IHostEnvironment? environment = null)
     : IEsDailyDeploymentEffects
 {
-    public bool DeferActivation(EsDailyDeploymentDefinition current) => activationGate?.DeferActivation(current) == true;
+    // Retain the exact published constructor for already compiled replay/operator consumers.
+    public EsDailyDeploymentEffects(IParameterSetsApi parameters, IActorService actors,
+        IEventSourceActorDbContext source, EsDailySourceReadStore sessions, IMarketSessionCalendar calendar, IEsDailySessionAdmission admission,
+        EsDailyExecutionCatalogPublisher? executionCatalog, ILogger<EsDailyDeploymentEffects>? logger,
+        IEsDailyDeploymentActivationGate? activationGate)
+        : this(parameters, actors, source, sessions, calendar, admission, executionCatalog, logger, activationGate, null) { }
+
+    public bool DeferActivation(EsDailyDeploymentDefinition current) => activationGate?.DeferActivation(current) == true
+        || EsDailyDevelopmentPreparationGate.ReadAndShouldDefer(environment, current);
     public async Task<EsDailyDeploymentReceipt> StepAsync(EsDailyDeploymentDefinition current, CancellationToken token)
     {
         var r = current.Request; var receipt = current.Receipt;

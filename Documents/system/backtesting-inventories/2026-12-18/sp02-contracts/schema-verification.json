@@ -1,0 +1,31 @@
+{
+  "schema": "IFM.SP02.SchemaQualification.v1",
+  "schemaDocumentsChecked": 12,
+  "casesPassed": 19,
+  "resultTupleCasesPassed": 770,
+  "sourceFieldsMapped": 325,
+  "sourceDataBlocks": 14,
+  "cases": [
+    "opening:MorningBull",
+    "opening:MorningBear",
+    "opening:AfternoonBullFade",
+    "opening:AfternoonBearExtension",
+    "all-business-facts-absent",
+    "sourcefault-diagnostic-retained",
+    "unsupported:major",
+    "unsupported:minor",
+    "unsupported:encodingVersion",
+    "missing-version:major",
+    "missing-version:minor",
+    "missing-version:encodingVersion",
+    "unknown-top-level-field",
+    "unsupported-horizon",
+    "unsupported-target",
+    "wrong-snapshot-schema-name",
+    "notobserved-missing-watermark",
+    "present-null-value",
+    "lossy-json-numeric-input"
+  ],
+  "developmentStarted": false,
+  "lifecycleTestsRun": false
+}

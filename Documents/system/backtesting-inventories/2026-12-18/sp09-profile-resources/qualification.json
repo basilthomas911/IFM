@@ -1,0 +1,122 @@
+{
+  "Schema": "IFM.SP09b.ProfileResourceComponentQualification.v1",
+  "Status": "ComponentPassed",
+  "CompletedWorkPackages": 6,
+  "TotalWorkPackages": 20,
+  "UnitChecksPassed": 71,
+  "PrivatePostgresChecksPassed": 14,
+  "PostgresStopped": true,
+  "DevelopmentStarted": false,
+  "FullLifecycleTestsRun": false,
+  "PostWorkerRetirementQualified": false,
+  "IntegratedWorkerQualified": false,
+  "Source": [
+    {
+      "Path": "tools/backtesting/SnapshotResourceOwnerProbe\\SnapshotResourceOwnerProbe.csproj",
+      "Sha256": "cc31e0086d32c71ace734a40fcbfe228c2cf8af1b1d54ad696aa29e08058a367"
+    },
+    {
+      "Path": "tools/backtesting/SnapshotResourceOwnerProbe\\Program.cs",
+      "Sha256": "0daba86cefb56f84e8e45412d5f405b609e1fedcf68453bd27569e04ced98b25"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources\\TomasAI.IFM.Application.Backtesting.CaseResources.csproj",
+      "Sha256": "3d992aef1c1f9d0300a1163177008a4bad98a92a60a0eddfc3fe6d2bf4598007"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources\\OwnedHiddenNatsConsole.cs",
+      "Sha256": "6758a03dbecceab5bc8935f3bb8890fae613464d24c00eb5639f544b8eed0474"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources\\InfrastructureCleanupScope.cs",
+      "Sha256": "c00f7ac1f78556f49b2aa7f01fa6efe15379c9faab02b729c5dc6a815d60f5f8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources\\CaseResourceBackendContracts.cs",
+      "Sha256": "663dc5eac8797fb5482d0c9ace0a48184239935a906911c1a47399dd14ea3754"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources\\CaseResourceAuthority.cs",
+      "Sha256": "02b66ebda978cfe2085e3c19f5a33ebadb80914dd61c3bed53c1296626590e53"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources\\CaseOwnedResourceBackend.WindowsControl.cs",
+      "Sha256": "63001dbcdb080491686c08ef67f7f7372a5cefae03b381b6f5a82d34028d9619"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources\\CaseOwnedResourceBackend.Selection.cs",
+      "Sha256": "ae60a0c4b124e3b18ce1928c4e8feedae8fb99f5e5a32c0eb85b55cfa795a447"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources\\CaseOwnedResourceBackend.Recovery.cs",
+      "Sha256": "24f04c1599cd1c68a4b7d3952b00def9b0c9e9b5fc845ba23ce5ef70b6621ebf"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources\\CaseOwnedResourceBackend.Preservation.cs",
+      "Sha256": "348c03e44f3815e0398c3f33e08750099fc876716d9c4f3f7ea3b064d4ff2f88"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources\\CaseOwnedResourceBackend.Observation.cs",
+      "Sha256": "bc7daed892737d23682d3a9d2d6f9b67cbc536b2a1e596c77910becdf0c5998b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources\\CaseOwnedResourceBackend.cs",
+      "Sha256": "2cdeedc350bca9ce3e090309fd5ea1fcf14e3eac89c5cc3fed3265fc98646fa2"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources.UnitTests\\NatsControlFrameTests.cs",
+      "Sha256": "6a0139170a47c1295e3b0da976b590572730c92bff13e259f5f6a31ae8052a22"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources.UnitTests\\InfrastructureCleanupScopeTests.cs",
+      "Sha256": "25e92cebcb75f5859fe7d7c2e8e1a2a36f4444e7b50bf872de85866e8e7bcdeb"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources.UnitTests\\ConcreteBackendGuardTests.cs",
+      "Sha256": "1ea8dee15fa2858060cdf19c4372b9288d51fe620f7fbeb146a8b84af8e68143"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources.UnitTests\\ProfileResourceSelectionTests.cs",
+      "Sha256": "c709ddbb6cec4d351073b741d03fcac827905b31c960e3e52e161ea1413de959"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources.UnitTests\\NatsRetirementOwnershipTests.cs",
+      "Sha256": "c3b1906b9c1991c7ca308e79a11bf318c553f6482b8677d5d5fec7bbca2f8d68"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources.UnitTests\\ResourceAuthorityTests.cs",
+      "Sha256": "82ac792b332c0cd4618b9198354d43102bdc1de17abe1a6e740f77b7da37f766"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.CaseResources.UnitTests\\TomasAI.IFM.Application.Backtesting.CaseResources.UnitTests.csproj",
+      "Sha256": "1f18a5c51637aab8260c8138a047dd793a9e2015f7a8f8e285cb04c9f238b95c"
+    }
+  ],
+  "Evidence": [
+    {
+      "Path": ".artifacts/sp09b/test-results/sp09-profile-resources-final.trx",
+      "Sha256": "91986455c0b03ce4ebc9efbf226b84a25177069da777376ebdb42cda7ccf0956"
+    },
+    {
+      "Path": ".artifacts/w04/private/components/sp09-pgonly-e521b69747/snapshot-resource-evidence.json",
+      "Sha256": "0756da42012a75d1b9987162c1147271f08dbf128ed577304c44b4d9f740054c"
+    },
+    {
+      "Path": ".artifacts/w04/private/components/sp09-pgonly-e521b69747/postgres-stop-4eda236f2d964b9fa2954b333f58f609.json",
+      "Sha256": "63844945661f9937025031d13a9913c8488d759aa455d7f38c0546dbbc1a7fe5"
+    },
+    {
+      "Path": ".artifacts/sp09b/private-resource-invocation.json",
+      "Sha256": "859c91c2d7dd889e3da2c45e4a6800c45e8ba8eac8d9af8de1116f85b4eb4800"
+    },
+    {
+      "Path": ".artifacts/sp09b/native-postgres-software.json",
+      "Sha256": "daee282424dfb55b9204cbd39fc044699345a8d467f222e0b14aa3da10d6657a"
+    }
+  ],
+  "Limitations": [
+    "Native fixture exercises NoBusinessAdmission retirement, not actual post-strategy worker proof.",
+    "Explicit-null selector rejection qualified by final unit slice after private fixture.",
+    "Whole SP09 and bootstrap require separate qualification."
+  ]
+}

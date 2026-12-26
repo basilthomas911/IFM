@@ -1,0 +1,15 @@
+{
+  "Schema": "IFM.SP14.Qualification.v1",
+  "CapturedAtUtc": "2026-12-19T17:02:49.2552418Z",
+  "Verdict": "QualifiedPreservationInventoryWithExplicitScopeGaps",
+  "ArchiveRoot": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp14",
+  "BaselineIndexSha256": "6818e56332cb50ac3d01716149ea3f4eb75f184f732979a8b174559f2b73fc50",
+  "IndexFilesIndependentlyVerified": true,
+  "OriginalPaths": 23340,
+  "OriginalBytes": 21382488840,
+  "ResearchExecuted": false,
+  "ParityQualified": false,
+  "OriginalsModified": false,
+  "DevelopmentStarted": false,
+  "FullLifecycleTestsRun": false
+}

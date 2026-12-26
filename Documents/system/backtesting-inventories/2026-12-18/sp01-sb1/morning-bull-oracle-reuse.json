@@ -1,0 +1,175 @@
+{
+  "Schema": "IFM.SP01.SB1.OracleReuseInventory.v1",
+  "OraclePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1-blockers\\ifm\\Documents\\system\\backtesting-inventories\\2026-12-17\\w01-w02\\morning-bull-input-oracle-v3.json",
+  "OracleSha256": "a890dfa4a23ef558d68f1bb8308af2f100e1b7c8a641a05747fed32fac968e38",
+  "Status": "InputDerived_NormalReferenceBound",
+  "EvidenceKind": "SyntheticControlled",
+  "SourceFingerprints": [
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Session/EsDailySessionCalculation.cs",
+      "Sha256": "59e8e164a7b123a7d120c7170e25b8d4e821db4c1412e025800d999651f98ea4",
+      "SB1Sha256": "59e8e164a7b123a7d120c7170e25b8d4e821db4c1412e025800d999651f98ea4",
+      "MatchesSB1": true
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailyCalculations.cs",
+      "Sha256": "12f9cc80f28ac7444d280f069afd88155de736f9ba7664ec9b2966a21521ce9e",
+      "SB1Sha256": "12f9cc80f28ac7444d280f069afd88155de736f9ba7664ec9b2966a21521ce9e",
+      "MatchesSB1": true
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailyMonitoring.cs",
+      "Sha256": "23701028c6e21785d52ddb42c9aa316e01cb8b970f54ec53c96499b599ff56ae",
+      "SB1Sha256": "23701028c6e21785d52ddb42c9aa316e01cb8b970f54ec53c96499b599ff56ae",
+      "MatchesSB1": true
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/OrderComposer/Model/CompositionDefaultProfiles.cs",
+      "Sha256": "0f38b211113ed26318eaeef987f32ed7a0a758e63d72e4800b5cf2911ec107f7",
+      "SB1Sha256": "0f38b211113ed26318eaeef987f32ed7a0a758e63d72e4800b5cf2911ec107f7",
+      "MatchesSB1": true
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/OrderComposer/Model/OrderComposer.cs",
+      "Sha256": "19eb4279770adcc7eac42bf345dae98c8df1baa3696135e0ca7daf5bb2f6effe",
+      "SB1Sha256": "19eb4279770adcc7eac42bf345dae98c8df1baa3696135e0ca7daf5bb2f6effe",
+      "MatchesSB1": true
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyExecutionCommandProducer.cs",
+      "Sha256": "1058a65f802ff9132fb74fa4090160fab00fd48cc4e662165d445b3c8ee97382",
+      "SB1Sha256": "1058a65f802ff9132fb74fa4090160fab00fd48cc4e662165d445b3c8ee97382",
+      "MatchesSB1": true
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyNativeSessionIngress.cs",
+      "Sha256": "5f0ecd4ba07588ebf48b3010abfa91e26113a4d2566b264f68f3a552573ae0b9",
+      "SB1Sha256": "5f0ecd4ba07588ebf48b3010abfa91e26113a4d2566b264f68f3a552573ae0b9",
+      "MatchesSB1": true
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.Monitor.cs",
+      "Sha256": "7a457125cd269e0de260e8244f7ea4115f67a6fb55a405ab53993369f8f999e1",
+      "SB1Sha256": "7a457125cd269e0de260e8244f7ea4115f67a6fb55a405ab53993369f8f999e1",
+      "MatchesSB1": true
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator/Engine/EmulatorLedger.cs",
+      "Sha256": "d604c1a3819736fd77aeb49ab53d0f451f5f65ae0fddbf627e5c6241c041b401",
+      "SB1Sha256": "d604c1a3819736fd77aeb49ab53d0f451f5f65ae0fddbf627e5c6241c041b401",
+      "MatchesSB1": true
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator/Engine/EmulatorLedger.ReplayExecution.cs",
+      "Sha256": "16afef11dc223238185d36d95850e208d729859c26dc6a4f769ea9ddb68c64c4",
+      "SB1Sha256": "16afef11dc223238185d36d95850e208d729859c26dc6a4f769ea9ddb68c64c4",
+      "MatchesSB1": true
+    }
+  ],
+  "ExpectedAssertionsOnly": {
+    "Contract": "ES20261218",
+    "OpeningQuantity": 1,
+    "ClosingQuantity": -1,
+    "OpeningSignal": {
+      "OriginalRecordOrdinal": 1407,
+      "ProviderSequence": 1407,
+      "EventNs": 1793802780000000000,
+      "ReceiveNs": 1793802780000001000,
+      "EventUtc": "2026-11-04T14:33:00Z",
+      "AvailabilityUtc": "2026-11-04T14:33:00.000001Z",
+      "Price": "6002.5",
+      "Bid": "6002.25",
+      "Ask": "6002.5",
+      "OriginalRecordSha256": "aa15cae44fcb529249e9a65b4e268f1ced7dd341153433c81af975311780d459"
+    },
+    "ExitSignal": {
+      "OriginalRecordOrdinal": 1469,
+      "ProviderSequence": 1467,
+      "EventNs": 1793802840000000000,
+      "ReceiveNs": 1793802840000001000,
+      "EventUtc": "2026-11-04T14:34:00Z",
+      "AvailabilityUtc": "2026-11-04T14:34:00.000001Z",
+      "Price": "6010.25",
+      "Bid": "6010",
+      "Ask": "6010.25",
+      "OriginalRecordSha256": "8ab36a5eed01af35b9b688f4d1fc3bca7e065ed79fad6fe330cbcd7dab1d7e4d"
+    },
+    "OpeningQuote": {
+      "OriginalRecordOrdinal": 1408,
+      "ProviderSequence": 1407,
+      "EventNs": 1793802780020000000,
+      "ReceiveNs": 1793802780020001000,
+      "EventUtc": "2026-11-04T14:33:00.02Z",
+      "AvailabilityUtc": "2026-11-04T14:33:00.020001Z",
+      "Price": "0",
+      "Bid": "6002",
+      "Ask": "6002.25",
+      "OriginalRecordSha256": "3324f3bc5a10fe6c356cdae438b56897b69407f6c517e4bb8524e79de5ddbf7f"
+    },
+    "ClosingQuote": {
+      "OriginalRecordOrdinal": 1471,
+      "ProviderSequence": 1467,
+      "EventNs": 1793802840040000000,
+      "ReceiveNs": 1793802840040001000,
+      "EventUtc": "2026-11-04T14:34:00.04Z",
+      "AvailabilityUtc": "2026-11-04T14:34:00.040001Z",
+      "Price": "0",
+      "Bid": "6010.25",
+      "Ask": "6010.5",
+      "OriginalRecordSha256": "b4d93647c68f0521f69e6bbff05d6306ec172b9ecfc1f22882c4b1623b0f5970"
+    },
+    "OpeningLimitPrice": "6002.25",
+    "ClosingLimitPrice": "6010.25",
+    "OpeningFillPrice": "6002.25",
+    "ClosingFillPrice": "6010.25",
+    "OpeningFillLogicalUtc": "2026-11-04T14:33:00.020001Z",
+    "ClosingFillLogicalUtc": "2026-11-04T14:34:00.040001Z",
+    "PointValueUsd": "50",
+    "GrossPnlUsd": "400.00",
+    "FeesUsd": "2",
+    "NetPnlUsd": "398.00",
+    "InitialCashUsd": "50000",
+    "FinalCashUsd": "50398.00",
+    "NormalExitReason": "PLAN.ES_DAILY.NATIVE_EXTENSION",
+    "FinalOpenPositions": 0
+  },
+  "GuardDerivation": {
+    "start": "2026-05-01",
+    "end_exclusive": "2026-11-01",
+    "sessions": 131,
+    "eligible_sessions": 127,
+    "observations": 133,
+    "cutoffs": {
+      "AtrRatio": 0.6487870942005761,
+      "ReversalEfficiency": 0.03804545454545455,
+      "VwapDistanceT": 0.6433920774473518,
+      "RthReturnT": 1.4300000000000004,
+      "First15DownsideT": 0.15
+    }
+  },
+  "EntryBranchProof": {
+    "RthReturnT": "0",
+    "OverextensionRejected": false,
+    "NormalPossibleFractions": [
+      "0.15",
+      "0.25"
+    ],
+    "BothFractionsSelectSameOriginalEvent": true
+  },
+  "LegacyConfigurationNotNewProfile": {
+    "workloadProfile": "DailyFutures.v1",
+    "optionsExcluded": true,
+    "parameterRuntimeEnabled": true,
+    "fmpScheduleEnabled": false,
+    "historicalWarmupEnabled": true,
+    "rawFuturesStorageEnabled": true,
+    "marketDataRecoveryEnabled": true,
+    "intrinsicTimeWorkflowEnabled": true,
+    "esDailyOnly": true,
+    "localDecisionRuntimeEnabled": false
+  },
+  "ObservedFinancialOutputsRead": false,
+  "TradingAuthorized": false,
+  "FullLifecycleQualified": false,
+  "NewSnapshotCaseCreated": false
+}

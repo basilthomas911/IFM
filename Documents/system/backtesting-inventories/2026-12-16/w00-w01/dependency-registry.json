@@ -1,0 +1,266 @@
+{
+  "Version": 1,
+  "Status": "ProvisionalStatic_NotRuntimeComplete",
+  "Nodes": [
+    {
+      "Id": "configuration",
+      "DependsOn": [],
+      "RequiredData": [
+        "Published effective profile versions",
+        "Assignments and activation eligibility",
+        "Provider provenance"
+      ],
+      "Blockers": [
+        "BLOCK-01",
+        "BLOCK-06"
+      ],
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/DevelopmentApplicationStartup.cs",
+          "Sha256": "666d4225c966aa0606dcc0e98bd088c5c939f9773d6b57bd83ca6f0a576cf784"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+          "Sha256": "0d07a0da2964aa1987bce787a2bc2a19ddab6d92480b42a3ca0f84c148bb08bb"
+        }
+      ],
+      "RuntimeReadinessVerified": false
+    },
+    {
+      "Id": "session-contracts",
+      "DependsOn": [
+        "configuration"
+      ],
+      "RequiredData": [
+        "Session calendar and timezone",
+        "Qualified ES and front/next VX identities",
+        "Ticks, multipliers and session boundaries"
+      ],
+      "Blockers": [
+        "BLOCK-04"
+      ],
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.MarketData/DataBento/Resiliency/RequiredFuturesContractSet.cs",
+          "Sha256": "b656cecca2a1c15ac1a2bdb6a166a52ab336281640ff44bb50eae1c6fabb3c95"
+        }
+      ],
+      "RuntimeReadinessVerified": false
+    },
+    {
+      "Id": "market-ingress",
+      "DependsOn": [
+        "session-contracts"
+      ],
+      "RequiredData": [
+        "Ordered market events with causal timestamps",
+        "History archives and seed cutoff",
+        "Declared synthetic provenance"
+      ],
+      "Blockers": [
+        "BLOCK-04"
+      ],
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+          "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+          "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+        }
+      ],
+      "RuntimeReadinessVerified": false
+    },
+    {
+      "Id": "analytics",
+      "DependsOn": [
+        "market-ingress"
+      ],
+      "RequiredData": [
+        "Required frame/horizon bars",
+        "EMA/ADX/DI/ATR/RSI/MACD/Bollinger and derived metrics per selected policy",
+        "Validated warmup observation counts"
+      ],
+      "Blockers": [
+        "BLOCK-02",
+        "BLOCK-04"
+      ],
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/ApplicationAnalyticsScope.cs",
+          "Sha256": "af70c7f4fede533f6967c62d55e04f82f598810eaf6afe650436d7f67945d645"
+        },
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/RegimeDiscovery/Model/RegimeDiscoverySnapshotRequestFactory.cs",
+          "Sha256": "f9529815a05beb2504289c5880a7ebdfdb00b4fe068dcdd21310d9722ee2e327"
+        }
+      ],
+      "RuntimeReadinessVerified": false
+    },
+    {
+      "Id": "workflow-preparation",
+      "DependsOn": [
+        "configuration",
+        "analytics"
+      ],
+      "RequiredData": [
+        "Parameter runtime generation",
+        "Regime and market-condition profiles",
+        "Economic calendar",
+        "Strategy catalog and deployment/selection assignments"
+      ],
+      "Blockers": [
+        "BLOCK-01",
+        "BLOCK-02"
+      ],
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Runtime/WorkflowInputPreparationService.cs",
+          "Sha256": "1331b5f1c1ae130be8a5740bcb4f04ec66ad7f8eeb781ec9086ec5b1fe6a7abb"
+        }
+      ],
+      "RuntimeReadinessVerified": false
+    },
+    {
+      "Id": "iti-workflow",
+      "DependsOn": [
+        "workflow-preparation",
+        "market-ingress"
+      ],
+      "RequiredData": [
+        "Real ITI trigger events",
+        "Normal stage evidence and expiry rules",
+        "No readiness-to-NoTrade masking"
+      ],
+      "Blockers": [
+        "BLOCK-02"
+      ],
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/FailRegimeDiscovery.cs",
+          "Sha256": "bf1fe432daf32588a0f439073803d0e511d064c4aa1e4d231dd8fe2e49d30e3b"
+        }
+      ],
+      "RuntimeReadinessVerified": false
+    },
+    {
+      "Id": "portfolio-single-actor",
+      "DependsOn": [
+        "iti-workflow",
+        "configuration"
+      ],
+      "RequiredData": [
+        "Fresh fund/account state and ledger",
+        "Margin/risk configuration",
+        "Authoritative reservations and receipts"
+      ],
+      "Blockers": [
+        "BASE-01"
+      ],
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.cs",
+          "Sha256": "81bcaebf772b7ea31b247b8c052026b49a5f7cee3f8d6fb5f0151e616df45230"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperRoute.cs",
+          "Sha256": "354dd665b5c2baf3805778c5823f36a15e8456bd9701be06eacbced888995ca8"
+        }
+      ],
+      "RuntimeReadinessVerified": false
+    },
+    {
+      "Id": "execution-and-recovery",
+      "DependsOn": [
+        "portfolio-single-actor",
+        "market-ingress"
+      ],
+      "RequiredData": [
+        "Execution fills and price path",
+        "Durable orders/fills/ledger/publication",
+        "Reconciliation and close evidence"
+      ],
+      "Blockers": [
+        "BASE-01",
+        "BLOCK-05"
+      ],
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.Monitor.cs",
+          "Sha256": "7a457125cd269e0de260e8244f7ea4115f67a6fb55a405ab53993369f8f999e1"
+        },
+        {
+          "Path": "TomasAI.IFM.Domain.Portfolio/Execution/EsDaily/Persistence/EsDailyExecutionEventStore.cs",
+          "Sha256": "2afcb815b9e50dbc27da63b3168f00e5905454020bf357ba492aa829eea4839e"
+        }
+      ],
+      "RuntimeReadinessVerified": false
+    },
+    {
+      "Id": "market-outlook-ui",
+      "DependsOn": [
+        "analytics",
+        "workflow-preparation"
+      ],
+      "RequiredData": [
+        "Normal ES/VX chart histories and live values",
+        "Normal Outlook snapshots and captions",
+        "Append-only console notices and attributable end states"
+      ],
+      "Blockers": [
+        "BLOCK-03",
+        "BLOCK-04"
+      ],
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/MarketOutlookConsolePublisher.cs",
+          "Sha256": "391c8e03dc2a6c5fc057e5eabc9de340484fc14af0040b15023cee4abe1c35b2"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayMarketOutlookConsoleComposition.cs",
+          "Sha256": "35cc35aa32d8bf97e9aac7dcacd48b3dc18c2e7a0d072b1d8f38a9365c75167e"
+        }
+      ],
+      "RuntimeReadinessVerified": false
+    },
+    {
+      "Id": "timer-effect-ownership",
+      "DependsOn": [
+        "configuration",
+        "session-contracts"
+      ],
+      "RequiredData": [
+        "Logical timer ordering and pending obligations",
+        "External-effect deny/allow ownership",
+        "Storage, subscription and recovery boundaries"
+      ],
+      "Blockers": [
+        "BLOCK-05",
+        "BLOCK-06"
+      ],
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/ApplicationAnalyticsScope.cs",
+          "Sha256": "af70c7f4fede533f6967c62d55e04f82f598810eaf6afe650436d7f67945d645"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/ApplicationBusinessServices.cs",
+          "Sha256": "435f0df1f4d13db8654a3779ac9ee72218122a61d076b745b9fd3a654caa7344"
+        }
+      ],
+      "RuntimeReadinessVerified": false
+    }
+  ],
+  "LexicalInventory": {
+    "Path": "static-registration-inventory.json",
+    "Sha256": "e5810d1b5e46df7d0fc9fe6ae41fad166a8862d817e4e318625df971a072c2fe",
+    "Candidates": 716,
+    "UnresolvedCandidateDisposition": "BLOCK-06 until each conditional/dynamic registration is linked to an enabled or explicitly excluded component"
+  },
+  "EffectInventory": "environment-and-effect-surfaces.json",
+  "ApiInventories": [
+    "api-capability-matrix.json",
+    "host-api-capability-matrix.json"
+  ]
+}

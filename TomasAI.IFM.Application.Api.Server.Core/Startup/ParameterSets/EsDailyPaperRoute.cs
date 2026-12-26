@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using TomasAI.IFM.Domain.Portfolio.CapacityReservation.Model;
 using TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Command.Actor;
+using TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Command.Model;
 using TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily;
 using TomasAI.IFM.Domain.Portfolio.Shared.Financial;
 using TomasAI.IFM.Domain.Reference.Shared.ParameterSets;
@@ -15,12 +16,40 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 
 public sealed class EsDailyPaperRoute(EsDailyExecutionGrant grant, EsDailyExecutionSession session,
     EsDailyPublishedPortfolioRiskPolicy[] policies, EsDailySessionEntityId id, ParameterVersionRef publication,
-    long assignmentRevision, TimeProvider clock,ILogger? logger=null) : IEsDailySubmissionRoute
+    long assignmentRevision, TimeProvider clock,ILogger? logger=null,
+    TomasAI.IFM.Application.Storage.EventSourceDb.IEventSourceActorDbReadContext? sources=null) : IEsDailySubmissionRoute
 {
     EsDailyExecutionSession ownerSession = session;
     internal void Adopt(EsDailyExecutionSession recovered) => Volatile.Write(ref ownerSession,recovered);
 
     readonly ConcurrentDictionary<(Guid,long),Lazy<Task<EsDailySubmissionResult>>> receipts = new();
+    public async Task RecoverReceiptAsync(IntrinsicTimeStrategyWorkflowView view,Guid receipt,CancellationToken token)
+    {
+        if(receipts.TryGetValue((view.WorkflowId.Value,view.WorkflowRevision),out var live) && live.IsValueCreated &&
+            live.Value.IsCompletedSuccessfully && live.Value.Result.CommandId==receipt) return;
+        var reads=sources ?? throw new IOException("ES_DAILY.RECEIPT_SOURCE_UNAVAILABLE");
+        var reserved=await TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Persistence.EsDailyExecutionEventStore
+            .FindReservationAsync(reads,grant.Lane,receipt,Guid.Empty,token).ConfigureAwait(false);
+        var outcome=reserved is null ? null : await TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Persistence.EsDailyExecutionEventStore
+            .ReadOutcomeAsync(reads,grant.Lane,reserved,token).ConfigureAwait(false);
+        if(view.ExecutionGrantId!=grant.GrantId || reserved?.Proposal is not {} proposal || reserved.Hold is not { IsClosing:false } hold ||
+            reserved.OwnerGeneration!=grant.OwnerGeneration || outcome?.Transition is not (EsDailyExecutionTransition.Accepted or EsDailyExecutionTransition.Refused) ||
+            proposal.DecisionId!=view.DailyFuturesEntry?.EsDaily?.Decision.Id || proposal.IntentId!=hold.IntentId ||
+            proposal.PayloadHash!=hold.PayloadHash || proposal.PayloadHash!=EsDailyExecutionPayloadHash.Compute(proposal) ||
+            outcome.BrokerOrderId!=$"ESD/{grant.PortfolioId}/{grant.FundId}/{hold.OrderId}/{hold.TradeId}")
+            throw new InvalidDataException("ES_DAILY.UNVERIFIED_RESULT");
+        var calculation=MessagePack.MessagePackSerializer.Deserialize<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Commands.ExecuteRiskManagementPipelineCommand>(proposal.RiskCalculationInput);
+        if(calculation.WorkflowId.Value!=view.WorkflowId.Value || calculation.InputWorkflowRevision!=checked(view.WorkflowRevision+1))
+            throw new InvalidDataException("ES_DAILY.RECEIPT_WORKFLOW_MISMATCH");
+        if(!MessagePack.MessagePackSerializer.Serialize(calculation.EsDailyStopEvidence).SequenceEqual(MessagePack.MessagePackSerializer.Serialize(view.DailyFuturesEntry!.EsDaily)))
+            throw new InvalidDataException("ES_DAILY.RECEIPT_ENTRY_MISMATCH");
+        var restored=new EsDailySubmissionResult(receipt,proposal.IntentId,
+            outcome.Transition==EsDailyExecutionTransition.Accepted ? "Accepted" : "Refused",outcome.Category,outcome.BrokerOrderId);
+        receipts.GetOrAdd((view.WorkflowId.Value,view.WorkflowRevision),_=>new(()=>Task.FromResult(restored)));
+        // Force the same immutable verification path as a live submission, without invoking DispatchAsync.
+        _=await receipts[(view.WorkflowId.Value,view.WorkflowRevision)].Value.ConfigureAwait(false);
+        _=Verify(view,receipt);
+    }
     public bool Owns(Guid owner,EsDailyEntryEvidence evidence) =>
         owner == grant.GrantId && evidence.SessionId == id && evidence.AssignmentRevision == assignmentRevision &&
         evidence.Portfolio.SetId == publication.SetId && evidence.Portfolio.Version == publication.Version &&

@@ -1,0 +1,16 @@
+{
+  "Version": 1,
+  "Status": "CandidateRecorded_AcceptedDevelopmentBaselineBlocked",
+  "CandidateSourceCommit": "5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+  "CandidateSourceTree": "c96da26f5ef4861fdcd5c906e81495a135c0042f",
+  "WorkingTreeDisposition": "work-disposition.json",
+  "AcceptedReference": null,
+  "ArtifactInventory": "artifact-and-pdb-inventory.json",
+  "ArtifactSummary": "artifact-summary.json",
+  "ConfigComparison": "configuration-parity.json",
+  "PublishedConfigurationSnapshot": null,
+  "CurrentDevelopmentApiRunning": false,
+  "Reason": "BASE-01 and BLOCK-06; no active development runtime or accepted effective-policy/package identity established",
+  "PriorEightLifecycles": "Historical financial evidence only; not acceptance of current UI or full development parity",
+  "AdoptedPendingChanges": false
+}

@@ -1,0 +1,58 @@
+{
+  "Version": 1,
+  "CapturedAtUtc": "2026-12-16T20:20:25.472012+00:00",
+  "OriginalNonDocumentationFiles": 43,
+  "CurrentNonDocumentationFiles": 43,
+  "ChangedOriginalFiles": [],
+  "SourceBytesUnchanged": true,
+  "SourceRecipeAndJsonValidated": true,
+  "TestsExecuted": false,
+  "BuildsExecuted": false,
+  "ApplicationStartup": false,
+  "DatabaseWrites": false,
+  "GitMutation": false,
+  "Files": [
+    {
+      "Path": "change-decisions.json",
+      "Bytes": 27378,
+      "Sha256": "a53490109917efe855abc0c8ff2e3b6ce1d87e1a5f1c165ea120d7d41ca242ce"
+    },
+    {
+      "Path": "Development-Baseline-Recommendation.md",
+      "Bytes": 13712,
+      "Sha256": "f2a9d56f3f806c12ecce336e019da68ea01440c2c777f98d8d083d55d062b82b"
+    },
+    {
+      "Path": "evidence-links.json",
+      "Bytes": 2303,
+      "Sha256": "428696aed5c8eed229e823cc4963c598fdad19afc60bfa1d6362aaf701ef66c1"
+    },
+    {
+      "Path": "historical-worker-comparison.json",
+      "Bytes": 27395,
+      "Sha256": "4e66ce569607cb5f07daada9f0b1c115dd633196d6117a6110ed09d59ede2307"
+    },
+    {
+      "Path": "logical-source-manifest.json",
+      "Bytes": 4674633,
+      "Sha256": "8b287c1a84fbe7368333645cfff414afb223fa9393df5891df07887bff01dc18"
+    },
+    {
+      "Path": "package-selection.json",
+      "Bytes": 9561,
+      "Sha256": "6852152ee3ea2a32bc689eec27fdc00cb5c7460373c3e89d688b2de44a951918"
+    },
+    {
+      "Path": "recommendation-status.json",
+      "Bytes": 419,
+      "Sha256": "baf05298bb6737d2ebf3d988ab1eaaee1542cc0a3fb2b53266e7d7df914921ba"
+    },
+    {
+      "Path": "source-selection.json",
+      "Bytes": 15726,
+      "Sha256": "12a63c5bfe7c163a5de7c64adcb56a8fe70d36050b45aeddaa73d9c68f99e2cf"
+    }
+  ],
+  "ImplementationPlanSha256": "98df31469952252daa93340cd7b31bc012b4a2e4733ace5a9073290ad1b0402b",
+  "Scope": "Documentation recommendation only; manifest excludes itself"
+}

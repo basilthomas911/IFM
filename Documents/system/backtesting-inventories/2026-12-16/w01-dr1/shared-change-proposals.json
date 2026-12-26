@@ -1,0 +1,33 @@
+{
+  "Version": 1,
+  "Proposals": [
+    {
+      "Id": "SP-01",
+      "Status": "Proposed_NotAuthorizedOrImplemented",
+      "Blocker": "BLOCK-03",
+      "Scope": "Shared presentation only, requiring a separately frozen reference",
+      "Source": {
+        "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/Model/StrategyWorkflowStageReasons.cs",
+        "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Contracts.Trade\\Strategy\\Workflow\\IntrinsicTime\\Model\\StrategyWorkflowStageReasons.cs",
+        "Line": 1,
+        "Sha256": "f59ba60ec65a781ec737adf5bd2a3839f66a5bcb9970369d2fdaa7b27f321346"
+      },
+      "Problem": "The single-actor completion verifies a receipt, sets ES_DAILY.SUBMISSION.<outcome>, but the common formatter can report generic evidence acceptance.",
+      "SmallestProposal": "Add a receipt-aware common description using committed workflow/receipt outcome evidence; distinguish approval, accepted submission, refused/unknown submission and fills. Preserve order/risk/execution state transitions. Add normal presentation regression coverage in a separately authorized change.",
+      "WhyHarnessCannotFixAlone": "A backtesting-only rewritten tooltip or color would violate common development UI semantics.",
+      "RuntimeBehaviorChanges": "None intended; text and any required read-model correlation fields only; exact proposal review must confirm."
+    }
+  ],
+  "ConditionalProposals": [
+    {
+      "Blocker": "BLOCK-01",
+      "Condition": "Existing explicit composition cannot preserve assignment/owner semantics without private/environment-specific hooks",
+      "Action": "Stop affected path; propose a public composition seam as a separate shared change."
+    },
+    {
+      "Blocker": "BLOCK-05",
+      "Condition": "An enabled business owner cannot consume authored historical data or the existing logical scheduler",
+      "Action": "Stop affected path; inventory exact clock site and propose separate shared clock support."
+    }
+  ]
+}

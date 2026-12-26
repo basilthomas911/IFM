@@ -1,0 +1,23 @@
+{
+  "Version": 1,
+  "Commit": "9d002d5b56ec58fd5af4730391cb492cd82e1107",
+  "ContractInventory": "CompleteWithNamedBlockedPaths",
+  "Compatibility": "Blocked_NotQualified",
+  "W01Exit": "DependenciesOrNamedBlockersRecorded_NoRuntimeClosureClaim",
+  "InstantiatedGraphVerified": false,
+  "OpenBlockers": [
+    "BLOCK-01",
+    "BLOCK-02",
+    "BLOCK-03",
+    "BLOCK-04",
+    "BLOCK-05",
+    "BLOCK-06",
+    "BLOCK-07"
+  ],
+  "SharedProposal": "SP-01_NotAuthorized",
+  "W02": "NotStarted",
+  "Tests": "Stopped",
+  "ApplicationCodeChanges": false,
+  "Builds": false,
+  "DatabaseAccess": false
+}

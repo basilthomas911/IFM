@@ -1,0 +1,41 @@
+{
+  "Schema": "IFM.SP10.RootFirstOpeningAcceptance.v1",
+  "Status": "AcceptedOpeningDecisionOnly",
+  "CompletedPackages": 11,
+  "TotalPackages": 20,
+  "Percent": 55,
+  "CaseId": "SP10.MorningBull.Profit.SnapshotDecision.v1",
+  "ActualTargets": 4,
+  "ActualOperatorRecords": 20,
+  "ActualSourceEvents": 28,
+  "ActualFinalizations": 4,
+  "PreparedIntent": "Long1ES20261218at6002.25_NotSubmittedByProfile",
+  "FinancialLifecycleExecuted": false,
+  "NoFinancialMutationObserved": true,
+  "ActualOsExitCode": 0,
+  "OwnedResourcesRetired": true,
+  "PrivatePostgresStopped": true,
+  "DevelopmentStarted": false,
+  "Inputs": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-owned-8eb2a849b84b437990b48b2a98dee546\\opening-verification-inputs-v2.json",
+    "Bytes": 4027,
+    "Sha256": "54b9b08babd6c728e4e0ff5f23e80050f9b1ddbc03d8ced64d79ecfd9ea0c3c1"
+  },
+  "AcceptedResult": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-owned-8eb2a849b84b437990b48b2a98dee546\\opening-verification-result-v3.json",
+    "Bytes": 4140,
+    "Sha256": "762ddd0dad25c0fedfd55fed58c7d4bcfc375e1d5803d4a910d057474b4153a5"
+  },
+  "ControllerExecution": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-owned-8eb2a849b84b437990b48b2a98dee546\\controller-execution.json",
+    "Bytes": 528813,
+    "Sha256": "f72a30050d3edc793c64ce8394e65671410c8ef92602a45a07b9fc192ac8b76c"
+  },
+  "VerifierExecution": "opening-verifier-execution-v3-20261219T2124059203584Z",
+  "FirstReaderCasingFailurePreserved": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-owned-8eb2a849b84b437990b48b2a98dee546\\opening-verification-result-v2.json",
+    "Bytes": 4163,
+    "Sha256": "df9fcab63fa53b1f5c83b93d4bc6c34867278b4748cbffe56273a4dc0cf25c27"
+  },
+  "Scope": "SP11a bootstrap and first SP10 decision accepted; fresh repeat/all-target/stateful/boundary matrix remains pending. No fills/close/PnL or fullSP10 package acceptance."
+}

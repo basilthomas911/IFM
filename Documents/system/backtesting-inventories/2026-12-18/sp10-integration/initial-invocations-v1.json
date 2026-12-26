@@ -1,0 +1,100 @@
+{
+  "Schema": "IFM.SP10.InitialIntegrationFailures.v1",
+  "CompletedPackages": 11,
+  "TotalPackages": 20,
+  "Percent": 55,
+  "DecisionAcceptanceQualified": false,
+  "FullLifecycleTestsRun": false,
+  "DevelopmentStarted": false,
+  "Rows": [
+    {
+      "Package": "v3",
+      "Failure": "SNAPSHOT.PROFILE.TRANSPORT_LIMITS",
+      "PrivateSourceDatabaseProvisioned": false,
+      "WorkerStarted": false,
+      "StrategyEvaluations": 0,
+      "FinancialExecutionPermitted": false,
+      "PrivatePostgresStopped": true,
+      "OriginalEvidence": [
+        {
+          "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-owned-b5205fe84aa64e2b817461824bd2aefc\\controller.log",
+          "Bytes": 969,
+          "Sha256": "d3319a4da013b6fc9ba8370af97c484cbaa1f30d51664320feeb7c0d8f6f2913"
+        },
+        {
+          "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-owned-b5205fe84aa64e2b817461824bd2aefc\\invocation.json",
+          "Bytes": 1428,
+          "Sha256": "e61afc9697c8138f3f80be1de65a6b0e36631cf0ebcc35cc7e25a8f0ba869cfd"
+        },
+        {
+          "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-owned-b5205fe84aa64e2b817461824bd2aefc\\postgres-stop-9c23453464fc444d90447bceb9508aae.json",
+          "Bytes": 811,
+          "Sha256": "7fa40d9d11c385bccc48ba9961b797600dc5138d405e4526c3d78492f4d1cc94"
+        }
+      ]
+    },
+    {
+      "Package": "v4",
+      "Failure": "CONTROL.REVISION_CONFLICT",
+      "PrivateSourceDatabaseProvisioned": false,
+      "WorkerStarted": false,
+      "StrategyEvaluations": 0,
+      "FinancialExecutionPermitted": false,
+      "PrivatePostgresStopped": true,
+      "OriginalEvidence": [
+        {
+          "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-owned-ef80550909604c37840d2ce4cbc3a3e6\\controller-execution.json",
+          "Bytes": 259,
+          "Sha256": "5cdd76f8256d6270028120a64a230f4122b37216435926e9ce13324deade32f7"
+        },
+        {
+          "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-owned-ef80550909604c37840d2ce4cbc3a3e6\\controller.log",
+          "Bytes": 0,
+          "Sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-owned-ef80550909604c37840d2ce4cbc3a3e6\\invocation.json",
+          "Bytes": 1419,
+          "Sha256": "07590f07148510f2b45dc3561dbb071d63031870c7fa1d475f9eb6f68197ef97"
+        },
+        {
+          "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-owned-ef80550909604c37840d2ce4cbc3a3e6\\postgres-stop-fda9b4402ab14a0e84153391d2ed8fe9.json",
+          "Bytes": 811,
+          "Sha256": "d4e4bcbda33327ccdec1cf527bf381f102163841007aa2771534ba6f170a6f7a"
+        }
+      ]
+    },
+    {
+      "Package": "v5",
+      "Failure": "Incorrect administrative budget lookup for ordinary effect ID",
+      "PrivateSourceDatabaseProvisioned": true,
+      "WorkerStarted": false,
+      "StrategyEvaluations": 0,
+      "FinancialExecutionPermitted": false,
+      "PrivatePostgresStopped": true,
+      "OriginalEvidence": [
+        {
+          "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-owned-452cce6db106488a9d5d08adda7a5125\\controller-execution.json",
+          "Bytes": 24250,
+          "Sha256": "bf9a6e29d1148810a0a07eb1787e7d81e6efc8c4ef4018fbf8509a26e7aaf68b"
+        },
+        {
+          "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-owned-452cce6db106488a9d5d08adda7a5125\\controller.log",
+          "Bytes": 0,
+          "Sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-owned-452cce6db106488a9d5d08adda7a5125\\invocation.json",
+          "Bytes": 1419,
+          "Sha256": "296ac0d5106031a0021cc16d670bf7db03353b54cdbb2c674ff8b036224e7bc5"
+        },
+        {
+          "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp10-owned-452cce6db106488a9d5d08adda7a5125\\postgres-stop-a1ceb452b3fc4b289bc1434424cb7c1e.json",
+          "Bytes": 811,
+          "Sha256": "24dc093ba2879d2e67cf48abe47069dffcde098c7d8b4e532c13baff41c2c357"
+        }
+      ]
+    }
+  ],
+  "Disposition": "All originals preserved. Candidate infrastructure fixes and focused regressions continue; new immutable package/admission required before retry."
+}

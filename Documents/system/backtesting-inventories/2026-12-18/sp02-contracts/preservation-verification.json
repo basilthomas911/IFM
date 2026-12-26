@@ -1,0 +1,123 @@
+{
+  "Schema": "IFM.SP02.Preservation.v1",
+  "CapturedAtUtc": "2026-12-19T02:55:45.393758+00:00",
+  "Results": [
+    {
+      "Scope": "SB1Source",
+      "FilesChecked": 19378,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "SB1Package:DevelopmentApi",
+      "FilesChecked": 260,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "SB1Package:NormalHarnessReference",
+      "FilesChecked": 268,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "SB1Package:SupervisedRunHostV2",
+      "FilesChecked": 278,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "SB1Package:SupervisedController",
+      "FilesChecked": 251,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "SB1Package:Launcher",
+      "FilesChecked": 8,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "SB1Package:Manager",
+      "FilesChecked": 68,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "SB1Package:Scheduler",
+      "FilesChecked": 141,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "SB1Package:Administration",
+      "FilesChecked": 147,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "SB1Package:MarketOpen",
+      "FilesChecked": 98,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "SB1Package:MarketClose",
+      "FilesChecked": 98,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "SB1Package:ClosingPrice",
+      "FilesChecked": 98,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "SB1Package:RecoveryWorker",
+      "FilesChecked": 84,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "SB1Package:NativeMarketData",
+      "FilesChecked": 163,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "SB1Package:Egui",
+      "FilesChecked": 3,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "DR1Source",
+      "FilesChecked": 18293,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "DR1Packages",
+      "FilesChecked": 1161,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "MainPendingSource",
+      "FilesChecked": 62,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "CandidatePendingSource",
+      "FilesChecked": 1168,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    }
+  ],
+  "BaselineFilesChangedInImplementation": [],
+  "DevelopmentStarted": false,
+  "LifecycleTestsRun": false
+}

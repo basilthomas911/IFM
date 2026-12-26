@@ -115,9 +115,16 @@ public sealed class EmaRegimeWarmupService(IDbContextFactory databases, IMarketD
             var original = resume
                 ? await market.ReadIndicatorSeedBarsAsync(contract, frame, ct).ConfigureAwait(false)
                 : await market.ReadEmaSeedBarsAsync(contract, frame, 300, ct).ConfigureAwait(false);
-            if (resume && original.Length > 0 && signal!.Metadata.MarketDataAsOfUtc <
-                RsiHistoricalSeedWindowModel.Create(frame, 1, original[0].IntervalStartUtc, calendar)[0].StartUtc)
+            // A warm checkpoint can outlive a qualified retained suffix at rollover.
+            // Bootstrap independently when recovery cannot supply that suffix; retain the
+            // original checkpoint until qualified replacement state is actually committed.
+            if (resume && (original.Length == 0
+                || original.Any(b => !b.IsComplete || !b.IsValid || b.ContractId != contract || b.TimeFrame != frame)
+                || signal!.Metadata.MarketDataAsOfUtc <
+                    RsiHistoricalSeedWindowModel.Create(frame, 1, original[0].IntervalStartUtc, calendar)[0].StartUtc))
             {
+                logger.LogInformation("EMA {Horizon} resume is not qualified for {Contract}: {Count} {Frame} bars; requesting 300-bar bootstrap. Durable checkpoint retained.",
+                    horizon, contract, original.Length, frame);
                 resume = false;
                 original = await market.ReadEmaSeedBarsAsync(contract, frame, 300, ct).ConfigureAwait(false);
             }

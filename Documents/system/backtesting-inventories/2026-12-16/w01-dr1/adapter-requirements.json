@@ -1,0 +1,195 @@
+{
+  "Version": 1,
+  "Adapters": [
+    {
+      "Id": "AD-01",
+      "Owner": "Configuration and generation",
+      "DependsOn": [],
+      "Blockers": [
+        "BLOCK-01",
+        "BLOCK-02"
+      ],
+      "SeamDisposition": "Existing typed APIs; harness composition/import implementation required",
+      "Status": "RequiredContract_NotImplementedOrQualified",
+      "InputIds": [
+        "IN-01"
+      ],
+      "Acceptance": "Owning W04/W05/W06/W09/W10 gate must close actual semantics/coverage/readiness and effect ownership"
+    },
+    {
+      "Id": "AD-02",
+      "Owner": "Application startup/composition",
+      "DependsOn": [
+        "AD-01"
+      ],
+      "Blockers": [
+        "BLOCK-01",
+        "BLOCK-02",
+        "BLOCK-06"
+      ],
+      "SeamDisposition": "Existing public options/services are candidate seams; complete guard equivalence remains blocked",
+      "Status": "RequiredContract_NotImplementedOrQualified",
+      "InputIds": [],
+      "Acceptance": "Owning W04/W05/W06/W09/W10 gate must close actual semantics/coverage/readiness and effect ownership"
+    },
+    {
+      "Id": "AD-03",
+      "Owner": "Calendar/reference universe",
+      "DependsOn": [
+        "AD-01"
+      ],
+      "Blockers": [
+        "BLOCK-04"
+      ],
+      "SeamDisposition": "Requires ES/VX-capable historical reference implementation",
+      "Status": "RequiredContract_NotImplementedOrQualified",
+      "InputIds": [
+        "IN-02"
+      ],
+      "Acceptance": "Owning W04/W05/W06/W09/W10 gate must close actual semantics/coverage/readiness and effect ownership"
+    },
+    {
+      "Id": "AD-04",
+      "Owner": "Native input and hot market API",
+      "DependsOn": [
+        "AD-03"
+      ],
+      "Blockers": [
+        "BLOCK-04"
+      ],
+      "SeamDisposition": "Existing ES native replay is partial; extend data/domain coverage without replacing normal strategy",
+      "Status": "RequiredContract_NotImplementedOrQualified",
+      "InputIds": [
+        "IN-03"
+      ],
+      "Acceptance": "Owning W04/W05/W06/W09/W10 gate must close actual semantics/coverage/readiness and effect ownership"
+    },
+    {
+      "Id": "AD-05",
+      "Owner": "History/seed/Host APIs",
+      "DependsOn": [
+        "AD-03"
+      ],
+      "Blockers": [
+        "BLOCK-04"
+      ],
+      "SeamDisposition": "Existing seed/session/subscription owners partial; all invoked overload semantics required",
+      "Status": "RequiredContract_NotImplementedOrQualified",
+      "InputIds": [
+        "IN-04"
+      ],
+      "Acceptance": "Owning W04/W05/W06/W09/W10 gate must close actual semantics/coverage/readiness and effect ownership"
+    },
+    {
+      "Id": "AD-06",
+      "Owner": "Normal producers/preparation",
+      "DependsOn": [
+        "AD-01",
+        "AD-04",
+        "AD-05"
+      ],
+      "Blockers": [
+        "BLOCK-02",
+        "BLOCK-04"
+      ],
+      "SeamDisposition": "Ordinary actors and input preparation; no stage-result injection",
+      "Status": "RequiredContract_NotImplementedOrQualified",
+      "InputIds": [
+        "IN-05",
+        "IN-08"
+      ],
+      "Acceptance": "Owning W04/W05/W06/W09/W10 gate must close actual semantics/coverage/readiness and effect ownership"
+    },
+    {
+      "Id": "AD-07",
+      "Owner": "FMP/calendar imports",
+      "DependsOn": [
+        "AD-03"
+      ],
+      "Blockers": [
+        "BLOCK-04",
+        "BLOCK-05"
+      ],
+      "SeamDisposition": "File-backed import/calendar seams exist; complete published-time coverage required",
+      "Status": "RequiredContract_NotImplementedOrQualified",
+      "InputIds": [
+        "IN-06"
+      ],
+      "Acceptance": "Owning W04/W05/W06/W09/W10 gate must close actual semantics/coverage/readiness and effect ownership"
+    },
+    {
+      "Id": "AD-08",
+      "Owner": "Selection/composition/options",
+      "DependsOn": [
+        "AD-01",
+        "AD-04",
+        "AD-05",
+        "AD-07"
+      ],
+      "Blockers": [
+        "BLOCK-02",
+        "BLOCK-04"
+      ],
+      "SeamDisposition": "Conditional demand closure incl global option consumers",
+      "Status": "RequiredContract_NotImplementedOrQualified",
+      "InputIds": [
+        "IN-07"
+      ],
+      "Acceptance": "Owning W04/W05/W06/W09/W10 gate must close actual semantics/coverage/readiness and effect ownership"
+    },
+    {
+      "Id": "AD-09",
+      "Owner": "Financial/broker execution",
+      "DependsOn": [
+        "AD-01",
+        "AD-04",
+        "AD-06"
+      ],
+      "Blockers": [
+        "BLOCK-01",
+        "BLOCK-07"
+      ],
+      "SeamDisposition": "Normal single-actor owner and durable receipt path retained; fresh explicit inputs",
+      "Status": "RequiredContract_NotImplementedOrQualified",
+      "InputIds": [
+        "IN-09",
+        "IN-10"
+      ],
+      "Acceptance": "Owning W04/W05/W06/W09/W10 gate must close actual semantics/coverage/readiness and effect ownership"
+    },
+    {
+      "Id": "AD-10",
+      "Owner": "UI/status/snapshot-follow",
+      "DependsOn": [
+        "AD-06",
+        "AD-09"
+      ],
+      "Blockers": [
+        "BLOCK-03"
+      ],
+      "SeamDisposition": "Harness observation can reuse normal publications; shared semantics proposal SP-01 blocks definitive common text",
+      "Status": "RequiredContract_NotImplementedOrQualified",
+      "InputIds": [
+        "IN-11"
+      ],
+      "Acceptance": "Owning W04/W05/W06/W09/W10 gate must close actual semantics/coverage/readiness and effect ownership"
+    },
+    {
+      "Id": "AD-11",
+      "Owner": "Scheduler/effect supervision",
+      "DependsOn": [],
+      "Blockers": [
+        "BLOCK-05",
+        "BLOCK-06"
+      ],
+      "SeamDisposition": "Per-owner clock and effect classification required; source candidates are not support proof",
+      "Status": "RequiredContract_NotImplementedOrQualified",
+      "InputIds": [
+        "IN-12"
+      ],
+      "Acceptance": "Owning W04/W05/W06/W09/W10 gate must close actual semantics/coverage/readiness and effect ownership"
+    }
+  ],
+  "ApiMatrix": "api-capability-matrix.json",
+  "CaseSchemaImplemented": false
+}

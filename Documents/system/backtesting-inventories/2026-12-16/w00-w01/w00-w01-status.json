@@ -1,0 +1,30 @@
+{
+  "Version": 1,
+  "W00": {
+    "Status": "Blocked",
+    "Inventory": "Complete",
+    "AcceptedReference": "Pending",
+    "Blockers": [
+      "BASE-01",
+      "BLOCK-06"
+    ]
+  },
+  "W01": {
+    "Status": "Blocked",
+    "StaticAssessment": "Complete",
+    "RuntimeGraphAndCapabilityProof": "Pending",
+    "Blockers": [
+      "BASE-01",
+      "BLOCK-01",
+      "BLOCK-02",
+      "BLOCK-03",
+      "BLOCK-04",
+      "BLOCK-05",
+      "BLOCK-06"
+    ]
+  },
+  "Tests": "Stopped",
+  "ApplicationCodeChanges": false,
+  "Builds": false,
+  "DatabaseWrites": false
+}

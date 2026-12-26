@@ -1,0 +1,115 @@
+{
+  "Version": 1,
+  "Artifacts": [
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\eight-lifecycles-proof.json",
+      "Bytes": 12282,
+      "Sha256": "fefcd694d192657fb0427c9372480842de55c97997b83216370613be49741451",
+      "Scope": "Existing evidence, not a new test or acceptance"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\history-feature-equivalence.json",
+      "Bytes": 275,
+      "Sha256": "01daf106196609ed19631f73bab2059f4991867004be984276acea66e7d80572",
+      "Scope": "Existing evidence, not a new test or acceptance"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\morning-four-audit.json",
+      "Bytes": 138,
+      "Sha256": "be183c931340d7e0c2bfe9f2e000a05f0f3c88f0f087905a3b53854bd76fe93b",
+      "Scope": "Existing evidence, not a new test or acceptance"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\prepared-history-descriptor.json",
+      "Bytes": 379,
+      "Sha256": "98f7035a93a8d9dc1b71ac92a4950f4961288db2b7850bac1acb0153b61506c3",
+      "Scope": "Existing evidence, not a new test or acceptance"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\shared-clock-review.json",
+      "Bytes": 954,
+      "Sha256": "e02d23f1d6d187cb8449b155474a2e93220bfe53bfeb9052fa98986a2c4d455a",
+      "Scope": "Existing evidence, not a new test or acceptance"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\worker-binaries.json",
+      "Bytes": 11806,
+      "Sha256": "902b7d6e3480ff2295d7506aa981a657ef7813fa636b8bb96202bb54ddf48dac",
+      "Scope": "Existing evidence, not a new test or acceptance"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261216-ui-parity\\history-feature-equivalence.json",
+      "Bytes": 275,
+      "Sha256": "01daf106196609ed19631f73bab2059f4991867004be984276acea66e7d80572",
+      "Scope": "Existing evidence, not a new test or acceptance"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261216-ui-parity\\prepared-history-descriptor.json",
+      "Bytes": 419,
+      "Sha256": "87da0c051d09454b67d82de306b11cc6f8889b4421ba3849b5ce0bf6f5ae8a35",
+      "Scope": "Existing evidence, not a new test or acceptance"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261216-ui-parity\\shared-clock-review.json",
+      "Bytes": 954,
+      "Sha256": "e02d23f1d6d187cb8449b155474a2e93220bfe53bfeb9052fa98986a2c4d455a",
+      "Scope": "Existing evidence, not a new test or acceptance"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261216-ui-parity\\SYNTHETIC-date-shifted-VX-history.json",
+      "Bytes": 54143,
+      "Sha256": "2f309207b01857a4230211da57ca78df40861c06dbad0e839a08fcc52f33efce",
+      "Scope": "Existing evidence, not a new test or acceptance"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261216-ui-parity\\SYNTHETIC-vx-companion-v2.json",
+      "Bytes": 54143,
+      "Sha256": "2f309207b01857a4230211da57ca78df40861c06dbad0e839a08fcc52f33efce",
+      "Scope": "Existing evidence, not a new test or acceptance"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261216-ui-parity\\ui-binary.json",
+      "Bytes": 174,
+      "Sha256": "abc40e4a5f5e89b6976e058a7967319941b5ca7fa1cfad42a0ccdf21fcb64771",
+      "Scope": "Existing evidence, not a new test or acceptance"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261216-ui-parity\\vx-provenance-receipt.json",
+      "Bytes": 354,
+      "Sha256": "60665685b7a1767e4ba79189cfa6c9d9c49aac2a716b030c812ece2aae7ed104",
+      "Scope": "Existing evidence, not a new test or acceptance"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261216-ui-parity\\worker-binaries.json",
+      "Bytes": 23581,
+      "Sha256": "a0b3ae7b6fa632ecc560334c58d73dc9dc4af60d5c5ee65768502c2c8822ddfe",
+      "Scope": "Existing evidence, not a new test or acceptance"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\execution-regression-tests.log",
+      "Bytes": 357,
+      "Sha256": "8bf6029be79521f43f4e1c2b0d29b727e12fd650c5e2cc17f6acbca97e94c5c8",
+      "Scope": "Previously recorded test result only; no tests rerun"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\financial-regression-tests.log",
+      "Bytes": 343,
+      "Sha256": "8c38d6b06fa1fa2951fc0a74d1535e9b80b5300f56239599b9a0532bb30c1b10",
+      "Scope": "Previously recorded test result only; no tests rerun"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\review-runhost-tests-v4.log",
+      "Bytes": 11511,
+      "Sha256": "e39764f6609187e73bbc769cc5ec2a4b29f734ad8d2437e69a2c709c60fa4479",
+      "Scope": "Previously recorded test result only; no tests rerun"
+    },
+    {
+      "Path": "E:\\IFM\\Backtesting\\qualification\\20261215-review-fixes\\review-python-tests.log",
+      "Bytes": 510,
+      "Sha256": "610f293a862ab0d4ded889c2784ac0142728f66e9afc0caa90282e911faabe76",
+      "Scope": "Previously recorded test result only; no tests rerun"
+    }
+  ],
+  "PreviousEightCaseClaim": "Scoped financial lifecycle evidence only; validate original manifests when qualifying, not full UI/parity proof",
+  "NewTestExecution": false
+}

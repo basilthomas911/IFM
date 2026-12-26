@@ -1,0 +1,88 @@
+{
+  "Schema": "IFM.SP16.NativeMappingOfflineReview.v3",
+  "Accepted": true,
+  "ChecksPassed": 24802,
+  "PinnedFilesVerified": 608,
+  "InputsAcknowledged": 1710,
+  "Checkpoints": [
+    {
+      "RawOrdinal": 1407,
+      "ApplySequence": 1407,
+      "InputKind": "TradeWithQuote",
+      "NewPublishedTrades": [
+        {
+          "Ordinal": 1407,
+          "Epoch": "e9348f88-49bb-884d-8b29-263a20db8a7d"
+        }
+      ],
+      "ReadCutTradeState": [
+        {
+          "Ordinal": 1407,
+          "Epoch": "e9348f88-49bb-884d-8b29-263a20db8a7d"
+        }
+      ]
+    },
+    {
+      "RawOrdinal": 1469,
+      "ApplySequence": 1469,
+      "InputKind": "TradeWithQuote",
+      "NewPublishedTrades": [
+        {
+          "Ordinal": 1467,
+          "Epoch": "e9348f88-49bb-884d-8b29-263a20db8a7d"
+        }
+      ],
+      "ReadCutTradeState": [
+        {
+          "Ordinal": 1467,
+          "Epoch": "e9348f88-49bb-884d-8b29-263a20db8a7d"
+        }
+      ]
+    },
+    {
+      "RawOrdinal": 1471,
+      "ApplySequence": 1471,
+      "InputKind": "QuoteOnly",
+      "NewPublishedTrades": [],
+      "ReadCutTradeState": [
+        {
+          "Ordinal": 1467,
+          "Epoch": "e9348f88-49bb-884d-8b29-263a20db8a7d"
+        }
+      ]
+    }
+  ],
+  "Originals": [
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp16\\native-mapping-owned-recipe-v9\\root-native-invocation.json",
+      "Bytes": 1849,
+      "Sha256": "19ceb2ddec2ab9d99a2588d348791a2d10738f15a9ad128ca3d2555fb4375e09"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp16\\native-mapping-owned-recipe-v9\\recipe.json",
+      "Bytes": 1966,
+      "Sha256": "8e936bc79d85eff1cdba47ccd50047c0774ee723bdebe25fb8764bdcc57f46df"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp16\\native-mapping-owned-recipe-v9\\root-admission-reviewed-v9.json",
+      "Bytes": 352,
+      "Sha256": "381226cf18d4d210af576517060fecdc84fe9ce85b866b3670cb044e5d3bb5d6"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp16\\native-mapping-owned-recipe-v9\\invocation.json",
+      "Bytes": 167239,
+      "Sha256": "e2f2a1f166e2ade0dd0459ed814997853d3861f088ff1e334126b6da942e08bd"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp16\\native-mapping-owned-recipe-v9\\owned-mutable\\actual-native-mapping-result.json",
+      "Bytes": 14739823,
+      "Sha256": "2becacbd821bad22bae6ff71b6682d985796ffaf0f5a3c09bab6e45e0cbcbc19"
+    },
+    {
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp16\\native-mapping-owned-recipe-v9\\root-final-stop-verification.json",
+      "Bytes": 875,
+      "Sha256": "250a1e9e803171c6a0f68043f0c089cbc1cf91c0402be65a23823fc259c6462b"
+    }
+  ],
+  "Scope": "Native mapping only; no journal, strategy, financial or full-feed acceptance."
+}

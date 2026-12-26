@@ -1,0 +1,81 @@
+{
+  "Schema": "IFM.SP01.SB1.Closure.v1",
+  "CapturedAtUtc": "2026-12-18T21:13:03.051012-05:00",
+  "ReferenceId": "SB1-a91d0deec37c",
+  "SourceRoot": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm",
+  "SP01": "StaticInventoryComplete_WithNamedImplementationAndQualificationDependencies",
+  "SP02": "NotStarted",
+  "ReadyForSP02ContractAuthoringWhenAuthorized": true,
+  "RuntimeCompatibility": "NotQualified",
+  "DataBlocks": 14,
+  "Adapters": 13,
+  "Blockers": 10,
+  "BlockerStatuses": {
+    "SBC-01": "PartiallyClosed",
+    "SBC-02": "OpenImplementation",
+    "SBC-03": "OpenProducerAndSourceQualification",
+    "SBC-04": "OpenImplementation",
+    "SBC-05": "OpenImplementation",
+    "SBC-06": "OpenCatalogQualification",
+    "SBC-07": "PartiallyClosed",
+    "SBC-08": "OpenImplementation",
+    "SBC-09": "OpenRuntimeQualification",
+    "SBC-10": "PartiallyClosed"
+  },
+  "OracleSourcePins": 10,
+  "OracleSourcePinsMatch": true,
+  "SourceManifestSha256": "d288d48a6a358dc5245e4c7f26d3b2e445f0f54c085c054c1ba046df8deb1eda",
+  "PackageManifestSha256": "55358b13cc7df9724cca853eb2b050b5383a76b13703543101685d1230609afb",
+  "SpecificationSha256": "dc55fbf0d2e5a1f20a6055ceefbc81e60efbe8f20d2774e5e9016fb3e7ee441c",
+  "DesignSha256": "c302af38d91ab99a6da674513ba19abbcdffd762d70bd7dfaa80badafec9b9c0",
+  "SourceCodeChanged": false,
+  "BuildsRun": false,
+  "TestsRun": false,
+  "DatabaseAccessed": false,
+  "HistoryPrepared": false,
+  "ApplicationsStarted": false,
+  "SchemasImplemented": false,
+  "NewRuntimeGatesAccepted": [],
+  "FreshFileIntegrityChecks": [
+    {
+      "Scope": "SB1Source",
+      "FilesChecked": 19378,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "SB1Packages",
+      "FilesChecked": 1965,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "DR1Source",
+      "FilesChecked": 18293,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "DR1Packages",
+      "FilesChecked": 1161,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "main",
+      "FilesChecked": 62,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    },
+    {
+      "Scope": "candidate",
+      "FilesChecked": 1168,
+      "MismatchesOrErrors": [],
+      "Passed": true
+    }
+  ],
+  "DevelopmentStopped": true,
+  "BacktestingApplicationsStopped": true,
+  "LifecycleTestsStopped": true,
+  "DocumentationChecksPassed": true
+}

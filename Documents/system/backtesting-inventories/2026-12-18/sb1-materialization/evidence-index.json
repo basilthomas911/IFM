@@ -1,0 +1,107 @@
+{
+  "Schema": "IFM.SB1.EvidenceIndex.v1",
+  "CapturedAtUtc": "2026-12-19T01:52:31.2976745Z",
+  "ReferenceId": "SB1-a91d0deec37c",
+  "Files": [
+    {
+      "Path": "baseline-status.json",
+      "Bytes": 1236,
+      "Sha256": "18e2a6b741ee676da1fe6b5f303a79b3c9ffe243b7d5a4bc947127c9a7c9b3f9"
+    },
+    {
+      "Path": "complete-package-manifest.json",
+      "Bytes": 397951,
+      "Sha256": "55358b13cc7df9724cca853eb2b050b5383a76b13703543101685d1230609afb"
+    },
+    {
+      "Path": "Configuration-Capture-Scope.md",
+      "Bytes": 2492,
+      "Sha256": "d366ce2b3c81bd4759ec3d3b9500d5a68353a9e442212829ea30058575ebbd59"
+    },
+    {
+      "Path": "configuration-input-inventory.json",
+      "Bytes": 9248,
+      "Sha256": "42843e14e786ce5e57fb62d2e5e2b61fd61ab038e43a7c1b4485f2cc63c24e2e"
+    },
+    {
+      "Path": "effective-configuration-summary.json",
+      "Bytes": 30354,
+      "Sha256": "46d9708fc1887a6082bdd64ebc05932a0c76e86118d555696bc04d08ab6de945"
+    },
+    {
+      "Path": "effective-ui-configuration.json",
+      "Bytes": 2889,
+      "Sha256": "a977780a7b1e4697a90e98bd28587a9bb6db2761c39a24d7da05f7660a7a3143"
+    },
+    {
+      "Path": "egui-build-receipt.json",
+      "Bytes": 875,
+      "Sha256": "38e4fff00de766ed77fdb687268d289b045407bcd9b7558324a72d189fb9f808"
+    },
+    {
+      "Path": "final-package-verification.json",
+      "Bytes": 345,
+      "Sha256": "4b997a4bd99abd83cde564ec5029597c7af800196e531f09490e10df6edef9ad"
+    },
+    {
+      "Path": "final-post-build-source-audit.json",
+      "Bytes": 1097,
+      "Sha256": "3d8e34298191c9a6f723a5b50cb7eced35cf2819cfb278955a9d39d9c10dd1a4"
+    },
+    {
+      "Path": "harness-configuration-boundary.json",
+      "Bytes": 1689,
+      "Sha256": "c5e4d5e7f28c15e5326e14bd8425841d0c976165fc132525ef6e1ce7420eb3d2"
+    },
+    {
+      "Path": "managed-package-roster.json",
+      "Bytes": 396510,
+      "Sha256": "685cca54d3f1630e96b8bf8778c5a0bfcfb7fe4a57a3ddd6ee0e2b9107dec788"
+    },
+    {
+      "Path": "materialized-source-manifest.json",
+      "Bytes": 4830295,
+      "Sha256": "d288d48a6a358dc5245e4c7f26d3b2e445f0f54c085c054c1ba046df8deb1eda"
+    },
+    {
+      "Path": "native-rust-receipt.json",
+      "Bytes": 713,
+      "Sha256": "d0b51508c22c30429f413cc1bc1bbad723c5630cd5a9bfff09b251a006d63b36"
+    },
+    {
+      "Path": "original-preservation-audit.json",
+      "Bytes": 1378,
+      "Sha256": "ea428b1b81fdfd383b918f1ffe18eda79f3b635947a898523cbfc0206d3e17a8"
+    },
+    {
+      "Path": "package-coherence.json",
+      "Bytes": 918,
+      "Sha256": "f01f18ac83641bc4844c9db76df83378f4456951ceabbf039e8d0366add66cce"
+    },
+    {
+      "Path": "SB1-Baseline-Receipt.md",
+      "Bytes": 9210,
+      "Sha256": "04d602f51fb4d997d25993cfe423a339f841c63369961d1aff02709cb0f5352e"
+    },
+    {
+      "Path": "selected-owner-copy-audit.json",
+      "Bytes": 9683,
+      "Sha256": "feeb08c12e55e630ddc8eb94a5cc9d1cca403f0099b29ca475c0d902bc5239a2"
+    },
+    {
+      "Path": "source-materialization-receipt.json",
+      "Bytes": 603,
+      "Sha256": "39c3850f0afe7c3bda21f392dbdc6d119244ea0fddc8f495d3482d09c633f486"
+    },
+    {
+      "Path": "source-package-correspondence-summary.json",
+      "Bytes": 826,
+      "Sha256": "5906dc5f04e75f7f93cecc9ef727a29d463f87009dc8003c1a88798b1e1f19dc"
+    },
+    {
+      "Path": "ui-configuration-probe-receipt.json",
+      "Bytes": 2113,
+      "Sha256": "6c6a46d30865dbdfa09c3c2ac49e81fb2ff1707c545c98ad493dd22a4ae36862"
+    }
+  ]
+}

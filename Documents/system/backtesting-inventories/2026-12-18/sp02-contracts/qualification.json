@@ -1,0 +1,47 @@
+{
+  "Schema": "IFM.SP02.ContractQualification.v1",
+  "CapturedAtUtc": "2026-12-19T02:56:55.467669+00:00",
+  "Status": "ContractScopeQualified_RuntimeNotQualified",
+  "SourceDeltaSha256": "04b7cb197a6ac5e4a8cbd19f0f7679b369a8c7a6a07b839973801e9a585889c7",
+  "SourceFiles": 43,
+  "Artifacts": [
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/bin/Debug/net11.0/TomasAI.IFM.Application.Contracts.Trade.dll",
+      "Bytes": 4920832,
+      "Sha256": "7e117a12bd34647bd6b42111d3228f56a14f999870c221125500c39c3b5008c0"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/bin/Debug/net11.0/TomasAI.IFM.Application.Contracts.Trade.pdb",
+      "Bytes": 2432080,
+      "Sha256": "48231dbfbd2371d108286cf10ba23def0d66c7b3b5d6f77f269d50a7fdab3452"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests/bin/Debug/net11.0/TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests.dll",
+      "Bytes": 24576,
+      "Sha256": "9f18a35e1711678373cebe25283078295dddad6c7cff6a2bb36cea140f7a527c"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests/bin/Debug/net11.0/TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests.pdb",
+      "Bytes": 19184,
+      "Sha256": "f2c3221c3d1b55342ab085553a06ee27447186692f6bf1bba99c9129213633a7"
+    }
+  ],
+  "DevelopmentStarted": false,
+  "LifecycleTestsRun": false,
+  "DatabaseAccessed": false,
+  "HistoryPrepared": false,
+  "StrategyReplayAdded": false,
+  "TradingAuthorized": false,
+  "FullLifecycleQualified": false,
+  "DotNet": "11.0.101",
+  "Python": "Python 3.15.3",
+  "SchemaTool": "jsonschema==4.25.1",
+  "FocusedTestResult": {
+    "Path": ".artifacts/sp02/test-results/sp02-final.trx",
+    "Bytes": 33250,
+    "Sha256": "0150e8f70a865e02f545a3fea517ac84624a33cea5d9edd92bb3471a2b0191f5"
+  },
+  "preservation-verification.json": "a9e215369eebfe751076a4304ad6de2e9cd5d2f0ea4503b97ff8331e571d36f6",
+  "schema-verification.json": "ed55199d61d4153d72b9e532b89fd4849abd2a996a3cea260437e374450c5702",
+  "materialization.json": "341b6d3a275143146aed7272affa795f1c2149e446d4b426c3fec2b4fa3f7942"
+}

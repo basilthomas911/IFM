@@ -1,0 +1,15 @@
+# Morning Bull dual stop: entry trade locked threshold
+
+The user explicitly selected the entry trade's locked wave threshold as the dual-stop distance. This supersedes the distance basis of the earlier selected Morning Bull completed-five-minute fill-ATR variant. Preserve that original policy, research, packages, checkpoints, fixtures and results unchanged.
+
+New policy: `MorningBull.DualExtension.EntryTradeLockedThreshold.FullExtremeField.v2`.
+
+Read the exact `Wave.LockedThreshold` carried by the original committed entry proposal/snapshot and freeze its normal tick-rounded executable distance at the actual fill. The Morning Bull wave calculation currently uses `max(five-minute ATR(14), 10 points)` when forming the wave. Do not recompute from current ATR, a later wave or the first extension. Keep existing threshold rounding, cost model, entry/risk/financial checks, native field provenance and session cutoff.
+
+Before the first upward overshoot-extended event, retain the original full-threshold trail. At activation and each subsequent genuine strategy extreme-field update, use the highest established anchor and ratchet the active stop to the maximum of the prior active stop, commission-covered entry floor and anchor minus the frozen entry distance. Lower field observations must not lower the stop. Evaluate the stop on each normal eligible price observation; an extension event alone does not close the trade.
+
+The new version carries explicit frozen-entry identities, threshold/distance and declared full costs. It must not call the independent fill-ATR lookup or fabricate indicator receipts. Legacy ATR-policy decoding and behavior remain available under the old version. Recovery must reject changed entry identities, basis, threshold/distance or costs.
+
+Qualification target: a new controlled Morning Bull profitable lifecycle through the existing C# workflow, normal risk, single actor and emulator. Preserve entry 6002.25 and first extension 6010.25. With frozen distance 10 and $2 round-trip fees, the cost-covered floor is 6002.50. The original first pullback to 6010 must remain open. Genuine later extreme-field advances must ratchet the stop upward, survive intermediate pullbacks, then close normally at a declared final breach/touch. Expected outcomes stay outside runtime inputs; report actual fills/accounting and a stop trace reconstructed read-only from the actual committed proposal, fill and original source frames.
+
+No claim that earlier two-year research statistics qualify this new variant. A controlled lifecycle proves the exercised behavior and financial plumbing, not historical profitability or robustness. DR1/SB1 remain frozen and Development remains stopped. Scope and financial release remain governed by the existing implementation plan. Whole-package completion remains 13/20 (65%); no new lifecycle result is claimed by this decision record.

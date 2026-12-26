@@ -1,0 +1,67 @@
+{
+  "Schema": "IFM.SnapshotPlan.SP00SP01.ObservedEvidence.v1",
+  "CapturedAtUtc": "2026-12-19T01:05:36.4071684Z",
+  "DevelopmentShutdown": {
+    "RequestedByUser": true,
+    "RemainingApplicationProcesses": [],
+    "Method": "Existing manager named pipe shutdown",
+    "Stopped": true,
+    "ForcedTermination": false
+  },
+  "Actions": {
+    "ApplicationCodeChanged": false,
+    "DocumentationOnlyExceptAuthorizedGracefulShutdown": true,
+    "BuildsRun": false,
+    "TestsRun": false,
+    "DatabaseQueriesOrWrites": false,
+    "DockerChanged": false,
+    "FullLifecycleRun": false
+  },
+  "DR1": {
+    "TrackedStatus": "Clean",
+    "RuntimeQualification": "NotExecuted",
+    "SourceMismatches": 0,
+    "Commit": "9d002d5b56ec58fd5af4730391cb492cd82e1107",
+    "FreshReadOnlyVerificationBy": "dr1_inventory subagent",
+    "ReferenceId": "DR1-faa42a0360e0",
+    "PackageRoles": 11,
+    "OriginalPendingSourceFilesChecked": 43,
+    "SourceMissingOrReadErrors": 0,
+    "PackageMismatches": 0,
+    "OriginalPendingSourceMismatches": 0,
+    "Root": "C:/Users/basil/.codex/worktrees/ifm-dr1/ifm",
+    "SourceFilesChecked": 18293,
+    "PackageManifestSha256": "bcfee99230fbde89feaf52d59e4dcf6a6b239b766c04195e56044ace39943741",
+    "PackageFilesChecked": 1161
+  },
+  "SDK": {
+    "WorkerReceipt": {
+      "Status": "Passed",
+      "Scope": "WorkerComponentsOnly",
+      "Passed": 29,
+      "SelectedOwners": 13,
+      "NormalApplicationStarted": false,
+      "FullLifecycleExecuted": false,
+      "HistoryRequalified": false,
+      "BootstrapPackageReady": false
+    },
+    "FreshReadOnlyVerificationBy": "harness_inventory subagent",
+    "EvidenceFiles": 12,
+    "Mismatches": 0,
+    "OwnerBinaries": 4,
+    "ManifestSha256": "0fac30e29b87cc9e01dbfd45dfdc52f460bd740a1c4c58ea04093bde131bf7d4",
+    "SourceFiles": 365,
+    "Manifest": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1-blockers\\ifm\\.artifacts\\w10a\\evidence\\nats-sdk-final-source-evidence-closure-v1.json",
+    "ControllerReceipt": {
+      "Status": "Passed",
+      "Scope": "HostComponentsOnly",
+      "Passed": 29,
+      "HostSha256": "339fd50a24831cd14d58b83da3ac074f6701e2e640dd3c8469f10cd5aa43eb74",
+      "VerifiedDependencies": 6,
+      "NormalApplicationStarted": false,
+      "FullLifecycleExecuted": false,
+      "BootstrapPackageReady": false
+    },
+    "Scope": "SelectedDailyFuturesCSharpSdkOnly"
+  }
+}

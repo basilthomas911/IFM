@@ -1,0 +1,13 @@
+{
+  "Schema": "IFM.SP08.PrivateAuditDatabaseReceipt.v1",
+  "CapturedAtUtc": "2026-12-19T16:47:13.0610872Z",
+  "ContainerId": "aaf7a4aa0b21b406f836fb584dc0a727e67a230b9e50dbc3a0edc33999aaeeac",
+  "Database": "ifm_sp08_3763abebb459415a956dd7cd5098b2c3",
+  "Created": true,
+  "TestExitCode": 0,
+  "Retired": true,
+  "ApplicationDatabasesTargeted": false,
+  "DevelopmentStarted": false,
+  "FullLifecycleTestsRun": false,
+  "FinancialActions": false
+}

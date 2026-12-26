@@ -1,0 +1,30 @@
+{
+  "Schema": "IFM.SB1.EguiBuild.v1",
+  "Toolchain": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "Target": "x86_64-pc-windows-msvc",
+  "Profile": "development",
+  "Locked": true,
+  "StaticCrtFlag": true,
+  "ExitCode": 0,
+  "PackageAuditExitCode": 0,
+  "ApplicationStarted": false,
+  "TestsRun": false,
+  "PackageRoot": ".artifacts/standalone-rust-ui/app",
+  "Files": [
+    {
+      "Path": "ifm_ui_egui.pdb",
+      "Bytes": 418369536,
+      "Sha256": "d087074e7e43d2aacb0af282adb0e7668d22380cf10a4ef322fe2f5999fc264b"
+    },
+    {
+      "Path": "package-audit.json",
+      "Bytes": 796,
+      "Sha256": "a6200f6709d97008ebe7891f90976202a75d2853b682d1b8635f70c8838087b6"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Rust.eGui.exe",
+      "Bytes": 50189312,
+      "Sha256": "74111982380af2a9d5636b0817afd6bef68c56590ae0c6dc111b181575e88700"
+    }
+  ]
+}

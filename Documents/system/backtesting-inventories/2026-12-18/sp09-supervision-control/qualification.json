@@ -1,0 +1,44 @@
+{
+  "Schema": "IFM.SP09.RootComponentQualification.v1",
+  "Verdict": "PassedSupportedNonFinancialComponentScope",
+  "CompletedPackages": 11,
+  "TotalPackages": 20,
+  "Percent": 55,
+  "IndependentExactPins": 3597,
+  "RetainedHistoricalPins": 6,
+  "UnresolvedPins": 0,
+  "VerificationPath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp09-closure-draft-v1\\verification.json",
+  "VerificationSha256": "8e8225ee8e8fda8f131293d82e62d4e9c0474f931463ae58690ba3e9428b5a27",
+  "IndependentSourceReceiptSha256": "218ca35044636aff2403e1ae33b521d3233223516f3599cfb26925a056fc2f45",
+  "SDKChecks": 25,
+  "PhysicalSupervisionChecks": 23,
+  "AuthenticatedProcessScopeChecks": 20,
+  "ResourceChecks": 71,
+  "PrivateResourceChecks": 14,
+  "ActualBindingChecks": 18,
+  "ActualControllerGuardChecks": 26,
+  "ActualObserverChecks": 34,
+  "ComparisonObserverChecks": 6,
+  "ActualStaticProfilePairings": 3,
+  "MixedProfileRejection": true,
+  "UnknownVersionRejection": true,
+  "ActualPgDescendantMembershipQualified": true,
+  "BootstrapAccepted": false,
+  "StrategyInvocations": 0,
+  "ResearchInvocations": 0,
+  "FinancialLifecycles": 0,
+  "DevelopmentStarted": false,
+  "SupportedProfiles": [
+    "SnapshotDecision",
+    "StatefulSnapshotSequence",
+    "SnapshotWorkflowResearchComparison"
+  ],
+  "RestrictedProfiles": [
+    "FeedIntegration driver required under SP16",
+    "ApplicationLifecycle clock/fill-monitor adapters required under SP12"
+  ],
+  "PreservedBaselines": [
+    "DR1",
+    "SB1"
+  ]
+}

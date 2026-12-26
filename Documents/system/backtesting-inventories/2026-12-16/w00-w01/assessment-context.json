@@ -1,0 +1,13 @@
+{
+  "Version": 1,
+  "CapturedAtUtc": "2026-12-16T19:50:02.150300+00:00",
+  "Mode": "ReadOnlyStaticInspection_NoApplicationExecution",
+  "Repository": "C:\\repos\\IFM",
+  "Branch": "main",
+  "Head": "5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+  "HeadTree": "c96da26f5ef4861fdcd5c906e81495a135c0042f",
+  "NonDocumentationFiles": 43,
+  "NoBuildOrTests": true,
+  "NoCodeChanges": true,
+  "Acceptance": "CandidateOnly_RuntimeAndSourceToArtifactLimitsMustRemainExplicit"
+}

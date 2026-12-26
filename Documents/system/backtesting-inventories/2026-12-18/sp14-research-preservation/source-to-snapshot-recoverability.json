@@ -1,0 +1,2329 @@
+{
+  "Schema": "IFM.LegacyResearch.SnapshotFieldRecoverability.v1",
+  "ResearchExecuted": false,
+  "ParityClaim": false,
+  "DefaultDisposition": "ExplicitAbsence; never fabricatedReady/Clear/Accepted",
+  "Rows": [
+    {
+      "Field": "EsDailyObservationCut.SignalCreatedNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Original ns/row in raw12 or tickCSV and detector code. Legacy SignalRow does not automatically prove native ordinal or original ITI creation time.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyObservationCut.ExchangeEventNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Original ns/row in raw12 or tickCSV and detector code. Legacy SignalRow does not automatically prove native ordinal or original ITI creation time.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyObservationCut.OriginalCreatedOnNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyObservationCut.GeneratedNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyObservationCut.ReceivedNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "TickCSV retains receive_ns/sequence on declared CSV lineage only. Raw12 contains ns/q only. Original ITI receipt/publication/capture/knowledge cut is absent.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyObservationCut.CapturedNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyObservationCut.KnowledgeCutNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyObservationCut.SourceEpoch",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyObservationCut.SourceOrdinal",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Original ns/row in raw12 or tickCSV and detector code. Legacy SignalRow does not automatically prove native ordinal or original ITI creation time.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyObservationCut.ProviderSequence",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "TickCSV retains receive_ns/sequence on declared CSV lineage only. Raw12 contains ns/q only. Original ITI receipt/publication/capture/knowledge cut is absent.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyObservationCut.SessionRevision",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyObservationCut.ClockDomain",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.SourceId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.SourceVersion",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.EventId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.StreamId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.StreamRevision",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.LogId",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.SourceEpoch",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.SourceOrdinal",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.EventNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.ObservedNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.CalculatedNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.AvailableNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.KnownThroughNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.KnownThroughOrdinal",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.ClockDomain",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.PayloadSha256",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.LineageSha256",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySourceReceipt.ManifestId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyInstrumentSession.Contract",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ObservedLegacyPlan",
+      "SourceEvidence": "Exact Contract/Date/Calendar in preserved plans.json; no historical reference receipt implied.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyInstrumentSession.RolloverReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyInstrumentSession.RolloverEffectiveNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyInstrumentSession.ValueDate",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ObservedLegacyPlan",
+      "SourceEvidence": "Exact Contract/Date/Calendar in preserved plans.json; no historical reference receipt implied.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyInstrumentSession.CalendarId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Frozen Calendar masks plus America/New_York/earlyclose/cutoff/window code; historical published calendar receipt absent.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyInstrumentSession.CalendarVersion",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyInstrumentSession.ExchangeTimezone",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Frozen Calendar masks plus America/New_York/earlyclose/cutoff/window code; historical published calendar receipt absent.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyInstrumentSession.RthStartNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Frozen Calendar masks plus America/New_York/earlyclose/cutoff/window code; historical published calendar receipt absent.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyInstrumentSession.RthEndNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyInstrumentSession.IsTradingSession",
+      "DeclaredType": "EsDailyField<EsDailyFlag>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Frozen Calendar masks plus America/New_York/earlyclose/cutoff/window code; historical published calendar receipt absent.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyInstrumentSession.IsHoliday",
+      "DeclaredType": "EsDailyField<EsDailyFlag>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyInstrumentSession.IsShortened",
+      "DeclaredType": "EsDailyField<EsDailyFlag>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Frozen Calendar masks plus America/New_York/earlyclose/cutoff/window code; historical published calendar receipt absent.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyInstrumentSession.Windows",
+      "DeclaredType": "EsDailyField<EsDailyWindowRoster>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Frozen Calendar masks plus America/New_York/earlyclose/cutoff/window code; historical published calendar receipt absent.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyInstrumentSession.FlattenNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Frozen Calendar masks plus America/New_York/earlyclose/cutoff/window code; historical published calendar receipt absent.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyInstrumentSession.TickSize",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen legacy ES quartertick/USDperpoint50/USD assumptions, not historical instrument publication.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyInstrumentSession.Multiplier",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen legacy ES quartertick/USDperpoint50/USD assumptions, not historical instrument publication.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyInstrumentSession.Currency",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen legacy ES quartertick/USDperpoint50/USD assumptions, not historical instrument publication.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWindow.WindowId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWindow.StartNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWindow.EndNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyTrigger.PublicationId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyTrigger.PublicationKind",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyTrigger.CorrelationId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyTrigger.CausationId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyTrigger.Price",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyTrigger.Size",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyTrigger.Mode",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyTrigger.Trend",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyTrigger.SourceId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyTrigger.DatasetId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyTrigger.PublisherId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyTrigger.PayloadSha256",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyTrigger.CheckpointReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyEventFact.ObservationId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyEventFact.SourceOrdinal",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyEventFact.EventNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyEventFact.Price",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWaveFacts.ClockId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWaveFacts.DetectorPolicyId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWaveFacts.CheckpointId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWaveFacts.WaveId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWaveFacts.Direction",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWaveFacts.Dc",
+      "DeclaredType": "EsDailyField<EsDailyEventFact>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWaveFacts.LockedThreshold",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWaveFacts.DcInRth",
+      "DeclaredType": "EsDailyField<EsDailyFlag>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWaveFacts.Replacement",
+      "DeclaredType": "EsDailyField<EsDailyEventFact>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWaveFacts.First15Crossing",
+      "DeclaredType": "EsDailyField<EsDailyEventFact>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWaveFacts.First25Crossing",
+      "DeclaredType": "EsDailyField<EsDailyEventFact>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWaveFacts.FirstHalfCrossing",
+      "DeclaredType": "EsDailyField<EsDailyEventFact>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWaveFacts.FirstExtension",
+      "DeclaredType": "EsDailyField<EsDailyEventFact>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWaveFacts.FirstStrictAboveFullThreshold",
+      "DeclaredType": "EsDailyField<EsDailyEventFact>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyWaveFacts.KnownThrough",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyIndicatorFacts.Ema20",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyIndicatorFacts.Ema50",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyIndicatorFacts.Ema200",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyIndicatorFacts.Atr14",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyIndicatorFacts.CohortId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyIndicatorFacts.IntervalNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyIndicatorFacts.BarEndNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyIndicatorFacts.PublishedNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyIndicatorFacts.ObservedNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyIndicatorFacts.AvailableNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyIndicatorFacts.Warm",
+      "DeclaredType": "EsDailyField<EsDailyFlag>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyIndicatorFacts.Valid",
+      "DeclaredType": "EsDailyField<EsDailyFlag>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyIndicatorFacts.CompletionPolicyId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyIndicatorFacts.EmaReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyIndicatorFacts.AtrReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMorningBullFeatures.PrecedingDownDc",
+      "DeclaredType": "EsDailyField<EsDailyEventFact>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMorningBullFeatures.AtrRatio",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMorningBullFeatures.ReversalEfficiency",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMorningBullFeatures.VwapDistanceT",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMorningBullFeatures.RthReturnT",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMorningBullFeatures.First15DownsideT",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMorningBullFeatures.Derivation",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.ForecastMonth",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.HistoryStartDate",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.HistoryEndDateExclusive",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.ExpectedSessions",
+      "DeclaredType": "EsDailyField<EsDailySessionRoster>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.EligibleSessions",
+      "DeclaredType": "EsDailyField<EsDailySessionRoster>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.AtrQ40",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.EfficiencyQ40",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.VwapQ80",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.RthReturnQ80",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.DownsideQ60",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.AtrSamples",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.EfficiencySamples",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.VwapSamples",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.RthReturnSamples",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.DownsideSamples",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.SourceMaximumNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.CalculationReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.PublicationReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.Manifest",
+      "DeclaredType": "EsDailyField<EsDailyPreparationManifest>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.EffectivityStartNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyGuardManifest.EffectivityEndNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySessionSummary.ValueDate",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySessionSummary.SessionId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySessionSummary.Eligible",
+      "DeclaredType": "EsDailyField<EsDailyFlag>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySessionSummary.Complete",
+      "DeclaredType": "EsDailyField<EsDailyFlag>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySessionSummary.ResolvedWaves",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySessionSummary.FailedWaves",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailySessionSummary.Receipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyH2Manifest.ClockId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyH2Manifest.Direction",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyH2Manifest.ExpectedSessions",
+      "DeclaredType": "EsDailyField<EsDailySessionRoster>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyH2Manifest.EligibleSessions",
+      "DeclaredType": "EsDailyField<EsDailySessionRoster>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyH2Manifest.ResolvedWaves",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyH2Manifest.FailedWaves",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyH2Manifest.FailureSeverity",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyH2Manifest.MaximumSourceNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyH2Manifest.CompletionReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyH2Manifest.Manifest",
+      "DeclaredType": "EsDailyField<EsDailyPreparationManifest>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPressureFacts.RecentStartExclusiveNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPressureFacts.RecentEndInclusiveNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPressureFacts.BaselineStartExclusiveNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPressureFacts.BaselineEndInclusiveNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPressureFacts.RecentVolume",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPressureFacts.BaselineVolume",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPressureFacts.BaselineUsableSeconds",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPressureFacts.Activity",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPressureFacts.Efficiency",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPressureFacts.GapThresholdSeconds",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPressureFacts.GapVolume",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPressureFacts.GapVolumeShare",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPressureFacts.Qualification",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPressureFacts.FallbackReason",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPressureFacts.MaximumSourceNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPressureFacts.Receipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Preserved plans/raw12/tickCSV/barDBN/warmup and frozen detector/runner source. Saved extracted/folds/filter-decisions are independent diagnostics; never seed from expected trades. Causal roster, initialization, first-event and physical availability require qualification.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.Bid",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.Ask",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.BidSize",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.AskSize",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.Spread",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.LastTrade",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "TickCSV has event_ns/receive_ns/sequence/price/size/instrument/publisher/flags/action; raw12 has ns/q only. Event time cannot fabricate receipt availability.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.LastTradeSize",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.QuoteReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.TradeReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "TickCSV has event_ns/receive_ns/sequence/price/size/instrument/publisher/flags/action; raw12 has ns/q only. Event time cannot fabricate receipt availability.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.FeedGeneration",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.FeedContinuous",
+      "DeclaredType": "EsDailyField<EsDailyFlag>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.FeedHealthy",
+      "DeclaredType": "EsDailyField<EsDailyFlag>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.FeedReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.CurrentIndicators",
+      "DeclaredType": "EsDailyField<EsDailyIndicatorFacts>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.EconomicEvents",
+      "DeclaredType": "EsDailyField<EsDailyEconomicEventRoster>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.EventCoverageStartNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.EventCoverageEndNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMarketFacts.EventCoverageReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyEconomicEvent.EventId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyEconomicEvent.StartNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyEconomicEvent.EndNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyEconomicEvent.Kind",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyEconomicEvent.Severity",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyEconomicEvent.Receipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.BundleId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.PolicyId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.PolicyVersion",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.ContentSha256",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.Enabled",
+      "DeclaredType": "EsDailyField<EsDailyFlag>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.EffectiveStartNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.EffectiveEndNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.SignalMaximumAge",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.QuoteMaximumAge",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.LastTradeMaximumAge",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.FeedStatusMaximumAge",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.FutureClockSkew",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.CompletedCohortPolicy",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.CalendarCoveragePolicy",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.CoverageLimits",
+      "DeclaredType": "EsDailyField<EsDailyPolicyScalars>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.CostSettings",
+      "DeclaredType": "EsDailyField<EsDailyPolicyScalars>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.RiskSettings",
+      "DeclaredType": "EsDailyField<EsDailyPolicyScalars>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.FundingSettings",
+      "DeclaredType": "EsDailyField<EsDailyPolicyScalars>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.QuantitySettings",
+      "DeclaredType": "EsDailyField<EsDailyPolicyScalars>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.ConstructionSettings",
+      "DeclaredType": "EsDailyField<EsDailyPolicyScalars>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.PricingSettings",
+      "DeclaredType": "EsDailyField<EsDailyPolicyScalars>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.RoundingSettings",
+      "DeclaredType": "EsDailyField<EsDailyPolicyScalars>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.GuardApplicability",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.PressureApplicability",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.ConstructionPolicy",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.PricingPolicy",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.RoundingPolicy",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.CostPolicy",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.RiskPolicy",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.FundingPolicy",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.QuantityPolicy",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.MinimumMarginPerContract",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.RequiredCapitalPerContract",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.MaximumQuantity",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.RiskLimit",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyResolvedConfiguration.PublicationReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyCatalogAssignment.StrategyId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyCatalogAssignment.DeploymentId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyCatalogAssignment.VariantId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyCatalogAssignment.ProductId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyCatalogAssignment.CapabilityVersion",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyCatalogAssignment.CapabilitySha256",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyCatalogAssignment.AssignmentScope",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyCatalogAssignment.AssignmentRevision",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyCatalogAssignment.EffectiveStartNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyCatalogAssignment.EffectiveEndNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyCatalogAssignment.PermittedWaveRegime",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyCatalogAssignment.PermittedOrderBias",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyCatalogAssignment.EsPermitted",
+      "DeclaredType": "EsDailyField<EsDailyFlag>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyCatalogAssignment.FuturesPermitted",
+      "DeclaredType": "EsDailyField<EsDailyFlag>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyCatalogAssignment.MaximumQuantity",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyCatalogAssignment.Receipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen historical strategy/threshold/cost/calibration code and folds; current published workflow/catalog/risk/funding/activation receipts not captured.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.PreparationId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.Kind",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.State",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.TargetMonth",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.TargetSession",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.AlgorithmId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.AlgorithmVersion",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.QuantileConvention",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.SchemaVersion",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.ContentSha256",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.LineageSha256",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.SourceCutoffNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.MaximumSourceNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.ExpectedSessions",
+      "DeclaredType": "EsDailyField<EsDailySessionRoster>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.EligibleSessions",
+      "DeclaredType": "EsDailyField<EsDailySessionRoster>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.SampleCounts",
+      "DeclaredType": "EsDailyField<EsDailyPolicyScalars>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.CalculationReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.PublicationReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPreparationManifest.AvailableNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFinancialObservation.AccountId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFinancialObservation.OwnerId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFinancialObservation.OwnerRevision",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFinancialObservation.Cash",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFinancialObservation.AvailableCapital",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFinancialObservation.Exposure",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFinancialObservation.Positions",
+      "DeclaredType": "EsDailyField<EsDailyPolicyScalars>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFinancialObservation.PendingOpenings",
+      "DeclaredType": "EsDailyField<EsDailyPolicyScalars>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFinancialObservation.Limits",
+      "DeclaredType": "EsDailyField<EsDailyPolicyScalars>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFinancialObservation.Usage",
+      "DeclaredType": "EsDailyField<EsDailyPolicyScalars>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFinancialObservation.AssignmentState",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFinancialObservation.GrantId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFinancialObservation.GrantRevision",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFinancialObservation.ObservedNs",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFinancialObservation.Receipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPriorContext.OpportunityKey",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPriorContext.KnownConsumed",
+      "DeclaredType": "EsDailyField<EsDailyFlag>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPriorContext.ConsumptionReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPriorContext.Predecessors",
+      "DeclaredType": "EsDailyField<EsDailyResultReferences>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyPriorContext.GroupContextSha256",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No real account/grant/revision/journal or canonical new consumption receipt captured. capacity.json verifies legacy oneES arbitration only, not financial authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProvenance.Classification",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProvenance.SourceModelId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProvenance.SourceModelVersion",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProvenance.DerivationId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProvenance.SourceSegments",
+      "DeclaredType": "EsDailyField<EsDailyManifestReferences>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProvenance.Receipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Archived source identity/plan fences/rosters/calibration can establish preserved lineage; new publication requires independent builder and explicit knowledge/effectivity.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProtectionPolicy.InstructionId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen protocol/run/native code defines fullT/DD2000/midpoint/15trail/targets/cutoff/costs; requires named independent research model, not real broker capability receipt.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProtectionPolicy.TrailRule",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen protocol/run/native code defines fullT/DD2000/midpoint/15trail/targets/cutoff/costs; requires named independent research model, not real broker capability receipt.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProtectionPolicy.TrailDistance",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen protocol/run/native code defines fullT/DD2000/midpoint/15trail/targets/cutoff/costs; requires named independent research model, not real broker capability receipt.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProtectionPolicy.TrailRoundingRule",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen protocol/run/native code defines fullT/DD2000/midpoint/15trail/targets/cutoff/costs; requires named independent research model, not real broker capability receipt.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProtectionPolicy.NormalExitRule",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen protocol/run/native code defines fullT/DD2000/midpoint/15trail/targets/cutoff/costs; requires named independent research model, not real broker capability receipt.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProtectionPolicy.SignalProtectionReference",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen protocol/run/native code defines fullT/DD2000/midpoint/15trail/targets/cutoff/costs; requires named independent research model, not real broker capability receipt.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProtectionPolicy.TargetRule",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen protocol/run/native code defines fullT/DD2000/midpoint/15trail/targets/cutoff/costs; requires named independent research model, not real broker capability receipt.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProtectionPolicy.LogicalTarget",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen protocol/run/native code defines fullT/DD2000/midpoint/15trail/targets/cutoff/costs; requires named independent research model, not real broker capability receipt.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProtectionPolicy.ExecutableTargetTicks",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen protocol/run/native code defines fullT/DD2000/midpoint/15trail/targets/cutoff/costs; requires named independent research model, not real broker capability receipt.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProtectionPolicy.ExecutableTargetPrice",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen protocol/run/native code defines fullT/DD2000/midpoint/15trail/targets/cutoff/costs; requires named independent research model, not real broker capability receipt.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProtectionPolicy.DrawdownAmount",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen protocol/run/native code defines fullT/DD2000/midpoint/15trail/targets/cutoff/costs; requires named independent research model, not real broker capability receipt.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProtectionPolicy.OpeningCostTreatment",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen protocol/run/native code defines fullT/DD2000/midpoint/15trail/targets/cutoff/costs; requires named independent research model, not real broker capability receipt.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyProtectionPolicy.CapabilityReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "DeclaredIndependentModelRequired",
+      "SourceEvidence": "Frozen protocol/run/native code defines fullT/DD2000/midpoint/15trail/targets/cutoff/costs; requires named independent research model, not real broker capability receipt.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMorningBullPayload.Wave",
+      "DeclaredType": "EsDailyField<EsDailyWaveFacts>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMorningBullPayload.Features",
+      "DeclaredType": "EsDailyField<EsDailyMorningBullFeatures>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMorningBullPayload.Guard",
+      "DeclaredType": "EsDailyField<EsDailyGuardManifest>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMorningBullPayload.Pressure",
+      "DeclaredType": "EsDailyField<EsDailyPressureFacts>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMorningBullPayload.History",
+      "DeclaredType": "EsDailyField<EsDailyH2Manifest>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMorningBullPayload.Protection",
+      "DeclaredType": "EsDailyField<EsDailyProtectionPolicy>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMorningBearPayload.Wave",
+      "DeclaredType": "EsDailyField<EsDailyWaveFacts>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMorningBearPayload.SignalIndicators",
+      "DeclaredType": "EsDailyField<EsDailyIndicatorFacts>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyMorningBearPayload.Protection",
+      "DeclaredType": "EsDailyField<EsDailyProtectionPolicy>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyAfternoonBullFadePayload.Wave",
+      "DeclaredType": "EsDailyField<EsDailyWaveFacts>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyAfternoonBullFadePayload.Pressure",
+      "DeclaredType": "EsDailyField<EsDailyPressureFacts>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyAfternoonBullFadePayload.History",
+      "DeclaredType": "EsDailyField<EsDailyH2Manifest>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyAfternoonBullFadePayload.Protection",
+      "DeclaredType": "EsDailyField<EsDailyProtectionPolicy>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyAfternoonBearExtensionPayload.Wave",
+      "DeclaredType": "EsDailyField<EsDailyWaveFacts>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyAfternoonBearExtensionPayload.Pressure",
+      "DeclaredType": "EsDailyField<EsDailyPressureFacts>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyAfternoonBearExtensionPayload.History",
+      "DeclaredType": "EsDailyField<EsDailyH2Manifest>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyAfternoonBearExtensionPayload.OriginalEventWindow",
+      "DeclaredType": "EsDailyField<EsDailyWindow>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyAfternoonBearExtensionPayload.Protection",
+      "DeclaredType": "EsDailyField<EsDailyProtectionPolicy>",
+      "Disposition": "CausalDerivationPendingQualification",
+      "SourceEvidence": "Combine strategy-specific independently observed/derived/modelled/absent sections; no accepted reference trade as snapshot seed.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFillBoundMonitoringContext.OpeningSnapshotId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFillBoundMonitoringContext.OpeningInstructionId",
+      "DeclaredType": "EsDailyField<string>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFillBoundMonitoringContext.ActualOrderReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFillBoundMonitoringContext.ActualFillReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFillBoundMonitoringContext.ActualFillPrice",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFillBoundMonitoringContext.ActualFillQuantity",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFillBoundMonitoringContext.ActualOpeningFees",
+      "DeclaredType": "EsDailyField<EsDailyNumber>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFillBoundMonitoringContext.PositionReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFillBoundMonitoringContext.ProtectionReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFillBoundMonitoringContext.LaterObservation",
+      "DeclaredType": "EsDailyField<EsDailyEventFact>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFillBoundMonitoringContext.NativeExtension",
+      "DeclaredType": "EsDailyField<EsDailyEventFact>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFillBoundMonitoringContext.Quote",
+      "DeclaredType": "EsDailyField<EsDailyMarketFacts>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFillBoundMonitoringContext.FlattenReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFillBoundMonitoringContext.ClosingReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "EsDailyFillBoundMonitoringContext.CashJournalReceipt",
+      "DeclaredType": "EsDailyField<EsDailySourceReceipt>",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No preserved legacy source establishes this redesigned field.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "Extensions.ES.Daily.CapturedRiskSizingAuthority.v1",
+      "DeclaredType": "KnownCanonicalExtension",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "No historical financialbook/limits/usage/account/authority revision/grant receipts. New controlled research inputs require independent named model and cannot claim recorded authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "Extensions.ES.Daily.ResolvedRiskPolicy.v1",
+      "DeclaredType": "KnownCanonicalExtension",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "Legacy cost/oneES logic is frozen code, not current published RiskParameterSet. Exact stop-risk/funding policy changes must be classified separately.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "Extensions.ES.Daily.ResolvedFundingRecipe.v1",
+      "DeclaredType": "KnownCanonicalExtension",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "Explicit candidate25kminimum/50kallocation is current user/spec data, not historical source authority.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "Extensions.ES.Daily.ResolvedPortfolioParameters.v1",
+      "DeclaredType": "KnownCanonicalExtension",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "Historical oneES portfolio arbitration does not establish current portfolio/fund/account/singleactor execution publication.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "Extensions.ES.Daily.ResolvedProduct.v1",
+      "DeclaredType": "KnownCanonicalExtension",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "Legacy ES tick/multiplier/currency assumptions may be independently modelled; historical catalog/publication references absent.",
+      "Qualification": "NotQualifiedForScope"
+    },
+    {
+      "Field": "Extensions.ES.Daily.ResolvedMarketCalculationPolicy.v1",
+      "DeclaredType": "KnownCanonicalExtension",
+      "Disposition": "ExplicitAbsence",
+      "SourceEvidence": "Current same-C# implementation provenance is newly pinned candidate code. Legacy research did not record DailyFuturesGate.v3 publication/config provenance.",
+      "Qualification": "NotQualifiedForScope"
+    }
+  ],
+  "CandidateSnapshotSchema": {
+    "Path": "TomasAI.IFM.Application.Contracts.Trade\\Strategy\\Workflow\\IntrinsicTime\\EsDaily\\Snapshots\\EsDailySnapshotFacts.cs",
+    "Sha256": "6c330cf8413964771b19ea5c2817b9a81ecb48b6089fcd3b0267bd2a74b4323f"
+  }
+}

@@ -22,7 +22,7 @@ public static class BacktestingChartComposition
     /// It cannot borrow the actor writer pool or commit accidental mutations.</summary>
     public static IBacktestingChartProjectionReader CreateReader(IServiceProvider provider, ReplayTimeProvider clock,
         ReplayPortfolioFinancialBaselineRecipe recipe, DateOnly firstDate, Func<FrameworkAccountSnapshot> broker,
-        Func<BacktestingChartReadContext?> currentSession)
+        Func<BacktestingChartReadContext?> currentSession,ReplayVxRecording? vxHistory=null)
     {
         var original = provider.GetRequiredService<IDbConnectionSettings>();
         var connection = new NpgsqlConnectionStringBuilder(original[MarketDataDbContext.MarketDataDbConnection].ConnectionString)
@@ -57,6 +57,8 @@ public static class BacktestingChartComposition
                 && candidate.ValueDate == TomasAI.IFM.Domain.MarketData.Shared.FuturesTradingValueDate.GetOperational(actualEnd);
             return observation with { CurrentSession = Matches(before) && Matches(after) && observation.AsOfUtc <= actualEnd
                 ? after! with { LogicalUtc = actualEnd } : null };
-        }, finance.ResetHistory);
+        }, finance.ResetHistory,(contract,date) => provider.GetRequiredService<SimpleInjector.Container>()
+            .GetInstance<TomasAI.IFM.Application.MarketData.MarketOutlook.IMarketOutlookHotCache>()
+            .TryGetCurrent(new(contract,date),out var outlook) ? outlook : null,vxHistory);
     }
 }

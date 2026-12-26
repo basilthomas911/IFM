@@ -1,0 +1,373 @@
+{
+  "Version": 1,
+  "Status": "W01ContractInventory_NotW02SchemaOrResolvedCase",
+  "Inputs": [
+    {
+      "Id": "IN-01",
+      "Name": "Published configuration",
+      "Adapter": "AD-01",
+      "RequiredFields": [
+        "ComponentCode, SetId, Version, PayloadSha256, codec/schema, publication/effective time",
+        "Assignment scope/consumer/horizon, assignment revision, enabled/application policy",
+        "Startup plan/run and applied generations; exact profile/template identity"
+      ],
+      "NormalConsumer": "configuration APIs + IParameterRuntimeSnapshot; normal publication/assignment projection",
+      "Readiness": "Prepared generations match authored references at logical cut; missing/ambiguous/disabled assignment fails closed",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Contracts.Reference/ParameterSets/Models/IParameterRuntimeSnapshot.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Contracts.Reference\\ParameterSets\\Models\\IParameterRuntimeSnapshot.cs",
+          "Line": 1,
+          "Sha256": "d65817677dce4a9ca9533777b439c7d758f903d3d24c4ce7de2dfe34ac017bb0"
+        },
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Runtime/WorkflowInputPreparationService.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Runtime\\WorkflowInputPreparationService.cs",
+          "Line": 1,
+          "Sha256": "1331b5f1c1ae130be8a5740bcb4f04ec66ad7f8eeb781ec9086ec5b1fe6a7abb"
+        }
+      ],
+      "DataSupplied": false,
+      "CoverageValidated": false
+    },
+    {
+      "Id": "IN-02",
+      "Name": "Session and contract universe",
+      "Adapter": "AD-03",
+      "RequiredFields": [
+        "ValueDate, calendar/timezone/version, UTC session/RTH/maintenance/holiday boundaries",
+        "One quarterly ES plus current and next VX, expiry/on-the-run status at cut",
+        "Domain contract/provider symbol/dataset/instrument/publisher mapping, currency/multiplier/tick/schema/EvidenceId"
+      ],
+      "NormalConsumer": "IMarketSessionCalendar + RequiredFuturesContractSet + normal contract resolver",
+      "Readiness": "Normal ESAndVx requirement and exact discovery/refresh semantics; no current-date lookup",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.MarketData/DataBento/Resiliency/RequiredFuturesContractSet.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.MarketData\\DataBento\\Resiliency\\RequiredFuturesContractSet.cs",
+          "Line": 1,
+          "Sha256": "fef737f5ee39e12a4b944b5e896c2f7f8149ab3d4ce4ae7848c8c3ffa120ab19"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplayFuturesApplicationServices.cs",
+          "Line": 1,
+          "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+        }
+      ],
+      "DataSupplied": false,
+      "CoverageValidated": false
+    },
+    {
+      "Id": "IN-03",
+      "Name": "Executable recorded market events",
+      "Adapter": "AD-04",
+      "RequiredFields": [
+        "ReplayMbp10Archive: SourceId, NativeSource, Path, Bytes, Sha256, CoverageStartUtc, CoverageExclusiveEndUtc",
+        "Original event/receive times and source order/sequence, bid/ask levels and sizes, instrument mapping",
+        "Native replay admission run/generation/worker/frame identity and coverage/gap declarations"
+      ],
+      "NormalConsumer": "Existing native file replay boundary and normal quote/book consumers",
+      "Readiness": "Causal frame consumes ordered originals; missing data cannot fall back live or masquerade as prices from OHLCV",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting/Replay/ReplayMbp10ArchiveSource.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\Replay\\ReplayMbp10ArchiveSource.cs",
+          "Line": 1,
+          "Sha256": "34303eba01aee22cc1fa6dcc46f46ff48b759fad8e47d6120ee6362aeeb44bd2"
+        }
+      ],
+      "DataSupplied": false,
+      "CoverageValidated": false
+    },
+    {
+      "Id": "IN-04",
+      "Name": "Seed and multi-frame history",
+      "Adapter": "AD-05",
+      "RequiredFields": [
+        "ReplayWarmupBarSource: Dataset, SourceSha256, PreparedPath/Length/Sha256, Contract, ProviderSymbol, Instrument, Publisher, CoverageStart/ExclusiveEndUtc, OriginalBarSeconds",
+        "Completed OHLCV and session provenance for every normal requested timeframe/horizon/contract",
+        "Observation-count warmup, historical calculation versions, reuse fingerprint and causal seed cutoff",
+        "Normal stored warmup: FiveMinutes, FifteenMinutes, OneHour, Daily, FourHours; short-frame warmup also FifteenSeconds and OneMinute.",
+        "Band seed path requests 48 valid completed bars; VX band path rejects fewer than 40; structure path requests 21 observations. These are path-specific counts, not a universal sufficient warmup bound.",
+        "EmaStack and normal daily EMA baseline still require their ordinary EMA observation coverage; 133 sessions alone is insufficient proof."
+      ],
+      "NormalConsumer": "Normal historical/seed APIs and actors; existing archive is a bounded partial seam",
+      "Readiness": "EMA200 needs sufficient completed observations per required frame; 133 sessions or six-month duration is not proof. No seed archive is executable tick data.",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting/Replay/ReplayWarmupBarArchive.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\Replay\\ReplayWarmupBarArchive.cs",
+          "Line": 1,
+          "Sha256": "3918e420b05576ae5c9fb2d9516b08ccb07241d3ab17d28998d119e5cd8b8728"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+          "Line": 1,
+          "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+        }
+      ],
+      "DataSupplied": false,
+      "CoverageValidated": false
+    },
+    {
+      "Id": "IN-05",
+      "Name": "Regime and indicator evidence",
+      "Adapter": "AD-06",
+      "RequiredFields": [
+        "Metric, TimeFrame, CalculationConfigurationId, schema/calculation versions and producer identity",
+        "Value, completed-bar/source/produced/available times, market series, stale/missing/gap provenance",
+        "Per-policy required/optional flags, weights, MaximumAgeSeconds, skew and capture-attempt requirements",
+        "Captured default is EmaStack.v1, not the composite classifier; global health/readiness and Outlook still demand their own full normal outputs."
+      ],
+      "NormalConsumer": "Unchanged snapshot factory and normal producer actors, not injected stage success",
+      "Readiness": "EmaStack: Daily->5m, Weekly->4h, Monthly->Daily EMA20/50/200; composite requirements remain separately mandatory, including daily baseline and VXfront.",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/RegimeDiscovery/Model/RegimeDiscoverySnapshotRequestFactory.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\RegimeDiscovery\\Model\\RegimeDiscoverySnapshotRequestFactory.cs",
+          "Line": 1,
+          "Sha256": "f9529815a05beb2504289c5880a7ebdfdb00b4fe068dcdd21310d9722ee2e327"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/Pipeline/RegimeDiscovery/Model/EmaStackRegimePolicy.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Contracts.Trade\\Strategy\\Workflow\\IntrinsicTime\\Pipeline\\RegimeDiscovery\\Model\\EmaStackRegimePolicy.cs",
+          "Line": 1,
+          "Sha256": "a30a98c5a0f6729c1ef65fc45df7a95b213422f8b5f70d0341d685de30f2252d"
+        }
+      ],
+      "DataSupplied": false,
+      "CoverageValidated": false
+    },
+    {
+      "Id": "IN-06",
+      "Name": "Calendar and event-risk data",
+      "Adapter": "AD-07",
+      "RequiredFields": [
+        "Economic calendar event identity, country/currency/impact/category, scheduled time and publication/revision availability",
+        "Lookback/forward coverage and explicit empty-covered intervals",
+        "HighImpactBefore/AfterMinutes and RateDecisionBefore/AfterMinutes from pinned assessment"
+      ],
+      "NormalConsumer": "Normal FMP import coordinator, ReplayCalendarPreparation and event-risk adapter",
+      "Readiness": "Calendar warmed before workflow; no absence-to-no-events conversion and no future revision leakage",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Runtime/WorkflowInputPreparationService.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Runtime\\WorkflowInputPreparationService.cs",
+          "Line": 1,
+          "Sha256": "1331b5f1c1ae130be8a5740bcb4f04ec66ad7f8eeb781ec9086ec5b1fe6a7abb"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting.RunHost\\ReplayApplicationHost.cs",
+          "Line": 1,
+          "Sha256": "b0169e1b74aba1dc9d2143cb450bf382a48922a76195e3508e1cf8a5b1363464"
+        }
+      ],
+      "DataSupplied": false,
+      "CoverageValidated": false
+    },
+    {
+      "Id": "IN-07",
+      "Name": "Strategy selection/composition and conditional options",
+      "Adapter": "AD-08",
+      "RequiredFields": [
+        "Catalog/product/structure variants, effective deployments and parameter bindings per fund/horizon",
+        "Conditional option definitions/expiry/strike/right, chain snapshots, prices/risk inputs and durable subscription owner scopes",
+        "Lease acquire/reconcile/release operation IDs, committed versions and deadlines"
+      ],
+      "NormalConsumer": "Normal selection/composition caches and complete Host/API overloads",
+      "Readiness": "EsDailyOnly skips workflow composition preparation but does not prove every global chain consumer is disabled; enabled startup/global consumers require closure.",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Runtime/WorkflowInputPreparationService.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Runtime\\WorkflowInputPreparationService.cs",
+          "Line": 1,
+          "Sha256": "1331b5f1c1ae130be8a5740bcb4f04ec66ad7f8eeb781ec9086ec5b1fe6a7abb"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting\\MarketData\\ReplaySeedHostServices.cs",
+          "Line": 1,
+          "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+        }
+      ],
+      "DataSupplied": false,
+      "CoverageValidated": false
+    },
+    {
+      "Id": "IN-08",
+      "Name": "ITI and workflow intent",
+      "Adapter": "AD-06",
+      "RequiredFields": [
+        "Normal ITI producer settings and original events/trigger IDs, source/availability times, trend/DC evidence and eligible session",
+        "Assignment-bound workflow identity and logical deadline; analysis-only vs trading role",
+        "No injected approved decision, no retained stale pure-intent replay"
+      ],
+      "NormalConsumer": "Ordinary producer/trigger/workflow command/function path",
+      "Readiness": "Every processed event has its ordinary outcome; configuration/coverage failures remain failures, not happy NoTrade.",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/RegimeDiscovery/Realtime/StartRegimeDiscoveryPipeline.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\RegimeDiscovery\\Realtime\\StartRegimeDiscoveryPipeline.cs",
+          "Line": 1,
+          "Sha256": "e6d37a15e21c9ed249562cadeef6fdc1fdee9f3e38b489f63a8e053fca48c451"
+        },
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/FailRegimeDiscovery.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Domain.Trade\\Strategy\\Workflow\\IntrinsicTime\\Command\\FailRegimeDiscovery.cs",
+          "Line": 1,
+          "Sha256": "a6809b99c1cdbfe89b4caca85764c3dd925a22e41e705e14dbb5675afddd80c3"
+        }
+      ],
+      "DataSupplied": false,
+      "CoverageValidated": false
+    },
+    {
+      "Id": "IN-09",
+      "Name": "Fresh financial authority",
+      "Adapter": "AD-09",
+      "RequiredFields": [
+        "Portfolio/fund/account/currency identities, opening cash/NAV and fresh durable namespaces",
+        "Published grant/policy/assignment/deployment revisions and fingerprints",
+        "Funding and limits: exchange margin vs capital backing, maximum contracts/risk fraction/loss budget, fees/slippage"
+      ],
+      "NormalConsumer": "Normal portfolio/fund actor, deployment owner and EsDailyPaperOwner/Route",
+      "Readiness": "Authoritative reservation/receipt/journal records retained; fresh state cannot import restored quarantine or old financial facts. $25000 margin x2 backing is $50000/contract in existing recipe; do not conflate the two fields.",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailyPaperOwner.cs",
+          "Line": 1,
+          "Sha256": "81bcaebf772b7ea31b247b8c052026b49a5f7cee3f8d6fb5f0151e616df45230"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperRoute.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailyPaperRoute.cs",
+          "Line": 1,
+          "Sha256": "354dd665b5c2baf3805778c5823f36a15e8456bd9701be06eacbced888995ca8"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplaySingleActorQualification.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting.RunHost\\ReplaySingleActorQualification.cs",
+          "Line": 1,
+          "Sha256": "dbfff48e24514b31ea7d1c08d13109ec879438735308c6e15e97b088edcbefbc"
+        }
+      ],
+      "DataSupplied": false,
+      "CoverageValidated": false
+    },
+    {
+      "Id": "IN-10",
+      "Name": "Execution and close path",
+      "Adapter": "AD-09",
+      "RequiredFields": [
+        "Bid/ask/market path, latency, slippage, fee schedule, quote freshness and broker response identity",
+        "Opening and closing policy/window, expected profit/loss path and session flatten rules",
+        "Durable order/fill/commission/ledger source events, receipt/grant/order/intent links and replay-safe reconciliation"
+      ],
+      "NormalConsumer": "Existing emulator and unchanged single actor/monitor/recovery; external effects replaced only at boundary",
+      "Readiness": "Submitted, accepted, filled, closed, reconciled and retired are separate facts. Verify cash/PnL/margin/fees from original financial sources.",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.Monitor.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailyPaperOwner.Monitor.cs",
+          "Line": 1,
+          "Sha256": "7a457125cd269e0de260e8244f7ea4115f67a6fb55a405ab53993369f8f999e1"
+        },
+        {
+          "Path": "TomasAI.IFM.Domain.Portfolio/Execution/EsDaily/Persistence/EsDailyExecutionEventStore.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Domain.Portfolio\\Execution\\EsDaily\\Persistence\\EsDailyExecutionEventStore.cs",
+          "Line": 1,
+          "Sha256": "2afcb815b9e50dbc27da63b3168f00e5905454020bf357ba492aa829eea4839e"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperRoute.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\ParameterSets\\EsDailyPaperRoute.cs",
+          "Line": 1,
+          "Sha256": "354dd665b5c2baf3805778c5823f36a15e8456bd9701be06eacbced888995ca8"
+        }
+      ],
+      "DataSupplied": false,
+      "CoverageValidated": false
+    },
+    {
+      "Id": "IN-11",
+      "Name": "Normal UI publications",
+      "Adapter": "AD-10",
+      "RequiredFields": [
+        "Workflow committed queue/grid/detail revision and scope; definitive stage/receipt semantics",
+        "ES/VX chart series/coverage/times and normal Outlook read model",
+        "Status event ID/time/source/message, ordered snapshot/follow cursor/cut/gap contract, connection generation"
+      ],
+      "NormalConsumer": "Normal renderers/publication contracts with run-owned observing transport",
+      "Readiness": "No polling-line overwrite or status captions replacing graph captions; expose missing coverage; no invented order-submitted state",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting.RunHost/BacktestingReadonlyPublications.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting.RunHost\\BacktestingReadonlyPublications.cs",
+          "Line": 1,
+          "Sha256": "cd3bcb67558e9489e70f83df95af8bdd2188608fdb0fb5dd606182fa0fc01686"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting.RunHost/BacktestingReadonlyStrategyProjection.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting.RunHost\\BacktestingReadonlyStrategyProjection.cs",
+          "Line": 1,
+          "Sha256": "bb3627e340831f558bb7300a67abaf15dcb368c626d8892bff4594715341b994"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/MarketOutlookConsolePublisher.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server.Core\\HostedServices\\MarketOutlookConsolePublisher.cs",
+          "Line": 1,
+          "Sha256": "255223e278eb95d3b8c53ce85d847c94b025b6d9d317908e98602abff6f2fb78"
+        }
+      ],
+      "DataSupplied": false,
+      "CoverageValidated": false
+    },
+    {
+      "Id": "IN-12",
+      "Name": "Timers, subscriptions, persistence and effects",
+      "Adapter": "AD-11",
+      "RequiredFields": [
+        "Logical timer owner/name, due/period/order, pending final-cut work, frame/generation/cancellation receipts",
+        "NATS scopes, Postgres/Scylla namespace/reset/projection heads, journal roots and sequence/lease ownership",
+        "Allowed effects, replay counterparts for HTTP/import/backup/scheduler/external processes; physical supervisor limits"
+      ],
+      "NormalConsumer": "Existing clock/scheduler and isolated infrastructure protocols",
+      "Readiness": "Same logical clock for business work; no live provider fallback, production destination or unowned timer. Backups/raw capture cannot simply disappear if enabled.",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/ApplicationBusinessServices.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server.Core\\Startup\\Application\\ApplicationBusinessServices.cs",
+          "Line": 1,
+          "Sha256": "435f0df1f4d13db8654a3779ac9ee72218122a61d076b745b9fd3a654caa7344"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Backtesting.RunHost\\ReplayApplicationHost.cs",
+          "Line": 1,
+          "Sha256": "b0169e1b74aba1dc9d2143cb450bf382a48922a76195e3508e1cf8a5b1363464"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Actors/RegisterActorGenericTypes.cs",
+          "AbsolutePath": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server.Core\\DependencyInjection\\Actors\\RegisterActorGenericTypes.cs",
+          "Line": 1,
+          "Sha256": "8cdebb3db5061b484dee6530825f837e55fde6e7ae943442250f0247fcfe6e91"
+        }
+      ],
+      "DataSupplied": false,
+      "CoverageValidated": false
+    }
+  ],
+  "ProfileCandidates": "published-input-candidates.json",
+  "Rules": [
+    "Every data/reference carries content/version identity and causal availability.",
+    "Resolve exact selected policy at a declared cut before materializing metric/frame counts; alternatives must not be silently unioned or replaced by latest.",
+    "Preserve enabled analysis and global/background consumers, not only the target trading row.",
+    "Fresh trading identities and durable financial state are independent of immutable prepared-history reuse.",
+    "Expected outcomes must be asserted from original independent sources; case names never select strategy or expected behavior."
+  ],
+  "NormalDevelopmentDemand": "normal-development-demand.json"
+}

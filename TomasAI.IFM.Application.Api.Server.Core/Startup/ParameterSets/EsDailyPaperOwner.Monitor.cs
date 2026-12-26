@@ -160,9 +160,9 @@ public sealed partial class EsDailyPaperOwner
         var fee = coverage.Observations.Single(x => x.BrokerOrderId == order.Request.BrokerOrderId && x.Kind == BrokerObservationKind.Commission);
         if (!openingProposals.TryGetValue(order.Request.OperationId,out var proposal))
         {
-            var history = await new EsDailyExecutionEventStore(databases.ActorEventSourceDb,tx)
-                .ReadSourcesAsync(active.Grant.Lane,100000,token);
-            proposal=history.Select(x => x.Proposal).FirstOrDefault(x => x?.IntentId == order.Request.OperationId);
+            var reservation = await EsDailyExecutionEventStore.FindReservationAsync(databases.ActorEventSourceDb,
+                active.Grant.Lane, Guid.Empty, order.Request.OperationId, token);
+            proposal = reservation?.Proposal;
             if (proposal is not null) openingProposals.Add(order.Request.OperationId,proposal);
         }
         if (proposal == null) return; // Wait for the off-path writer.

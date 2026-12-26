@@ -1,0 +1,196 @@
+[
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.MarketData.Analytics.dll",
+    "Bytes": 1729024,
+    "Sha256": "337a374ab6eb324012e871b6ea1a74b94bb13c8e4fbe521ad02bad36a71e7425",
+    "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+    "PortablePdb": null
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.MarketData.Analytics.pdb",
+    "Bytes": 890876,
+    "Sha256": "b1776cffc20340b2d6d5836d821a6ff8f5c5eda5cae10603f67208d57cc5c263",
+    "ProductVersion": null,
+    "PortablePdb": null
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.MarketData.dll",
+    "Bytes": 932352,
+    "Sha256": "aa51c432ac02b1b96019ea3a6bb17dd5a396fb6f0c57c8408acc79b15db3f786",
+    "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+    "PortablePdb": null
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.MarketData.pdb",
+    "Bytes": 526144,
+    "Sha256": "c3a96f6f991f4353e146c3047e4cedb3079e954ef83e01ba2f66aebe28a61300",
+    "ProductVersion": null,
+    "PortablePdb": null
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.Portfolio.dll",
+    "Bytes": 1894400,
+    "Sha256": "305e84fcecacd890ea15297bdd3e7fda4b90e1f28237b590f7e5233a847d1c8b",
+    "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+    "PortablePdb": null
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.Portfolio.pdb",
+    "Bytes": 999852,
+    "Sha256": "e017e1c4161dd01f27baf639921ef3924c3d53f5d8f2e1f89711c217c45b055d",
+    "ProductVersion": null,
+    "PortablePdb": null
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.Strategy.dll",
+    "Bytes": 128512,
+    "Sha256": "b75abd5b03a5628e19fd98903578a13e7a0ecfbb54594c73208ccd40ee672287",
+    "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+    "PortablePdb": null
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.Strategy.pdb",
+    "Bytes": 69740,
+    "Sha256": "099fa934fb286862e5d94016d79223ed61cc658b48257732caf5b39319e643d5",
+    "ProductVersion": null,
+    "PortablePdb": null
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.SystemAdmin.dll",
+    "Bytes": 928256,
+    "Sha256": "2e7773ae4b01208f171ab46eed9d5b49e13b60c7f95b15b64d64d1e1600ebd4b",
+    "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+    "PortablePdb": null
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.SystemAdmin.pdb",
+    "Bytes": 569412,
+    "Sha256": "8c6a31d95604c2063a08330dc414b25689eb90d3f9c8a4f875056a7d798791f4",
+    "ProductVersion": null,
+    "PortablePdb": null
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.Trade.dll",
+    "Bytes": 4637184,
+    "Sha256": "a5fab721a43cb53ea09153c2b5b9c6a97c98a58da94d8fa224d1622061133159",
+    "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+    "PortablePdb": null
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.Trade.pdb",
+    "Bytes": 2372932,
+    "Sha256": "c12440162acb8aeb3448295536568480bf400a6cb832ad40e5a86bb976365c9e",
+    "ProductVersion": null,
+    "PortablePdb": null
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.SystemAdmin.deps.json",
+    "Bytes": 16480,
+    "Sha256": "e29609a424ec625d947579877fdc1af653a96871679caef065015574f4cbfb01",
+    "ProductVersion": null,
+    "PortablePdb": null
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.SystemAdmin.dll",
+    "Bytes": 13312,
+    "Sha256": "af4e49bc9ab18a3b7c15dc7e077110910e1d673616108af413baa94633ae75be",
+    "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+    "PortablePdb": {
+      "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.SystemAdmin.pdb",
+      "Id": "bf89e68d-f978-484d-a2e9-87fbbd08f36a",
+      "CodeViewMatches": true,
+      "Documents": [
+        {
+          "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\Artifacts\\DatabaseBackupOutputReader.cs",
+          "Algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+          "CompiledSourceHash": "2a85ef0cad10c5acc83b8b2bc72b6b028a05d748db516c8d52d52f16b0448247",
+          "WorkingSourceHash": "2a85ef0cad10c5acc83b8b2bc72b6b028a05d748db516c8d52d52f16b0448247",
+          "Status": "MatchesWorkingBytes"
+        },
+        {
+          "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\Artifacts\\ScheduledTaskOutputReader.cs",
+          "Algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+          "CompiledSourceHash": "537600aa90ba0a1a22382b2edd0fd413e89d5d32412dd6a7773bf041b789acb9",
+          "WorkingSourceHash": "537600aa90ba0a1a22382b2edd0fd413e89d5d32412dd6a7773bf041b789acb9",
+          "Status": "MatchesWorkingBytes"
+        },
+        {
+          "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\obj\\Debug\\net11.0\\TomasAI.IFM.Application.SystemAdmin.GlobalUsings.g.cs",
+          "Algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+          "CompiledSourceHash": "6711eb064ff0c485ed5d42c6780bcf3936bd5f9f99d2594b997f0bb46d57980d",
+          "WorkingSourceHash": "6711eb064ff0c485ed5d42c6780bcf3936bd5f9f99d2594b997f0bb46d57980d",
+          "Status": "MatchesWorkingBytes"
+        },
+        {
+          "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\obj\\Debug\\net11.0\\.NETCoreApp,Version=v11.0.AssemblyAttributes.cs",
+          "Algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+          "CompiledSourceHash": "aa3165220a3bd445b4a4350ea3f88f7e10dd1db384613314bda59e985068f205",
+          "WorkingSourceHash": "aa3165220a3bd445b4a4350ea3f88f7e10dd1db384613314bda59e985068f205",
+          "Status": "MatchesWorkingBytes"
+        },
+        {
+          "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\obj\\Debug\\net11.0\\TomasAI.IFM.Application.SystemAdmin.AssemblyInfo.cs",
+          "Algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+          "CompiledSourceHash": "6adeba959926f91f91ae43cca471c82787f9a3646a9d60377ab476f0d0625def",
+          "WorkingSourceHash": "6adeba959926f91f91ae43cca471c82787f9a3646a9d60377ab476f0d0625def",
+          "Status": "MatchesWorkingBytes"
+        }
+      ],
+      "Limitation": "Document checksum match proves represented source bytes, not launch configuration, missing/new compilation units, full native/UI correspondence or runtime acceptance."
+    }
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.SystemAdmin.pdb",
+    "Bytes": 17128,
+    "Sha256": "ae309dc7f529889460c1a8db5164df461ff757fea6d5a9e1314ae7e5c50cae13",
+    "ProductVersion": null,
+    "PortablePdb": null
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Framework.Serialization.dll",
+    "Bytes": 15872,
+    "Sha256": "fb7b0bad6ffcbf4f421bb8b938763ba980be48816c14e5e6034a95cef9917ba8",
+    "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+    "PortablePdb": null
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Framework.Serialization.pdb",
+    "Bytes": 16344,
+    "Sha256": "ebc15726dd8d488dc27243adc84a946ca1e51f4e1bd24f0bdc05216998a7a8a9",
+    "ProductVersion": null,
+    "PortablePdb": null
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Shared.dll",
+    "Bytes": 2501120,
+    "Sha256": "7615fae148c1d6982ef616a37eada02a0d4a856b3c7ca50f962c246574c40459",
+    "ProductVersion": "1.0.0+5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+    "PortablePdb": null
+  },
+  {
+    "Role": "OriginalSystemAdmin",
+    "Path": "C:\\repos\\IFM\\TomasAI.IFM.Application.SystemAdmin\\bin\\Debug\\net11.0\\TomasAI.IFM.Shared.pdb",
+    "Bytes": 795768,
+    "Sha256": "c34d64aab006907037cf9b83a126e2e4c430a4aa78b4a500dae3c8b9624161e3",
+    "ProductVersion": null,
+    "PortablePdb": null
+  }
+]

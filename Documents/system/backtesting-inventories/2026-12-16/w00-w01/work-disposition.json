@@ -1,0 +1,572 @@
+{
+  "Version": 1,
+  "ReferenceCommit": "5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+  "Files": [
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/MarketOutlookConsolePublisher.cs",
+      "Bytes": 6419,
+      "Sha256": "391c8e03dc2a6c5fc057e5eabc9de340484fc14af0040b15023cee4abe1c35b2",
+      "Tracked": true,
+      "DiffStat": "5\t0\tTomasAI.IFM.Application.Api.Server.Core/HostedServices/MarketOutlookConsolePublisher.cs",
+      "Groups": [
+        "SHARED-PRESENTATION-INFRASTRUCTURE"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.Monitor.cs",
+      "Bytes": 14925,
+      "Sha256": "7a457125cd269e0de260e8244f7ea4115f67a6fb55a405ab53993369f8f999e1",
+      "Tracked": true,
+      "DiffStat": "3\t3\tTomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.Monitor.cs",
+      "Groups": [
+        "BOUNDED-EXECUTION-HISTORY"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.cs",
+      "Bytes": 16681,
+      "Sha256": "81bcaebf772b7ea31b247b8c052026b49a5f7cee3f8d6fb5f0151e616df45230",
+      "Tracked": true,
+      "DiffStat": "1\t1\tTomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.cs",
+      "Groups": [
+        "FINANCIAL-RECOVERY"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperRoute.cs",
+      "Bytes": 13300,
+      "Sha256": "354dd665b5c2baf3805778c5823f36a15e8456bd9701be06eacbced888995ca8",
+      "Tracked": true,
+      "DiffStat": "30\t1\tTomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperRoute.cs",
+      "Groups": [
+        "FINANCIAL-RECOVERY"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySubscriptionOwnershipVerifier.cs",
+      "Bytes": 3763,
+      "Sha256": "5328eb19a56de4a256c3e512d9651b35df88aabffb49870ecb0f869e7c0d602d",
+      "Tracked": true,
+      "DiffStat": "5\t6\tTomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailySubscriptionOwnershipVerifier.cs",
+      "Groups": [
+        "BOUNDED-EXECUTION-HISTORY"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/BacktestingOutlookProjectionTests.cs",
+      "Bytes": 2507,
+      "Sha256": "9a2452a389a411e05ab84e0f2a4bd34dc1a411a3fb3ecb4b47630c54a42019d9",
+      "Tracked": false,
+      "DiffStat": null,
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/HappyWorkflowQualificationTests.cs",
+      "Bytes": 2840,
+      "Sha256": "b4165adf8f9ce87113370071ba5ed3f6f16708ff50aeab1cc52efe130e2728f2",
+      "Tracked": false,
+      "DiffStat": null,
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/ReplayMarketOutlookConsoleCompositionTests.cs",
+      "Bytes": 2068,
+      "Sha256": "96e17b157e9dbcbb42f5283513441b3c7d4482b5fff273d58f7545551c43001a",
+      "Tracked": false,
+      "DiffStat": null,
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/ReplayVxMarketHistoryTests.cs",
+      "Bytes": 1889,
+      "Sha256": "b1e4a5a70dea539a4f80fef8aa16344a34d7cffcc69cfc6524f59c6fa5eba8e6",
+      "Tracked": false,
+      "DiffStat": null,
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost.UnitTests/SingleActorSubscriptionOriginalSourceTests.cs",
+      "Bytes": 7449,
+      "Sha256": "e09577cc9733ec282f4dec43f2160e4cb6926b5f3e72079a5c3cc310651c9122",
+      "Tracked": true,
+      "DiffStat": "31\t11\tTomasAI.IFM.Application.Backtesting.RunHost.UnitTests/SingleActorSubscriptionOriginalSourceTests.cs",
+      "Groups": [
+        "BOUNDED-EXECUTION-HISTORY"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/BacktestingMarketOutlookWire.cs",
+      "Bytes": 1019,
+      "Sha256": "ab828dbfe35b33fac0c46993cdb2bad243cb44492c2a294bf6ade60e39441841",
+      "Tracked": false,
+      "DiffStat": null,
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/BacktestingReadonlyPublications.cs",
+      "Bytes": 11968,
+      "Sha256": "ce75543305c505b1c874d9df9824286b7368afd1a7040e6a733c2fb73cbc48a3",
+      "Tracked": true,
+      "DiffStat": "14\t4\tTomasAI.IFM.Application.Backtesting.RunHost/BacktestingReadonlyPublications.cs",
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/Charts/BacktestingChartComposition.cs",
+      "Bytes": 5076,
+      "Sha256": "bc2efa608d456c9190b41ff18975662b119edba5dff2c766a1e49bc211865aea",
+      "Tracked": true,
+      "DiffStat": "4\t2\tTomasAI.IFM.Application.Backtesting.RunHost/Charts/BacktestingChartComposition.cs",
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/Charts/BacktestingMarketChartProjectionReader.cs",
+      "Bytes": 9827,
+      "Sha256": "06644093aeefa8370f7d6a8aedfe286b8affc5a5e9e15b7b3dff7647a11c5022",
+      "Tracked": true,
+      "DiffStat": "28\t6\tTomasAI.IFM.Application.Backtesting.RunHost/Charts/BacktestingMarketChartProjectionReader.cs",
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Bytes": 38999,
+      "Sha256": "745633146deeb837733b8b2595d7454ff0d3c231e4b580f2c7d5f660519c8f5f",
+      "Tracked": true,
+      "DiffStat": "1\t0\tTomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationPreset.cs",
+      "Bytes": 1392,
+      "Sha256": "84d5ac02f168ef1817cff17a9f13ba96be4912e0893c27ce502333c08193c63b",
+      "Tracked": true,
+      "DiffStat": "1\t1\tTomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationPreset.cs",
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayHappyWorkflowQualification.cs",
+      "Bytes": 1749,
+      "Sha256": "de1c6004978ecf51678a0aedf603bb8216dd00a4ab5d88ee1c571a65cf4a1477",
+      "Tracked": false,
+      "DiffStat": null,
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayMarketOutlookConsoleComposition.cs",
+      "Bytes": 1558,
+      "Sha256": "35cc35aa32d8bf97e9aac7dcacd48b3dc18c2e7a0d072b1d8f38a9365c75167e",
+      "Tracked": false,
+      "DiffStat": null,
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayVxMarketHistory.cs",
+      "Bytes": 3682,
+      "Sha256": "0cbcfda9121a34a6a7d277a11e4b490dc5f756628dce1c2e76a961a9bfc25113",
+      "Tracked": false,
+      "DiffStat": null,
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayWorkerRun.cs",
+      "Bytes": 42162,
+      "Sha256": "82834e137a9849098f61d42dbad7f8869b821fcd3f8227a03faf696fa800dcc0",
+      "Tracked": true,
+      "DiffStat": "25\t1\tTomasAI.IFM.Application.Backtesting.RunHost/ReplayWorkerRun.cs",
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/Model/StrategyWorkflowStageReasons.cs",
+      "Bytes": 28826,
+      "Sha256": "d549a39ccee176994bdf8b361fc5caaa86d6d9cebbcbb045fc098c0d47d19214",
+      "Tracked": true,
+      "DiffStat": "3\t0\tTomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/Model/StrategyWorkflowStageReasons.cs",
+      "Groups": [
+        "REJECTED-READINESS-MASK"
+      ],
+      "Disposition": "Exclude from parity success; propose exact reversal/replacement under later authorized source work; preserve unrelated hunks.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Portfolio.UnitTests/Execution/EsDailyExecutionHistoryTests.cs",
+      "Bytes": 4498,
+      "Sha256": "de3c0415d369fcf0709572b48e8722167b98df7469e490249723425902cf3e26",
+      "Tracked": false,
+      "DiffStat": null,
+      "Groups": [
+        "BOUNDED-EXECUTION-HISTORY"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Portfolio/Execution/EsDaily/Persistence/EsDailyExecutionEventStore.cs",
+      "Bytes": 12464,
+      "Sha256": "2afcb815b9e50dbc27da63b3168f00e5905454020bf357ba492aa829eea4839e",
+      "Tracked": true,
+      "DiffStat": "73\t2\tTomasAI.IFM.Domain.Portfolio/Execution/EsDaily/Persistence/EsDailyExecutionEventStore.cs",
+      "Groups": [
+        "BOUNDED-EXECUTION-HISTORY"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade.UnitTests/RealtimeDelivery/WorkflowPublicationRecoveryTests.cs",
+      "Bytes": 13469,
+      "Sha256": "e1798169e94fd7c759f2cf4e2ba1684cf349fa270625020cc79b292707811759",
+      "Tracked": true,
+      "DiffStat": "74\t0\tTomasAI.IFM.Domain.Trade.UnitTests/RealtimeDelivery/WorkflowPublicationRecoveryTests.cs",
+      "Groups": [
+        "FINANCIAL-RECOVERY"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade.UnitTests/RealtimeDelivery/WorkflowReadinessOutcomeTests.cs",
+      "Bytes": 2660,
+      "Sha256": "5187c9d2a7a2adc38580ce34a210e8594e79c92f38905957a871d355974547ce",
+      "Tracked": false,
+      "DiffStat": null,
+      "Groups": [
+        "REJECTED-READINESS-MASK"
+      ],
+      "Disposition": "Exclude from parity success; propose exact reversal/replacement under later authorized source work; preserve unrelated hunks.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/Actor/IIntrinsicTimeStrategyWorkflowCommandContext.cs",
+      "Bytes": 2431,
+      "Sha256": "43aea46477cefa1cef6f824b3d6d4c53ff46af738a4f06ad8d550b1c1c015f5b",
+      "Tracked": true,
+      "DiffStat": "1\t0\tTomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/Actor/IIntrinsicTimeStrategyWorkflowCommandContext.cs",
+      "Groups": [
+        "FINANCIAL-RECOVERY"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/Actor/IntrinsicTimeStrategyWorkflowCommandContext.cs",
+      "Bytes": 4811,
+      "Sha256": "b98661302b1211534763fb0a1ab017f625962afbed06cf84c69ca3cb30c7afd1",
+      "Tracked": true,
+      "DiffStat": "1\t0\tTomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/Actor/IntrinsicTimeStrategyWorkflowCommandContext.cs",
+      "Groups": [
+        "FINANCIAL-RECOVERY"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/ExecuteIntrinsicTimeStrategyWorkflow.cs",
+      "Bytes": 21840,
+      "Sha256": "3c6b10cd804556892d6dcb484c6946ab6c3e6a67d62c80ff0adab5ce66bb09e4",
+      "Tracked": true,
+      "DiffStat": "3\t1\tTomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/ExecuteIntrinsicTimeStrategyWorkflow.cs",
+      "Groups": [
+        "FINANCIAL-RECOVERY"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/FailRegimeDiscovery.cs",
+      "Bytes": 12707,
+      "Sha256": "bf1fe432daf32588a0f439073803d0e511d064c4aa1e4d231dd8fe2e49d30e3b",
+      "Tracked": true,
+      "DiffStat": "9\t4\tTomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/FailRegimeDiscovery.cs",
+      "Groups": [
+        "REJECTED-READINESS-MASK"
+      ],
+      "Disposition": "Exclude from parity success; propose exact reversal/replacement under later authorized source work; preserve unrelated hunks.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/RedispatchCurrentStrategyPipeline.cs",
+      "Bytes": 8870,
+      "Sha256": "37eef0063c6594014b9aedafb616633e9c437bd5c3b10257b253d0a25d0f711f",
+      "Tracked": true,
+      "DiffStat": "3\t0\tTomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/RedispatchCurrentStrategyPipeline.cs",
+      "Groups": [
+        "FINANCIAL-RECOVERY"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/Actor/IEsDailySubmissionRoute.cs",
+      "Bytes": 747,
+      "Sha256": "f22fa155b5a65dc8309517456cfcf506a7629503b5ce7829aa113f8e39b374a9",
+      "Tracked": true,
+      "DiffStat": "2\t0\tTomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/Actor/IEsDailySubmissionRoute.cs",
+      "Groups": [
+        "FINANCIAL-RECOVERY"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/WorkflowPublicationDelivery.cs",
+      "Bytes": 12448,
+      "Sha256": "a4eecb6929f43291c0b0fe2257c7a7fcea34c2e6bfd1588b02b3b30a6440ffa9",
+      "Tracked": true,
+      "DiffStat": "9\t1\tTomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Realtime/WorkflowPublicationDelivery.cs",
+      "Groups": [
+        "FINANCIAL-RECOVERY"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Rust.eGui/src/backtesting/observation.rs",
+      "Bytes": 12321,
+      "Sha256": "68f4f4ea9c1a33dbaf3c5b3bc62ebc4320f392c838f4b218d16f153829d6b4c6",
+      "Tracked": true,
+      "DiffStat": "69\t2\tTomasAI.IFM.UI.Rust.eGui/src/backtesting/observation.rs",
+      "Groups": [
+        "SHARED-PRESENTATION-INFRASTRUCTURE"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Rust.eGui/src/main.rs",
+      "Bytes": 76237,
+      "Sha256": "052d90662886adb82aa23309b48a022edfcd9341f9910c484b9af82ba1c101ad",
+      "Tracked": true,
+      "DiffStat": "19\t5\tTomasAI.IFM.UI.Rust.eGui/src/main.rs",
+      "Groups": [
+        "SHARED-PRESENTATION-INFRASTRUCTURE"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Rust.eGui/src/strategy/strategy_workspace.rs",
+      "Bytes": 41235,
+      "Sha256": "45df1ebab1f02b68fc11c231e501b76bec93f6ea6b8bb16c1bc4628519dcbbd3",
+      "Tracked": true,
+      "DiffStat": "12\t3\tTomasAI.IFM.UI.Rust.eGui/src/strategy/strategy_workspace.rs",
+      "Groups": [
+        "SHARED-PRESENTATION-INFRASTRUCTURE"
+      ],
+      "Disposition": "Retain for separate development/reference review; earlier scoped evidence does not accept full parity.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "scripts/Backtesting/Collect-BacktestingApplicationOriginals.py",
+      "Bytes": 31276,
+      "Sha256": "21a970f201278cab37f3922c7ab7d77766fc566e2175c4044054735af3a591f4",
+      "Tracked": true,
+      "DiffStat": "6\t1\tscripts/Backtesting/Collect-BacktestingApplicationOriginals.py",
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "scripts/Backtesting/New-QualificationAttempt.ps1",
+      "Bytes": 868,
+      "Sha256": "04742014da871556b9354943014100a183964b611807bc5dfa7b92fcd2c7e253",
+      "Tracked": false,
+      "DiffStat": null,
+      "Groups": [
+        "INTERRUPTED-SUITE-PRESERVATION"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "scripts/Backtesting/Prepare-ReplayVxCompanion.py",
+      "Bytes": 3218,
+      "Sha256": "43e529252073722c0ab7071df09e9cc025ffc23925b3bbf612f06e37996a766d",
+      "Tracked": false,
+      "DiffStat": null,
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "scripts/Backtesting/Verify-AfternoonLifecycles.ps1",
+      "Bytes": 7213,
+      "Sha256": "5d717cefe17c2f5dd72f7ab330b69d10887e5f26a74ffff4c8f9dabd54ddc560",
+      "Tracked": true,
+      "DiffStat": "18\t4\tscripts/Backtesting/Verify-AfternoonLifecycles.ps1",
+      "Groups": [
+        "INTERRUPTED-SUITE-PRESERVATION",
+        "HARNESS-UI-GATE"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "scripts/Backtesting/Verify-EightSingleActorLifecycles.ps1",
+      "Bytes": 5028,
+      "Sha256": "ec4aebe2051fa9180df52a454812cd0baea6ecbccfba537ce3df551ecf801f63",
+      "Tracked": false,
+      "DiffStat": null,
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "scripts/Backtesting/Verify-HappyWorkflowUi.py",
+      "Bytes": 5578,
+      "Sha256": "e3f3e41f0eb708d19c318539ddffd0ace720650d3690e1a8532508752d4482d2",
+      "Tracked": false,
+      "DiffStat": null,
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "scripts/Backtesting/tests/test_qualification_attempt.py",
+      "Bytes": 3511,
+      "Sha256": "1358989b49966c3da7abda793e297293cb6e4e4272dacb4159019418dfb6d1c7",
+      "Tracked": false,
+      "DiffStat": null,
+      "Groups": [
+        "INTERRUPTED-SUITE-PRESERVATION"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    },
+    {
+      "Path": "scripts/Backtesting/tests/test_vx_companion.py",
+      "Bytes": 1432,
+      "Sha256": "004a1963acc70fd7df3ddb8f63a4a51dede0e06d5c0f09a9f66dd4e00621b4e4",
+      "Tracked": false,
+      "DiffStat": null,
+      "Groups": [
+        "HARNESS-UI-PARITY-WIP"
+      ],
+      "Disposition": "Retain as harness candidate; rework against current strict contracts and independently qualify before adoption.",
+      "Adopted": false,
+      "ModifiedByThisAssessment": false
+    }
+  ],
+  "Count": 43,
+  "MixedHunkReviewRequired": [
+    "scripts/Backtesting/Verify-AfternoonLifecycles.ps1",
+    "TomasAI.IFM.UI.Rust.eGui/src/main.rs"
+  ],
+  "NoFilesReverted": true
+}

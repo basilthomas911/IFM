@@ -1,0 +1,56 @@
+{
+  "Schema": "IFM.SP11a.RootActualRoleCompatibility.v2",
+  "Scope": "Observed actual controller process package/loaded-owner/transitive compatibility commands, not strategy or bootstrap acceptance",
+  "ControllerExecutableSha256": "e3ceabe14bc52e74c5e0609315ce72e0b606efb80bc4334d198830f64f9c8da5",
+  "ControllerAssemblySha256": "5e0e5ca8310dca5fba9d3cc049484649434e012c57e97b9fc7e19904557fbfcf",
+  "Results": [
+    {
+      "Profile": "SnapshotDecision.Runtime.v1",
+      "ObservedCommand": "SnapshotControllerProbe.exe --verify-packages",
+      "ExitCode": 0,
+      "Status": "Passed",
+      "ControllerFiles": 166,
+      "WorkerFiles": 291,
+      "ControllerManifest": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\controller-component-v2-20261219T1957235440550Z\\runtime-package-SnapshotDecision.json",
+      "ControllerManifestSha256": "996c6a9d58a041043885203ebe18838c1c7a0e0b3a96d79e69c24d393baafa12",
+      "WorkerManifest": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\worker-component-v2-20261219T1916432766104Z\\runtime-package-SnapshotDecision.json",
+      "WorkerManifestSha256": "33dc5f492747ec1b1a22f1f1988cc4ebcbff71d341f3492ef84dbed7b3ad1517",
+      "StrategyInvoked": false,
+      "DatabaseOperation": false,
+      "FinancialLifecycleExecuted": false
+    },
+    {
+      "Profile": "StatefulSnapshotSequence.Runtime.v1",
+      "ObservedCommand": "SnapshotControllerProbe.exe --verify-packages",
+      "ExitCode": 0,
+      "Status": "Passed",
+      "ControllerFiles": 166,
+      "WorkerFiles": 291,
+      "ControllerManifest": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\controller-component-v2-20261219T1957235440550Z\\runtime-package-StatefulSnapshotSequence.json",
+      "ControllerManifestSha256": "2cf8f2206e631fb04307e8af8b2f06d006a4c60cda07a41234ac601bbf14d32f",
+      "WorkerManifest": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\worker-component-v2-20261219T1916432766104Z\\runtime-package-StatefulSnapshotSequence.json",
+      "WorkerManifestSha256": "34f14969bf11d264471a78edb2f9d76aaa9438e95a4b6e16940d10b08387f811",
+      "StrategyInvoked": false,
+      "DatabaseOperation": false,
+      "FinancialLifecycleExecuted": false
+    },
+    {
+      "Profile": "SnapshotWorkflowResearchComparison.Runtime.v1",
+      "ObservedCommand": "SnapshotControllerProbe.exe --verify-packages",
+      "ExitCode": 0,
+      "Status": "Passed",
+      "ControllerFiles": 166,
+      "WorkerFiles": 291,
+      "ControllerManifest": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\controller-component-v2-20261219T1957235440550Z\\runtime-package-SnapshotWorkflowResearchComparison.json",
+      "ControllerManifestSha256": "0c9dd335e8ca8b5bab3d7a192525fd71b534ebd8fee5e77197e0819e35e3fe26",
+      "WorkerManifest": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11a\\worker-component-v2-20261219T1916432766104Z\\runtime-package-SnapshotWorkflowResearchComparison.json",
+      "WorkerManifestSha256": "10d91bc0de80c943177d2b388e1d79cc484b6073a1e6bb654c23bdcb0371419c",
+      "StrategyInvoked": false,
+      "DatabaseOperation": false,
+      "FinancialLifecycleExecuted": false
+    }
+  ],
+  "Progress": 50,
+  "CompletedPackages": 10,
+  "TotalPackages": 20
+}

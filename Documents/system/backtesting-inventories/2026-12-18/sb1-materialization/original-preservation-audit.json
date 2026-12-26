@@ -1,0 +1,44 @@
+{
+  "Schema": "IFM.SB1.OriginalPreservationAudit.v1",
+  "CapturedAtUtc": "2026-12-19T01:31:03.474317+00:00",
+  "Checks": [
+    {
+      "Name": "MainPending",
+      "Root": "C:\\repos\\IFM",
+      "FilesChecked": 62,
+      "MismatchesOrReadErrors": [],
+      "Passed": true,
+      "Seconds": 0.05
+    },
+    {
+      "Name": "CandidatePending",
+      "Root": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1-blockers\\ifm",
+      "FilesChecked": 1168,
+      "MismatchesOrReadErrors": [],
+      "Passed": true,
+      "Seconds": 0.7
+    },
+    {
+      "Name": "DR1Source",
+      "Root": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm",
+      "FilesChecked": 18293,
+      "MismatchesOrReadErrors": [],
+      "Passed": true,
+      "Seconds": 10.01
+    },
+    {
+      "Name": "DR1Packages",
+      "Root": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm",
+      "FilesChecked": 1161,
+      "MismatchesOrReadErrors": [],
+      "Passed": true,
+      "Seconds": 1.05
+    }
+  ],
+  "mainHead": "5f41cce587fab9de6b7c5f20750502bebcf20ccf",
+  "candidateHead": "9d002d5b56ec58fd5af4730391cb492cd82e1107",
+  "DR1Head": "9d002d5b56ec58fd5af4730391cb492cd82e1107",
+  "DR1TrackedStatus": [],
+  "DR1PackageManifestSha256": "bcfee99230fbde89feaf52d59e4dcf6a6b239b766c04195e56044ace39943741",
+  "FinalSB1PostBuildSourceCheck": "AwaitingBuildsDoneSignal"
+}

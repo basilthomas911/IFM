@@ -1,0 +1,181 @@
+{
+  "Schema": "IFM.SP01.SB1.AdapterRequirements.v1",
+  "Status": "InventoryOnly_NoImplementation",
+  "Adapters": [
+    {
+      "Id": "A01",
+      "Adapter": "Technical reporting ingress",
+      "PlanOwner": "SP03",
+      "DataBlocks": [
+        "D01",
+        "D02"
+      ],
+      "ExistingSurface": "Completion receiver business Enabled/assignment gates and accepted-session entry",
+      "RequiredOutput": "One technical reporting scope, four target captures per distinct received trigger; broker/account readiness remains a later result",
+      "Boundary": "No prior Accepted decision or hidden business constructor gate"
+    },
+    {
+      "Id": "A02",
+      "Adapter": "Ordered measurement fact/checkpoint adapter",
+      "PlanOwner": "SP03/SP04",
+      "DataBlocks": [
+        "D03",
+        "D04",
+        "D05",
+        "D07"
+      ],
+      "ExistingSurface": "Mutable session definition and conditional accepted-candidate calculator",
+      "RequiredOutput": "Immutable producer view through original ordinal; exact crossing/extension tuples, timestamps/price and absence watermark",
+      "Boundary": "Retain native mechanics; move economic approval/consumption to operators; no latest-head/catch-up"
+    },
+    {
+      "Id": "A03",
+      "Adapter": "Numeric/status/cohort projection",
+      "PlanOwner": "SP02/SP05",
+      "DataBlocks": [
+        "D04",
+        "D08"
+      ],
+      "ExistingSurface": "FrozenRegime decimal cast/true flags; receipt reader strict published>=barEnd rejection",
+      "RequiredOutput": "Original typed numeric bits and actual producer statuses/receipt/cohort/skew evidence",
+      "Boundary": "No fabricated ready flag, changed cutoff math or capture-time readiness validation"
+    },
+    {
+      "Id": "A04",
+      "Adapter": "Independent config/preparation publication",
+      "PlanOwner": "SP04",
+      "DataBlocks": [
+        "D06",
+        "D07",
+        "D09"
+      ],
+      "ExistingSurface": "Assignment/guard-dependent coordinator and stage configuration DB reads",
+      "RequiredOutput": "Resolved immutable target policies and exact authorized guard/H2 manifests once; late Ready only for new triggers",
+      "Boundary": "No mandatory guard/H2 for MorningBear, no runtime parameter/history lookups"
+    },
+    {
+      "Id": "A05",
+      "Adapter": "Shared five-operator snapshot read ports",
+      "PlanOwner": "SP05",
+      "DataBlocks": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09",
+        "D10"
+      ],
+      "ExistingSurface": "Current stage-specific capture/latest/config reads and accepted-opportunity requirement",
+      "RequiredOutput": "Each operator reads same target snapshot plus explicit upstream results, performs owned conditional checks and records explanation",
+      "Boundary": "Actual shared C# actors/evaluators; restricted bindings deny undeclared economic fallback"
+    },
+    {
+      "Id": "A06",
+      "Adapter": "Group arbitration and live one-shot receipt",
+      "PlanOwner": "SP06",
+      "DataBlocks": [
+        "D11"
+      ],
+      "ExistingSurface": "Current session flags/inline consumption",
+      "RequiredOutput": "Target assessment then fixed-four peer resolution then short compare-and-mark then final Selection event/evidence",
+      "Boundary": "No provisional Selected, sixth operator, durable strategy barrier or reopened old crossing"
+    },
+    {
+      "Id": "A07",
+      "Adapter": "Pre-financial-effect dispatch seam",
+      "PlanOwner": "SP07",
+      "DataBlocks": [
+        "D10",
+        "D13",
+        "D14"
+      ],
+      "ExistingSurface": "PreparedPortfolioRisk.CommitAsync/CommitOnceAsync and ReserveAsync/AuthorizeRiskAsync",
+      "RequiredOutput": "Shared risk decision/request then immutable profile dispatch: nonexecuting collector or actual isolated financial owner",
+      "Boundary": "Collector before entry commit/reservation/authorization; preserve existing real financial reconciliation; no fake receipt"
+    },
+    {
+      "Id": "A08",
+      "Adapter": "Actual-fill-bound monitoring observations",
+      "PlanOwner": "SP12",
+      "DataBlocks": [
+        "D12"
+      ],
+      "ExistingSurface": "Monitor deserializes legacy accepted EsDailyStopEvidence/source journal",
+      "RequiredOutput": "Opening snapshot/instructions + actual fill/fees/position state, later qualified frames/native extensions and flatten through shared monitoring",
+      "Boundary": "Do not synthesize Accepted legacy decision, future opening facts or desired closing fill; no new guaranteed-exit protocol"
+    },
+    {
+      "Id": "A09",
+      "Adapter": "Snapshot-bearing events/PG/query/UI bridge",
+      "PlanOwner": "SP08/SP17",
+      "DataBlocks": [
+        "D11",
+        "D13"
+      ],
+      "ExistingSurface": "Older workflow rows and financial journals do not implement new snapshot evidence",
+      "RequiredOutput": "Full target snapshot in actual five results/group evidence; three PG projections and separate financial receipt dimensions",
+      "Boundary": "Rebuild from committed events only; no evaluator/broker calls; absence/partial is not NoTrade"
+    },
+    {
+      "Id": "A10",
+      "Adapter": "Explicit snapshot profile in controller/worker",
+      "PlanOwner": "SP02/SP09",
+      "DataBlocks": [
+        "D14"
+      ],
+      "ExistingSurface": "Only NormalApplication and ProtocolQualificationOnly; normal preset/source/history required",
+      "RequiredOutput": "Versioned real snapshot decision/sequence/lifecycle profiles, hashes/contexts/time/effects/fresh-state/evidence criteria",
+      "Boundary": "Protocol-only bypass cannot prove workflow; unknown profiles fail structurally without NormalApplication fallback"
+    },
+    {
+      "Id": "A11",
+      "Adapter": "Scoped access, clock and enforcing-owner installation",
+      "PlanOwner": "SP09a/SP09b/SP11",
+      "DataBlocks": [
+        "D10",
+        "D12",
+        "D14"
+      ],
+      "ExistingSurface": "CaseAccessComposition normal coverage bootstrap and uninstalled runtime SDK profile",
+      "RequiredOutput": "Profile-specific required owners/effects; scenario clocks and physical watchdogs; actual queue/SDK/DB/memory/disk/cleanup enforcement",
+      "Boundary": "Keep full FeedIntegration scope, deny nonexecuting financial writes, retain original physical deadline and existing financial recovery"
+    },
+    {
+      "Id": "A12",
+      "Adapter": "Source-integration/display observation adapters",
+      "PlanOwner": "SP16/SP17",
+      "DataBlocks": [
+        "D01",
+        "D03",
+        "D04",
+        "D08",
+        "D12",
+        "D13"
+      ],
+      "ExistingSurface": "Compiled native interfaces, current latest provider and prior authored display inputs",
+      "RequiredOutput": "Independent actual source-to-snapshot coverage; declared ES/VX/Outlook observations for UI claims",
+      "Boundary": "No need to implement every unrelated market API for SnapshotDecision; no synthetic VX as genuine analytical history"
+    },
+    {
+      "Id": "A13",
+      "Adapter": "Historical oracle and layered comparison adapter",
+      "PlanOwner": "SP02/SP15",
+      "DataBlocks": [
+        "D03",
+        "D05",
+        "D06",
+        "D07",
+        "D09",
+        "D12",
+        "D14"
+      ],
+      "ExistingSurface": "Independent legacy input/oracle hashes and old all-normal-startup case",
+      "RequiredOutput": "Separate opening facts, chronological later execution observations and expected assertions; source opportunity mapping",
+      "Boundary": "Old source/hash parity supports reuse only; do not inject expected trades/flags or copy obsolete preset semantics"
+    }
+  ]
+}

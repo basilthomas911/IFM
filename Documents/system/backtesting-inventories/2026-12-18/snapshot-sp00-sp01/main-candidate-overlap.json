@@ -1,0 +1,104 @@
+[
+  {
+    "Path": "TomasAI.IFM.Application.Api.Server.Core/HostedServices/EmaRegimeWarmupService.cs",
+    "SameWorkingBytes": false,
+    "MainSha256": "f97cc947c0f689b7cd93cac0e60f78fa16d3a97a7707ff9bda7694348b8b3ca3",
+    "CandidateSha256": "a1065721cf68833bdb0384095bdabf058cdfec0e2536a451ff9af71eb9ee26a9"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/BacktestingReadonlyPublications.cs",
+    "SameWorkingBytes": false,
+    "MainSha256": "ce75543305c505b1c874d9df9824286b7368afd1a7040e6a733c2fb73cbc48a3",
+    "CandidateSha256": "1ad38e133d93a320016cf37a0022e2597d47cc4cdff509dcf05780248513e932"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/Charts/BacktestingChartComposition.cs",
+    "SameWorkingBytes": false,
+    "MainSha256": "bc2efa608d456c9190b41ff18975662b119edba5dff2c766a1e49bc211865aea",
+    "CandidateSha256": "805e6fcb43b87b922d80adc6c00d56e64c5bf3f77fb93fc27c59efc4247a8c8a"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/Charts/BacktestingMarketChartProjectionReader.cs",
+    "SameWorkingBytes": false,
+    "MainSha256": "06644093aeefa8370f7d6a8aedfe286b8affc5a5e9e15b7b3dff7647a11c5022",
+    "CandidateSha256": "27c3d532d5170ea3c0e298782f07ef7dc6ac9fc7e9dec879b05729b2c158f1ff"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+    "SameWorkingBytes": false,
+    "MainSha256": "745633146deeb837733b8b2595d7454ff0d3c231e4b580f2c7d5f660519c8f5f",
+    "CandidateSha256": "4b7addef3ccd28fcb3fd2a9bb464b450e444ee190f08aff9adc0829393a335a7"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationPreset.cs",
+    "SameWorkingBytes": false,
+    "MainSha256": "84d5ac02f168ef1817cff17a9f13ba96be4912e0893c27ce502333c08193c63b",
+    "CandidateSha256": "b80c576f6ecc587bc1ef885d69fb011f6044183becdb8e32d33273be12a419f2"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayWorkerRun.cs",
+    "SameWorkingBytes": false,
+    "MainSha256": "82834e137a9849098f61d42dbad7f8869b821fcd3f8227a03faf696fa800dcc0",
+    "CandidateSha256": "1f1406462e59a4a5d4cbd0a26aa7fe4a23ef525d1c7def15a8af4ce4ec3d6b0e"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/Model/StrategyWorkflowStageReasons.cs",
+    "SameWorkingBytes": false,
+    "MainSha256": "d549a39ccee176994bdf8b361fc5caaa86d6d9cebbcbb045fc098c0d47d19214",
+    "CandidateSha256": "7dbfed44418b96a3267041e6ddc3cedce57961f3c46c2f8f7ecb065dee0b316d"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.MarketData.Rust/host/Seeding/NativeFuturesSeedReplay.cs",
+    "SameWorkingBytes": true,
+    "MainSha256": "a1f755cf6f10f6b431c0fae65a2b0886118b9268b71f89a8506c99be931c784b",
+    "CandidateSha256": "a1f755cf6f10f6b431c0fae65a2b0886118b9268b71f89a8506c99be931c784b"
+  },
+  {
+    "Path": "TomasAI.IFM.UI.Rust.eGui/src/backtesting/observation.rs",
+    "SameWorkingBytes": false,
+    "MainSha256": "68f4f4ea9c1a33dbaf3c5b3bc62ebc4320f392c838f4b218d16f153829d6b4c6",
+    "CandidateSha256": "3124825d301e32a10473935a2057bc539eb2f4314469bd75eee60f844ebf1ea1"
+  },
+  {
+    "Path": "TomasAI.IFM.UI.Rust.eGui/src/main.rs",
+    "SameWorkingBytes": true,
+    "MainSha256": "052d90662886adb82aa23309b48a022edfcd9341f9910c484b9af82ba1c101ad",
+    "CandidateSha256": "052d90662886adb82aa23309b48a022edfcd9341f9910c484b9af82ba1c101ad"
+  },
+  {
+    "Path": "TomasAI.IFM.UI.Rust.eGui/src/strategy/strategy_workspace.rs",
+    "SameWorkingBytes": true,
+    "MainSha256": "45df1ebab1f02b68fc11c231e501b76bec93f6ea6b8bb16c1bc4628519dcbbd3",
+    "CandidateSha256": "45df1ebab1f02b68fc11c231e501b76bec93f6ea6b8bb16c1bc4628519dcbbd3"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/BacktestingMarketOutlookWire.cs",
+    "SameWorkingBytes": false,
+    "MainSha256": "ab828dbfe35b33fac0c46993cdb2bad243cb44492c2a294bf6ade60e39441841",
+    "CandidateSha256": "e6f8e09b0c00ca57872040e898966101b1ca67a6179ded99127a92ce2b230bce"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayMarketOutlookConsoleComposition.cs",
+    "SameWorkingBytes": true,
+    "MainSha256": "35cc35aa32d8bf97e9aac7dcacd48b3dc18c2e7a0d072b1d8f38a9365c75167e",
+    "CandidateSha256": "35cc35aa32d8bf97e9aac7dcacd48b3dc18c2e7a0d072b1d8f38a9365c75167e"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.MarketData.Rust.Host.Tests/NativeSparseFiveMinuteSeedTests.cs",
+    "SameWorkingBytes": true,
+    "MainSha256": "7c345ce2a9021ba0a2187663fb13069f0f462c90578734547ac66a3c96bd930f",
+    "CandidateSha256": "7c345ce2a9021ba0a2187663fb13069f0f462c90578734547ac66a3c96bd930f"
+  },
+  {
+    "Path": "TomasAI.IFM.Application.MarketData.Rust.Host.Tests/NativeSparseIntradaySeedTests.cs",
+    "SameWorkingBytes": true,
+    "MainSha256": "a468361ef98f19b9c5dfb88f916aa8e6159346a7278a63385646069c02115c72",
+    "CandidateSha256": "a468361ef98f19b9c5dfb88f916aa8e6159346a7278a63385646069c02115c72"
+  },
+  {
+    "Path": "TomasAI.IFM.LivePipeline.IntegrationTests/EmaRegimeWarmupRecoveryTests.cs",
+    "SameWorkingBytes": true,
+    "MainSha256": "911364e2a954aa06e69b0f0530c45779c21997a69d23e61a4db8af46f2380517",
+    "CandidateSha256": "911364e2a954aa06e69b0f0530c45779c21997a69d23e61a4db8af46f2380517"
+  }
+]

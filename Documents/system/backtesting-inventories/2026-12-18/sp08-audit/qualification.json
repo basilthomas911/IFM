@@ -1,0 +1,30 @@
+{
+  "Schema": "IFM.SP08.ComponentQualification.v1",
+  "CapturedAtUtc": "2026-12-19T16:50:17.2721671Z",
+  "Verdict": "QualifiedComponentScope",
+  "Tests": [
+    {
+      "Receipt": "sp08-focused-final.trx",
+      "Total": 15,
+      "Passed": 15,
+      "Failed": 0
+    },
+    {
+      "Receipt": "sp08-private-postgres.trx",
+      "Total": 7,
+      "Passed": 7,
+      "Failed": 0
+    },
+    {
+      "Receipt": "sp08-audit-sink-guards.trx",
+      "Total": 11,
+      "Passed": 11,
+      "Failed": 0
+    }
+  ],
+  "DevelopmentStarted": false,
+  "FullLifecycleTestsRun": false,
+  "RuntimeDeploymentQualified": false,
+  "FinancialActions": false,
+  "PrivateDatabaseRetired": true
+}

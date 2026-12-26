@@ -1,0 +1,260 @@
+{
+  "Schema": "IFM.SP01.SB1.Blockers.v1",
+  "SourceRoot": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sb1\\ifm",
+  "OriginalIdsRetained": true,
+  "Blockers": [
+    {
+      "Id": "SBC-01",
+      "Status": "PartiallyClosed",
+      "Finding": "Source/static package attribution is closed on SB1; strict old history producer/cache compatibility remains open",
+      "PlanOwners": [
+        "SP04",
+        "SP11"
+      ],
+      "Qualification": [
+        "Q08.prepare",
+        "Q12",
+        "Q14"
+      ],
+      "DataBlocks": [
+        "D06",
+        "D07"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/CoreInfraV3/Overrides/Startup/ParameterSets/EsDailyPreparedHistoryFixture.cs:47-90"
+      ],
+      "RuntimeVerified": false
+    },
+    {
+      "Id": "SBC-02",
+      "Status": "OpenImplementation",
+      "Finding": "Publication/assignment/accepted-entry and early financial-route gates prevent unconditional reporting",
+      "PlanOwners": [
+        "SP03",
+        "SP04",
+        "SP05",
+        "SP07"
+      ],
+      "Qualification": [
+        "Q01",
+        "Q02.delivery",
+        "Q03.core",
+        "Q10.strategy"
+      ],
+      "DataBlocks": [
+        "D01",
+        "D02",
+        "D03"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Domain.MarketData.Analytics/FuturesItiSignal/Event/FuturesItiSignalGeneratedComplete.cs:156,193",
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailyWorkflowEntry.cs:14",
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/ExecuteIntrinsicTimeStrategyWorkflow.cs:117-128"
+      ],
+      "RuntimeVerified": false
+    },
+    {
+      "Id": "SBC-03",
+      "Status": "OpenProducerAndSourceQualification",
+      "Finding": "Exact first-event tuples, immutable source cuts and both-clock publication coverage are missing/unqualified",
+      "PlanOwners": [
+        "SP03",
+        "SP04",
+        "SP16"
+      ],
+      "Qualification": [
+        "Q01",
+        "Q02.source",
+        "Q04",
+        "Q05",
+        "Q06",
+        "Q13"
+      ],
+      "DataBlocks": [
+        "D01",
+        "D03",
+        "D04",
+        "D05"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailySessionContracts.cs:60-76",
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Session/EsDailySessionCalculation.cs:92-110"
+      ],
+      "RuntimeVerified": false
+    },
+    {
+      "Id": "SBC-04",
+      "Status": "OpenImplementation",
+      "Finding": "Stages read live/prepared state and old frozen helper changes numeric/status evidence",
+      "PlanOwners": [
+        "SP02",
+        "SP05"
+      ],
+      "Qualification": [
+        "Q01",
+        "Q03.core",
+        "Q11"
+      ],
+      "DataBlocks": [
+        "D04",
+        "D05",
+        "D08",
+        "D09"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailyFrozenRegime.cs:69-93",
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/MarketCondition/Model/MarketConditionAssessmentSnapshotProvider.DailyFutures.cs:24-88"
+      ],
+      "RuntimeVerified": false
+    },
+    {
+      "Id": "SBC-05",
+      "Status": "OpenImplementation",
+      "Finding": "Nonexecuting boundary must precede prepared entry commit, reservation and authorization",
+      "PlanOwners": [
+        "SP07",
+        "SP12"
+      ],
+      "Qualification": [
+        "Q11",
+        "Q10.financial",
+        "Q14"
+      ],
+      "DataBlocks": [
+        "D10",
+        "D12",
+        "D14"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/RiskManager/Realtime/PreparedPortfolioRisk.cs:46-60",
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/RiskManager/Realtime/ExecuteRiskFinancialHandoff.cs:36,56"
+      ],
+      "RuntimeVerified": false
+    },
+    {
+      "Id": "SBC-06",
+      "Status": "OpenCatalogQualification",
+      "Finding": "Actual four-policy catalog/protection payload capabilities and current policy bindings unobserved",
+      "PlanOwners": [
+        "SP05",
+        "SP07",
+        "SP12"
+      ],
+      "Qualification": [
+        "Q08.contract",
+        "Q14"
+      ],
+      "DataBlocks": [
+        "D02",
+        "D09",
+        "D10"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/TradeSelection/Model/TradeSelectionEvaluator.cs:194-209",
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/OrderComposer/Model/CompositionBindingResolver.cs:9"
+      ],
+      "RuntimeVerified": false
+    },
+    {
+      "Id": "SBC-07",
+      "Status": "PartiallyClosed",
+      "Finding": "Old masking correction retained; new immutable audit/result/group/PG/UI contracts still unimplemented",
+      "PlanOwners": [
+        "SP02",
+        "SP06",
+        "SP08",
+        "SP17"
+      ],
+      "Qualification": [
+        "Q03.core",
+        "Q03.ui",
+        "Q09"
+      ],
+      "DataBlocks": [
+        "D11",
+        "D13"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/FailRegimeDiscovery.cs:74-75"
+      ],
+      "RuntimeVerified": false
+    },
+    {
+      "Id": "SBC-08",
+      "Status": "OpenImplementation",
+      "Finding": "No supplied-snapshot worker mode; normal coverage/access/bootstrap requirements need profile-specific adaptation",
+      "PlanOwners": [
+        "SP02",
+        "SP09",
+        "SP11"
+      ],
+      "Qualification": [
+        "Q02.delivery",
+        "Q11",
+        "Q13",
+        "Q15.isolation"
+      ],
+      "DataBlocks": [
+        "D13",
+        "D14"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2/WorkerProtocolContracts.cs:8-40",
+        "TomasAI.IFM.Application.Backtesting.RunHostV2/CaseAccessComposition.cs:58-68"
+      ],
+      "RuntimeVerified": false
+    },
+    {
+      "Id": "SBC-09",
+      "Status": "OpenRuntimeQualification",
+      "Finding": "Built SDK/supervision components do not prove actual installed runtime limits/owners/cleanup",
+      "PlanOwners": [
+        "SP09a",
+        "SP09b",
+        "SP11a"
+      ],
+      "Qualification": [
+        "Q10",
+        "Q11",
+        "Q13",
+        "Q15",
+        "Q16"
+      ],
+      "DataBlocks": [
+        "D14"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2/WorkerV2Kernel.cs:47-50",
+        "TomasAI.IFM.Application.Backtesting.CaseSupervision/SupervisionProfile.cs:5-6"
+      ],
+      "RuntimeVerified": false
+    },
+    {
+      "Id": "SBC-10",
+      "Status": "PartiallyClosed",
+      "Finding": "Static full package closure is recorded; fill-bound monitoring and new lifecycle/profile evidence remain open",
+      "PlanOwners": [
+        "SP11c",
+        "SP12",
+        "SP13",
+        "SP16",
+        "SP17"
+      ],
+      "Qualification": [
+        "Q13",
+        "Q14",
+        "Q15",
+        "Q03.ui"
+      ],
+      "DataBlocks": [
+        "D12",
+        "D13",
+        "D14"
+      ],
+      "SB1Source": [
+        "TomasAI.IFM.Application.Api.Server.Core/Startup/ParameterSets/EsDailyPaperOwner.Monitor.cs:153-192"
+      ],
+      "RuntimeVerified": false
+    }
+  ]
+}

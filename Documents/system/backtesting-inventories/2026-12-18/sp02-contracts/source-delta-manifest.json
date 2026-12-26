@@ -1,0 +1,224 @@
+{
+  "Schema": "IFM.SP02.ContractSourceDelta.v1",
+  "Baseline": "SB1-a91d0deec37c",
+  "Root": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm",
+  "Files": [
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests/CanonicalBoundaryTests.cs",
+      "Bytes": 1660,
+      "Sha256": "cb2027e0fe97477dcba90eceb1d7a71cf8d6c8d40d3a464ec9e93a4909394fa4"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests/CanonicalTests.cs",
+      "Bytes": 4412,
+      "Sha256": "7a7a12c695e5598fcb750e23fcedb6f3f443c27c2138299535f237fc7d1f3bb2"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests/ContractTests.cs",
+      "Bytes": 8373,
+      "Sha256": "6a25ef8385d803e705d400a626c2056e1ce6da19cd2616f7dfd7d78cdd13f98b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests/FixtureTests.cs",
+      "Bytes": 3248,
+      "Sha256": "5b4c1275e8143711bad947f0c40d4a0c29d84f85b45bcffb40b8e6291cb04e42"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests/TomasAI.IFM.Application.Backtesting.SnapshotContracts.UnitTests.csproj",
+      "Bytes": 752,
+      "Sha256": "f3b0da794275a0d7706278f24b07fd12962e7ce6ea499fe8fff1496b49a20c02"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Canonical/EsDailyCanonical.cs",
+      "Bytes": 8064,
+      "Sha256": "e68e89adbef1b975219588753222612548a620a85f044c6c659d104b3de7ffda"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Canonical/EsDailyCanonicalJsonConverter.cs",
+      "Bytes": 3954,
+      "Sha256": "11824744558985104166d37537008790b5b3629b79f17a2657e0029a2f971c4a"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/Canonical/EsDailyCanonicalProjection.cs",
+      "Bytes": 3851,
+      "Sha256": "924493c3271b4152d4297a2c43f53dc4c10ea78236799cedcce46fc880d0f3bc"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/EsDailyContractStructure.cs",
+      "Bytes": 6987,
+      "Sha256": "15a194aec34b2bb7b790e75d99be0bb9962694544c6d1fc5ddacf007bd6663c9"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/EsDailySnapshotContracts.cs",
+      "Bytes": 9801,
+      "Sha256": "d480e94d5d58aa2ba3f041b7c6e913fc551a5a4e5f8cf6e00c28d0b1faae3603"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/EsDailySnapshotFacts.cs",
+      "Bytes": 30374,
+      "Sha256": "6c330cf8413964771b19ea5c2817b9a81ecb48b6089fcd3b0267bd2a74b4323f"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/Snapshots/EsDailySnapshotWire.cs",
+      "Bytes": 3489,
+      "Sha256": "a2317631ce6e170805b96dcd69d76b529eefb13b1f61dee353b9adba644e8118"
+    },
+    {
+      "Path": "tools/backtesting/fixtures/es-daily-snapshot/v1/README.md",
+      "Bytes": 4110,
+      "Sha256": "d632406acf7f89d9af2b1d1c29b92b360dd79e62d32add6434914d569f2bdc8f"
+    },
+    {
+      "Path": "tools/backtesting/fixtures/es-daily-snapshot/v1/boundary-vectors.json",
+      "Bytes": 10432,
+      "Sha256": "a9fc080293c641a8bfd8ba3e0d4c759e2bac05bbeaa569fd67cd8f4153bd6d2e"
+    },
+    {
+      "Path": "tools/backtesting/fixtures/es-daily-snapshot/v1/canonical-vectors.json",
+      "Bytes": 5291,
+      "Sha256": "f1cb2cd5a4580d7b76cd3eddad2f7ad72637933ed1b32b00756d9242c1d5bba5"
+    },
+    {
+      "Path": "tools/backtesting/fixtures/es-daily-snapshot/v1/identity-vectors.json",
+      "Bytes": 2252,
+      "Sha256": "7941d61b8e4bb4cb18428ae78e0e4df301d01dd5c6e15da42cd1611f2661d2fc"
+    },
+    {
+      "Path": "tools/backtesting/fixtures/es-daily-snapshot/v1/morning-bull-profit.expected.json",
+      "Bytes": 3060,
+      "Sha256": "0b461918355f78d807718617125b572ede91c9ad9be50fddfadf2e1bea21afef"
+    },
+    {
+      "Path": "tools/backtesting/fixtures/es-daily-snapshot/v1/morning-bull-profit.opening-group.json",
+      "Bytes": 1422807,
+      "Sha256": "3915a207eb66d5cc91b0dab6270ccd5e07f8bf007d991e74b0e8aefcd478a5d7"
+    },
+    {
+      "Path": "tools/backtesting/fixtures/es-daily-snapshot/v1/morning-bull-profit.scenario.json",
+      "Bytes": 1683,
+      "Sha256": "940a538696136ee40712ac8589b8da6ef022dc6c65abfc8ba9b548d4340aaacd"
+    },
+    {
+      "Path": "tools/backtesting/fixtures/es-daily-snapshot/v1/opening-payload-vectors.json",
+      "Bytes": 1266871,
+      "Sha256": "1c69ef0b825ad6cebcb3cb274c7ab490e26e9c24d08319d502822d45904787cd"
+    },
+    {
+      "Path": "tools/backtesting/fixtures/es-daily-snapshot/v1/source-mappings.json",
+      "Bytes": 383229,
+      "Sha256": "0c62e59bf8831ed30aaac3d7490b7a281a4b286f7a6f6749ec58e2edc6e772a2"
+    },
+    {
+      "Path": "tools/backtesting/reference/es-daily-canonical-v1.py",
+      "Bytes": 6555,
+      "Sha256": "bc1e4fef298066b1c0c678ff926b8f28004f2775ee8feeb2048917f92ce1bafa"
+    },
+    {
+      "Path": "tools/backtesting/reference/generate-sp02-boundary-vectors.py",
+      "Bytes": 1585,
+      "Sha256": "d6c7b20db177d98511cbf3b91d544d0d76e72a0692040ab860242e9b1e1d4a9f"
+    },
+    {
+      "Path": "tools/backtesting/reference/normalize-sp02-fixtures.py",
+      "Bytes": 4259,
+      "Sha256": "9a4132132f8690e1904429cfc157ac95cde22a46baf86b03ceb49bd0a240d87d"
+    },
+    {
+      "Path": "tools/backtesting/reference/verify-sp02-schemas.py",
+      "Bytes": 5763,
+      "Sha256": "81afcbd02fa37eb03e4eae09cdd91f06012e48ee97b1d589a497b3bd23543c9c"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/EsDailyOperatorResult.schema.json",
+      "Bytes": 159125,
+      "Sha256": "aacd8931b8a1c021d87860f98390671358fa822ae9fa389c9b59e7e8723b08bd"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/EsDailyPreparationManifest.schema.json",
+      "Bytes": 159140,
+      "Sha256": "ca1b4429927c6e0f8975b67ad42ce6ba07bebaacf0d406cb351f0a0c89c1113b"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/EsDailySelectionCandidateAssessment.schema.json",
+      "Bytes": 159167,
+      "Sha256": "e5cfb6946ede18e6036acb69e6f4b94cbb90672209074450242c2c0cae48a7db"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/EsDailySelectionGroupEvidence.schema.json",
+      "Bytes": 159149,
+      "Sha256": "5297246519b8c90eecf25a954ca2ce0d2b2d49b14c3dea6f5b6c2d189c4fb14b"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/EsDailySnapshotCase.schema.json",
+      "Bytes": 159119,
+      "Sha256": "54d670714b3aa540ecec7988b4fe5acfe0c420d32d985ce961ea75b20c633ed9"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/EsDailyStrategyEvaluationFinalized.schema.json",
+      "Bytes": 159164,
+      "Sha256": "ba97242559aae62ea00174b677f215808b6b5e1b49d6a54a34d5815fab3ccc1c"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/EsDailyStrategyEvaluationIncidentRecorded.schema.json",
+      "Bytes": 159185,
+      "Sha256": "88ab8a0fc5f2950d343836d6556b155285fa9e8403655bbcf02dbb419f9b19d2"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/EsDailyStrategyPipelineDecisionRecorded.schema.json",
+      "Bytes": 159179,
+      "Sha256": "5049ffcfee78bb22a9aa6cf3e9aeac47e1d21a7eb56f76485ca8826b175be318"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/EsDailyStrategySelectionGroupResolved.schema.json",
+      "Bytes": 159173,
+      "Sha256": "384b428ec8931ea0a5597e9515082b0cdc99cfb04e78ccbe0b57408caab1b061"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/EsDailyStrategySignalDecisionRecorded.schema.json",
+      "Bytes": 159173,
+      "Sha256": "c428f1384eb0cd9212163da48e0e5d49ca6a0e6ff39d7516dd149e0ec6102a6a"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/EsDailyStrategySnapshot.schema.json",
+      "Bytes": 159131,
+      "Sha256": "c1bfdb8de5695778e868eb93c701103e72a0377602d4e5e26c1bd34df5b9f814"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/EvaluateEsDailyStrategySnapshotCommand.schema.json",
+      "Bytes": 159176,
+      "Sha256": "36f6cf3c04e6ba170741479cd8b463a29193d99c03343896c2711cf6fa93d352"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/README.md",
+      "Bytes": 3447,
+      "Sha256": "3bea7a90221f2315521e04a395ceaad713ae3f31832f0bd2a904f641b690cf8d"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/field-catalog.json",
+      "Bytes": 12369,
+      "Sha256": "3d6ef7dbdb3d42be8a2b78071f98e5bbca82696b07400cfd0720c35a0fc66616"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/generate_contracts.py",
+      "Bytes": 14194,
+      "Sha256": "5e2a54d5bfd4b16e6b38db9c369c418f3402e92e639b29500d14559d706fb440"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/generate_schemas.py",
+      "Bytes": 9502,
+      "Sha256": "c4e1de65e3e7abe5d43065a0187eef093c3de22a18831aec3d86ced4c9e5736c"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/schema-catalog.json",
+      "Bytes": 1057,
+      "Sha256": "42947a612b5744700666ccf206cb35419f1bd7049f4ef730fc89e9a37bed5e86"
+    },
+    {
+      "Path": "tools/backtesting/schemas/es-daily-snapshot/v1/source-mappings.json",
+      "Bytes": 18504,
+      "Sha256": "c8f0ae885970057a560211058d22a8609083b7ed764082ba1d163a39b62ff842"
+    }
+  ],
+  "SourceFiles": 43,
+  "ExistingBaselineFilesModified": []
+}

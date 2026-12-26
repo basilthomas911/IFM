@@ -1,0 +1,23 @@
+{
+  "Schema": "IFM.SB1.FinalStaticCorrespondence.v1",
+  "CapturedAtUtc": "2026-12-19T01:49:38.4618124Z",
+  "BuildPhase": "Final_BuildsDoneSignalReceived",
+  "RecommendationId": "SB1-a91d0deec37c",
+  "SourceRecipeSha256": "a91d0deec37c011d05b0277aa8d045f7c3c12c7b3e31217315620b5cfd8cd608",
+  "Pairs": 4,
+  "AllPdbCodeViewBindingsMatch": true,
+  "Documents": [
+    {
+      "Name": "GeneratedVirtualDocumentNotMaterialized",
+      "Count": 111
+    },
+    {
+      "Name": "MatchesCurrentBytes",
+      "Count": 1686
+    }
+  ],
+  "RemainingDevelopmentOrBacktestingApplications": [],
+  "DevelopmentAndBacktestingStopped": true,
+  "Inspector": "PE/PortablePDB metadata only; no IFM assembly execution",
+  "ScopeLimit": "Four key outputs only; generated virtual documents not counted as physical byte matches"
+}

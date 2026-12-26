@@ -1,0 +1,284 @@
+{
+  "Version": 1,
+  "Base": {
+    "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayHostServicesBase.Generated.cs",
+    "Sha256": "f5942c6d72b0f9a2fef73a8a5839048a45ddc18f44f72385f89c20cf1ea1752f"
+  },
+  "Concrete": {
+    "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+    "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+  },
+  "Methods": [
+    {
+      "Name": "ReplayNoCoverageException",
+      "Line": 7,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "AcquireMonitoredOptionAsync",
+      "Line": 8,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "AcquireOptionScopeAsync",
+      "Line": 9,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "AcquireSelectedSubscriptionLeasesAsync",
+      "Line": 10,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "CaptureCompositionAsync",
+      "Line": 11,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "CaptureOptionRiskAsync",
+      "Line": 12,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "CloseTradeFeedRecoveryAsync",
+      "Line": 13,
+      "ConcreteOverrideByName": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "DisableTradeFeedRecoveryAsync",
+      "Line": 14,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "EnableTradeFeedRecoveryAsync",
+      "Line": 15,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "EstimateHistoricalAsync",
+      "Line": 16,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "EvaluateOptionChainAsync",
+      "Line": 17,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetBackendReadSnapshotAsync",
+      "Line": 18,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetBackendStatusAsync",
+      "Line": 19,
+      "ConcreteOverrideByName": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetHistoricalAvailableEndAsync",
+      "Line": 20,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "GetSubscriptionLeasesAsync",
+      "Line": 21,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "InjectDevelopmentOptionWorkerFaultAsync",
+      "Line": 22,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "LoadHistoricalAsync",
+      "Line": 23,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "LoadTradeFeedRecoveryAsync",
+      "Line": 24,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "PrepareCachedCompositionAsync",
+      "Line": 25,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "PrepareCompositionAsync",
+      "Line": 26,
+      "ConcreteOverrideByName": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "PrepareSessionAsync",
+      "Line": 27,
+      "ConcreteOverrideByName": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "ReadEconomicCalendarAsync",
+      "Line": 28,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "ReadEmaSeedBarsAsync",
+      "Line": 29,
+      "ConcreteOverrideByName": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "ReadFiveMinuteSeedBarsAsync",
+      "Line": 30,
+      "ConcreteOverrideByName": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "ReadIndicatorSeedBarsAsync",
+      "Line": 31,
+      "ConcreteOverrideByName": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "ReadTradeFeedRecoveryAsync",
+      "Line": 32,
+      "ConcreteOverrideByName": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "ReadTreasuryCurveAsync",
+      "Line": 33,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "ReadTreasuryCurvesAsync",
+      "Line": 34,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "ReconcileCommittedSubscriptionsAsync",
+      "Line": 35,
+      "ConcreteOverrideByName": true,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "RecoverMarketDataAsync",
+      "Line": 36,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "RefreshInstrumentDefinitionsAsync",
+      "Line": 37,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "RefreshOptionCalendarAsync",
+      "Line": 38,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "ReleaseCompositionAsync",
+      "Line": 39,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "ReleaseMonitoredOptionAsync",
+      "Line": 40,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "ReleaseOptionScopeAsync",
+      "Line": 41,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "ReleaseSubscriptionLeaseAsync",
+      "Line": 42,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "RenewSubscriptionLeaseAsync",
+      "Line": 43,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "RepairOptionObservationsAsync",
+      "Line": 44,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "ResetMarketDataAsync",
+      "Line": 45,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "StartStreamingFuturesOptionChainDataAsync",
+      "Line": 46,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "StartStreamingFuturesOptionTickDataAsync",
+      "Line": 47,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "StartStreamingFuturesTickDataAsync",
+      "Line": 48,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    },
+    {
+      "Name": "WarmTreasuryPricingAsync",
+      "Line": 49,
+      "ConcreteOverrideByName": false,
+      "RuntimeContractVerified": false
+    }
+  ],
+  "Properties": [
+    {
+      "Name": "OptionChainCache",
+      "ConcreteOverride": true,
+      "Limitation": "ES-only option cache; not general option-chain coverage"
+    }
+  ],
+  "Limitations": [
+    "Lexical name matching is not signature/overload contract validation.",
+    "Optional preparation/subscription/composition owners must actually be supplied and share the run clock.",
+    "Recovery close rejects nonempty option registrations; seed frame/contract coverage is archive-dependent.",
+    "This and the application-services matrix do not prove full IMarketDataApi/native transport coverage."
+  ]
+}

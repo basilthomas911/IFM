@@ -1,0 +1,12 @@
+[
+  {
+    "Id": 33296,
+    "Name": "dotnet",
+    "Path": "C:\\Program Files\\dotnet\\dotnet.exe"
+  },
+  {
+    "Id": 21560,
+    "Name": "ifm-ui-egui",
+    "Path": "E:\\IFM\\Backtesting\\launcher\\UI\\ifm-ui-egui.exe"
+  }
+]

@@ -7,6 +7,27 @@ use std::collections::HashSet;
 pub const SELECT_ACTION_BASE:u32=0xBA000000;
 const MAX_ROWS:usize=4096;
 
+/// Preserve console transitions across observer refreshes, just as the Development sidebar does.
+pub fn append_status_rows(history:&mut Vec<crate::sidebar::StatusRow>, incoming:Vec<crate::sidebar::StatusRow>) {
+    for row in incoming {
+        if !history.iter().any(|old| old.id==row.id && old.message==row.message) { history.push(row); }
+    }
+    crate::console_capacity::trim_to(history,crate::console_capacity::current());
+}
+
+#[cfg(test)]
+mod console_regression_tests {
+    use super::*;
+    #[test]
+    fn observer_updates_append_changed_messages_and_deduplicate_poll_repeats() {
+        let row=|message:&str|crate::sidebar::StatusRow{id:"startup".into(),time:"13:00".into(),message:message.into()};
+        let mut history=vec![row("Preparing")];
+        append_status_rows(&mut history,vec![row("Running")]);
+        append_status_rows(&mut history,vec![row("Running")]);
+        assert_eq!(history.iter().map(|r|r.message.as_str()).collect::<Vec<_>>(),vec!["Preparing","Running"]);
+    }
+}
+
 /// Decode the same complete publication consumed by the actual shell. Keep the
 /// failing contract/field visible instead of replacing it with a generic error.
 pub fn decode_shell_publication(value:&Value)->Result<(crate::Snapshot,crate::shell::Dashboard,crate::sidebar::SidebarPublication),String>{
@@ -17,8 +38,22 @@ pub fn decode_shell_publication(value:&Value)->Result<(crate::Snapshot,crate::sh
     for signal in &mut snapshot.signals {signal.market_seconds=Some(shell_market_seconds(signal.utc_seconds)?);}
     snapshot.graph_start_market=Some(shell_market_seconds(snapshot.graph_start_utc)?);
     snapshot.graph_end_market=Some(shell_market_seconds(snapshot.graph_end_utc)?);
-    let dashboard=serde_json::from_value(value["dashboard"].clone()).map_err(|error|format!("Backtesting dashboard publication: {error}"))?;
-    let sidebar=serde_json::from_value(value["sidebar"].clone()).map_err(|error|format!("Backtesting sidebar publication: {error}"))?;
+    let mut dashboard:crate::shell::Dashboard=serde_json::from_value(value["dashboard"].clone()).map_err(|error|format!("Backtesting dashboard publication: {error}"))?;
+    if let Some(raw)=value["dashboard"].get("outlookSnapshot").filter(|raw|!raw.is_null()) {
+        let outlook:crate::models::trade_contracts::MarketOutlookReadModel=serde_json::from_value(raw.clone())
+            .map_err(|error|format!("Backtesting Market Outlook publication: {error}"))?;
+        let logical=value["logicalUtc"].as_str().ok_or("Market Outlook logical observation time is missing.")?;
+        let now=chrono::DateTime::parse_from_rfc3339(logical).map_err(|_|"Invalid Market Outlook logical observation time.")?.with_timezone(&chrono::Utc);
+        let display=crate::services::outlook::project(&outlook,true,now)?;
+        dashboard.outlook=display.cells.iter().map(|(key,cell)|(key.clone(),cell.value.clone())).collect();
+        dashboard.outlook_cells=display.cells;dashboard.outlook_status=display.status;
+    }
+    let mut sidebar:crate::sidebar::SidebarPublication=serde_json::from_value(value["sidebar"].clone()).map_err(|error|format!("Backtesting sidebar publication: {error}"))?;
+    for row in &mut sidebar.status_rows {
+        if let Ok(at)=chrono::DateTime::parse_from_rfc3339(&row.time) {
+            row.time=at.with_timezone(&chrono_tz::America::New_York).format("%I:%M:%S%.3f %p").to_string();
+        }
+    }
     Ok((snapshot,dashboard,sidebar))
 }
 
@@ -27,6 +62,13 @@ fn shell_market_seconds(seconds:f64)->Result<f64,String>{
     let utc=chrono::DateTime::from_timestamp_millis((seconds*1000.0) as i64)
         .ok_or("Backtesting chart UTC timestamp is outside the display range.")?;
     Ok(crate::services::market_history::market_seconds(utc))
+}
+
+/// Chart pages retain UTC coordinates; normal shell charts display Eastern coordinates.
+pub fn shell_chart(source:&crate::market_charts::ChartSnapshot)->Result<crate::market_charts::ChartSnapshot,String> {
+    let mut chart=source.clone();chart.start=shell_market_seconds(chart.start)?;chart.end=shell_market_seconds(chart.end)?;
+    for series in &mut chart.series { for point in &mut series.points { point[0]=shell_market_seconds(point[0])?; } }
+    Ok(chart)
 }
 
 #[derive(Default)]
@@ -91,4 +133,29 @@ pub fn cursor_route(cursor:&Value)->Result<String,String> {
     let uuid=uuid::Uuid::parse_str(id).map_err(|_|"Invalid native workflow cursor UUID.")?;
     if uuid.hyphenated().to_string()!=id.to_ascii_lowercase(){return Err("Strategy cursor requires a canonical native UUID.".into());}
     Ok(format!("/api/backtesting/run/publications?beforeAt={}&beforeSequence={sequence}&beforeWorkflowId={id}",at.replace(':',"%3A")))
+}
+
+#[cfg(test)]
+mod parity_regression_tests {
+    use super::*;
+    #[test]
+    fn charts_convert_utc_to_eastern_with_dst_and_preserve_prices() {
+        for (at,hours) in [("2026-11-04T14:30:00Z",5.0),("2026-07-01T13:30:00Z",4.0)] {
+            let utc=chrono::DateTime::parse_from_rfc3339(at).unwrap().timestamp() as f64;
+            let source=crate::market_charts::ChartSnapshot{start:utc,end:utc+60.0,series:vec![crate::market_charts::ChartSeries{name:"VX".into(),points:vec![[utc,18.25]],..Default::default()}],..Default::default()};
+            let chart=shell_chart(&source).unwrap();assert_eq!(chart.series[0].points[0],[utc-hours*3600.0,18.25]);
+            assert_eq!(source.start,utc);assert_eq!(chart.end-chart.start,60.0);
+        }
+    }
+    #[test]
+    fn no_trade_end_state_keeps_full_stage_explanation_without_duplicate_prefix() {
+        let row=crate::strategy_workspace::WorkflowRow{end_state:"No Trade".into(),actors:vec![crate::strategy_workspace::WorkflowActor{name:"RD".into(),value:"Regime Discovery: The published parameter generation is not ready.".into(),state:"No Trade".into()}],..Default::default()};
+        assert_eq!(crate::strategy_workspace::end_state_text(&row),"No Trade: Regime Discovery: The published parameter generation is not ready.");
+    }
+    #[test]
+    fn outlook_http_contract_uses_normal_development_formatter() {
+        let model:crate::models::trade_contracts::MarketOutlookReadModel=serde_json::from_value(serde_json::json!({"contractId":"ES20261218","valueDate":"2026-11-04","updatedAtUtc":"2026-11-04T14:30:00Z","marketDataAsOfUtc":"2026-11-04T14:30:00Z","vixFuturesPrice":"18.25","futuresEodData":{"closePrice":"6001.25","openPrice":"6000"}})).unwrap();
+        let output=crate::services::outlook::project(&model,true,"2026-11-04T14:30:00Z".parse().unwrap()).unwrap();
+        assert_eq!(output.cells["closePrice"].value,"6001.25");
+    }
 }

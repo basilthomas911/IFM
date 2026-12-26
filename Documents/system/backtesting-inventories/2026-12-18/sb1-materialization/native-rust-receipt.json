@@ -1,0 +1,21 @@
+{
+  "Schema": "IFM.SB1.NativeBuild.v1",
+  "Toolchain": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "CargoProfile": "development",
+  "Locked": true,
+  "ExitCode": 0,
+  "ApplicationStarted": false,
+  "TestsRun": false,
+  "Artifacts": [
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust\\target\\development\\ifm_market_data_native.dll",
+      "Bytes": 20200960,
+      "Sha256": "7b91dc5819782475d41ca76a6db6ceabab2e8987f1c03c64e6cbbdb4693f4a9d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust\\target\\development\\ifm_market_data_native.pdb",
+      "Bytes": 236441600,
+      "Sha256": "236a7f725b41433290a0f006e707c31441790c6697eb7b4635d448fa98e4feef"
+    }
+  ]
+}

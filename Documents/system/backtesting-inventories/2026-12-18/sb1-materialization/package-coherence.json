@@ -1,0 +1,17 @@
+{
+  "Schema": "IFM.SB1.PackageCoherence.v1",
+  "Scope": "StaticBuildAndFileChecks_NotRuntimeQualification",
+  "NormalCoreSha256": "fa9800d7b98a58e53c1af9217e81e4c104e275d98a67d68e9808a99707911a76",
+  "SelectedOverlayCoreSha256": "1e5a5a8382b01fa3bf905e9e17cffd5bd7506db976d9fb048e05e7f7b8e37f97",
+  "NormalPortfolioSha256": "051f5d8a04a8ae6df7ef31a0e10faedd5ea9a231976e054294571072125956ef",
+  "SelectedPortfolioSha256": "051f5d8a04a8ae6df7ef31a0e10faedd5ea9a231976e054294571072125956ef",
+  "NativeDllSha256": "7b91dc5819782475d41ca76a6db6ceabab2e8987f1c03c64e6cbbdb4693f4a9d",
+  "NativePdbSha256": "236a7f725b41433290a0f006e707c31441790c6697eb7b4635d448fa98e4feef",
+  "NativeMatchesCargo": true,
+  "LegacyProviderAbsent": true,
+  "SelectedOwnerCopyAudit": "selected-owner-copy-audit.json",
+  "SourceOrProjectFixes": false,
+  "ApplicationStarted": false,
+  "TestsRun": false,
+  "SP02Started": false
+}

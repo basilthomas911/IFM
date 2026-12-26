@@ -1,0 +1,148 @@
+{
+  "Version": 1,
+  "Configuration": [
+    {
+      "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:DevelopmentPortfolio:Enabled",
+      "Value": "True",
+      "WinningProvider": 6,
+      "Providers": [
+        6
+      ]
+    },
+    {
+      "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:Enabled",
+      "Value": "True",
+      "WinningProvider": 6,
+      "Providers": [
+        5,
+        6
+      ]
+    },
+    {
+      "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:EsDailyOnly",
+      "Value": "True",
+      "WinningProvider": 6,
+      "Providers": [
+        6
+      ]
+    },
+    {
+      "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:ExecuteDevelopmentOpenings",
+      "Value": "True",
+      "WinningProvider": 6,
+      "Providers": [
+        6
+      ]
+    },
+    {
+      "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:LocalDecisionRuntimeEnabled",
+      "Value": "False",
+      "WinningProvider": 6,
+      "Providers": [
+        6
+      ]
+    },
+    {
+      "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:MarketConditionAssessmentProfileId",
+      "Value": "ES.Standard",
+      "WinningProvider": 6,
+      "Providers": [
+        6
+      ]
+    },
+    {
+      "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:ProvisionDevelopmentMarketConditionAssessmentDefaults",
+      "Value": "True",
+      "WinningProvider": 6,
+      "Providers": [
+        6
+      ]
+    },
+    {
+      "Key": "AppSettings:IntrinsicTimeStrategyWorkflow:PublishAnalysisUpdates",
+      "Value": "True",
+      "WinningProvider": 6,
+      "Providers": [
+        6
+      ]
+    },
+    {
+      "Key": "AppSettings:RegimeDiscoveryExecution:CalculationPolicy",
+      "Value": "EmaStack.v1",
+      "WinningProvider": 5,
+      "Providers": [
+        5
+      ]
+    }
+  ],
+  "CurrentRegimeDefault": "EmaStack.v1",
+  "RegimeRequest": {
+    "Daily": [
+      "EMA20/FiveMinutes",
+      "EMA50/FiveMinutes",
+      "EMA200/FiveMinutes"
+    ],
+    "Weekly": [
+      "EMA20/FourHours",
+      "EMA50/FourHours",
+      "EMA200/FourHours"
+    ],
+    "Monthly": [
+      "EMA20/Daily",
+      "EMA50/Daily",
+      "EMA200/Daily"
+    ]
+  },
+  "DefaultOverridableOnlyBy": "Ordinary frozen-entry or explicit admitted command policy; do not switch policy merely to make a case pass",
+  "IntradayFrames": [
+    "FifteenSeconds",
+    "OneMinute",
+    "FiveMinutes",
+    "FifteenMinutes",
+    "OneHour",
+    "FourHours"
+  ],
+  "AdditionalGlobalHealthFrames": [
+    "Daily"
+  ],
+  "NormalHealthConsumers": [
+    "ADX14/DI",
+    "ATR14/Baseline",
+    "MACD9/12/26",
+    "RSI13",
+    "RSI14",
+    "TDI for supported intraday frames, schema >=2",
+    "Bollinger20/Baseline",
+    "Bollinger EMA20 centerline",
+    "Daily EMA baseline",
+    "VX term structure front/back ratio and per-contract intraday Bollinger"
+  ],
+  "HistoryRequirements": [
+    "Normal stored warmup: FiveMinutes, FifteenMinutes, OneHour, Daily, FourHours; short-frame warmup also FifteenSeconds and OneMinute.",
+    "Band seed path requests 48 valid completed bars; VX band path rejects fewer than 40; structure path requests 21 observations. These are path-specific counts, not a universal sufficient warmup bound.",
+    "EmaStack and normal daily EMA baseline still require their ordinary EMA observation coverage; 133 sessions alone is insufficient proof."
+  ],
+  "Refs": [
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.MarketData.Analytics/FuturesIntradaySignalActivationProfile.cs",
+      "Sha256": "f3fee1e8ae4c1916e456d642323e7d04544d914bebe354aa47da37c15f46e64e"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/IndicatorHealthRegistry.cs",
+      "Sha256": "becbdc7cf60992071026ce05d725b5e9ca7762e6bce38f1cc912bd7d5b95787b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/IndicatorHealthReader.cs",
+      "Sha256": "e6873c38a32a08de56c1f4b8ada4881ade5a91ac431440ff77acf7569df72529"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/StoredSessionIndicatorWarmup.cs",
+      "Sha256": "1c66c624d627523a62f4799928085d3d3cf61372d587de5be18a6f2477cd38b3"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/StoredSessionIndicatorSeedReader.cs",
+      "Sha256": "0000075a45ca9be5872597d4cc82e1e1ab2042a228014da512cd59038dab65a9"
+    }
+  ],
+  "Qualification": "Source-derived consumer requirements. No health read, warmup or profile resolution executed."
+}

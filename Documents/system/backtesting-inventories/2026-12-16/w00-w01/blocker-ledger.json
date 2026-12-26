@@ -1,0 +1,154 @@
+{
+  "Version": 1,
+  "Blockers": [
+    {
+      "Id": "BASE-01",
+      "Title": "Reference source and packages disagree",
+      "Status": "Open",
+      "Evidence": "Development API shared binaries differ from current source, including tracked EsDailyExecutionModel.cs. Backtesting shared binaries match represented current documents, but RunHost differs at ReplayApplicationHost.cs and the new console helper is absent from its PDB. Working source includes rejected readiness masking.",
+      "Closure": "Choose and record the reference source/hunk dispositions; preserve old packages. Later produce one attributable package after authorization; do not mix installed sets.",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayApplicationHost.cs",
+          "Sha256": "745633146deeb837733b8b2595d7454ff0d3c231e4b580f2c7d5f660519c8f5f"
+        },
+        {
+          "Path": "TomasAI.IFM.Domain.Portfolio/Execution/EsDaily/Command/Model/EsDailyExecutionModel.cs",
+          "Sha256": "c3958c9cfe597badb2c814305871b241b43ff18ac1b2248e56c7a5aa53db8b43"
+        }
+      ],
+      "SharedApplicationCodeChangeAuthorized": false,
+      "SharedApplicationCodeChangeProvenNecessary": false
+    },
+    {
+      "Id": "BLOCK-01",
+      "Title": "Development composition and assignment parity",
+      "Status": "Open",
+      "Evidence": "Environment-gated startup/default provisioning and workflow assignment services differ in Backtesting. JSON-layer flags alone do not reproduce normal startup.",
+      "Closure": "Bind authored effective profiles, assignments and activation through existing supported seams; demonstrate equivalence before proposing any shared-code change.",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+          "Sha256": "0d07a0da2964aa1987bce787a2bc2a19ddab6d92480b42a3ca0f84c148bb08bb"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/DevelopmentApplicationStartup.cs",
+          "Sha256": "666d4225c966aa0606dcc0e98bd088c5c939f9773d6b57bd83ca6f0a576cf784"
+        }
+      ],
+      "SharedApplicationCodeChangeAuthorized": false,
+      "SharedApplicationCodeChangeProvenNecessary": false
+    },
+    {
+      "Id": "BLOCK-02",
+      "Title": "Required input preparation is excluded",
+      "Status": "Open",
+      "Evidence": "Analysis publishing remains enabled while replay scope excludes WorkflowInputPreparationService and the normal regime-discovery pipeline. Readiness masking changes ConfigurationUnavailable into NoTrade.",
+      "Closure": "Supply and prepare causally valid published generations and normal required inputs; retain genuine configuration failures. Do not adopt the rejected masking hunks.",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/ApplicationAnalyticsScope.cs",
+          "Sha256": "af70c7f4fede533f6967c62d55e04f82f598810eaf6afe650436d7f67945d645"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/ApplicationBusinessServices.cs",
+          "Sha256": "435f0df1f4d13db8654a3779ac9ee72218122a61d076b745b9fd3a654caa7344"
+        },
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Runtime/WorkflowInputPreparationService.cs",
+          "Sha256": "1331b5f1c1ae130be8a5740bcb4f04ec66ad7f8eeb781ec9086ec5b1fe6a7abb"
+        },
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Command/FailRegimeDiscovery.cs",
+          "Sha256": "bf1fe432daf32588a0f439073803d0e511d064c4aa1e4d231dd8fe2e49d30e3b"
+        }
+      ],
+      "SharedApplicationCodeChangeAuthorized": false,
+      "SharedApplicationCodeChangeProvenNecessary": false
+    },
+    {
+      "Id": "BLOCK-03",
+      "Title": "UI transport and definitive end states are unqualified",
+      "Status": "Open",
+      "Evidence": "Current source contains unpublished console composition; existing UI proof failed. Generic evidence acceptance is not proof of single-actor order submission. Snapshot/follow cursor and graph transport coverage are not proven.",
+      "Closure": "Preserve common development captions and rendering; bind normal transports and source-backed stage/submission facts. Qualify actual native UI later.",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting.RunHost/ReplayMarketOutlookConsoleComposition.cs",
+          "Sha256": "35cc35aa32d8bf97e9aac7dcacd48b3dc18c2e7a0d072b1d8f38a9365c75167e"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/Model/StrategyWorkflowStageReasons.cs",
+          "Sha256": "d549a39ccee176994bdf8b361fc5caaa86d6d9cebbcbb045fc098c0d47d19214"
+        }
+      ],
+      "SharedApplicationCodeChangeAuthorized": false,
+      "SharedApplicationCodeChangeProvenNecessary": false
+    },
+    {
+      "Id": "BLOCK-04",
+      "Title": "Market-data contract and history coverage are reduced",
+      "Status": "Open",
+      "Evidence": "Replay is ES/Daily-only; normal required-contract set includes ES and two VX contracts. Unsupported generated methods throw NoCoverage; overrides can still restrict contracts, dates and owners. Synthetic VX chart companion is not analytical VX coverage.",
+      "Closure": "Resolve exact selected-policy demands; supply causal ES/VX histories, calendars, contract economics and conditional option/composition APIs. Prove warmup by required observations rather than six-month duration.",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.MarketData/DataBento/Resiliency/RequiredFuturesContractSet.cs",
+          "Sha256": "b656cecca2a1c15ac1a2bdb6a166a52ab336281640ff44bb50eae1c6fabb3c95"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplayFuturesApplicationServices.cs",
+          "Sha256": "29ece704aa36f1133073e3af85234d0132fc848232c0f812de08f07842f77adf"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Backtesting/MarketData/ReplaySeedHostServices.cs",
+          "Sha256": "46a1e24afdeb3a6f383d7f83fb23bc50cadee136a9f3461b4158cf859292097a"
+        },
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/RegimeDiscovery/Model/RegimeDiscoverySnapshotRequestFactory.cs",
+          "Sha256": "f9529815a05beb2504289c5880a7ebdfdb00b4fe068dcdd21310d9722ee2e327"
+        }
+      ],
+      "SharedApplicationCodeChangeAuthorized": false,
+      "SharedApplicationCodeChangeProvenNecessary": false
+    },
+    {
+      "Id": "BLOCK-05",
+      "Title": "Clock and effect closure has not been demonstrated",
+      "Status": "Open",
+      "Evidence": "Replay excludes normal services; remaining enabled timers/jobs/effects need ownership and clock review. Development default provisioning uses DateTime.UtcNow. Workflow input preparation already has replay-clock scheduling support.",
+      "Closure": "Prefer case-authored effective configuration via supported APIs; inventory logical timers, external effects and fences before enabling normal composition. Raise any unavoidable shared-code dependency explicitly.",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/DevelopmentApplicationStartup.cs",
+          "Sha256": "666d4225c966aa0606dcc0e98bd088c5c939f9773d6b57bd83ca6f0a576cf784"
+        },
+        {
+          "Path": "TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/Runtime/WorkflowInputPreparationService.cs",
+          "Sha256": "1331b5f1c1ae130be8a5740bcb4f04ec66ad7f8eeb781ec9086ec5b1fe6a7abb"
+        },
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/Startup/Application/ApplicationAnalyticsScope.cs",
+          "Sha256": "af70c7f4fede533f6967c62d55e04f82f598810eaf6afe650436d7f67945d645"
+        }
+      ],
+      "SharedApplicationCodeChangeAuthorized": false,
+      "SharedApplicationCodeChangeProvenNecessary": false
+    },
+    {
+      "Id": "BLOCK-06",
+      "Title": "Effective configuration and dependency closure remain unresolved",
+      "Status": "Open",
+      "Evidence": "716 lexical registration candidates are not a resolved runtime graph. Process environment/provider layers and published database policy versions/assignments were not exported. Conditional/dynamic registrations and full native API closure remain unverified.",
+      "Closure": "Complete an attributable effective-configuration and published-policy snapshot, resolve conditional graph and demand-linked APIs/effects, and account for every unresolved candidate before declaring W01 Ready.",
+      "SourceRefs": [
+        {
+          "Path": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Trading/RegisterWorkflowServices.cs",
+          "Sha256": "0d07a0da2964aa1987bce787a2bc2a19ddab6d92480b42a3ca0f84c148bb08bb"
+        }
+      ],
+      "SharedApplicationCodeChangeAuthorized": false,
+      "SharedApplicationCodeChangeProvenNecessary": false
+    }
+  ]
+}

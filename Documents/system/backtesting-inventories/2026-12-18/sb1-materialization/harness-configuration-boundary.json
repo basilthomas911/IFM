@@ -1,0 +1,38 @@
+{
+  "Schema": "IFM.SB1.HarnessConfigurationBoundary.v1",
+  "Method": "StaticSourceContractCapture_NoControllerOrWorkerInvocation",
+  "Inputs": [
+    {
+      "Path": "tools/backtesting/CaseControl.Host/Program.cs",
+      "Exists": true,
+      "Sha256": "16777e37f556b7d4d632142d8632c25bfeae91d8d52a5e0735eae9ca95361093"
+    },
+    {
+      "Path": "tools/backtesting/CaseControl.Host/OwnedResourceHostComposition.cs",
+      "Exists": true,
+      "Sha256": "b46f743eede687ee49ab83c8e4a9ed8e70653276555ad0bdcf5b4f97b0da7329"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.RunHostV2/Program.cs",
+      "Exists": true,
+      "Sha256": "8139932a349bbf553c9332e5aaec01bb3db6df65357754f76ac48e623adb587f"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.AccessReferenceOverlay/SupervisedSdkRuntime.references.props",
+      "Exists": true,
+      "Sha256": "767b87b6aa7eb522f056cfc2053e37866ffce99135db9dc55d9e6151376aacdb"
+    }
+  ],
+  "HostInput": "StrictControlJson HostConfiguration from explicit file; no config file supplied/executed",
+  "ResourceInput": "OwnedResourceHostConfiguration plus pinned case/reference/profiles and authority",
+  "SelectedCase": null,
+  "ControllerEpoch": null,
+  "NamespaceAllocated": false,
+  "PrivateCapabilityAllocated": false,
+  "RuntimeSdkProfileInstalled": false,
+  "EffectiveRuntimeCaseConfiguration": "NotAllocated_NotQualified",
+  "WorkloadRecommendation": "DailyFutures; options explicitly excluded by future case workload",
+  "SourceOwnerProfile": "SupervisedSdkRuntime.references.props",
+  "SDKPin": "3.0.1 upstream8405853a0b30c16d487755d47d12782ea5379dd8",
+  "SP02Started": false
+}

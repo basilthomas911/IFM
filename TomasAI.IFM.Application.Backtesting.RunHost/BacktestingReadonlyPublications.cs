@@ -61,6 +61,11 @@ public static class BacktestingReadonlyPublications
                 page=await BacktestingReadonlyStrategyProjection.ReadAsync(databases.TradeDb,scope,contract,date,bounds.StartUtc.UtcDateTime,end.UtcDateTime,32,cursor,deadline.Token).ConfigureAwait(false);
             }
             var startup=session.Services.GetRequiredService<IApplicationStartupStatusStore>().Current;
+            var hasOutlook=session.Services.GetRequiredService<SimpleInjector.Container>()
+                .GetInstance<TomasAI.IFM.Application.MarketData.MarketOutlook.IMarketOutlookHotCache>()
+                .TryGetCurrent(new(contract,date),out var outlook);
+            now=session.Clock.GetUtcNow();
+            hasOutlook=hasOutlook && outlook.ValueDate==date && outlook.MarketDataAsOfUtc<=now.UtcDateTime && outlook.UpdatedAtUtc<=now.UtcDateTime;
             var signals=(page?.Signals??[]).Concat(iti is null?[]:[iti]).DistinctBy(BacktestingReadonlyStrategyProjection.SignalIdentity).OrderBy(value=>value.IntrinsicTime)
                 .Select(value=>new{identity=BacktestingReadonlyStrategyProjection.SignalIdentity(value),utcSeconds=new DateTimeOffset(DateTime.SpecifyKind(value.IntrinsicTime,DateTimeKind.Utc)).ToUnixTimeMilliseconds()/1000d,
                     marketSeconds=(double?)null,price=value.IntrinsicPrice,direction=value.IntrinsicTimeTrend.ToString(),tooltip=$"{value.IntrinsicTimeMode}; original persisted ITI trigger."}).ToArray();
@@ -71,17 +76,22 @@ public static class BacktestingReadonlyPublications
                 status=page is null?"Workflow queue scope is not published for this run.":"Read-only committed ES/Daily Strategy Updates.",header="ES / Daily Backtesting",contractId=contract,timeFrame="Daily" };
             var dashboard=new { title="Backtesting",feedRunning=(bool?)feed.IsRunning,feedHealth=feed.IsRunning?"Unknown":"Inactive",
                 feedHealthReason="Recorded-file feed observation; full feed and indicator evidence is reported in Backtesting Output.",
-                status=$"{date:yyyy-MM-dd} · {now:O}",outlookStatus="NoCoverage: Market Outlook observer is not published for this ES/Daily run." };
+                status=$"{contract} | {date:yyyy-MM-dd}",outlookSnapshot=hasOutlook ? BacktestingMarketOutlookWire.Serialize(outlook) : (System.Text.Json.JsonElement?)null,
+                outlookStatus=hasOutlook ? "" : "Market Outlook is warming from replay inputs." };
             var sidebar=new { feedControl=new { ready=false,canToggle=false,busy=false,active=feed.IsRunning },period="",country="",countries=Array.Empty<string>(),
-                date=date.ToString("yyyy-MM-dd",CultureInfo.InvariantCulture),calendarRows=Array.Empty<object>(),statusRows=new[] { new { id=startup.CommandId.ToString("D"),time=now.ToString("O",CultureInfo.InvariantCulture),message=startup.Summary } },
+                date=date.ToString("yyyy-MM-dd",CultureInfo.InvariantCulture),calendarRows=Array.Empty<object>(),
+                statusRows=(session.Services.GetService<TomasAI.IFM.Application.Api.Server.Core.HostedServices.MarketOutlookConsolePublisher>()?.ReadRecentNotices()??[])
+                    .Where(notice=>notice.StatusConsoleLog.StatusDate<=now.UtcDateTime)
+                    .Select(notice=>new { id=notice.Id.ToString("D"),time=notice.StatusConsoleLog.StatusDate.ToString("O",CultureInfo.InvariantCulture),message=notice.StatusConsoleLog.Message })
+                    .Prepend(new { id=startup.CommandId.ToString("D"),time=now.ToString("O",CultureInfo.InvariantCulture),message=startup.Summary }).ToArray(),
                 busy=false,error="",errorSequence=0 };
             IReadOnlyDictionary<string,string> missing=new Dictionary<string,string>(StringComparer.Ordinal)
             {
                 ["signalHistory"]="Only committed workflow trigger signals and the latest ITI state are included; a complete signal-history page is not synthesized.",
                 ["calendar"]="Calendar display projection is not published by this endpoint.",
-                ["tradeAndFundScreens"]="Interactive Trade/Fund projection adapters are not published by this endpoint.",
-                ["marketOutlook"]="Market Outlook projection is not published by this endpoint."
+                ["tradeAndFundScreens"]="Interactive Trade/Fund projection adapters are not published by this endpoint."
             };
+            if(!hasOutlook)((Dictionary<string,string>)missing)["marketOutlook"]="Market Outlook is warming from replay inputs.";
             if(page is null)((Dictionary<string,string>)missing)["workflowHistory"]="An exact Portfolio/Fund queue scope was not supplied by the run owner.";
             return Results.Json(new BacktestingReadonlyPublication(runId,generation,session.Clock.WorkerGenerationId,now,
                 "Independent committed projections; no cross-store atomic snapshot or in-flight reconciliation is asserted.",snapshot,dashboard,sidebar,completedFinancial?.Invoke(),missing,page));

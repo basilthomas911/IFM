@@ -1,0 +1,35 @@
+{
+  "Schema": "IFM.SP18.QualifiedNormalAuditMeasurements.v1",
+  "Scope": "One actual owned nonfinancial normal-audit run; no strategy evaluation or financial/native/UI claims",
+  "Verification": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\sp11b\\actual-normal-v6-offline-verification-v1.json",
+    "Bytes": 15294,
+    "Sha256": "9056736eb4c96a291c02db626f15c5ae82a24fd61bbfbcbee59f73e8abaf205e"
+  },
+  "ActualChild": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp11b-normal-8a65154c07424df7a2f0dbca779b6ad8\\runtime\\preserved\\1be2a7a047b248f6a0de78520db386a3\\actual-normal-audit-evidence.json",
+    "Bytes": 10964762,
+    "Sha256": "9c679ec6454b330d357e6255ed22e99fe30891bcd6ed23b1e7b328c2c7208721"
+  },
+  "ActualInvocation": {
+    "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-snapshot-sp02\\ifm\\.artifacts\\w04\\private\\components\\sp11b-normal-8a65154c07424df7a2f0dbca779b6ad8\\invocation.json",
+    "Bytes": 1082,
+    "Sha256": "d65e66025dee74f1e7cad099cfc3fea00f44ad2d161f25571188fe4db9e349f8"
+  },
+  "SourcesCommitted": 28,
+  "SourcesCaughtUp": 28,
+  "Snapshots": 4,
+  "OperatorDecisions": 20,
+  "MaximumCommitMilliseconds": 132.4801,
+  "MaximumProjectionReadbackMilliseconds": 534.3557,
+  "ControllerWallSeconds": 47.3577384,
+  "ProjectorStarted": true,
+  "ProjectorStopped": true,
+  "DeniedPortfolioReads": 0,
+  "SqlStatementCounts": "NotInstrumented",
+  "OperatorCpuAttribution": "NotInstrumented",
+  "FinancialDurability": "NotExecuted",
+  "NativeFeed": "NotExecuted",
+  "Ui": "NotExecuted",
+  "Sp18Closed": false
+}

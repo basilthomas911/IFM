@@ -1,0 +1,233 @@
+{
+  "Version": 1,
+  "ReferenceId": "DR1-faa42a0360e0",
+  "Status": "BuildRequired_NoExistingCompleteSetRecommended",
+  "ProposedCheckout": "C:/Users/basil/.codex/worktrees/ifm-dr1/ifm",
+  "CheckoutCreated": false,
+  "Roles": [
+    {
+      "Role": "DevelopmentApi",
+      "Directory": "C:/Users/basil/.codex/worktrees/ifm-dr1/ifm/TomasAI.IFM.Application.Api.Server/bin/Debug/net11.0",
+      "Executable": "TomasAI.IFM.Application.Api.Server.exe",
+      "Profile": "Debug / net11.0",
+      "SourceReference": "DR1-faa42a0360e0",
+      "ExistsAsQualifiedReference": false
+    },
+    {
+      "Role": "NativeMarketDataHost",
+      "Directory": "C:/Users/basil/.codex/worktrees/ifm-dr1/ifm/.artifacts/rust-marketdata-package/Debug",
+      "Executable": "TomasAI.IFM.Application.MarketData.Host.exe",
+      "Profile": "Managed Debug + native development profile",
+      "SourceReference": "DR1-faa42a0360e0",
+      "ExistsAsQualifiedReference": false
+    },
+    {
+      "Role": "ServerManager",
+      "Directory": "C:/Users/basil/.codex/worktrees/ifm-dr1/ifm/.artifacts/rust-marketdata-development/Manager",
+      "Executable": "IFMServerManager.exe",
+      "Profile": "Debug / net11.0-windows7.0",
+      "SourceReference": "DR1-faa42a0360e0",
+      "ExistsAsQualifiedReference": false
+    },
+    {
+      "Role": "SchedulerHost",
+      "Directory": "C:/Users/basil/.codex/worktrees/ifm-dr1/ifm/.artifacts/scheduled-tasks/development/Host",
+      "Executable": "TomasAI.IFM.Application.ServerManager.SchedulerHost.exe",
+      "Profile": "Debug; verify exact entrypoint from project output",
+      "SourceReference": "DR1-faa42a0360e0",
+      "ExistsAsQualifiedReference": false
+    },
+    {
+      "Role": "StandaloneEgui",
+      "Directory": "C:/Users/basil/.codex/worktrees/ifm-dr1/ifm/.artifacts/standalone-rust-ui/app",
+      "Executable": "TomasAI.IFM.UI.Rust.eGui.exe",
+      "Profile": "Rust development / x86_64-pc-windows-msvc",
+      "SourceReference": "DR1-faa42a0360e0",
+      "ExistsAsQualifiedReference": false
+    },
+    {
+      "Role": "PreparationLauncher",
+      "Directory": "C:/Users/basil/.codex/worktrees/ifm-dr1/ifm/Preparation/Launcher",
+      "Executable": "TomasAI.IFM.Application.Backtesting.Launcher.exe",
+      "Profile": "Debug; proposed isolated handoff package, default preparation currently uses StackOwnership/Launcher",
+      "SourceReference": "DR1-faa42a0360e0",
+      "ExistsAsQualifiedReference": false
+    }
+  ],
+  "ExistingPackages": "Preserve only: development installed folders, current Backtesting launcher, local bin outputs and historical worker hash manifest. Do not mix DLLs or promote any of these as DR1.",
+  "BuildRecipeSource": "scripts/Development/Prepare-IFMDevelopmentDebug.ps1",
+  "ExistingTaskOrder": [
+    {
+      "label": "IFM: Build Rust Market Data Host (Debug)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoLogo",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/TomasAI.IFM.Application.MarketData.Rust/scripts/Build-NativeHost.ps1",
+        "-Configuration",
+        "Debug"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "IFM: Build API Server (Debug)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoLogo",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/scripts/Build/Invoke-DotNet.ps1",
+        "build",
+        "${workspaceFolder}/TomasAI.IFM.Application.Api.Server/TomasAI.IFM.Application.Api.Server.csproj",
+        "--configuration",
+        "Debug",
+        "--nologo"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "IFM Standalone Rust UI: Build",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/scripts/UI/Rust/Build-StandaloneRust.ps1",
+        "-Profile",
+        "Development"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "IFM: Build Server Manager (Debug)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoLogo",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/scripts/Build/Invoke-DotNet.ps1",
+        "build",
+        "${workspaceFolder}/TomasAI.IFM.Application.ServerManager/TomasAI.IFM.Application.ServerManager.csproj",
+        "--configuration",
+        "Debug",
+        "--nologo"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "IFM: Build Scheduler Host (Debug)",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoLogo",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/scripts/Build/Invoke-DotNet.ps1",
+        "publish",
+        "${workspaceFolder}/TomasAI.IFM.Application.ServerManager.SchedulerHost/TomasAI.IFM.Application.ServerManager.SchedulerHost.csproj",
+        "/maxcpucount:1",
+        "--configuration",
+        "Debug",
+        "--no-self-contained",
+        "--output",
+        "${workspaceFolder}/.artifacts/scheduled-tasks/development/Host",
+        "--nologo"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": "$msCompile"
+    },
+    {
+      "label": "IFM: Configure Rust MarketData Development Manager",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoLogo",
+        "-NoProfile",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${workspaceFolder}/TomasAI.IFM.Application.MarketData.Rust/scripts/Prepare-NativeAcceptance.ps1",
+        "-ApiConfiguration",
+        "Debug",
+        "-PackageDirectory",
+        "${workspaceFolder}/.artifacts/rust-marketdata-package/Debug",
+        "-ManagerDirectory",
+        "${workspaceFolder}/.artifacts/rust-marketdata-development/Manager"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    }
+  ],
+  "BuildActionsExecuted": false,
+  "Prerequisites": [
+    "Materialize exact selected source in an isolated checkout and record line-ending/build inputs.",
+    "Build from that checkout without importing current bin/obj/published DLLs. Record SDK/toolchain/dependency resolution and native ABI.",
+    "Existing prepare/build scripts are recipes, not blanket permission to execute: review preparation launcher handoff paths and Manager UI/scheduler absolute paths first.",
+    "Prepare-NativeAcceptance supports ApiDirectory/ApiContentRootDirectory/ManagerSourceDirectory overrides but UI selection remains repository-root-relative. Keep the selected UI under the same isolated root.",
+    "Normal preparation launcher presently publishes into shared StackOwnership/Launcher. Its proposed isolated handoff package and configuration need explicit packaging review; do not silently use the currently installed launcher.",
+    "Preserve current development content-root/mutable storage ownership; do not move databases or history into package folders. Keep profile/credential source provenance separate.",
+    "Capture all runtime package files recursively, deps/runtimeconfig/PDB/native assets and generated launch configuration. Hash secrets only in protected storage; do not export values.",
+    "Compare normal development and harness strategy assemblies by content identity; no old development DLLs combined with replay worker DLLs.",
+    "No runnable DR1 is accepted until package/configuration provenance and later authorized qualification are complete."
+  ],
+  "BacktestingPackage": "No existing Backtesting package selected for development baseline. W13a builds its own isolated bootstrap package from the selected reference plus explicitly reviewed harness changes after prerequisites; W11/W12 supply actual parity acceptance.",
+  "ToolchainInputs": [
+    {
+      "Path": "global.json",
+      "Sha256": "1d23ab00b1420f8a507e30ef1c54821cfe79d5743bc9bf718e4ff8dd96f9b368"
+    },
+    {
+      "Path": "Directory.Build.props",
+      "Sha256": "4e28c2161ab0242f336ed01ca8e3ac8be0cb1b4dbe4378b9e7eb4957cea40cae"
+    },
+    {
+      "Path": "Directory.Packages.props",
+      "Sha256": "de9437b49b75e6ee81abb803cc62cbd1cd0bb16483fdfad9b5db54c20a7eff7c"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Rust.eGui/rust-toolchain.toml",
+      "Sha256": "07dc1821eb57437434f0f73fad8e1c4079d5dd4e238919bd99a4a17ea354409f"
+    },
+    {
+      "Path": "TomasAI.IFM.UI.Rust.eGui/Cargo.lock",
+      "Sha256": "ba774f642f39adb561293d430d57b1d4d5a3a621fb652a58bde5098e0015afc2"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Rust/Cargo.lock",
+      "Sha256": "c69aa27e1502964adad14b0fb3ab8cfe39a5153a8caa16fc1c46ae515aea5e28"
+    }
+  ],
+  "EffectiveConfigurationStatus": "Not accepted; JSON layer comparison exists, process/provider/published database versions remain unresolved"
+}

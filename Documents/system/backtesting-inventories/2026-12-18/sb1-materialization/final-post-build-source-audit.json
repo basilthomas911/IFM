@@ -1,0 +1,47 @@
+{
+  "Schema": "IFM.SB1.FinalPostBuildAudit.v1",
+  "CapturedAtUtc": "2026-12-19T01:49:28.590146+00:00",
+  "Checks": [
+    {
+      "Check": "SB1FinalSource",
+      "FilesChecked": 19378,
+      "MismatchesOrReadErrors": [],
+      "Passed": true,
+      "Seconds": 8.15
+    },
+    {
+      "Check": "OriginalMainPending",
+      "FilesChecked": 62,
+      "MismatchesOrReadErrors": [],
+      "Passed": true,
+      "Seconds": 0.03
+    },
+    {
+      "Check": "OriginalCandidatePending",
+      "FilesChecked": 1168,
+      "MismatchesOrReadErrors": [],
+      "Passed": true,
+      "Seconds": 0.51
+    },
+    {
+      "Check": "DR1Source",
+      "FilesChecked": 18293,
+      "MismatchesOrReadErrors": [],
+      "Passed": true,
+      "Seconds": 7.65
+    },
+    {
+      "Check": "DR1Packages",
+      "FilesChecked": 1161,
+      "MismatchesOrReadErrors": [],
+      "Passed": true,
+      "Seconds": 0.84
+    }
+  ],
+  "AllPassed": true,
+  "DR1TrackedStatus": [],
+  "SP02Started": false,
+  "TestsRun": false,
+  "ServicesStarted": false,
+  "SourceEditsByAuditor": false
+}

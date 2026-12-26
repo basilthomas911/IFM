@@ -1,0 +1,14 @@
+[
+  {
+    "Path": "TomasAI.IFM.Application.SystemAdmin/Artifacts/DatabaseBackupOutputReader.cs",
+    "Bytes": 1656,
+    "Sha256": "2a85ef0cad10c5acc83b8b2bc72b6b028a05d748db516c8d52d52f16b0448247",
+    "Tracked": false
+  },
+  {
+    "Path": "TomasAI.IFM.Application.SystemAdmin/Artifacts/ScheduledTaskOutputReader.cs",
+    "Bytes": 3271,
+    "Sha256": "537600aa90ba0a1a22382b2edd0fd413e89d5d32412dd6a7773bf041b789acb9",
+    "Tracked": false
+  }
+]

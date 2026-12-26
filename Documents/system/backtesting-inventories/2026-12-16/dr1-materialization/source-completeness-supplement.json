@@ -1,0 +1,26 @@
+{
+  "Version": 1,
+  "ReferenceId": "DR1-faa42a0360e0",
+  "MaterializationRevision": "DR1.1-SourceCompletenessSupplement",
+  "Commit": "9d002d5b56ec58fd5af4730391cb492cd82e1107",
+  "Tree": "334adbc2334ecccfbff2d95bc2c44da113db9317",
+  "Parent": "4e21ea662427327cdbaeb953e363657e8249db69",
+  "Reason": "Original recipe omitted existing ignored source required by API; both files match original development SystemAdmin PDB. No implementation edited.",
+  "Files": [
+    {
+      "Path": "TomasAI.IFM.Application.SystemAdmin/Artifacts/DatabaseBackupOutputReader.cs",
+      "Bytes": 1656,
+      "Sha256": "2a85ef0cad10c5acc83b8b2bc72b6b028a05d748db516c8d52d52f16b0448247",
+      "Tracked": false
+    },
+    {
+      "Path": "TomasAI.IFM.Application.SystemAdmin/Artifacts/ScheduledTaskOutputReader.cs",
+      "Bytes": 3271,
+      "Sha256": "537600aa90ba0a1a22382b2edd0fd413e89d5d32412dd6a7773bf041b789acb9",
+      "Tracked": false
+    }
+  ],
+  "OriginalFilesModified": false,
+  "NewBusinessLogic": false,
+  "TestsExecuted": false
+}

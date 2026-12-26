@@ -1,0 +1,211 @@
+{
+  "Schema": "IFM.SP09.IndependentDraftSourceReceipt.v1",
+  "Status": "DraftForRootReviewNotAcceptance",
+  "Files": [
+    {
+      "Path": "gate-register.json",
+      "Bytes": 2001,
+      "Sha256": "26f537bc98c5632a3339f9f7b7638ac727f84097425506a96b96a942a448cb47"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp09a\\private-runtime-receipt.json",
+      "Bytes": 395,
+      "Sha256": "f63a4acba0fb61698820bb0b22d6d793286beac199307adbc8e83f43dc2bda90"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp09a\\sdk-components-20261219T164913201128Z\\build-source-and-owner-receipt.json",
+      "Bytes": 1683,
+      "Sha256": "88dd93f0ebff29654cfcf105deb77bcd7ca9a92b76faa762d59451936ae8b227"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp09a\\sdk-components-20261219T164913201128Z\\sdk-qualification.json",
+      "Bytes": 1183,
+      "Sha256": "bba0511a5b7a1b4d06fb7cfead463ae84a0f62e401a7a38b22823c0baf95fb49"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp09a\\sdk-components-20261219T164913201128Z\\sp09a-process-scope.trx",
+      "Bytes": 30775,
+      "Sha256": "9a718f453edfa7359f78344a588c6c437c96cef8e6c8185e8f505542690e877c"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp09a\\sdk-components-20261219T164913201128Z\\sp09a-supervision-components.trx",
+      "Bytes": 37776,
+      "Sha256": "1166e9b0547fe766e41d782861f3c1cce1b34402f588f9214563b04430654f1a"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp09a\\test-results\\sp09a-private-runtime.trx",
+      "Bytes": 3359,
+      "Sha256": "8c0dc08df431347fcc9d55ed71e97d1d76259b302387e767070163862e0249b3"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp09b\\binding-component-seal\\qualification.json",
+      "Bytes": 12292,
+      "Sha256": "32e1e0b96ea0e2b4a0df52c927f32d13760897a6c6248b8bd338f2e90b1651c1"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp09b\\profile-resource-seal\\qualification.json",
+      "Bytes": 5787,
+      "Sha256": "e7f067049d7634365711fa85f691f9839be10ffd49cd2416473e9132592f0d00"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp09b\\test-results\\sp09-profile-resources-final.trx",
+      "Bytes": 113988,
+      "Sha256": "91986455c0b03ce4ebc9efbf226b84a25177069da777376ebdb42cda7ccf0956"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\actual-role-compatibility-v2\\execution-receipts.json",
+      "Bytes": 981,
+      "Sha256": "c08ab46d9e2dd07912614246c7f369f2832e6aa271e533078a3d43ccbc442af8"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\actual-role-compatibility-v2\\SnapshotDecision.json",
+      "Bytes": 209,
+      "Sha256": "72f3e2ed790c198fad5514853579d4fdad955beb20434ef68db06ff364c11324"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\actual-role-compatibility-v2\\SnapshotWorkflowResearchComparison.json",
+      "Bytes": 227,
+      "Sha256": "efe68f844d2255a240ddb1aeea3425f2aefc622b734d8f8cb82beb48807ef035"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\actual-role-compatibility-v2\\StatefulSnapshotSequence.json",
+      "Bytes": 217,
+      "Sha256": "743543dc66467387c6800a661d5747c4527700c9683375fad4fa00b04b4ebf26"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\control-probe-2f07015ecfad45a38957b3101ff0aad5\\control-qualification.json",
+      "Bytes": 1524,
+      "Sha256": "e295653474fa2323fe406618618e363e885b44663bec0d4cceaf658dfd75935d"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\controller-compatibility-negatives-v1\\mixed-profiles.log",
+      "Bytes": 1134,
+      "Sha256": "b0ea2e85e6a87f18eb3a3bd94abb13dcd9d8ad86bd3211f72ffa2a3afc1710d7"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\controller-compatibility-negatives-v1\\qualification.json",
+      "Bytes": 496,
+      "Sha256": "875b3a27bc3669ec1cd70c53d5b952544e007a9594d575e4eb8efb7c2b6f37e3"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\controller-compatibility-negatives-v1\\unknown-version-qualification.json",
+      "Bytes": 499,
+      "Sha256": "ca6b4df8ae8d23c1d9f26728c28c8394c19ac40c40f2f1c9b75c710990c3f6bb"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\controller-compatibility-negatives-v1\\unknown-version.log",
+      "Bytes": 1134,
+      "Sha256": "b0ea2e85e6a87f18eb3a3bd94abb13dcd9d8ad86bd3211f72ffa2a3afc1710d7"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\controller-component-receipt-v2.json",
+      "Bytes": 834,
+      "Sha256": "d2cf8df3caa5585968894eb596d2385ded9748972b4d7df417943e7a0173d2e9"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\controller-evidence-guard-components-v1\\manifest.json",
+      "Bytes": 60713,
+      "Sha256": "134fed445098fd125763619971403dac94be0a4155198125521e7d10274aa371"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\controller-native-sampler-package-receipt-v1.json",
+      "Bytes": 3542,
+      "Sha256": "e78102aae98598af2cb6f1615bdd081ec7c621049de2d05a4303e97e72d21eae"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\frozen-v2-static-package-receipts.json",
+      "Bytes": 3408,
+      "Sha256": "c2d60e8538519f9b3b5caf7b23d9093ac5a6c66005c35cc15f6684b212b618c1"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\frozen-worker-component-qualification-v2.json",
+      "Bytes": 7807,
+      "Sha256": "acaf8c121ca9f04a0a33b17e073f2b2386011e530fadab364c30e8e375e6dc12"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\private-native-sampler-invocation.json",
+      "Bytes": 644,
+      "Sha256": "48b6a2579576a9400159e7ad42ccee2de91ba8d18e5cda36407db3abdc76f93c"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\private-observer-frozen-owner-copies.json",
+      "Bytes": 39973,
+      "Sha256": "d9321c6bda5db8fb56b6e9fadb159dc4edfa6969683d2e51c8b673d29b5d9cac"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\profile-binding-checks-v2.json",
+      "Bytes": 379,
+      "Sha256": "21767f6853ef34d5c95640196e50a05090ad4dca44492f64077c96921a9d41d6"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\runtime-only-delta-v2.json",
+      "Bytes": 771,
+      "Sha256": "d327722ee745403f7b17511999313d9db1be28c10a9e4f1ac5fa2ab15432343c"
+    },
+    {
+      "Path": "receipts\\.artifacts\\sp11a\\test-results\\controller-evidence-guards.trx",
+      "Bytes": 43375,
+      "Sha256": "8062e4c5b18d1fe36495f9b43e54413eec7c64114498bfe3f76fc2343a1bf6db"
+    },
+    {
+      "Path": "receipts\\.artifacts\\w04\\private\\components\\sp09-pgonly-e521b69747\\snapshot-resource-evidence.json",
+      "Bytes": 31356,
+      "Sha256": "0756da42012a75d1b9987162c1147271f08dbf128ed577304c44b4d9f740054c"
+    },
+    {
+      "Path": "receipts\\.artifacts\\w04\\private\\components\\sp09-sampler-77be4036e5\\native-sampler-evidence.json",
+      "Bytes": 4195,
+      "Sha256": "95c619950bdc64d3ce8a380aac7ceb03a92b756a0230ed2207dc3477f17443fd"
+    },
+    {
+      "Path": "receipts\\.artifacts\\w04\\private\\components\\sp09-sampler-77be4036e5\\postgres-stop-3d8bc34e86114e419691d474928c4110.json",
+      "Bytes": 791,
+      "Sha256": "c5249da11811f71f20acacc51f9233e2775621de7c7353784acbcc118e3ca664"
+    },
+    {
+      "Path": "receipts\\tools\\backtesting\\schemas\\es-daily-snapshot\\v1\\SP09-Component-Exit-Matrix.md",
+      "Bytes": 6509,
+      "Sha256": "eb870ca4369b4c8e910e5143616a895670c51649aa235335ab87f0497608e21d"
+    },
+    {
+      "Path": "receipts\\tools\\backtesting\\schemas\\es-daily-snapshot\\v1\\SP09a-Enforcing-Owner-Inventory.md",
+      "Bytes": 11161,
+      "Sha256": "22596ed566155043354a30bc1bd3d1e5401930ecce7b7645621ec522bfc42c77"
+    },
+    {
+      "Path": "requirements\\ES-Daily-Strategy-Data-Snapshot-Implementation-Plan-v1.md",
+      "Bytes": 77733,
+      "Sha256": "af37c564a06ab5a512c5fb5bb3a426a5b5c7c784f4ac3d351877130d3925a860"
+    },
+    {
+      "Path": "requirements\\ES-Daily-Strategy-Data-Snapshot-Specification-v1.md",
+      "Bytes": 93979,
+      "Sha256": "dc55fbf0d2e5a1f20a6055ceefbc81e60efbe8f20d2774e5e9016fb3e7ee441c"
+    },
+    {
+      "Path": "SP09-Component-Closure-Gate-Register.md",
+      "Bytes": 15300,
+      "Sha256": "3a5ee65987e5daec8ba8591eafaa2f92c4e77b3c496192b8cc49fa179adfb968"
+    },
+    {
+      "Path": "verification.json",
+      "Bytes": 2327251,
+      "Sha256": "8e8225ee8e8fda8f131293d82e62d4e9c0474f931463ae58690ba3e9428b5a27"
+    },
+    {
+      "Path": "Verify-Evidence.ps1",
+      "Bytes": 8867,
+      "Sha256": "9f4589126d2ba252d72b9802b6c8382aebc45e53ec20e24ffa50880f708e562b"
+    }
+  ],
+  "ApplicationCodeChanged": false,
+  "SharedBuildsRun": false,
+  "DatabasesStarted": false,
+  "StrategyRuns": 0,
+  "VerifiedExactPins": 3597,
+  "VerifiedHistoricalRetainedPins": 6,
+  "UnresolvedPins": 0,
+  "VerifiedObserverDllCopies": 167,
+  "ActualAspNetAwarePositiveProfiles": 3,
+  "ActualMixedRoleUnknownVersionNegatives": 2
+}

@@ -1,0 +1,43 @@
+{
+  "Version": 1,
+  "Files": [
+    {
+      "Path": "C:\\Users\\basil\\AppData\\Local\\TomasAI\\IFM\\Development\\server-manager-session.json",
+      "Sha256": "63a01df5dafa9c7b11587efd93a1fb5610151b776a464491e8e028f3ea8ec563",
+      "Projection": {
+        "SchemaVersion": 1,
+        "ManagerProcessId": 45796,
+        "ManagerStartedAtUtc": "2026-12-15T00:23:12.6554288+00:00",
+        "ManagerExecutablePath": "C:\\repos\\ifm\\.artifacts\\rust-marketdata-development\\Manager\\IFMServerManager.exe"
+      },
+      "Status": "FileEvidenceOnly_NotLiveProcessOrDatabaseTruth"
+    },
+    {
+      "Path": "C:\\Users\\basil\\AppData\\Local\\TomasAI\\IFM\\Development\\execution-stage.json",
+      "Sha256": "7aca548e0627c0510e26c0f814908740f02a5ddbf7781668e243cc9f78c0ab68",
+      "Projection": {
+        "Version": 2,
+        "Contract": "ES20261218",
+        "Portfolio": 101,
+        "Fund": 701,
+        "Account": "IFM-EMULATOR-PAPER",
+        "Automatic": true,
+        "FirstSession": "2026-12-15",
+        "ExpectedAssignmentRevision": 2,
+        "PublishedEventId": 16014064
+      },
+      "Status": "FileEvidenceOnly_NotLiveProcessOrDatabaseTruth"
+    },
+    {
+      "Path": "C:\\Users\\basil\\AppData\\Local\\TomasAI\\IFM\\Development\\storage-owners.json",
+      "Sha256": "319192196d9fd5a120886ce51007a27eff4326bb792016a1f351337660566f12",
+      "Projection": {
+        "Version": 1,
+        "RepositoryRoot": "C:\\repos\\IFM",
+        "ContentRootDirectory": "C:\\repos\\IFM\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net10.0"
+      },
+      "Status": "FileEvidenceOnly_NotLiveProcessOrDatabaseTruth"
+    }
+  ],
+  "SecretValuesCaptured": false
+}

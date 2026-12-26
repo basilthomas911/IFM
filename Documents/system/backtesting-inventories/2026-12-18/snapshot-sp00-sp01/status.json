@@ -1,0 +1,33 @@
+{
+  "Schema": "IFM.SnapshotPlan.SP00SP01.Status.v1",
+  "CapturedAtUtc": "2026-12-19T01:08:59.9141456Z",
+  "SP00": "PreservationAndChangeInventoryRecorded_NoSourceAdoption",
+  "SP01": "StaticCompatibilityAssessmentRecorded_TenNamedBlockers",
+  "SP02": "NotStarted",
+  "NewRuntimeGatesAccepted": [],
+  "DevelopmentStopped": true,
+  "RemainingApplications": [],
+  "BuildsRun": false,
+  "TestsRun": false,
+  "FullLifecycleRun": false,
+  "ApplicationSourcePreservation": [
+    {
+      "Root": "main",
+      "FilesChecked": 62,
+      "ContentMismatches": [],
+      "PendingPathChanges": [],
+      "Unchanged": true
+    },
+    {
+      "Root": "candidate",
+      "FilesChecked": 1168,
+      "ContentMismatches": [],
+      "PendingPathChanges": [],
+      "Unchanged": true
+    }
+  ],
+  "SpecificationRevision": "1.1",
+  "SpecificationSha256": "dc55fbf0d2e5a1f20a6055ceefbc81e60efbe8f20d2774e5e9016fb3e7ee441c",
+  "DesignRevision": "1.2",
+  "DesignSha256": "c302af38d91ab99a6da674513ba19abbcdffd762d70bd7dfaa80badafec9b9c0"
+}

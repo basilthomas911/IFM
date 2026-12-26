@@ -1,0 +1,696 @@
+{
+  "Version": 1,
+  "Files": [
+    {
+      "Path": "TomasAI.IFM.Application.Actor.Client/obj/project.assets.json",
+      "Bytes": 66809,
+      "Sha256": "0d3f138ab32f7bb5cba05d06d01913a41ecd88b358a3c03e1f1ca03a23f8fb29"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Actor.Client/obj/project.nuget.cache",
+      "Bytes": 3250,
+      "Sha256": "4123f14049a261d0e93373da77931ad0d6c9864836cb5e9888d32350070804d5"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Nats.Client/obj/project.assets.json",
+      "Bytes": 85777,
+      "Sha256": "25a7b53e2640bd8af601cd7ad4940129f1f01669064e32fd4bcfaa170cde0023"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Nats.Client/obj/project.nuget.cache",
+      "Bytes": 3350,
+      "Sha256": "490fd084a24904fc1aa2ace82b87f9ca12e673c3c60ae0986e0c5635b549084a"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server/obj/project.assets.json",
+      "Bytes": 263727,
+      "Sha256": "6f0ee05df25f76d3ad4e82daaffe243ca9c5906904ce31bfcc6fa29ad68fec2b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server/obj/project.nuget.cache",
+      "Bytes": 12590,
+      "Sha256": "feb9700d8779fec3fc96d2af20eefa014c3e9cc2983bcf666c3035817971c41b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/obj/project.assets.json",
+      "Bytes": 279300,
+      "Sha256": "97e3c9f03066745e7218c0ddbe8620e433695b880d315130655e49f914488132"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Api.Server.Core/obj/project.nuget.cache",
+      "Bytes": 12600,
+      "Sha256": "2adbfc92fcac9167939da857e7b51f928f2cf6876471312807758ddd93f70d88"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Launcher/obj/project.assets.json",
+      "Bytes": 25385,
+      "Sha256": "bb5947c29c5cea0d959fcdb1370bd97223770a1a7d02295abf687fac3cee0734"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Backtesting.Launcher/obj/project.nuget.cache",
+      "Bytes": 293,
+      "Sha256": "2ac035722e7e3f52571f583e42a8ea8c49c0464732c50b78ee4c565b3ca2252b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.CommandPipeline/obj/project.assets.json",
+      "Bytes": 95052,
+      "Sha256": "fd3caf9273e44e754b47358bdaed64e5a9eb831002ac37c143cf4be01a2f01f5"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.CommandPipeline/obj/project.nuget.cache",
+      "Bytes": 4825,
+      "Sha256": "5efacddb96efef3c3c98c1b1abea41a35df15ddfb05f0d7601687e89602f0fae"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Application/obj/project.assets.json",
+      "Bytes": 45624,
+      "Sha256": "a4fe977ca61ade66d5b706cb3006f39f45839da962b0513128bd345fda4606a7"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Application/obj/project.nuget.cache",
+      "Bytes": 1877,
+      "Sha256": "b5a0698795ba32d90792262a7be0aeea01392084bce2b1c580c96c0594412a48"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.BrokerAccount/obj/project.assets.json",
+      "Bytes": 46358,
+      "Sha256": "f906f45c4d80a4a0715ecfdb18a6ebad0717a7436a16be62e8fe888acf33cac4"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.BrokerAccount/obj/project.nuget.cache",
+      "Bytes": 1770,
+      "Sha256": "b71769c16867a1b66fc41dbff6bc7b7ce90c089bbe103903ebe82f38025e3eaf"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.MarketData/obj/project.assets.json",
+      "Bytes": 46079,
+      "Sha256": "2ae801b3e7c1aa200342e14f0ed6061b97847112d3a86ef8891b1cb741d0cc8f"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.MarketData/obj/project.nuget.cache",
+      "Bytes": 1875,
+      "Sha256": "5d933ea8962f59eb437d909732305664da90caa2dc87c39272a70ef885173e86"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.MarketData.Analytics/obj/project.assets.json",
+      "Bytes": 47573,
+      "Sha256": "c3b7619017b0d30ff7c51505da7ae331fea01240b0bba065c8e60e514e16d6da"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.MarketData.Analytics/obj/project.nuget.cache",
+      "Bytes": 1895,
+      "Sha256": "d39ce444822fbd76ceb7e5fcae9fecc9152c21a1e122e918e0c9221b2e191d39"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.MarketData.Feed/obj/project.assets.json",
+      "Bytes": 53574,
+      "Sha256": "77a6e5a6d31b8a74f47e0106381baae117993c93fd558c044e845266d8b63b7d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.MarketData.Feed/obj/project.nuget.cache",
+      "Bytes": 1885,
+      "Sha256": "bd69bb5ec1543995859caa92675b28cf019576372620fdc82076dc564410eea3"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Portfolio/obj/project.assets.json",
+      "Bytes": 49615,
+      "Sha256": "c854c17bb7b923f2377fc24b3a08e841a63966d675e04090469a05745b35b4c0"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Portfolio/obj/project.nuget.cache",
+      "Bytes": 1873,
+      "Sha256": "e49f75a8c7be142d27ec261b7683bf0e9a125fa9d1c792666560f6b79f746f7b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Reference/obj/project.assets.json",
+      "Bytes": 54878,
+      "Sha256": "c67e7df6bb004d1c24879e8284548685e35d103610bc935d5966f10b684d00dc"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Reference/obj/project.nuget.cache",
+      "Bytes": 1873,
+      "Sha256": "a7cbd40d975429c84c4972a1f8fe12419794be7ac2f99d0aa702f5e53cbb63a5"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Strategy/obj/project.assets.json",
+      "Bytes": 48244,
+      "Sha256": "d5ea5f7daeb6d1d628e2f5031cf5eed3a33ec3837ea15fb84f85fe491b729990"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Strategy/obj/project.nuget.cache",
+      "Bytes": 1871,
+      "Sha256": "662cebfe1884c9031f5e9184bebaebaf22b6a8eb356eb175b5df577a2f78dfcd"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Supervisor/obj/project.assets.json",
+      "Bytes": 45618,
+      "Sha256": "6af531e6820d092754c50e94655212fb00c87b48c57ee2c5bc9f3b7ed36ba593"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Supervisor/obj/project.nuget.cache",
+      "Bytes": 1875,
+      "Sha256": "e4f218b77c70740918f12b99cad8f4d46db9142b10da6fcee7f6abaaedba39b8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.SystemAdmin/obj/project.assets.json",
+      "Bytes": 53442,
+      "Sha256": "42bb7f397f9d70964a1d9cfc38f58296b082ad6e24d4fecfb5acedbb7ab70e83"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.SystemAdmin/obj/project.nuget.cache",
+      "Bytes": 1964,
+      "Sha256": "dcad79c24fe907f60fd1a2e102187bc36794b632d3a01eb783826fc1e7d050e9"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/obj/project.assets.json",
+      "Bytes": 52918,
+      "Sha256": "a40ea02156063859e10b77cf96a545040232e7741e83d12dc1da2b49cd4df08d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Contracts.Trade/obj/project.nuget.cache",
+      "Bytes": 1865,
+      "Sha256": "0f7294fde823d1c4c4c119f5b633a602fdf13aa277c82561b80be0323a11460b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventModelActor/obj/project.assets.json",
+      "Bytes": 45644,
+      "Sha256": "c84304a1a4e701dcfc3e78ae115c415fb5b63e329fb33b36766c169b633b4eb2"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventModelActor/obj/project.nuget.cache",
+      "Bytes": 1754,
+      "Sha256": "3b7f4f6b789f1bc4849148266b0b4c7d9299159d725b59891b1cb502c2430b9d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventProjector/obj/project.assets.json",
+      "Bytes": 159472,
+      "Sha256": "0d2b0d78c7360b5ea4b3fbb3c3370e2fbcee25218f3e997cc76f2b6010cfef8d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventProjector/obj/project.nuget.cache",
+      "Bytes": 8220,
+      "Sha256": "0e3ce081d7df2e026749893394c03653d39f768074bb7e090a65318ede7c72a0"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventServices/obj/project.assets.json",
+      "Bytes": 71837,
+      "Sha256": "58a9c99e54cfc4137e1e61eadf6ee2b0df4ad73877d03c282e914fb923a524fd"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventServices/obj/project.nuget.cache",
+      "Bytes": 3259,
+      "Sha256": "675a37d112b2e308e0eeafb481975bec97113dea16869087ddaeba1eedcff77b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventSourcing/obj/project.assets.json",
+      "Bytes": 91059,
+      "Sha256": "0c99f244c29b15a9bc90c4074956e0fb52ee30744c2e963bad1ba4b7f0a62442"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventSourcing/obj/project.nuget.cache",
+      "Bytes": 2962,
+      "Sha256": "c8f3d209a8a6c0497ceb2ad1d12669c0ef7e584f5f78a1caa2cb4fba766493ef"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventSourcing.Persistence/obj/project.assets.json",
+      "Bytes": 154845,
+      "Sha256": "3209cb9cbec1e91aad2273367494c3786bb0490333c76bedeb55536b3f09ac72"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventSourcing.Persistence/obj/project.nuget.cache",
+      "Bytes": 8242,
+      "Sha256": "4eabc851c7b189bace3fcc5fba970c04225a09975cfa0dd6b46b9ada7597f587"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventSourcing.Projections/obj/project.assets.json",
+      "Bytes": 154845,
+      "Sha256": "d1b94be487e3a681aef240b5e3b4286dec2444db1684846dfd7a1039925de8e0"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.EventSourcing.Projections/obj/project.nuget.cache",
+      "Bytes": 8242,
+      "Sha256": "30ca9a13be6672ad7a4fe50ec3f56392385619d17bbff72019043ac564a2faec"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.HostLifecycle/obj/project.assets.json",
+      "Bytes": 24259,
+      "Sha256": "e3e608beda9f3d6d46865694b88344b1bc620b6c2acde9c4a46ed07a946c7b34"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.HostLifecycle/obj/project.nuget.cache",
+      "Bytes": 279,
+      "Sha256": "c2c78181893f21d43a7a6a13c0627d1ac9720f8bafb33287f3d63f5cc9e1c27e"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Identity/obj/project.assets.json",
+      "Bytes": 45537,
+      "Sha256": "50c2fc2f373d281f7ce6cde3d63d997e17d92f60b740f64673bed30efd50ddfa"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Identity/obj/project.nuget.cache",
+      "Bytes": 1740,
+      "Sha256": "11229fbd63f37451bb5f89521fb699482dbbc6df233c48c5bfef252f59aaee58"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData/obj/project.assets.json",
+      "Bytes": 76227,
+      "Sha256": "369c665940f0f7871430e0acec7338d61290dd29c276a1cb27ffc6e75004248c"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData/obj/project.nuget.cache",
+      "Bytes": 3253,
+      "Sha256": "5755d4b38bc3d1b61e9742c1ce0747ec7f083c5593f14dfbdd723232e5013559"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Host.Worker/obj/project.assets.json",
+      "Bytes": 112040,
+      "Sha256": "c5c979eb4d9758133e1c6c3e2626353edd2a273bdcf87d00e7f6a8479edd9f44"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.MarketData.Host.Worker/obj/project.nuget.cache",
+      "Bytes": 5717,
+      "Sha256": "cf12a0106ad3fb9ec65b07c40fa3cbd34fc0db03ffe7775c52becd58d3347ed5"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.OptionPricing/obj/project.assets.json",
+      "Bytes": 45593,
+      "Sha256": "ef856e50beead709f585954bfad050338308876e6d77686e662eb57be47101fd"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.OptionPricing/obj/project.nuget.cache",
+      "Bytes": 1750,
+      "Sha256": "09d8711de0dfca8975610551099624292ad62de5e45a00cc3d6dc8aec57ce79e"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ScheduledTask.Administration/obj/project.assets.json",
+      "Bytes": 205329,
+      "Sha256": "ce2390e4cf685e9f2730ec978e37e855c34833e18bc19765bebdb1d133505243"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ScheduledTask.Administration/obj/project.nuget.cache",
+      "Bytes": 11944,
+      "Sha256": "7ea1b7202ecc737f1f583d785008d0a3daf2b20e8301a905c93a3d7f1932533b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ScheduledTask.FuturesMarketClose/obj/project.assets.json",
+      "Bytes": 156200,
+      "Sha256": "d0142e9dc4fdcf799d5ca05dd87a533fdd007facbd67da68b08e2b8d406d701b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ScheduledTask.FuturesMarketClose/obj/project.nuget.cache",
+      "Bytes": 8418,
+      "Sha256": "1da82f4540f69cf5420d6d717f0e59ea34a67b61ed0c00b52de350f93827b80e"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ScheduledTask.FuturesMarketOpen/obj/project.assets.json",
+      "Bytes": 156985,
+      "Sha256": "2b1f2c98f0f3dbe2b8a0d25c65799b99b90eb5a1c02307eab0b830d4d157b3bb"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ScheduledTask.FuturesMarketOpen/obj/project.nuget.cache",
+      "Bytes": 8416,
+      "Sha256": "8575eb17799efd3c676d1665528ccd5afeb7e65aa67da4bd78219eef49391891"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ScheduledTask.SetClosingPrice/obj/project.assets.json",
+      "Bytes": 156973,
+      "Sha256": "28f13907928a0b03598b95f105d3b8ec2c97b1ad023913943312d93d759f6063"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ScheduledTask.SetClosingPrice/obj/project.nuget.cache",
+      "Bytes": 8412,
+      "Sha256": "b55ad668859221005defcd07451bdaa46ed5953282a7244067beca35c6935a07"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ScheduledTask.Shared/obj/project.assets.json",
+      "Bytes": 89378,
+      "Sha256": "63fd23becae1197801d57918c62fdf0c00dbdd73335a608439522656d842c8f1"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ScheduledTask.Shared/obj/project.nuget.cache",
+      "Bytes": 3231,
+      "Sha256": "41672b9f75643693c38e2027adb26b5a5188d31d0b1e55105d3d5bc803f0d932"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Serialization/obj/project.assets.json",
+      "Bytes": 31497,
+      "Sha256": "aa7a01354d65f5a0b7c20022d7c3a859aff9558739909fdc23464d0011bfd6a2"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Serialization/obj/project.nuget.cache",
+      "Bytes": 839,
+      "Sha256": "56eeafdbe1c6cec6a23a6132d7bae0453f9fa768c60c686a0dcbf3fc3a5bc2bf"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ServerManager/obj/project.assets.json",
+      "Bytes": 96150,
+      "Sha256": "e4bf971e945f9f811feefd04343a9ba7ea7fa62cf8978a537b37036f322ee847"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ServerManager/obj/project.nuget.cache",
+      "Bytes": 4728,
+      "Sha256": "b825c23192f31f8480ced5f4c7b7958ebeb8149057cdd9cce671c0db3299da1b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ServerManager.Contracts/obj/project.assets.json",
+      "Bytes": 24319,
+      "Sha256": "548f934455f531037a140cedfce9da7692bce9f98e34de2032d7850a43644a25"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ServerManager.Contracts/obj/project.nuget.cache",
+      "Bytes": 299,
+      "Sha256": "e7aa8a808676f9821ae44a389fbbb4410c70e4ab0fa827f4535236e56356c3a8"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ServerManager.SchedulerHost/obj/project.assets.json",
+      "Bytes": 206618,
+      "Sha256": "12f11ac7ae1d90320c9799c67caa8111f219cfb14d37ad08b5131ed69f31883d"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.ServerManager.SchedulerHost/obj/project.nuget.cache",
+      "Bytes": 11942,
+      "Sha256": "db27f183e782907d689295751ff02cf9fa5e688e1bd26b626d59907a8e9f55f7"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Storage.Composition/obj/project.assets.json",
+      "Bytes": 154754,
+      "Sha256": "b7d51d6c1ecb4a3240cecbddd8a5fe1d722a661f17566b201fa0c2026a64bbb4"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Storage.Composition/obj/project.nuget.cache",
+      "Bytes": 8230,
+      "Sha256": "504fed60fb5b60779082d4c7467c6cac0891b26d49be55e0cf9384a0a2b0175b"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Strategy/obj/project.assets.json",
+      "Bytes": 155171,
+      "Sha256": "512cf6dbf0605e8d0dda058836b2d91e6bfa4c7595e293d03345f4013f986ad4"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.Strategy/obj/project.nuget.cache",
+      "Bytes": 8208,
+      "Sha256": "ae6af1ac3fd8e2e2b0643858066a2a6b9de538a2b4e5e1ad2f055eb2c259a4e9"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.SystemAdmin/obj/project.assets.json",
+      "Bytes": 53554,
+      "Sha256": "f2bf44039750de0432673c4da188f9e112a38efc30d0e71dd6b6e0a69ff87817"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.SystemAdmin/obj/project.nuget.cache",
+      "Bytes": 1944,
+      "Sha256": "eec0aea6599cb18041434b1da2de5a69b02206bde928f9d94f9a8d3920d1e9ad"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.TradeBroker/obj/project.assets.json",
+      "Bytes": 45488,
+      "Sha256": "1ff76b930d1a2344a442f5ab03624b2c9a6a0e1c81803ae300fbf7c10fefa66c"
+    },
+    {
+      "Path": "TomasAI.IFM.Application.TradeBroker/obj/project.nuget.cache",
+      "Bytes": 1746,
+      "Sha256": "2d6e4c7aa6dc926985d10b872aa31d87f727738d4e19a659cac1fe0bd2ae22fa"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Application/obj/project.assets.json",
+      "Bytes": 162475,
+      "Sha256": "0496cc8f6dfee0b13033c36bcd641f168cdd12427a212cfe90f8d3cbe9e8287e"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Application/obj/project.nuget.cache",
+      "Bytes": 8210,
+      "Sha256": "82df991a935fcbde328ad85ef35afac7d124e0b8ffb4fb2987ce2f721f725b2f"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.BrokerAccount/obj/project.assets.json",
+      "Bytes": 161969,
+      "Sha256": "37d64071dd39e887358965ee6f3e44f86f1cbc253076dfa504b0562e652ba674"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.BrokerAccount/obj/project.nuget.cache",
+      "Bytes": 8208,
+      "Sha256": "f797abc561567cbd7523c82aad44e45f1389243d6b166b96264bf99803a47c0e"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData/obj/project.assets.json",
+      "Bytes": 165061,
+      "Sha256": "3bf47c06127291a955d892e649dc5f7ba17410e6c729d09cdf48a5706192b32b"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData/obj/project.nuget.cache",
+      "Bytes": 8309,
+      "Sha256": "ef3cc9f8266ee4bfdfd9bab4187b281f8a75dba03658ac2e6cdbf8e2a8332801"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/obj/project.assets.json",
+      "Bytes": 164909,
+      "Sha256": "279a9d9dda614175d0ee9c5d248b8cc9bcb4a5b540f9b4a9416430b6533732fe"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Analytics/obj/project.nuget.cache",
+      "Bytes": 8222,
+      "Sha256": "93bf31833b80e55677ff1205b935fe1bf2499ddb740ef2519a21f38d6633f1b6"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Feed/obj/project.assets.json",
+      "Bytes": 166077,
+      "Sha256": "334703276c423832a4f140ac23f5020bb6d7e12d856e0d357ff01f6052c15404"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Feed/obj/project.nuget.cache",
+      "Bytes": 8212,
+      "Sha256": "a9017e2bb2b3330ce946a96459fc9ea9baccf9869356658f85be6135c4f8a635"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Securities/obj/project.assets.json",
+      "Bytes": 162072,
+      "Sha256": "892667f20b444a156303b4245067150861b4e654cded4e495faca0c7fdd19c89"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.MarketData.Securities/obj/project.nuget.cache",
+      "Bytes": 8224,
+      "Sha256": "e39ba301993ecdeeef79d8da07c21661990f2ad7794012d88cb5f635e8ae90fd"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Portfolio/obj/project.assets.json",
+      "Bytes": 164581,
+      "Sha256": "5360a76e7a16f88561c5a6fb5234034a9a3aa5494f58651865b28ecef72f581d"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Portfolio/obj/project.nuget.cache",
+      "Bytes": 8200,
+      "Sha256": "3ccaae66dd82d38505fee34fbe1758dbad93839cf82301c7aee705d8bfa7e173"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Reference/obj/project.assets.json",
+      "Bytes": 164283,
+      "Sha256": "c5a95f388997f30a8aa9e886e002c4cd6a51b480879d1b668a9d731362eb89d7"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Reference/obj/project.nuget.cache",
+      "Bytes": 8200,
+      "Sha256": "0770716a3e7aac90856d993efee7b7f87a71c17efe21c8a941a9169ea7836501"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Supervisor/obj/project.assets.json",
+      "Bytes": 162438,
+      "Sha256": "89a73c1752c746540a34fd5d2f802d04d5ae9c095e81c949583b06814606bdfd"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Supervisor/obj/project.nuget.cache",
+      "Bytes": 8202,
+      "Sha256": "c9239b86995f371ab2a79afc14f105e9a3f4eecc25acd92390bef1aacf20349a"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.SystemAdmin/obj/project.assets.json",
+      "Bytes": 162385,
+      "Sha256": "c407c3abd74a0c13169ddceeee8db71d6157f2f1ea076e8a64682cd8284a9f66"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.SystemAdmin/obj/project.nuget.cache",
+      "Bytes": 8204,
+      "Sha256": "9507826a9ddc4fc1106da1660bc8b3ecaf329227ed0ed8d78602dc379c9c8e88"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/obj/project.assets.json",
+      "Bytes": 168006,
+      "Sha256": "ee39bda65de0f6919a54ae620144388936814314b57d2428a41279b4ac3d80bb"
+    },
+    {
+      "Path": "TomasAI.IFM.Domain.Trade/obj/project.nuget.cache",
+      "Bytes": 8192,
+      "Sha256": "427ba6fd2be16fe6d735fe3c0e99f0e97daa3734f03d24c603e30b2e864602c6"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Caching/obj/project.assets.json",
+      "Bytes": 48632,
+      "Sha256": "6eaeaec0eba4796c19b32bdd2d6d48948dcdf4585bab617713db5aae874ad6f3"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Caching/obj/project.nuget.cache",
+      "Bytes": 2020,
+      "Sha256": "c2da2cb5b2893c084b47baa4e5d763be9505bcaa1296fc83418bdde4f438315f"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.MarketData/obj/project.assets.json",
+      "Bytes": 44462,
+      "Sha256": "7813c90ee818ce8cc01c806c0852f71d5cfc348679c755e6c67f7ba1620e8727"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.MarketData/obj/project.nuget.cache",
+      "Bytes": 1740,
+      "Sha256": "4f023a461b60e6ed9774d7f989af264652d6d905320381cf92371908744d6046"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.MarketData.DataBento/obj/project.assets.json",
+      "Bytes": 59337,
+      "Sha256": "900a7f7587b14600826acb0e30b1e972ba1ad87935d3dc10039380138fa5bb8b"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.MarketData.DataBento/obj/project.nuget.cache",
+      "Bytes": 2686,
+      "Sha256": "e4698d346cce6d403469de9a513792f7f10fb527d89fd7e28a9f97044d76b616"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.MarketData.FinancialModelingPrep/obj/project.assets.json",
+      "Bytes": 60961,
+      "Sha256": "dbeeb764ae140660c5567c077aa475ba79a74262c9075cfc198a6e51aabb8460"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.MarketData.FinancialModelingPrep/obj/project.nuget.cache",
+      "Bytes": 2813,
+      "Sha256": "50d818a76d3ba6b703ec518cee55ce1a3ea4a14619910721463e0fdffddb7861"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Messaging/obj/project.assets.json",
+      "Bytes": 46315,
+      "Sha256": "98cd2e9b0b1147194a4db364fc087cb6d4bc6e87fb132326fbac93f1831e77f3"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Messaging/obj/project.nuget.cache",
+      "Bytes": 1849,
+      "Sha256": "4738ae4817dd129e1a6a08b5d091ae1164d0cca83dad82d81658c4d575d36156"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Messaging.Nats/obj/project.assets.json",
+      "Bytes": 63416,
+      "Sha256": "f4c855703756c57ea3d0bf4d0ed5a9439fbf451ebace6f17bbfc5e65ad2caeb0"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Messaging.Nats/obj/project.nuget.cache",
+      "Bytes": 3257,
+      "Sha256": "80f2cdae617436af1eb1434485a2dad43bcdc38902a90670017b740d730840bc"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.OptionPricer/obj/project.assets.json",
+      "Bytes": 44474,
+      "Sha256": "e16dc2d3c2277bc4aa0649c732b0783f9ae8165d2eb3497ef3957c3c40e7d09f"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.OptionPricer/obj/project.nuget.cache",
+      "Bytes": 1744,
+      "Sha256": "c1dc95dc3ca6ecaa821ccf96c562fe0200d3e54add4d4af26a4eea0d7a959960"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.SequenceId/obj/project.assets.json",
+      "Bytes": 44462,
+      "Sha256": "0e7286f8b8fe78a67fc9886e3e533f308b7424862556ea2ec9947bad6d5334e4"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.SequenceId/obj/project.nuget.cache",
+      "Bytes": 1740,
+      "Sha256": "d4603f182d804eb29cf4cece34dd48d40f4a5e9c3a548f115c6b5cbc33daaefd"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.SequenceId.Postgres/obj/project.assets.json",
+      "Bytes": 45253,
+      "Sha256": "fb1af28edd0b16a3f8a060d6e6777cb20a396320aef6d11b541be5a0443c8ccb"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.SequenceId.Postgres/obj/project.nuget.cache",
+      "Bytes": 1758,
+      "Sha256": "8c47abe3183e1c46afc9de0845b5b379737d7d5035bb0ab881f920e83fc76238"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Serialization/obj/project.assets.json",
+      "Bytes": 30685,
+      "Sha256": "e171d1cd1788af61e17124b62081a6464dfe5a1f321961489274c4f4a0713cfd"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Serialization/obj/project.nuget.cache",
+      "Bytes": 835,
+      "Sha256": "df89d0134c575ad9015a2284b2cea77b9efef854ae3684fcffea12d9d52b2e46"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Storage/obj/project.assets.json",
+      "Bytes": 88386,
+      "Sha256": "a6cc0d76e188989539e7cadaeda44fa18cffdc05d941de6bf734af26e20bc506"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Storage/obj/project.nuget.cache",
+      "Bytes": 4805,
+      "Sha256": "98dd31b8321fd78f970db2ec62bcd328545ca70a32db8fb2df24099591f46d8b"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Storage.Azure/obj/project.assets.json",
+      "Bytes": 60126,
+      "Sha256": "0ecb63612fbd2686992679bcc0ad8ac000db7ab5026f601702473b442630cbca"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Storage.Azure/obj/project.nuget.cache",
+      "Bytes": 2966,
+      "Sha256": "8ce380ff310f886fe4080cd429db52c51b170e08310ec42558626f0286a73b81"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Telemetry/obj/project.assets.json",
+      "Bytes": 78050,
+      "Sha256": "98627e894337ef11fb7f64dd8bc727cb98f074a73c4ac1b1ce6c839737103da4"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.Telemetry/obj/project.nuget.cache",
+      "Bytes": 3936,
+      "Sha256": "1d4ddecba71ceeb422b7028358edf7353fea3b41f2758394d806e5a6593a3fa3"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.TradeBroker/obj/project.assets.json",
+      "Bytes": 24235,
+      "Sha256": "fa7c671143371d4c7a202c6dee79e617488b93495545b3b97c737900c03fb57a"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.TradeBroker/obj/project.nuget.cache",
+      "Bytes": 271,
+      "Sha256": "bc80c9f6d57d4725bbf545f23ee6aefe6a762c58e6568844f9372aeef9dbe885"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator/obj/project.assets.json",
+      "Bytes": 25435,
+      "Sha256": "35081a9009a0abbcbe9fb54a3beb1f6ddadb354333a7a2fc4f86c56d94d36840"
+    },
+    {
+      "Path": "TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator/obj/project.nuget.cache",
+      "Bytes": 327,
+      "Sha256": "df29cb65057a4eb215add97229f3c2ea2de58837b1337d19e148848cd60a43cd"
+    },
+    {
+      "Path": "TomasAI.IFM.Service.StatusConsole/obj/project.assets.json",
+      "Bytes": 66880,
+      "Sha256": "9985dbe51d62786cfd7e8aeacb10a4dd0b39a5850e1390508bd92b705e7ac17f"
+    },
+    {
+      "Path": "TomasAI.IFM.Service.StatusConsole/obj/project.nuget.cache",
+      "Bytes": 3426,
+      "Sha256": "80cd58ca775e2427cf6033e2d1e8242a9cfb71d22560496591312c68128342fc"
+    },
+    {
+      "Path": "TomasAI.IFM.Shared.Contracts/obj/project.assets.json",
+      "Bytes": 101479,
+      "Sha256": "a79a8652e2a2ebfb6bdd6d31aa058ab11304536db243bc71579bc194d41a9a2e"
+    },
+    {
+      "Path": "TomasAI.IFM.Shared.Contracts/obj/project.nuget.cache",
+      "Bytes": 3369,
+      "Sha256": "980c662b1f7ebcfb65ac9ed3b9a9c160969637cd2b9be8c526cbb0d7e5d19528"
+    }
+  ],
+  "Note": "Resolved dependency receipts hashed in place; restore inputs retained in the isolated checkout."
+}

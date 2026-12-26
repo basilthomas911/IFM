@@ -1,0 +1,179 @@
+{
+  "Version": 1,
+  "AssemblyPdbPairs": [
+    {
+      "Role": "DR1Api",
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Api.Server.Core.dll",
+      "Sha256": "afb9d50da4702a39317a9648677b8df2503039b02c2c75185780bfb81bc4c4d3",
+      "ProductVersion": "1.0.0+9d002d5b56ec58fd5af4730391cb492cd82e1107",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 200,
+        "SourceFileMissing": 53
+      }
+    },
+    {
+      "Role": "DR1Api",
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Api.Server.dll",
+      "Sha256": "80624c6864d72f5c5ae0074ad426e40f45de7b44d484a6dba1cd5a70fd8a1cc1",
+      "ProductVersion": "1.0.0+9d002d5b56ec58fd5af4730391cb492cd82e1107",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 7,
+        "SourceFileMissing": 2
+      }
+    },
+    {
+      "Role": "DR1Api",
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.Contracts.Trade.dll",
+      "Sha256": "7a8a28edba02af6ccd2079e8dba7da18a92e16a07106a9898027868f010f55c5",
+      "ProductVersion": "1.0.0+9d002d5b56ec58fd5af4730391cb492cd82e1107",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 1088,
+        "SourceFileMissing": 867
+      }
+    },
+    {
+      "Role": "DR1Api",
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.MarketData.Host.Worker.dll",
+      "Sha256": "a39679f541b7404f769be30ce881e1aa6f6b4b19089832e6349b416937d02065",
+      "ProductVersion": "1.0.0+9d002d5b56ec58fd5af4730391cb492cd82e1107",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 10
+      }
+    },
+    {
+      "Role": "DR1Api",
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0\\TomasAI.IFM.Application.SystemAdmin.dll",
+      "Sha256": "2130ca13cf3f7a19aa0e9ed449bac16577f8a8221ad07d439f8c1b4fcbd5c612",
+      "ProductVersion": "1.0.0+9d002d5b56ec58fd5af4730391cb492cd82e1107",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 5
+      }
+    },
+    {
+      "Role": "DR1Api",
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0\\TomasAI.IFM.Domain.Portfolio.dll",
+      "Sha256": "3ab1ac5a5102d318a503dd2a3322a0b87e08d32014475e3fc8e033f9855ace56",
+      "ProductVersion": "1.0.0+9d002d5b56ec58fd5af4730391cb492cd82e1107",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 382,
+        "SourceFileMissing": 1
+      }
+    },
+    {
+      "Role": "DR1Api",
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\TomasAI.IFM.Application.Api.Server\\bin\\Debug\\net11.0\\TomasAI.IFM.Domain.Trade.dll",
+      "Sha256": "22bff6b1597c37bfa66b8e52526131b9eea28d1f395481f10514891c4e7ca5a7",
+      "ProductVersion": "1.0.0+9d002d5b56ec58fd5af4730391cb492cd82e1107",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 895,
+        "SourceFileMissing": 5
+      }
+    },
+    {
+      "Role": "DR1Manager",
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\rust-marketdata-development\\Manager\\IFMServerManager.dll",
+      "Sha256": "bfa429917e8eae484ae1f27735508a0b0bc7d661766052c27d35c5b4f333e6b1",
+      "ProductVersion": "1.0.0+9d002d5b56ec58fd5af4730391cb492cd82e1107",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 29,
+        "SourceFileMissing": 3
+      }
+    },
+    {
+      "Role": "DR1Manager",
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\rust-marketdata-development\\Manager\\TomasAI.IFM.Application.Contracts.Trade.dll",
+      "Sha256": "7a8a28edba02af6ccd2079e8dba7da18a92e16a07106a9898027868f010f55c5",
+      "ProductVersion": "1.0.0+9d002d5b56ec58fd5af4730391cb492cd82e1107",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 1088,
+        "SourceFileMissing": 867
+      }
+    },
+    {
+      "Role": "DR1NativeHost",
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\rust-marketdata-package\\Debug\\TomasAI.IFM.Application.Contracts.Trade.dll",
+      "Sha256": "7a8a28edba02af6ccd2079e8dba7da18a92e16a07106a9898027868f010f55c5",
+      "ProductVersion": "1.0.0+9d002d5b56ec58fd5af4730391cb492cd82e1107",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 1088,
+        "SourceFileMissing": 867
+      }
+    },
+    {
+      "Role": "DR1NativeHost",
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\rust-marketdata-package\\Debug\\TomasAI.IFM.Application.MarketData.Host.dll",
+      "Sha256": "7065acc58aaacb9ff99fdbb499496b32423683050fab7b6f55bd35b0762858a2",
+      "ProductVersion": "1.0.0+9d002d5b56ec58fd5af4730391cb492cd82e1107",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 66,
+        "SourceFileMissing": 1
+      }
+    },
+    {
+      "Role": "DR1Scheduler",
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\scheduled-tasks\\development\\Host\\TomasAI.IFM.Application.Contracts.Trade.dll",
+      "Sha256": "7a8a28edba02af6ccd2079e8dba7da18a92e16a07106a9898027868f010f55c5",
+      "ProductVersion": "1.0.0+9d002d5b56ec58fd5af4730391cb492cd82e1107",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 1088,
+        "SourceFileMissing": 867
+      }
+    },
+    {
+      "Role": "DR1Scheduler",
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\scheduled-tasks\\development\\Host\\TomasAI.IFM.Application.ServerManager.SchedulerHost.dll",
+      "Sha256": "92e5931ce683ce95c96e16d86377373bca116c715ae8acc769148f70078209d7",
+      "ProductVersion": "1.0.0+9d002d5b56ec58fd5af4730391cb492cd82e1107",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 39,
+        "SourceFileMissing": 2
+      }
+    },
+    {
+      "Role": "DR1Launcher",
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\Preparation\\Launcher\\TomasAI.IFM.Application.Backtesting.Launcher.dll",
+      "Sha256": "f6e480ffeefc83f0a1f3276cb1dc416b3e07c19681edb0931a871bb3016728bb",
+      "ProductVersion": "1.0.0+9d002d5b56ec58fd5af4730391cb492cd82e1107",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 5
+      }
+    },
+    {
+      "Role": "DR1Recovery",
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\dr1-recovery-worker\\TomasAI.IFM.Application.Contracts.Trade.dll",
+      "Sha256": "7a8a28edba02af6ccd2079e8dba7da18a92e16a07106a9898027868f010f55c5",
+      "ProductVersion": "1.0.0+9d002d5b56ec58fd5af4730391cb492cd82e1107",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 1088,
+        "SourceFileMissing": 867
+      }
+    },
+    {
+      "Role": "DR1Recovery",
+      "Path": "C:\\Users\\basil\\.codex\\worktrees\\ifm-dr1\\ifm\\.artifacts\\dr1-recovery-worker\\TomasAI.IFM.Application.MarketData.Host.Worker.dll",
+      "Sha256": "a39679f541b7404f769be30ce881e1aa6f6b4b19089832e6349b416937d02065",
+      "ProductVersion": "1.0.0+9d002d5b56ec58fd5af4730391cb492cd82e1107",
+      "CodeViewMatches": true,
+      "DocumentStatusCounts": {
+        "MatchesWorkingBytes": 10
+      }
+    }
+  ],
+  "CompilationDocumentMismatches": 0,
+  "Scope": "Selected assembly PDBs match represented source bytes. Generated virtual documents and files absent from disk remain unverified; this is not runtime service/ABI acceptance."
+}

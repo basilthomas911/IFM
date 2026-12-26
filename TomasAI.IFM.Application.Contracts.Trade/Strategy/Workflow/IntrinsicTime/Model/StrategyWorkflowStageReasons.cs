@@ -24,6 +24,9 @@ public static partial class StrategyWorkflowStageReasons
     /// <summary>Derives a reason from historical evidence when a snapshot predates recorded sentences.</summary>
     public static string Describe(IntrinsicTimeStrategyWorkflowView view, StrategyWorkflowStage stage, StrategyWorkflowStageState state)
     {
+        if(stage == StrategyWorkflowStage.RegimeDiscovery && view.Outcome == StrategyWorkflowOutcome.NoTrade &&
+            view.StopReasonCode == "RD.INIT.PARAMETER_CACHE_NOT_READY")
+            return "Regime Discovery: The published parameter generation is not ready.";
         if (stage == StrategyWorkflowStage.RegimeDiscovery && view.StopReasonCode == "RD.TRIGGER.STALE" &&
             state.ReasonSentence is { } staleReason)
             return staleReason;

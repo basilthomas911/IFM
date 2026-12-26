@@ -1,0 +1,35 @@
+{
+  "Version": 1,
+  "TestsExecuted": false,
+  "ApplicationStarted": false,
+  "DatabaseWrites": false,
+  "InitialCleanBuild": {
+    "Outcome": "Failed",
+    "Code": "CS0234",
+    "File": "TomasAI.IFM.Application.Api.Server.Core/DependencyInjection/Actors/RegisterActorGenericTypes.cs",
+    "Lines": [
+      149,
+      152
+    ],
+    "Cause": "Two existing SystemAdmin/Artifacts readers excluded by Git ignore rule",
+    "Closure": "Unchanged existing files authenticated against original development PDB and preserved in source-completeness supplement; subsequent build passed",
+    "OriginalFullFailureLogRetained": false,
+    "Note": "Summary from observed tool output; build-api.log records the subsequent successful build"
+  },
+  "SuccessfulBuildLogs": [
+    "build-api.log",
+    "build-manager.log",
+    "build-scheduler.log",
+    "build-launcher.log",
+    "build-native-rust.log",
+    "build-native-host.log",
+    "build-recovery-worker.log",
+    "build-scheduler-admin.log",
+    "build-task-close.log",
+    "build-task-open.log",
+    "build-task-closing-price.log",
+    "build-egui-pinned.log"
+  ],
+  "InspectionTools": "External configuration-only .NET and Rust inspectors, PE/PDB reader and static UI package audit; no IFM host Build/Start or scheduled task execution",
+  "SupersededRustHelper": "Unpinned outer helper stopped after native Rust completed; final eGui package built separately with +1.97.1. build-egui-rust.log is not a successful package receipt."
+}
