@@ -1,5 +1,9 @@
 # SF06 Scylla retirement, backup and rollback runbook
 
+## Subsequent authorized Docker/data removal — January 1, 2027
+
+The user subsequently authorized permanent removal of local Scylla containers, data volumes and images. That removal supersedes the original volume-retention and local-container rollback instructions below. The retired `docker_scylla` volume is no longer a rollback source. Historical qualification evidence, research archives, PostgreSQL/NATS/broker data and frozen baselines remain preserved. See [removal evidence](D:/IFM/Backtesting/ScyllaFileReplacement/Removal-20270101/deleted-resources.json). Disk compaction and post-cleanup checks are recorded in the same evidence directory.
+
 Revision: 0.1. Local ES cutover is executed: Scylla is stopped, restart=no, original volume retained. See [executed qualification](ScyllaDB-File-Replacement-SF06-Qualification-v0.1.md). The audit below records the pre-cutover state and rollback procedure.
 
 ## Audited workstation state
