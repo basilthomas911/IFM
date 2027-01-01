@@ -33,7 +33,8 @@ namespace TomasAI.IFM.Application.Storage;
 /// DbContext factory constructor
 /// </summary>
 /// <param name="dbContextResolver"></param>
-public class DbContextFactory(IDbContextResolver dbContextResolver) : IDbContextFactory
+public class DbContextFactory(IDbContextResolver dbContextResolver,
+    TradeTickQuoteDb.FileArchive.FileArchiveRawStore? fileRawStore = null) : IDbContextFactory
 {
     readonly IDbContextResolver _dbContextResolver = dbContextResolver;
 
@@ -42,9 +43,11 @@ public class DbContextFactory(IDbContextResolver dbContextResolver) : IDbContext
         (_dbContextResolver.Resolve<EventSourceActorDbContext>() as IEventSourceActorDbContext)!;
     /// <summary>Gets typed sequence reads and allocations from the existing repository instance.</summary>
     public SequenceIdDb.ISequenceIdDbContext SequenceIdDb => (SequenceIdDb.ISequenceIdDbContext)_dbContextResolver.Resolve<SequenceIdDbContext>();
-    public ITradeTickQuoteDbContext TradeTickQuoteDb =>
+    readonly ITradeTickQuoteDbContext? fileRawContext = fileRawStore?.CreateContext();
+    public ITradeTickQuoteDbContext TradeTickQuoteDb => fileRawContext ??
         (_dbContextResolver.Resolve<TradeTickQuoteDbContext>() as ITradeTickQuoteDbContext)!;
     public TradeTickQuoteSchemaDb TradeTickQuoteSchema =>
+        fileRawStore is not null ? throw new NotSupportedException("The ES file workload has no Scylla schema.") :
         (_dbContextResolver.Resolve<TradeTickQuoteSchemaDb>() as TradeTickQuoteSchemaDb)!;
     public IMarketDataDbContext MarketDataDb =>
         (_dbContextResolver.Resolve<MarketDataDbContext>() as IMarketDataDbContext)!;

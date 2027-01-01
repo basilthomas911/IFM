@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace TomasAI.IFM.Application.MarketData.Storage;
 
-/// <summary>Colocated source spool publisher. Retains data until a durable broker acknowledgement.</summary>
+/// <summary>Colocated source publisher. Acknowledgment advances delivery; only a verified archive can release its inactive spool.</summary>
 public sealed class RawFuturesStoragePublisher(RawFuturesStorageOptions options, RawFuturesStorageTransport transport,
     ILogger<RawFuturesStoragePublisher> logger) : BackgroundService
 {
@@ -34,6 +34,20 @@ public sealed class RawFuturesStoragePublisher(RawFuturesStorageOptions options,
     public string? Failure { get; private set; }
     public bool Ready { get; private set; }
     public long PublishedRecords { get; private set; }
+    internal Func<string, CancellationToken, Task<RawFuturesArchiveRetention.RetainedSegment?>>? RetainSegment { get; set; }
+    /// <summary>Cold completed-segment handoff, independent of broker acknowledgment; final cleanup shares the snapshot gate.</summary>
+    internal async Task<bool> TryRetainCompletedAsync(string path, CancellationToken token = default)
+    {
+        lock (retentionGate) if (snapshotRetentionLease != 0) return false;
+        using var retained = await (RetainSegment is { } retain ? retain(path, token)
+            : new RawFuturesArchiveRetention(options).RetainCompletedAsync(path, token)).ConfigureAwait(false);
+        if (retained is null) return false;
+        lock (retentionGate)
+        {
+            if (snapshotRetentionLease != 0) return false;
+            retained.RemoveSpoolCopy(); return true;
+        }
+    }
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (!options.Enabled) { Ready = true; return; }
@@ -61,8 +75,7 @@ public sealed class RawFuturesStoragePublisher(RawFuturesStorageOptions options,
                         progressed = true;
                     }
                     if (complete)
-                        lock(retentionGate)
-                            if(snapshotRetentionLease==0)RawFuturesJournal.RemoveCompleted(path);
+                        await TryRetainCompletedAsync(path, stoppingToken).ConfigureAwait(false);
                 }
                 Failure = null; Ready = true;
                 if (progressed) { await Task.Yield(); continue; }

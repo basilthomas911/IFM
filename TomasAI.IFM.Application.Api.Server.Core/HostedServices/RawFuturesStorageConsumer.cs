@@ -17,7 +17,9 @@ namespace TomasAI.IFM.Application.Api.Server.Core.HostedServices;
 /// <summary>Independent storage workers; no raw history enters an optional actor mailbox.</summary>
 public sealed class RawFuturesStorageConsumer(RawFuturesStorageOptions options, RawFuturesStorageTransport transport,
     IDbContextFactory databases, ILogger<RawFuturesStorageConsumer> logger, IRealtimeSessionRecorder? sessionRecorder = null,
-    IRawFuturesStorageSourceHealth? sourceHealth = null) : BackgroundService, IHealthCheck
+    IRawFuturesStorageSourceHealth? sourceHealth = null,
+    RawFuturesFileBatchStore? fileBatches = null,
+    TomasAI.IFM.Application.Storage.TradeTickQuoteDb.FileArchive.FileArchiveRawStore? fileStore = null) : BackgroundService, IHealthCheck
 {
     readonly ConcurrentDictionary<string, string> failures = new(StringComparer.Ordinal);
     volatile bool ready;
@@ -57,7 +59,8 @@ public sealed class RawFuturesStorageConsumer(RawFuturesStorageOptions options, 
                 currentConsumer = consumer;
                 await Parallel.ForEachAsync(consumer.ConsumeAsync(opts: new NatsJSConsumeOpts { MaxMsgs = 8, ThresholdMsgs = 4 },
                     serializer: new NatsByteArrayMessageSerializer(), cancellationToken: stoppingToken),
-                    new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = stoppingToken }, async (message, token) =>
+                    // File admission advances one source ordinal prefix; concurrent callbacks must not reorder batches.
+                    new ParallelOptions { MaxDegreeOfParallelism = fileBatches is null ? 4 : 1, CancellationToken = stoppingToken }, async (message, token) =>
                     {
                         var key = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(message.Data ?? []));
                         try
@@ -73,7 +76,16 @@ public sealed class RawFuturesStorageConsumer(RawFuturesStorageOptions options, 
                                 if (!string.Equals(receipt.OriginalWireSha256, key, StringComparison.OrdinalIgnoreCase))
                                     throw new InvalidDataException("Archive did not prove the original raw storage batch.");
                             }
-                            await databases.TradeTickQuoteDb.DbWriter.InsertRawFuturesBatchAsync(batch, token).ConfigureAwait(false);
+                            if(fileBatches is not null)
+                            {
+                                await fileBatches.SaveAsync(message.Data!,batch,token).ConfigureAwait(false);
+                                (fileStore??throw new InvalidOperationException("File raw destination has no resident reader.")).AppendBatch(batch);
+                            }
+                            else
+                            {
+                                if(fileStore is not null)throw new InvalidOperationException("File raw reader has no durable batch destination.");
+                                await databases.TradeTickQuoteDb.DbWriter.InsertRawFuturesBatchAsync(batch, token).ConfigureAwait(false);
+                            }
                             await message.AckAsync(cancellationToken: token).ConfigureAwait(false);
                             failures.TryRemove(key, out _); Interlocked.Add(ref stored, batch.Records.Length);
                         }
@@ -113,7 +125,12 @@ public sealed class RawFuturesStorageConsumer(RawFuturesStorageOptions options, 
             catch (Exception error) { return HealthCheckResult.Unhealthy("Raw storage broker status unavailable.", error); }
         }
         return !options.Enabled || ready && connectionFailure is null && failures.IsEmpty && !failureOverflow
-            ? HealthCheckResult.Healthy("Durable raw futures storage consumer is available.", new Dictionary<string, object> { ["storedRecords"] = StoredRecords })
+            ? HealthCheckResult.Healthy("Durable raw futures storage consumer is available.", new Dictionary<string, object>
+            {
+                ["storedRecords"] = StoredRecords,
+                ["projectionStatus"] = (object?)fileStore?.ProjectionStatus ?? "ScyllaDestination",
+                ["historyCoverage"] = fileStore is null ? "ScyllaDestination" : "PreparedFilesOnly; observed batches do not extend verified history"
+            })
             : HealthCheckResult.Unhealthy(connectionFailure ?? failures.Values.FirstOrDefault() ?? "Raw storage is starting or has unconfirmed failed deliveries.");
     }
 }

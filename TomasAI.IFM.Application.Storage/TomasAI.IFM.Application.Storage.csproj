@@ -1,4 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\TomasAI.IFM.Application.MarketData.Rust\managed\TomasAI.IFM.Application.MarketData.Rust.csproj" />
+  </ItemGroup>
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>

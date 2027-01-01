@@ -152,11 +152,12 @@ public static partial class CoreServiceRegistration
         services.AddSingleton<IDbConnectionSettings>(_ =>
         {
             var isolatedPostgres = config["IFM_TEST_POSTGRES_CONNECTION"];
-            return ApplicationStorageConnections.Create(
-                isolatedPostgres ?? config["Storage:PostgresConnection"]
-                    ?? config.GetConnectionString("EventSourceActorDbConnection")
-                    ?? throw new InvalidOperationException("The shared PostgreSQL application connection is required."),
-                config.GetConnectionString("TradeTickQuoteDbConnection")
+            var postgres=isolatedPostgres ?? config["Storage:PostgresConnection"]
+                ?? config.GetConnectionString("EventSourceActorDbConnection")
+                ?? throw new InvalidOperationException("The shared PostgreSQL application connection is required.");
+            return TomasAI.IFM.Shared.Workloads.StorageWorkloadSelection.Parse(config["Storage:RawStore"]).UsesNormalFileArchive
+                ? ApplicationStorageConnections.CreatePostgres(postgres)
+                : ApplicationStorageConnections.Create(postgres,config.GetConnectionString("TradeTickQuoteDbConnection")
                     ?? throw new InvalidOperationException("TradeTickQuoteDbConnection must explicitly target the raw ScyllaDB keyspace."));
         });
         services.AddSingleton<IDbCache, DbCache>();
@@ -262,7 +263,8 @@ public static partial class CoreServiceRegistration
         services.AddSingleton<SequenceIdSchemaDb>();
         services.AddSingleton<PortfolioSchemaDb>();
         services.AddSingleton<MarketDataSchemaDb>();
-        services.AddSingleton<TradeTickQuoteSchemaDb>();
+        if(!TomasAI.IFM.Shared.Workloads.StorageWorkloadSelection.Parse(config["Storage:RawStore"]).UsesNormalFileArchive)
+            services.AddSingleton<TradeTickQuoteSchemaDb>();
         services.AddSingleton<ITradeTickQuoteDbContext>(provider => provider.GetRequiredService<IDbContextFactory>().TradeTickQuoteDb);
         services.AddSingleton<ReferenceSchemaDb>();
         services.AddSingleton<SecuritiesSchemaDb>();

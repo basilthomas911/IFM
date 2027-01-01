@@ -93,7 +93,7 @@ public sealed class ApplicationBusinessServices(IServiceProvider provider, IActo
     internal static bool IsInfrastructure(Type type)
         => type.Namespace?.StartsWith("TomasAI.IFM.", StringComparison.Ordinal) != true
             || type.Name is "DeploymentIdentityEnforcementService" or "WorkflowRuntimePreparationService"
-                or "FuturesMarketSessionAuthorityHostedService" or "ApplicationStartupCommandDispatcher";
+                or "FuturesMarketSessionAuthorityHostedService" or "ApplicationStartupCommandDispatcher" or "FileArchiveStorageStartup";
 
     internal static bool IsInitializationActor(Type type)
         => type != typeof(TomasAI.IFM.Domain.Reference.ParameterSets.EsDaily.EsDailyDeploymentCommandActor)

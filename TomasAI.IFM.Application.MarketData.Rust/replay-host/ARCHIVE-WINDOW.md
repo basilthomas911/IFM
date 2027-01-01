@@ -23,7 +23,7 @@ reader behavior, or supply all five:
 
 Bounds are positive signed 64-bit UTC nanoseconds with `from < to`.
 Instrument is a nonzero unsigned 32-bit ID; publisher is a nonzero unsigned
-16-bit ID; schema must be MBP-10 (`2`). Missing, null, wrong-type, overflowing
+16-bit ID; schema is trades (`4`), MBP-1 (`1`) or MBP-10 (`2`). Missing, null, wrong-type, overflowing
 or invalid fields fail closed whenever any window field is present.
 
 Selection uses the shared decoder's **normalized monotonic causal availability**,
@@ -35,6 +35,11 @@ first excluded suffix record. Frames with `from <= available < to` retain all
 original fields and are sent in original order. The first `available >= to`
 ends this reader successfully through a private callback sentinel. Other decode,
 mapping, I/O, cancellation and channel failures remain failures.
+
+Trades-only files emit trade presence without a synthetic quote; MBP files emit
+their actual top level and a trade only for a source trade action. Window schema
+must match each normalized record. Existing MBP-10-only decoder entry points
+remain strict; the standalone host's file reader accepts the three explicit schemas.
 
 Full-file length/SHA-256 checks and metadata dataset/schema validation remain
 required. Windowing does not claim to validate unconsumed records beyond the

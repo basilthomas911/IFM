@@ -21,7 +21,7 @@ services:
       DatabaseBackup__Sources__LocalWorkstation__Enabled: ${IFM_BACKUP_ENABLED:-true}
       DatabaseBackup__Sources__LocalWorkstation__DryRun: ${IFM_BACKUP_DRY_RUN:-false}
       DatabaseBackup__Sources__LocalWorkstation__PostgreSqlEnabled: ${IFM_POSTGRES_BACKUP_ENABLED:-true}
-      DatabaseBackup__Sources__LocalWorkstation__ScyllaEnabled: ${IFM_SCYLLA_BACKUP_ENABLED:-true}
+      DatabaseBackup__Sources__LocalWorkstation__ScyllaEnabled: ${IFM_SCYLLA_BACKUP_ENABLED:-false}
       DatabaseBackup__PostgreSql__FreshTargetProfiles__development-on-demand__Host: 127.0.0.1
       DatabaseBackup__PostgreSql__FreshTargetProfiles__development-on-demand__Port: "55433"
       DatabaseBackup__PostgreSql__FreshTargetProfiles__development-on-demand__Database: postgres
@@ -31,7 +31,7 @@ services:
       DatabaseBackup__Scylla__FreshTargetProfiles__disposable-validation__CqlContactPoints__0: 172.30.20.11
       DatabaseBackup__Scylla__FreshTargetProfiles__disposable-validation__DiscardExistingApplicationData: "true"
       DatabaseBackup__Scylla__ManagerApiUrl: ${IFM_SCYLLA_MANAGER_API_URL:-http://host.docker.internal:5080/api/v1}
-      DatabaseBackup__Scylla__PortableSnapshot__Enabled: ${IFM_SCYLLA_PORTABLE_SNAPSHOT_ENABLED:-true}
+      DatabaseBackup__Scylla__PortableSnapshot__Enabled: ${IFM_SCYLLA_PORTABLE_SNAPSHOT_ENABLED:-false}
       DatabaseBackup__Scylla__PortableSnapshot__ServiceUrl: ${IFM_SCYLLA_MINIO_URL:-http://host.docker.internal:19000}
       IFM_POSTGRES_BACKUP_CONNECTION: ${IFM_POSTGRES_BACKUP_CONNECTION:?Set IFM_POSTGRES_BACKUP_CONNECTION before starting the native development host}
     extra_hosts:

@@ -29,7 +29,7 @@ public sealed class ApplicationSchemaInitializer(
     {
         cancellationToken.ThrowIfCancellationRequested();
         var requiresScylla=storageSelection?.RequiresScylla!=false;
-        if(!requiresScylla&&(workload?.Profile!=TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.DailyFuturesProfile
+        if(!requiresScylla&&storageSelection?.UsesNormalFileArchive!=true&&(workload?.Profile!=TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.DailyFuturesProfile
             ||clock is not TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity))
             throw new InvalidOperationException("Authenticated raw-file schema ownership requires an explicit Daily futures replay clock.");
         // Native domain outboxes and receipts reference the authoritative event log.

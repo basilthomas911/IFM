@@ -22,6 +22,25 @@ public sealed class ReplayRawFuturesArchiveReader(IReplayMarketInputSource sourc
         PrimedFromUtc=primed.From,PrimedExclusiveCut=primed.Until,Queries=Interlocked.Read(ref queries),Rows=Interlocked.Read(ref rows),
         AppliedHeads=Snapshot(),OriginalTradeFieldsPreserved=true,SeedOhlcvExpandedToTrades=false };
     Dictionary<uint,ulong> Snapshot(){lock(gate)return new(applied);}
+    /// <summary>Captures the exact applied source prefix for other typed file reads. Equal
+    /// availability times do not admit a later source ordinal, and this view never advances.</summary>
+    public Func<string,ulong,long,bool> CaptureRecordAdmission()
+    {
+        if(clock.ReplayFrameId is not{} frame)throw new InvalidOperationException("REPLAY.RAW_READ.FRAME_REQUIRED");
+        barrier.RequireFrame(clock.Identity,frame);
+        var cut=clock.GetUtcNow();var cutNs=Nanoseconds(cut);var heads=Snapshot();
+        var bindings=new Dictionary<string,uint>(source.SourceBindings,StringComparer.Ordinal);
+        var allowed=nativeSources.ToHashSet();var from=Nanoseconds(primed.From);var until=Nanoseconds(primed.Until);
+        return (sourceId,ordinal,available)=>
+        {
+            barrier.RequireFrame(clock.Identity,frame);
+            if(clock.GetUtcNow()!=cut||clock.ReplayFrameId!=frame)throw new InvalidOperationException("REPLAY.RAW_READ.CUT_CHANGED");
+            if(!bindings.TryGetValue(sourceId,out var nativeSource)||!allowed.Contains(nativeSource))
+                throw new ReplayNoCoverageException("RawFileAuthenticatedSourceBinding");
+            return ordinal!=0&&available<=cutNs&&(available>=from&&available<until
+                ||heads.TryGetValue(nativeSource,out var head)&&ordinal<=head);
+        };
+    }
     /// <summary>Called only after native.Apply succeeds, before its application effects are published.</summary>
     public void ObserveApplied(ReplayMarketFrame raw)
     {

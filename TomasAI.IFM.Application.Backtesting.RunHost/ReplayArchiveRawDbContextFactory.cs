@@ -37,9 +37,10 @@ namespace TomasAI.IFM.Application.Backtesting.RunHost;
 
 /// <summary>All database contexts remain the ordinary run-owned instances. Only the raw
 /// futures read port is explicitly backed by authenticated applied source-file records.</summary>
-public sealed class ReplayArchiveRawDbContextFactory(IDbContextFactory inner, Func<ReplayRawFuturesArchiveReader> source) : IDbContextFactory
+public sealed class ReplayArchiveRawDbContextFactory(IDbContextFactory inner, Func<ReplayRawFuturesArchiveReader> source,
+    Func<ITradeTickQuoteDbReadContext>? preparedReads = null) : IDbContextFactory
 {
-    readonly ITradeTickQuoteDbContext raw=ReplayArchiveRawTradeContext.Create(()=>inner.TradeTickQuoteDb,source);
+    readonly ITradeTickQuoteDbContext raw=ReplayArchiveRawTradeContext.Create(source,preparedReads);
     public IEventSourceActorDbContext ActorEventSourceDb => inner.ActorEventSourceDb;
     public SequenceIdDb.ISequenceIdDbContext SequenceIdDb => inner.SequenceIdDb;
     public IMarketDataDbContext MarketDataDb => inner.MarketDataDb;
@@ -57,7 +58,7 @@ public sealed class ReplayArchiveRawDbContextFactory(IDbContextFactory inner, Fu
     public EventSourceSchemaDb EventSourceSchema => inner.EventSourceSchema;
     public SequenceIdSchemaDb SequenceIdSchema => inner.SequenceIdSchema;
     public MarketDataSchemaDb MarketDataSchema => inner.MarketDataSchema;
-    public TradeTickQuoteSchemaDb TradeTickQuoteSchema => inner.TradeTickQuoteSchema;
+    public TradeTickQuoteSchemaDb TradeTickQuoteSchema => throw new NotSupportedException("File replay has no Scylla schema owner.");
     public ReferenceSchemaDb ReferenceSchema => inner.ReferenceSchema;
     public SecuritiesSchemaDb SecuritiesSchema => inner.SecuritiesSchema;
     public TradeSchemaDb TradeSchema => inner.TradeSchema;
@@ -68,17 +69,21 @@ public sealed class ReplayArchiveRawDbContextFactory(IDbContextFactory inner, Fu
     public MarketDataServiceSchemaDb MarketDataServiceSchema => inner.MarketDataServiceSchema;
 }
 
-/// <summary>Preserves the typed repository surface while overriding only its selected original-trade reads.
-/// Unsupported operations execute the genuine original context and retain its failures.</summary>
+/// <summary>Uses the native applied prefix for replay warmup reads and an explicitly prepared file
+/// reader for other futures reads. Unsupported routes never fall through to a database.</summary>
 public class ReplayArchiveRawTradeContext : DispatchProxy
 {
-    Func<ITradeTickQuoteDbContext> inner=null!;
     Func<ReplayRawFuturesArchiveReader> source=null!;
+    Func<ITradeTickQuoteDbReadContext>? preparedReads;
     ITradeTickQuoteDbContext self=null!;
+    // Retained source compatibility for older isolated hosts. The original context is deliberately never evaluated.
     public static ITradeTickQuoteDbContext Create(Func<ITradeTickQuoteDbContext> original,Func<ReplayRawFuturesArchiveReader> reader)
+        => Create(reader);
+    public static ITradeTickQuoteDbContext Create(Func<ReplayRawFuturesArchiveReader> reader,
+        Func<ITradeTickQuoteDbReadContext>? preparedReads = null)
     {
         var proxy=Create<ITradeTickQuoteDbContext,ReplayArchiveRawTradeContext>();
-        var owner=(ReplayArchiveRawTradeContext)(object)proxy;owner.inner=original;owner.source=reader;owner.self=proxy;return proxy;
+        var owner=(ReplayArchiveRawTradeContext)(object)proxy;owner.source=reader;owner.preparedReads=preparedReads;owner.self=proxy;return proxy;
     }
     protected override object? Invoke(MethodInfo? method,object?[]? arguments)
     {
@@ -92,7 +97,12 @@ public class ReplayArchiveRawTradeContext : DispatchProxy
             return method.Name=="GetRawFuturesTradeWindowAsync"?reader.ReadAsync(contract,date,from,through,token)
                 :reader.StreamAsync(contract,date,from,through,token);
         }
-        try{return method.Invoke(inner(),arguments);}
+        if(method.DeclaringType!=typeof(ITradeTickQuoteDbReadContext)
+            &&method.DeclaringType!=typeof(IStreamingRawFuturesTradeReader))
+            throw new NotSupportedException($"File replay does not expose raw database mutation/repository operation {method.Name}.");
+        if(preparedReads is null)
+            throw new NotSupportedException($"File replay requires a prepared file reader for {method.Name}; Scylla fallback is disabled.");
+        try{return method.Invoke(preparedReads(),arguments);}
         catch(TargetInvocationException failure)when(failure.InnerException is not null)
         {ExceptionDispatchInfo.Capture(failure.InnerException).Throw();throw;}
     }
