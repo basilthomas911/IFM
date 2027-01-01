@@ -14,6 +14,10 @@ public sealed record BrokerExecutionAccountingInput(
     string MovementReference,
     DateTime ConfirmedAtUtc,
     IReadOnlyDictionary<Guid, decimal>? OpeningSignedSettlementByLeg = null,
-    bool IntradayFuturesVariationMargin = false);
+    bool IntradayFuturesVariationMargin = false)
+{
+    public LedgerPositionRealization? PositionRealization {get;init;}
+    public Guid? ExecutionGrantId {get;init;}
+}
 
 #pragma warning restore CA1819

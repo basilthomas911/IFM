@@ -98,7 +98,7 @@ public sealed class WorkflowRuntimePreparation
         var prepare=typeof(WorkflowRuntimePreparation).GetMethod(nameof(PrepareContract),BindingFlags.NonPublic|BindingFlags.Static)!;
         foreach(var type in typeof(IntrinsicTimeStrategyWorkflowView).Assembly.GetTypes()
             .Concat(typeof(Domain.Portfolio.Shared.OrderComposition.PortfolioEntryApproval).Assembly.GetTypes())
-            .Concat(typeof(Application.MarketData.Pricing.CompositionPreparation).Assembly.GetTypes()).Distinct().Where(type=>
+            .Concat(typeof(global::TomasAI.IFM.Application.MarketData.Pricing.CompositionPreparation).Assembly.GetTypes()).Distinct().Where(type=>
             (type.FullName?.StartsWith("TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.",StringComparison.Ordinal)==true
             ||type.FullName?.StartsWith("TomasAI.IFM.Domain.Portfolio.Shared.OrderComposition.",StringComparison.Ordinal)==true
             ||type.Namespace=="TomasAI.IFM.Application.MarketData.Pricing"||type.Namespace=="TomasAI.IFM.Shared.MarketData.Contracts.Pricing")
@@ -176,10 +176,10 @@ public sealed class WorkflowRuntimePreparation
         var fingerprintOnly=new Domain.Portfolio.Shared.OrderComposition.PortfolioEntryApproval().Seal();
         _=fingerprintOnly.HasValidFingerprint();
         _=MessagePackSerializer.Deserialize<Domain.Portfolio.Shared.OrderComposition.PortfolioEntryApproval>(MessagePackSerializer.Serialize(fingerprintOnly));
-        var captureShape=new Application.MarketData.Pricing.CompositionPreparation(0,new(Guid.Empty,0,""),"",
+        var captureShape=new global::TomasAI.IFM.Application.MarketData.Pricing.CompositionPreparation(0,new(Guid.Empty,0,""),"",
             new(Guid.Empty,"","",Guid.Empty,default,default,false),
             new(0,Guid.Empty,"","","",Guid.Empty,default,default,[],""),default,"");
         var captureBytes=Framework.Serialization.MessagePackBinarySerializer.Shared.Serialize(captureShape);
-        _=Framework.Serialization.MessagePackBinarySerializer.Shared.Deserialize<Application.MarketData.Pricing.CompositionPreparation>(captureBytes);
+        _=Framework.Serialization.MessagePackBinarySerializer.Shared.Deserialize<global::TomasAI.IFM.Application.MarketData.Pricing.CompositionPreparation>(captureBytes);
     }
 }

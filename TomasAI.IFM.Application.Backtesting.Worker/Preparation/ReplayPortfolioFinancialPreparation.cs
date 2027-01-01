@@ -226,15 +226,17 @@ public sealed class ReplayPortfolioFinancialPreparation(ReplayTimeProvider clock
     public static void Validate(ReplayPortfolioFinancialInput input)
     {
         ArgumentNullException.ThrowIfNull(input); var b = input.Baseline ?? throw new ArgumentException("Frozen financial baseline required.");
-        var expected = (b.Assignments.Length == 4 ? Enum.GetValues<EsDailyStrategyKind>() : EsDailyPolicyIds.LegacyKinds.ToArray())
-            .Select(EsDailyPolicyIds.ExecutionDeployment).ToHashSet();
+        var kinds = b.Assignments.Length == 4 ? Enum.GetValues<EsDailyStrategyKind>() : EsDailyPolicyIds.LegacyKinds.ToArray();
+        var keys = b.Assignments.Select(value => value.TradeStrategyFamily?.CatalogDeployment)
+            .OfType<TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.CatalogKey>().ToArray();
+        var expected = keys.ToHashSet();
         if (input.Version != 1 || input.ValueDate == default || input.InitialCapitalUsd <= 0
             || input.FrozenInputSha256 is not { Length: 64 } || !input.FrozenInputSha256.All(char.IsAsciiHexDigitLower)
             || input.BaselineSha256 != FinancialCanonicalHash.Compute(b)
             || new[] { input.OpeningOperationId, input.OpeningSourceEventId, input.QualificationOperationId }.Any(value => value == Guid.Empty)
             || new[] { input.OpeningOperationId, input.OpeningSourceEventId, input.QualificationOperationId }.Distinct().Count() != 3
             || b.Portfolio.Validate().Count != 0 || b.Policy.Validate().Count != 0 || b.Fund.Validate().Count != 0
-            || b.Allocation.Validate().Count != 0 || b.Envelope.Validate().Count != 0 || b.Assignments.Length != expected.Count || b.Assignments.Any(value => value.Validate().Count != 0)
+            || b.Allocation.Validate().Count != 0 || b.Envelope.Validate().Count != 0 || !ReplayPortfolioFinancialBaselineBuilder.HasExactKnownDeploymentKeys(kinds, keys) || b.Assignments.Any(value => value.Validate().Count != 0)
             || b.Portfolio.OperatingState != PortfolioOperatingState.Draft || b.Policy.OperatingState != PortfolioFinancialPolicyState.Draft || b.Fund.OperatingState != FundOperatingState.Draft
             || b.Fund.DecisionHorizon != "Daily" || !b.Fund.UnderlyingUniverse.SequenceEqual(new[] { "ES" }) || !b.Fund.EligibleAssetTypes.SequenceEqual(new[] { "Futures" })
             || b.Fund.TradingYear != input.ValueDate.Year

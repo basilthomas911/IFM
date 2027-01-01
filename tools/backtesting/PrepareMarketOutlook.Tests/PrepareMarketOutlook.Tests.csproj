@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net11.0</TargetFramework><AssemblyName>TomasAI.IFM.Application.Backtesting.UnitTests</AssemblyName><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><IsTestProject>true</IsTestProject></PropertyGroup>
+  <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App"/><PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.8.1"/><PackageReference Include="xunit" Version="2.9.3"/><PackageReference Include="xunit.runner.visualstudio" Version="3.1.5"/><Using Include="Xunit"/><Reference Include="$(ReferencePackage)/*.dll"><Private>true</Private></Reference></ItemGroup>
+  <Target Name="RequireExactPackage" BeforeTargets="ResolveReferences"><Error Condition="'$(ReferencePackage)' == ''" Text="Supply the exact qualified ReferencePackage directory; tests must not rebuild application dependencies."/></Target>
+</Project>

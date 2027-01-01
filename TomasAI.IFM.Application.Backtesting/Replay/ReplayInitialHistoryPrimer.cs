@@ -14,18 +14,30 @@ public sealed class ReplayInitialHistoryReceipt
     readonly LivePublication[] publications;
     int consumed;
     public ulong NativeInputs { get; }
+    readonly DateTimeOffset? nativeHistoryFrom;
     public DateTimeOffset ReadyAtUtc { get; }
     public int InitialPublicationCount => publications.Length;
     /// <summary>Seed calculation cutoff preceding the genuine initialization
     /// trade. The tick must never observe a seed computed from its own interval.</summary>
     public DateTimeOffset InitializationSeedCutoffUtc { get; }
+    public IReadOnlyDictionary<string, DateTimeOffset> InitializationSeedCutoffs { get; }
     internal ReplayInitialHistoryReceipt(IReplayMarketEpoch native, ReplayTimeProvider clock, ReplayMarketState market,
         IReadOnlyDictionary<string, uint> sources, ulong inputs, DateTimeOffset readyAtUtc, LivePublication[] publications,
-        DateTimeOffset seedCutoffUtc)
+        DateTimeOffset seedCutoffUtc, IReadOnlyDictionary<string, DateTimeOffset>? seedCutoffs = null, DateTimeOffset? nativeHistoryFromUtc = null)
     {
         (this.native, this.clock, this.market, this.sources, NativeInputs, ReadyAtUtc, this.publications)
             = (native, clock, market, sources, inputs, readyAtUtc, publications);
+        nativeHistoryFrom=nativeHistoryFromUtc;
         InitializationSeedCutoffUtc = seedCutoffUtc;
+        InitializationSeedCutoffs = new System.Collections.ObjectModel.ReadOnlyDictionary<string, DateTimeOffset>(
+            seedCutoffs is null ? new Dictionary<string, DateTimeOffset>() : new Dictionary<string, DateTimeOffset>(seedCutoffs, StringComparer.Ordinal));
+    }
+    internal (DateTimeOffset From,DateTimeOffset Until) RequireRawReadPrefix(ReplayTimeProvider candidate, IReadOnlyDictionary<string,uint> bindings)
+    {
+        if(nativeHistoryFrom is not{} from||!ReferenceEquals(clock,candidate)||NativeInputs==0||candidate.GetUtcNow()<ReadyAtUtc
+            ||!sources.OrderBy(pair=>pair.Key).SequenceEqual(bindings.OrderBy(pair=>pair.Key)))
+            throw new InvalidOperationException("REPLAY.RAW_READ.PRIMED_OWNER_MISMATCH");
+        return (from,ReadyAtUtc);
     }
     internal IReadOnlyList<LivePublication> InitializationView(IReplayMarketEpoch expectedNative, ReplayTimeProvider expectedClock)
     {

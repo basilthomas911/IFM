@@ -32,6 +32,7 @@ public sealed class ReplaySingleActorTradeSource(Func<EsDailySingleActorEvidence
     {
         if (evidence() is not {} proof) return [];
         var grant=proof.Grant;
+        EsDailyLegacyRouteAdmission.Require(grant.CapitalPolicy?.Version, grant.Envelope.GrossContracts);
         if (grant.PortfolioId != portfolio || grant.FundId != fund || grant.AccountAlias != account || grant.CommittedEventId <= 0 ||
             proof.Broker.AccountAlias != account || proof.Broker.OwnerEpoch <= 0 || !proof.Broker.Account.Complete)
             throw new InvalidDataException("BACKTEST.EXECUTION.EVIDENCE_OWNER_MISMATCH");

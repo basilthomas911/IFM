@@ -813,7 +813,13 @@ public sealed class NatsJSDurableReplayQueue : IDurableReplayQueue, IAsyncDispos
         var eventIdentity = domainEvent.EventId > 0
             ? $"event-{domainEvent.EventId.ToString(CultureInfo.InvariantCulture)}"
             : $"id-{domainEvent.Id:N}";
-        return $"{eventProjectorName}:process:{eventIdentity}";
+        var identity = $"{eventProjectorName}:process:{eventIdentity}";
+        var origin = MessageOrigins.Get(domainEvent);
+        // Fresh isolated ledgers can produce equal event numbers in one resident
+        // transport namespace. Retries within the same original Run retain one key.
+        return origin is { RunId: { } run, Generation: { } generation }
+            ? $"run-{run:N}:generation-{generation:N}:{identity}"
+            : identity;
     }
 
     static string CreateReplayMessageId(string eventProjectorName, byte[] processPayload) =>

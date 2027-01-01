@@ -27,12 +27,13 @@ public sealed class NativeReplayFrameDispatcher : IReplayFrameDispatcher<ReplayM
     readonly IReadOnlyDictionary<string, uint> sources;
     readonly Func<ReplayTimeProvider, ReplayCausalBarrier.Work, CancellationToken, ValueTask> timers;
     ulong admitted, pending;
+    readonly Action<ReplayMarketFrame>? sourceApplied;
 
     public NativeReplayFrameDispatcher(ReplayTimeProvider clock, ReplayCausalBarrier barrier,
         IReplayMarketEpoch native, IReplayPublicationSink sink, IReadOnlyDictionary<string, uint> sources,
         Func<ReplayTimeProvider, ReplayCausalBarrier.Work, CancellationToken, ValueTask> dispatchTimers,
         ReplayCausalWorkRegistry? workRegistry = null, ReplayInitialHistoryReceipt? initialHistory = null,
-        IReplayProjectionBoundary? projection = null, ReplayStageTimings? stageTimings = null)
+        IReplayProjectionBoundary? projection = null, ReplayStageTimings? stageTimings = null, Action<ReplayMarketFrame>? sourceApplied = null)
     {
         ArgumentNullException.ThrowIfNull(clock); ArgumentNullException.ThrowIfNull(barrier);
         ArgumentNullException.ThrowIfNull(native); ArgumentNullException.ThrowIfNull(sink);
@@ -46,7 +47,7 @@ public sealed class NativeReplayFrameDispatcher : IReplayFrameDispatcher<ReplayM
         workRegistry?.RequireBinding(clock, barrier);
         this.workRegistry = workRegistry;
         this.sources = sources.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
-        this.stageTimings = stageTimings;
+        this.stageTimings = stageTimings; this.sourceApplied=sourceApplied;
         timers = dispatchTimers; this.projection=projection??sink as IReplayProjectionBoundary;
         admitted = initialHistory?.Consume(native, clock, sink, this.sources) ?? 0;
     }
@@ -96,6 +97,7 @@ public sealed class NativeReplayFrameDispatcher : IReplayFrameDispatcher<ReplayM
         }
         if (output.AlreadyCommitted) throw new InvalidOperationException("REPLAY.UNEXPECTED_COMMITTED_INPUT");
         admitted = pending = raw.Sequence;
+        sourceApplied?.Invoke(raw);
         if (output.Count > 0) await sink.DispatchAsync(output.First, clock.Identity, frame, physicalCancellation).ConfigureAwait(false);
         if (output.Count > 1) await sink.DispatchAsync(output.Second, clock.Identity, frame, physicalCancellation).ConfigureAwait(false);
         // The coordinator completes the root ticket after this returns, waits for

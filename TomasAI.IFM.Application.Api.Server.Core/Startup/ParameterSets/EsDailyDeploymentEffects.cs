@@ -16,13 +16,32 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActorService actors,
     IEventSourceActorDbContext source, EsDailySourceReadStore sessions, IMarketSessionCalendar calendar, IEsDailySessionAdmission admission,
     EsDailyExecutionCatalogPublisher? executionCatalog = null, ILogger<EsDailyDeploymentEffects>? logger = null,
-    IEsDailyDeploymentActivationGate? activationGate = null)
+    IEsDailyDeploymentActivationGate? activationGate = null, IHostEnvironment? environment = null, IEsDailyPreparedDeploymentScope? preparedScope = null)
     : IEsDailyDeploymentEffects
 {
-    public bool DeferActivation(EsDailyDeploymentDefinition current) => activationGate?.DeferActivation(current) == true;
+    // Retain the exact published constructor for already compiled replay/operator consumers.
+    public EsDailyDeploymentEffects(IParameterSetsApi parameters, IActorService actors,
+        IEventSourceActorDbContext source, EsDailySourceReadStore sessions, IMarketSessionCalendar calendar, IEsDailySessionAdmission admission,
+        EsDailyExecutionCatalogPublisher? executionCatalog, ILogger<EsDailyDeploymentEffects>? logger,
+        IEsDailyDeploymentActivationGate? activationGate)
+        : this(parameters, actors, source, sessions, calendar, admission, executionCatalog, logger, activationGate, null) { }
+
+    // Preserve the existing ten-argument binary constructor.
+    public EsDailyDeploymentEffects(IParameterSetsApi parameters,IActorService actors,IEventSourceActorDbContext source,EsDailySourceReadStore sessions,IMarketSessionCalendar calendar,IEsDailySessionAdmission admission,EsDailyExecutionCatalogPublisher? executionCatalog,ILogger<EsDailyDeploymentEffects>? logger,IEsDailyDeploymentActivationGate? activationGate,IHostEnvironment? environment)
+        :this(parameters,actors,source,sessions,calendar,admission,executionCatalog,logger,activationGate,environment,null){}
+    public void DemandPreparedConfiguration(EsDailyDeploymentRequest request)
+    {
+        if(request.PreparedConfiguration is null)return;
+        EsDailyDeploymentCommands.ValidatePrepared(request);
+        if(environment?.IsEnvironment("Backtesting")!=true||preparedScope is null)throw new InvalidOperationException("ES_DAILY.PREPARED_DEPLOYMENT.NOT_ADMITTED");
+        preparedScope.RequireCurrent(request);
+    }
+    public bool DeferActivation(EsDailyDeploymentDefinition current) => current.Request.PreparedConfiguration is not null || activationGate?.DeferActivation(current) == true
+        || EsDailyDevelopmentPreparationGate.ReadAndShouldDefer(environment, current);
     public async Task<EsDailyDeploymentReceipt> StepAsync(EsDailyDeploymentDefinition current, CancellationToken token)
     {
         var r = current.Request; var receipt = current.Receipt;
+        DemandPreparedConfiguration(r);
         if (receipt.MarketPermissionPreparationRequested)
         {
             if (receipt.Phase < EsDailyDeploymentPhase.PortfolioPublished || receipt.Portfolio is null
@@ -37,6 +56,7 @@ public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActo
         switch (receipt.Phase)
         {
             case EsDailyDeploymentPhase.Requested:
+                if(r.PreparedConfiguration is {} prepared)return await PublishChildrenAsync(current,await PreparedGuardAsync(current,token).ConfigureAwait(false),token).ConfigureAwait(false);
                 var calculation = r.GuardCalculation;
                 var expected = Enumerable.Range(0, calculation.ForecastMonth.DayNumber - calculation.ForecastMonth.AddMonths(-6).DayNumber)
                     .Select(offset => calculation.ForecastMonth.AddMonths(-6).AddDays(offset)).Where(calendar.IsTradingDate).ToArray();
@@ -44,14 +64,7 @@ public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActo
                 Require(await actors.RequestAsync<CalculateEsDailyGuardCommand, EsDailyHistoryEntityId>(calculation, token).ConfigureAwait(false));
                 return receipt with { Phase = EsDailyDeploymentPhase.GuardCalculated, Guard = await GuardAsync(r, token).ConfigureAwait(false) };
             case EsDailyDeploymentPhase.GuardCalculated:
-                if (r.PublishExecutionCatalog)
-                    await (executionCatalog ?? throw new InvalidOperationException("ES_DAILY.EXECUTION_PUBLISHER_REQUIRED")).PublishAsync(current, token).ConfigureAwait(false);
-                var children = new List<ParameterVersionRef>();
-                foreach (var strategy in r.Strategies.OrderBy(value => value.Kind))
-                    children.Add(await PublishAsync(current.Id, ParameterSetValue.From(strategy), token).ConfigureAwait(false));
-                children.Add(await PublishAsync(current.Id, ParameterSetValue.From(r.Filter), token).ConfigureAwait(false));
-                children.Add(await PublishAsync(current.Id, ParameterSetValue.From(GuardParameters(r, receipt.Guard!)), token).ConfigureAwait(false));
-                return receipt with { Phase = EsDailyDeploymentPhase.ChildrenPublished, Children = children.ToArray() };
+                return await PublishChildrenAsync(current,GuardParameters(r,receipt.Guard!),token).ConfigureAwait(false);
             case EsDailyDeploymentPhase.ChildrenPublished:
                 var portfolio = Root(r, receipt.Children);
                 var publishedPortfolio = await PublishAsync(current.Id, ParameterSetValue.From(portfolio), token).ConfigureAwait(false);
@@ -83,9 +96,11 @@ public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActo
                 }
                 var applied = assignment.Value!.Assignment!;
                 var assignedReceipt = receipt with { Phase = EsDailyDeploymentPhase.Assigned, AssignmentId = applied.AssignmentId, AssignmentRevision = applied.Revision };
+                if(r.PreparedConfiguration is not null)return assignedReceipt;
                 var preparedActivation = await ActivationAsync(current with { Receipt = assignedReceipt }, token).ConfigureAwait(false);
                 return assignedReceipt with { Activation = preparedActivation.Activation };
             case EsDailyDeploymentPhase.Assigned:
+                if(r.PreparedConfiguration is not null)throw new InvalidOperationException("ES_DAILY.PREPARED_DEPLOYMENT.NO_ACTIVATION");
                 var command = await ActivationAsync(current, token).ConfigureAwait(false);
                 Require(await actors.RequestAsync<ActivateEsDailySessionCommand, EsDailySessionEntityId>(command, token).ConfigureAwait(false));
                 var active = await sessions.SessionAsync(r.SessionId, token).ConfigureAwait(false)
@@ -99,6 +114,7 @@ public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActo
     public async Task<bool> VerifyMarketPermissionPreparationAsync(EsDailyDeploymentDefinition current, CancellationToken token)
     {
         var receipt = current.Receipt;
+        DemandPreparedConfiguration(current.Request);
         return receipt.Phase >= EsDailyDeploymentPhase.PortfolioPublished && receipt.Portfolio is not null
             && receipt.Children.Length == current.Request.Strategies.Length + 2
             && await PublishedAsync(receipt.Portfolio, ParameterSetValue.From(Root(current.Request, receipt.Children)), token).ConfigureAwait(false)
@@ -108,12 +124,15 @@ public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActo
 
     public async Task<bool> VerifyAsync(EsDailyDeploymentDefinition current, EsDailyDeploymentReceipt receipt, CancellationToken token)
     {
-        if (receipt.Guard is null || !Equal(receipt.Guard, await GuardAsync(current.Request, token).ConfigureAwait(false))) return false;
+        DemandPreparedConfiguration(current.Request);
+        var prepared=current.Request.PreparedConfiguration;
+        if(prepared is null){if(receipt.Guard is null||!Equal(receipt.Guard,await GuardAsync(current.Request,token).ConfigureAwait(false)))return false;}
+        else if(receipt.Guard is not null||receipt.Activation is not null||receipt.Phase is not (EsDailyDeploymentPhase.ChildrenPublished or EsDailyDeploymentPhase.PortfolioPublished or EsDailyDeploymentPhase.Assigned))return false;
         if (receipt.Phase >= EsDailyDeploymentPhase.ChildrenPublished)
         {
             if (receipt.Children.Length != current.Request.Strategies.Length + 2) return false;
             ParameterSetValue[] values = [.. current.Request.Strategies.OrderBy(value => value.Kind).Select(ParameterSetValue.From),
-                ParameterSetValue.From(current.Request.Filter), ParameterSetValue.From(GuardParameters(current.Request, receipt.Guard))];
+                ParameterSetValue.From(current.Request.Filter), ParameterSetValue.From(prepared is not null ? await PreparedGuardAsync(current,token).ConfigureAwait(false) : GuardParameters(current.Request, receipt.Guard!))];
             for (var index = 0; index < values.Length; index++)
                 if (!await PublishedAsync(receipt.Children[index], values[index], token).ConfigureAwait(false)) return false;
         }
@@ -126,6 +145,7 @@ public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActo
             var assigned = await parameters.AssignmentAsync(Scope(current.Request), token).ConfigureAwait(false);
             if (assigned.Value?.Assignment is not { Enabled: true } value || value.AssignmentId != receipt.AssignmentId
                 || value.Revision != receipt.AssignmentRevision || value.Reference != receipt.Portfolio) return false;
+            if(prepared is not null)return true;
             if (receipt.Activation is null) return false;
             var rejection = await admission.ActivationRejectionAsync(
                 await ActivationAsync(current with { Receipt = receipt }, token).ConfigureAwait(false), token).ConfigureAwait(false);
@@ -144,6 +164,27 @@ public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActo
         return true;
     }
 
+    // The legacy field name identifies the actual prepared Begin checkpoint in this
+    // explicitly tagged mode; it never claims an EsDailyGuardCalibratedEvent.
+    async Task<EsDailyMorningGuardParameterSet> PreparedGuardAsync(EsDailyDeploymentDefinition current,CancellationToken token)
+    {
+        var begin=current.Operations.First();
+        var rows=await source.FindAggregateEventsAsync($"Command.{BeginEsDailyDeploymentCommand.Actor}.{current.Id.Format()}",begin.CommandId,token).ConfigureAwait(false);
+        var facts=rows.Select(r=>r.ToDomainEvent()).OfType<EsDailyDeploymentStateSnapshottedEvent>().Where(f=>f.CommandId==begin.CommandId&&f.EntityId==current.Id&&f.Definition.Revision==1).ToArray();
+        if(facts.Length!=1||facts[0].Id!=EsDailyDeploymentCommands.Operation(current.Id,$"checkpoint/{begin.CommandId:N}")||EsDailyDeploymentCommands.RequestHash(facts[0].Definition.Request)!=EsDailyDeploymentCommands.RequestHash(current.Request))
+            throw new InvalidOperationException("ES_DAILY.PREPARED_DEPLOYMENT.ORIGINAL_BEGIN_REQUIRED");
+        return current.Request.PreparedConfiguration!.Guard with{CalculationEventId=facts[0].Id};
+    }
+    async Task<EsDailyDeploymentReceipt> PublishChildrenAsync(EsDailyDeploymentDefinition current,EsDailyMorningGuardParameterSet guard,CancellationToken token)
+    {
+        var r=current.Request;
+        if(r.PublishExecutionCatalog)await (executionCatalog??throw new InvalidOperationException("ES_DAILY.EXECUTION_PUBLISHER_REQUIRED")).PublishAsync(current,token).ConfigureAwait(false);
+        var children=new List<ParameterVersionRef>();
+        foreach(var strategy in r.Strategies.OrderBy(value=>value.Kind))children.Add(await PublishAsync(current.Id,ParameterSetValue.From(strategy),token).ConfigureAwait(false));
+        children.Add(await PublishAsync(current.Id,ParameterSetValue.From(r.Filter),token).ConfigureAwait(false));
+        children.Add(await PublishAsync(current.Id,ParameterSetValue.From(guard),token).ConfigureAwait(false));
+        return current.Receipt with{Phase=EsDailyDeploymentPhase.ChildrenPublished,Children=children.ToArray()};
+    }
     async Task<EsDailyGuardSnapshot> GuardAsync(EsDailyDeploymentRequest request, CancellationToken token)
     {
         var rows = await source.FindAggregateEventsAsync(request.GuardCalculation.StreamId, request.GuardCalculation.CommandId, token).ConfigureAwait(false);
@@ -190,6 +231,12 @@ public sealed class EsDailyDeploymentEffects(IParameterSetsApi parameters, IActo
     internal async Task<ParameterVersionRef> PublishExecutionAsync(EsDailyDeploymentDefinition deployment,
         EsDailyPortfolioParameterSet profile, DateTime open, CancellationToken token)
     {
+        if(preparedScope is IEsDailyPreparedExecutionPublicationScope cleanSeed)
+        {
+            if(environment?.IsEnvironment("Backtesting")!=true)throw new InvalidOperationException("ES_DAILY.PREPARED_DEPLOYMENT.NOT_ADMITTED");
+            cleanSeed.RequireExecutionPublication(deployment,profile);
+        }
+        else DemandPreparedConfiguration(deployment.Request);
         var result = await PublishAsync(deployment.Id,ParameterSetValue.From(profile),token);
         var qualified = deployment with { Request = deployment.Request with {
             Activation = deployment.Request.Activation with { RthOpenUtc = open } } };

@@ -8,6 +8,11 @@ namespace TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Command.State;
 /// <summary>Single authoritative submission state; only Apply mutates its business values.</summary>
 public sealed class EsDailyTradeExecutionCommandState : BaseEventSourceActorState<EsDailyTradeExecutionCommandState>
 {
+    public sealed record OpeningAdmissionView(long Revision, bool Armed, int PendingSubmissions, bool ExposureComplete, int SignedPosition);
+    OpeningAdmissionView admissionView = new(0, false, 0, false, 0);
+    public OpeningAdmissionView AdmissionView => Volatile.Read(ref admissionView);
+    void PublishAdmissionView() => Volatile.Write(ref admissionView,
+        new(Revision, Armed, holds.Count, Exposure?.CoverageComplete == true, Exposure?.SignedPosition ?? 0));
     readonly Dictionary<Guid, EsDailyExecutionHold> holds = [];
     readonly Dictionary<string, string> consumed = new(StringComparer.Ordinal);
     readonly ReadOnlyDictionary<Guid, EsDailyExecutionHold> holdsView;
@@ -71,6 +76,7 @@ public sealed class EsDailyTradeExecutionCommandState : BaseEventSourceActorStat
                 throw new InvalidDataException("ES/Daily source has a gap, invalid transition or foreign owner.");
         if (Revision != head) throw new InvalidDataException("ES/Daily source does not cover its committed head.");
         RestoreCommittedStreamVersion(head);
+        PublishAdmissionView();
     }
 
     protected override bool Apply(IEvent domainEvent)
@@ -145,6 +151,7 @@ public sealed class EsDailyTradeExecutionCommandState : BaseEventSourceActorStat
             default: return false;
         }
         Revision = change.Revision;
+        PublishAdmissionView();
         return true;
     }
 }

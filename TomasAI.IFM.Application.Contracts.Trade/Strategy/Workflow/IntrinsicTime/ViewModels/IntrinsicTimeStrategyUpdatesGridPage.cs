@@ -33,6 +33,7 @@ public sealed record IntrinsicTimeStrategyUpdatesGridRow(
     [Key(7)] public long SignalSequence { get; init; }
     [Key(8)] public bool LegacyUnassigned { get; init; }
     [Key(9)] public DateTime? HistoryOrderAtUtc { get; init; }
+    [Key(10)] public string? EndState { get; init; }
 
     public static DateTime SignalTime(IntrinsicTimeStrategyWorkflowView view)
     {
@@ -51,7 +52,7 @@ public sealed record IntrinsicTimeStrategyUpdatesGridRow(
          ProjectStage(view, StrategyWorkflowStage.TradeSelection, view.TradeSelection),
          ProjectStage(view, StrategyWorkflowStage.OrderComposition, view.OrderComposition),
          ProjectStage(view, StrategyWorkflowStage.RiskManagement, view.RiskManagement)])
-        { SignalSequence = view.TriggerEvent.EventId };
+        { SignalSequence = view.TriggerEvent.EventId, EndState = StrategyWorkflowEndState.Describe(view) };
 
     static IntrinsicTimeStrategyUpdatesGridStage ProjectStage(IntrinsicTimeStrategyWorkflowView view,
         StrategyWorkflowStage stage, StrategyWorkflowStageState state) =>
@@ -60,7 +61,7 @@ public sealed record IntrinsicTimeStrategyUpdatesGridRow(
                 ? view.RegimeDiscovery.Result?.RegimeResult : null,
             view.StopReasonCode) with
         {
-            ReasonSentence = stage == StrategyWorkflowStage.MarketCondition
+            ReasonSentence = stage is StrategyWorkflowStage.MarketCondition or StrategyWorkflowStage.RiskManagement
                 ? StrategyWorkflowStageReasons.Describe(view, stage, state)
                 : state.ReasonSentence ?? StrategyWorkflowStageReasons.Describe(view, stage, state)
         };

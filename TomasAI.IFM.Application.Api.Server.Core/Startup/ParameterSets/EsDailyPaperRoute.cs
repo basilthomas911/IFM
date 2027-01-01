@@ -23,6 +23,26 @@ public sealed class EsDailyPaperRoute(EsDailyExecutionGrant grant, EsDailyExecut
     internal void Adopt(EsDailyExecutionSession recovered) => Volatile.Write(ref ownerSession,recovered);
 
     readonly ConcurrentDictionary<(Guid,long),Lazy<Task<EsDailySubmissionResult>>> receipts = new();
+    /// <summary>Recover an original snapshot submission from its durable reservation/outcome. Does not dispatch or create a legacy workflow view.</summary>
+    public async Task<EsDailySubmissionResult> RecoverSnapshotReceiptAsync(Guid receipt,Guid technicalDecisionId,string evaluationId,CancellationToken token)
+    {
+        var reads=sources??throw new IOException("ES_DAILY.RECEIPT_SOURCE_UNAVAILABLE");
+        var reserved=await TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Persistence.EsDailyExecutionEventStore.FindReservationAsync(reads,grant.Lane,receipt,Guid.Empty,token).ConfigureAwait(false);
+        var outcome=reserved is null?null:await TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Persistence.EsDailyExecutionEventStore.ReadOutcomeAsync(reads,grant.Lane,reserved,token).ConfigureAwait(false);
+        if(receipt==Guid.Empty||technicalDecisionId==Guid.Empty||reserved?.Proposal is not {} proposal||reserved.Hold is not{IsClosing:false} hold||
+            reserved.OwnerGeneration!=grant.OwnerGeneration||outcome?.Transition is not(EsDailyExecutionTransition.Accepted or EsDailyExecutionTransition.Refused)||
+            proposal.DecisionId!=technicalDecisionId||proposal.IntentId!=hold.IntentId||proposal.PayloadHash!=hold.PayloadHash||
+            proposal.PayloadHash!=EsDailyExecutionPayloadHash.Compute(proposal)||proposal.Contract!=id.Contract||
+            outcome.BrokerOrderId!=$"ESD/{grant.PortfolioId}/{grant.FundId}/{hold.OrderId}/{hold.TradeId}")
+            throw new InvalidDataException("ES_DAILY.UNVERIFIED_SNAPSHOT_RESULT");
+        var protection=EsDailySnapshotProtectionInput.Read(proposal);
+        if(protection.Envelope.Protection is not{} actualProtection||actualProtection.GrantId!=grant.GrantId||actualProtection.FinancialOwnerGeneration!=grant.OwnerGeneration||actualProtection.ProofSession!=id)
+            throw new InvalidDataException("ES_DAILY.SNAPSHOT_RECEIPT_PROTECTION_MISSING");
+        if(protection.Envelope.EvaluationId!=evaluationId||protection.Date!=id.Date||outcome.OwnerGeneration!=grant.OwnerGeneration||
+            proposal.PolicyHash!=grant.PolicyHash||proposal.ConsumptionKey!=$"{grant.GrantId:N}/snapshot/{evaluationId}")
+            throw new InvalidDataException("ES_DAILY.SNAPSHOT_RECEIPT_SCOPE_MISMATCH");
+        return new(receipt,proposal.IntentId,outcome.Transition==EsDailyExecutionTransition.Accepted?"Accepted":"Refused",outcome.Category,outcome.BrokerOrderId);
+    }
     public async Task RecoverReceiptAsync(IntrinsicTimeStrategyWorkflowView view,Guid receipt,CancellationToken token)
     {
         if(receipts.TryGetValue((view.WorkflowId.Value,view.WorkflowRevision),out var live) && live.IsValueCreated &&
@@ -119,6 +139,19 @@ public sealed class EsDailyPaperRoute(EsDailyExecutionGrant grant, EsDailyExecut
         var calculation = RiskPreparation.Create(sized,RiskParameterSet.Read(selected.PayloadJson),
             new(FinancialReadStatus.Found,snapshot,grant.GrantRevision,now),Guid.NewGuid(),now);
         return calculation;
+    }
+
+    public static CapacityRequirements CapitalEnvelope(EsDailyPublishedPortfolioRiskPolicy[] prepared,CapacityUsed[] usage,EsDailyCapitalPolicy? capital,decimal cash,int maximumContracts=15)
+    {
+        var old=Envelope(prepared,usage);
+        if(capital is null)return old;
+        if(!capital.IsQualifiedPaperPolicy)throw new InvalidOperationException("ES_DAILY.UNKNOWN_CAPITAL_POLICY");
+        var quantity=EsDailyQuantityModel.Size(capital,cash,Math.Min(capital.MaximumContracts,maximumContracts));
+        if(quantity==0)throw new InvalidOperationException("ES_DAILY.INSUFFICIENT_BUFFERED_CAPITAL");
+        var result=old with{GrossContracts=quantity,MarginFunding=quantity*(Math.Max(capital.AllocationPerContract,capital.InitialMarginPerContract)+EsDailyQuantityModel.Target(capital)),MarginRequirement=quantity*capital.InitialMarginPerContract,FeeReserve=quantity*2m*(capital.CommissionPerSide+capital.SlippagePerSide),VariationReserve=0,SettlementCash=0};
+        result=result with{Exposures=old.Exposures.Select(x=>x with{Amount=x.Measure switch{
+            CapacityMeasure.GrossContracts=>quantity,CapacityMeasure.SettlementCash=>CapacityAdmissionModel.Funding(result),CapacityMeasure.Margin=>result.MarginRequirement,CapacityMeasure.Delta=>50m*quantity,_=>x.Amount}}).ToArray()};
+        return result with{ContentHash=CapacityAdmissionModel.Hash(result)};
     }
 
     public static CapacityRequirements Envelope(EsDailyPublishedPortfolioRiskPolicy[] prepared,CapacityUsed[]? usage = null)

@@ -30,11 +30,7 @@ public sealed class EsDailySessionAdmission(IParameterSetsApi parameters, IMarke
             || definition.ContractId != command.EntityId.Contract || definition.SecurityType is not ("Futures" or "FUT"))
             return "ES_DAILY.EXACT_ES_DEFINITION_REQUIRED";
         var rthOpen = TimeZoneInfo.ConvertTimeToUtc(command.EntityId.Date.ToDateTime(new TimeOnly(9, 30)), Eastern);
-        var session = calendar.GetSession(command.EntityId.Date);
-        var close = TimeZoneInfo.ConvertTime(session.EndUtc, Eastern).TimeOfDay;
-        var flatten = TimeZoneInfo.ConvertTimeToUtc(command.EntityId.Date.ToDateTime(close < new TimeSpan(16, 0, 0)
-            ? new TimeOnly(12, 45) : new TimeOnly(15, 55)), Eastern);
-        if (a.RthOpenUtc != rthOpen || a.FlattenUtc != flatten || a.CalendarVersion != "ES.Daily.ExchangeCalendar.v1")
+        if (a.RthOpenUtc != rthOpen || a.CalendarVersion != "ES.Daily.ExchangeCalendar.v1")
             return "ES_DAILY.CALENDAR_EVIDENCE_MISMATCH";
         if (a.History is null || a.History.Id != command.EntityId.HistoryId) return "ES_DAILY.HISTORY_SCOPE_MISMATCH";
         var rosterAuthority = a.History;
@@ -57,7 +53,9 @@ public sealed class EsDailySessionAdmission(IParameterSetsApi parameters, IMarke
             return "ES_DAILY.HISTORY_FENCE_REQUIRED";
         var prior = PriorRoster(rosterAuthority, command.EntityId.Date, a.SourceResolution);
         if (prior is null || !a.PriorEligibleSessions.SequenceEqual(prior)) return "ES_DAILY.EXPECTED_HISTORY_ROSTER_MISMATCH";
-        if (a.CaptureOnly) return null;
+        if (a.CaptureOnly) return a.FlattenUtc==EsDailySessionCoordinator.FlattenAt(calendar,command.EntityId.Date)
+            ||a.FlattenUtc==EsDailySessionCoordinator.FlattenAt(calendar,command.EntityId.Date,EsDailyFlattenPolicy.HistoricalRegularMinute)
+            ?null:"ES_DAILY.CALENDAR_EVIDENCE_MISMATCH";
         if (a.Portfolio is null || a.Portfolio.SetId != command.EntityId.ScopeId) return "ES_DAILY.PORTFOLIO_SCOPE_MISMATCH";
         var root = await VersionAsync(a.Portfolio, token).ConfigureAwait(false);
         if (root?.Parameters is not EsDailyPortfolioParameterValue rootValue) return "ES_DAILY.PORTFOLIO_PUBLICATION_MISSING";
@@ -71,6 +69,8 @@ public sealed class EsDailySessionAdmission(IParameterSetsApi parameters, IMarke
             children.Add(child);
         }
         _ = EsDailyPublishedBundle.Validate(root, children, command.EntityId.Date, clock.GetUtcNow().UtcDateTime);
+        if(a.FlattenUtc!=EsDailySessionCoordinator.FlattenAt(calendar,command.EntityId.Date,children.Select(x=>x.Parameters).OfType<EsDailyStrategyParameterValue>().Select(x=>x.Value)))
+            return "ES_DAILY.CALENDAR_EVIDENCE_MISMATCH";
         var morningBear = children.Select(v => v.Parameters).OfType<EsDailyStrategyParameterValue>().SingleOrDefault(v => v.Value.Kind == EsDailyStrategyKind.MorningBear)?.Value.MorningBear;
         if (a.MorningBear != morningBear) return "ES_DAILY.MORNING_BEAR_PUBLICATION_MISMATCH";
         if (children.Select(value => value.Parameters).OfType<EsDailyStrategyParameterValue>().Any(value =>

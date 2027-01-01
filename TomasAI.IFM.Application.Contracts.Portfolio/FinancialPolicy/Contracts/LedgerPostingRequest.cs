@@ -5,6 +5,7 @@ namespace TomasAI.IFM.Domain.Portfolio.Shared.Financial;
 
 /// <summary>Versioned financial contract: LedgerPostingRequest; numeric keys are append-only.</summary>
 [MessagePackObject]
+[MessagePackFormatter(typeof(TomasAI.IFM.Framework.Serialization.PreserveArrayShapeFormatter<LedgerPostingRequest>))]
 public sealed record LedgerPostingRequest
 {
     [Key(0)] public int BookId { get; init; }
@@ -27,4 +28,8 @@ public sealed record LedgerPostingRequest
     [Key(16)] public Guid? RelatedObligationId { get; init; }
     [Key(17)] public Guid? CapacityReservationId { get; init; }
     [Key(18)] public CapacityFundingComponent FundingComponent { get; init; }
+    [Key(19),System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public LedgerPositionRealization? PositionRealization {get;init;}
+    [Key(20),System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Guid? ExecutionGrantId {get;init;}
 }

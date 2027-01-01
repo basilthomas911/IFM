@@ -80,7 +80,7 @@ public sealed class NativeFuturesSeedReplay(
             var bars = await ReadSeedAsync(registration, contractId, timeFrame, maximumCostUsd, cache, cancellationToken, count, emaBootstrap).ConfigureAwait(false);
             // CFE's live accumulator publishes traded intervals only. Quiet intervals
             // must not prevent its equally sparse original-trade history from warming bands.
-            if (bars.Length < 40 && timeFrame is TimeFrameType.FifteenSeconds or TimeFrameType.OneMinute
+            if (bars.Length < 40 && timeFrame is TimeFrameType.FifteenSeconds or TimeFrameType.OneMinute or TimeFrameType.FiveMinutes or TimeFrameType.FifteenMinutes or TimeFrameType.OneHour
                 && StringComparer.Ordinal.Equals(registration.Dataset ?? options.FeedOptions.Dataset, "XCBF.PITCH"))
                 return await ReadSparseVxAsync(registration, contractId, timeFrame, cache, cancellationToken).ConfigureAwait(false);
             return bars;
@@ -159,7 +159,15 @@ public sealed class NativeFuturesSeedReplay(
                     if (!calendar.IsTradingDate(sessionDate)) continue;
                     var session = calendar.GetSession(sessionDate);
                     if (trade.EventTimestampUtc < session.StartUtc || trade.EventTimestampUtc >= session.EndUtc) continue;
-                    var ticks = frame == TimeFrameType.OneMinute ? TimeSpan.TicksPerMinute : TimeSpan.TicksPerSecond * 15;
+                    var ticks = frame switch
+                    {
+                        TimeFrameType.FifteenSeconds => TimeSpan.TicksPerSecond * 15,
+                        TimeFrameType.OneMinute => TimeSpan.TicksPerMinute,
+                        TimeFrameType.FiveMinutes => TimeSpan.TicksPerMinute * 5,
+                        TimeFrameType.FifteenMinutes => TimeSpan.TicksPerMinute * 15,
+                        TimeFrameType.OneHour => TimeSpan.TicksPerHour,
+                        _ => throw new InvalidOperationException("Unsupported sparse VX seed timeframe.")
+                    };
                     var intervalStart = session.StartUtc.AddTicks((trade.EventTimestampUtc - session.StartUtc).Ticks / ticks * ticks);
                     var intervalEnd = intervalStart.AddTicks(ticks);
                     if (intervalEnd > session.EndUtc) intervalEnd = session.EndUtc;

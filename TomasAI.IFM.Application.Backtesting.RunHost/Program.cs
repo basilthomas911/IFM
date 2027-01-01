@@ -1,4 +1,5 @@
 using System.Text.Json;
+using TomasAI.IFM.Application.Backtesting.CaseData;
 using System.Text.Json.Serialization;
 using TomasAI.IFM.Application.Backtesting.MarketData;
 using TomasAI.IFM.Application.Backtesting.Replay;
@@ -19,21 +20,24 @@ if(args.Length==5 && args[0]=="--prepare-history-fixture")
     Console.WriteLine(JsonSerializer.Serialize(result));return 0;
 }
 
-if (args.Length != 2 || args[0] != "--backtesting-worker")
+var startupQualificationOnly=args.Length==3&&args[2]=="--qualify-startup-only";
+if (args.Length != (startupQualificationOnly?3:2) || args[0] != "--backtesting-worker")
     throw new ArgumentException("Expected --backtesting-worker <owned invocation path>.");
 var invocation = await ReplayWorkerInvocationGuard.ValidateAsync(args[1], CancellationToken.None);
 try
 {
 var json = new JsonSerializerOptions { UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-    RespectRequiredConstructorParameters = true };
-var preset = JsonSerializer.Deserialize<ReplayApplicationPreset>(await File.ReadAllBytesAsync(invocation.StrategyPresetPath), json)
+    RespectRequiredConstructorParameters = true, Converters = { new HarnessCaseConverter() } };
+var presetBytes = await File.ReadAllBytesAsync(invocation.StrategyPresetPath);
+HarnessCaseReader.RejectDuplicateProperties(presetBytes);
+var preset = JsonSerializer.Deserialize<ReplayApplicationPreset>(presetBytes, json)
     ?? throw new InvalidDataException("BACKTEST.WORKER.PRESET_MISSING");
 var sources = await ReplayFrozenSessionSource.ReadAsync(invocation.SourceManifestPath,CancellationToken.None);
 await using var history = await VerifiedReplayArchive.OpenAsync(preset.HistoricalManifest.Path,
     preset.HistoricalManifest.Bytes, preset.HistoricalManifest.Sha256, CancellationToken.None);
 using var channel = new ReplayWorkerCommandChannel(invocation);
 using var channelLifetime = new CancellationTokenSource();
-var run = new ReplayWorkerRun(invocation, preset, sources, channel);
+var run = new ReplayWorkerRun(invocation, preset, sources, channel,startupQualificationOnly);
 await using var controlInput = new ReplayWorkerStandardInput();
 var channelTask = channel.RunAsync(controlInput, channelLifetime.Token);
 var exitCode = 1;

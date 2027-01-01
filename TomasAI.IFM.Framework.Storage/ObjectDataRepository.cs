@@ -7,11 +7,24 @@ using TomasAI.IFM.Shared.Exceptions;
 namespace TomasAI.IFM.Framework.Storage;
 
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1012", Justification = "Preserves the existing public construction contract.")]
-public abstract class ObjectDataRepository<TRepo> : IObjectRepository<TRepo> where TRepo : IObjectRepository
+public abstract class ObjectDataRepository<TRepo> : IObjectRepository<TRepo>, IScopedObjectRepository where TRepo : IObjectRepository
 {
     readonly IObjectCreateProvider _provider;
-    IObjectRepositoryTransaction<TRepo>? _transaction;
-    readonly ILogger _logger;
+    readonly string connectionString = string.Empty;
+    readonly object snapshotKey = new(), transactionKey = new(), transactionSync = new();
+    readonly TransactionState defaultTransaction = new();
+    readonly Dictionary<IObjectRepositoryTransaction<TRepo>, TransactionState> transactionOwners = new(ReferenceEqualityComparer.Instance);
+    sealed class TransactionState : IDisposable
+    {
+        internal readonly object Sync = new();
+        internal IObjectRepositoryTransaction<TRepo>? Transaction;
+        public void Dispose()
+        {
+            if (Volatile.Read(ref Transaction) is not null)
+                throw new InvalidOperationException("STORAGE.SCOPE.TRANSACTION_STILL_OWNED");
+        }
+    }
+    readonly ILogger<DbProvider> _logger;
 
     /// <summary>
     /// create db context from base class
@@ -21,13 +34,12 @@ public abstract class ObjectDataRepository<TRepo> : IObjectRepository<TRepo> whe
     protected ObjectDataRepository(IDbConnectionSetting connectionSetting, ILogger<DbProvider> logger)
     {
         // only initialize object data repos that have been configured from startup settings...
-        _transaction = null;
         _logger = logger;
         _provider = new ObjectDataDbProvider(this, logger);
         if (connectionSetting == null)
             return;
         ConnectionSetting = connectionSetting;
-        ConnectionString = connectionSetting.ConnectionString;
+        if (connectionSetting is not IScopedDbConnectionSetting) connectionString = connectionSetting.ConnectionString;
         if (string.IsNullOrEmpty(connectionSetting.ProviderName))
             throw new InvalidOperationException($"ObjectDataRepository: no provider name set for connection string '{ConnectionString}'");
         ProviderName = connectionSetting.ProviderName;
@@ -38,7 +50,8 @@ public abstract class ObjectDataRepository<TRepo> : IObjectRepository<TRepo> whe
     /// </summary>
     protected IDbConnectionSetting ConnectionSetting { get; } = null!;
     public abstract IObjectRepository Database { get; }
-    public string ConnectionString { get; } = string.Empty;
+    public string ConnectionString => ConnectionSetting is IScopedDbConnectionSetting scoped
+        ? scoped.Capture().ConnectionString : connectionString;
     public string ProviderName { get; } = string.Empty;
     public string StoredProcedureName { get; set; } = string.Empty;
     public string CommandText { get; set; } = string.Empty;
@@ -132,9 +145,45 @@ public abstract class ObjectDataRepository<TRepo> : IObjectRepository<TRepo> whe
     /// <returns></returns>
     public IObjectRepositoryTransaction? BeginTransaction()
     {
-        _transaction = _provider?.CreateTransaction<TRepo>()?.BeginTransaction(this);
-        return _transaction;
+        var state = CurrentTransaction;
+        lock (state.Sync)
+        {
+            if (state.Transaction is not null) throw new InvalidOperationException("STORAGE.TRANSACTION.ALREADY_ACTIVE");
+            var transaction = CreateRepositoryTransaction()?.BeginTransaction(this);
+            if (transaction is null) return null;
+            lock (transactionSync) transactionOwners.Add(transaction, state);
+            Volatile.Write(ref state.Transaction, transaction);
+            return transaction;
+        }
     }
-    internal void SetTransactionCompleted() => _transaction = null;
-    public object? InTransaction() => _transaction?.CreateCommand();
+    /// <summary>Provider extension boundary; the default path is unchanged.</summary>
+    protected virtual IObjectRepositoryTransaction<TRepo>? CreateRepositoryTransaction() => _provider.CreateTransaction<TRepo>();
+    TransactionState CurrentTransaction => ConnectionSetting is IScopedDbConnectionSetting scoped
+        ? scoped.RequireScope().GetOrCreateState(transactionKey, static () => new TransactionState()) : defaultTransaction;
+    internal void SetTransactionCompleted(IObjectRepositoryTransaction<TRepo> completed)
+    {
+        TransactionState state;
+        lock (transactionSync)
+        {
+            if (!transactionOwners.Remove(completed, out state!))
+                throw new InvalidOperationException("STORAGE.TRANSACTION.OWNER_MISMATCH");
+        }
+        lock (state.Sync)
+        {
+            if (!ReferenceEquals(state.Transaction, completed)) throw new InvalidOperationException("STORAGE.TRANSACTION.OWNER_MISMATCH");
+            Volatile.Write(ref state.Transaction, null);
+        }
+    }
+    public object? InTransaction() => Volatile.Read(ref CurrentTransaction.Transaction)?.CreateCommand();
+    IObjectRepository IScopedObjectRepository.CaptureRepository() => CaptureRepositorySnapshot();
+    /// <summary>Pin the current connection/transaction cut for asynchronous repository-owned work.</summary>
+    protected IObjectRepository CaptureRepositorySnapshot()
+    {
+        if (ConnectionSetting is not IScopedDbConnectionSetting scoped) return this;
+        var scope = scoped.RequireScope();
+        var state = CurrentTransaction;
+        return scope.GetOrCreateState(snapshotKey, () => new ScopedRepositorySnapshot(scope, scoped.Capture(), _logger,
+            () => Volatile.Read(ref state.Transaction)?.CreateCommand())
+            { StoredProcedureName = StoredProcedureName, CommandText = CommandText, Schema = Schema });
+    }
 }

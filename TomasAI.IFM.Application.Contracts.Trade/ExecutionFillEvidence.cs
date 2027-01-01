@@ -20,4 +20,8 @@ public sealed record ExecutionFillEvidence
     [Key(8)] public DateTime FilledAtUtc { get; init; }
     [Key(9)] public string ExternalExecutionId { get; init; } = string.Empty;
     [Key(10)] public string ContractId { get; init; } = string.Empty;
+    [Key(11), System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public decimal ModeledExecutionCostUsd { get; init; }
+    [Key(12), System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ModeledExecutionCostProfile { get; init; }
 }

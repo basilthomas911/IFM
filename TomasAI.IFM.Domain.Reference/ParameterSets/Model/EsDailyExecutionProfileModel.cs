@@ -7,11 +7,16 @@ namespace TomasAI.IFM.Domain.Reference.ParameterSets.Model;
 /// <summary>Pure publication validation; runtime readiness and the legacy-route fence are separate mandatory checks.</summary>
 public static class EsDailyExecutionProfileModel
 {
-    public static string ManifestHash(EsDailyPortfolioParameterSet root) => FinancialCanonicalHash.Compute(new
+    public const string StoneXCapitalPolicyVersion="StoneX.Capped15.Buffered.v1";
+    public static bool SupportedContractCap(EsDailyPortfolioParameterSet root)=>root.ContractCapitalPolicyVersion is null?root.MaximumContracts==1:
+        root.ContractCapitalPolicyVersion==StoneXCapitalPolicyVersion && root.Environment==TomasAI.IFM.Domain.Trade.Shared.BrokerEnvironment.Emulator && root.MaximumContracts is >=1 and <=15;
+    public static string ManifestHash(EsDailyPortfolioParameterSet root) { var original=new
     {
         root.Scope, root.AccountAlias, root.PortfolioId, root.FundId, root.MaximumContracts, root.Environment, root.DetectorPolicy,
         Strategies = root.Strategies.OrderBy(x => x.SetId).ThenBy(x => x.Version).ToArray(), root.Filter, root.Guard
-    });
+    };
+        return root.ContractCapitalPolicyVersion is null?FinancialCanonicalHash.Compute(original):FinancialCanonicalHash.Compute(new{BaseManifest=original,root.ContractCapitalPolicyVersion});
+    }
 
     public static ParameterValidationIssue[] Validate(EsDailyPortfolioParameterSet root)
     {

@@ -45,6 +45,29 @@ public static class EsDailyStopRiskModel
             && (decision.Policy != EsDailyPolicyIds.BearExtension || decision.Threshold == 15)
             && plannedFutureLoss == required * 50m + composerCostReserve,
             "RM.ES_DAILY.FROZEN_STOP_MISMATCH");
+        return CalculateFrozenStopCore(legs,worstDebit,composerCostReserve,composerIncludedEntryFees,incrementalLossReserve,plannedFutureLoss,composerFutureStressLoss,policy,required,token);
+    }
+
+    /// <summary>Pure arithmetic for an actual snapshot-selected/composed stop. It grants no financial authority.
+    /// The snapshot adapter owns source/group/protection validation; no legacy Accepted event is manufactured.</summary>
+    public static RiskUnitResult CalculateSnapshotStop(ImmutableArray<RiskLegInput> legs,decimal worstDebit,
+        decimal composerCostReserve,decimal composerIncludedEntryFees,decimal incrementalLossReserve,
+        decimal? plannedFutureLoss,decimal? composerFutureStressLoss,RiskSizingPolicy policy,decimal required,CancellationToken token=default)
+    {
+        ArgumentNullException.ThrowIfNull(policy);
+        RiskUnitModel.Require(policy.Horizon==TimeFrameType.Daily&&policy.MaximumUnits==1&&policy.FuturesLossBasis==EsDailyStopRiskPolicy.Basis
+            &&policy.FuturesRoundTripCommissionUsd is >=0 and <=2000&&policy.FuturesExecutionAllowanceTicks is >=0 and <=10000
+            &&composerIncludedEntryFees>=0&&policy.FuturesRoundTripCommissionUsd>=composerIncludedEntryFees,"RM.ES_DAILY.STOP_POLICY_INVALID");
+        RiskUnitModel.Require(legs.Length==1&&legs[0].IsFuture&&legs[0].Multiplier==50&&Math.Abs(legs[0].SignedRatio)==1
+            &&legs[0].InstrumentId.StartsWith("ES",StringComparison.Ordinal)&&required>0&&required%.25m==0
+            &&plannedFutureLoss==required*50m+composerCostReserve,"RM.ES_DAILY.FROZEN_STOP_MISMATCH");
+        return CalculateFrozenStopCore(legs,worstDebit,composerCostReserve,composerIncludedEntryFees,incrementalLossReserve,plannedFutureLoss,composerFutureStressLoss,policy,required,token);
+    }
+
+    static RiskUnitResult CalculateFrozenStopCore(ImmutableArray<RiskLegInput> legs,decimal worstDebit,
+        decimal composerCostReserve,decimal composerIncludedEntryFees,decimal incrementalLossReserve,
+        decimal? plannedFutureLoss,decimal? composerFutureStressLoss,RiskSizingPolicy policy,decimal required,CancellationToken token)
+    {
         var stress = RiskUnitModel.Calculate(legs, worstDebit, composerCostReserve, incrementalLossReserve,
             plannedFutureLoss, composerFutureStressLoss, token);
         var allowance = policy.FuturesExecutionAllowanceTicks!.Value * .25m * 50m;

@@ -1,0 +1,599 @@
+{
+  "Workspace": "C:\\IFM-Fixture\\Workspace",
+  "MutableRoot": "C:\\IFM-Fixture\\Mutable",
+  "ConfigurationTemplates": {
+    "Storage:PostgresConnection": "Host=127.0.0.1;Port=64082;Database=ifm_ram_{RunId};Pooling=true",
+    "Nats:Username": "ifm_ram_{RunId}",
+    "Nats:Password": "not-a-real-credential",
+    "IFM_TEST_NATS_URL": "nats://127.0.0.1:14223"
+  },
+  "FinancialSettings": {
+    "Account": "IFM-RAM-QUALIFICATION",
+    "InitialCapitalUsd": 100000,
+    "CommissionPerContractSideUsd": 1,
+    "MaximumQuoteAge": "00:00:05",
+    "FuturesCashPolicy": "IntradayEsVariationMargin.v1",
+    "IntradayFuturesMarginPerContractUsd": 50000,
+    "SlippageTicks": 0,
+    "BrokerResponseLatency": "00:00:00"
+  },
+  "FinancialRecipe": {
+    "Version": 1,
+    "BaselineIdentity": "1e375459-9a9c-41dc-b897-1290e85654d5",
+    "PortfolioId": 101,
+    "FundId": 701,
+    "PolicyId": 102,
+    "BookId": 201,
+    "AccountAlias": "IFM-RAM-QUALIFICATION",
+    "Limits": {
+      "ProtectedReserveUsd": 0,
+      "MaximumRiskPerTradeUsd": 1000,
+      "MaximumAggregateRiskUsd": 5000,
+      "MaximumMarginUsd": 50000,
+      "MaximumGrossNotionalUsd": 500000,
+      "MaximumDrawdownUsd": 10000,
+      "MaximumContracts": 1,
+      "MaximumOpenPositions": 1
+    },
+    "ChartIds": {
+      "Cash": 301,
+      "Equity": 302,
+      "Expense": 303,
+      "Asset": 304,
+      "UnrealizedPnl": 305,
+      "RealizedPnl": 306
+    },
+    "PeriodStart": "2026-11-04",
+    "PeriodEnd": "2026-11-06",
+    "EffectiveFromUtc": "2026-11-03T23:00:00Z",
+    "ExpiresAtUtc": "2026-11-07T23:00:00Z",
+    "FuturesCashPolicy": "IntradayEsVariationMargin.v1"
+  },
+  "Deployment": {
+    "Request": {
+      "SessionId": {
+        "ScopeId": "0b54351b-90d3-4abc-8f64-652cdc3ff9e3",
+        "Date": "2026-11-04",
+        "Contract": "ES20261218",
+        "SourceLineage": "RawWithInitialBarCalibration.v1",
+        "CommandStream": "Command.EsDailyStrategySessionCommand.0b54351b90d34abc8f64652cdc3ff9e3/2026-11-04/ES20261218/RawWithInitialBarCalibration.v1",
+        "HistoryId": {
+          "ScopeId": "0b54351b-90d3-4abc-8f64-652cdc3ff9e3",
+          "SourceLineage": "RawWithInitialBarCalibration.v1",
+          "IsValid": true
+        }
+      },
+      "Portfolio": {
+        "ParameterSetId": "59737d14-4317-4e95-af27-f003344f844b",
+        "Version": 1,
+        "SchemaVersion": 1,
+        "Scope": {
+          "Root": "ES",
+          "Horizon": "Daily",
+          "Family": "Future",
+          "Currency": "USD",
+          "TickSize": 0.25,
+          "Multiplier": 50
+        },
+        "Enabled": true,
+        "AccountAlias": "IFM-RAM-QUALIFICATION",
+        "FundId": 701,
+        "PortfolioId": 101,
+        "MaximumContracts": 1,
+        "Environment": "Emulator",
+        "Strategies": [],
+        "Filter": null,
+        "Guard": null,
+        "DetectorPolicy": "ES.ITI.OriginalAsymmetric.v1"
+      },
+      "Strategies": [
+        {
+          "ParameterSetId": "315687c7-ccef-4536-b739-3939308b75a1",
+          "Version": 1,
+          "SchemaVersion": 1,
+          "Scope": {
+            "Root": "ES",
+            "Horizon": "Daily",
+            "Family": "Future",
+            "Currency": "USD",
+            "TickSize": 0.25,
+            "Multiplier": 50
+          },
+          "Kind": "MorningBull",
+          "DetectorPolicy": "ES.ITI.OriginalAsymmetric.v1",
+          "BullishAtrFloor": 10,
+          "BearishThreshold": 15,
+          "EarlyEntryFraction": 0.15,
+          "EntryFraction": 0.25,
+          "TrailFraction": 1,
+          "TargetFraction": 0.5,
+          "EntryWindows": [
+            {
+              "StartMinute": 570,
+              "EndMinute": 660
+            }
+          ],
+          "FlattenMinute": 955,
+          "ShortenedFlattenMinute": 765,
+          "Workflow": {
+            "ActivationId": "20f51ee5-e7ee-8d8c-8e6c-d492b2abbec2",
+            "ActivationVersion": 1,
+            "ActivationSha256": "42fc32e0023a86358385bd38f7e310ceeaeae07d031bac2372f329efaf67ffbb",
+            "Deployment": {
+              "Kind": "Deployment",
+              "Id": "ed14344b-2696-d5ce-6fe0-b769f4d5965a",
+              "Version": 1
+            }
+          }
+        },
+        {
+          "ParameterSetId": "0f778be3-276e-43c9-a191-80436a2b5fcd",
+          "Version": 1,
+          "SchemaVersion": 1,
+          "Scope": {
+            "Root": "ES",
+            "Horizon": "Daily",
+            "Family": "Future",
+            "Currency": "USD",
+            "TickSize": 0.25,
+            "Multiplier": 50
+          },
+          "Kind": "AfternoonBullFade",
+          "DetectorPolicy": "ES.ITI.OriginalAsymmetric.v1",
+          "BullishAtrFloor": 10,
+          "BearishThreshold": 15,
+          "EarlyEntryFraction": 0.15,
+          "EntryFraction": 0.25,
+          "TrailFraction": 1,
+          "TargetFraction": 0.5,
+          "EntryWindows": [
+            {
+              "StartMinute": 810,
+              "EndMinute": 900
+            }
+          ],
+          "FlattenMinute": 955,
+          "ShortenedFlattenMinute": 765,
+          "Workflow": {
+            "ActivationId": "9d01e0dc-9aeb-f203-0036-01a6ff9ef935",
+            "ActivationVersion": 1,
+            "ActivationSha256": "d6964d5479b2541fb4e8cc0d0f1294733cb562dad3b37c4a5fc53ae38ff482f1",
+            "Deployment": {
+              "Kind": "Deployment",
+              "Id": "8083eb2a-a405-27fc-68bf-70a4653ee782",
+              "Version": 1
+            }
+          }
+        },
+        {
+          "ParameterSetId": "3c28a3c2-0174-49ba-93b7-b876e707bbd0",
+          "Version": 1,
+          "SchemaVersion": 1,
+          "Scope": {
+            "Root": "ES",
+            "Horizon": "Daily",
+            "Family": "Future",
+            "Currency": "USD",
+            "TickSize": 0.25,
+            "Multiplier": 50
+          },
+          "Kind": "AfternoonBearExtension",
+          "DetectorPolicy": "ES.ITI.OriginalAsymmetric.v1",
+          "BullishAtrFloor": 10,
+          "BearishThreshold": 15,
+          "EarlyEntryFraction": 0.15,
+          "EntryFraction": 0.25,
+          "TrailFraction": 1,
+          "TargetFraction": 0.5,
+          "EntryWindows": [
+            {
+              "StartMinute": 810,
+              "EndMinute": 900
+            },
+            {
+              "StartMinute": 900,
+              "EndMinute": 945
+            }
+          ],
+          "FlattenMinute": 955,
+          "ShortenedFlattenMinute": 765,
+          "Workflow": {
+            "ActivationId": "e39678fd-386a-3805-eb98-3532043f15a6",
+            "ActivationVersion": 1,
+            "ActivationSha256": "0f10965faa0113de5e099dae3b23084dcc210bcbbd022ae73b39d193a8e23480",
+            "Deployment": {
+              "Kind": "Deployment",
+              "Id": "b9eafa7e-9725-f735-219c-73aafe709620",
+              "Version": 1
+            }
+          }
+        },
+        {
+          "ParameterSetId": "4bbabd5f-1aba-49ca-98a7-20555a58e0e7",
+          "Version": 1,
+          "SchemaVersion": 1,
+          "Scope": {
+            "Root": "ES",
+            "Horizon": "Daily",
+            "Family": "Future",
+            "Currency": "USD",
+            "TickSize": 0.25,
+            "Multiplier": 50
+          },
+          "Kind": "MorningBear",
+          "DetectorPolicy": "ES.ITI.OriginalAsymmetric.v1",
+          "BullishAtrFloor": 10,
+          "BearishThreshold": 15,
+          "EarlyEntryFraction": 0.15,
+          "EntryFraction": 0.5,
+          "TrailFraction": 1,
+          "TargetFraction": 0.5,
+          "EntryWindows": [
+            {
+              "StartMinute": 570,
+              "EndMinute": 660
+            }
+          ],
+          "FlattenMinute": 955,
+          "ShortenedFlattenMinute": 765,
+          "Workflow": {
+            "ActivationId": "3d3e88b4-4f69-39c5-537f-d9aadc653ef0",
+            "ActivationVersion": 1,
+            "ActivationSha256": "89f2241d61464e4ea885f7bd4c3222abafd5de3f9ca8f02e33f8869ce0c705d5",
+            "Deployment": {
+              "Kind": "Deployment",
+              "Id": "b372c5a9-bbdb-929d-e48b-8639dfd0e281",
+              "Version": 1
+            }
+          },
+          "MorningBear": {
+            "MinimumSignalAtr": 10,
+            "TrailingDrawdownUsd": 2000
+          }
+        }
+      ],
+      "Filter": {
+        "ParameterSetId": "8c2a7717-e6a5-4ffb-9871-2936eab40a15",
+        "Version": 1,
+        "SchemaVersion": 1,
+        "Scope": {
+          "Root": "ES",
+          "Horizon": "Daily",
+          "Family": "Future",
+          "Currency": "USD",
+          "TickSize": 0.25,
+          "Multiplier": 50
+        },
+        "Policy": "H2_FailureConditionedPressure",
+        "PriorSessions": 5,
+        "FailureCutoff": 0.5,
+        "ActivityCutoff": 1,
+        "ContinuationEfficiencyCutoff": 0.1,
+        "FadeEfficiencyCutoff": 0.5,
+        "WindowSeconds": 30,
+        "BaselineSeconds": 1800,
+        "MinimumCoverageSeconds": 900,
+        "GapSeconds": 60,
+        "MaximumGapVolumeShare": 0.05,
+        "InsufficientHistoryKeepsBaseline": true
+      },
+      "GuardSetId": "825430fc-ad49-4f07-bd37-73796be449aa",
+      "GuardVersion": 1,
+      "GuardCalculation": null,
+      "Activation": {
+        "SourceEpoch": "107c8d75-fcd2-413e-b318-3dba4ecfa18d",
+        "Portfolio": null,
+        "Guard": null,
+        "History": null,
+        "PriorEligibleSessions": [],
+        "RthOpenUtc": "2026-11-04T14:30:00Z",
+        "FlattenUtc": "2026-11-04T20:55:00Z",
+        "CalendarVersion": "ES.Daily.ExchangeCalendar.v1",
+        "CaptureOnly": true,
+        "AccountAlias": "",
+        "PortfolioId": 0,
+        "FundId": 0,
+        "HistorySnapshotEventLogId": 0,
+        "HistorySnapshotStreamVersion": 0,
+        "SourceResolution": "RawTrades.v1",
+        "AssignmentId": "00000000-0000-0000-0000-000000000000",
+        "AssignmentRevision": 0,
+        "PressureHistoryOnly": false
+      },
+      "ExpectedAssignmentRevision": 0,
+      "PublishExecutionCatalog": true,
+      "PreparedConfiguration": null
+    },
+    "Guard": {
+      "ParameterSetId": "825430fc-ad49-4f07-bd37-73796be449aa",
+      "Version": 1,
+      "SchemaVersion": 1,
+      "Scope": {
+        "Root": "ES",
+        "Horizon": "Daily",
+        "Family": "Future",
+        "Currency": "USD",
+        "TickSize": 0.25,
+        "Multiplier": 50
+      },
+      "Policy": "Q40_S80_E15_GDownsideT60",
+      "ForecastMonth": "2026-11-01",
+      "HistoryStart": "2026-05-01",
+      "HistoryEndExclusive": "2026-11-01",
+      "HistoryFenceHash": "013efef376304c9d6859e0d2ba3ecd1da557863cdbc39b10751a9dce6d7cb8cd",
+      "CalculationEventId": "00000000-0000-0000-0000-000000000000",
+      "SourceLineage": "RawWithInitialBarCalibration.v1",
+      "HistoryWaves": 133,
+      "Signal15Samples": 133,
+      "MaximumEvidenceNs": 1793404799999999999,
+      "AtrQ40": 0.6487870942005761,
+      "EfficiencyQ40": 0.03804545454545455,
+      "VwapQ80": 0.6433920774473518,
+      "RthReturnQ80": 1.4300000000000004,
+      "DownsideQ60": 0.15
+    },
+    "StopRiskPolicy": {
+      "Version": 1,
+      "PerTradeRiskFraction": 0.05,
+      "RoundTripCommissionUsd": 2,
+      "ExecutionAllowanceTicks": 2
+    }
+  },
+  "Instrument": {
+    "ContractId": "ES20261218",
+    "Instrument": 10252,
+    "Publisher": 1,
+    "Lane": "FuturesGlbx"
+  },
+  "Definitions": [
+    {
+      "Dataset": "GLBX.MDP3",
+      "Json": "{\"ts_recv\":\"1793750400000000000\",\"hd\":{\"ts_event\":\"1793536585285121451\",\"rtype\":19,\"publisher_id\":1,\"instrument_id\":10252},\"raw_symbol\":\"ESZ6\",\"security_update_action\":\"A\",\"instrument_class\":\"F\",\"min_price_increment\":\"250000000\",\"display_factor\":\"10000000\",\"expiration\":\"1797604200000000000\",\"activation\":\"1631885400000000000\",\"high_limit_price\":\"8144500000000\",\"low_limit_price\":\"7083500000000\",\"max_price_variation\":\"10000000000\",\"unit_of_measure_qty\":\"50000000000\",\"min_price_increment_amount\":\"125000000\",\"price_ratio\":\"9223372036854775807\",\"inst_attrib_value\":270351,\"underlying_id\":0,\"raw_instrument_id\":\"10252\",\"market_depth_implied\":0,\"market_depth\":10,\"market_segment_id\":64,\"max_trade_vol\":3000,\"min_lot_size\":0,\"min_lot_size_block\":0,\"min_lot_size_round_lot\":0,\"min_trade_vol\":1,\"contract_multiplier\":2147483647,\"decay_quantity\":2147483647,\"original_contract_size\":2147483647,\"appl_id\":310,\"maturity_year\":2026,\"decay_start_date\":65535,\"channel_id\":0,\"currency\":\"USD\",\"settl_currency\":\"\",\"secsubtype\":\"\",\"group\":\"ES\",\"exchange\":\"XCME\",\"asset\":\"ES\",\"cfi\":\"FFIXSX\",\"security_type\":\"FUT\",\"unit_of_measure\":\"IPNT\",\"underlying\":\"\",\"strike_price_currency\":\"\",\"strike_price\":\"9223372036854775807\",\"match_algorithm\":\"F\",\"main_fraction\":255,\"price_display_format\":255,\"sub_fraction\":255,\"underlying_product\":5,\"maturity_month\":12,\"maturity_day\":255,\"maturity_week\":255,\"user_defined_instrument\":\"N\",\"contract_multiplier_unit\":127,\"flow_schedule_type\":127,\"tick_rule\":255,\"leg_count\":0,\"leg_index\":0,\"leg_instrument_id\":0,\"leg_raw_symbol\":\"\",\"leg_instrument_class\":null,\"leg_side\":\"N\",\"leg_price\":\"9223372036854775807\",\"leg_delta\":\"9223372036854775807\",\"leg_ratio_price_numerator\":0,\"leg_ratio_price_denominator\":0,\"leg_ratio_qty_numerator\":0,\"leg_ratio_qty_denominator\":0,\"leg_underlying_id\":0}",
+      "PublisherId": 1,
+      "InstrumentId": 10252,
+      "RawSymbol": "ESZ6",
+      "Asset": "ES",
+      "InstrumentClass": "F",
+      "Currency": "USD",
+      "Exchange": "XCME",
+      "ReceivedNanoseconds": 1793750400000000000,
+      "EventNanoseconds": 1793536585285121451,
+      "Deleted": false,
+      "Summary": {
+        "Dataset": "GLBX.MDP3",
+        "RawSymbol": "ESZ6",
+        "Ticker": "ES",
+        "Underlying": "",
+        "Instrument": {
+          "PublisherId": 1,
+          "InstrumentId": 10252
+        },
+        "ContractKind": "Future",
+        "RawInstrumentId": 0,
+        "UnderlyingInstrumentId": 0,
+        "ContractMultiplier": null,
+        "StrikePrice": null,
+        "MinimumPriceIncrement": 250000000,
+        "MinimumPriceIncrementAmount": 125000000,
+        "ExpirationTimestampNanoseconds": 1797604200000000000,
+        "ActivationTimestampNanoseconds": 1631885400000000000,
+        "MaturityDate": "2026-12-18",
+        "MaturityWeek": null,
+        "Currency": "USD",
+        "SettlementCurrency": "",
+        "Exchange": "XCME",
+        "SecurityType": "FUT",
+        "Cfi": "FFIXSX",
+        "UnitOfMeasure": "IPNT"
+      }
+    }
+  ],
+  "Funding": {
+    "Recipe": {
+      "Schema": {
+        "Name": "EsDailyCandidateFundingRecipe",
+        "Major": 1,
+        "Minor": 0,
+        "EncodingVersion": "EsDailyCanonical.v1"
+      },
+      "RecipeId": "ES.Daily.Funding.Minimum25000.Capital50000.v1",
+      "Version": 1,
+      "PublicationReference": "IsolatedCandidate/ES.Daily.Funding.Minimum25000.Capital50000/v1",
+      "Status": "Candidate",
+      "ClockDomain": "ScenarioUtc",
+      "EffectiveFromNs": {
+        "NumericType": "Int64",
+        "Unit": "nanoseconds",
+        "ProducerVersion": "UserRule.Specification1.1",
+        "ExactText": "0",
+        "BitsHex": null,
+        "DisplayText": null
+      },
+      "EffectiveUntilNs": null,
+      "MinimumMarginPerContract": {
+        "NumericType": "Decimal",
+        "Unit": "USD/contract",
+        "ProducerVersion": "UserRule.Specification1.1",
+        "ExactText": "25000",
+        "BitsHex": null,
+        "DisplayText": null
+      },
+      "RequiredCapitalPerContract": {
+        "NumericType": "Decimal",
+        "Unit": "USD/contract",
+        "ProducerVersion": "UserRule.Specification1.1",
+        "ExactText": "50000",
+        "BitsHex": null,
+        "DisplayText": null
+      },
+      "Currency": "USD",
+      "UnitBasis": "PerContract",
+      "Provenance": "User-authorized $25,000 minimum margin and $50,000 required capital per contract; strategy snapshot specification revision 1.1. Candidate data only, not a historical publication, broker quotation or financial authority. ScenarioUtc origin effectivity is an authored test-data interval.",
+      "SpecificationSha256": "dc55fbf0d2e5a1f20a6055ceefbc81e60efbe8f20d2774e5e9016fb3e7ee441c",
+      "SuppliesTradingAuthority": false
+    },
+    "ContentSha256": "f44f1ea88d3d1c97b186dc984788b815b29f83371acacffad7ddba0536b92b9d",
+    "Receipt": {
+      "SourceId": {
+        "Status": "Present",
+        "Value": "IsolatedCandidate/ES.Daily.Funding.Minimum25000.Capital50000/v1",
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      },
+      "SourceVersion": {
+        "Status": "Present",
+        "Value": "Candidate/1",
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      },
+      "EventId": {
+        "Status": "NotCaptured",
+        "Value": null,
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      },
+      "StreamId": {
+        "Status": "NotCaptured",
+        "Value": null,
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      },
+      "StreamRevision": {
+        "Status": "NotCaptured",
+        "Value": null,
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      },
+      "LogId": {
+        "Status": "NotCaptured",
+        "Value": null,
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      },
+      "SourceEpoch": {
+        "Status": "NotCaptured",
+        "Value": null,
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      },
+      "SourceOrdinal": {
+        "Status": "NotCaptured",
+        "Value": null,
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      },
+      "EventNs": {
+        "Status": "NotCaptured",
+        "Value": null,
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      },
+      "ObservedNs": {
+        "Status": "NotCaptured",
+        "Value": null,
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      },
+      "CalculatedNs": {
+        "Status": "NotCaptured",
+        "Value": null,
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      },
+      "AvailableNs": {
+        "Status": "NotCaptured",
+        "Value": null,
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      },
+      "KnownThroughNs": {
+        "Status": "NotCaptured",
+        "Value": null,
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      },
+      "KnownThroughOrdinal": {
+        "Status": "NotCaptured",
+        "Value": null,
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      },
+      "ClockDomain": {
+        "Status": "Present",
+        "Value": "ScenarioUtc",
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      },
+      "PayloadSha256": {
+        "Status": "Present",
+        "Value": "f44f1ea88d3d1c97b186dc984788b815b29f83371acacffad7ddba0536b92b9d",
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      },
+      "LineageSha256": {
+        "Status": "NotCaptured",
+        "Value": null,
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      },
+      "ManifestId": {
+        "Status": "Present",
+        "Value": "ES.Daily.Funding.Minimum25000.Capital50000.v1",
+        "SourceReceipt": null,
+        "Reason": null,
+        "KnownThroughWatermark": null,
+        "RawDiagnostic": null
+      }
+    },
+    "SourceFileSha256": "08eba585c5b453b79291b7381761d4a17fcbcce2eb3eb4db5fda7ffe793c12c7"
+  },
+  "SourceLimits": {
+    "SnapshotNamespace": "RamQualification",
+    "EvidencePath": "D:\\IFM\\Backtesting\\SnapshotApplicationAcceptance\\3a57351236e0\\pending-close\\financial-v1\\source-join.json",
+    "MaximumSourceFrames": 4096,
+    "MaximumTimerFrames": 4096,
+    "MaximumTimerCallbacks": 10000,
+    "MaximumBrokerRecords": 100000,
+    "MaximumEvidenceBytes": 16777216,
+    "PreparedPrefixLastOrdinal": 3
+  },
+  "MaximumRetainedObservations": 4096,
+  "MaximumPreparedSubmissions": 4,
+  "MaximumPreparedSubmissionBytes": 8388608,
+  "RecoveryQualificationPath": "C:\\IFM-Fixture\\qualified-recovery.json",
+  "RecoveryQualificationSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

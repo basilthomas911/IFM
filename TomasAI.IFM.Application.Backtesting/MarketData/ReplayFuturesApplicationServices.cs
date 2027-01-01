@@ -10,10 +10,10 @@ using TomasAI.IFM.Shared.MarketData.Contracts.Ticker;
 
 namespace TomasAI.IFM.Application.Backtesting.MarketData;
 
-/// <summary>Closed ES application adapter over genuine prepared native metadata
+/// <summary>Closed futures application adapter over genuine prepared native metadata
 /// and native replay publications. It has no provider factory or network fallback.
 /// Constructing it neither qualifies indicator seeds nor starts replay/business work.</summary>
-public sealed class ReplayFuturesApplicationServices : ReplayApplicationServicesBase, TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayClockBinding
+public sealed partial class ReplayFuturesApplicationServices : ReplayApplicationServicesBase, TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayClockBinding
 {
     readonly object sync = new();
     IReadOnlyDictionary<string, uint> instruments;
@@ -22,22 +22,48 @@ public sealed class ReplayFuturesApplicationServices : ReplayApplicationServices
     DateOnly date;
     readonly TimeSpan maximumQuoteAge;
     readonly Dictionary<string, FuturesContractV3ReadModel> contracts;
+    readonly IReadOnlyDictionary<string,int> processIds;
+    readonly Func<string,bool> processRunning;
     readonly HashSet<(string Contract, TickerStreamOwner? Owner)> streams = [];
     // 0 prepared, 1 started, 2 stopped. Only a validated owner session transition may replace a stopped date.
     int lifecycle;
+    ITradeStrategySymbolCatalog? productCatalog;
     DatasetWorkerAdmissionRegistry? admissionRegistry;
-    DatasetWorkerAdmission? admissionIdentity;
+    readonly Dictionary<string, DatasetWorkerAdmission> admissions = new(StringComparer.Ordinal);
     TimeProvider TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayClockBinding.BusinessClock => clock;
 
+    public void BindProductCatalog(ITradeStrategySymbolCatalog catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        lock(sync)
+        {
+            if(lifecycle!=0||productCatalog is not null)throw new InvalidOperationException("REPLAY.PRODUCT_CATALOG_BINDING_FENCED");
+            productCatalog=catalog;
+        }
+    }
+
+    public override Task<TomasAI.IFM.Shared.EventSourcing.ServiceResult<TradeStrategySymbolReadModel[]>> GetTradeStrategySymbolsAsync(
+        TomasAI.IFM.Domain.Reference.Shared.ViewModels.TradeStrategyFamilyType family,CancellationToken cancellationToken=default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        ITradeStrategySymbolCatalog source;
+        lock(sync)
+        {
+            if(lifecycle==2)throw new InvalidOperationException("REPLAY.FEED_LIFECYCLE_FENCED");
+            source=productCatalog??throw new ReplayNoCoverageException("RunOwnedProductCatalog");
+        }
+        return source.GetAsync(family,cancellationToken);
+    }
+
     public ReplayFuturesApplicationServices(NativeContractCatalog catalog, ReplayMarketState market,
-        ReplayTimeProvider clock, DateOnly valueDate, TimeSpan maximumQuoteAge)
+        ReplayTimeProvider clock, DateOnly valueDate, TimeSpan maximumQuoteAge,IReadOnlyDictionary<string,int>? processIds=null,Func<string,bool>? processRunning=null)
         : this(catalog.Definitions.Keys.ToDictionary(id => id, id => catalog.FindFutures(id)
             ?? throw new ReplayNoCoverageException("ConfiguredFuture:" + id), StringComparer.Ordinal),
-            catalog.Definitions.ToDictionary(pair => pair.Key, pair => pair.Value.Instrument, StringComparer.Ordinal), market, clock, valueDate, maximumQuoteAge) { }
+            catalog.Definitions.ToDictionary(pair => pair.Key, pair => pair.Value.Instrument, StringComparer.Ordinal), market, clock, valueDate, maximumQuoteAge,processIds,processRunning) { }
 
     public ReplayFuturesApplicationServices(IReadOnlyDictionary<string, FuturesContractV3ReadModel> configuredContracts,
         IReadOnlyDictionary<string, uint> instruments, ReplayMarketState market,
-        ReplayTimeProvider clock, DateOnly valueDate, TimeSpan maximumQuoteAge)
+        ReplayTimeProvider clock, DateOnly valueDate, TimeSpan maximumQuoteAge,IReadOnlyDictionary<string,int>? processIds=null,Func<string,bool>? processRunning=null)
     {
         ArgumentNullException.ThrowIfNull(configuredContracts); ArgumentNullException.ThrowIfNull(instruments);
         this.instruments = instruments.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
@@ -50,10 +76,14 @@ public sealed class ReplayFuturesApplicationServices : ReplayApplicationServices
         contracts = configuredContracts.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
         if (this.instruments.Count != contracts.Count || contracts.Keys.Any(id => !this.instruments.TryGetValue(id, out var value) || value == 0))
             throw new ReplayNoCoverageException("QualifiedEsInstrumentMapping");
-        if (contracts.Count is < 1 or > 16 || contracts.Values.Any(c => c.Symbol != "ES" || c.Currency != "USD"
-            || c.Multiplier != "50" || c.MultiplierValue != 50 || c.TickSize != .25m || c.SchemaVersion < 1
-            || c.Dataset != "GLBX.MDP3" || string.IsNullOrWhiteSpace(c.EvidenceId)))
-            throw new ReplayNoCoverageException("QualifiedEsContractEconomics");
+        if (contracts.Count is < 1 or > 16 || contracts.Any(pair => pair.Key != pair.Value.ContractId) || contracts.Values.Any(c => c.Currency != "USD"
+            || c.MultiplierValue is not > 0 || c.TickSize is not > 0 || c.SchemaVersion < 1 || string.IsNullOrWhiteSpace(c.EvidenceId)
+            || c.Symbol is not ("ES" or "VX") || c.Symbol == "ES" && (c.Dataset != "GLBX.MDP3" || c.MultiplierValue != 50 || c.TickSize != .25m)
+            || c.Symbol == "VX" && c.Dataset != "XCBF.PITCH"))
+            throw new ReplayNoCoverageException("QualifiedFuturesContractEconomics");
+        this.processIds=contracts.Values.Select(contract=>contract.Dataset!).Distinct(StringComparer.Ordinal).ToDictionary(dataset=>dataset,
+            dataset=>processIds is null?Environment.ProcessId:processIds.GetValueOrDefault(dataset),StringComparer.Ordinal);
+        this.processRunning=processRunning??(dataset=>this.processIds.GetValueOrDefault(dataset)==Environment.ProcessId);
     }
 
     /// <summary>Binds the exact admission already committed by the supervised replay owner.
@@ -63,11 +93,12 @@ public sealed class ReplayFuturesApplicationServices : ReplayApplicationServices
         ArgumentNullException.ThrowIfNull(registry);
         lock (sync)
         {
-            if (lifecycle == 2 || identity.Dataset != "GLBX.MDP3" || identity.ValueDate != date
+            if (lifecycle == 2 || !contracts.Values.Any(c => c.Dataset == identity.Dataset) || identity.ValueDate != date
+                || admissionRegistry is not null && !ReferenceEquals(admissionRegistry, registry)
                 || identity.WorkerInstanceId != clock.Identity.RunId || identity.GenerationId != clock.WorkerGenerationId
                 || identity.ManifestRevision < 1 || !registry.TryGet(identity.Dataset, out var current) || current != identity)
                 throw new InvalidOperationException("REPLAY.FEED_ADMISSION_IDENTITY_FENCED");
-            admissionRegistry = registry; admissionIdentity = identity;
+            admissionRegistry = registry; admissions[identity.Dataset] = identity;
         }
     }
 
@@ -86,7 +117,7 @@ public sealed class ReplayFuturesApplicationServices : ReplayApplicationServices
             if(lifecycle!=2||nextDate<=date||streams.Count!=0)throw new InvalidOperationException("REPLAY.SESSION.OLD_FEED_MUST_BE_STOPPED");
             instruments=validated.instruments;market=nextMarket;date=nextDate;
             contracts.Clear();foreach(var pair in validated.contracts)contracts.Add(pair.Key,pair.Value);
-            admissionRegistry=null;admissionIdentity=null;
+            admissionRegistry=null;admissions.Clear();
             lifecycle=0;
         }
     }
@@ -95,6 +126,17 @@ public sealed class ReplayFuturesApplicationServices : ReplayApplicationServices
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         return contracts.GetValueOrDefault(id) ?? throw new ReplayNoCoverageException("FuturesContract:" + id);
+    }
+    internal void PublishPreparedUniverse(IReadOnlyList<FuturesContractV3ReadModel> prepared)
+    {
+        lock (sync)
+        {
+            if (lifecycle == 2 || prepared.Count != contracts.Count || prepared.Select(value => value.ContractId).Distinct().Count() != prepared.Count
+                || prepared.Any(value => !contracts.TryGetValue(value.ContractId, out var original)
+                    || value with { OnTheRun = original.OnTheRun, Rollover = original.Rollover } != original))
+                throw new InvalidDataException("REPLAY.UNIVERSE.COMMITTED_REFERENCE_MISMATCH");
+            foreach (var value in prepared) contracts[value.ContractId] = value;
+        }
     }
     public override Task<FuturesContractV3ReadModel?> GetFuturesContractAsync(string futuresContractId)
         => Task.FromResult<FuturesContractV3ReadModel?>(RequireContract(futuresContractId));
@@ -110,15 +152,16 @@ public sealed class ReplayFuturesApplicationServices : ReplayApplicationServices
     {
         // Optional context discovery uses the Try contract. Required direct
         // reference/quote reads remain explicit NoCoverage failures.
-        if (symbol != "ES") { contract = null!; return false; }
-        var candidates = contracts.Values.Where(c => c.OnTheRun && c.LastTradeDate >= date).Take(2).ToArray();
-        if (candidates.Length != 1) throw new ReplayNoCoverageException("UniqueOnTheRun:ES");
+        if (symbol is not ("ES" or "VX")) { contract = null!; return false; }
+        var candidates = contracts.Values.Where(c => c.Symbol == symbol && c.OnTheRun && c.LastTradeDate >= date).Take(2).ToArray();
+        if(candidates.Length==0){contract=null!;return false;}
+        if (candidates.Length != 1) throw new ReplayNoCoverageException("UniqueOnTheRun:" + symbol);
         contract = candidates[0]; return true;
     }
     public override bool TryGetFuturesTermStructureContracts(string symbol, out FuturesTermStructureContracts termStructure)
     {
-        if (symbol != "ES") throw new ReplayNoCoverageException("TermStructure:" + symbol);
-        var ordered = contracts.Values.Where(c => c.LastTradeDate >= date).OrderBy(c => c.LastTradeDate).Take(2).ToArray();
+        if (symbol is not ("ES" or "VX")) throw new ReplayNoCoverageException("TermStructure:" + symbol);
+        var ordered = contracts.Values.Where(c => c.Symbol == symbol && c.LastTradeDate >= date).OrderBy(c => c.LastTradeDate).Take(2).ToArray();
         if (ordered.Length != 2) { termStructure = default; return false; }
         termStructure = new(ordered[0], ordered[1]); return true;
     }
@@ -173,13 +216,26 @@ public sealed class ReplayFuturesApplicationServices : ReplayApplicationServices
         lock (sync)
         {
             var running = lifecycle == 1;
-            var healthy = running && contracts.Keys.All(c => GetFuturesMarketHealth(c).Healthy);
-            var row = new MarketDataDatasetStatus("Futures", "GLBX.MDP3", clock.WorkerGenerationId, clock.WorkerGenerationId,
-                Environment.ProcessId, running, healthy, healthy ? "Healthy" : running ? "AwaitingUsableNativeBook" : "PreparedStopped",
-                healthy ? null : "The ES native replay book/feed has not qualified.", running ? date : null, ChangedAtUtc: clock.GetUtcNow());
-            return new(running, running ? date : null, [row], clock.WorkerGenerationId,
+            var rows = contracts.Values.GroupBy(c => c.Dataset, StringComparer.Ordinal).Select(group =>
+            {
+                var owned=admissions.TryGetValue(group.Key!,out var owner);
+                // Dataset ownership/liveness and individual execution-quote freshness are separate.
+                // A quiet book must not revoke the very admission needed to process its next source frame.
+                var admitted=owned&&admissionRegistry is not null&&admissionRegistry.TryGet(group.Key!,out var current)&&current==owner;
+                var healthy=running&&admitted&&processRunning(group.Key!)&&group.All(c=>market.TryGetMarketPrice(c.ContractId,out var row)&&ValidBook(row));
+                return new MarketDataDatasetStatus("Futures", group.Key!, owned?owner.WorkerInstanceId:Guid.Empty, owned?owner.GenerationId:clock.WorkerGenerationId,
+                    processIds.GetValueOrDefault(group.Key!), running, healthy, healthy ? "Healthy" : running ? "AwaitingUsableNativeBook" : "PreparedStopped",
+                    healthy ? null : "The native replay dataset book/feed has not qualified.", running ? date : null,
+                    ManifestRevision:owned?owner.ManifestRevision:0,ChangedAtUtc: clock.GetUtcNow());
+            }).ToArray();
+            return new(running, running ? date : null, rows, clock.WorkerGenerationId,
                 RecoveryOwnership: MarketDataRecoveryOwnership.FileReplay);
         }
+    }
+    public bool AuthenticatedNativeChildrenAlive
+    {
+        get{lock(sync)return lifecycle!=2&&contracts.Values.Select(value=>value.Dataset!).Distinct(StringComparer.Ordinal)
+            .All(dataset=>processIds.GetValueOrDefault(dataset)>0&&processRunning(dataset));}
     }
     public override FuturesMarketHealthSnapshot GetFuturesMarketHealth(string contractId)
     {
@@ -189,22 +245,23 @@ public sealed class ReplayFuturesApplicationServices : ReplayApplicationServices
             var available = lifecycle == 1 && market.TryGetMarketPrice(contractId, out var snapshot) && Usable(snapshot);
             var sequence = market.TryGetMarketPrice(contractId, out var current)
                 ? Math.Max(current.Quote?.SourceSequence ?? 0, current.Trade?.SourceSequence ?? 0) : 0;
-            var admitted = admissionIdentity is { } expected && admissionRegistry is { } registry
-                && registry.TryGet(expected.Dataset, out var admittedNow) && admittedNow == expected
-                && expected.ValueDate == date;
-            var generation = admitted && admissionIdentity is { } identity
-                ? $"{identity.Dataset}|{identity.WorkerInstanceId:N}|{identity.GenerationId:N}|{identity.ManifestRevision}" : "";
-            return new(lifecycle == 1, available && admitted, generation,
+            var hasAdmission = admissions.TryGetValue(contracts[contractId].Dataset!, out var identity);
+            var admitted = hasAdmission && admissionRegistry is { } registry
+                && registry.TryGet(identity!.Dataset, out var admittedNow) && admittedNow == identity
+                && identity.ValueDate == date;
+            var generation = admitted
+                ? $"{identity!.Dataset}|{identity.WorkerInstanceId:N}|{identity.GenerationId:N}|{identity.ManifestRevision}" : "";
+            return new(lifecycle == 1, available && admitted&&processRunning(contracts[contractId].Dataset!), generation,
                 lifecycle == 1 ? date : null, clock.GetUtcNow(), sequence);
         }
     }
     public override bool IsDatabentoFeedUp(TimeSpan? timeout = default)
     { lock (sync) return lifecycle == 1 && contracts.Keys.All(c => market.TryGetMarketPrice(c, out var row) && Usable(row)); }
 
-    bool Usable(FuturesMarketPriceSnapshot row) => row.Quote is { BidPrice: > 0, AskPrice: > 0, BidSize: > 0, AskSize: > 0 } quote
+    bool Usable(FuturesMarketPriceSnapshot row) => ValidBook(row)&&clock.GetUtcNow()-row.Quote!.Value.EventTimestamp<=maximumQuoteAge;
+    bool ValidBook(FuturesMarketPriceSnapshot row) => row.Quote is { BidPrice: > 0, AskPrice: > 0, BidSize: > 0, AskSize: > 0 } quote
         && quote.BidPrice <= quote.AskPrice && row.Trade is { LastPrice: > 0 }
-        && quote.EventTimestamp <= clock.GetUtcNow() && quote.ReceiveTimestamp <= clock.GetUtcNow()
-        && clock.GetUtcNow() - quote.EventTimestamp <= maximumQuoteAge;
+        && quote.EventTimestamp <= clock.GetUtcNow() && quote.ReceiveTimestamp <= clock.GetUtcNow();
     public override bool IsTickDataStreamActive(string contractId)
     { RequireContract(contractId); lock (sync) return lifecycle == 1 && streams.Any(s => s.Contract == contractId); }
     public override Task<bool> StartStreamingFuturesTickDataAsync(string futuresContractId, TickerStreamOwner? owner = default)

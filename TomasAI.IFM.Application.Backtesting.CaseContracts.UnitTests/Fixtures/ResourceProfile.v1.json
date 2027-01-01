@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "profileId": "example",
+  "totalAttemptPhysicalSeconds": 1800,
+  "cleanupReservePhysicalSeconds": 30,
+  "fixturePreparationBudget": {
+    "value": 1,
+    "unit": "Milliseconds"
+  },
+  "limits": {
+    "phaseTimeout": {
+      "value": 1,
+      "unit": "Milliseconds"
+    },
+    "ioTimeout": {
+      "value": 1,
+      "unit": "Milliseconds"
+    },
+    "noProgressTimeout": {
+      "value": 1,
+      "unit": "Milliseconds"
+    },
+    "cleanupTimeout": {
+      "value": 1,
+      "unit": "Milliseconds"
+    },
+    "joinTimeout": {
+      "value": 1,
+      "unit": "Milliseconds"
+    },
+    "startupCausalReceiptLimit": 1,
+    "defaultCausalReceiptLimit": 1,
+    "queueItems": 1,
+    "queueBytes": 1,
+    "inFlight": 1,
+    "processMemoryBytes": 1048576,
+    "databasePoolConnections": 1,
+    "diskBytes": 1,
+    "originalRetentionBytes": 1,
+    "temporaryBytes": 1,
+    "freeSpaceReserveBytes": 1,
+    "pageItems": 1,
+    "responseBytes": 1,
+    "consoleLines": 1
+  },
+  "chart": {
+    "inFlight": 1,
+    "databaseConnections": 1,
+    "pagePoints": 1,
+    "pollPhysicalMilliseconds": 1000,
+    "maximumCharts": 1,
+    "maximumSeries": 1,
+    "pointsPerSeries": 1,
+    "totalPoints": 1,
+    "plotBytes": 1,
+    "metadataBytes": 1
+  },
+  "metricsProfile": {
+    "role": "metrics",
+    "schemaId": "MetricsProfile.v1",
+    "schemaVersion": 1,
+    "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "bytes": 1,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

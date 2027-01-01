@@ -20,6 +20,8 @@ public record FuturesItiSignalGeneratedEvent : IEvent<FuturesItiSignalEntityId>,
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
     protected FuturesItiSignalGeneratedEvent(FuturesItiSignalGeneratedEvent original)
     {
+        StrategyDelivery = original.StrategyDelivery;
+        GeneratedOnUtc = original.GeneratedOnUtc;
         Subject = original.Subject;
         Id = original.Id;
         EntityId = original.EntityId;
@@ -65,6 +67,9 @@ public record FuturesItiSignalGeneratedEvent : IEvent<FuturesItiSignalEntityId>,
     [Key(12)] public bool DeriveLongerPeriods { get; init; }
     [Key(13)] public FuturesItiSourceCursor? SourceCursor { get; init; }
     [Key(14)] public long JournalSequence { get; init; }
+    [Key(15)] public FuturesItiDeliveryOrigin StrategyDelivery { get; init; }
+    /// <summary>Clock time immediately after ITI computation; absent on historical envelopes, never inferred from source time.</summary>
+    [Key(16)] public DateTime? GeneratedOnUtc { get; init; }
     [IgnoreMember, System.Text.Json.Serialization.JsonIgnore, Newtonsoft.Json.JsonIgnore]
     public bool RequiresDurableProjection => false;
     [IgnoreMember] public DurableProjectionRequirement RequiredProjection => new(
@@ -79,6 +84,14 @@ public record FuturesItiSignalGeneratedEvent : IEvent<FuturesItiSignalEntityId>,
     /// Parameterless constructor for MessagePack deserialization.
     /// </summary>
     public FuturesItiSignalGeneratedEvent() { }
+
+    // Preserve the established CLR constructor for already-built consumers.
+    public FuturesItiSignalGeneratedEvent(ActorSubject subject, Guid id, FuturesItiSignalEntityId entityId,
+        long eventId, Guid commandId, string aggregateId, string eventSource, DateTime receivedOn,
+        FuturesItiSignalV2ReadModel? futuresItiSignal, DateTime createdOn, string createdBy, double vixFuturesPrice,
+        bool deriveLongerPeriods, FuturesItiSourceCursor? sourceCursor, long journalSequence, FuturesItiDeliveryOrigin strategyDelivery)
+        : this(subject, id, entityId, eventId, commandId, aggregateId, eventSource, receivedOn, futuresItiSignal,
+            createdOn, createdBy, vixFuturesPrice, deriveLongerPeriods, sourceCursor, journalSequence, strategyDelivery, null) { }
 
     /// <summary>
     /// MessagePack constructor used for deserialization.
@@ -97,7 +110,7 @@ public record FuturesItiSignalGeneratedEvent : IEvent<FuturesItiSignalEntityId>,
         DateTime createdOn,
         string createdBy,
         double vixFuturesPrice,
-        bool deriveLongerPeriods)
+        bool deriveLongerPeriods,FuturesItiSourceCursor? sourceCursor=null,long journalSequence=0,FuturesItiDeliveryOrigin strategyDelivery=FuturesItiDeliveryOrigin.Unknown,DateTime? generatedOnUtc=null)
     {
         Subject = subject;
         Id = id;
@@ -113,6 +126,10 @@ public record FuturesItiSignalGeneratedEvent : IEvent<FuturesItiSignalEntityId>,
         CreatedBy = createdBy;
         VixFuturesPrice = vixFuturesPrice;
         DeriveLongerPeriods = deriveLongerPeriods;
+        SourceCursor = sourceCursor;
+        JournalSequence = journalSequence;
+        StrategyDelivery = strategyDelivery;
+        GeneratedOnUtc = generatedOnUtc;
     }
 
     /// <summary>
@@ -136,6 +153,10 @@ public record FuturesItiSignalGeneratedEvent : IEvent<FuturesItiSignalEntityId>,
             EventSource = this.EventSource,
             ReceivedOn = this.ReceivedOn,
             FuturesItiSignal = this.FuturesItiSignal,
+            SourceCursor = this.SourceCursor,
+            JournalSequence = this.JournalSequence,
+            StrategyDelivery = this.StrategyDelivery,
+            GeneratedOnUtc = this.GeneratedOnUtc,
             VixFuturesPrice = this.VixFuturesPrice,
             DeriveLongerPeriods = this.DeriveLongerPeriods,
             CreatedOn = this.CreatedOn,

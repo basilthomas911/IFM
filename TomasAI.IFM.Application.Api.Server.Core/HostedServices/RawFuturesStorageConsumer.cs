@@ -16,7 +16,8 @@ namespace TomasAI.IFM.Application.Api.Server.Core.HostedServices;
 
 /// <summary>Independent storage workers; no raw history enters an optional actor mailbox.</summary>
 public sealed class RawFuturesStorageConsumer(RawFuturesStorageOptions options, RawFuturesStorageTransport transport,
-    IDbContextFactory databases, ILogger<RawFuturesStorageConsumer> logger, IRealtimeSessionRecorder? sessionRecorder = null) : BackgroundService, IHealthCheck
+    IDbContextFactory databases, ILogger<RawFuturesStorageConsumer> logger, IRealtimeSessionRecorder? sessionRecorder = null,
+    IRawFuturesStorageSourceHealth? sourceHealth = null) : BackgroundService, IHealthCheck
 {
     readonly ConcurrentDictionary<string, string> failures = new(StringComparer.Ordinal);
     volatile bool ready;
@@ -103,7 +104,7 @@ public sealed class RawFuturesStorageConsumer(RawFuturesStorageOptions options, 
             {
                 using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
                 deadline.CancelAfter(TimeSpan.FromSeconds(1));
-                if (options.RequireSourceHealth && !await transport.SourceIsHealthyAsync(deadline.Token).ConfigureAwait(false))
+                if (options.RequireSourceHealth && !await (sourceHealth?.IsHealthyAsync(deadline.Token)??transport.SourceIsHealthyAsync(deadline.Token)).ConfigureAwait(false))
                     return HealthCheckResult.Unhealthy("Native raw journal publisher has an unresolved source recovery failure.");
                 await consumer.RefreshAsync(deadline.Token).ConfigureAwait(false);
                 if (consumer.Info.NumPending == 0 && consumer.Info.NumAckPending == 0)

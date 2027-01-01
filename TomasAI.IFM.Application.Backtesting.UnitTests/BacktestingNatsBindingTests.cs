@@ -10,6 +10,21 @@ namespace TomasAI.IFM.Application.Backtesting.UnitTests;
 public sealed class BacktestingNatsBindingTests
 {
     [Fact]
+    public async Task Isolated_qualification_route_is_selected_once_without_touching_the_default_server()
+    {
+        var generation = new ReplayGeneration(Guid.NewGuid(), 1);
+        await using var connection = new NatsConnectionManager();
+        var options = new BacktestingNatsOptions(generation, Clock(generation), connection, null,
+            BacktestingNatsOptions.IsolatedQualificationUrl);
+        Assert.Equal("nats://127.0.0.1:14223", options.Url);
+        Assert.Throws<InvalidOperationException>(() => options.Url = BacktestingNatsOptions.DedicatedUrl);
+        Assert.Throws<InvalidOperationException>(() => new BacktestingNatsOptions(generation, Clock(generation),
+            connection, null, "nats://127.0.0.1:4222"));
+        Assert.Throws<InvalidOperationException>(() => BacktestingNatsOptions.RequireDedicatedUrl("nats://localhost:14223"));
+        Assert.Throws<InvalidOperationException>(() => BacktestingNatsOptions.RequireDedicatedUrl("nats://user:secret@127.0.0.1:14223"));
+    }
+
+    [Fact]
     public async Task WorkerTrafficPassesNormalEnforcedAdmissionWithoutRelaxingRequestReplySemantics()
     {
         var generation = new ReplayGeneration(Guid.NewGuid(), 1);

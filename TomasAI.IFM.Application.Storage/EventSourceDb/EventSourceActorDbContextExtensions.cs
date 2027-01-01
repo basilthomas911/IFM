@@ -199,15 +199,16 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
             /// <returns>The typed result of the event-source operation.</returns>
             internal AtomicPreparationLease AcquireAtomicPreparation(string streamId)
             {
+                var lanes = context._atomicPreparationLanes;
                 while (true)
                 {
-                    var lane = context._atomicPreparationLanes.GetOrAdd(streamId, static _ => new AtomicPreparationLane());
+                    var lane = lanes.GetOrAdd(streamId, static _ => new AtomicPreparationLane());
                     lock (lane.Sync)
                     {
                         if (lane.Retired) continue;
                         lane.Users++;
                         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-                        var lease = new AtomicPreparationLease(lane, lane.Tail, release);
+                        var lease = new AtomicPreparationLease(lane, lane.Tail, release) { Owner = lanes };
                         lane.Tail = release.Task;
                         return lease;
                     }
@@ -225,7 +226,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
                     preparation.Lane.Users--;
                     if (preparation.Lane.Users != 0) return;
                     preparation.Lane.Retired = true;
-                    context._atomicPreparationLanes.TryRemove(
+                    (preparation.Owner ?? context._atomicPreparationLanes).TryRemove(
                         new KeyValuePair<string, AtomicPreparationLane>(streamId, preparation.Lane));
                 }
             }
@@ -276,7 +277,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
                 }
 
                 var result = await persistence.ConfigureAwait(false);
-                return context.ApplyAssignments(domainEvents, result);
+                return await context.CompleteObservedAppendAsync(commandAudit.StreamId, domainEvents, Task.FromResult(result)).ConfigureAwait(false);
             }
 
 
@@ -651,7 +652,10 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
     internal sealed record AtomicPreparationLease(
             AtomicPreparationLane Lane,
             Task Predecessor,
-            TaskCompletionSource Release);
+            TaskCompletionSource Release)
+    {
+        internal ConcurrentDictionary<string, AtomicPreparationLane>? Owner { get; init; }
+    }
 
     /// <summary>SQL/event operations explicitly enlisted in a single request-owned transaction.</summary>
     /// <remarks>Only storage implementations use this surface; actors never execute SQL.</remarks>
@@ -695,6 +699,13 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
             await using var commandDisposal = command.ConfigureAwait(false);
             return await command.ExecuteNonQueryAsync(cancellationToken)
                 .ConfigureAwait(false);
+        }
+
+        /// <summary>Storage-only binary I/O on the already-owned connection and transaction.</summary>
+        internal async Task<T> ExecuteBinaryIoAsync<T>(Func<NpgsqlConnection,CancellationToken,Task<T>> operation,CancellationToken token)
+        {
+            RequireActive();await ConfigureTimeoutAsync(null,token).ConfigureAwait(false);
+            return await operation(connection,token).ConfigureAwait(false);
         }
 
         /// <summary>Sends ordered SQL statements in one round trip on the enlisted transaction.</summary>
@@ -897,7 +908,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
         PostgresQueryTimeout? defaultQueryTimeout = null, TimeProvider? timeProvider = null) : IPostgresEventTransaction
     {
         readonly PostgresQueryTimeout queryTimeout = (defaultQueryTimeout ?? PostgresQueryTimeout.Default).Validate();
-        readonly string connectionString = ResolveConnectionString(settings, defaultQueryTimeout);
+        readonly string? fixedConnectionString = settings is IScopedDbConnectionSettings ? null : ResolveConnectionString(settings, defaultQueryTimeout);
         readonly EventLogMessagePackCodec eventLogCodec = new(
             (eventLogPersistenceOptions ?? new EventLogPersistenceOptions()).Validate().UseLz4Compression);
         readonly EventLogSqlLayout eventLogSqlLayout = EventLogSqlLayout.ForProduction(
@@ -918,20 +929,29 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
             return new NpgsqlConnectionStringBuilder(settings[EventSourceActorDbContext.EventSourceActorDbConnection].ConnectionString)
             { CommandTimeout = (timeout ?? PostgresQueryTimeout.Default).CommandTimeoutSeconds }.ConnectionString;
         }
+        internal (string ConnectionString, TimeProvider? BusinessClock) CaptureOperationContext()
+        {
+            if (settings is not IScopedDbConnectionSettings scoped) return (fixedConnectionString!, timeProvider);
+            var scope = scoped.RequireScope();
+            return (ResolveConnectionString(scope.Settings, defaultQueryTimeout), scope.SelectBusinessClock(timeProvider));
+        }
+        internal string CaptureConnectionString() => CaptureOperationContext().ConnectionString;
 
         /// <inheritdoc />
         public Task<T> ExecuteOnceAsync<T>(Func<EnlistedEventTransaction, CancellationToken, Task<T>> operation,
             CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(operation);
-            return ExecuteAttemptAsync(operation, cancellationToken);
+            var captured = CaptureOperationContext();
+            return ExecuteAttemptAsync(operation, cancellationToken, captured.ConnectionString, captured.BusinessClock);
         }
 
         /// <inheritdoc />
         public Task<T> ExecuteReadOnlySnapshotAsync<T>(Func<EnlistedEventTransaction, CancellationToken, Task<T>> operation,
             CancellationToken cancellationToken = default)
         {
-            return ExecuteAttemptAsync(operation, cancellationToken, IsolationLevel.RepeatableRead, true);
+            var captured = CaptureOperationContext();
+            return ExecuteAttemptAsync(operation, cancellationToken, captured.ConnectionString, captured.BusinessClock, IsolationLevel.RepeatableRead, true);
         }
 
         /// <inheritdoc />
@@ -940,6 +960,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
             CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(operation);
+            var captured = CaptureOperationContext();
             for (var attempt = 0; ; attempt++)
             {
                 using var trace = FinancialTelemetry.ActivitySource.StartActivity("financial.transaction");
@@ -947,7 +968,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
                 var started = Stopwatch.GetTimestamp();
                 try
                 {
-                    var result = await ExecuteAttemptAsync(operation, cancellationToken)
+                    var result = await ExecuteAttemptAsync(operation, cancellationToken, captured.ConnectionString, captured.BusinessClock)
                 .ConfigureAwait(false);
                     trace?.SetTag("financial.transaction.outcome", "committed");
                     FinancialTelemetry.Transaction(Stopwatch.GetElapsedTime(started).TotalMilliseconds, "committed"); return result;
@@ -979,7 +1000,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
         }
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1031", Justification = "Retain the existing bounded persistence failure boundary: complete cleanup or report failure while preserving ambiguous commit/recovery evidence and the original cause.")]
-        async Task<T> ExecuteAttemptAsync<T>(Func<EnlistedEventTransaction, CancellationToken, Task<T>> operation, CancellationToken cancellationToken,
+        async Task<T> ExecuteAttemptAsync<T>(Func<EnlistedEventTransaction, CancellationToken, Task<T>> operation, CancellationToken cancellationToken, string connectionString, TimeProvider? operationClock,
             IsolationLevel isolationLevel = IsolationLevel.ReadCommitted, bool readOnly = false)
         {
             var connection = new PostgresObjectDataRepositoryConnection().As<NpgsqlConnection>(connectionString);
@@ -999,7 +1020,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
                 await using var readOnlyCommand = new NpgsqlCommand(EventSourceActorDbSql.ReadOnlySnapshot, connection, transaction);
                 await readOnlyCommand.ExecuteNonQueryAsync(cancellationToken).ConfigureAwait(false);
             }
-            var enlisted = new EnlistedEventTransaction(connection, transaction, eventLogCodec, eventLogSqlLayout, queryTimeout, timeProvider);
+            var enlisted = new EnlistedEventTransaction(connection, transaction, eventLogCodec, eventLogSqlLayout, queryTimeout, operationClock);
             T result;
             try
             {
@@ -1132,7 +1153,10 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
     public sealed class PostgresCommittedBusinessEventJournal : ICommittedBusinessEventJournal
     {
 
-        readonly string connection;
+        readonly IDbConnectionSettings connectionSettings;
+        readonly string? fixedConnection;
+        string connection => fixedConnection ?? ((IScopedDbConnectionSettings)connectionSettings).RequireScope()
+            .Settings[EventSourceActorDbContext.EventSourceActorDbConnection].ConnectionString;
         readonly string pendingSql;
         readonly string priorSql;
         readonly string handoffsSql;
@@ -1145,7 +1169,8 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
             ArgumentNullException.ThrowIfNull(settings);
             var options = (eventLogPersistenceOptions ?? new EventLogPersistenceOptions()).Validate();
             var layout = EventLogSqlLayout.ForProduction(options);
-            connection = settings[EventSourceActorDbContext.EventSourceActorDbConnection].ConnectionString;
+            connectionSettings = settings;
+            if (settings is not IScopedDbConnectionSettings) fixedConnection = settings[EventSourceActorDbContext.EventSourceActorDbConnection].ConnectionString;
             pendingSql = layout.Resolve(EventSourceActorDbSql.ReadPendingBusinessEvents);
             priorSql = layout.Resolve(EventSourceActorDbSql.ReadPriorBusinessEvent);
             handoffsSql = layout.Resolve(EventSourceActorDbSql.ReadPendingBusinessHandoffs);
@@ -2862,7 +2887,7 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb
         {
             get
             {
-                var source = new NpgsqlConnectionStringBuilder(database.ConnectionString);
+                var source = new NpgsqlConnectionStringBuilder(connection.ConnectionString);
                 return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
                     System.Text.Encoding.UTF8.GetBytes($"{source.Host}|{source.Port}|{source.Database}|{source.Username}")))[..24];
             }

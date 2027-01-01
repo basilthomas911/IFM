@@ -15,6 +15,8 @@ namespace TomasAI.IFM.Domain.MarketData.Analytics.Shared.Commands;
 [MessagePackObject(AllowPrivate = true)]
 public record GenerateFuturesItiSignalCommand : ICommand<FuturesItiSignalEntityId>, TomasAI.IFM.Shared.EventModelActor.IMessageOriginOwner, ICommandRetryDefaultSuffix
 {
+    [IgnoreMember, System.Text.Json.Serialization.JsonIgnore, Newtonsoft.Json.JsonIgnore]
+    public FuturesItiDeliveryOrigin StrategyDelivery { get; init; }
     // Keep every business and source-evidence field in retry identity. Historical
     // audits ended before keys 19..22 existed; absent fields mean only these defaults.
     ICommand ICommandRetryIdentity.ForRetryIdentity() => this;
@@ -35,6 +37,7 @@ public record GenerateFuturesItiSignalCommand : ICommand<FuturesItiSignalEntityI
     [System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
     protected GenerateFuturesItiSignalCommand(GenerateFuturesItiSignalCommand original)
     {
+        StrategyDelivery = original.StrategyDelivery;
         DailyAtr = original.DailyAtr;
         MorningObservation = original.MorningObservation;
         EsDailyInputs = original.EsDailyInputs;

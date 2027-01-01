@@ -73,7 +73,7 @@ public sealed class WorkflowCalculationRuntime(WorkflowDecisionExecutor executor
             ?? throw new InvalidOperationException("OC.CONFIG.COMPILED_NOT_READY")), command.WorkflowView, token);
 
     internal ExecuteOrderCompositionPipelineCommand CreateCompositionDispatch(IntrinsicTimeStrategyWorkflowView view,
-        Application.MarketData.Pricing.CompositionPreparation preparation, DateTime now) =>
+        global::TomasAI.IFM.Application.MarketData.Pricing.CompositionPreparation preparation, DateTime now) =>
         CompositionDispatch.Create(view, preparation, now, compositionConfiguration?.TryGetConfiguration(
             view.TradeSelection.Result!.SelectionResult!.SelectedCandidate!.CandidateHash)
             ?? throw new InvalidOperationException("OC.CONFIG.COMPILED_NOT_READY"));

@@ -47,10 +47,13 @@ public static class FuturesItiSignalGeneratedComplete
             FuturesItiSignalEventLogging.CompletionReceived(logger, e.Id, e.CommandId, e.EntityId.ContractId, e.EntityId.ValueDate, e.EntityId.TimePeriod);
             try
             {
+                // Capture is independent of UI publication, VX and derived-period work.
+                var snapshotTrigger = IsEsDailySnapshotTrigger(e);
+                if (snapshotTrigger) await StartStrategyWorkflowAsync(e, context, logger, telemetry).ConfigureAwait(false);
                 await e.PublishUpdatedNotificationAsync(context, logger).ConfigureAwait(false);
                 await context.PublishMarketOutlookComponentAsync(e).ConfigureAwait(false);
                 var derivedPeriodsSucceeded = await GenerateDerivedPeriodsAsync(e, context, logger).ConfigureAwait(false);
-                await StartStrategyWorkflowAsync(e, context, logger, telemetry).ConfigureAwait(false);
+                if (!snapshotTrigger) await StartStrategyWorkflowAsync(e, context, logger, telemetry).ConfigureAwait(false);
                 if (!FuturesTradeSignalPrerequisites.ShouldGenerate(e))
                 {
                     telemetry?.RecordCompletionHandled();
@@ -153,6 +156,17 @@ public static class FuturesItiSignalGeneratedComplete
     {
         ArgumentNullException.ThrowIfNull(completed);
         ArgumentNullException.ThrowIfNull(context);
+        // The normal projector delivers transient live completions. Explicit read-model
+        // rebuilds do not publish completions and cannot enter this strategy route.
+        // ES/Daily always uses the snapshot route, before assignment/enabled gates.
+        if (IsEsDailySnapshotTrigger(completed))
+        {
+            var ingress = context.Container?.Resolve<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots.Entry.IEsDailyLiveCompletionIngress>();
+            if (ingress is null) throw new InvalidOperationException("ES_DAILY.SNAPSHOT_INGRESS_UNBOUND: no legacy strategy fallback is permitted.");
+            var receipt = await ingress.ReceiveAsync(completed).ConfigureAwait(false);
+            if (receipt.Disposition == "TechnicalDispatchFailure") throw new InvalidOperationException("ES_DAILY.SNAPSHOT_DISPATCH_FAILED: snapshot evaluation consumer is unavailable or failed; no strategy retry.");
+            return;
+        }
         if (context is IFuturesItiSignalEventContext eventContext && !eventContext.WorkflowStartPolicy.Enabled)
         {
             return;
@@ -182,6 +196,7 @@ public static class FuturesItiSignalGeneratedComplete
             ReceivedOn = completed.ReceivedOn,
             FuturesItiSignal = signal,
             CreatedOn = completed.CreatedOn,
+            GeneratedOnUtc = completed.GeneratedOnUtc,
             CreatedBy = completed.CreatedBy,
             VixFuturesPrice = completed.VixFuturesPrice,
             DeriveLongerPeriods = false
@@ -221,4 +236,6 @@ public static class FuturesItiSignalGeneratedComplete
 
         await context.SendAsync<ExecuteIntrinsicTimeStrategyWorkflowCommand, IntrinsicTimeStrategyWorkflowEntityId>(command, workflowEntityId).ConfigureAwait(false);
     }
+    private static bool IsEsDailySnapshotTrigger(FuturesItiSignalGeneratedCompleteEvent completed) =>
+        completed.EntityId.TimePeriod == TimeFrameType.Daily && completed.EntityId.ContractId.StartsWith("ES", StringComparison.Ordinal);
 }

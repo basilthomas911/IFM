@@ -24,7 +24,7 @@ public sealed class IntrinsicTimeStrategyWorkflowRealtimeContext : EventActorCon
         if (resident is not null || Options.LocalDecisionRuntimeEnabled) return resident;
         // Historical transport remains compatible while the local runtime is being qualified.
         // The local decision path never enters this branch.
-        var saved = await Container.Resolve<Application.Storage.IDbContextFactory>().TradeDb
+        var saved = await Container.Resolve<global::TomasAI.IFM.Application.Storage.IDbContextFactory>().TradeDb
             .GetActiveIntrinsicTimeStrategyWorkflowAsync(entityId.Format(), token).ConfigureAwait(false);
         return saved is null ? null : MessagePackBinarySerializer.Shared.Deserialize<IntrinsicTimeStrategyWorkflowView>(saved.StatePayload);
     }
@@ -32,9 +32,9 @@ public sealed class IntrinsicTimeStrategyWorkflowRealtimeContext : EventActorCon
     public IPortfolioQueryApi PortfolioQueries => Container.Resolve<IPortfolioQueryApi>();
     public IPortfolioFundCommandApi PortfolioCommands => Container.Resolve<IPortfolioFundCommandApi>();
     public IPortfolioOrderCompositionApi PortfolioOrderComposition => Container.Resolve<IPortfolioOrderCompositionApi>();
-    public Application.MarketData.Pricing.ICompositionPreparationStore CompositionPreparations => Container.Resolve<Application.MarketData.Pricing.ICompositionPreparationStore>();
+    public global::TomasAI.IFM.Application.MarketData.Pricing.ICompositionPreparationStore CompositionPreparations => Container.Resolve<global::TomasAI.IFM.Application.MarketData.Pricing.ICompositionPreparationStore>();
     public Domain.MarketData.Shared.IValueDateProvider ValueDateProvider => Container.Resolve<Domain.MarketData.Shared.IValueDateProvider>();
-    public Application.MarketData.Contracts.IMarketDataApi MarketDataApi => Container.Resolve<Application.MarketData.Contracts.IMarketDataApi>();
+    public global::TomasAI.IFM.Application.MarketData.Contracts.IMarketDataApi MarketDataApi => Container.Resolve<global::TomasAI.IFM.Application.MarketData.Contracts.IMarketDataApi>();
 
     readonly Lazy<IConfigurationDbContext> _configurationDb;
     readonly Lazy<IRegimeDiscoveryMarketSignalSnapshotProvider> _regimeDiscoverySnapshotProvider;
@@ -85,6 +85,6 @@ public sealed class IntrinsicTimeStrategyWorkflowRealtimeContext : EventActorCon
 
     public Task<Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Events.TradeSelectionFunctionCompletedEvent?> ReadCommittedSelectionAsync(
         Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Commands.ExecuteTradeSelectionPipelineCommand command,
-        CancellationToken token) => Container.Resolve<Application.Storage.IDbContextFactory>().TradeDb
+        CancellationToken token) => Container.Resolve<global::TomasAI.IFM.Application.Storage.IDbContextFactory>().TradeDb
             .GetTradeSelectionInvocationAsync(command.WorkflowId, command.CommandId, token);
 }

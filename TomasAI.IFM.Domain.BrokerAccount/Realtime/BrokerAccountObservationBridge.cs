@@ -12,58 +12,49 @@ using TomasAI.IFM.Shared.EventModelActor.Contracts;
 namespace TomasAI.IFM.Domain.BrokerAccount.Realtime;
 
 /// <summary>Consumes the single account callback stream and routes snapshots through the command mailbox.</summary>
-public sealed class BrokerAccountObservationBridge : IAsyncDisposable,IDisposable
+public sealed partial class BrokerAccountObservationBridge : IAsyncDisposable,IDisposable
 {
-    readonly ITradeBroker broker;
     readonly IActorSupervisor supervisor;
     readonly ILogger<BrokerAccountObservationBridge> logger;
     readonly TimeSpan interval;
-    readonly SemaphoreSlim snapshotPublication=new(1,1);
-    BrokerAccountSnapshotEvidence? pendingAccount,lastConfirmedAccount;
     public BrokerAccountObservationBridge(ITradeBroker broker,IActorSupervisor supervisor,ILogger<BrokerAccountObservationBridge> logger)
         :this(broker,supervisor,logger,TimeSpan.FromSeconds(1)){}
+    BrokerAccountObservationBridge(ITradeBroker broker,IActorSupervisor supervisor,ILogger<BrokerAccountObservationBridge> logger,
+        IBrokerAccountObservationRunAccessor? runContexts)
+        :this(broker,supervisor,logger,TimeSpan.FromSeconds(1),runContexts){}
+    /// <summary>Explicit resident composition; the existing normal public constructor remains unambiguous.</summary>
+    public static BrokerAccountObservationBridge CreateResident(ITradeBroker broker,IActorSupervisor supervisor,
+        ILogger<BrokerAccountObservationBridge> logger,IBrokerAccountObservationRunAccessor runContexts)
+        =>new(broker,supervisor,logger,runContexts??throw new ArgumentNullException(nameof(runContexts)));
     internal BrokerAccountObservationBridge(ITradeBroker broker,IActorSupervisor supervisor,ILogger<BrokerAccountObservationBridge> logger,TimeSpan pollInterval)
+        :this(broker,supervisor,logger,pollInterval,null){}
+    internal BrokerAccountObservationBridge(ITradeBroker broker,IActorSupervisor supervisor,ILogger<BrokerAccountObservationBridge> logger,TimeSpan pollInterval,
+        IBrokerAccountObservationRunAccessor? runContexts)
     {
-        this.broker=broker;this.supervisor=supervisor;this.logger=logger;
+        defaultState=new(broker);this.runContexts=runContexts;this.supervisor=supervisor;this.logger=logger;
         interval=pollInterval>TimeSpan.Zero?pollInterval:throw new ArgumentOutOfRangeException(nameof(pollInterval));
     }
-    readonly Channel<bool> wakeups=Channel.CreateBounded<bool>(new BoundedChannelOptions(1)
-    {SingleReader=true,FullMode=BoundedChannelFullMode.DropWrite,AllowSynchronousContinuations=false});
-    int converged,readerActive;
-    string? readerError,publicationError;
-    long confirmed;
     public bool IsHealthy=>Volatile.Read(ref converged)==1 && Volatile.Read(ref readerActive)==1 && _run?.IsFaulted!=true;
     public string? LastFailure=>Volatile.Read(ref publicationError)??Volatile.Read(ref readerError);
     public long ConfirmedSnapshots=>Interlocked.Read(ref confirmed);
-    private CancellationTokenSource? _stop;
-    private Task? _run;
 
     /// <summary>Starts the account stream and records one initial resynchronization snapshot.</summary>
-    public ValueTask StartAsync()
+    public async ValueTask StartAsync()
     {
-        if (_run is not null) return ValueTask.CompletedTask;
-        _stop = new CancellationTokenSource();
-        _run = RunAsync(_stop.Token);
-        return ValueTask.CompletedTask;
+        await applicationLifecycle.WaitAsync().ConfigureAwait(false);
+        try { ObjectDisposedException.ThrowIf(Volatile.Read(ref disposed)!=0,this); applicationStopping=false; }
+        finally { applicationLifecycle.Release(); }
+        if(runContexts is null)await StartStateAsync(defaultState,null).ConfigureAwait(false);
     }
 
     /// <summary>Stops the account stream and awaits a clean reader exit.</summary>
     public async ValueTask StopAsync()
     {
-        if (_stop is null || _run is null) return;
-        await _stop.CancelAsync().ConfigureAwait(false);
-        try { await _run.ConfigureAwait(false); }
-        catch (OperationCanceledException) when (_stop.IsCancellationRequested)
-        {
-            // The account reader completed in response to this stop request.
-        }
-        finally
-        {
-            _stop.Dispose();
-            _stop = null;
-            _run = null;
-            Volatile.Write(ref converged,0);Volatile.Write(ref readerActive,0);
-        }
+        RunState[] states;
+        await applicationLifecycle.WaitAsync().ConfigureAwait(false);
+        try { applicationStopping=true; states=knownStates.Keys.ToArray(); }
+        finally { applicationLifecycle.Release(); }
+        await Task.WhenAll(states.Select(state=>StopStateAsync(state).AsTask())).ConfigureAwait(false);
     }
 
     private async Task RunAsync(CancellationToken cancellationToken)
@@ -244,8 +235,8 @@ public sealed class BrokerAccountObservationBridge : IAsyncDisposable,IDisposabl
 
 
     /// <summary>Stops and releases the account observation bridge.</summary>
-    public async ValueTask DisposeAsync() => await StopAsync().ConfigureAwait(false);
+    public async ValueTask DisposeAsync() {Interlocked.Exchange(ref disposed,1);await StopAsync().ConfigureAwait(false);}
 
     /// <summary>Stops the account observation bridge during synchronous container disposal.</summary>
-    public void Dispose() => StopAsync().AsTask().GetAwaiter().GetResult();
+    public void Dispose() => DisposeAsync().AsTask().GetAwaiter().GetResult();
 }

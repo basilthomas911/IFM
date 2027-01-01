@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net11.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup><ItemGroup>
+<ProjectReference Include="../../../TomasAI.IFM.Application.Backtesting.Worker/TomasAI.IFM.Application.Backtesting.Worker.csproj" />
+<ProjectReference Include="../../../TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2/TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2.csproj" />
+<ProjectReference Include="../../../TomasAI.IFM.Application.Backtesting.CaseAccess/TomasAI.IFM.Application.Backtesting.CaseAccess.csproj" />
+<ProjectReference Include="../../../TomasAI.IFM.Application.Backtesting.CaseResources/TomasAI.IFM.Application.Backtesting.CaseResources.csproj" />
+<ProjectReference Include="../SnapshotFinancialRamRecoveryHost/SnapshotFinancialRamRecoveryHost.csproj" />
+<ProjectReference Include="../SnapshotRamQualificationAuthoring/SnapshotRamQualificationAuthoring.csproj" />
+</ItemGroup></Project>

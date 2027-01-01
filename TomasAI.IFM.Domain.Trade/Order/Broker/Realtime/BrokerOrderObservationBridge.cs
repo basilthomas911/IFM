@@ -13,37 +13,39 @@ using TomasAI.IFM.Shared.EventSourcing;
 namespace TomasAI.IFM.Domain.Trade.Order.Broker.Realtime;
 
 /// <summary>Owns the single application broker observation subscription and routes facts through actor mailboxes.</summary>
-public sealed class BrokerOrderObservationBridge(ITradeBroker broker, IActorSupervisor supervisor,
-    ILogger<BrokerOrderObservationBridge> logger) : IAsyncDisposable, IDisposable
+public sealed partial class BrokerOrderObservationBridge : IAsyncDisposable, IDisposable
 {
-    private CancellationTokenSource? _stop;
-    private Task? _run;
+    readonly IActorSupervisor supervisor;
+    readonly ILogger<BrokerOrderObservationBridge> logger;
+    readonly IBrokerOrderObservationRunAccessor? runContexts;
+    public BrokerOrderObservationBridge(ITradeBroker broker, IActorSupervisor supervisor,
+        ILogger<BrokerOrderObservationBridge> logger) : this(broker, supervisor, logger, null) { }
+    BrokerOrderObservationBridge(ITradeBroker broker, IActorSupervisor supervisor,
+        ILogger<BrokerOrderObservationBridge> logger, IBrokerOrderObservationRunAccessor? runContexts)
+    { defaultState = new(broker); this.supervisor = supervisor; this.logger = logger; this.runContexts = runContexts; }
+    /// <summary>Explicit resident composition keeps the sole normal public constructor compatible with existing DI.</summary>
+    public static BrokerOrderObservationBridge CreateResident(ITradeBroker broker, IActorSupervisor supervisor,
+        ILogger<BrokerOrderObservationBridge> logger, IBrokerOrderObservationRunAccessor runContexts)
+        => new(broker, supervisor, logger, runContexts ?? throw new ArgumentNullException(nameof(runContexts)));
 
     /// <summary>Starts exactly one order-observation reader.</summary>
-    public ValueTask StartAsync()
+    public async ValueTask StartAsync()
     {
-        if (_run is not null) return ValueTask.CompletedTask;
-        _stop = new CancellationTokenSource();
-        _run = RunAsync(_stop.Token);
-        return ValueTask.CompletedTask;
+        await applicationLifecycle.WaitAsync().ConfigureAwait(false);
+        try { ObjectDisposedException.ThrowIf(Volatile.Read(ref disposed) != 0, this); applicationStopping = false; }
+        finally { applicationLifecycle.Release(); }
+        // Resident startup establishes the service only; it cannot select a Run.
+        if (runContexts is null) await StartStateAsync(defaultState, null).ConfigureAwait(false);
     }
 
     /// <summary>Stops the observation reader and waits for a clean exit.</summary>
     public async ValueTask StopAsync()
     {
-        if (_stop is null || _run is null) return;
-        await _stop.CancelAsync().ConfigureAwait(false);
-        try { await _run.ConfigureAwait(false); }
-        catch (OperationCanceledException) when (_stop.IsCancellationRequested)
-        {
-            // The observation reader completed the cancellation requested by this bridge.
-        }
-        finally
-        {
-            _stop.Dispose();
-            _stop = null;
-            _run = null;
-        }
+        RunState[] states;
+        await applicationLifecycle.WaitAsync().ConfigureAwait(false);
+        try { applicationStopping = true; states = knownStates.Keys.ToArray(); }
+        finally { applicationLifecycle.Release(); }
+        await Task.WhenAll(states.Select(state => StopStateAsync(state).AsTask())).ConfigureAwait(false);
     }
 
     private async Task RunAsync(CancellationToken cancellationToken)
@@ -111,6 +113,8 @@ public sealed class BrokerOrderObservationBridge(ITradeBroker broker, IActorSupe
             SignedQuantity = observation.SignedQuantity,
             Price = observation.Price,
             Commission = observation.Commission,
+            ModeledExecutionCostUsd = observation.ModeledExecutionCostUsd,
+            ModeledExecutionCostProfile = observation.ModeledExecutionCostProfile,
             OrderRevision = observation.OrderRevision,
             SourceEpoch = observation.SourceEpoch,
             SourceSequence = observation.SourceSequence,
@@ -203,11 +207,14 @@ public sealed class BrokerOrderObservationBridge(ITradeBroker broker, IActorSupe
             observation.SignedQuantity, observation.Price, observation.Commission,
             observation.OrderRevision, observation.SourceEpoch, observation.SourceSequence,
             observation.OccurredAtUtc.Ticks, observation.Category, observation.Detail) +
-            (observation.ExecutionFinal ? "|execution-final" : string.Empty))));
+            (observation.ExecutionFinal ? "|execution-final" : string.Empty) +
+            (observation.ModeledExecutionCostUsd != 0 || observation.ModeledExecutionCostProfile is not null
+                ? "|modeled-execution-cost:" + observation.ModeledExecutionCostUsd.ToString(System.Globalization.CultureInfo.InvariantCulture) + "|" + observation.ModeledExecutionCostProfile
+                : string.Empty))));
 
     /// <summary>Stops and releases the bridge.</summary>
-    public async ValueTask DisposeAsync() => await StopAsync().ConfigureAwait(false);
+    public async ValueTask DisposeAsync() { Interlocked.Exchange(ref disposed, 1); await StopAsync().ConfigureAwait(false); }
 
     /// <summary>Stops the order observation bridge during synchronous container disposal.</summary>
-    public void Dispose() => StopAsync().AsTask().GetAwaiter().GetResult();
+    public void Dispose() => DisposeAsync().AsTask().GetAwaiter().GetResult();
 }

@@ -13,6 +13,10 @@ public sealed class BacktestingEmulatorClock : IBacktestingBrokerResponseSchedul
     public long RunGeneration => clock.Identity.Generation;
     public string IsolationScope => clock.ClockDomainId;
     internal ReplayTimeProvider ReplayClock => clock;
+    public void RequireClock(ReplayTimeProvider expected)
+    {
+        if (!ReferenceEquals(clock, expected)) throw new InvalidOperationException("REPLAY.EMULATOR.EXACT_CLOCK_REQUIRED");
+    }
 
     public EmulatorScenario CreateScenario(string accountAlias, decimal startingCash, decimal perLegCommission, TimeSpan maximumQuoteAge,
         string futuresCashPolicy = EmulatorFuturesCashPolicies.LegacyPrincipal, decimal? intradayFuturesMarginPerContractUsd = null,

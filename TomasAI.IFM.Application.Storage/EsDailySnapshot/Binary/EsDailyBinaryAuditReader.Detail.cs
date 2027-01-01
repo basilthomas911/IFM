@@ -1,0 +1,24 @@
+using System.Collections.Immutable;
+using Npgsql;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots;
+namespace TomasAI.IFM.Application.Storage.EsDailySnapshot.Binary;
+public sealed partial class EsDailyBinaryAuditReader
+{
+ public async Task<EsDailyBinaryAuditDetail?> DetailAsync(EsDailyBinaryAuditScope scope,Guid runtimeSnapshotId,CancellationToken token=default)
+ {
+  EsDailyBinaryAuditWriter.ValidateScope(scope);await using var db=await Open(token);await using var tx=await db.BeginTransactionAsync(token);await ReadOnly(db,tx,token);
+  await using var q=new NpgsqlCommand("SELECT s.evaluation_id,s.snapshot_id,p.payload,f.payload,s.snapshot_event,s.final_event FROM strategy_audit_binary.snapshot_v1 s JOIN strategy_audit_binary.source_event_v1 p ON p.event_id=s.snapshot_event JOIN strategy_audit_binary.source_event_v1 f ON f.event_id=s.final_event WHERE s.namespace=$1 AND s.scope_id=$2 AND s.generation=$3 AND s.source_epoch=$4 AND s.runtime_snapshot_id=$5",db,tx);Scope(q,scope);q.Parameters.AddWithValue(runtimeSnapshotId);
+  EsDailyBinaryAuditSnapshot envelope;EsDailyBinaryAuditFinal final;string evaluation;string snapshot;
+  await using(var r=await q.ExecuteReaderAsync(token)){if(!await r.ReadAsync(token))return null;evaluation=r.GetString(0);snapshot=r.GetString(1);envelope=EsDailyBinaryAuditCodec.Decode<EsDailyBinaryAuditSnapshot>(r.GetFieldValue<byte[]>(2));final=EsDailyBinaryAuditCodec.Decode<EsDailyBinaryAuditFinal>(r.GetFieldValue<byte[]>(3));if(final.SnapshotEvent!=r.GetGuid(4))throw new InvalidDataException("Binary final snapshot reference conflict.");}
+  var facts=await Rehydrate(db,tx,envelope,token);if(facts.Identity.Namespace!=scope.Namespace||facts.Identity.EvaluationScopeId!=scope.EvaluationScopeId||facts.Identity.EvaluationId!=evaluation||facts.Identity.SnapshotId!=snapshot)throw new InvalidDataException("Binary snapshot source identity conflict.");
+  await using var d=new NpgsqlCommand("SELECT d.source_event,e.payload FROM strategy_audit_binary.decision_v1 d JOIN strategy_audit_binary.source_event_v1 e ON e.event_id=d.source_event WHERE d.namespace=$1 AND d.scope_id=$2 AND d.generation=$3 AND d.source_epoch=$4 AND d.evaluation_id=$5 ORDER BY d.operator_ordinal",db,tx);Scope(d,scope);d.Parameters.AddWithValue(evaluation);var decisions=ImmutableArray.CreateBuilder<EsDailyOperatorResult>();var refs=new List<Guid>();await using(var r=await d.ExecuteReaderAsync(token))while(await r.ReadAsync(token)){refs.Add(r.GetGuid(0));decisions.Add(EsDailyBinaryAuditCodec.Decode<EsDailyOperatorResult>(r.GetFieldValue<byte[]>(1)));}
+  var actual=decisions.ToImmutable();if(!refs.SequenceEqual(final.DecisionEvents)||actual.Any(r=>r.Identity!=facts.Identity)||!EsDailyProcessedDecisionSequence.Valid(actual,workflowFailure:final.WorkflowFailure))throw new InvalidDataException("Binary actual processed prefix/reference conflict.");return new(facts,actual,final.Aggregate,final.WorkflowFailure,final.FinancialHandoff){RuntimeSnapshotId=runtimeSnapshotId};
+ }
+ static async Task<EsDailyStrategySnapshot> Rehydrate(NpgsqlConnection db,NpgsqlTransaction tx,EsDailyBinaryAuditSnapshot e,CancellationToken t)
+ {
+  var keys=new[]{e.MorningBullGuard,e.MorningBullHistory,e.AfternoonBullHistory,e.AfternoonBearHistory,e.Configuration}.OfType<Guid>().Distinct().ToArray();if(keys.Length==0)return e.Facts;
+  await using var q=new NpgsqlCommand("SELECT id,kind,payload FROM strategy_audit_binary.shared_fact_v1 WHERE id=ANY($1)",db,tx);q.Parameters.AddWithValue(keys);var found=new Dictionary<Guid,(short Kind,byte[] Payload)>();await using(var r=await q.ExecuteReaderAsync(t))while(await r.ReadAsync(t))found.Add(r.GetGuid(0),(r.GetInt16(1),r.GetFieldValue<byte[]>(2)));if(found.Count!=keys.Length)throw new InvalidDataException("Binary shared snapshot facts unavailable.");
+  T Read<T>(Guid key,short kind){var row=found[key];if(row.Kind!=kind)throw new InvalidDataException("Binary shared snapshot type conflict.");return EsDailyBinaryAuditCodec.Decode<T>(row.Payload);}
+  var s=e.Facts;return s with{Configuration=e.Configuration is{} config?Read<EsDailyField<EsDailyResolvedConfiguration>>(config,3):s.Configuration,MorningBull=s.MorningBull.Value is{} bull?s.MorningBull with{Value=bull with{Guard=e.MorningBullGuard is{} guard?Read<EsDailyField<EsDailyGuardManifest>>(guard,1):bull.Guard,History=e.MorningBullHistory is{} history?Read<EsDailyField<EsDailyH2Manifest>>(history,2):bull.History}}:s.MorningBull,AfternoonBullFade=s.AfternoonBullFade.Value is{} afBull?s.AfternoonBullFade with{Value=afBull with{History=e.AfternoonBullHistory is{} ah?Read<EsDailyField<EsDailyH2Manifest>>(ah,2):afBull.History}}:s.AfternoonBullFade,AfternoonBearExtension=s.AfternoonBearExtension.Value is{} afBear?s.AfternoonBearExtension with{Value=afBear with{History=e.AfternoonBearHistory is{} bh?Read<EsDailyField<EsDailyH2Manifest>>(bh,2):afBear.History}}:s.AfternoonBearExtension};
+ }
+}

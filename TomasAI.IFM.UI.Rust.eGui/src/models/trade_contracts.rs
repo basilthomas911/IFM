@@ -8770,10 +8770,15 @@ pub struct FuturesAdxSignalReadModel {
     #[serde(default, rename = "adxValue", alias = "AdxValue")]
     pub adx_value: Option<f64>,
     /// C# ADX, wire slot 9.
-    #[serde(default, rename = "aDX", alias = "ADX")]
+    #[serde(default, rename = "aDX", alias = "ADX", alias = "adx")]
     pub adx: Option<FuturesTrendDirectionType>,
     /// C# ADXStrength, wire slot 10.
-    #[serde(default, rename = "aDXStrength", alias = "ADXStrength")]
+    #[serde(
+        default,
+        rename = "aDXStrength",
+        alias = "ADXStrength",
+        alias = "adxStrength"
+    )]
     pub adx_strength: Option<FuturesTrendDirectionStrengthType>,
     /// C# Metadata, wire slot 11.
     #[serde(default, rename = "metadata", alias = "Metadata")]
@@ -8986,8 +8991,8 @@ impl Cells for FuturesAdxSignalReadModel {
             "plusDI" | "PlusDI" => self.plus_di.scalar_cell(),
             "minusDI" | "MinusDI" => self.minus_di.scalar_cell(),
             "adxValue" | "AdxValue" => self.adx_value.scalar_cell(),
-            "aDX" | "ADX" => self.adx.scalar_cell(),
-            "aDXStrength" | "ADXStrength" => self.adx_strength.scalar_cell(),
+            "aDX" | "ADX" | "adx" => self.adx.scalar_cell(),
+            "aDXStrength" | "ADXStrength" | "adxStrength" => self.adx_strength.scalar_cell(),
             "isWarm" | "IsWarm" => self.is_warm.scalar_cell(),
             _ => Cell::Missing,
         }
@@ -9024,10 +9029,15 @@ pub struct FuturesAtrSignalReadModel {
     #[serde(default, rename = "trueRange", alias = "TrueRange")]
     pub true_range: Option<f64>,
     /// C# ATR, wire slot 8.
-    #[serde(default, rename = "aTR", alias = "ATR")]
+    #[serde(default, rename = "aTR", alias = "ATR", alias = "atr")]
     pub atr: Option<FuturesTrendDirectionType>,
     /// C# ATRStrength, wire slot 9.
-    #[serde(default, rename = "aTRStrength", alias = "ATRStrength")]
+    #[serde(
+        default,
+        rename = "aTRStrength",
+        alias = "ATRStrength",
+        alias = "atrStrength"
+    )]
     pub atr_strength: Option<FuturesTrendDirectionStrengthType>,
     /// C# Metadata, wire slot 10.
     #[serde(default, rename = "metadata", alias = "Metadata")]
@@ -9271,8 +9281,8 @@ impl Cells for FuturesAtrSignalReadModel {
             "futuresPrice" | "FuturesPrice" => self.futures_price.scalar_cell(),
             "atrValue" | "AtrValue" => self.atr_value.scalar_cell(),
             "trueRange" | "TrueRange" => self.true_range.scalar_cell(),
-            "aTR" | "ATR" => self.atr.scalar_cell(),
-            "aTRStrength" | "ATRStrength" => self.atr_strength.scalar_cell(),
+            "aTR" | "ATR" | "atr" => self.atr.scalar_cell(),
+            "aTRStrength" | "ATRStrength" | "atrStrength" => self.atr_strength.scalar_cell(),
             "previousAtrValue" | "PreviousAtrValue" => self.previous_atr_value.scalar_cell(),
             "atrBaseline" | "AtrBaseline" => self.atr_baseline.scalar_cell(),
             "atrRatio" | "AtrRatio" => self.atr_ratio.scalar_cell(),
@@ -9844,10 +9854,15 @@ pub struct FuturesMacdSignalReadModel {
     #[serde(default, rename = "histogram", alias = "Histogram")]
     pub histogram: Option<f64>,
     /// C# MACD, wire slot 9.
-    #[serde(default, rename = "mACD", alias = "MACD")]
+    #[serde(default, rename = "mACD", alias = "MACD", alias = "macd")]
     pub macd: Option<FuturesTrendDirectionType>,
     /// C# MACDStrength, wire slot 10.
-    #[serde(default, rename = "mACDStrength", alias = "MACDStrength")]
+    #[serde(
+        default,
+        rename = "mACDStrength",
+        alias = "MACDStrength",
+        alias = "macdStrength"
+    )]
     pub macd_strength: Option<FuturesTrendDirectionStrengthType>,
     /// C# FastEmaPeriod, wire slot 11.
     #[serde(default, rename = "fastEmaPeriod", alias = "FastEmaPeriod")]
@@ -10128,8 +10143,8 @@ impl Cells for FuturesMacdSignalReadModel {
             "macdLine" | "MacdLine" => self.macd_line.scalar_cell(),
             "signalLine" | "SignalLine" => self.signal_line.scalar_cell(),
             "histogram" | "Histogram" => self.histogram.scalar_cell(),
-            "mACD" | "MACD" => self.macd.scalar_cell(),
-            "mACDStrength" | "MACDStrength" => self.macd_strength.scalar_cell(),
+            "mACD" | "MACD" | "macd" => self.macd.scalar_cell(),
+            "mACDStrength" | "MACDStrength" | "macdStrength" => self.macd_strength.scalar_cell(),
             "fastEmaPeriod" | "FastEmaPeriod" => self.fast_ema_period.scalar_cell(),
             "slowEmaPeriod" | "SlowEmaPeriod" => self.slow_ema_period.scalar_cell(),
             "fastEma" | "FastEma" => self.fast_ema.scalar_cell(),
@@ -10180,16 +10195,21 @@ pub struct FuturesRsiSignalReadModel {
     #[serde(default, rename = "averagePriceLoss", alias = "AveragePriceLoss")]
     pub average_price_loss: Option<DecimalText>,
     /// C# RS, wire slot 12.
-    #[serde(default, rename = "rS", alias = "RS")]
+    #[serde(default, rename = "rS", alias = "RS", alias = "rs")]
     pub rs: Option<f64>,
     /// C# RSI, wire slot 13.
-    #[serde(default, rename = "rSI", alias = "RSI")]
+    #[serde(default, rename = "rSI", alias = "RSI", alias = "rsi")]
     pub rsi: Option<f64>,
     /// C# RSIAverage, wire slot 14.
-    #[serde(default, rename = "rSIAverage", alias = "RSIAverage")]
+    #[serde(
+        default,
+        rename = "rSIAverage",
+        alias = "RSIAverage",
+        alias = "rsiAverage"
+    )]
     pub rsi_average: Option<f64>,
     /// C# RSISlope, wire slot 15.
-    #[serde(default, rename = "rSISlope", alias = "RSISlope")]
+    #[serde(default, rename = "rSISlope", alias = "RSISlope", alias = "rsiSlope")]
     pub rsi_slope: Option<f64>,
     /// C# SourceSequence, wire slot 16.
     #[serde(default, rename = "sourceSequence", alias = "SourceSequence")]
@@ -10511,10 +10531,10 @@ impl Cells for FuturesRsiSignalReadModel {
             "priceLoss" | "PriceLoss" => self.price_loss.scalar_cell(),
             "averagePriceGain" | "AveragePriceGain" => self.average_price_gain.scalar_cell(),
             "averagePriceLoss" | "AveragePriceLoss" => self.average_price_loss.scalar_cell(),
-            "rS" | "RS" => self.rs.scalar_cell(),
-            "rSI" | "RSI" => self.rsi.scalar_cell(),
-            "rSIAverage" | "RSIAverage" => self.rsi_average.scalar_cell(),
-            "rSISlope" | "RSISlope" => self.rsi_slope.scalar_cell(),
+            "rS" | "RS" | "rs" => self.rs.scalar_cell(),
+            "rSI" | "RSI" | "rsi" => self.rsi.scalar_cell(),
+            "rSIAverage" | "RSIAverage" | "rsiAverage" => self.rsi_average.scalar_cell(),
+            "rSISlope" | "RSISlope" | "rsiSlope" => self.rsi_slope.scalar_cell(),
             "sourceSequence" | "SourceSequence" => self.source_sequence.scalar_cell(),
             "sourceEventTimestamp" | "SourceEventTimestamp" => {
                 self.source_event_timestamp.scalar_cell()
@@ -10551,10 +10571,15 @@ pub struct FuturesTdiSignalReadModel {
     #[serde(default, rename = "downTrendCount", alias = "DownTrendCount")]
     pub down_trend_count: Option<i32>,
     /// C# TDI, wire slot 6.
-    #[serde(default, rename = "tDI", alias = "TDI")]
+    #[serde(default, rename = "tDI", alias = "TDI", alias = "tdi")]
     pub tdi: Option<FuturesTrendDirectionType>,
     /// C# TDIStrength, wire slot 7.
-    #[serde(default, rename = "tDIStrength", alias = "TDIStrength")]
+    #[serde(
+        default,
+        rename = "tDIStrength",
+        alias = "TDIStrength",
+        alias = "tdiStrength"
+    )]
     pub tdi_strength: Option<FuturesTrendDirectionStrengthType>,
     /// C# SchemaVersion, wire slot 8.
     #[serde(default, rename = "schemaVersion", alias = "SchemaVersion")]
@@ -11035,8 +11060,8 @@ impl Cells for FuturesTdiSignalReadModel {
             "timestamp" | "Timestamp" => self.timestamp.scalar_cell(),
             "upTrendCount" | "UpTrendCount" => self.up_trend_count.scalar_cell(),
             "downTrendCount" | "DownTrendCount" => self.down_trend_count.scalar_cell(),
-            "tDI" | "TDI" => self.tdi.scalar_cell(),
-            "tDIStrength" | "TDIStrength" => self.tdi_strength.scalar_cell(),
+            "tDI" | "TDI" | "tdi" => self.tdi.scalar_cell(),
+            "tDIStrength" | "TDIStrength" | "tdiStrength" => self.tdi_strength.scalar_cell(),
             "schemaVersion" | "SchemaVersion" => self.schema_version.scalar_cell(),
             "configurationId" | "ConfigurationId" => self.configuration_id.scalar_cell(),
             "rsiPeriod" | "RsiPeriod" => self.rsi_period.scalar_cell(),
@@ -11111,10 +11136,10 @@ pub struct FuturesTradeSignalV2ReadModel {
     #[serde(default, rename = "fundRiskPercent", alias = "FundRiskPercent")]
     pub fund_risk_percent: Option<f64>,
     /// C# RSI, wire slot 10.
-    #[serde(default, rename = "rSI", alias = "RSI")]
+    #[serde(default, rename = "rSI", alias = "RSI", alias = "rsi")]
     pub rsi: Option<f64>,
     /// C# RSISlope, wire slot 11.
-    #[serde(default, rename = "rSISlope", alias = "RSISlope")]
+    #[serde(default, rename = "rSISlope", alias = "RSISlope", alias = "rsiSlope")]
     pub rsi_slope: Option<f64>,
     /// C# TrendType, wire slot 12.
     #[serde(default, rename = "trendType", alias = "TrendType")]
@@ -11126,22 +11151,37 @@ pub struct FuturesTradeSignalV2ReadModel {
     #[serde(default, rename = "tradeSignal", alias = "TradeSignal")]
     pub trade_signal: Option<TradeSignalType>,
     /// C# TDI, wire slot 15.
-    #[serde(default, rename = "tDI", alias = "TDI")]
+    #[serde(default, rename = "tDI", alias = "TDI", alias = "tdi")]
     pub tdi: Option<FuturesTrendDirectionType>,
     /// C# TDIStrength, wire slot 16.
-    #[serde(default, rename = "tDIStrength", alias = "TDIStrength")]
+    #[serde(
+        default,
+        rename = "tDIStrength",
+        alias = "TDIStrength",
+        alias = "tdiStrength"
+    )]
     pub tdi_strength: Option<FuturesTrendDirectionStrengthType>,
     /// C# MDI, wire slot 17.
-    #[serde(default, rename = "mDI", alias = "MDI")]
+    #[serde(default, rename = "mDI", alias = "MDI", alias = "mdi")]
     pub mdi: Option<f64>,
     /// C# MDITrend, wire slot 18.
-    #[serde(default, rename = "mDITrend", alias = "MDITrend")]
+    #[serde(default, rename = "mDITrend", alias = "MDITrend", alias = "mdiTrend")]
     pub mdi_trend: Option<FuturesMDITrendType>,
     /// C# MDIUpTrendLimit, wire slot 19.
-    #[serde(default, rename = "mDIUpTrendLimit", alias = "MDIUpTrendLimit")]
+    #[serde(
+        default,
+        rename = "mDIUpTrendLimit",
+        alias = "MDIUpTrendLimit",
+        alias = "mdiUpTrendLimit"
+    )]
     pub mdi_up_trend_limit: Option<f64>,
     /// C# MDIDownTrendLimit, wire slot 20.
-    #[serde(default, rename = "mDIDownTrendLimit", alias = "MDIDownTrendLimit")]
+    #[serde(
+        default,
+        rename = "mDIDownTrendLimit",
+        alias = "MDIDownTrendLimit",
+        alias = "mdiDownTrendLimit"
+    )]
     pub mdi_down_trend_limit: Option<f64>,
     /// C# UpTrendingTrigger, wire slot 21.
     #[serde(default, rename = "upTrendingTrigger", alias = "UpTrendingTrigger")]
@@ -11591,17 +11631,21 @@ impl Cells for FuturesTradeSignalV2ReadModel {
             "futuresPrice" | "FuturesPrice" => self.futures_price.scalar_cell(),
             "priceChangePercent" | "PriceChangePercent" => self.price_change_percent.scalar_cell(),
             "fundRiskPercent" | "FundRiskPercent" => self.fund_risk_percent.scalar_cell(),
-            "rSI" | "RSI" => self.rsi.scalar_cell(),
-            "rSISlope" | "RSISlope" => self.rsi_slope.scalar_cell(),
+            "rSI" | "RSI" | "rsi" => self.rsi.scalar_cell(),
+            "rSISlope" | "RSISlope" | "rsiSlope" => self.rsi_slope.scalar_cell(),
             "trendType" | "TrendType" => self.trend_type.scalar_cell(),
             "trendStrength" | "TrendStrength" => self.trend_strength.scalar_cell(),
             "tradeSignal" | "TradeSignal" => self.trade_signal.scalar_cell(),
-            "tDI" | "TDI" => self.tdi.scalar_cell(),
-            "tDIStrength" | "TDIStrength" => self.tdi_strength.scalar_cell(),
-            "mDI" | "MDI" => self.mdi.scalar_cell(),
-            "mDITrend" | "MDITrend" => self.mdi_trend.scalar_cell(),
-            "mDIUpTrendLimit" | "MDIUpTrendLimit" => self.mdi_up_trend_limit.scalar_cell(),
-            "mDIDownTrendLimit" | "MDIDownTrendLimit" => self.mdi_down_trend_limit.scalar_cell(),
+            "tDI" | "TDI" | "tdi" => self.tdi.scalar_cell(),
+            "tDIStrength" | "TDIStrength" | "tdiStrength" => self.tdi_strength.scalar_cell(),
+            "mDI" | "MDI" | "mdi" => self.mdi.scalar_cell(),
+            "mDITrend" | "MDITrend" | "mdiTrend" => self.mdi_trend.scalar_cell(),
+            "mDIUpTrendLimit" | "MDIUpTrendLimit" | "mdiUpTrendLimit" => {
+                self.mdi_up_trend_limit.scalar_cell()
+            }
+            "mDIDownTrendLimit" | "MDIDownTrendLimit" | "mdiDownTrendLimit" => {
+                self.mdi_down_trend_limit.scalar_cell()
+            }
             "upTrendingTrigger" | "UpTrendingTrigger" => self.up_trending_trigger.scalar_cell(),
             "downTrendingTrigger" | "DownTrendingTrigger" => {
                 self.down_trending_trigger.scalar_cell()
@@ -52165,7 +52209,12 @@ pub struct TradePositionReadModel {
     #[serde(default, rename = "assetPrice", alias = "AssetPrice")]
     pub asset_price: Option<DecimalText>,
     /// C# OTMProbability, wire slot 12.
-    #[serde(default, rename = "oTMProbability", alias = "OTMProbability")]
+    #[serde(
+        default,
+        rename = "oTMProbability",
+        alias = "OTMProbability",
+        alias = "otmProbability"
+    )]
     pub otm_probability: Option<f64>,
     /// C# ForwardPrice, wire slot 13.
     #[serde(default, rename = "forwardPrice", alias = "ForwardPrice")]
@@ -52494,7 +52543,9 @@ impl Cells for TradePositionReadModel {
             "tradeValue" | "TradeValue" => self.trade_value.scalar_cell(),
             "tradePnl" | "TradePnl" => self.trade_pnl.scalar_cell(),
             "assetPrice" | "AssetPrice" => self.asset_price.scalar_cell(),
-            "oTMProbability" | "OTMProbability" => self.otm_probability.scalar_cell(),
+            "oTMProbability" | "OTMProbability" | "otmProbability" => {
+                self.otm_probability.scalar_cell()
+            }
             "forwardPrice" | "ForwardPrice" => self.forward_price.scalar_cell(),
             "forwardLossRatio" | "ForwardLossRatio" => self.forward_loss_ratio.scalar_cell(),
             "lossProbability" | "LossProbability" => self.loss_probability.scalar_cell(),

@@ -5,17 +5,26 @@ namespace TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model;
 /// <summary>Pure double-entry calculations; storage validates current authority/period/source under the Portfolio fence.</summary>
 public static class LedgerPostingModel
 {
+    public static string PositionKey(LedgerPostingRequest request)=>$"{request.PositionRealization?.OpeningOrderId??request.Source.OrderId}:{request.Source.TradeId}";
+    public static decimal RemainingUnrealized(LedgerPostingRequest request,decimal previous)
+    {
+        if(request.PositionRealization is not{} p)return 0m;
+        Require(request.TransactionKind==LedgerTransactionKind.RealizedPnl && p.OpeningOrderId>0 && p.PriorContracts is >=1 and <=15 && p.ClosedContracts>=1 && p.ClosedContracts<=p.PriorContracts,
+            FinancialReasons.InvalidContract,"Matched partial realization quantities are invalid.");
+        return previous-decimal.Round(previous*p.ClosedContracts/p.PriorContracts,2,MidpointRounding.AwayFromZero);
+    }
     public static LedgerPostingPlan Calculate(LedgerPostingRequest request, LedgerPostingRule rule,
         decimal previousUnrealized = 0, IReadOnlyList<PlannedLedgerLine>? reversalLines = null,
         decimal remainingReversibleAmount = 0, bool allowRawAdjustment = false)
     {
         ArgumentNullException.ThrowIfNull(request); ArgumentNullException.ThrowIfNull(rule);
         ValidatePostingRequest(request, rule, previousUnrealized, allowRawAdjustment);
+        var remainingUnrealized=RemainingUnrealized(request,previousUnrealized);
         var lines = new List<PlannedLedgerLine>();
         var kind = request.TransactionKind;
         Require(kind is not (LedgerTransactionKind.Adjustment or LedgerTransactionKind.OpeningBalance) || allowRawAdjustment,
             FinancialReasons.AuthorityDenied, "Adjustments and opening balances require privileged posting permission.");
-        var magnitudeRequired = kind is LedgerTransactionKind.DepositConfirmed or LedgerTransactionKind.WithdrawalRequested
+        var magnitudeRequired = kind is LedgerTransactionKind.ModeledExecutionCost or LedgerTransactionKind.DepositConfirmed or LedgerTransactionKind.WithdrawalRequested
             or LedgerTransactionKind.WithdrawalSettled or LedgerTransactionKind.WithdrawalCancelled or LedgerTransactionKind.FundTransfer;
         Require(!magnitudeRequired || request.Amount > 0, FinancialReasons.InvalidContract, "Business amount must be positive.");
         if (kind is LedgerTransactionKind.WithdrawalRequested or LedgerTransactionKind.WithdrawalCancelled)
@@ -43,7 +52,7 @@ public static class LedgerPostingModel
             {
                 Require(rule.ValuationAsset is not null && rule.UnrealizedPnl is not null,
                     FinancialReasons.InvalidAccount, "Realization must clear previously recognized valuation.");
-                AddPair(request, lines, rule.UnrealizedPnl!, rule.ValuationAsset!, previousUnrealized, request.FundId, request.FundId);
+                AddPair(request, lines, rule.UnrealizedPnl!, rule.ValuationAsset!, previousUnrealized-remainingUnrealized, request.FundId, request.FundId);
             }
             var otherFund = kind == LedgerTransactionKind.FundTransfer ? request.CounterpartyFundId : request.FundId;
             Require(otherFund is > 0 && (kind != LedgerTransactionKind.FundTransfer || otherFund != request.FundId),
@@ -55,7 +64,7 @@ public static class LedgerPostingModel
             FinancialReasons.UnbalancedJournal, "Only a confirmed unchanged valuation/realization can have no journal effect.");
         return new(lines, kind == LedgerTransactionKind.WithdrawalSettled ? -request.Amount : 0,
             kind == LedgerTransactionKind.FundTransfer,
-            kind is LedgerTransactionKind.TradeSettlement or LedgerTransactionKind.Commission or LedgerTransactionKind.RealizedPnl or LedgerTransactionKind.Valuation,
+            kind is LedgerTransactionKind.TradeSettlement or LedgerTransactionKind.Commission or LedgerTransactionKind.ModeledExecutionCost or LedgerTransactionKind.RealizedPnl or LedgerTransactionKind.Valuation,
             FinancialCanonicalHash.Compute(lines));
 
     }

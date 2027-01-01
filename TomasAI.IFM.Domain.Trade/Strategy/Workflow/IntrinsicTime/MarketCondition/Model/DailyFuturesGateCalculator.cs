@@ -120,7 +120,7 @@ public static class DailyFuturesGateCalculator
         {
             var spread = (q.Ask - q.Bid) / p.TickSize;
             var size = Math.Min(q.BidSize, q.AskSize);
-            if (q.Bid <= 0 || q.Ask <= 0 || spread < 0 || q.Bid % p.TickSize != 0 || q.Ask % p.TickSize != 0 || legacy && size < 0)
+            if (!DailyFuturesMarketMath.QuoteValid(q.Bid,q.Ask,p.TickSize) || legacy && size < 0)
                 Reject("QUOTE_INVALID");
             else
             {
@@ -165,7 +165,7 @@ public static class DailyFuturesGateCalculator
                 ConditionType = eligible ? marketOnly && direction == RegimeDirection.Neutral ? AssessmentCondition.RangeBound : AssessmentCondition.Directional : null, VolatilityBehavior = AssessmentVolatility.Unknown,
                 LiquidityCondition = liquidity, SessionState = s.SessionState, EventRiskState = s.EventContext,
                 StressState = eligible ? AssessmentStress.Normal : AssessmentStress.Unknown, TriggerAlignment = alignment,
-                AssessmentConfidence = eligible ? regime.Decision.Confidence : null, DataQuality = eligible && !(marketOnly && s.Observations.Any(o => o.SourceId == "FeedHealth" && o.Value == 0)) ? MarketConditionDataQuality.Healthy : MarketConditionDataQuality.Unusable,
+                AssessmentConfidence = eligible ? regime.Decision.Confidence : null, DataQuality = DailyFuturesMarketMath.DataQualityUsable(eligible,marketOnly,s.Observations.Any(o=>o.SourceId=="FeedHealth"&&o.Value==0)) ? MarketConditionDataQuality.Healthy : MarketConditionDataQuality.Unusable,
                 EvaluatedAtUtc = at, ValidUntilUtc = eligible ? expiry : null, EvidenceItems = evidence.ToArray(), LimitationReasons = reasons.ToArray(),
                 InheritedRestrictions = regime.Decision.Restrictions.Distinct().Order().ToArray(), SummaryText = summary } };
         if (!prepared) MarketConditionAssessmentContracts.ValidateResult(result);

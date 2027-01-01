@@ -21,4 +21,6 @@ public sealed record EsDailyStandingGrantRequest
     [Key(11)] public decimal InitialAccountCash { get; init; }
     [Key(12), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public FinancialAuthorityReference[]? DeploymentAuthorities { get; init; }
+    [Key(13), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EsDailyCapitalPolicy? CapitalPolicy { get; init; }
 }

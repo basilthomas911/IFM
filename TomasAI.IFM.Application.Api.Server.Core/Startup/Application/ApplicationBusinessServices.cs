@@ -9,7 +9,8 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.Application;
 /// <summary>The Application command is the only owner of business-service activation.</summary>
 public sealed class ApplicationBusinessServices(IServiceProvider provider, IActorSupervisor supervisor,
     IActorRuntimeStartupSignal actors, IApplicationBootstrapReadiness readiness,
-    ILogger<ApplicationBusinessServices> logger, ApplicationAnalyticsScope? scope = null)
+    ILogger<ApplicationBusinessServices> logger, ApplicationAnalyticsScope? scope = null,
+    TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy? workload = null)
 {
     readonly SemaphoreSlim activation = new(1, 1);
     bool started;
@@ -39,7 +40,8 @@ public sealed class ApplicationBusinessServices(IServiceProvider provider, IActo
             if (provider.GetService<ApplicationBusinessPreparation>() is { } preparation)
                 await preparation.RunAsync(token).ConfigureAwait(false);
             foreach (var service in provider.GetServices<IHostedService>().OfType<DeferredBusinessService>()
-                .Where(service => scope?.Initializes(service.Inner.GetType()) ?? IsInitializationService(service.Inner.GetType())))
+                .Where(service => (workload??TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full).RunsService(service.ServiceName)
+                    && (scope?.Initializes(service.Inner.GetType()) ?? IsInitializationService(service.Inner.GetType()))))
                 await service.ActivateAsync(token).ConfigureAwait(false);
             prepared = true;
             logger.LogInformation("Startup feed and indicator initialization activated; ordinary business processing remains blocked.");
@@ -61,7 +63,7 @@ public sealed class ApplicationBusinessServices(IServiceProvider provider, IActo
             await ActorSystemBootstrap.For(supervisor).ActivateAsync(token).ConfigureAwait(false);
             await provider.GetRequiredService<DevelopmentApplicationStartup>().RunAsync(token).ConfigureAwait(false);
             foreach (var service in provider.GetServices<IHostedService>().OfType<DeferredBusinessService>())
-                if (scope?.Runs(service.Inner.GetType()) != false)
+                if (scope?.Runs(service.Inner.GetType()) != false && (workload??TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full).RunsService(service.ServiceName))
                     await service.ActivateAsync(token).ConfigureAwait(false);
             started = true;
             logger.LogInformation("Application command activated all business startup services.");
@@ -114,6 +116,7 @@ public sealed class DeferredBusinessService(IHostedService inner, bool disposeIn
     bool started;
     internal IHostedService Inner => inner;
     public string ServiceName => inner.GetType().Name;
+    public bool IsActivated => started;
 
     public async Task ActivateAsync(CancellationToken token)
     {

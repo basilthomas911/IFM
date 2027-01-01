@@ -10,6 +10,7 @@
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.Negotiate" Version="11.0.1" />
 		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
 		<PackageReference Include="NSwag.AspNetCore" Version="14.7.1" />
+        <PackageReference Include="YamlDotNet" Version="18.1.2" />
 		<PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
 		<PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
 		<PackageReference Include="Serilog.Sinks.Async" Version="2.1.0" />
@@ -61,4 +62,8 @@
 <ItemGroup><Using Include="TomasAI.IFM.Application.EventSourcing" /></ItemGroup>
 <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.Identity/TomasAI.IFM.Application.Identity.csproj" /></ItemGroup><ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.SystemAdmin/TomasAI.IFM.Application.SystemAdmin.csproj" /></ItemGroup>  <ItemGroup><ProjectReference Include="../TomasAI.IFM.Framework.Storage/TomasAI.IFM.Framework.Storage.csproj" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.Storage.Composition/TomasAI.IFM.Application.Storage.Composition.csproj" /></ItemGroup>
+  <ItemGroup>
+    <Content Include="../tools/backtesting/recipes/es-daily/funding/v1/*.json" Link="backtesting/recipes/es-daily/funding/v1/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../tools/backtesting/schemas/es-daily-funding-recipe/v1/*.json" Link="backtesting/schemas/es-daily-funding-recipe/v1/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

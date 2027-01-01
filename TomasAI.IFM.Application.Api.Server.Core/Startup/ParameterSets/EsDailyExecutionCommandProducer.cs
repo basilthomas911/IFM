@@ -10,7 +10,7 @@ using TomasAI.IFM.Shared.EventModelActor.Contracts;
 namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 
 /// <summary>Cache-only freezing boundary. It calculates no risk, allocates no business IDs and performs no repair or I/O.</summary>
-public sealed class EsDailyExecutionCommandProducer(EsDailyExecutionHostPermit hostPermit, TimeProvider? timeProvider = null)
+public sealed partial class EsDailyExecutionCommandProducer(EsDailyExecutionHostPermit hostPermit, TimeProvider? timeProvider = null)
 {
     readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
     Prepared? current;
@@ -37,6 +37,8 @@ public sealed class EsDailyExecutionCommandProducer(EsDailyExecutionHostPermit h
     {
         command = null; reason = "ProducerNotReady";
         var prepared = Volatile.Read(ref current);
+        if (prepared?.Grant.CapitalPolicy is not null)
+        { reason = EsDailyLegacyRouteAdmission.UnsupportedReason; return false; }
         var now = clock.GetUtcNow().UtcDateTime;
         if (prepared is null || prepared.Grant.ValidUntilUtc <= now || prepared.Exposure.SignedPosition != 0 ||
             prepared.Exposure.ObservedAtUtc > now || now - prepared.Exposure.ObservedAtUtc > TimeSpan.FromSeconds(2)) return false;
@@ -78,23 +80,36 @@ public sealed class EsDailyExecutionCommandProducer(EsDailyExecutionHostPermit h
 
     public bool TryCreateClosing(Guid decisionId, EsDailyExecutionPolicy strategy, long sourceOrdinal, decimal price,
         out SubmitEsDailyClosingCommand? command)
+        => TryCreateReduction(decisionId, strategy, sourceOrdinal, price, null, out command);
+
+    public bool TryCreateClosing(Guid decisionId, EsDailyExecutionPolicy strategy, long sourceOrdinal, decimal price,
+        EsDailyExecutionExitEvidence? exitEvidence, out SubmitEsDailyClosingCommand? command)
+        => TryCreateReduction(decisionId, strategy, sourceOrdinal, price, null, exitEvidence, out command);
+
+    public bool TryCreateReduction(Guid decisionId, EsDailyExecutionPolicy strategy, long sourceOrdinal, decimal price,
+        int? contractsToClose, out SubmitEsDailyClosingCommand? command)
+        => TryCreateReduction(decisionId,strategy,sourceOrdinal,price,contractsToClose,null,out command);
+
+    public bool TryCreateReduction(Guid decisionId, EsDailyExecutionPolicy strategy, long sourceOrdinal, decimal price,
+        int? contractsToClose, EsDailyExecutionExitEvidence? exitEvidence, out SubmitEsDailyClosingCommand? command)
     {
         command = null;
         var prepared = Volatile.Read(ref current);
         var now = clock.GetUtcNow().UtcDateTime;
         if (prepared is null || !Enum.IsDefined(strategy) || decisionId == Guid.Empty || sourceOrdinal <= 0 ||
-            price <= 0 || price % .25m != 0 || prepared.Exposure.SignedPosition is not (-1 or 1) ||
+            price <= 0 || price % .25m != 0 || !EsDailyQuantityModel.ValidQuantity(prepared.Grant, prepared.Exposure.SignedPosition) ||
+            contractsToClose is <= 0 || contractsToClose > Math.Abs(prepared.Exposure.SignedPosition) ||
             prepared.Exposure.TradeId <= 0 || prepared.Exposure.PositionGeneration == Guid.Empty ||
             prepared.Exposure.Contract != prepared.Grant.ExactContract || prepared.Exposure.ObservedAtUtc > now ||
             now - prepared.Exposure.ObservedAtUtc > TimeSpan.FromSeconds(2)) return false;
         // An expired opening grant cannot prevent a matched, fresh position-reducing close.
         var proposal = new EsDailyExecutionProposal { IntentId = Guid.NewGuid(), DecisionId = decisionId, Strategy = strategy,
-            ConsumptionKey = $"{prepared.Grant.GrantId:N}/{prepared.Exposure.PositionGeneration:N}/close/{decisionId:N}",
-            Contract = prepared.Grant.ExactContract, RootSymbol = "ES", Horizon = "Daily", SignedQuantity = -prepared.Exposure.SignedPosition,
+            ConsumptionKey = $"{prepared.Grant.GrantId:N}/{prepared.Exposure.PositionGeneration:N}/close/{decisionId:N}" + (contractsToClose is null ? "" : $"/reduce/{prepared.Exposure.SnapshotRevision}/{contractsToClose}"),
+            Contract = prepared.Grant.ExactContract, RootSymbol = "ES", Horizon = "Daily", SignedQuantity = -Math.Sign(prepared.Exposure.SignedPosition) * (contractsToClose ?? Math.Abs(prepared.Exposure.SignedPosition)),
             LimitPrice = price, ValidUntilUtc = now.AddSeconds(2), PolicyHash = prepared.Grant.PolicyHash,
             BrokerOwnerEpoch = prepared.Exposure.BrokerOwnerEpoch, SnapshotRevision = prepared.Exposure.SnapshotRevision,
             EvidenceAtUtc = now, SourceOrdinal = sourceOrdinal, ExistingTradeId = prepared.Exposure.TradeId,
-            PositionGeneration = prepared.Exposure.PositionGeneration };
+            PositionGeneration = prepared.Exposure.PositionGeneration, ExitEvidence=exitEvidence };
         proposal = proposal with { PayloadHash = EsDailyExecutionPayloadHash.Compute(proposal) };
         command = new() { CommandId = Guid.NewGuid(), EntityId = new(prepared.Grant.Lane), OwnerGeneration = prepared.Grant.OwnerGeneration,
             Subject = new(ActorType.Command, SubmitEsDailyClosingCommand.Actor, SubmitEsDailyClosingCommand.Verb, prepared.Grant.Lane), Proposal = proposal };

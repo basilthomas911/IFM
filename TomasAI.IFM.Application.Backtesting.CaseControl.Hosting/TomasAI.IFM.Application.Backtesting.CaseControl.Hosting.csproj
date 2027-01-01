@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../TomasAI.IFM.Application.Backtesting.CaseControl/TomasAI.IFM.Application.Backtesting.CaseControl.csproj" />
+    <ProjectReference Include="../TomasAI.IFM.Application.Backtesting.CaseControl.LegacyBridge/TomasAI.IFM.Application.Backtesting.CaseControl.LegacyBridge.csproj" />
+    <ProjectReference Include="../TomasAI.IFM.Application.Backtesting.CaseBindings/TomasAI.IFM.Application.Backtesting.CaseBindings.csproj" />
+    <ProjectReference Include="../TomasAI.IFM.Application.Backtesting.CaseControl.WorkerBridge/TomasAI.IFM.Application.Backtesting.CaseControl.WorkerBridge.csproj" />
+  </ItemGroup>
+</Project>

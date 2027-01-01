@@ -15,6 +15,10 @@ public sealed record BrokerObservation
     public int SignedQuantity { get; init; }
     public decimal Price { get; init; }
     public decimal Commission { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public decimal ModeledExecutionCostUsd { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ModeledExecutionCostProfile { get; init; }
     public int OrderRevision { get; init; }
     public long SourceEpoch { get; init; }
     public long SourceSequence { get; init; }

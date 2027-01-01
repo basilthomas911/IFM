@@ -1,0 +1,37 @@
+{
+  "schema": {
+    "name": "EsDailyCandidateFundingRecipe",
+    "major": 1,
+    "minor": 0,
+    "encodingVersion": "EsDailyCanonical.v1"
+  },
+  "recipeId": "ES.Daily.Funding.StoneX.Cap15.Buffered.v1",
+  "version": 1,
+  "publicationReference": "IsolatedCandidate/StoneX.Cap15.Buffered/v1",
+  "status": "Candidate",
+  "clockDomain": "ScenarioUtc",
+  "effectiveFromNs": {
+    "numericType": "Int64",
+    "unit": "nanoseconds",
+    "producerVersion": "StoneX.Capped15.Buffered.v1",
+    "exactText": "0"
+  },
+  "effectiveUntilNs": null,
+  "minimumMarginPerContract": {
+    "numericType": "Decimal",
+    "unit": "USD/contract",
+    "producerVersion": "StoneX.Capped15.Buffered.v1",
+    "exactText": "1450"
+  },
+  "requiredCapitalPerContract": {
+    "numericType": "Decimal",
+    "unit": "USD/contract",
+    "producerVersion": "StoneX.Capped15.Buffered.v1",
+    "exactText": "16529.38"
+  },
+  "currency": "USD",
+  "unitBasis": "PerContract",
+  "provenance": "Provisional StoneX paper-only policy: 15 ES cap, USD15000 allocation plus 10% target buffer and two sides of USD2.19 fees plus one ES tick per side. Broker initial and maintenance USD1450 are provisional. No trading authority is supplied.",
+  "specificationSha256": "b3be110edacf23ac86561e227a0159e6bb2c99cd31dde763ffc67eabef8aed08",
+  "suppliesTradingAuthority": false
+}

@@ -117,7 +117,7 @@ impl PricingTask {
             let mut exit=exit;let mut changes=pricing.updates();
             let mut incident:Option<(Deadline,u64,bool)>=None;
             'restart:loop{
-                let run=pricing.run_checked(selection_ms,risk_ms,||clock.utc_ticks().map_err(|_|"API clock writer failed"),&read,&stopping);
+                let run=pricing.run_clock_checked(selection_ms,risk_ms,&clock,data.updates(),&read,&stopping);
                 tokio::pin!(run);
                 loop{
                     let expiry=async{

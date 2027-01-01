@@ -5,6 +5,8 @@
 //! actions rather than rendering every row. Pipeline indicators stop at the first
 //! failed actor. Prices, actor states, and decision summaries are backend projections.
 
+#[path="snapshot_details.rs"] mod snapshot_details;
+
 use crate::control_parity::BorderedScrollArea as _;
 use crate::control_parity::BorderedTable as _;
 use crate::control_parity::FilledGrid as _;
@@ -54,6 +56,18 @@ pub struct WorkflowRow {
     pub end_state: String,
     /// Published ordered actor-stage results for the pipeline indicator.
     pub actors: Vec<WorkflowActor>,
+}
+
+/// Full terminal explanation in the same grid cell; full text remains available on hover.
+pub fn end_state_text(row:&WorkflowRow)->String {
+    if matches!(row.end_state.as_str(), "No Trade" | "Order Submitted" | "Strategy Error" | "Pending")
+        && row.outcome.contains(": ") {
+        return format!("{}: {}", row.end_state, row.outcome);
+    }
+    let Some(actor)=row.actors.last().filter(|actor|row.end_state!="In Progress" && !actor.value.is_empty()) else{return row.end_state.clone();};
+    let stage=match actor.name.as_str(){"RD"=>"Regime Discovery","MC"=>"Market Condition","TS"=>"Trade Selection","OC"=>"Order Composition","RM"=>"Risk Management",name=>name};
+    let reason=if actor.value.starts_with(stage){actor.value.clone()}else{format!("{stage}: {}",actor.value)};
+    format!("{}: {reason}",row.end_state)
 }
 
 /// Published actor-stage result used to paint the pipeline indicator.
@@ -115,6 +129,7 @@ pub enum StrategyTab {
 /// Strategy tab selection, graph cache, and deduplicated virtual history-page request state.
 #[derive(Default)]
 pub struct StrategyWorkspace {
+    recorded_details: snapshot_details::Cache,
     /// Selected strategy/trading page index or enum.
     pub tab: StrategyTab,
     /// Count of rows actually drawn in the most recent frame, used by virtualization checks.
@@ -540,6 +555,36 @@ impl StrategyWorkspace {
             action = Some(if details_open { 14 } else { 15 });
         }
         self.drawn_rows = 0;
+        if let Some(query_state)=&snapshot.snapshot_query_state {
+            if self.tab==StrategyTab::Details {
+                if let Some(detail)=&snapshot.snapshot_detail {
+                    self.recorded_details.update(detail,snapshot.snapshot_source_json.as_deref());
+                    details.draw_roots_inside(ui,&self.recorded_details.roots,catalog);
+                }else{egui::CentralPanel::default().show_inside(ui,|ui|{ui.label("Select an evaluation to load its recorded workflow details.");});}
+                return action;
+            }
+            egui::CentralPanel::default().show_inside(ui,|ui|{
+                ui.small(query_state);
+                egui::ScrollArea::vertical().show(ui,|ui|{
+                    if self.tab==StrategyTab::Summary {
+                        ui.label("The immutable source snapshot is loaded only on request; it contains the data recorded for this evaluation.");
+                        if ui.button("Load readonly strategy snapshot").clicked(){action=Some(16);}
+                        if let Some(source)=&snapshot.snapshot_source_json{
+                            if ui.button("Copy exact snapshot JSON").clicked(){ui.ctx().copy_text(source.clone());}
+                            let mut readonly=source.as_str();ui.add(egui::TextEdit::multiline(&mut readonly).code_editor().desired_rows(20));
+                        }
+                    } else {
+                        for row in &snapshot.snapshot_evaluations {
+                            self.drawn_rows+=1;
+                            if let Some(id)=crate::models::es_daily_snapshot::render(ui,row,chrono_tz::America::New_York){action=snapshot.snapshot_actions.get(&id).copied();}
+                            ui.separator();
+                        }
+                        if snapshot.has_more&&ui.button("Load older recorded evaluations").clicked(){action=Some(13);}
+                    }
+                });
+            });
+            return action;
+        }
         match self.tab {
             StrategyTab::Details => details.draw_inside(ui, snapshot, catalog),
             StrategyTab::Updates => {
@@ -579,7 +624,7 @@ impl StrategyWorkspace {
                                     .column(egui_extras::Column::initial(90.0).at_least(65.0))
                                     .column(egui_extras::Column::initial(85.0).at_least(65.0))
                                     .column(egui_extras::Column::initial(235.0).at_least(100.0))
-                                    .column(egui_extras::Column::initial(135.0).at_least(100.0))
+                                    .column(egui_extras::Column::initial(370.0).at_least(135.0))
                                     .header(24.0, |mut header| {
                                         for key in [
                                             strings::STRATEGY_DATE_TIME,
@@ -671,15 +716,18 @@ impl StrategyWorkspace {
                                                 });
                                             });
                                             table_row.col(|ui| {
-                                                let mut label = egui::RichText::new(&row.end_state);
+                                                let end_text=end_state_text(row);
+                                                let mut label = egui::RichText::new(&end_text);
                                                 match row.end_state.as_str() {
                                                     "No Trade" => label = label.color(pipeline_color("No Trade")),
-                                                    "Pipeline Failed" | "Invalid Result" | "Timed Out" | "Consistency Fault" => {
+                                                    "Strategy Error" | "Pipeline Failed" | "Invalid Result" | "Timed Out" | "Consistency Fault" => {
                                                         label = label.color(egui::Color32::RED);
                                                     }
+                                                    "Order Submitted" => label = label.color(egui::Color32::GREEN),
+                                                    "Pending" => label = label.color(egui::Color32::YELLOW),
                                                     _ => {}
                                                 }
-                                                ui.trading_label(label);
+                                                ui.add(crate::presentation::label_widget(label).truncate()).on_hover_text(&end_text);
                                             });
                                             if table_row.response().clicked() {
                                                 action = Some(row.action);
@@ -736,6 +784,7 @@ pub fn pipeline_color(state: &str) -> egui::Color32 {
         "Processing" => egui::Color32::YELLOW,
         "Continued" | "Continue" => egui::Color32::GREEN,
         "No Trade" => egui::Color32::from_rgb(90, 155, 255),
+        "Not Run" => egui::Color32::GRAY,
         _ => egui::Color32::RED,
     }
 }

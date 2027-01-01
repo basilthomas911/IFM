@@ -19,7 +19,8 @@ public sealed class FuturesEmaSignalEventProjector(IDbContextFactory dbFactory,
     IDurableReplayQueue durableReplayQueue, IEventSourceActorDbContext dbEventSource,
     ILogger<FuturesEmaSignalEventProjector> logger,
     EventProjectorReliabilityOptions? reliabilityOptions = null,
-    IPostgresEventTransaction? transactions = null)
+    IPostgresEventTransaction? transactions = null,TimeProvider? sourceClock=null,
+    IEnumerable<TomasAI.IFM.Domain.MarketData.Analytics.Shared.Common.IFuturesEmaSourceObserver>? sourceObservers=null)
     : ConventionalEventProjector<FuturesEmaSignalCommandActor>(durableReplayQueue, dbEventSource, logger, reliabilityOptions)
 {
     readonly ImmutableArray<EventProjectionDescriptor> descriptors =
@@ -30,6 +31,7 @@ public sealed class FuturesEmaSignalEventProjector(IDbContextFactory dbFactory,
             {
                 if (!string.Equals(dbFactory.MarketDataDb.ProviderName,"System.Data.Postgres",StringComparison.Ordinal)) await dbFactory.MarketDataDb.InsertFuturesEmaSignalAsync(e.FuturesEmaSignal).ConfigureAwait(false);
                 RegimeDiscoverySignalCacheAdapter.Publish(e.FuturesEmaSignal, e.FuturesEmaCheckpoint);
+                FuturesEmaSourcePublication.Publish(e,sourceObservers,sourceClock);
             }))
             .WithReadModelRebuild((source,token) => AcceptedSignalRebuild.MaterializeAsync(dbFactory,transactions,source,token))
     ];

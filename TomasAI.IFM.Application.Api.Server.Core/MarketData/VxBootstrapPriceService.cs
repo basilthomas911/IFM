@@ -6,18 +6,21 @@ using TomasAI.IFM.Application.Storage;
 using TomasAI.IFM.Domain.MarketData.Feed.Shared.FuturesMarketPrice.Events;
 using TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation;
 using TomasAI.IFM.Shared.MarketData.Contracts.Historical;
+using TomasAI.IFM.Shared.EventModelActor.Contracts;
+using TomasAI.IFM.Application.Api.Server.Core.HostedServices;
 
 namespace TomasAI.IFM.Application.Api.Server.Core.MarketData;
 
 /// <summary>Restores the last VX observation asynchronously; never turns historical estimates into live-feed evidence.</summary>
 public sealed class VxBootstrapPriceService(DatasetWorkerCurrentValues cache, DatasetDesiredSubscriptionRegistry subscriptions,
-    IDbContextFactory storage, IMarketDataHistoricalProvider historical, ILogger<VxBootstrapPriceService> logger, TimeProvider? timeProvider = null) : BackgroundService
+    IDbContextFactory storage, IMarketDataHistoricalProvider historical, ILogger<VxBootstrapPriceService> logger, TimeProvider? timeProvider = null,
+    IReplayBusinessScheduler? replayScheduler = null) : BackgroundService
 {
     readonly TimeProvider businessClock = timeProvider ?? TimeProvider.System;
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         DateTimeOffset retryAt = default;
-        while (!stoppingToken.IsCancellationRequested)
+        await BusinessServiceSchedule.RunAsync(nameof(VxBootstrapPriceService), TimeSpan.FromSeconds(1), businessClock, replayScheduler, async token =>
         {
             try
             {
@@ -28,7 +31,7 @@ public sealed class VxBootstrapPriceService(DatasetWorkerCurrentValues cache, Da
                     if (vx is not null && (!cache.TryGetLastTickPrice(vx.DomainContractId, out var current) || current.Trade is null))
                     {
                         retryAt = businessClock.GetUtcNow().AddMinutes(1);
-                        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+                        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
                         deadline.CancelAfter(TimeSpan.FromSeconds(30));
                         var seed = await LoadAsync(vx, date, deadline.Token).ConfigureAwait(false);
                         if (seed is { } value && cache.SeedBootstrapPrice(date, value.Price, value.Source))
@@ -37,10 +40,9 @@ public sealed class VxBootstrapPriceService(DatasetWorkerCurrentValues cache, Da
                     }
                 }
             }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
+            catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
             catch (Exception exception) { logger.LogWarning(exception, "VX bootstrap unavailable; live feed and recovery continue, retrying in one minute."); retryAt = businessClock.GetUtcNow().AddMinutes(1); }
-            await Task.Delay(TimeSpan.FromSeconds(1), stoppingToken).ConfigureAwait(false);
-        }
+        }, stoppingToken).ConfigureAwait(false);
     }
 
     async Task<(FuturesMarketPriceSnapshot Price, string Source)?> LoadAsync(DatasetSubscriptionContract vx, DateOnly date, CancellationToken token)

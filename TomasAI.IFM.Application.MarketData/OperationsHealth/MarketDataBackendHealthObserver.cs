@@ -5,11 +5,12 @@ using TomasAI.IFM.Application.MarketData.Databento.Resiliency;
 using TomasAI.IFM.Application.MarketData.MarketOutlook;
 using TomasAI.IFM.Domain.MarketData.Shared;
 using TomasAI.IFM.Shared.MarketData.Contracts.TickAggregation;
+using TomasAI.IFM.Shared.EventModelActor.Contracts;
 namespace TomasAI.IFM.Application.MarketData.OperationsHealth;
 /// <summary>Projects remote worker observations into the existing operations screen without owning recovery.</summary>
 public sealed class MarketDataBackendHealthObserver(IMarketDataApi api, MarketDataOperationsHealthService health,
     IMarketOutlookOperations outlook, IFuturesMarketSessionAuthority sessions, ITickAggregationEventPublisher publisher,
-    TimeProvider time, ILogger<MarketDataBackendHealthObserver> logger) : BackgroundService
+    TimeProvider time, ILogger<MarketDataBackendHealthObserver> logger,IReplayBusinessScheduler? replayScheduler=null) : BackgroundService
 {
     /// <summary>Captures a passive Host snapshot for an explicit Operations read.</summary>
     public async Task ObserveOnceAsync(CancellationToken token)
@@ -28,14 +29,13 @@ public sealed class MarketDataBackendHealthObserver(IMarketDataApi api, MarketDa
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        while (!stoppingToken.IsCancellationRequested)
+        await JoinedBusinessSchedule.RunAsync(nameof(MarketDataBackendHealthObserver),TimeSpan.FromSeconds(15),time,replayScheduler,async stoppingToken=>
         {
             try
             {
                 await ObserveOnceAsync(stoppingToken).ConfigureAwait(false);
             }
             catch (Exception error) when (!stoppingToken.IsCancellationRequested) { logger.LogWarning(error, "MarketData Host operations observation unavailable."); }
-            await Task.Delay(TimeSpan.FromSeconds(15), time, stoppingToken).ConfigureAwait(false);
-        }
+        },stoppingToken).ConfigureAwait(false);
     }
 }

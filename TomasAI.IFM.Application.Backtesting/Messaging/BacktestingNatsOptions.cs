@@ -13,13 +13,21 @@ public sealed class BacktestingNatsOptions : INatsProducerOptions, INatsConsumer
     INatsJetStreamProducerOptions, INatsJetStreamConsumerOptions, INatsRuntimeBinding
 {
     public const string DedicatedUrl = "nats://127.0.0.1:14222";
+    public const string IsolatedQualificationUrl = "nats://127.0.0.1:14223";
+    readonly string dedicatedUrl;
     readonly NatsConnectionManager connection;
     readonly ReplayTimeProvider clock;
     readonly ReplayCausalWorkRegistry? work;
 
     public BacktestingNatsOptions(ReplayGeneration generation, ReplayTimeProvider clock, NatsConnectionManager connection,
         ReplayCausalWorkRegistry? work = null)
+        : this(generation, clock, connection, work, DedicatedUrl) { }
+
+    public BacktestingNatsOptions(ReplayGeneration generation, ReplayTimeProvider clock, NatsConnectionManager connection,
+        ReplayCausalWorkRegistry? work, string dedicatedUrl)
     {
+        RequireDedicatedUrl(dedicatedUrl);
+        this.dedicatedUrl = dedicatedUrl;
         ArgumentNullException.ThrowIfNull(generation); ArgumentNullException.ThrowIfNull(clock); ArgumentNullException.ThrowIfNull(connection);
         if (generation != clock.Identity) throw new InvalidOperationException("REPLAY.GENERATION_FENCED");
         work?.RequireClock(clock);
@@ -32,8 +40,13 @@ public sealed class BacktestingNatsOptions : INatsProducerOptions, INatsConsumer
 
     public string Url
     {
-        get => DedicatedUrl;
-        set { if (!string.Equals(value, DedicatedUrl, StringComparison.Ordinal)) throw new InvalidOperationException("BACKTESTING.NATS_TARGET_CANNOT_CHANGE"); }
+        get => dedicatedUrl;
+        set { if (!string.Equals(value, dedicatedUrl, StringComparison.Ordinal)) throw new InvalidOperationException("BACKTESTING.NATS_TARGET_CANNOT_CHANGE"); }
+    }
+    public static void RequireDedicatedUrl(string? value)
+    {
+        if (value is not (DedicatedUrl or IsolatedQualificationUrl))
+            throw new InvalidOperationException("BACKTESTING.EXPLICIT_DEDICATED_NATS_TARGET_REQUIRED");
     }
     public string QueueGroup { get; set; } = "ifm-backtest-worker";
     public JsonSerializerOptions JsonSerializerOptions { get; set; } = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };

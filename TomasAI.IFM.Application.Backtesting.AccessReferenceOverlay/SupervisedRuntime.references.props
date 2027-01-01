@@ -1,0 +1,14 @@
+<Project>
+  <!-- W10 isolated candidate only. Requires new reference/cache qualification; frozen W04 remains unchanged. -->
+  <ItemGroup>
+    <Reference Remove="../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Api.Server.Core.dll;../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.Storage.dll;../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.Messaging.Nats.dll;../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Storage.dll;../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.MarketData.Rust.dll;../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Backtesting.Control.dll;../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Backtesting.Worker.dll;../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.dll" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)CoreInfraV2/Core.AccessReference.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)StorageInfraV2/Storage.AccessOverlay.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)MessagingInfraV2/Messaging.AccessOverlay.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)ApplicationStorageInfraV2/ApplicationStorage.AccessOverlay.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)ManagedNative/ManagedNative.AccessReference.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)NativeControl/NativeControl.AccessReference.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Worker/Worker.AccessReference.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Emulator/Emulator.AccessReference.csproj" />
+  </ItemGroup>
+</Project>

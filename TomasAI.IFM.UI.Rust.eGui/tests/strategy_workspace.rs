@@ -240,9 +240,28 @@ fn pipeline_circles_distinguish_no_trade_from_errors() {
     assert_eq!(pipeline_color("Processing"), Color32::YELLOW);
     assert_eq!(pipeline_color("Continued"), Color32::GREEN);
     assert_eq!(pipeline_color("No Trade"), Color32::from_rgb(90, 155, 255));
+    assert_eq!(pipeline_color("Not Run"), Color32::GRAY);
     for state in ["Stopped", "Failed", "Timed Out", "Cancelled"] {
         assert_eq!(pipeline_color(state), Color32::RED);
     }
+}
+
+#[test]
+fn resident_terminal_reason_uses_the_decisive_operator_and_pending_is_transient() {
+    use ifm_ui_egui::strategy_workspace::{WorkflowActor, WorkflowRow, end_state_text};
+    let row = WorkflowRow {
+        end_state: "No Trade".into(),
+        outcome: "TradeSelection: The actual entry setup did not qualify.".into(),
+        actors: vec![
+            WorkflowActor { name: "RD".into(), state: "Continued".into(), value: "Eligible".into() },
+            WorkflowActor { name: "MC".into(), state: "Continued".into(), value: "Eligible".into() },
+            WorkflowActor { name: "TS".into(), state: "No Trade".into(), value: "Actual selection reason".into() },
+        ],
+        ..Default::default()
+    };
+    assert_eq!(end_state_text(&row), "No Trade: TradeSelection: The actual entry setup did not qualify.");
+    let pending = WorkflowRow { end_state: "Pending".into(), outcome: "RiskManagement: Waiting for actual submission acceptance.".into(), ..row };
+    assert_eq!(end_state_text(&pending), "Pending: RiskManagement: Waiting for actual submission acceptance.");
 }
 
 

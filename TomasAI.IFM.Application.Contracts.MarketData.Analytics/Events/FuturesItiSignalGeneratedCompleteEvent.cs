@@ -32,6 +32,11 @@ public record FuturesItiSignalGeneratedCompleteEvent : ICompleteEvent<FuturesIti
     [Key(11)] public double VixFuturesPrice { get; init; }
     /// <summary>Deprecated compatibility field retained at its established MessagePack key.</summary>
     [Key(12)] public bool DeriveLongerPeriods { get; init; }
+    [Key(13)] public FuturesItiSourceCursor? SourceCursor { get; init; }
+    [Key(14)] public long JournalSequence { get; init; }
+    [Key(15)] public FuturesItiDeliveryOrigin StrategyDelivery { get; init; }
+    /// <summary>Original producer generation clock, distinct from source CreatedOn and transport ReceivedOn.</summary>
+    [Key(16)] public DateTime? GeneratedOnUtc { get; init; }
 
     [IgnoreMember] public string UserName => $"{Environment.UserDomainName}\\{Environment.UserName}";
     [IgnoreMember] public string EventName => GetType().Name;
@@ -41,6 +46,14 @@ public record FuturesItiSignalGeneratedCompleteEvent : ICompleteEvent<FuturesIti
     /// Parameterless constructor for MessagePack deserialization.
     /// </summary>
     public FuturesItiSignalGeneratedCompleteEvent() { }
+
+    // Preserve the established CLR constructor for already-built consumers.
+    public FuturesItiSignalGeneratedCompleteEvent(ActorSubject subject, FuturesItiSignalEntityId entityId,
+        Guid id, long eventId, Guid commandId, string aggregateId, string eventSource, DateTime receivedOn,
+        FuturesItiSignalV2ReadModel? futuresItiSignal, DateTime createdOn, string createdBy, double vixFuturesPrice,
+        bool deriveLongerPeriods, FuturesItiSourceCursor? sourceCursor, long journalSequence, FuturesItiDeliveryOrigin strategyDelivery)
+        : this(subject, entityId, id, eventId, commandId, aggregateId, eventSource, receivedOn, futuresItiSignal,
+            createdOn, createdBy, vixFuturesPrice, deriveLongerPeriods, sourceCursor, journalSequence, strategyDelivery, null) { }
 
     /// <summary>
     /// MessagePack constructor used for deserialization.
@@ -59,7 +72,9 @@ public record FuturesItiSignalGeneratedCompleteEvent : ICompleteEvent<FuturesIti
         DateTime createdOn,
         string createdBy,
         double vixFuturesPrice,
-        bool deriveLongerPeriods)
+        bool deriveLongerPeriods,
+        FuturesItiSourceCursor? sourceCursor = null,
+        long journalSequence = 0,FuturesItiDeliveryOrigin strategyDelivery=FuturesItiDeliveryOrigin.Unknown,DateTime? generatedOnUtc=null)
     {
         Subject = subject;
         EntityId = entityId;
@@ -74,5 +89,9 @@ public record FuturesItiSignalGeneratedCompleteEvent : ICompleteEvent<FuturesIti
         CreatedBy = createdBy ?? string.Empty;
         VixFuturesPrice = vixFuturesPrice;
         DeriveLongerPeriods = deriveLongerPeriods;
+        SourceCursor = sourceCursor;
+        JournalSequence = journalSequence;
+        StrategyDelivery = strategyDelivery;
+        GeneratedOnUtc = generatedOnUtc;
     }
 }

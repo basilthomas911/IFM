@@ -12,7 +12,8 @@ namespace TomasAI.IFM.Application.Backtesting.Replay;
 
 public sealed record ReplayWarmupBarSource(string Dataset, string SourceSha256, string PreparedPath,
     long PreparedLength, string PreparedSha256, string Contract, string ProviderSymbol, uint Instrument,
-    ushort Publisher, DateTimeOffset CoverageStartUtc, DateTimeOffset CoverageExclusiveEndUtc, int OriginalBarSeconds = 60);
+    ushort Publisher, DateTimeOffset CoverageStartUtc, DateTimeOffset CoverageExclusiveEndUtc, int OriginalBarSeconds = 60,
+    long? MinimumPriceIncrementNanounits = null);
 
 /// <summary>Immutable original second/minute OHLCV for seed preparation only. It exposes
 /// no executable quote or tick interface. Completed bars have no captured receive
@@ -49,7 +50,8 @@ public sealed class ReplayWarmupBarArchive
         var first = archives[0].Source;
         var sources = archives.SelectMany(a => a.Sources).ToArray();
         if (sources.Length > 8 || sources.Any(s => s.Contract != first.Contract || s.Dataset != first.Dataset
-            || s.ProviderSymbol != first.ProviderSymbol || s.Instrument != first.Instrument || s.Publisher != first.Publisher))
+            || s.ProviderSymbol != first.ProviderSymbol || s.Instrument != first.Instrument || s.Publisher != first.Publisher
+            || Tick(s) != Tick(first)))
             throw new InvalidDataException("REPLAY.WARMUP_MERGE_IDENTITY_MISMATCH");
         SortedDictionary<DateTimeOffset, HistoricalProviderRecord> minutes = [], seconds = [];
         foreach (var archive in archives)
@@ -85,14 +87,17 @@ public sealed class ReplayWarmupBarArchive
         ReplayTimeProvider clock, CancellationToken physicalCancellation)
     {
         ArgumentNullException.ThrowIfNull(source); ArgumentNullException.ThrowIfNull(clock);
-        if (source.Dataset != "GLBX.MDP3" || !Hash(source.SourceSha256) || source.PreparedLength is < 8 or > 256 * 1024 * 1024
+        var es = source.Dataset == "GLBX.MDP3" && source.Contract?.StartsWith("ES", StringComparison.Ordinal) == true;
+        var vx = source.Dataset == "XCBF.PITCH" && source.Contract?.StartsWith("VX", StringComparison.Ordinal) == true;
+        var tick = Tick(source);
+        if (!(es || vx) || tick <= 0 || es && tick != 250_000_000 || !Hash(source.SourceSha256) || source.PreparedLength is < 8 or > 256 * 1024 * 1024
             || source.Instrument == 0 || source.Publisher == 0 || string.IsNullOrWhiteSpace(source.Contract)
-            || source.Contract.Length != 10 || !source.Contract.StartsWith("ES", StringComparison.Ordinal)
+            || source.Contract.Length != 10 || !DateOnly.TryParseExact(source.Contract[2..], "yyyyMMdd", out _)
             || string.IsNullOrWhiteSpace(source.ProviderSymbol) || source.CoverageStartUtc.Offset != TimeSpan.Zero
             || source.CoverageExclusiveEndUtc.Offset != TimeSpan.Zero || source.CoverageStartUtc >= source.CoverageExclusiveEndUtc
             || source.OriginalBarSeconds is not (1 or 60) || source.CoverageStartUtc.UtcTicks % TimeSpan.TicksPerMinute != 0
             || source.CoverageExclusiveEndUtc.UtcTicks % TimeSpan.TicksPerMinute != 0)
-            throw new ArgumentException("A frozen ES minute-bar source with explicit coverage is required.");
+            throw new ArgumentException("A frozen ES/GLBX or VX/XCBF bar source with explicit coverage and economics is required.");
         await using var archive = await VerifiedReplayArchive.OpenAsync(source.PreparedPath, source.PreparedLength,
             source.PreparedSha256, physicalCancellation).ConfigureAwait(false);
         var minutes = new SortedDictionary<DateTimeOffset, HistoricalProviderRecord>(); int rows = 0;
@@ -114,7 +119,7 @@ public sealed class ReplayWarmupBarArchive
                 throw new InvalidDataException("REPLAY.WARMUP_BAR_OUTSIDE_FROZEN_COVERAGE");
             long open = Integer(json, "open"), high = Integer(json, "high"), low = Integer(json, "low"), close = Integer(json, "close"), volume = Integer(json, "volume");
             if (low <= 0 || low > Math.Min(open, close) || high < Math.Max(open, close) || low > high || volume < 0
-                || new[] { open, high, low, close }.Any(v => v == long.MaxValue || v % 250_000_000 != 0))
+                || new[] { open, high, low, close }.Any(v => v == long.MaxValue || v % tick != 0))
                 throw new InvalidDataException("REPLAY.WARMUP_BAR_ECONOMICS_INVALID");
             var record = new HistoricalProviderRecord { Kind = HistoricalProviderRecordKind.Ohlcv, Symbol = source.ProviderSymbol,
                 InstrumentId = source.Instrument.ToString(CultureInfo.InvariantCulture), PublisherId = source.Publisher.ToString(CultureInfo.InvariantCulture),
@@ -207,6 +212,8 @@ public sealed class ReplayWarmupBarArchive
         return result.ToArray();
     }
 
+    static long Tick(ReplayWarmupBarSource source) => source.MinimumPriceIncrementNanounits
+        ?? (source.Dataset == "GLBX.MDP3" && source.Contract?.StartsWith("ES", StringComparison.Ordinal) == true ? 250_000_000 : 0);
     static bool Hash(string value) => value is { Length: 64 } && value.All(char.IsAsciiHexDigitLower);
     static long Integer(JsonElement row, string name)
     {

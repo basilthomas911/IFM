@@ -17,6 +17,7 @@ public interface IEsDailyStrategySessionCommandContext : ICommandActorContext<Es
     IEventProjector<EsDailyStrategySessionCommandActor> EventProjector { get; }
     IEventSourceActorStateRepository<EsDailySessionCommandState> StateRepository { get; }
     IEsDailyNativeDetector Detector { get; }
+    EsDailySourceFactStore? SourceFacts => null;
     IEsDailySessionAdmission Admission { get; }
 }
 
@@ -28,6 +29,7 @@ public sealed class EsDailyStrategySessionCommandContext(IActorSupervisor superv
     public IDurableReplayQueue DurableReplayQueue => Container.Resolve<IDurableReplayQueue>();
     public IEventProjector<EsDailyStrategySessionCommandActor> EventProjector => Container.Resolve<IEventProjector<EsDailyStrategySessionCommandActor>>();
     public IEventSourceActorStateRepository<EsDailySessionCommandState> StateRepository => Container.Resolve<IEventSourceActorStateRepository<EsDailySessionCommandState>>();
+    public EsDailySourceFactStore SourceFacts => Container.Resolve<EsDailySourceFactStore>();
     public IEsDailyNativeDetector Detector => Container.Resolve<IEsDailyNativeDetector>();
     public IEsDailySessionAdmission Admission => Container.Resolve<IEsDailySessionAdmission>();
 }

@@ -83,7 +83,7 @@ public sealed class EsDailyCapacitySettlementService(IEventSourceActorDbContext 
         if (released is not { ClosedUnits: 1 } || released.OrderId != close.PositionId.Trade.OrderId
             || released.FundId != trade.Id.FundId || released.ClosingExecutionId != execution.ExecutionAttemptId
             || released.SourceCommandId != changed.CommandId) return false;
-        if (broker.Environment != Application.TradeBroker.Contracts.BrokerEnvironment.Emulator || broker.AccountAlias != session.Activation.AccountAlias) return false;
+        if (broker.Environment != global::TomasAI.IFM.Application.TradeBroker.Contracts.BrokerEnvironment.Emulator || broker.AccountAlias != session.Activation.AccountAlias) return false;
         var account = await broker.GetAccountSnapshotAsync(token).ConfigureAwait(false);
         return account.Complete && !account.Positions.Any(value => value.SignedQuantity != 0 && value.ContractId.StartsWith("ES", StringComparison.Ordinal));
     }

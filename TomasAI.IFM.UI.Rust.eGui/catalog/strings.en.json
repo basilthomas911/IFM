@@ -590,7 +590,7 @@
     "catalog_field_Choices": "Choices",
     "catalog_field_Unit": "Unit",
     "strategy_date_time": "Date/Time",
-    "strategy_signal_event": "Futures ITI Signal Event",
+    "strategy_signal_event": "Strategy Event",
     "strategy_trend_type": "Trend Type",
     "strategy_pipeline_state": "Pipeline State",
     "strategy_end_state": "Workflow End State"

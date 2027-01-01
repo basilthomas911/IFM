@@ -49,14 +49,22 @@ public sealed record EsDailyIndicatorEvidence
 }
 
 [MessagePackObject]
+[MessagePackFormatter(typeof(TomasAI.IFM.Framework.Serialization.NullableTailArrayFormatter<EsDailySourceFrame>), 5)]
 public sealed record EsDailySourceFrame([property: Key(0)] long Ordinal, [property: Key(1)] long EventNs,
-    [property: Key(2)] decimal Price, [property: Key(3)] long Size, [property: Key(4)] EsDailyIndicatorEvidence Indicators);
+    [property: Key(2)] decimal Price, [property: Key(3)] long Size, [property: Key(4)] EsDailyIndicatorEvidence Indicators)
+{
+    [Key(5)] public long? OriginalSourceOrdinal { get; init; }
+    /// <summary>Original native raw-source receipt cut, not wall-clock detector publication time.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    [Key(6)] public long? ObservationAvailableNs {get;init;}
+}
 
 [MessagePackObject]
 public sealed record EsDailyGuardInput([property: Key(0)] double AtrRatio, [property: Key(1)] double ReversalEfficiency,
     [property: Key(2)] double VwapDistanceT, [property: Key(3)] double RthReturnT);
 
 [MessagePackObject]
+[MessagePackFormatter(typeof(TomasAI.IFM.Framework.Serialization.NullableTailArrayFormatter<EsDailyWaveCheckpoint>), 13)]
 public sealed record EsDailyWaveCheckpoint
 {
     [Key(0)] public int Direction { get; init; }
@@ -72,6 +80,13 @@ public sealed record EsDailyWaveCheckpoint
     [Key(10)] public decimal MinimumSinceDc { get; init; }
     [Key(11)] public EsDailyGuardInput? GuardInput { get; init; }
     [Key(12)] public double? First15DownsideT { get; init; }
+    [Key(13)] public EsDailySourceTuple? First15Crossing { get; init; }
+    [Key(14)] public EsDailySourceTuple? First25Crossing { get; init; }
+    [Key(15)] public EsDailySourceTuple? FirstHalfCrossing { get; init; }
+    [Key(16)] public EsDailySourceTuple? FirstExtension { get; init; }
+    [Key(17)] public EsDailySourceTuple? Replacement { get; init; }
+    [Key(18)] public EsDailySourceTuple? DcSourceTuple { get; init; }
+    [Key(19)] public bool? SourceFactsCompleteSinceDc { get; init; }
 }
 
 [MessagePackObject]
@@ -171,6 +186,8 @@ public sealed record EsDailySessionDefinition
     [Key(29)] public long NativeOperationsPruned { get; init; }
     [Key(30)] public EsDailyArchiveProvenance? ArchiveImport { get; init; }
     [Key(31)] public EsDailyInputRecovery? InputRecovery { get; init; }
+    /// <summary>Immutable declared source-calibration identity for an opted-in fact-only journal.</summary>
+    [Key(32)] public string? NativeFactCalibrationReceiptSha256 { get; init; }
 }
 
 /// <summary>Event-sourced recovery of input qualification; original snapshots and source frames remain immutable.</summary>
@@ -218,6 +235,10 @@ public sealed record ObserveEsDailyFramesCommand : ICommand<EsDailySessionEntity
     [Key(10)] public bool VerifiedEpochStart { get; init; }
     /// <summary>Live-only recovery; source admission retains all original identity and indicator-proof checks.</summary>
     [Key(11)] public bool AllowInputRecovery { get; init; }
+    /// <summary>Explicit capture-only raw source calculation; never authorizes an entry.</summary>
+    [Key(12)] public bool FactsOnly { get; init; }
+    /// <summary>Identity of the separately declared immutable detector-calibration input.</summary>
+    [Key(13)] public string? FactCalibrationReceiptSha256 { get; init; }
     [IgnoreMember] public string CommandName => nameof(ObserveEsDailyFramesCommand);
     [IgnoreMember] public string StreamId => Subject.StreamId;
     [IgnoreMember] public string EventSource => Actor;
@@ -246,3 +267,4 @@ public sealed record EsDailySessionStateSnapshottedEvent : IEvent<EsDailySession
     [IgnoreMember] public string EventName => nameof(EsDailySessionStateSnapshottedEvent);
     [IgnoreMember] public EventType EventType => EventType.DomainEvent;
 }
+

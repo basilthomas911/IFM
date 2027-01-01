@@ -18,7 +18,7 @@ public sealed class Black76ComposerPricer : IFuturesOptionComposerPricer
         ArgumentNullException.ThrowIfNull(instrument);
         if (instrument.Pricing is null || instrument.Underlying is null || instrument.Strike is null || instrument.IsCall is null)
             throw new CompositionException("OC.PRICING.REFERENCE_UNAVAILABLE");
-        var priced = Application.MarketData.Pricing.Black76PricingModel.Calculate(CompositionSnapshotAdapter.To(instrument.Pricing), CompositionSnapshotAdapter.To(instrument.Underlying), CompositionSnapshotAdapter.To(instrument.Quote), instrument.Strike.Value, instrument.IsCall.Value, at);
+        var priced = global::TomasAI.IFM.Application.MarketData.Pricing.Black76PricingModel.Calculate(CompositionSnapshotAdapter.To(instrument.Pricing), CompositionSnapshotAdapter.To(instrument.Underlying), CompositionSnapshotAdapter.To(instrument.Quote), instrument.Strike.Value, instrument.IsCall.Value, at);
         if (priced.Failure is { } failure)
             throw new CompositionException("OC.PRICING." + failure.Code);
         var p = priced.Value ?? throw new CompositionException("OC.PRICING.GREEKS_CALCULATION_FAILED");

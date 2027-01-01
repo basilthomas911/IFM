@@ -17,7 +17,8 @@ namespace TomasAI.IFM.Domain.MarketData.Analytics.FuturesAtrSignal.Command.Event
 public sealed class FuturesAtrSignalEventProjector(
     IDbContextFactory dbFactory, IDurableReplayQueue durableReplayQueue,
     IEventSourceActorDbContext dbEventSource, ILogger<FuturesAtrSignalEventProjector> logger, EventProjectorReliabilityOptions? reliabilityOptions = null,
-    IPostgresEventTransaction? transactions = null, TimeProvider? timeProvider = null)
+    IPostgresEventTransaction? transactions = null, TimeProvider? timeProvider = null,
+    IEnumerable<TomasAI.IFM.Domain.MarketData.Analytics.Shared.Common.IFuturesAtrSourceObserver>? sourceObservers=null)
     : ConventionalEventProjector<FuturesAtrSignalCommandActor>(durableReplayQueue, dbEventSource, logger, reliabilityOptions)
 {
     readonly ImmutableArray<EventProjectionDescriptor> _descriptors =
@@ -25,7 +26,8 @@ public sealed class FuturesAtrSignalEventProjector(
         Describe<FuturesAtrSignalGeneratedEvent, FuturesAtrSignalGeneratedCompleteEvent, FuturesAtrSignalGeneratedFailEvent, FuturesAtrSignalEntityId>(
             (Func<FuturesAtrSignalGeneratedEvent, Task>)(async e => { if (!string.Equals(dbFactory.MarketDataDb.ProviderName,"System.Data.Postgres",StringComparison.Ordinal)) {
 await dbFactory.MarketDataDb.InsertFuturesAtrSignalAsync(e.FuturesAtrSignal).ConfigureAwait(false);}
-RegimeDiscoverySignalCacheAdapter.Publish(e.FuturesAtrSignal, timeProvider); }))
+RegimeDiscoverySignalCacheAdapter.Publish(e.FuturesAtrSignal, timeProvider);
+FuturesAtrSourcePublication.Publish(e,sourceObservers,timeProvider); }))
             .WithReadModelRebuild((source,token) => AcceptedSignalRebuild.MaterializeAsync(dbFactory,transactions,source,token)),
         Describe<FuturesAtrDailySignalGeneratedEvent, FuturesAtrDailySignalGeneratedCompleteEvent, FuturesAtrDailySignalGeneratedFailEvent, FuturesAtrDailySignalEntityId>(
             (Func<FuturesAtrDailySignalGeneratedEvent, Task>)(async e => { if (!string.Equals(dbFactory.MarketDataDb.ProviderName,"System.Data.Postgres",StringComparison.Ordinal)) {

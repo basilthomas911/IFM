@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(QualificationPackage)' == ''">
+    <ProjectReference Include="../../../TomasAI.IFM.Application.Backtesting.Control/TomasAI.IFM.Application.Backtesting.Control.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(QualificationPackage)' != ''">
+    <Reference Include="$(QualificationPackage)/*.dll" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+</Project>

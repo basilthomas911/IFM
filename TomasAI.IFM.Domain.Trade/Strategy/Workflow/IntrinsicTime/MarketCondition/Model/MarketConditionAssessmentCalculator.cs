@@ -15,12 +15,9 @@ public sealed class MarketConditionAssessmentCalculator(IMarketSessionCalendar? 
 
     internal static bool HasTrustworthyMetadata(AssessmentObservation observation, DateTime evaluatedAtUtc, int skewSeconds)
     {
-        var latest = evaluatedAtUtc.AddSeconds(skewSeconds);
-        return observation.Sequence >= 0
-            && MarketConditionAssessmentContracts.Utc(observation.ObservedAtUtc)
+        return MarketConditionAssessmentContracts.Utc(observation.ObservedAtUtc)
             && MarketConditionAssessmentContracts.Utc(observation.ReceivedAtUtc)
-            && observation.ObservedAtUtc <= latest && observation.ReceivedAtUtc <= latest
-            && observation.ReceivedAtUtc >= observation.ObservedAtUtc.AddSeconds(-skewSeconds);
+            && DailyFuturesMarketMath.MetadataTrustworthy(observation.ObservedAtUtc.Ticks,observation.ReceivedAtUtc.Ticks,evaluatedAtUtc.Ticks,(decimal)skewSeconds*TimeSpan.TicksPerSecond,observation.Sequence);
     }
     public MarketConditionAssessmentResult Calculate(ExecuteMarketConditionAssessmentCommand command, MarketConditionAssessmentSnapshot snapshot, Guid resultId)
         => CalculateCore(command, snapshot, resultId, false);

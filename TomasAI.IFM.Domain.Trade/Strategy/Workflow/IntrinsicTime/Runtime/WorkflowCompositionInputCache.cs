@@ -149,7 +149,7 @@ public sealed class WorkflowCompositionInputCache(IMarketDataApi market, ICompos
         {
             var bias = selected.Bias == "Balanced" ? "Neutral" : selected.Bias;
             var horizon = view.TriggerEvent.EntityId.TimePeriod.ToString();
-            var scope = Application.MarketData.OptionChainCache.StrategyOptionChainScope.Key(cached.ParameterSetId, cached.Version, valueDate, bias, horizon);
+            var scope = global::TomasAI.IFM.Application.MarketData.OptionChainCache.StrategyOptionChainScope.Key(cached.ParameterSetId, cached.Version, valueDate, bias, horizon);
             return CompositionPreparationService.CaptureCached(key, market.OptionChainCache,
                 new(scope, Guid.Empty, valueDate, horizon, deadline, cached.MaximumQuoteAgeMilliseconds, cached.MaximumQuoteSkewMilliseconds)
                 { ConfigurationDigest = cached.ConfigurationDigest, StrategyDefinitionId = selected.StructureKey.Id,

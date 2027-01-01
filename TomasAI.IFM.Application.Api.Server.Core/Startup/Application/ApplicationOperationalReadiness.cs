@@ -15,7 +15,8 @@ public interface IApplicationOperationalReadiness
 public sealed class ApplicationOperationalReadiness(IMarketDataApi market, IIndicatorHealthReader indicators,
     IFuturesMarketSessionAuthority sessions, ApplicationStartupOptions options, TimeProvider clock,
     ILogger<ApplicationOperationalReadiness> logger, TradeFeedRecoveryStartupService? tradeFeeds = null,
-    RequiredFuturesContractSet? requiredContracts = null, TomasAI.IFM.Shared.Time.PhysicalTime? physicalTime = null) : IApplicationOperationalReadiness
+    RequiredFuturesContractSet? requiredContracts = null, TomasAI.IFM.Shared.Time.PhysicalTime? physicalTime = null,
+    TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy? workload = null) : IApplicationOperationalReadiness
 {
     readonly TimeProvider physicalClock = PhysicalClock(physicalTime);
     static TimeProvider PhysicalClock(TomasAI.IFM.Shared.Time.PhysicalTime? time)
@@ -60,7 +61,7 @@ public sealed class ApplicationOperationalReadiness(IMarketDataApi market, IIndi
                 }
                 if (requiredContracts?.IsReplayEsDaily == true && clock is not TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity)
                     throw new InvalidOperationException("REPLAY.CONTRACT_SCOPE.REQUIRES_FRAME_CLOCK");
-                missing = Missing(backend, rows, session.ActiveValueDate.Value, FuturesItiOrderedIngress.AllowsEntries, requiredContracts);
+                missing = Missing(backend, rows, session.ActiveValueDate.Value, FuturesItiOrderedIngress.AllowsEntries, requiredContracts,workload);
                 var restored = tradeFeeds?.Current;
                 if (tradeFeeds is not null && (restored is null || !restored.Restored || restored.ValueDate != session.ActiveValueDate.Value))
                     missing = [.. missing, "Saved trade feed subscriptions not restored"];
@@ -83,14 +84,17 @@ public sealed class ApplicationOperationalReadiness(IMarketDataApi market, IIndi
     }
 
     internal static string[] Missing(MarketDataBackendStatus backend, IndicatorHealthEntry[] indicators, DateOnly date, bool orderedReady,
-        RequiredFuturesContractSet? requiredContracts = null)
+        RequiredFuturesContractSet? requiredContracts = null,TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy? workload = null)
     {
         var missing = new List<string>();
         if (!backend.Ready || backend.ValueDate != date) missing.Add("MarketData Host/session");
         var esOnly = requiredContracts?.IsReplayEsDaily == true;
         if (esOnly && backend.RecoveryOwnership != MarketDataRecoveryOwnership.FileReplay)
             missing.Add("ES/Daily historical scope requires FileReplay ownership");
+        var includesOptions=(workload??TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full).IncludesOptions;
+        if(!includesOptions&&backend.Datasets.Any(item=>item.Role=="Options"&&item.Running))missing.Add("Options owner is outside the explicit Daily futures workload");
         var datasets = esOnly ? new[] { ("Futures", "GLBX.MDP3") }
+            : !includesOptions ? new[] {("Futures","GLBX.MDP3"),("Futures","XCBF.PITCH")}
             : new[] { ("Futures", "GLBX.MDP3"), ("Futures", "XCBF.PITCH"), ("Options", "GLBX.MDP3") };
         foreach (var (role, dataset) in datasets)
             if (!backend.Datasets.Any(item => item.Role == role && item.Dataset == dataset && item.Running && item.Healthy && item.ValueDate == date))

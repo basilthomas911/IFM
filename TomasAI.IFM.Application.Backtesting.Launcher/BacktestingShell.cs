@@ -13,7 +13,7 @@ internal static class BacktestingShell
         var workspace = RequiredPath(json, "Workspace");
         var state = RequiredPath(json, "StateRoot");
         var ui = RequiredPath(json, "UiExecutablePath");
-        if (json.GetProperty("Version").GetInt32() != 1 || string.Equals(Path.TrimEndingDirectorySeparator(state), Path.TrimEndingDirectorySeparator(workspace), StringComparison.OrdinalIgnoreCase) || state.StartsWith(Path.TrimEndingDirectorySeparator(workspace) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+        if (!AllowsProfile(json) || string.Equals(Path.TrimEndingDirectorySeparator(state), Path.TrimEndingDirectorySeparator(workspace), StringComparison.OrdinalIgnoreCase) || state.StartsWith(Path.TrimEndingDirectorySeparator(workspace) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("BACKTEST.SHELL.CONFIGURATION_INVALID");
         if (!File.Exists(ui) || !File.Exists(arguments[2])) throw new FileNotFoundException("Prepared shell executables are missing.");
         var start = new ProcessStartInfo(ui) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(ui)! };
@@ -42,6 +42,13 @@ internal static class BacktestingShell
         using var child = Process.Start(start) ?? throw new InvalidOperationException("BACKTEST.SHELL.UI_START_FAILED");
         await child.WaitForExitAsync();
         return child.ExitCode;
+    }
+
+    internal static bool AllowsProfile(JsonElement json)
+    {
+        var version = json.GetProperty("Version").GetInt32();
+        var profile = json.TryGetProperty("ExecutionProfile", out var selected) ? selected.GetString() : "LegacyWorker";
+        return version == 1 && profile == "LegacyWorker" || version == 2 && profile == "ResidentInMemory";
     }
 
     static string RequiredPath(JsonElement json, string key)

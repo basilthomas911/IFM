@@ -1,0 +1,43 @@
+# Research–IBKR application backtest costs
+
+Status: **all twelve research-derived application cases are qualified** through the same C# workflow, single actor and emulator: profit, loss and genuine No Trade for each of the four strategies. Their reusable configurations, prepared inputs, results and comparisons are saved in the backtesting database. Strict normal-store readback verifies all twelve latest case revisions. Development remains stopped and protected baselines remain unchanged.
+
+## Frozen profile
+
+`Research.IBKR.LegacyDateFees.OneTickPerSide.SeparateCost.v1` preserves the research schedule: modeled all-in fees of $2.25 per executed contract-side before 2026-07-01, then $2.24; one ES tick of modeled slippage on each executed side. With tick size 0.25 and $50 per point, modeled slippage is $12.50 per side. A completed one-contract trade therefore costs $29.50 or $29.48. These are frozen historical research assumptions, not refreshed broker quotes.
+
+The explicit `ResearchCostProfileVersion` and `ResearchSessionDate` are saved financial settings. The per-side commission must match that date; `SlippageTicks` remains zero because that existing emulator setting embeds adverse slippage beyond the actual ask/bid. This profile keeps actual original quote-based fill prices and limit enforcement, and records the separate $12.50 allowance instead. It does not force a research price into an actual emulator fill, so observed entry/exit price differences remain reportable.
+
+## Financial processing
+
+Each confirmed commission observation retains the actual modeled broker fee in `Commission` and carries separately named `ModeledExecutionCostUsd` and `ModeledExecutionCostProfile` fields. The emulator subtracts each amount once per executed quantity; there is no charge for an unfilled order or a No Trade decision. Pending order reserves include both amounts once. The existing asynchronous fill-accounting owner posts a distinct `ModeledExecutionCost` transaction (numeric kind 13), debiting Expense and crediting Cash. It does not relabel the allowance as broker commission or alter actual fill prices. The fresh prepared book must include that explicit confirmed-movement posting rule.
+
+The new cost facts survive the normal BrokerOrder event MessagePack codec and fill evidence. Older arrays default to zero modeled expense. Default/null fields remain omitted from legacy JSON compatibility serialization; normal observation hashes retain their original form when these fields are absent and include the new financial facts when present. Original retained records must not be repriced.
+
+## Risk, protection and results
+
+The stop-risk profile uses the same date-effective round-trip fee ($4.50/$4.48) and two-tick round-trip execution allowance. Morning Bull's prepared selected-protection recipe must declare the full $29.50/$29.48, the exact cost-profile identity and an explicit price basis. Cold admission rejects the old $2 synthetic protection profile when Research–IBKR is selected. The cost-covered floor is calculated from these locked terms, separately from the locked threshold and exponential tightening.
+
+Morning Bear's opening marked-cost convention includes its per-contract fee plus the separate execution allowance, matching the research half-round-trip cost convention. Other strategy signal and entry rules are unchanged. Cash and financial reconciliation include the separate expense; gross PnL and broker commissions remain separately identifiable. The shared result controls expose gross, fees, modeled execution cost and net. Every comparison must identify actual fills and the research reference price basis rather than assume exact price parity from matching cost parameters alone.
+
+## Reusable cases and qualification
+
+Each date/contract must use its matching prepared financial setup. The current normal graph creator binds that setup at cold startup; changing date requires explicit cold activation, while repeat runs of the same configuration reuse resident actors with isolated fresh financial state. Preparation, cost-profile selection and comparisons belong in saved case configuration; there is no per-tick lookup, recalibration or new SQL on the strategy hot path.
+
+Focused qualification: **31 passed, zero failed**, covering the fee boundary, buy/sell quote-limit preservation, once-only cash costs, retry/reload, conflicting retained profile rejection, distinct balanced expense journals, normal event-codec roundtrip, legacy missing-field/hash behavior and explicit versioned Research–IBKR recipe/date validation. The original synthetic recipe still requires $2 round-trip commission; the new `ResearchSimulation.ResearchIbkrPolicy.v1` requires the saved Research–IBKR profile, session date and applicable $4.50/$4.48 fees. Evidence: `research-ibkr-12case-v1/financial-cost-final-qualification.json` and `financial-focused-tests/results/research-costs-schema-qualified.trx` under the working evidence directory.
+
+The cold Portfolio schema now admits permanent transaction kind 13. Its migration updates only the two known posting-rule/transaction kind constraints from the old 1–12 range to 1–13; unexpected definitions are rejected. PostgreSQL qualification confirmed kind 13 is accepted, kinds 0/14 remain rejected, unrelated checks remain unchanged and a second pass is idempotent. This focused DDL test was rolled back, retaining the original failed namespace and all its records.
+
+The current V13/V14 package passed both existing scoped admission cuts in fresh V13 namespaces: durable accepted close pending fill and already-filled close with acknowledgment lost. Both recovered to flat through the existing financial owner without a new submission or strategy replay, retired the grant and joined normal services. The current receipt is `admission-v13/qualified-ram-recovery-receipt.json`, financial package identity `7ec5902053fd2ac30c8461e4077a40fdeffbe39bb0d7890356667ec4f4be26ff`. V14 changes UI presentation while retaining these same 19 financial module bytes. The V13 compatible Worker additionally fixes cold financial authoring to retain the exact published V1/V2 catalog keys; 39 combined financial/recipe/catalog tests pass. Seven separate cold-reader contract tests qualify the strategy-specific protection interpretation without changing financial execution.
+
+Historical V12 evidence remains preserved at `admission-v12-retry1/qualified-ram-recovery-receipt.json`, identity `70723f9d55b823bf3f12890570e5b4b0bea3b8e2d587066dbb3ec459f58dfa95`; it is not the current package receipt. Both admission fixture generations deliberately retain their original $2 costs. They do not replace actual Research–IBKR profit/loss/No Trade case qualification. **Complete twelve-case qualification PASSED:** strict read-only normal-store readback confirms twelve latest definitions, twelve typed prepared inputs and twelve matching completed, released, audit-complete saved runs and comparisons. The module roster preserves the existing 25 Core, three Worker and eight Storage access hooks. Full crash recovery remains deferred.
+
+Related: [core financial principles](IFM-Core-Financial-Principles-v1.md), [broker rules](IFM-Broker-Contract-Capital-and-Paper-Trading-Rules-v1.md), and [binary audit persistence](ES-Daily-Binary-Audit-Persistence-v1.md).
+
+## Completed twelve-case evidence
+
+The final [read-only database proof](C:/Users/basil/Documents/Codex/2026-12-14/i-x20/research-ibkr-12case-v1/final-twelve-readback-v1/readback-proof.json) and [comparison report](C:/Users/basil/Documents/Codex/2026-12-14/i-x20/research-ibkr-12case-v1/final-twelve-readback-v1/summary.md) preserve every current case/profile revision, original research source SHA-256, prepared payload commitment, actual Run/generation and financial/UI evidence. PostgreSQL enforced read-only mode for reporting; no replay or financial command was used to consolidate the results.
+
+All four No Trade cases have zero orders, fills and costs. The eight traded cases retain actual quote-based fills, applicable per-side fees and separate $25.00 round-trip modeled execution expense; price differences from raw-trade research remain visible. The final April 2 Afternoon Bull Fade loss uses $2.25 per side: gross −$337.50, fees $4.50, modeled expense $25.00, net −$367.00 versus research −$354.50. The earlier October liquidity-limited and March pressure-rejected attempts remain preserved as No Trade evidence and are not counted as completed losing lifecycles. These twelve isolated one-contract examples are not a combined portfolio performance claim.
+
+This qualification does not authorize Development startup, legacy-route removal or full crash recovery.

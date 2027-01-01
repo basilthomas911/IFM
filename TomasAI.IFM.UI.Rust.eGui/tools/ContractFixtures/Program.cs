@@ -29,6 +29,14 @@ using TomasAI.IFM.Shared.StatusConsole.ViewModels;
 using TomasAI.IFM.Domain.MarketData.Shared.Commands;
 using TomasAI.IFM.Domain.MarketData.Shared.Events;
 
+if (args.Length == 2 && args[0] == "--contract-schemas")
+{
+    var destination=Path.GetFullPath(args[1]);Directory.CreateDirectory(destination);
+    StrategyFixtures.ExportDisplayShapes(destination);
+    Console.WriteLine($"Exported {ContractSchemaFixtures.Export(destination)} compiled contract schemas to {destination}");
+    return;
+}
+
 if (args.Length == 2 && args[0] == "--monitor-fixtures")
 {
     var destination = Path.GetFullPath(args[1]);

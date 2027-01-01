@@ -177,7 +177,7 @@ public class FuturesItiSignalCommandActor(ICommandActorContext<FuturesItiSignalC
         [typeof(GenerateFuturesItiSignalCommand)] = (cmd, context, state) =>
         {
             var typed = context as IFuturesItiSignalCommandContext;
-            return ((GenerateFuturesItiSignalCommand)cmd).Execute(state, typed?.Telemetry, typed?.Logger);
+            return ((GenerateFuturesItiSignalCommand)cmd).Execute(state, typed?.Telemetry, typed?.Logger, context.Container.Resolve<TimeProvider>());
         },
         [typeof(ClearFuturesItiSignalHoldTradeCommand)] = (cmd, context, state) => (cmd as ClearFuturesItiSignalHoldTradeCommand)!.Execute(state),
         [typeof(SetFuturesItiSignalHoldTradeCommand)] = (cmd, context, state) => (cmd as SetFuturesItiSignalHoldTradeCommand)!.Execute(state)

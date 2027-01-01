@@ -21,13 +21,14 @@ public static class StartFuturesAdxSignal
         /// <summary>Computes and validates the Futures ADX Signal command, then applies accepted events through actor-owned state.</summary>
         ///
         /// <param name="state">The command actor state that owns the current business values and pending events.</param>
+        /// <param name="timeProvider">The actor's business clock for generated calculation metadata; defaults to System for existing callers.</param>
         /// <returns>The originating command ID on acceptance, including an idempotent no-change result; otherwise, the business rejection or state-application failure.</returns>
-        public ServiceResult<GuidResult> Execute(FuturesAdxSignalCommandState state)
+        public ServiceResult<GuidResult> Execute(FuturesAdxSignalCommandState state, TimeProvider? timeProvider = null)
         {
             ArgumentNullException.ThrowIfNull(command);
             ArgumentNullException.ThrowIfNull(state);
             var errorMsg = "unable to apply ADX start event";
-            var updated = command.Compute(state.AdxSignals, out var futuresAdxInitialization) switch
+            var updated = command.Compute(state.AdxSignals, out var futuresAdxInitialization, timeProvider) switch
             {
                 _ when !futuresAdxInitialization.Accepted
                     => command.UpdateFailed(ref errorMsg, futuresAdxInitialization.RejectionReason!),
@@ -43,9 +44,10 @@ public static class StartFuturesAdxSignal
         ///
         /// <param name="adxSignals">The ordered accepted signal history or computed publication window.</param>
         /// <param name="futuresAdxInitialization">The computed business decision, including accepted domain values and any no-change or rejection information.</param>
+        /// <param name="timeProvider">The business clock forwarded unchanged to the ordinary generated-event factory.</param>
         /// <returns>True when the proposed business result advances or is accepted; otherwise, false. The output retains the no-change or rejection decision.</returns>
         /// <remarks>Accumulator validation exceptions propagate to the command actor exception boundary.</remarks>
-        internal bool Compute(IReadOnlyCollection<FuturesAdxSignalReadModel> adxSignals, out FuturesAdxInitialization futuresAdxInitialization)
+        internal bool Compute(IReadOnlyCollection<FuturesAdxSignalReadModel> adxSignals, out FuturesAdxInitialization futuresAdxInitialization, TimeProvider? timeProvider = null)
         {
             var seededSignals = new List<FuturesAdxSignalReadModel>();
             var historicalEvents = new List<FuturesAdxSignalGeneratedEvent>();
@@ -73,7 +75,7 @@ public static class StartFuturesAdxSignal
                         break;
                     }
                     var historicalEvent = generated.CreateFuturesAdxSignalGeneratedEvent(
-                        futuresAdxSignalCompute.SignalDirection, futuresAdxSignalCompute);
+                        futuresAdxSignalCompute.SignalDirection, futuresAdxSignalCompute, timeProvider);
                     historicalEvents.Add(historicalEvent);
                     seededSignals.Add(historicalEvent.FuturesAdxSignal);
                 }

@@ -3,12 +3,13 @@ namespace TomasAI.IFM.Framework.Caching;
 /// <summary>Stores disposable typed values and coalesces bounded asynchronous loads per key.</summary>
 /// <typeparam name="TKey">The complete identity within this cache owner's database scope.</typeparam>
 /// <typeparam name="TValue">An immutable published value.</typeparam>
-public sealed class BoundedAsyncCache<TKey, TValue> : IDisposable where TKey : notnull
+public sealed class BoundedAsyncCache<TKey, TValue> : IDisposable, IAsyncDisposable where TKey : notnull
 {
     readonly System.Threading.Lock gate = new();
     readonly Dictionary<TKey, TValue> values = new();
     readonly Queue<TKey> insertionOrder = new();
     readonly Dictionary<TKey, TaskCompletionSource<TValue>> pending = new();
+    readonly HashSet<TaskCompletionSource<TValue>> activeLoads = new();
     readonly SemaphoreSlim loads;
     readonly CancellationTokenSource lifetime = new();
     readonly int capacity;
@@ -56,6 +57,7 @@ public sealed class BoundedAsyncCache<TKey, TValue> : IDisposable where TKey : n
                 throw new InvalidOperationException("Typed cache pending-load capacity is exhausted.");
             completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
             pending.Add(key, completion);
+            activeLoads.Add(completion);
             loadGeneration = generation;
         }
         _ = LoadAsync(key, loader, completion, loadGeneration);
@@ -109,6 +111,7 @@ public sealed class BoundedAsyncCache<TKey, TValue> : IDisposable where TKey : n
         finally
         {
             RemovePending(key, completion);
+            lock (gate) activeLoads.Remove(completion);
         }
     }
 
@@ -130,5 +133,22 @@ public sealed class BoundedAsyncCache<TKey, TValue> : IDisposable where TKey : n
         }
         lifetime.Cancel();
         // Loads can still be unwinding; disposing their semaphore/token source here would race them.
+    }
+
+    /// <summary>Also joins loads retained beyond canceled callers or a cleared generation,
+    /// allowing the owning database's connections to be retired safely.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        Task<TValue>[] loadsToJoin;
+        bool cancel;
+        lock (gate)
+        {
+            loadsToJoin = activeLoads.Select(load => load.Task).ToArray();
+            cancel = !disposed;
+            disposed = true; values.Clear(); insertionOrder.Clear();
+        }
+        if (cancel) lifetime.Cancel();
+        try { await Task.WhenAll(loadsToJoin).ConfigureAwait(false); }
+        catch { /* Original callers retain their failure/cancellation. Disposal joins I/O; it does not certify a successful load. */ }
     }
 }

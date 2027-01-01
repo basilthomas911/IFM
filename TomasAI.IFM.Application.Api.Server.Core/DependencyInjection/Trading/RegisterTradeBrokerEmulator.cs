@@ -138,7 +138,7 @@ public static partial class CoreServiceRegistration
 {
     static void RegisterTradeBrokerEmulator(SimpleInjector.Container container, ConfigurationManager config, Microsoft.Extensions.Logging.ILogger logger)
     {
-        var accountAlias = config["TradeBroker:Emulator:AccountAlias"] ?? "IFM-EMULATOR-PAPER";
+        var accountAlias = TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyConfiguredAccountScope.FromConfiguration(config).AccountAlias;
         var startingCash = config.GetValue<decimal?>("TradeBroker:Emulator:StartingCash") ?? 1_000_000m;
         var testDomain = Environment.GetEnvironmentVariable("IFM_TEST_ACTOR_DOMAIN");
         var isolatedTest = !string.IsNullOrWhiteSpace(testDomain);
@@ -149,10 +149,17 @@ public static partial class CoreServiceRegistration
         var scenario = new TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.EmulatorScenario(
         accountAlias, "USD", startingCash, 0.65m, TimeSpan.FromSeconds(2),
         IsolationScope: isolatedTest ? "isolated-test/" + testDomain : "development-trading", RequirePublishedMarketQuotes: !isolatedTest);
+        var capitalProfile=config["TradeBroker:Emulator:CapitalPolicy"];
+        if(capitalProfile is not null)
+        {
+            if(capitalProfile!=TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.EmulatorScenario.StoneXPolicyVersion || string.IsNullOrWhiteSpace(configuredLedgerPath))
+                throw new InvalidOperationException("StoneX paper requires an explicit known policy and separate configured ledger path.");
+            scenario=TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.EmulatorScenario.StoneXPaper(accountAlias,startingCash,"stonex-paper/"+accountAlias);
+        }
         container.RegisterInstance(scenario);
         var ledgerPath = config["TradeBroker:Emulator:LedgerPath"]
         ?? Path.Combine(AppContext.BaseDirectory, "data", "trade-broker", "emulator-ledger.json");
-        container.RegisterInstance<TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.IEmulatorLedgerStore>(
+        container.RegisterSingleton<TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.IEmulatorLedgerStore>(() =>
         new TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.FileEmulatorLedgerStore(ledgerPath));
         container.RegisterSingleton<TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.IEmulatorClock,
         TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.SystemEmulatorClock>();

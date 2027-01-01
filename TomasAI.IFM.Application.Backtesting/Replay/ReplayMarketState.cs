@@ -9,6 +9,8 @@ using TomasAI.IFM.Shared.MarketData.Contracts.LastPrice;
 namespace TomasAI.IFM.Application.Backtesting.Replay;
 
 public sealed record ReplayContractBinding(string ContractId, uint Instrument, ushort Publisher, MarketDataLane Lane);
+public sealed record ReplayNativeReadValue(ReplayContractBinding Contract,LivePublication Publication,long Revision);
+public sealed record ReplayNativeReadCut(DateOnly ValueDate,DateTimeOffset AtUtc,long Revision,ReplayNativeReadValue[] Values);
 
 /// <summary>Run-local query view of the exact frozen native publications. It
 /// calculates no prices, bars or indicators and acquires no subscriptions.
@@ -22,6 +24,8 @@ public sealed class ReplayMarketState : IReplayPublicationSink, IDisposable
     readonly Dictionary<string, ReplayContractBinding> contracts;
     readonly Dictionary<(MarketDataLane Lane, uint Instrument, ushort Publisher), ReplayContractBinding> instruments;
     readonly Dictionary<string, LivePublication> current = new(StringComparer.Ordinal);
+    readonly Dictionary<string,long> revisions=new(StringComparer.Ordinal);
+    long revision;
     readonly ulong generationLow, generationHigh;
     readonly DateOnly valueDate;
     bool retired;
@@ -70,6 +74,18 @@ public sealed class ReplayMarketState : IReplayPublicationSink, IDisposable
         }
     }
 
+    internal IReadOnlyList<ReplayContractBinding> RequireInitialHistoryOwners(ReplayTimeProvider expectedClock)
+    {
+        lock (sync)
+        {
+            ObjectDisposedException.ThrowIf(retired, this);
+            if (!ReferenceEquals(clock, expectedClock) || initialHistorySealed || current.Count != 0 || barrier.OutstandingCount != 0
+                || clock.NextTimerUtc is not null || clock.ReplayFrameId is not null)
+                throw new InvalidOperationException("REPLAY.INITIAL_HISTORY_OWNER_OR_PHASE_MISMATCH");
+            return contracts.Values.ToArray();
+        }
+    }
+
     internal void PrimeInitialHistory(LivePublication publication, ReplayGeneration generation)
         => Store(publication, generation, initialHistory: true);
     internal void SealInitialHistory()
@@ -104,6 +120,7 @@ public sealed class ReplayMarketState : IReplayPublicationSink, IDisposable
                 decoded.Trade is { } trade && (trade.EventTimestamp > clock.GetUtcNow() || trade.ReceiveTimestamp > clock.GetUtcNow()))
                 throw new InvalidDataException("REPLAY.PUBLICATION_SOURCE_OR_TIME_MISMATCH");
             current[binding.ContractId] = publication;
+            revisions[binding.ContractId]=checked(++revision);
         }
     }
 
@@ -124,6 +141,16 @@ public sealed class ReplayMarketState : IReplayPublicationSink, IDisposable
             if (!retired && current.TryGetValue(contractId, out var value))
                 return value.TryGetMarketPrice(contractId, AssetTypeId.Futures, out snapshot);
             snapshot = default; return false;
+        }
+    }
+    /// <summary>Copies native state and its read-model revision atomically. Reading never advances the revision or emits events.</summary>
+    public ReplayNativeReadCut CaptureReadCut()
+    {
+        lock(sync)
+        {
+            ObjectDisposedException.ThrowIf(retired,this);
+            return new(valueDate,clock.GetUtcNow(),revision,current.OrderBy(pair=>revisions[pair.Key])
+                .Select(pair=>new ReplayNativeReadValue(contracts[pair.Key],pair.Value,revisions[pair.Key])).ToArray());
         }
     }
     public bool TryGetSessionStatistics(string contractId, out FuturesSessionStatisticsSnapshot snapshot)

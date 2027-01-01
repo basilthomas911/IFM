@@ -17,7 +17,8 @@ public sealed record ReplayFinancialReconciliationReport(bool Reconciled, string
     int WorkingCapacityRows, int PositionCapacityRows, string EmulatorLedgerSha256,
     decimal? UnrealizedPnlUsd = null, decimal? MarginHeldUsd = null,
     ReplayStrategyTradeEvidence[]? StrategyTrades = null, ReplayCapitalJournalAuditResult? CapitalAudit = null,
-    decimal? CashFundingReservedUsd = null, decimal? FundingAboveMarginUsd = null, decimal? FinancialMarginReservedUsd = null);
+    decimal? CashFundingReservedUsd = null, decimal? FundingAboveMarginUsd = null, decimal? FinancialMarginReservedUsd = null)
+{ public decimal ModeledExecutionCostsUsd {get;init;} }
 
 /// <summary>Actual persisted strategy identity and accepted fills, retained so
 /// a total closed-trade count cannot be mistaken for three-policy coverage.</summary>
@@ -38,6 +39,7 @@ public sealed class ReplayFinancialReconciliation(IFinancialQueryStore financial
         decimal? expectedCommissionPerContractSideUsd = null, string? expectedFuturesCashPolicy = null)
     {
         ReplayPortfolioFinancialPreparation.Validate(input);
+        TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets.EsDailyLegacyRouteAdmission.Require(null, input.Baseline.Envelope.MaximumContracts);
         var b = input.Baseline; var differences = new List<string>();
         var scope = new FinancialReadScope { PortfolioId = b.Portfolio.PortfolioId, FundId = b.Fund.FundId,
             Access = new("Backtesting final read-only reconciliation", ["PortfolioAdministrator"]) };
@@ -124,7 +126,7 @@ public sealed class ReplayFinancialReconciliation(IFinancialQueryStore financial
                 .Sum(order=>Math.Max(0,Math.Abs(order.Request.Legs[0].SignedQuantity)-order.FilledStrategyUnits));
             if(feeUnits>0&&expectedCommissionPerContractSideUsd is null)
                 differences.Add("The frozen commission input was not supplied for working broker reserve reconciliation.");
-            else if(held==0&&broker.CashBalance-broker.AvailableFunds!=workingMargin+positionMargin+feeUnits*(expectedCommissionPerContractSideUsd??0))
+            else if(held==0&&broker.CashBalance-broker.AvailableFunds!=workingMargin+positionMargin+feeUnits*((expectedCommissionPerContractSideUsd??0)+(persisted?.ModeledExecutionCostPerContractSideUsd??0)))
                 differences.Add("Emulator cash reserve differs from actual margin plus unfilled-order commission requirements.");
             if (cashFunding<reservedMargin)
                 differences.Add("Financial cash funding is below its separately reserved margin requirement.");
@@ -196,7 +198,8 @@ public sealed class ReplayFinancialReconciliation(IFinancialQueryStore financial
             }
         }
         var fees = commissions.Sum(value => value.Commission);
-        var net = gross - fees;
+        var modeledCosts = commissions.Sum(value => value.ModeledExecutionCostUsd);
+        var net = gross - fees - modeledCosts;
         if (performance.Value.PnlAmount != gross || performance.Value.TradeCommission != fees || cash != input.InitialCapitalUsd + net)
             differences.Add("Actual-fill gross/net P&L, once-only commissions and financial cash do not reconcile.");
         decimal? unrealized = 0; decimal? margin = 0;
@@ -249,6 +252,6 @@ public sealed class ReplayFinancialReconciliation(IFinancialQueryStore financial
                 trade.DailyFuturesEntry?.ValueDate ?? default,
                 trade.DailyFuturesEntry?.EsDaily?.DetectorPolicy ?? "UnqualifiedDetector",
                 trade.Status.ToString(), trade.EstablishedAtUtc, trade.ClosedAtUtc,
-                trade.OriginalFills, trade.ClosingFills)).ToArray(), capitalAudit, cashFunding, cashFunding-reservedMargin, reservedMargin);
+                trade.OriginalFills, trade.ClosingFills)).ToArray(), capitalAudit, cashFunding, cashFunding-reservedMargin, reservedMargin) { ModeledExecutionCostsUsd=modeledCosts };
     }
 }

@@ -1,0 +1,13 @@
+# SP09 supervision and control component qualification
+
+SP09 is accepted to its supported nonfinancial component scope. Exact finite supervision, SDK/transport dispositions, immutable profile/effect/resource/control bindings, original physical deadlines, separate scenario clocks, owned provisioning, authenticated process scope, stop/fence/join and safe private retirement have qualified component evidence. The independently reviewed register checks 3,597 exact indexed pins with six explicitly retained historical working-path deltas and zero unresolved pins. Scope-specific counts in the register are not one end-to-end test total.
+
+The Root additionally executed the actual ASP.NET-aware controller/worker package check for all three nonfinancial profiles, retaining raw stdout under `.artifacts/sp11a/actual-role-compatibility-v2/`. Mixed profiles and unknown package versions reject before database/strategy effects. Controller-role framework activation and separate per-entry closures are explicit. Earlier NETCore-only and component failures remain preserved; they were not relabeled as passes.
+
+The actual PG descendant fixture authenticated nine descendants including the real readonly SQL backend; wrong PID-start/image cases reject. The readonly observer passed 34 actual schema/source/projection/corruption cases and a separate six-case research-profile guard suite. Controller production guards passed 26 focused regressions. Private PostgreSQL instances were stopped with exact process/port absence. No existing IFM database was targeted.
+
+This acceptance supports SnapshotDecision, StatefulSnapshotSequence and SnapshotWorkflowResearchComparison component infrastructure. It does not pass their integrated workflows. Financial timers/frame clocks/fill monitoring remain refused pending SP12, and the actual FeedIntegration driver remains refused pending SP16. Distinct immutable BootstrapReady admission is SP11a; actual workflow/SQL/readback/drain/retirement and stateful sequence acceptance are SP10. No strategy, research corpus, financial lifecycle or Development host was run by this qualification.
+
+The independent source seal is `.artifacts/sp09-closure-draft-v1/source-receipt.json`, SHA-256 `218ca35044636aff2403e1ae33b521d3233223516f3599cfb26925a056fc2f45`. Its draft review status is retained; final-review authority is this Root receipt. Detailed artifact hashes and preservation limits remain in the candidate evidence capsule rather than being silently updated in historical receipts.
+
+DR1/SB1 remain frozen. Current complete packages are SP00-SP09 and SP14: **11/20, 55%**. Implementation continues through bootstrap and the first nonfinancial Morning Bull integration; full lifecycle tests remain stopped.

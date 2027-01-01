@@ -48,14 +48,28 @@ public sealed partial class EmulatorLedger
             scenario.MaximumQuoteAge <= TimeSpan.Zero || scenario.MaximumStrategyUnitsPerFill <= 0)
             throw new ArgumentOutOfRangeException(nameof(scenario));
         var historical = clock as IBacktestingEmulatorClock;
+        var stoneX=scenario.CapitalPolicyVersion==EmulatorScenario.StoneXPolicyVersion;
+        if (scenario.ResearchCostProfileVersion is not null || scenario.ResearchSessionDate is not null || scenario.ModeledExecutionCostPerContractSideUsd != 0)
+        {
+            if (scenario.ResearchCostProfileVersion != ResearchIbkrCostProfile.Version || scenario.ResearchSessionDate is not {} researchDate ||
+                scenario.ModeledExecutionCostPerContractSideUsd != ResearchIbkrCostProfile.SlippagePerSideUsd ||
+                scenario.PerLegCommission != ResearchIbkrCostProfile.FeePerSide(researchDate) ||
+                historical is null || scenario.CapitalPolicyVersion is not null || scenario.Currency != "USD" ||
+                scenario.FuturesCashPolicy != EmulatorFuturesCashPolicies.IntradayEsVariationMargin || scenario.ReplaySlippageTicks != 0)
+                throw new ArgumentException("Research IBKR requires its explicit historical date, frozen fees and separate modeled expense; embedded slippage is forbidden.", nameof(scenario));
+        }
+        if(scenario.CapitalPolicyVersion is not null && (!stoneX || scenario.Currency!="USD" || scenario.PerLegCommission!=2.19m ||
+            scenario.FuturesCashPolicy!=EmulatorFuturesCashPolicies.IntradayEsVariationMargin || scenario.IntradayFuturesMarginPerContractUsd!=1450m ||
+            scenario.ReplaySlippageTicks!=1 || !scenario.RequirePublishedMarketQuotes || scenario.MaximumStrategyUnitsPerFill!=int.MaxValue || scenario.Faults is not null))
+            throw new ArgumentException("StoneX paper profile requires its explicit capped USD ES economics and atomic published-quote fills.",nameof(scenario));
         if (scenario.ReplaySlippageTicks is < 0 or > 1000 || scenario.ReplayBrokerResponseLatency < TimeSpan.Zero
             || scenario.ReplayBrokerResponseLatency > TimeSpan.FromMinutes(1)
-            || (scenario.ReplaySlippageTicks != 0 || scenario.ReplayBrokerResponseLatency > TimeSpan.Zero) && historical is null
+            || (scenario.ReplaySlippageTicks != 0 || scenario.ReplayBrokerResponseLatency > TimeSpan.Zero) && historical is null && !stoneX
             || scenario.ReplayBrokerResponseLatency > TimeSpan.Zero && clock is not IBacktestingBrokerResponseScheduler)
             throw new ArgumentException("Explicit replay execution settings require the owned historical broker scheduler.", nameof(scenario));
         if (scenario.FuturesCashPolicy is not (EmulatorFuturesCashPolicies.LegacyPrincipal or EmulatorFuturesCashPolicies.IntradayEsVariationMargin)
             || scenario.FuturesCashPolicy == EmulatorFuturesCashPolicies.IntradayEsVariationMargin
-                && (historical is null || scenario.IntradayFuturesMarginPerContractUsd is not > 0)
+                && (historical is null && !stoneX || scenario.IntradayFuturesMarginPerContractUsd is not > 0)
             || scenario.FuturesCashPolicy == EmulatorFuturesCashPolicies.LegacyPrincipal && scenario.IntradayFuturesMarginPerContractUsd is not null)
             throw new ArgumentException("Explicit run-owned intraday ES cash policy and positive margin are required; legacy ledgers keep their original economics.", nameof(scenario));
         if (observationCommitTracker is not null && historical is null)
@@ -83,9 +97,13 @@ public sealed partial class EmulatorLedger
             if ((checkpoint.FuturesCashPolicy ?? EmulatorFuturesCashPolicies.LegacyPrincipal) != scenario.FuturesCashPolicy
                 || checkpoint.IntradayFuturesMarginPerContractUsd != scenario.IntradayFuturesMarginPerContractUsd)
                 throw new InvalidDataException("Emulator checkpoint futures cash policy/margin differs; economic history cannot be reinterpreted.");
+            if(checkpoint.CapitalPolicyVersion!=scenario.CapitalPolicyVersion)throw new InvalidDataException("Emulator capital policy differs; use an explicitly prepared separate ledger.");
             if ((checkpoint.ReplaySlippageTicks ?? 0) != scenario.ReplaySlippageTicks
                 || (checkpoint.ReplayBrokerResponseLatencyTicks ?? 0) != (scenario.ReplayBrokerResponseLatency ?? TimeSpan.Zero).Ticks)
                 throw new InvalidDataException("Emulator checkpoint execution cost/latency profile differs.");
+            if (checkpoint.ResearchCostProfileVersion != scenario.ResearchCostProfileVersion || checkpoint.ResearchSessionDate != scenario.ResearchSessionDate ||
+                checkpoint.ModeledExecutionCostPerContractSideUsd != scenario.ModeledExecutionCostPerContractSideUsd)
+                throw new InvalidDataException("Retained research cost profile differs; original financial history cannot be repriced.");
             RestoreCheckpoint(checkpoint);
         }
         _committed = CreateCheckpoint();
@@ -411,12 +429,14 @@ public sealed partial class EmulatorLedger
                 // Combo limits are quoted per balanced strategy unit, not per total order quantity.
                 var totalUnits = Math.Abs(legs[0].SignedQuantity);
                 var remainingUnits = totalUnits - order.FilledStrategyUnits;
+                if(_scenario.CapitalPolicyVersion==EmulatorScenario.StoneXPolicyVersion && availableStrategyUnits<remainingUnits)return false;
                 var fillUnits = Math.Min(remainingUnits,
                     Math.Min(availableStrategyUnits, _scenario.MaximumStrategyUnitsPerFill));
                 if (fillUnits <= 0) return false;
                 var netDebitPerUnit = netDebit / totalUnits;
                 if (order.Request.OrderType == FrameworkOrderType.Limit && netDebitPerUnit > order.Limit) return false;
                 var fee = _scenario.PerLegCommission * legs.Length * fillUnits;
+                var modeledCost = _scenario.ModeledExecutionCostPerContractSideUsd * legs.Length * fillUnits;
                 var variationMargin = UsesFuturesVariation(order.Request);
                 var cashMovement = netDebitPerUnit * fillUnits * legs[0].CashMultiplier;
                 if (variationMargin)
@@ -437,7 +457,7 @@ public sealed partial class EmulatorLedger
                 }
                 order.FilledStrategyUnits += fillUnits;
                 order.Filled = order.FilledStrategyUnits == totalUnits;
-                _cash -= cashMovement + fee;
+                _cash -= cashMovement + fee + modeledCost;
                 var executionFacts = new List<FrameworkBrokerObservation>(legs.Length);
                 var commissionFacts = new List<FrameworkBrokerObservation>(legs.Length);
                 var pendingFacts = new List<FrameworkBrokerObservation>(legs.Length * 2 + 2);
@@ -458,7 +478,7 @@ public sealed partial class EmulatorLedger
                     var execId = $"EM-{brokerOrderId}-{leg.LegId:N}-{_sequence}";
                     executionFacts.Add(new FrameworkBrokerObservation { Kind = FrameworkObservationKind.Execution, ObservationId = ObservationId("exec", brokerOrderId, _sequence), AccountAlias = AccountAlias, BrokerOrderId = brokerOrderId, OperationId = order.Request.OperationId, ComponentId = order.Request.ComponentId, LegId = leg.LegId, ContractId = leg.ContractId, ExternalExecutionId = execId, SignedQuantity = filledQuantity, Price = price, OrderRevision = order.Revision, SourceEpoch = epoch, SourceSequence = quote.SourceSequence, OccurredAtUtc = _clock.UtcNow });
                     Append("Commission", brokerOrderId, order.Request.OperationId);
-                    commissionFacts.Add(new FrameworkBrokerObservation { Kind = FrameworkObservationKind.Commission, ObservationId = ObservationId("fee", brokerOrderId, _sequence), AccountAlias = AccountAlias, BrokerOrderId = brokerOrderId, OperationId = order.Request.OperationId, ComponentId = order.Request.ComponentId, LegId = leg.LegId, ContractId = leg.ContractId, ExternalExecutionId = execId, Commission = _scenario.PerLegCommission * fillUnits, OrderRevision = order.Revision, SourceEpoch = epoch, SourceSequence = quote.SourceSequence, OccurredAtUtc = _clock.UtcNow });
+                    commissionFacts.Add(new FrameworkBrokerObservation { Kind = FrameworkObservationKind.Commission, ObservationId = ObservationId("fee", brokerOrderId, _sequence), AccountAlias = AccountAlias, BrokerOrderId = brokerOrderId, OperationId = order.Request.OperationId, ComponentId = order.Request.ComponentId, LegId = leg.LegId, ContractId = leg.ContractId, ExternalExecutionId = execId, Commission = _scenario.PerLegCommission * fillUnits, ModeledExecutionCostUsd = _scenario.ModeledExecutionCostPerContractSideUsd * fillUnits, ModeledExecutionCostProfile = _scenario.ResearchCostProfileVersion, OrderRevision = order.Revision, SourceEpoch = epoch, SourceSequence = quote.SourceSequence, OccurredAtUtc = _clock.UtcNow });
                 }
                 if (Faults.PublishCommissionBeforeExecution)
                 {
@@ -630,15 +650,23 @@ public sealed partial class EmulatorLedger
             || r.Algorithm is not (FrameworkOrderAlgorithm.None or FrameworkOrderAlgorithm.Adaptive))
             return ("EM.CAPABILITY.UNSUPPORTED", "Only None/Adaptive on Market/Limit orders are emulated.");
         if (r.ValidUntilUtc.Kind != DateTimeKind.Utc || r.ValidUntilUtc <= _clock.UtcNow) return ("EM.EXPIRED", "Approved order is expired or time is not UTC.");
+        if(_scenario.CapitalPolicyVersion==EmulatorScenario.StoneXPolicyVersion && !r.IsClosing &&
+            (_positions.Values.Any(x=>x.SignedQuantity!=0)||_orders.Values.Any(x=>!x.Request.IsClosing&&!x.Cancelled&&!x.Filled)||pendingReplayOperations.Values.Any(x=>x.Place is{IsClosing:false} pending&&pending.OperationId!=r.OperationId)))
+            return ("EM.STONEX.POSITION_PENDING_OR_OPEN","Only one pending or open ES position is allowed; no add-back.");
         var expected = r.Shape switch { FrameworkOrderShape.FuturesOutright => 1, FrameworkOrderShape.VerticalSpread => 2, FrameworkOrderShape.IronCondor => 4, _ => 0 };
         if (expected == 0 || r.Legs.Length != expected || r.Legs.Any(x => x.LegId == Guid.Empty || string.IsNullOrWhiteSpace(x.ContractId) || x.SignedQuantity == 0 || x.CashMultiplier <= 0) || r.Legs.Select(x => x.LegId).Distinct().Count() != expected) return ("EM.SHAPE.UNSUPPORTED", "Approved component does not have the expected distinct contract legs and cash multipliers.");
+        if(_scenario.CapitalPolicyVersion==EmulatorScenario.StoneXPolicyVersion && r.IsClosing &&
+           (!_positions.TryGetValue(r.Legs[0].ContractId,out var currentPosition) || Math.Sign(currentPosition.SignedQuantity)==Math.Sign(r.Legs[0].SignedQuantity) ||
+            Math.Abs((long)r.Legs[0].SignedQuantity)>Math.Abs((long)currentPosition.SignedQuantity) ||
+            _orders.Values.Any(x=>x.Request.IsClosing&&!x.Filled&&!x.Cancelled)||pendingReplayOperations.Values.Any(x=>x.Place is{IsClosing:true} pending&&pending.OperationId!=r.OperationId)))
+            return ("EM.STONEX.MATCHED_REDUCTION_REQUIRED","Close must reduce the current position and cannot overlap another pending close.");
         if (r.Shape == FrameworkOrderShape.FuturesOutright && r.Legs[0].Strike is not null) return ("EM.SHAPE.INVALID", "Futures outright cannot contain option strike.");
         if (ReplayExecutionConfigured && (r.Shape != FrameworkOrderShape.FuturesOutright || r.Legs.Length != 1
             || !r.Legs[0].ContractId.StartsWith("ES", StringComparison.Ordinal) || r.Legs[0].CashMultiplier != 50
-            || Math.Abs(r.Legs[0].SignedQuantity) != 1 || r.TickIncrement != .25m || _scenario.Currency != "USD"))
+            || (Math.Abs((long)r.Legs[0].SignedQuantity) < 1 || Math.Abs((long)r.Legs[0].SignedQuantity) > (_scenario.CapitalPolicyVersion==EmulatorScenario.StoneXPolicyVersion?15:1)) || r.TickIncrement != .25m || _scenario.Currency != "USD"))
             return ("EM.REPLAY.EXECUTION_SCOPE", "Version-one replay costs/latency require one USD ES outright contract, multiplier50 and tick0.25.");
         if (UsesFuturesVariation(r) && (!r.Legs[0].ContractId.StartsWith("ES", StringComparison.Ordinal)
-            || Math.Abs(r.Legs[0].SignedQuantity) != 1 || r.Legs[0].CashMultiplier != 50 || r.TickIncrement != .25m || _scenario.Currency != "USD"))
+            || (Math.Abs((long)r.Legs[0].SignedQuantity) < 1 || Math.Abs((long)r.Legs[0].SignedQuantity) > (_scenario.CapitalPolicyVersion==EmulatorScenario.StoneXPolicyVersion?15:1)) || r.Legs[0].CashMultiplier != 50 || r.TickIncrement != .25m || _scenario.Currency != "USD"))
             return ("EM.FUTURES_CASH_SCOPE", "Intraday variation-margin cash is qualified only for one USD ES outright contract with multiplier50 and tick0.25.");
         if (r.Shape != FrameworkOrderShape.FuturesOutright && r.Legs.Any(x => Math.Abs(x.SignedQuantity) != Math.Abs(r.Legs[0].SignedQuantity))) return ("EM.SHAPE.UNBALANCED", "Combo legs must have one balanced strategy unit ratio.");
         if (r.Legs.Any(x => x.CashMultiplier != r.Legs[0].CashMultiplier)) return ("EM.MULTIPLIER.MISMATCH", "Combo leg cash multipliers must be coherent.");
@@ -673,13 +701,13 @@ public sealed partial class EmulatorLedger
         var units = Math.Abs(request.Legs[0].SignedQuantity);
         if (UsesFuturesVariation(request))
         {
-            var fees = _scenario.PerLegCommission * units;
+            var fees = (_scenario.PerLegCommission + _scenario.ModeledExecutionCostPerContractSideUsd) * units;
             // Approved stress/loss charges remain Portfolio risk constraints;
             // they are not an additional broker cash principal exchange.
             return request.IsClosing ? fees : _scenario.IntradayFuturesMarginPerContractUsd!.Value * units + fees;
         }
         var positiveDebit = Math.Max(0, request.MaximumLimit * units * request.Legs[0].CashMultiplier);
-        var fee = _scenario.PerLegCommission * request.Legs.Sum(x => Math.Abs(x.SignedQuantity));
+        var fee = (_scenario.PerLegCommission + _scenario.ModeledExecutionCostPerContractSideUsd) * request.Legs.Sum(x => Math.Abs(x.SignedQuantity));
         return Math.Max(Math.Max(request.RequiredCapital, request.MaximumLoss), positiveDebit + fee);
     }
 
@@ -733,7 +761,9 @@ public sealed partial class EmulatorLedger
         ReplayLatency == TimeSpan.Zero ? null : ReplayLatency.Ticks,
         pendingReplayOperations.Count == 0 ? null : [.. pendingReplayOperations.Values],
         submissionOwnerEpoch, submissionIdentities.Count == 0 ? null : [.. submissionIdentities.Values],
-        submissionRecoveryFences.Count == 0 ? null : [.. submissionRecoveryFences.Values], releasedSubmissionEpoch, expirySettlement);
+        submissionRecoveryFences.Count == 0 ? null : [.. submissionRecoveryFences.Values], releasedSubmissionEpoch, expirySettlement){CapitalPolicyVersion=_scenario.CapitalPolicyVersion,
+            ResearchCostProfileVersion=_scenario.ResearchCostProfileVersion,ResearchSessionDate=_scenario.ResearchSessionDate,
+            ModeledExecutionCostPerContractSideUsd=_scenario.ModeledExecutionCostPerContractSideUsd};
     private static Guid ObservationId(string kind, string id, long seq) => new(SHA256.HashData(Encoding.UTF8.GetBytes($"{kind}|{id}|{seq}"))[..16]);
 
     private sealed class OrderState(FrameworkOrderRequest request)

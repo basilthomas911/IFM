@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using TomasAI.IFM.Application.Backtesting.CaseData;
 using TomasAI.IFM.Application.Backtesting.MarketData;
 using TomasAI.IFM.Application.Backtesting.Worker.Preparation;
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.RiskManagement;
@@ -15,4 +16,7 @@ public sealed record ReplayApplicationPreset(int Version, ReplayLocalFile Histor
     string FuturesCashPolicy, decimal IntradayFuturesMarginPerContractUsd,
     decimal CommissionPerContractSideUsd, int SlippageTicks, TimeSpan BrokerResponseLatency,
     TimeSpan MaximumQuoteAge, TimeSpan PhysicalLifetime, TimeSpan PhysicalStallBudget, TimeSpan SourceReadBudget, ReplayQuoteProjectionSettings? QuoteProjection = null,
-    string? QualificationCase = null,ReplayLocalFile? PreparedHistoryFixture = null);
+    string? QualificationCase = null,ReplayLocalFile? PreparedHistoryFixture = null,HarnessCase? CaseData = null,
+    ReplayLocalFile? ParameterImport = null, ReplayLocalFile? RegimeProfiles = null, ReplayLocalFile? AssessmentProfiles = null,
+    ReplayLocalFile? CapabilityProfile = null,string? WorkloadProfile = null,HarnessResourceLimits? Resources=null,
+    DateTimeOffset? IndicatorSeedAsOfUtc=null,string? IndicatorSeedAvailabilityContract=null);

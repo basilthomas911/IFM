@@ -122,7 +122,14 @@ fn strategy_grid_data_and_complete_details_tree_preserve_backend_evidence() {
         "{}",
         difference("row", &row, &expected).unwrap_or_default()
     );
-    let expected: Value = serde_json::from_slice(&read("strategy-details-display.json")).unwrap();
+    let mut expected: Value = serde_json::from_slice(&read("strategy-details-display.json")).unwrap();
+    // UserName is an existing process-local display getter, not serialized event authorship.
+    let local_user=format!("{}\\{}",std::env::var("USERDOMAIN").unwrap_or_default(),std::env::var("USERNAME").unwrap_or_default());
+    let user=expected["roots"][1]["properties"].as_array_mut().unwrap().iter_mut()
+        .find(|property|property["name"]=="UserName").unwrap();
+    user["value"]=local_user.into();
+    // This captured workflow predates the additive receipt grant slot; absence is explicitly unavailable.
+    expected["roots"][0]["properties"].as_array_mut().unwrap().push(serde_json::json!({"name":"ExecutionGrantId","value":"Unavailable: Missing workflow display slot"}));
     let result =
         serde_json::to_value(strategy_display::details(&registry, &wire).unwrap()).unwrap();
 

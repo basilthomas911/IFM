@@ -416,10 +416,9 @@ pub fn future(
 fn native_future_multiplier(row: &Definition) -> Option<Value> {
     if row.kind != 1
         || row.deleted
-        || !matches!(row.asset.as_str(), "ES" | "MES")
+        || !matches!((row.asset.as_str(), row.dataset.as_str()), ("ES" | "MES", "GLBX.MDP3") | ("VX", "XCBF.PITCH"))
         || row.currency != "USD"
         || row.unit != "IPNT"
-        || row.dataset != "GLBX.MDP3"
         || row.publisher == 0
     {
         return None;
@@ -447,4 +446,31 @@ fn native_future_multiplier(row: &Definition) -> Option<Value> {
         return None;
     }
     Some(codec::price(i64::try_from(quantity).ok()?))
+}
+
+#[cfg(test)]
+mod replay_universe_economics_tests {
+    use super::*;
+    fn definition(dataset: &str, amount: &str) -> Definition {
+        Definition::parse(dataset, &serde_json::json!({
+            "hd":{"rtype":19,"publisher_id":2,"instrument_id":42,"ts_event":"1793790000000000000"},
+            "ts_recv":"1793790000000000000","raw_symbol":"VXX6","asset":"VX","instrument_class":"F",
+            "security_update_action":"A","underlying_id":0,"currency":"USD","exchange":"XCBF","unit_of_measure":"IPNT",
+            "unit_of_measure_qty":"1000000000000","display_factor":"1000000000",
+            "min_price_increment":"50000000","min_price_increment_amount":amount,
+            "expiration":"1795014000000000000","security_type":"FUT"
+        }).to_string()).unwrap()
+    }
+    #[test]
+    fn vx_uses_the_same_exact_source_economics_identity_as_es() {
+        assert_eq!(native_future_multiplier(&definition("XCBF.PITCH","50000000000")),Some(codec::price(1_000_000_000_000)));
+    }
+    #[test]
+    fn vx_never_guesses_a_multiplier_when_source_amounts_disagree() {
+        assert_eq!(native_future_multiplier(&definition("XCBF.PITCH","49000000000")),None);
+    }
+    #[test]
+    fn vx_economics_cannot_be_relabelled_as_a_glbx_contract() {
+        assert_eq!(native_future_multiplier(&definition("GLBX.MDP3","50000000000")),None);
+    }
 }

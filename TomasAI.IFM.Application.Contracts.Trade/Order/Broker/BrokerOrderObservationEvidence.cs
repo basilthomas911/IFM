@@ -26,4 +26,8 @@ public sealed record BrokerOrderObservationEvidence
     [Key(16)] public string Detail { get; init; } = string.Empty;
     [Key(17)] public string ContentHash { get; init; } = string.Empty;
     [Key(18)] public bool ExecutionFinal { get; init; }
+    [Key(19), System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public decimal ModeledExecutionCostUsd { get; init; }
+    [Key(20), System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ModeledExecutionCostProfile { get; init; }
 }

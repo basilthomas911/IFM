@@ -103,12 +103,13 @@ impl FromBackend for String {
 }
 
 macro_rules! text_scalar {
-    ($name:ident, $kind:literal, $decode:expr) => {
+    ($name:ident, $kind:literal, $decode:expr $(, $field_attr:meta)*) => {
         /// Exact text for the declared backend scalar, validated before construction.
         #[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
         #[serde(transparent)]
         pub struct $name(
             /// Original validated scalar text retained without floating-point conversion.
+            $(#[$field_attr])*
             pub String,
         );
         impl $name {
@@ -136,7 +137,21 @@ text_scalar!(DecimalText, "System.Decimal", |value: &Value| {
     let text = value.as_str().ok_or("Expected exact decimal text")?;
     contracts::ExactDecimal::parse(text)?;
     Ok::<_, String>(text.to_owned())
-});
+}, serde(deserialize_with = "published_decimal_text"));
+
+/// The ordinary HTTP read model publishes decimals as JSON numbers, while
+/// binary/presentation contracts use exact strings. Accept both at this cold
+/// display boundary without passing either through floating-point conversion.
+fn published_decimal_text<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<String, D::Error> {
+    let value = serde_json::Value::deserialize(deserializer)?;
+    let text = match value {
+        serde_json::Value::String(text) => text,
+        serde_json::Value::Number(number) => number.to_string(),
+        _ => return Err(serde::de::Error::custom("Expected published decimal number or exact text")),
+    };
+    contracts::ExactDecimal::parse(&text).map_err(serde::de::Error::custom)?;
+    Ok(text)
+}
 text_scalar!(DateText, "System.DateOnly", |value: &Value| {
     contracts::date_only(value).map(|value| value.to_string())
 });

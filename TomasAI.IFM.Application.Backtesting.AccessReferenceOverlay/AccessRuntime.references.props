@@ -1,0 +1,14 @@
+<Project>
+  <!-- The Core image is frozen with the qualified history producer identity. Never rebuild it as a side effect here. -->
+  <ItemGroup>
+    <Reference Remove="../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Api.Server.Core.dll;../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.Storage.dll;../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.Messaging.Nats.dll;../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Storage.dll;../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.MarketData.Rust.dll;../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Backtesting.Control.dll;../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Backtesting.Worker.dll;../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.dll" />
+    <Reference Include="TomasAI.IFM.Application.Api.Server.Core"><HintPath>$(MSBuildThisFileDirectory)../.artifacts/w04/reference-candidates/access-hooks-history-v1/history/TomasAI.IFM.Application.Api.Server.Core.dll</HintPath><Private>true</Private></Reference>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Storage/Storage.AccessOverlay.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Messaging/Messaging.AccessOverlay.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)ApplicationStorage/ApplicationStorage.AccessOverlay.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)ManagedNative/ManagedNative.AccessReference.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)NativeControl/NativeControl.AccessReference.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Worker/Worker.AccessReference.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Emulator/Emulator.AccessReference.csproj" />
+  </ItemGroup>
+</Project>

@@ -26,8 +26,27 @@ public sealed class NatsConnectionManager : IAsyncDisposable
     {
         _authOptions = authOptions ?? throw new ArgumentNullException(nameof(authOptions));
     }
+    /// <summary>Applies an explicit application-owned transport profile without coupling the normal manager to a harness.</summary>
+    public NatsConnectionManager(NatsRequestReplyMode requestReplyMode, NatsAuthOpts authOptions,
+        Func<NatsOpts, NatsOpts> configureOptions) : this(requestReplyMode, authOptions)
+    {
+        _configureOptions = configureOptions ?? throw new ArgumentNullException(nameof(configureOptions));
+    }
+    readonly Func<NatsOpts, NatsOpts>? _configureOptions;
+    NatsOpts ConfigureOptions(NatsOpts options) => _configureOptions?.Invoke(options)
+        ?? (_configureOptions is null ? options : throw new InvalidOperationException("NATS.TRANSPORT_PROFILE_NULL_OPTIONS"));
     readonly NatsAuthOpts? _authOptions;
     public NatsRequestReplyMode RequestReplyMode{get;}
+    /// <summary>Nonsecret identity of the actual shared connection, for destination ownership admission.</summary>
+    public string? AuthenticationPrincipal => _authOptions?.Username;
+    public string? BoundEndpoint => Volatile.Read(ref _url);
+    /// <summary>Creates an independently owned, unconnected data-plane client with the same authentication policy.</summary>
+    public NatsClient CreatePublicationClient(string url,string name)
+    {
+        ObjectDisposedException.ThrowIf(_disposed,this);
+        return new NatsClient(ConfigureOptions(new NatsOpts {Url=url,Name=name,AuthOpts=_authOptions??new NatsAuthOpts(),
+            RequestReplyMode=RequestReplyMode,DrainSubscriptionsOnDispose=false}));
+    }
     readonly SemaphoreSlim _gate = new(1, 1);
     NatsClient? _client;
     INatsJSContext? _jetStream;
@@ -75,7 +94,7 @@ public sealed class NatsConnectionManager : IAsyncDisposable
                 DrainSubscriptionsOnDispose = true,
                 ConsumerDrainOnDisposeTimeout = TimeSpan.FromSeconds(30)
             };
-            var client = new NatsClient(options);
+            var client = new NatsClient(ConfigureOptions(options));
             try
             {
                 await client.ConnectAsync().AsTask().WaitAsync(cancellationToken).ConfigureAwait(false);

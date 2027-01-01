@@ -119,7 +119,7 @@ public sealed class EsDailyStandingGrantStore(IPostgresEventTransaction transact
                 value.ExactContract.StartsWith("ES", StringComparison.Ordinal) && value.InitialAccountCash > 0 &&
                 value.ValidUntilUtc.Kind == DateTimeKind.Utc && value.ValidUntilUtc > db.BusinessTime.GetUtcNow().UtcDateTime &&
                 value.ValidUntilUtc <= value.Authority.ValidUntilUtc && value.MaximumConsumedIntents is > 0 and <= 100_000 &&
-                value.Envelope.GrossContracts == 1 && value.Envelope.PositionSlots == 1,
+                value.Envelope.GrossContracts >= 1 && value.Envelope.GrossContracts <= (value.CapitalPolicy?.IsQualifiedPaperPolicy == true ? 15 : 1) && (value.CapitalPolicy is null || value.CapitalPolicy.IsQualifiedPaperPolicy) && value.Envelope.PositionSlots == 1,
                 FinancialReasons.InvalidContract, "Standing grant envelope identity or lifetime is invalid.");
             var active = await db.QueryAsync(PortfolioDbSql.Financial_EsDailyStandingGrant_ReadActive, [request.PortfolioId],
                 row => row.GetGuid(0), cancellation).ConfigureAwait(false);
@@ -153,7 +153,7 @@ public sealed class EsDailyStandingGrantStore(IPostgresEventTransaction transact
                 ValidUntilUtc = value.ValidUntilUtc, Envelope = value.Envelope, AvailableCash = cash, Limits = limits,
                 MaximumConsumedIntents = value.MaximumConsumedIntents, AuthorityEpoch = book.AuthorityEpoch,
                 InitialAccountCash = value.InitialAccountCash, ExactContract = value.ExactContract,
-                DeploymentAuthorities = value.DeploymentAuthorities?.ToArray() };
+                DeploymentAuthorities = value.DeploymentAuthorities?.ToArray(), CapitalPolicy = value.CapitalPolicy };
             var completed = new EsDailyStandingGrantIssuedEvent { Id = Guid.NewGuid(), CommandId = request.CommandId,
                 OperationId = request.OperationId, PortfolioId = request.PortfolioId, InputHash = request.InputSha256,
                 CommittedAtUtc = db.BusinessTime.GetUtcNow().UtcDateTime, ReceivedOn = db.BusinessTime.GetUtcNow().UtcDateTime,
@@ -200,7 +200,7 @@ public sealed class EsDailyStandingGrantStore(IPostgresEventTransaction transact
             PositionSlots = checked((int)Amount(CapacityMeasure.PositionSlots, CapacityUnit.Positions)), Exposures = values };
         CapacityAdmissionModel.ValidateScopeVector(slice, CapacityScopeKind.Deployment, key, true);
         Require(deployment.MaximumRiskPerTrade > 0 && slice.LossCharge <= deployment.MaximumRiskPerTrade &&
-            slice.GrossContracts == 1 && slice.PositionSlots == 1 && funding >= 0 && slice.LossCharge >= 0 && slice.MarginRequirement >= 0 &&
+            slice.GrossContracts >= 1 && slice.GrossContracts <= envelope.GrossContracts && slice.PositionSlots == 1 && funding >= 0 && slice.LossCharge >= 0 && slice.MarginRequirement >= 0 &&
             slice.GrossNotional >= 0 && funding <= CapacityAdmissionModel.Funding(envelope) &&
             slice.LossCharge <= envelope.LossCharge && slice.MarginRequirement <= envelope.MarginRequirement && slice.GrossNotional <= envelope.GrossNotional,
             FinancialReasons.InsufficientCapacity, "A deployment envelope exceeds its own per-trade policy or the shared parent.");

@@ -133,8 +133,8 @@ public sealed class WorkflowDecisionBatchRunner(Func<IIntrinsicTimeStrategyWorkf
         public MarketCondition.Model.IMarketConditionAssessmentSnapshotProvider? PreparedMarketContext => inner.PreparedMarketContext;
         public Domain.MarketData.Analytics.Shared.RegimeDiscovery.IRegimeDiscoveryMarketSignalSnapshotProvider RegimeDiscoverySnapshotProvider => inner.RegimeDiscoverySnapshotProvider;
         public Domain.MarketData.Shared.IValueDateProvider ValueDateProvider => inner.ValueDateProvider;
-        public Application.MarketData.Contracts.IMarketDataApi MarketDataApi => inner.MarketDataApi;
-        public Application.Storage.ConfigurationDb.IConfigurationDbContext ConfigurationDb => throw Forbidden();
+        public global::TomasAI.IFM.Application.MarketData.Contracts.IMarketDataApi MarketDataApi => inner.MarketDataApi;
+        public global::TomasAI.IFM.Application.Storage.ConfigurationDb.IConfigurationDbContext ConfigurationDb => throw Forbidden();
         public Domain.Portfolio.Shared.ServiceApi.IPortfolioQueryApi PortfolioQueries => throw Forbidden();
         public Domain.Portfolio.Shared.ServiceApi.IPortfolioFundCommandApi PortfolioCommands => throw Forbidden();
         public Domain.Portfolio.Shared.OrderComposition.IPortfolioOrderCompositionApi PortfolioOrderComposition => throw Forbidden();

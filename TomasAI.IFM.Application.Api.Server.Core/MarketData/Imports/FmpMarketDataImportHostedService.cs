@@ -1,5 +1,7 @@
 using TomasAI.IFM.Application.MarketData.FinancialModelingPrep;
 using TomasAI.IFM.Domain.MarketData.Shared;
+using TomasAI.IFM.Shared.EventModelActor.Contracts;
+using TomasAI.IFM.Application.Api.Server.Core.HostedServices;
 
 namespace TomasAI.IFM.Application.Api.Server.Core.MarketData.Imports;
 
@@ -28,7 +30,7 @@ public sealed class FmpMarketDataImportHostedService(
     FmpImportScheduleOptions options,
     TimeProvider timeProvider,
     IValueDateProvider valueDateProvider,
-    ILogger<FmpMarketDataImportHostedService> logger) : BackgroundService
+    ILogger<FmpMarketDataImportHostedService> logger,IReplayBusinessScheduler? replayScheduler=null) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -37,8 +39,7 @@ public sealed class FmpMarketDataImportHostedService(
             if (!options.Enabled)
                 return;
 
-            using var timer = new PeriodicTimer(options.Interval, timeProvider);
-            while (await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
+            await BusinessServiceSchedule.RunAsync(nameof(FmpMarketDataImportHostedService),options.Interval,timeProvider,replayScheduler,async stoppingToken=>
             {
                 var today = valueDateProvider.ValueDate;
                 try
@@ -55,13 +56,13 @@ public sealed class FmpMarketDataImportHostedService(
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                 {
-                    return;
+                    throw;
                 }
                 catch (Exception exception)
                 {
                     logger.LogError(exception,"{Component}.{Method} "+"Scheduled FMP market-data import failed; scheduling continues.",nameof(FmpMarketDataImportHostedService),nameof(ExecuteAsync));
                 }
-            }
+            },stoppingToken,immediate:false).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {

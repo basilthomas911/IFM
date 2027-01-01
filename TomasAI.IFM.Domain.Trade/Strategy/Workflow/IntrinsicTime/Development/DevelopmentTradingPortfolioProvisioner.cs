@@ -34,11 +34,14 @@ namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Development;
 /// Creates one explicit paper-trading authority through the same commands and immutable configuration
 /// lifecycle used by the trading runtime. Existing records are verified and never silently replaced.
 /// </summary>
-public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPortfolioOptions options, FinancialDevelopmentPolicy development, IConfigurationDbContext configuration, IMarketDataApi marketData, IPortfolioBusinessIdAllocator identities, IPortfolioCommandApi portfolios, IPortfolioFundCommandApi funds, IPortfolioFinancialPolicyCommandApi policies, IPortfolioQueryApi queries, IPortfolioFinancialApi financial, DevelopmentTradingPortfolioIdentityRecovery identityRecovery, IntrinsicTimeStrategyWorkflowOptions workflow, ILogger<DevelopmentTradingPortfolioProvisioner> logger, StrategyCatalogQualification? catalogQualification = null, IEsDailyDevelopmentPermissions? esDailyPermissions = null)
+public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPortfolioOptions options, FinancialDevelopmentPolicy development, IConfigurationDbContext configuration, IMarketDataApi marketData, IPortfolioBusinessIdAllocator identities, IPortfolioCommandApi portfolios, IPortfolioFundCommandApi funds, IPortfolioFinancialPolicyCommandApi policies, IPortfolioQueryApi queries, IPortfolioFinancialApi financial, DevelopmentTradingPortfolioIdentityRecovery identityRecovery, IntrinsicTimeStrategyWorkflowOptions workflow, ILogger<DevelopmentTradingPortfolioProvisioner> logger, StrategyCatalogQualification? catalogQualification = null, IEsDailyDevelopmentPermissions? esDailyPermissions = null, TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy? workload = null, TimeProvider? timeProvider = null)
 {
     static readonly string[] DeploymentFamilies = ["Future", "Vertical", "IronCondor"];
     static readonly string[] FutureVariants = ["LongFuture", "ShortFuture"];
     static readonly string[] VerticalVariants = ["BullCallDebit", "BearCallCredit", "BullPutCredit", "BearPutDebit"];
+    DateTime BusinessUtc => (timeProvider ?? TimeProvider.System).GetUtcNow().UtcDateTime;
+    bool IncludesOptions => (workload ?? TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full).IncludesOptions;
+    TimeFrameType[] ProvisioningHorizons => IncludesOptions ? DevelopmentTradingPortfolioOptions.Horizons : [TimeFrameType.Daily];
     bool strategyPermissionsChanged;
     const string Principal = "IFM Development startup";
     static readonly DateTime ManifestEpoch = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
@@ -50,12 +53,12 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
             throw new InvalidOperationException("Development paper Portfolio provisioning requires the Development host environment.");
         if (!options.Enabled)
             throw new InvalidOperationException("Development paper Portfolio provisioning is disabled.");
-        var now = PostgreSqlUtc(DateTime.UtcNow);
+        var now = PostgreSqlUtc(BusinessUtc);
         var products = await ProductsAsync(token).ConfigureAwait(false);
-        var catalog = BuildCatalog(products.Future, products.Option);
-        var selection = TradeSelectionDefaultProfiles.EngineeringDefaults();
-        var construction = DevelopmentTradingPortfolioDefaults.ConstructionPolicies();
-        var risks = DevelopmentTradingPortfolioOptions.Horizons.Select(RiskParameterSet.Default).ToArray();
+        var catalog = BuildCatalogForWorkload(products.Future, products.Option, IncludesOptions);
+        var selection = TradeSelectionDefaultProfiles.EngineeringDefaults().Where(item => ProvisioningHorizons.Contains(item.TargetHorizon)).ToArray();
+        var construction = DevelopmentTradingPortfolioDefaults.ConstructionPolicies().Where(item => ProvisioningHorizons.Any(horizon => item.ParameterSetId == DevelopmentTradingPortfolioDefaults.ConstructionId(horizon))).ToArray();
+        var risks = ProvisioningHorizons.Select(RiskParameterSet.Default).ToArray();
         foreach (var item in selection)
             await EnsureSelectionPolicyAsync(item, now, token).ConfigureAwait(false);
         foreach (var item in construction)
@@ -78,7 +81,7 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
         workflow.RequiresAssignment = true;
         var fundMap = new Dictionary<TimeFrameType, int>();
         var routes = new List<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Identity.IntrinsicTimeFundAssignment>();
-        foreach (var horizon in DevelopmentTradingPortfolioOptions.Horizons)
+        foreach (var horizon in ProvisioningHorizons)
         {
             var family = horizon switch
             {
@@ -196,15 +199,17 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
         }
     }
 
-    async Task<(CatalogProduct Future, CatalogProduct Option)> ProductsAsync(CancellationToken token)
+    async Task<(CatalogProduct Future, CatalogProduct? Option)> ProductsAsync(CancellationToken token)
     {
         var futures = await marketData.GetTradeStrategySymbolsAsync(TradeStrategyFamilyType.Futures, token).ConfigureAwait(false);
-        var optionsResult = await marketData.GetTradeStrategySymbolsAsync(TradeStrategyFamilyType.FuturesOption, token).ConfigureAwait(false);
+
         if (!futures.Success || futures.Value is null)
             throw new InvalidOperationException("Futures product catalog: " + futures.ErrorMessage);
-        if (!optionsResult.Success || optionsResult.Value is null)
-            throw new InvalidOperationException("Futures-option product catalog: " + optionsResult.ErrorMessage);
         var future = futures.Value.Where(x => string.Equals(x.Symbol, options.InstrumentRoot, StringComparison.Ordinal) && string.Equals(x.Currency, options.Currency, StringComparison.Ordinal)).ToArray();
+        if (future.Length != 1)throw new InvalidOperationException("Development provisioning requires one exact ES/USD Futures product. Refresh instrument definitions first.");
+        if (!IncludesOptions)return (new(future[0].Id, future[0].Symbol, future[0].Exchange, future[0].Currency), null);
+        var optionsResult = await marketData.GetTradeStrategySymbolsAsync(TradeStrategyFamilyType.FuturesOption, token).ConfigureAwait(false);
+        if (!optionsResult.Success || optionsResult.Value is null)throw new InvalidOperationException("Futures-option product catalog: " + optionsResult.ErrorMessage);
         var option = optionsResult.Value.Where(x => string.Equals(x.Symbol, options.InstrumentRoot, StringComparison.Ordinal) && string.Equals(x.Currency, options.Currency, StringComparison.Ordinal)).ToArray();
         if (future.Length != 1 || option.Length != 1)
             throw new InvalidOperationException("Development provisioning requires one exact ES/USD Futures product and one exact ES/USD FuturesOption product. Refresh instrument definitions first.");
@@ -283,6 +288,8 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
         else
         {
             policy = matches.OrderByDescending(x => x.PolicyVersion).First();
+            if (!IncludesOptions && policy.TradeFamilyLimits.Any(row => row.CatalogDeployment is null || !deployments.Contains(row.CatalogDeployment)))
+                throw new InvalidOperationException("DAILY_FUTURES.EXISTING_FINANCIAL_POLICY_REQUIRES_SEPARATE_RECOVERY");
             var expected = Policy(portfolio.PortfolioId, policy.PolicyId, deployments)with
             {
                 PolicyVersion = policy.PolicyVersion,
@@ -366,7 +373,7 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
         var additionalDeployments=horizon==TimeFrameType.Daily&&esDailyPermissions is not null
             ?await esDailyPermissions.GetAsync(portfolio.PortfolioId,token).ConfigureAwait(false):[];
         deployments=deployments.Concat(additionalDeployments).Distinct().ToArray();
-        var year = DateTime.UtcNow.Year;
+        var year = BusinessUtc.Year;
         var code = $"DEV-{year}-{horizon.ToString().ToUpperInvariant()}";
         var page = await queries.GetFundsAsync(portfolio.PortfolioId, null, 200, cancellationToken: token).ConfigureAwait(false);
         if (!page.Success || page.Value is null)
@@ -476,7 +483,7 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
             portfolioRevision++;
         }
 
-        var envelopeRead = await queries.GetFundRiskEnvelopeAsync(portfolio.PortfolioId, fund.FundId, DateTime.UtcNow, token).ConfigureAwait(false);
+        var envelopeRead = await queries.GetFundRiskEnvelopeAsync(portfolio.PortfolioId, fund.FundId, BusinessUtc, token).ConfigureAwait(false);
         if (envelopeRead.Value is { } envelope && (envelope.FundMandateVersion != fund.FundMandateVersion || envelope.SourcePolicyVersion != policy.PolicyVersion))
         {
             strategyPermissionsChanged = true;
@@ -487,7 +494,7 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
         if (!envelopeRead.Success)
         {
             var allocated = FundCapital(horizon);
-            await RequireSuccess(portfolios.DelegateRiskEnvelopeAsync(new() { PortfolioId = portfolio.PortfolioId, PortfolioVersion = portfolio.PortfolioVersion, FundId = fund.FundId, FundMandateVersion = fund.FundMandateVersion, EnvelopeId = StableId("envelope/" + code), EnvelopeVersion = 1, CapacityState = FundCapacityState.Available, Currency = options.Currency, AllocatedCapital = allocated, AvailableCapital = allocated, MaximumRiskPerTrade = Math.Min(options.MaximumRiskPerTrade, allocated), MaximumAggregateRisk = Math.Min(options.MaximumAggregateRisk, allocated), MaximumMargin = Math.Min(options.MaximumMargin, allocated), MaximumGrossNotional = options.MaximumGrossNotional / 3m, MaximumContracts = options.MaximumContracts, MaximumOpenPositions = options.MaximumOpenPositions, MaximumDrawdown = Math.Min(options.MaximumDrawdown, allocated), RemainingLossBudget = Math.Min(options.MaximumDrawdown, allocated), EffectiveFromUtc = ManifestEpoch, ExpiresAtUtc = new(DateTime.UtcNow.Year + 2, 1, 1, 0, 0, 0, DateTimeKind.Utc), SourcePolicyId = policy.PolicyId, SourcePolicyVersion = policy.PolicyVersion, CreatedOnUtc = ManifestEpoch, CreatedBy = Principal }, portfolioRevision, token), $"Delegate {horizon} risk envelope").ConfigureAwait(false);
+            await RequireSuccess(portfolios.DelegateRiskEnvelopeAsync(new() { PortfolioId = portfolio.PortfolioId, PortfolioVersion = portfolio.PortfolioVersion, FundId = fund.FundId, FundMandateVersion = fund.FundMandateVersion, EnvelopeId = StableId("envelope/" + code), EnvelopeVersion = 1, CapacityState = FundCapacityState.Available, Currency = options.Currency, AllocatedCapital = allocated, AvailableCapital = allocated, MaximumRiskPerTrade = Math.Min(options.MaximumRiskPerTrade, allocated), MaximumAggregateRisk = Math.Min(options.MaximumAggregateRisk, allocated), MaximumMargin = Math.Min(options.MaximumMargin, allocated), MaximumGrossNotional = options.MaximumGrossNotional / 3m, MaximumContracts = options.MaximumContracts, MaximumOpenPositions = options.MaximumOpenPositions, MaximumDrawdown = Math.Min(options.MaximumDrawdown, allocated), RemainingLossBudget = Math.Min(options.MaximumDrawdown, allocated), EffectiveFromUtc = ManifestEpoch, ExpiresAtUtc = new(BusinessUtc.Year + 2, 1, 1, 0, 0, 0, DateTimeKind.Utc), SourcePolicyId = policy.PolicyId, SourcePolicyVersion = policy.PolicyVersion, CreatedOnUtc = ManifestEpoch, CreatedBy = Principal }, portfolioRevision, token), $"Delegate {horizon} risk envelope").ConfigureAwait(false);
             portfolioRevision++;
         }
 
@@ -504,10 +511,10 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
         Name = $"ES {horizon} Development Fund",
         FundMandateVersion = 1,
         SchemaVersion = 3,
-        TradingYear = DateTime.UtcNow.Year,
+        TradingYear = BusinessUtc.Year,
         OperatingState = FundOperatingState.Draft,
-        EffectiveFromUtc = new(DateTime.UtcNow.Year, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-        EffectiveUntilUtc = new(DateTime.UtcNow.Year + 1, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+        EffectiveFromUtc = new(BusinessUtc.Year, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+        EffectiveUntilUtc = new(BusinessUtc.Year + 1, 1, 1, 0, 0, 0, DateTimeKind.Utc),
         DecisionHorizon = horizon.ToString(),
         Objective = "Exercise the production decision, composition, capacity and risk path with paper capital.",
         UnderlyingUniverse = [options.InstrumentRoot],
@@ -832,10 +839,14 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
     }
 
     static DevelopmentCatalog BuildCatalog(CatalogProduct futureProduct, CatalogProduct optionProduct)
+        => BuildCatalogForWorkload(futureProduct, optionProduct, true);
+    static DevelopmentCatalog BuildCatalogForWorkload(CatalogProduct futureProduct, CatalogProduct? optionProduct, bool includesOptions)
     {
+        if (includesOptions && optionProduct is null)throw new InvalidOperationException("Options workload requires its original product metadata.");
         var examples = StrategyCatalogExamples.Create();
         var family = StrategyCatalogExamples.New(StrategyCatalogKind.Family, "DevelopmentPaperFamily", "Development paper trading");
         var structures = new Dictionary<string, StrategyCatalogDefinition>(StringComparer.Ordinal);
+        // Shared immutable catalog dependencies retain normal IDs/content; deployment authority selects the workload.
         foreach (var source in examples.Where(x => x.Key.Kind == StrategyCatalogKind.Structure))
         {
             var item = StrategyCatalogExamples.New(StrategyCatalogKind.Structure, "Development" + source.Code, "Development " + source.Name)with
@@ -894,7 +905,7 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
         definitions.Add(schema);
         var deployments = new List<CatalogKey>();
         var byHorizon = new Dictionary<TimeFrameType, CatalogKey[]>();
-        foreach (var horizon in DevelopmentTradingPortfolioOptions.Horizons)
+        foreach (var horizon in includesOptions ? DevelopmentTradingPortfolioOptions.Horizons : new[] { TimeFrameType.Daily })
         {
             var selection = TradeSelectionDefaultProfiles.EngineeringDefaults().Single(x => x.TargetHorizon == horizon);
             var construction = DevelopmentTradingPortfolioDefaults.ConstructionPolicies().Single(x => x.ParameterSetId == DevelopmentTradingPortfolioDefaults.ConstructionId(horizon));
@@ -953,7 +964,7 @@ public sealed class DevelopmentTradingPortfolioProvisioner(DevelopmentTradingPor
                     Parent = strategy.Key,
                     Horizon = horizon,
                     Variants = selected.Select(x => x.Key).ToArray(),
-                    Products = [group.Product],
+                    Products = [group.Product!],
                     Capabilities = [new("validator", "StructureVariant", 1)],
                     PipelineParameters = [new("selection-policy", CatalogPipelineParameterKind.TradeSelection, selection.ParameterSetId, 1, TradeSelectionPolicy.Hash(selection)), new("composition-policy", CatalogPipelineParameterKind.OrderComposition, construction.ParameterSetId, construction.Version, construction.Hash()), new("risk-policy", CatalogPipelineParameterKind.RiskManagement, risk.ParameterSetId, 1, risk.Hash())],
                     Parameters = [new(CompositionRulesContract.Role, parameter.Key)]

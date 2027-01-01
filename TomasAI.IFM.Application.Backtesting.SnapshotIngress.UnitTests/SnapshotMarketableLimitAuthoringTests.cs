@@ -1,0 +1,12 @@
+using TomasAI.IFM.Domain.Reference.Shared.ParameterSets;
+using System.Text.Json;
+using TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
+using TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.OrderComposition;
+using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.OrderComposer.Model;
+public class SnapshotMarketableLimitAuthoringTests {
+[Theory][InlineData(EsDailyStrategyKind.MorningBull)][InlineData(EsDailyStrategyKind.MorningBear)][InlineData(EsDailyStrategyKind.AfternoonBullFade)][InlineData(EsDailyStrategyKind.AfternoonBearExtension)]
+public void OnlyExplicitPricingChanges(EsDailyStrategyKind kind){var old=EsDailyExecutionCatalog.Create(kind,1);Assert.Same(old,EsDailyExecutionPricingAuthoring.Apply(old,null));var next=EsDailyExecutionPricingAuthoring.Apply(old,1m);Assert.Equal(old.Reference,next.Reference);Assert.Same(old.Risk,next.Risk);foreach(var d in old.Definitions){var n=next.Definitions.Single(v=>v.Key==d.Key);if(d.Key.Kind!=StrategyCatalogKind.ParameterSet){Assert.Same(d,n);continue;}var a=CompositionRulesContract.Read(d.Settings.GetRawText());var b=CompositionRulesContract.Read(n.Settings.GetRawText());for(int i=0;i<a.VariantRules.Length;i++){Assert.Equal(.5m,a.VariantRules[i].BaseParameters.MidpointToNaturalFraction);Assert.Equal(JsonSerializer.Serialize(a.VariantRules[i].BaseParameters with{MidpointToNaturalFraction=1m}),JsonSerializer.Serialize(b.VariantRules[i].BaseParameters));}}}
+[Theory][InlineData(1,7469.5)][InlineData(-1,7469.25)]public void NaturalPriceAndOriginalExpiry(int side,double price){var p=CompositionSignedDebitMath.Calculate(side>0?7469.5m:-7469.25m,side>0?7469.25m:-7469.5m,1,0,_=>.25m);Assert.Equal((decimal)price,side*p.Limit);Assert.Equal(p.Limit,CompositionSignedDebitMath.Worst(p.RawWorst,_=>.25m));const long signal=1794234778290850373,cut=1794234778292448822,expiry=1794234780290850373;Assert.Equal(2000000000,expiry-signal);Assert.True(cut<expiry);}
+[Theory][InlineData(-.01)][InlineData(1.01)]public void InvalidFractionRejected(double f)=>Assert.Throws<ArgumentOutOfRangeException>(()=>EsDailyExecutionPricingAuthoring.Apply(EsDailyExecutionCatalog.Create(EsDailyStrategyKind.MorningBull,1),(decimal)f));}

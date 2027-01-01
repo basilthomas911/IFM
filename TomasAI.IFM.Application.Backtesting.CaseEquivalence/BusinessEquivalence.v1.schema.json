@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.ifm.invalid/backtesting/w05/BusinessEquivalence.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "BusinessEquivalence.v1"
+    },
+    "version": {
+      "const": 1
+    },
+    "assertionsSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "idDefinitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "path": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 256,
+            "pattern": "^/"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "Run",
+              "Workflow",
+              "Order",
+              "Grant",
+              "Operation",
+              "SourceEvent",
+              "Position",
+              "Transaction"
+            ]
+          },
+          "causalRole": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "causalKeys": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 256,
+              "pattern": "^/"
+            },
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "role",
+          "path",
+          "kind",
+          "causalRole",
+          "causalKeys"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 512
+    },
+    "idReferences": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "path": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 256,
+            "pattern": "^/"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "Run",
+              "Workflow",
+              "Order",
+              "Grant",
+              "Operation",
+              "SourceEvent",
+              "Position",
+              "Transaction"
+            ]
+          }
+        },
+        "required": [
+          "role",
+          "path",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 1024
+    },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "path": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 256,
+            "pattern": "^/"
+          },
+          "category": {
+            "enum": [
+              "PhysicalDuration",
+              "ProcessId",
+              "EnvironmentBinding",
+              "PhysicalLog"
+            ]
+          }
+        },
+        "required": [
+          "role",
+          "path",
+          "category"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 128
+    },
+    "floatTolerances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "assertionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "path": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 256,
+            "pattern": "^/"
+          },
+          "producerVersionPath": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 256,
+            "pattern": "^/"
+          },
+          "producerVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "absoluteTolerance": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "relativeTolerance": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "assertionId",
+          "role",
+          "path",
+          "producerVersionPath",
+          "producerVersion",
+          "absoluteTolerance",
+          "relativeTolerance"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 128
+    }
+  },
+  "required": [
+    "schema",
+    "version",
+    "assertionsSha256",
+    "idDefinitions",
+    "idReferences",
+    "exclusions",
+    "floatTolerances"
+  ],
+  "additionalProperties": false,
+  "description": "Runtime semantic validation additionally binds actual Assertions.v1 fields/roles, closed identity leaf kinds, non-overlapping policies, exact causal keys, scalar environmental allowlist and finite nonnegative metric tolerances with producer versions. Relative tolerance is at most one. This local schema is not portable descriptor registration."
+}

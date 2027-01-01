@@ -52,7 +52,7 @@ namespace TomasAI.IFM.Framework.Storage.SqlServer
             Transaction = null;
             Connection?.Close();
             Connection = null;
-            Repository?.SetTransactionCompleted();
+            Repository?.SetTransactionCompleted(this);
             Repository = null;
         }
 
@@ -67,7 +67,7 @@ namespace TomasAI.IFM.Framework.Storage.SqlServer
             Transaction = null;
             Connection?.Close();
             Connection = null;
-            Repository?.SetTransactionCompleted();
+            Repository?.SetTransactionCompleted(this);
             Repository = null;
         }
 

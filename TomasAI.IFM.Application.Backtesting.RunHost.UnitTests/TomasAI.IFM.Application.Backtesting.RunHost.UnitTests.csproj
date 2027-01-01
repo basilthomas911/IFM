@@ -13,4 +13,11 @@
     <ProjectReference Include="../TomasAI.IFM.Application.Backtesting.RunHost/TomasAI.IFM.Application.Backtesting.RunHost.csproj" />
     <ProjectReference Include="../tools/BacktestingControlPipeProbe/BacktestingControlPipeProbe.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests/SnapshotAdapterFixture*.cs" Link="V29Fixture/%(Filename)%(Extension)" />
+    <Compile Include="../TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests/SnapshotRiskFixture.cs" Link="V29Fixture/SnapshotRiskFixture.cs" />
+    <Compile Include="../TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests/SnapshotSemanticFixture.cs" Link="V29Fixture/SnapshotSemanticFixture.cs" />
+    <None Include="../tools/backtesting/fixtures/es-daily-snapshot/v1/morning-bull-profit.opening-group.json" Link="Fixtures/morning-bull-profit.opening-group.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../tools/backtesting/recipes/es-daily/funding/v1/minimum25000-required50000.candidate.json" Link="Fixtures/minimum25000-required50000.candidate.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

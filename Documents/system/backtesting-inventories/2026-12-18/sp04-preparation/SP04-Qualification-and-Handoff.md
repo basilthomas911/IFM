@@ -1,0 +1,9 @@
+# SP04 preparation component qualification
+
+SP04 is complete to its owner/component scope. The root independently verified all 43 sealed source copies and seven original test receipt hashes. The latest combined qualification passes 29 checks: 22 SP04 preparation/calendar/contract-to-Composition checks and seven separately labeled partial SP16 fact-only checks. Earlier receipts retain their original scope; overlapping checks are not added together as unique coverage.
+
+Actual preparation/configuration/catalog/history/calendar implementations are exercised through controlled source/API inputs. Covered behavior includes normal startup scheduling, mid-session discovery, month/current-contract rollover, exact history/recipe/reference identity reuse, independent Guard and H2 preparation, missing versus verified zero-wave sessions, first late Ready and future-session corrections, source-to-Selection H2 interoperability and authoritative last-trading-time data reaching Composition. Missing data remains explicit and cannot prevent snapshot capture.
+
+The sealed source receipt is `C:/Users/basil/.codex/worktrees/ifm-snapshot-sp02/ifm/.artifacts/sp04/source-preparation-v4/source-receipt.json`, SHA-256 `86b44a9d06a2558c3ee30296b865a53e47608185ec04b9d63740c31841ec5305`. Its independently verified source copies and requirement-specific limits remain retained there. Later SP16 enhancements use new evidence rather than rewriting this receipt.
+
+This does not qualify observed live feeds, currently installed Development configuration, historical parity, financial execution or full lifecycle tests. No Development host, session activation, grant/order/financial mutation or production publication was started. DR1/SB1 remain frozen. Current complete packages are SP00–SP04, SP08 and SP14: **7/20, 35%**.

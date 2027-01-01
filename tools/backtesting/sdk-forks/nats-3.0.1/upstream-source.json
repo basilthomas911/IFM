@@ -1,0 +1,1482 @@
+{
+  "Version": "3.0.1",
+  "Commit": "8405853a0b30c16d487755d47d12782ea5379dd8",
+  "ArchiveSha256": "6210aa81e143cef8a7c36e60dffad9ce6f0d5531b5b7e46d3176c7f6125aab34",
+  "SourceFiles": [
+    {
+      "Path": "Directory.Build.props",
+      "Bytes": 930,
+      "Sha256": "64dce82261aab0d883b038d30725574430f7aadc8b3714cfb3e2946393294b81"
+    },
+    {
+      "Path": "global.json",
+      "Bytes": 104,
+      "Sha256": "5cfbeee59eff3f78754a206b308258864c521746bb41b2945b99245d97d27314"
+    },
+    {
+      "Path": "LICENSE",
+      "Bytes": 12931,
+      "Sha256": "c090de0ed022125f40d7dfbf4a8d390d3ef0bd231ffd68649d6ee0f3a89d1c44"
+    },
+    {
+      "Path": "opensource.snk",
+      "Bytes": 596,
+      "Sha256": "32f6085f2284a87cba57f141b2f770ebc42c56fe48c3d5ec2cc1a1f5fa3f43b8"
+    },
+    {
+      "Path": "src/Directory.Build.props",
+      "Bytes": 1751,
+      "Sha256": "d494b452052defaf04152b4c810e50ddccf33a2557917986fff7f04b73552022"
+    },
+    {
+      "Path": "src/NATS.Client.Abstractions/INatsHeaders.cs",
+      "Bytes": 274,
+      "Sha256": "1c4e69afd8227e59c3c2c5cc3e1e465fddecd9dd3e19d0790a3a5792f58e2572"
+    },
+    {
+      "Path": "src/NATS.Client.Abstractions/INatsSerialize.cs",
+      "Bytes": 4878,
+      "Sha256": "aac29f9909539938c6b7880775c22f61797d0a132079f372ea9c25b9d1e9a187"
+    },
+    {
+      "Path": "src/NATS.Client.Abstractions/INatsSocketConnection.cs",
+      "Bytes": 1639,
+      "Sha256": "aea5148f6adf9fa3c2016814caeb01553fa4aac5e2e75ff51aaf3cec3625b2f4"
+    },
+    {
+      "Path": "src/NATS.Client.Abstractions/NATS.Client.Abstractions.csproj",
+      "Bytes": 946,
+      "Sha256": "144c87ea9459bf625b182dd55154c3a37de3d679ad86a3d4a57315ec8918e614"
+    },
+    {
+      "Path": "src/NATS.Client.Abstractions/NatsMsgContext.cs",
+      "Bytes": 1280,
+      "Sha256": "757e57da81fffb363caaf48a6f8d013eb261ec866a15f3ec3f9500fe087fce65"
+    },
+    {
+      "Path": "src/NATS.Client.Core/AsyncEventHandler.cs",
+      "Bytes": 780,
+      "Sha256": "408e82088214ec25ff2cef99f0cc1dfc1f56eaa295fca3168144ab7e6c57f609"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Commands/CommandConstants.cs",
+      "Bytes": 1698,
+      "Sha256": "df63be6646c996b6688a8ca742e061d74862b955cf9a29a5814ddd1f6b3889e0"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Commands/CommandWriter.cs",
+      "Bytes": 33991,
+      "Sha256": "d8d17a9479b0f7288ee9f114177effac4bf0edc31226e8b2da17842d825e5bcf"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Commands/NatsPooledBufferWriter.cs",
+      "Bytes": 6213,
+      "Sha256": "5b01e19f3f1e1f4f64ca5df71d4f93dbbdf7b33bf0831c96de24181802bc1b1c"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Commands/PingCommand.cs",
+      "Bytes": 1852,
+      "Sha256": "4d58516eed18c38859859f71cf0d6a665d63e40d74962fa8ab028bd973bc1b50"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Commands/PriorityCommandWriter.cs",
+      "Bytes": 841,
+      "Sha256": "28f0a65c45d7d3f5bf3a8566e6acd30370d46198047baf0ad4ddc82fe6860693"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Commands/ProtocolWriter.cs",
+      "Bytes": 11859,
+      "Sha256": "dadef23c0ddaa4bd07b9e0c87986d3b94623d3dca021146ddfd4ce76a8a608ad"
+    },
+    {
+      "Path": "src/NATS.Client.Core/INatsClient.cs",
+      "Bytes": 7286,
+      "Sha256": "f0cc0415137572157b9b4504eb728818856b8b00a85a58636dc355582ab203ec"
+    },
+    {
+      "Path": "src/NATS.Client.Core/INatsConnection.cs",
+      "Bytes": 11148,
+      "Sha256": "f22979766921fe7dc2ee056e43d58a2463489ebdcdc79c53a1f79941490bcdc4"
+    },
+    {
+      "Path": "src/NATS.Client.Core/INatsConnectionPool.cs",
+      "Bytes": 178,
+      "Sha256": "173a3d3e0401b6016a6f917c8b827ff7c5eafce5a68dd9d03022cb606318871e"
+    },
+    {
+      "Path": "src/NATS.Client.Core/INatsMsg.cs",
+      "Bytes": 251,
+      "Sha256": "e2e98470985d03ac423cb06a35eebeeadb303cbe675ff1148991d15bbd7e8c11"
+    },
+    {
+      "Path": "src/NATS.Client.Core/INatsServerInfo.cs",
+      "Bytes": 787,
+      "Sha256": "3455e8ac09900053a77de05c1d65b9bc024907a6c09f712cbd7b28bd64eeef07"
+    },
+    {
+      "Path": "src/NATS.Client.Core/INatsSocketConnection.cs",
+      "Bytes": 442,
+      "Sha256": "c83acda25364a8a599aa6b5529c2626dc086b5458724157fbb3fc805fc5a37a1"
+    },
+    {
+      "Path": "src/NATS.Client.Core/INatsSocketConnectionFactory.cs",
+      "Bytes": 981,
+      "Sha256": "9e07dba6da2da10a0b7633b2968a4ca11ccc15ac0e3fc77e12841655f9d22228"
+    },
+    {
+      "Path": "src/NATS.Client.Core/INatsSub.cs",
+      "Bytes": 2044,
+      "Sha256": "f7358cdcf3ed3593218ee6c6d5c26c3c33564441d16e9ae2e6dc4a095b083754"
+    },
+    {
+      "Path": "src/NATS.Client.Core/INatsSubscriptionManager.cs",
+      "Bytes": 656,
+      "Sha256": "70b6c1a0902b2352e6cd8fb00ad27764c640fe978f3370f107269df5762c72cc"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/ActivityEndingMsgReader.cs",
+      "Bytes": 3519,
+      "Sha256": "46bd0f170fa08d68277594f71660bba398cf4ecfb12b4cbee2008552dffbca58"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/AsyncEventExtensions.cs",
+      "Bytes": 4244,
+      "Sha256": "1c811daa2928bcebaba4bde7a133a098d829dd841d42a1975ce783daf3b78a3d"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/BufferExtensions.cs",
+      "Bytes": 2317,
+      "Sha256": "12d0ea52a1dfdca77f3aa97f2fa04a43b0abdcff17b089f60ba4d93204ba2f49"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/BufferWriterExtensions.cs",
+      "Bytes": 2235,
+      "Sha256": "f9dd7d699a555f8a8cc9beb42fafe14c7dd6457165ae967bcc66dd96a4411637"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/ClearingMemoryPool.cs",
+      "Bytes": 1622,
+      "Sha256": "1f676b68eac71ed32e8da5f0cae40c9e403c528fa1ef29d5715511fb69c07097"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/ClientOpts.cs",
+      "Bytes": 4304,
+      "Sha256": "f1e71215cb3db93dcbb76dc624e1759ebd01c4f002d3da81583a9a1a871f3902"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/DebuggingExtensions.cs",
+      "Bytes": 1458,
+      "Sha256": "9a49b6342b104d6fbe46a4cfb675fff9bb12e43d79f334963074ff305675d5e2"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/HeaderWriter.cs",
+      "Bytes": 4768,
+      "Sha256": "9979cef7b615b60ffdd4f031f94f75ba669bd7979b1f40a4c5112099d0530932"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/InboxSub.cs",
+      "Bytes": 6841,
+      "Sha256": "5e390db6b2e9594213cf7741c41bc90e207dff9fd63d77868d5b7bbdbcc38397"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/JsonContext.cs",
+      "Bytes": 426,
+      "Sha256": "6e20e025a1affbbe3513dc95d193a8a35c34f878188c522de06b61d7ecac58f1"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/NatsReadProtocolProcessor.cs",
+      "Bytes": 27035,
+      "Sha256": "fbfbd174e2e21c35d53e29f09ac61b0eb36399a7131c2c16636b6d49f4c46d08"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/NatsUri.cs",
+      "Bytes": 1911,
+      "Sha256": "d7592c991b33f953fb33af2a8f1a2bf9ccf269572cb11e675ca170df6c6748e5"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/netstandard.cs",
+      "Bytes": 13565,
+      "Sha256": "eb128de64b7697acb090625812003cf51134975e2ef4eb31976577244ba8748d"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/ObjectPool.cs",
+      "Bytes": 4081,
+      "Sha256": "6ba1de38b33978e49036457f3686d934480a84047f9f287dcfc96d865b8fbcd2"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/ReplyTask.cs",
+      "Bytes": 6460,
+      "Sha256": "3a75627a77715f7b1cda67c452308942bf70fd499d0ee92e3a15984954ab9472"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/SeqeunceBuilder.cs",
+      "Bytes": 4436,
+      "Sha256": "c3584cb38c3561f806e6e3363afedba18089bcdab6935dd069fd4bdfb8d72c37"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/ServerInfo.cs",
+      "Bytes": 2214,
+      "Sha256": "09e935cb126e87ea68674ca2bd05b4f24c03a865b962d26ed8673aaff26ba84f"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/SocketConnectionWrapper.cs",
+      "Bytes": 1504,
+      "Sha256": "66b9d3520db025b1a6d8652f28989d6389e9720d2941c6f9785a9b83c78d4ba5"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/SocketReader.cs",
+      "Bytes": 4575,
+      "Sha256": "a1ccfefb67473c868ecfe1f997b11b67085eae872660fb7cd214b48065c4fcf7"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/SslClientAuthenticationOptionsExtensions.cs",
+      "Bytes": 8216,
+      "Sha256": "6a84e95be4bf7666c06286cdd82f6867ed80e875b2f8e2c20404afbf38d07604"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/SslStreamConnection.cs",
+      "Bytes": 5278,
+      "Sha256": "27f8da7adced0d733ebe230e713907a30cb58bd97ba3fb7adee3457ded2a323a"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/StringExtensions.cs",
+      "Bytes": 610,
+      "Sha256": "264fccd5f9820ef01957bc04a0c9a25b4f627fe02b515eb29d88807f75e0b96f"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/SubjectValidator.cs",
+      "Bytes": 3922,
+      "Sha256": "24e3cc713c156bab790cfb28312941770de7383969438e1a39a341a0e637efb2"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/SubscriptionManager.cs",
+      "Bytes": 15379,
+      "Sha256": "0954c9055403e6f398318786531db4a281615449d037934f3cf8b08d0edaf8bd"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/TaskCompletionSourceExtensions.cs",
+      "Bytes": 744,
+      "Sha256": "822734287d0c6d43800dd9b50b5b0f6dd6e42aee38d08170078d4aaacbdf661a"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/TcpConnection.cs",
+      "Bytes": 3046,
+      "Sha256": "7f914240fcd4f4d87d5b036c6805aaaf1cbf55d51193b8563d7cebf5c43ceb8f"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/TcpFactory.cs",
+      "Bytes": 514,
+      "Sha256": "177da00fd732f3ee482d7a27548c046a83563c3ed6f879fea9e3091013439325"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/Telemetry.cs",
+      "Bytes": 23796,
+      "Sha256": "ea64e97be245892baf1e353c658063232c9d5e6efed925ef0df1cc2fffdae808"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/TimeoutValidation.cs",
+      "Bytes": 970,
+      "Sha256": "3d16d977b76dba1566a428082d2084dcf223721d276c3fd5828beccba292bfe9"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/UserCredentials.cs",
+      "Bytes": 6828,
+      "Sha256": "6de03e2365a62c12049dc039a1c3196cfffa54ba9b4cdbf6830978c99fac1f86"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/WebSocketConnection.cs",
+      "Bytes": 2542,
+      "Sha256": "a5e397a5044498d72ed31d3d9713eb5e2c3b61dcf05ca2d6b21c5a879388d3c8"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Internal/WebSocketFactory.cs",
+      "Bytes": 532,
+      "Sha256": "0907f92055f1652c8835b8ceeb881145250336ae2da737542e3abf7bfb14fae4"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NATS.Client.Core.csproj",
+      "Bytes": 9981,
+      "Sha256": "87a65a7c01aef2b5ac1a3988740c08ee504ddfac16d634d87499f8b88e51a2a4"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsAuthOpts.cs",
+      "Bytes": 2800,
+      "Sha256": "0a7caa35092d67da80150a959a0ff94a6b7217239fa14c64582ec99e8d71adb9"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsBufferWriter.cs",
+      "Bytes": 14361,
+      "Sha256": "ec2a07995400f7947daca7432b553c8782cae69e9895970a4fcd6995a2a20150"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsConnection.cs",
+      "Bytes": 50387,
+      "Sha256": "69cdd0bc18adfb738a923cf0b2b4f47e982581a76f66f3f284267c8071b1f139"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsConnection.LowLevelApi.cs",
+      "Bytes": 687,
+      "Sha256": "449b785b85f91c47497ff34fe0da3be2804df62289ac8b9e2831d01a361f96bf"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsConnection.Ping.cs",
+      "Bytes": 1937,
+      "Sha256": "35b77145137103e816d0f55706e143ab94b9578c6857cef636168837507b7c14"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsConnection.Publish.cs",
+      "Bytes": 6011,
+      "Sha256": "e30ac0872687f65b592b7dd6b20031dfe5c5f46464ba706183a1499af8edfc41"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsConnection.Reconnect.cs",
+      "Bytes": 450,
+      "Sha256": "9ffc1d48606312000feb13a8d4de9d2dd2b65cee55f2bae2d70e15ffefe303fb"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsConnection.RequestReply.cs",
+      "Bytes": 9555,
+      "Sha256": "61d5abbd2ce9c75f299e7a45783a3427aff9ea2867081ad7c887c6e8abe47b24"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsConnection.RequestSub.cs",
+      "Bytes": 1375,
+      "Sha256": "5c081d97f7547426dd134e489f309c69477e8c55725ec0ca57219882dd2450f6"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsConnection.Subscribe.cs",
+      "Bytes": 4026,
+      "Sha256": "713e8ce106cb009c602f7078f566da3e359bd74ae3515ad38d6e609e508dbf05"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsConnectionPool.cs",
+      "Bytes": 1675,
+      "Sha256": "bbb91e1d6514da59769596ef5b1c86ee1bb4459628961c070b7318fda342ed79"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsEventArgs.cs",
+      "Bytes": 3940,
+      "Sha256": "5545dd234379c822c35d25af417284efd71af77de2357457fc7e4b5334e41b0a"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsException.cs",
+      "Bytes": 2183,
+      "Sha256": "c3c5bbcacbfc6ffbcbd2397a4d326d2773d58778a167fe6190be240c1e3aacae"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsHeaderParser.cs",
+      "Bytes": 9151,
+      "Sha256": "8e7282e15a376deafdcf8625e665c1b607b637c8a01d6feed2c72a29d538d56d"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsHeaders.cs",
+      "Bytes": 16572,
+      "Sha256": "86d03579f1bf7b6945a9b896bbc5d96c7a1e57432f1b8643ea2a4a8155645ffc"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsInstrumentationContext.cs",
+      "Bytes": 772,
+      "Sha256": "20bc90b0d5d5bbe60cef8117a020bcbc4bea5faecfcb70009e5e2302ffca35bc"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsInstrumentationOptions.cs",
+      "Bytes": 4114,
+      "Sha256": "54e368611edb6277e652d17c1f69de120165016149436130e134772b7f912dd1"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsLogEvents.cs",
+      "Bytes": 732,
+      "Sha256": "514caa142b3f6b842036b4cda44a1069faa67345dddd52a685ec23a74cb3d65f"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsMemoryOwner.cs",
+      "Bytes": 16840,
+      "Sha256": "1e5e13cc77b25531f57655f799a3e8ff28b3633a032aa5f9848fc78a808b271c"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsMsg.cs",
+      "Bytes": 22568,
+      "Sha256": "30edd91c768692a0bcb5799525f1d55fed97549c1058b086b2f1d9a15afbdd59"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsMsgTelemetryExtensions.cs",
+      "Bytes": 1300,
+      "Sha256": "00b60b3cac730ff51ec0fa50e164eb7ab82990e2415f38276d04370247f8be14"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsOpts.cs",
+      "Bytes": 21109,
+      "Sha256": "57a5850f7668d182a3f79484e96a3d13bb97b42f372f91d40dd06bafba215b4b"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsPooledConnection.cs",
+      "Bytes": 299,
+      "Sha256": "cb185a236a1b2379921dd3a4cec3aef9d98064e40ad2f8979f6c8d605138c1d9"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsPubOpts.cs",
+      "Bytes": 736,
+      "Sha256": "3814d50baece2996e45458a25312962aa74d2f6c00b745fb345b6ea0ad03d385"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsRequestExtensions.cs",
+      "Bytes": 2313,
+      "Sha256": "779e0906d5772617f3b32df0dddb41813f6247bb09e200af9e382c3544d755f8"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsRequestManyExtensions.cs",
+      "Bytes": 1904,
+      "Sha256": "bbbf0060c4bc459a3683a3de12fa63262a1260c37ef4113934898f4f47a9ad85"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsResult.cs",
+      "Bytes": 1887,
+      "Sha256": "960056b83cb28cf72747898ebe3752782188b8162508d7856d43f30a98608ffc"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsSerialize.cs",
+      "Bytes": 30031,
+      "Sha256": "738ad60cd90022743cff85f6b272b912ff45c83473a39db799d2613f0701808f"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsStats.cs",
+      "Bytes": 769,
+      "Sha256": "07e0f2ba477aeb5f75d43290260bf8e5e608f59a05887bfde735b377e64aec51"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsSub.cs",
+      "Bytes": 2109,
+      "Sha256": "d0227ef17b953eae3323210dcb998f4c81f088e9022a3eafe27d87cc9410936b"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsSubBase.cs",
+      "Bytes": 32172,
+      "Sha256": "c7dbfa22c60341d4ff9be4df789dcf75afd47127fe7367affe7ca2e6a2394b3a"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsSubChannelOpts.cs",
+      "Bytes": 671,
+      "Sha256": "80c1e90d03150b7d68f68804617537e2c8729885e111ba0b40836ac51c5df576"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsSubOpts.cs",
+      "Bytes": 3561,
+      "Sha256": "f3540a192786c7bf5eaef25cab70cc354447ef4a0cb2bd891e7b5246439212b1"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsTelemetry.cs",
+      "Bytes": 410,
+      "Sha256": "7d97d9f79eb71c9d5322095896d6190962939610b12a22fc68ab740c1db44dec"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsTlsOpts.cs",
+      "Bytes": 8726,
+      "Sha256": "45c151cfa94d297b86c3c3d5c8e6a3ee2751d167137f268228c2d4fd19e8aba4"
+    },
+    {
+      "Path": "src/NATS.Client.Core/NatsWebSocketOpts.cs",
+      "Bytes": 3122,
+      "Sha256": "aa36f6d37f1a4da1d8dae2f80c949cab114a859986bed55763ae58d151a7faf4"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Nuid.cs",
+      "Bytes": 5760,
+      "Sha256": "99eb3aaa8881384f2e616170373f9ea37bb1b8d70f3cfd84fefb37689131273c"
+    },
+    {
+      "Path": "src/NATS.Client.Core/TypeForwarders.cs",
+      "Bytes": 422,
+      "Sha256": "65aae5c74aefc22048f496d9d185b5c90de0e66cec071cb8d8c7de85398c5b27"
+    },
+    {
+      "Path": "src/NATS.Client.Core/Usings.cs",
+      "Bytes": 85,
+      "Sha256": "6a14187be7af3ef29d97116b6c1c9b552bf687636dd7bcc1b05536fa4f43f910"
+    },
+    {
+      "Path": "src/NATS.Client.Hosting/NATS.Client.Hosting.csproj",
+      "Bytes": 996,
+      "Sha256": "4439a55c8786d35d59451ae5c98dbe5c3909460dbae5e5eff01aa03583136c5b"
+    },
+    {
+      "Path": "src/NATS.Client.Hosting/NatsHostingExtensions.cs",
+      "Bytes": 5916,
+      "Sha256": "5373e43ccf10f0086b49781963179131e88433f68bcfb8e3d9b719cf9d3d124f"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/INatsJSConsumer.cs",
+      "Bytes": 9686,
+      "Sha256": "5874ad2df4d611827fb6c9999a3224d19e122c48db2e6bfbf81628ea1f674e48"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/INatsJSContext.cs",
+      "Bytes": 25640,
+      "Sha256": "ddf5ae8b96c3bd8e2143b742d3a48dab04c008ee25fd0bcec20268148b8a969a"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/INatsJSContextFactory.cs",
+      "Bytes": 244,
+      "Sha256": "f4ea0fd001fe7c036432f88e6f87b9647070e95f347dc05a4ad0dd9df10beca9"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/INatsJSNotification.cs",
+      "Bytes": 1551,
+      "Sha256": "bd459cb9c26c9f066ad9b7d02b91fd244f298e46e6e0ffef0230b78d4b35d986"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/INatsJSStream.cs",
+      "Bytes": 7691,
+      "Sha256": "df58d5b94a2f48146ce22447b2c486a567febda49ea6efe4d8cdbc8add212296"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Internal/NatsJSApiResult.cs",
+      "Bytes": 1880,
+      "Sha256": "540f19a48e05adefb14294092417c3d9551ae0fa3f44675d2f8d52eba8c0692a"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Internal/NatsJSConsume.cs",
+      "Bytes": 24206,
+      "Sha256": "20f1252d2dbc5a1e567c663807b57756996f0e78a473331ca3aa46c5a421dac1"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Internal/NatsJSExtensionsInternal.cs",
+      "Bytes": 2479,
+      "Sha256": "9c2b1d32d80e465d169cbdd8ad2e255303f71c5d75e690821c80a0346b6ffa57"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Internal/NatsJSFetch.cs",
+      "Bytes": 11673,
+      "Sha256": "88b73756dbe5830022604ba0c0abd67f70206867d3937fc3aff1ebd78705075f"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Internal/NatsJSJsonDocumentSerializer.cs",
+      "Bytes": 1292,
+      "Sha256": "31d83f11adf087ca4d325d7ef91acc3de3225772f604ba92ff805a9f48ee6e9d"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Internal/NatsJSNotificationChannel.cs",
+      "Bytes": 2115,
+      "Sha256": "6440ec0122891eb84aa87d2a7a13831cb6c5bcd3a00fe96aa96555215c3cf3a2"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Internal/NatsJSOptsDefaults.cs",
+      "Bytes": 2948,
+      "Sha256": "0dc65e38f0e963a0ff4f081286179b1af40e8255d0ed2a8ad243efdeae4f93be"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Internal/NatsJSOrderedConsume.cs",
+      "Bytes": 15603,
+      "Sha256": "2fc080cea68d9ccb2b04e691e607de6c2539fb612ef4062e41d4e4703c820089"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Internal/NatsJSOrderedPushConsumer.cs",
+      "Bytes": 18769,
+      "Sha256": "20b2f7833a69d19ad433f7bd0e605f2fad2dd89104d0aeb8b39ac7316e16c877"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Internal/NatsJSResponse.cs",
+      "Bytes": 765,
+      "Sha256": "f20e1474d612152e902ce1d0801edb0600d665a8ea4d740e9893dc07d7b8ac5c"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Internal/netstandard.cs",
+      "Bytes": 770,
+      "Sha256": "b6d75e5d5f7e575acb14111f9159a7abedde050b093ae345ed5fd067dbcd569d"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Internal/ReplyToDateTimeAndSeq.cs",
+      "Bytes": 2515,
+      "Sha256": "4a81565fe5593a2ba96702065006bee48ad3085ce0f929f9009732d82b32c96e"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/AccountInfoResponse.cs",
+      "Bytes": 175,
+      "Sha256": "b49f6ffb390b23177ab86c9cc1adf383f44bf30ecca9700ffc295ffe71010152"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/AccountLimits.cs",
+      "Bytes": 3291,
+      "Sha256": "8e2769dc312ec7195a8e385e9d2286cba4f6443631d3d490aa649768f83641a1"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/AccountPurgeResponse.cs",
+      "Bytes": 501,
+      "Sha256": "15f2a907fa43ce65968a364141a43521bdd87fbb68eda5b08647d89455df4e18"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/AccountStats.cs",
+      "Bytes": 2737,
+      "Sha256": "513e3c232c1c052fbb8e3e862ac6070e11df4cf8f50d03280577df4967830a73"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ApiError.cs",
+      "Bytes": 1154,
+      "Sha256": "a1992c3b6aeaf8fede4b4faf2b6c1f54dcdedc4532ba32c6ba02a727dbccb592"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ApiStats.cs",
+      "Bytes": 1562,
+      "Sha256": "dcdba3b11c82626edf4cdf7c332f1a8d60229688ffefe386c9914db1e1cd5b3f"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ClusterInfo.cs",
+      "Bytes": 2917,
+      "Sha256": "fe0ab59752d160d3fcc5015937f478a251bb879a8a6712ce101499cf95dd2ee8"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerConfig.cs",
+      "Bytes": 16525,
+      "Sha256": "391a30403d83a5a92477f1fdfe45e8763978a03695f364a41526f18b3b0fe37b"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerConfigAckPolicy.cs",
+      "Bytes": 311,
+      "Sha256": "49f509b3e0c7eafefd0de1b02b05da2d85829d1b4cae0cb0f147eb930ccfd31c"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerConfigDeliverPolicy.cs",
+      "Bytes": 195,
+      "Sha256": "95d11dc75aecc013ea05f02c6de2b3e01281b5509f93866872f133f8c81571ec"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerConfigPriorityPolicy.cs",
+      "Bytes": 595,
+      "Sha256": "fe262ff1d0bf5ae1bf657428d8a3aae68175c8d33e846cc4a96080c7c8450866"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerConfigReplayPolicy.cs",
+      "Bytes": 119,
+      "Sha256": "af88b162af163312638adb19c790739c79b66cbb38ea420bc7a9a0d0a5520b4c"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerCreateAction.cs",
+      "Bytes": 134,
+      "Sha256": "345b2194ff1b40251d5616da551eff252cdb12325c419fb765268de63fff4feb"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerCreateRequest.cs",
+      "Bytes": 1483,
+      "Sha256": "3a227a5a633def7dd802ef40b2879fde4e77e4c10c3bf3e5196b4d2ad44b231e"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerCreateResponse.cs",
+      "Bytes": 189,
+      "Sha256": "bc34bec39204099c13b9c25ae9ae5cb73ae07e9e054f36e9d033941a34ebe1e6"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerDeleteResponse.cs",
+      "Bytes": 395,
+      "Sha256": "a1bac0cfc907254711250800f30b81e59255ac909dfeb2e0e2c3c43d355d40d8"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerGetnextRequest.cs",
+      "Bytes": 4760,
+      "Sha256": "8584ba407084e9ed65c7e064a2916219b37b1a965225c4750f893ffc73acdd90"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerInfo.cs",
+      "Bytes": 6697,
+      "Sha256": "8151bbed826aeeeadee490965d28159f25a3e6ee6c6ce23e1bb3cc1aa35b90c9"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerInfoResponse.cs",
+      "Bytes": 185,
+      "Sha256": "edb49d948aef9be8a85c47b89b134557ed4e076f994291b04977822161d79f54"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerLeaderStepdownResponse.cs",
+      "Bytes": 495,
+      "Sha256": "c5aff9f0d4b77e939d1a2ade8e57aaf841080443142758ad3d31afafff1ab8ee"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerListRequest.cs",
+      "Bytes": 184,
+      "Sha256": "0d0ad765b93ab4a4766d03a1090ecaf9c49ca990b1996a559648c5a1cc38dfd8"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerListResponse.cs",
+      "Bytes": 648,
+      "Sha256": "6a01d1a008a1a36b1600baf81a83f4b1fa7b74734298598d0f71cbc16e64714b"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerNamesRequest.cs",
+      "Bytes": 547,
+      "Sha256": "c0578751cb3d97305fe7af2657d4a7d8b82d17756108136d4347dd9d7790bfbc"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerNamesResponse.cs",
+      "Bytes": 543,
+      "Sha256": "fb0a8b28dcc7707ab39c22ad0a57d4b766103dd716394b41d8fb3bb485a71f9d"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerPauseRequest.cs",
+      "Bytes": 507,
+      "Sha256": "4037906742cc889c63975824309c2a959388a2e204b0603b5a85a0ef66469c87"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerPauseResponse.cs",
+      "Bytes": 1252,
+      "Sha256": "2b8ac51e7f1127377d3126426119524ff163d455ed703f03645ea2f12c373f1b"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerResetRequest.cs",
+      "Bytes": 753,
+      "Sha256": "e931f45e9897d3be33a492ef86e5598b810055234db4db3c4dc6bbe495603b1f"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerResetResponse.cs",
+      "Bytes": 654,
+      "Sha256": "d8a1096050de21a72caf2c4cc710f86f4e84554586920703db0c4672f99dd575"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerUnpinRequest.cs",
+      "Bytes": 567,
+      "Sha256": "c1ad777401ca21d9a0f107d5a8a2ce063c6226015a56d6b4c5ffe587234287a6"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ConsumerUnpinResponse.cs",
+      "Bytes": 394,
+      "Sha256": "7eb21b079de0767bbf3352c0bb76e8854e5c2360e805f3e67453b35a119a6db0"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ErrorResponse.cs",
+      "Bytes": 365,
+      "Sha256": "17271496c8807b2a0c2c0059adb9ee9cb679491f7066a43bcdc6780d8eb461ab"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/ExternalStreamSource.cs",
+      "Bytes": 1098,
+      "Sha256": "734878e55b77f74d65afe1ca5f26f10baf23eb77736634a5fabac77877136e8a"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/IterableRequest.cs",
+      "Bytes": 360,
+      "Sha256": "67ad59a6d81237316f6534532da4aea89c6041b712b474c091ddc5d3cb1e6406"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/IterableResponse.cs",
+      "Bytes": 929,
+      "Sha256": "c09028e570b500451335639fdcafa016d0f451a8bd9c70ed32eff236fc5e1ea0"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/LostStreamData.cs",
+      "Bytes": 856,
+      "Sha256": "319df3d4f3b90662260e8dd89068f43850720818afdcd4539f37a324cffc9bec"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/MetaLeaderStepdownRequest.cs",
+      "Bytes": 423,
+      "Sha256": "2cbb71a39be125e5a30aef4dacfe61a9c4a04a7ee677dd057d91a8caaea39421"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/MetaLeaderStepdownResponse.cs",
+      "Bytes": 487,
+      "Sha256": "e4f9037c8479639d897f9672ef4e3f36897d2b798710b7c18dfe57901a5e9be1"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/MetaServerRemoveRequest.cs",
+      "Bytes": 869,
+      "Sha256": "26f021c342025fbdd84feaf3471549c6a9905da10ac9f13c8745270358b8731a"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/MetaServerRemoveResponse.cs",
+      "Bytes": 477,
+      "Sha256": "a8e0a1c8c7c6888c1662e8a8534038fcf5bda3d67cac746e722f852308c9e9bf"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/PeerInfo.cs",
+      "Bytes": 2083,
+      "Sha256": "73a463b1a6cfe83f128997dea669d51a05a83f61fe6875eaeeded91233edf5b1"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/Placement.cs",
+      "Bytes": 798,
+      "Sha256": "4d09860773f9859038f341c275098464c94dbaa15520259dcd4f47f98a8446c3"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/PriorityGroupState.cs",
+      "Bytes": 1257,
+      "Sha256": "af854d673474eead4bbb7f0b825fd596b2cd7b097860539084ae02b29899a788"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/PubAckResponse.cs",
+      "Bytes": 2439,
+      "Sha256": "ed2425913c9c1c52b4ca6eb5ece0f8c522b7ea71c4621245531f090e59c231f1"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/Republish.cs",
+      "Bytes": 1570,
+      "Sha256": "6a94bbbab1fd04819310f821d995ac9056e8f7c012071b4cda74a46b2f1a5e65"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/SequenceInfo.cs",
+      "Bytes": 1222,
+      "Sha256": "70e80be1583a197d997a936d2cc988f9fc6d7cbcd2fc065202daaeb6ba8b0938"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/SequencePair.cs",
+      "Bytes": 855,
+      "Sha256": "97d058a17d254b943e6b36d9d1b7901cb01fa48acd8ed6d0def3b6a91c42d6f9"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StoredMessage.cs",
+      "Bytes": 2172,
+      "Sha256": "6c5f777bcfb3bc6bd57a12086ecd4d055d51940995f5e17985749b940659cbd3"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamAlternate.cs",
+      "Bytes": 1510,
+      "Sha256": "4d0b3111b023f12685e911dea0d36e2e5e12e371bb49661efb7e0487d17b15b6"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamConfig.cs",
+      "Bytes": 17298,
+      "Sha256": "e316ad305e9922a5c897da9e1414268358ed4fec2452928199e5ef49dabf1314"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamConfigCompression.cs",
+      "Bytes": 107,
+      "Sha256": "68ae87383aea95d17aecee69687f2da04126934982fb1f5964e9e20856f3e96a"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamConfigDiscard.cs",
+      "Bytes": 103,
+      "Sha256": "430ff5ccfefe9ed8656bf9e1a903d5182108613b9dcbae0ef6577ed7f06b1952"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamConfigPersistMode.cs",
+      "Bytes": 113,
+      "Sha256": "21834c1815e65715e24697f94fd08cf8aad24addc6e9909fbb4288a1f21c5023"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamConfigRetention.cs",
+      "Bytes": 132,
+      "Sha256": "3718135f2c4c5481eb65c95cdd014338b4adc19ac9f8d9df5b87f349e5b41f89"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamConfigStorage.cs",
+      "Bytes": 107,
+      "Sha256": "8d3b7a284d388ed0d73e5d889f05dcfd46dd13f101c5502a7ea7bb2571905941"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamConsumerSource.cs",
+      "Bytes": 1356,
+      "Sha256": "49998e3318e95446b884847523a1906b4dfaaa220a90a5738ba13d226c158227"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamCreateResponse.cs",
+      "Bytes": 182,
+      "Sha256": "1683705fb3d2ab11d6214213180123157b0e28503afb7ff2463aef7a8f79372e"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamDeleteResponse.cs",
+      "Bytes": 391,
+      "Sha256": "d5b57977b5189b6a7a12fc03dfdfb2cf5692a43f86db24fa9897ceab61c47499"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamInfo.cs",
+      "Bytes": 2744,
+      "Sha256": "45eac7a25bd07f3eace7da0f780a3ababc6a9d035d06e7f98b79a7daecd28510"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamInfoRequest.cs",
+      "Bytes": 1400,
+      "Sha256": "fc147ec5f08c9327c4aa2bdb84fb3e889cc7ede07af101e6324aeafab24126b7"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamInfoResponse.cs",
+      "Bytes": 1071,
+      "Sha256": "3cc5645f8982aa6e05c5fb1419cbc4cdeadb61d277b0547807dfa10380c8af1a"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamLeaderStepdownResponse.cs",
+      "Bytes": 491,
+      "Sha256": "3096afa707c9f6ec2bafa497deba3182d778262501898b7bca54284eec0621be"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamListRequest.cs",
+      "Bytes": 798,
+      "Sha256": "634e5db142f66aa8b0f511dd7997a1e8bce9a4a5485c0c3b4ebd776e83a9ac16"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamListResponse.cs",
+      "Bytes": 1070,
+      "Sha256": "8a78e8d4457f5aba0103464b2fd96ac33f6654ba505272af1356df8cfa05d1aa"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamMsgDeleteRequest.cs",
+      "Bytes": 965,
+      "Sha256": "76a09b41b0ac76e0dcc3f0e370606944393c5f5f2f41d2ceff2a5384982bfd89"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamMsgDeleteResponse.cs",
+      "Bytes": 398,
+      "Sha256": "36f5db54bd69e0c8f1e850cd7e5ee9d886362f2f870f14b2f8986b7110b5ca2f"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamMsgGetRequest.cs",
+      "Bytes": 1278,
+      "Sha256": "7206b70471f9ae4f7e39cb1a3689427eed356fc95805e8a805ce1250cd521bd4"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamMsgGetResponse.cs",
+      "Bytes": 608,
+      "Sha256": "c47cb3203fca26e41c46fc551a757bec563c3d76269c40cc28b4a0883c325e19"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamNamesRequest.cs",
+      "Bytes": 800,
+      "Sha256": "c9ab88af8e5f7a0e0b1ef9777223d5d33cde46276e2868693cc8dba3ccc622e9"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamNamesResponse.cs",
+      "Bytes": 437,
+      "Sha256": "0929e304d28bba3c7aa694005cc531cc8c700ef76708c52d845435032c78e347"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamPurgeRequest.cs",
+      "Bytes": 1461,
+      "Sha256": "e1b36bacbabe3dfddac2f545e4fa3038176fd3fec088ead9be8486064bd9cb47"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamPurgeResponse.cs",
+      "Bytes": 778,
+      "Sha256": "1ad60af0ebdc2ff576ae4a1bfef21692e867c37b78a59d530004a1849d7a0056"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamRemovePeerRequest.cs",
+      "Bytes": 668,
+      "Sha256": "eed4c2dc065d20a25f5aae35a946e1d8f14fa09843d9a6429dd42528a142fede"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamRemovePeerResponse.cs",
+      "Bytes": 482,
+      "Sha256": "e2f485ece8a23bdb7d54ed3a584653578558f42ebcb94b35206ca4f05e477912"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamRestoreRequest.cs",
+      "Bytes": 772,
+      "Sha256": "684b734785f8a99a0d6b826615dffee2f586610570497528e89b418f7f3fe26b"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamRestoreResponse.cs",
+      "Bytes": 700,
+      "Sha256": "4dad744db26e96e3d45ce454f5d3bf4d3f2bb07bce019cc9523e65fd7f4511a1"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamSnapshotRequest.cs",
+      "Bytes": 2698,
+      "Sha256": "cc8715642c0bb8c008f4459fb9b1b3d324e080bafef895dc63f844fcd93eadbe"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamSnapshotResponse.cs",
+      "Bytes": 775,
+      "Sha256": "85c586df1aaffd98e6d62f4aa6647569afd1b580514e9ce1f68ca845744dbabe"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamSource.cs",
+      "Bytes": 3382,
+      "Sha256": "fe30ddb175772fab1e3cdbc0741bddecbdba9ee14352ee5ff9af1f8b36bf5807"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamSourceInfo.cs",
+      "Bytes": 2804,
+      "Sha256": "af571a61267abf6ac5dff5a55b1e1488ae1cd6cf0663523a38fcd8f0979eb782"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamState.cs",
+      "Bytes": 4560,
+      "Sha256": "d9b09023983d112ba46f473929b1495c3ab37d4b448af3ad2cadc05f1cb4becb"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamTemplateConfig.cs",
+      "Bytes": 1616,
+      "Sha256": "c068c6c43ac00fef7df2a05934fdb9d9cbba983308b9be3c294431d2dc227e35"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamTemplateCreateRequest.cs",
+      "Bytes": 206,
+      "Sha256": "fa548796bc2a814cb937ccffd17822bf5e31a1bbce9a78c57a56d627a8cba71d"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamTemplateCreateResponse.cs",
+      "Bytes": 208,
+      "Sha256": "cf0e32172300e604409f0a2c6b19bd62247152511b0fe5e51931ae9f8834c7f6"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamTemplateDeleteResponse.cs",
+      "Bytes": 408,
+      "Sha256": "efe0a44514ecdf96cc2d5863a921773b2b7081c8bbc03bee266402a68c1cea8a"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamTemplateInfo.cs",
+      "Bytes": 961,
+      "Sha256": "50d3ea003c841375696dde7b0010cfbb7259972e4e7b33028ea080d4ae0a27ff"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamTemplateInfoResponse.cs",
+      "Bytes": 204,
+      "Sha256": "05f17419ef750e7124b04b732352ba9d60215d635b3675f1c4163b7d1a828285"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamTemplateNamesRequest.cs",
+      "Bytes": 191,
+      "Sha256": "914eeb7699aa0a4ab97c96b738d3bd8e53248bd84f1930cab172f6ca90ec2b9b"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamTemplateNamesResponse.cs",
+      "Bytes": 458,
+      "Sha256": "214d8990d01371213d9a28d333581bc37ab9a91fdfb234892c8cfc3fff63bcaa"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/StreamUpdateResponse.cs",
+      "Bytes": 183,
+      "Sha256": "33dca6850b75355528b6d188ce1d633e7da670578e0c5ef896ef59b014a6dcd6"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/SubjectTransform.cs",
+      "Bytes": 1003,
+      "Sha256": "9d6a73c8b02c6e6c23d265cd59b157a0a403596027ef782957520552deb6530b"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Models/Tier.cs",
+      "Bytes": 2656,
+      "Sha256": "cc2309ff96afdb00ffeffe519f4323f03918db60afc99ca868f2bd9687de32ba"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NATS.Client.JetStream.csproj",
+      "Bytes": 3436,
+      "Sha256": "3f6ca6ab3c5da0d51a238005d99c83d7c5d8cf2011622fcf00174f6662349539"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsClientExtensions.cs",
+      "Bytes": 2098,
+      "Sha256": "20a8c886ccef0937f7f033308f8021fa8e87783f7fd96f033771b2d461b1f5fb"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsJSConstants.cs",
+      "Bytes": 510,
+      "Sha256": "7f7745aab0a27231f71ada3eb874c6db2490d2136ada0e2f28cfff04213044bf"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsJSConsumer.cs",
+      "Bytes": 24805,
+      "Sha256": "5b882fd0ea874e688aadec6045978706dc183159431d11578bad4b17834c6b3e"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsJSContext.Consumers.cs",
+      "Bytes": 12755,
+      "Sha256": "143001e0c9e7f2365c3e4fa1fe2020230be72aba6430cdc6e7e1d9148e5f30a9"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsJSContext.cs",
+      "Bytes": 22104,
+      "Sha256": "ebb70f02865c24f9564e5759953be554a95768863229aeb4c6d668359405c1b3"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsJSContext.Streams.cs",
+      "Bytes": 13597,
+      "Sha256": "93cd160cdd28e540908f245e77e8249953de6b8de8aa054e83cc29ad8cd7be85"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsJSContextFactory.cs",
+      "Bytes": 628,
+      "Sha256": "9643d4aafcb84e91b0ed78e4f90b9b2892050844a6ded124c7d3200870e2a2d5"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsJSException.cs",
+      "Bytes": 3835,
+      "Sha256": "65cab3616e87e41252db53a63b7aee8f45cd01358b2590541315a9eb10a6ccd3"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsJSExtensions.cs",
+      "Bytes": 1988,
+      "Sha256": "de608291d0d50831da14924a6cedc4a722a4ad8debb4a9b7bd1acfff9370dc46"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsJSJsonSerializer.cs",
+      "Bytes": 21062,
+      "Sha256": "08408b1431b6fa03c7f6ab3fd1cb78c50897cef1bc4fb4dbe7e6915f407a4e57"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsJSLogEvents.cs",
+      "Bytes": 1991,
+      "Sha256": "5444fe4d4fb66525048aeed693683a0a28ed7cd1dbe8a8e247896c0002bf5587"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsJSMsg.cs",
+      "Bytes": 12741,
+      "Sha256": "8f075e48a2c893ef75c097bffc93ad2d9482e2fd7f96538c6da43e9e25997c9f"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsJSMsgMetadata.cs",
+      "Bytes": 1179,
+      "Sha256": "4ecf0a16993a6b681342bd832c415561ce49bc167962e528710d007e66a5981d"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsJSOpts.cs",
+      "Bytes": 12679,
+      "Sha256": "7244cd5d3c1bf2e1372768319cccad920dd03da21837de8c7ac756ed0c61391d"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsJSOrderedConsumer.cs",
+      "Bytes": 18626,
+      "Sha256": "a6971f376a33f916203550557d5cbcfe14612f45954c1c1f9b99d405b50f4524"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsJSPublishConcurrentFuture.cs",
+      "Bytes": 839,
+      "Sha256": "ee4ba71c2f816d4d2870708328b0285fd1f10d4b0ad1ce0b18136bf803ac933a"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsJSStream.cs",
+      "Bytes": 9980,
+      "Sha256": "923de3c70ffedd333a471845c96c1eba6c818e31cb3b2a121eb85b0bc6379453"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/NatsJSTelemetryExtensions.cs",
+      "Bytes": 2033,
+      "Sha256": "2310b46f5fb009cefed4691bf57c95053441efc43f147ecfa2cdd62eb9e0f449"
+    },
+    {
+      "Path": "src/NATS.Client.JetStream/Usings.cs",
+      "Bytes": 85,
+      "Sha256": "6a14187be7af3ef29d97116b6c1c9b552bf687636dd7bcc1b05536fa4f43f910"
+    },
+    {
+      "Path": "src/NATS.Client.KeyValueStore/INatsKVContext.cs",
+      "Bytes": 5553,
+      "Sha256": "6ae50d636420f67131186ef425f19cb5bf2d7b56ba385fc32c44e04b1824ad3c"
+    },
+    {
+      "Path": "src/NATS.Client.KeyValueStore/INatsKVContextFactory.cs",
+      "Bytes": 171,
+      "Sha256": "cb56f76efa2ca3b3f52aa99448dc5da44cecafcd037120d4bd38d31f97ebd718"
+    },
+    {
+      "Path": "src/NATS.Client.KeyValueStore/INatsKVStore.cs",
+      "Bytes": 17877,
+      "Sha256": "51c8f79b6c222207a2c23d0dd82332d49c22dacc35294b102e3800ae598fc6fb"
+    },
+    {
+      "Path": "src/NATS.Client.KeyValueStore/Internal/NatsKVWatcher.cs",
+      "Bytes": 19366,
+      "Sha256": "a43a68848bd335e03533abf6ff2a76b13bdb14cd74f92afcba09b04536b1aad4"
+    },
+    {
+      "Path": "src/NATS.Client.KeyValueStore/Internal/NatsKVWatchSub.cs",
+      "Bytes": 2630,
+      "Sha256": "bd184aedbb55e07b0db1f36c2bafeecf042beeb27f134f02790b970144293a46"
+    },
+    {
+      "Path": "src/NATS.Client.KeyValueStore/NATS.Client.KeyValueStore.csproj",
+      "Bytes": 910,
+      "Sha256": "a6c9dd66972e0c5ccd1bcfaa4688202f5233ac7170045e6521b5a4bb639eb6d0"
+    },
+    {
+      "Path": "src/NATS.Client.KeyValueStore/NatsClientExtensions.cs",
+      "Bytes": 3244,
+      "Sha256": "4eac38e3d9eb0cfa28107150a9bb3375724e0ec5b2b8c7461709233fa1b2296d"
+    },
+    {
+      "Path": "src/NATS.Client.KeyValueStore/NatsKVConfig.cs",
+      "Bytes": 3159,
+      "Sha256": "8bf70fbce93948d62088e1ea8635979423a1a3e88b9c8e27697334aa3cff636e"
+    },
+    {
+      "Path": "src/NATS.Client.KeyValueStore/NatsKVContext.cs",
+      "Bytes": 10493,
+      "Sha256": "504886e172e5f48548b77b2e73858326987d746c7285e2aa88b7c631eed01c2f"
+    },
+    {
+      "Path": "src/NATS.Client.KeyValueStore/NatsKVContextFactory.cs",
+      "Bytes": 379,
+      "Sha256": "9fdfe0b6c1fe86079b9b4063a96594d91df3e1a4edec7be916afd796325e729b"
+    },
+    {
+      "Path": "src/NATS.Client.KeyValueStore/NatsKVDefaults.cs",
+      "Bytes": 115,
+      "Sha256": "d624d1c9f9e28c1f40b4e38ebb850238c57e9b524039c7b7df51828bf61a57fa"
+    },
+    {
+      "Path": "src/NATS.Client.KeyValueStore/NatsKVEntry.cs",
+      "Bytes": 1681,
+      "Sha256": "5f6c1e2673c353c0d8859762001f131032c0b3a2bbf6c970f12c51e4838d2a31"
+    },
+    {
+      "Path": "src/NATS.Client.KeyValueStore/NatsKVException.cs",
+      "Bytes": 1548,
+      "Sha256": "426dd533f034f10884203115f5e3ec176700760a7613ed9d8ae106328e27d717"
+    },
+    {
+      "Path": "src/NATS.Client.KeyValueStore/NatsKVLogEvents.cs",
+      "Bytes": 815,
+      "Sha256": "a2d23b8a6b76ad15c5792fbce84318ec1b8c9c8484df676388b28f76f857b514"
+    },
+    {
+      "Path": "src/NATS.Client.KeyValueStore/NatsKVOpts.cs",
+      "Bytes": 2983,
+      "Sha256": "c62b3eed17594c74af8ff6d8fb42b1430d143778cd17edc1d27f85c323ae6206"
+    },
+    {
+      "Path": "src/NATS.Client.KeyValueStore/NatsKVStore.cs",
+      "Bytes": 31177,
+      "Sha256": "cca8f7507a52b3c6f6114e800e00da7cce9a541fdceecac8b04a06abe2d20a56"
+    },
+    {
+      "Path": "src/NATS.Client.KeyValueStore/Usings.cs",
+      "Bytes": 85,
+      "Sha256": "6a14187be7af3ef29d97116b6c1c9b552bf687636dd7bcc1b05536fa4f43f910"
+    },
+    {
+      "Path": "src/NATS.Client.ObjectStore/INatsObjContext.cs",
+      "Bytes": 1948,
+      "Sha256": "d079f38f91968f081684fc8e063255ad607c2ebec388bca280b31827c910fa38"
+    },
+    {
+      "Path": "src/NATS.Client.ObjectStore/INatsObjContextFactory.cs",
+      "Bytes": 171,
+      "Sha256": "63e364118b365ea1462dfb8ef97a6e5e27ed72166c1c94486ae188f51411489d"
+    },
+    {
+      "Path": "src/NATS.Client.ObjectStore/INatsObjStore.cs",
+      "Bytes": 8428,
+      "Sha256": "7a3c1e0677fa9881a915084d62d07d79dc9e5224913faafd24f2095edae7b15c"
+    },
+    {
+      "Path": "src/NATS.Client.ObjectStore/Internal/Encoder.cs",
+      "Bytes": 9398,
+      "Sha256": "54e702c4fc7dec2a5ae1c0de7624702bc8fb6301409e493e5f9a1a3494109d20"
+    },
+    {
+      "Path": "src/NATS.Client.ObjectStore/Internal/NatsObjJsonSerializer.cs",
+      "Bytes": 533,
+      "Sha256": "50ca3cc4dad47f22da6d49727e368d99167f3f797d937b5b4777a074396af727"
+    },
+    {
+      "Path": "src/NATS.Client.ObjectStore/Models/ObjectMetadata.cs",
+      "Bytes": 3626,
+      "Sha256": "657a4677b44bb1a0b5bcd1c4d769f99b732875345742cef04c3b98c255756c6b"
+    },
+    {
+      "Path": "src/NATS.Client.ObjectStore/NATS.Client.ObjectStore.csproj",
+      "Bytes": 1690,
+      "Sha256": "04fe3b886e7ac0078a2b972a5fcc066646339d460b4ed062580eea6f7fbf2063"
+    },
+    {
+      "Path": "src/NATS.Client.ObjectStore/NatsClientExtensions.cs",
+      "Bytes": 1553,
+      "Sha256": "8a16fc8b32ac6b262e2e484e5fd420735248c94bba4e5a6f6b363aa55aa8e9e2"
+    },
+    {
+      "Path": "src/NATS.Client.ObjectStore/NatsObjConfig.cs",
+      "Bytes": 1434,
+      "Sha256": "9a47acc851be10205263f48c7acce6d1d54e835063d13c7c71a709862b6f09c5"
+    },
+    {
+      "Path": "src/NATS.Client.ObjectStore/NatsObjContext.cs",
+      "Bytes": 3549,
+      "Sha256": "03661f1c1121982b8828513f205234dc47276c35b507ee960d0e8d81d21c9241"
+    },
+    {
+      "Path": "src/NATS.Client.ObjectStore/NatsObjContextFactory.cs",
+      "Bytes": 374,
+      "Sha256": "6c9a83b7792c470c0e459987077d35fa5be551ccd998abb7b2bfdc7fc649d341"
+    },
+    {
+      "Path": "src/NATS.Client.ObjectStore/NatsObjException.cs",
+      "Bytes": 1107,
+      "Sha256": "9aadb686df0082ec6f91386d374bdf090a8ded9f05896d988ce9f90177f61794"
+    },
+    {
+      "Path": "src/NATS.Client.ObjectStore/NatsObjStore.cs",
+      "Bytes": 23610,
+      "Sha256": "5a7ea4fa33515744a648747c4975a79b6c08550cb88079bb99ae48c0676f21da"
+    },
+    {
+      "Path": "src/NATS.Client.ObjectStore/Usings.cs",
+      "Bytes": 85,
+      "Sha256": "6a14187be7af3ef29d97116b6c1c9b552bf687636dd7bcc1b05536fa4f43f910"
+    },
+    {
+      "Path": "src/NATS.Client.OpenTelemetry/NATS.Client.OpenTelemetry.csproj",
+      "Bytes": 628,
+      "Sha256": "4f433fa47b4aed0e60d398192da7f7c1e45ba7e3c03fff881e487f8e00b4586b"
+    },
+    {
+      "Path": "src/NATS.Client.OpenTelemetry/NatsInstrumentationExtensions.cs",
+      "Bytes": 1972,
+      "Sha256": "e1c060d953ed679600a66345edec475dde3c29da47957f0158a4c8546b2cfc29"
+    },
+    {
+      "Path": "src/NATS.Client.OpenTelemetry/NatsInstrumentationOptionsExtensions.cs",
+      "Bytes": 4386,
+      "Sha256": "401639958592a2b648275c002b843123a3071250a7bd15fd62fce22ea26a014f"
+    },
+    {
+      "Path": "src/NATS.Client.Serializers.Json/NATS.Client.Serializers.Json.csproj",
+      "Bytes": 888,
+      "Sha256": "4656d006d6c6e81bdf743b9e94fcd0e4aeac960a7381e7a727360f0fb2d0c7e0"
+    },
+    {
+      "Path": "src/NATS.Client.Serializers.Json/NatsJsonContextOptionsSerializerRegistry.cs",
+      "Bytes": 2079,
+      "Sha256": "de268d54d4421addfa444f2cd62dbcc59211329b46c200705d9886cdaa28f050"
+    },
+    {
+      "Path": "src/NATS.Client.Serializers.Json/NatsJsonSerializer.cs",
+      "Bytes": 3302,
+      "Sha256": "b012592a64e31d8ada89b442ef0e3768a070cd0b58bf108928fb5d9b5c0647f4"
+    },
+    {
+      "Path": "src/NATS.Client.Services/INatsSvcContext.cs",
+      "Bytes": 1239,
+      "Sha256": "f5046aecf1cf7f59d272b6a667a31d869a22cfeeea7f61327095ea973556049a"
+    },
+    {
+      "Path": "src/NATS.Client.Services/INatsSvcServer.cs",
+      "Bytes": 2680,
+      "Sha256": "4f63caba0c49e6e4654e7702d9b749d928acc32aa5af6cfc0d960fdad15061ac"
+    },
+    {
+      "Path": "src/NATS.Client.Services/Internal/NatsSrvJsonSerializer.cs",
+      "Bytes": 607,
+      "Sha256": "9d7b9f283beddd67a9302908cbda0ef676cb9f9d7e02cfb748238aad152b3c35"
+    },
+    {
+      "Path": "src/NATS.Client.Services/Internal/SvcListener.cs",
+      "Bytes": 2877,
+      "Sha256": "57b5bb8a70bf842a8403adbd17de6aaebcd5808d6bae9b383133e2d2c2b6c736"
+    },
+    {
+      "Path": "src/NATS.Client.Services/Internal/SvcMsg.cs",
+      "Bytes": 224,
+      "Sha256": "74062a4b0a8bdaa0a53b49b1baba2a5ebe1dcbb46f00faeaac74f4b5b217c384"
+    },
+    {
+      "Path": "src/NATS.Client.Services/Models/InfoResponse.cs",
+      "Bytes": 1384,
+      "Sha256": "9a7f17e45bc6f181bc502354099bcc1c72f5e1c5653b5a1c74b986b85aa33e6e"
+    },
+    {
+      "Path": "src/NATS.Client.Services/Models/PingResponse.cs",
+      "Bytes": 569,
+      "Sha256": "33cadfa13a226ec4a63f0613cd5ef2ff19886569af6271aae2a37ca029d34eca"
+    },
+    {
+      "Path": "src/NATS.Client.Services/Models/StatsResponse.cs",
+      "Bytes": 1895,
+      "Sha256": "cf047e69cd3bf56d0ebeda9f945f16b7ab5fc87fd76a22b89a062ecf22cb8a11"
+    },
+    {
+      "Path": "src/NATS.Client.Services/NATS.Client.Services.csproj",
+      "Bytes": 1294,
+      "Sha256": "8e62002c74e0faae7da4c05e33e92cd45b245a235cdf5ef24762d349415811f3"
+    },
+    {
+      "Path": "src/NATS.Client.Services/NatsClientExtensions.cs",
+      "Bytes": 1071,
+      "Sha256": "a44ecfd19e4851dce04f94e050266bc71a10aac17c6e925162fa6618f93196db"
+    },
+    {
+      "Path": "src/NATS.Client.Services/NatsSvcConfig.cs",
+      "Bytes": 2589,
+      "Sha256": "44f97f915c72088fed2ba92ddc1827154b6d8e8c88a7f7b063a074f0927f03a3"
+    },
+    {
+      "Path": "src/NATS.Client.Services/NatsSvcConstants.cs",
+      "Bytes": 480,
+      "Sha256": "94e4f20b0e696833b3cde8bbe9bab71a3cd6f77f8cd052c453d1f50137f94f49"
+    },
+    {
+      "Path": "src/NATS.Client.Services/NatsSvcContext.cs",
+      "Bytes": 1723,
+      "Sha256": "5355140583ab38dfc47a3fb4e52d681ad82908baaac44d8ef78506efe938a833"
+    },
+    {
+      "Path": "src/NATS.Client.Services/NatsSvcEndPoint.cs",
+      "Bytes": 9937,
+      "Sha256": "64c68959c4b8f8a7285db8031c4b172dc23734e987f6f90a73fda0e05407dec4"
+    },
+    {
+      "Path": "src/NATS.Client.Services/NatsSvcException.cs",
+      "Bytes": 1153,
+      "Sha256": "222e6e5706542830a3259e309a8acc3c6b00b131e15750deb594ac8a4360f08f"
+    },
+    {
+      "Path": "src/NATS.Client.Services/NatsSvcLogEvents.cs",
+      "Bytes": 261,
+      "Sha256": "63d3c2804b48bc0e669653234d7d326b9250534b2b7916a4f16bd1823eb28cd4"
+    },
+    {
+      "Path": "src/NATS.Client.Services/NatsSvcMsg.cs",
+      "Bytes": 6006,
+      "Sha256": "36aa9d91fa6dd6a167f7cb705412e4056013dd747b043a1e78a1df5c53735865"
+    },
+    {
+      "Path": "src/NATS.Client.Services/NatsSvcMsgExtensions.cs",
+      "Bytes": 4901,
+      "Sha256": "4436020815c4770555310d0e5ea35415190b31844a6b2a46c9d25a6e1f5961e8"
+    },
+    {
+      "Path": "src/NATS.Client.Services/NatsSvcServer.cs",
+      "Bytes": 15458,
+      "Sha256": "d08d82e1ce7923e6140271b2c494d9c4d2fdf134e5cf679f8ba82c1029739edd"
+    },
+    {
+      "Path": "src/NATS.Client.Services/NatsSvcStatus.cs",
+      "Bytes": 1482,
+      "Sha256": "05c403822a660d0401cc85a60b184a96cc4c580f7268ca431cc550336b50b91f"
+    },
+    {
+      "Path": "src/NATS.Client.Services/Usings.cs",
+      "Bytes": 85,
+      "Sha256": "6a14187be7af3ef29d97116b6c1c9b552bf687636dd7bcc1b05536fa4f43f910"
+    },
+    {
+      "Path": "src/NATS.Client.Simplified/NATS.Client.Simplified.csproj",
+      "Bytes": 1122,
+      "Sha256": "9e912c08e8f922e3b4046b4dcbd1c1f60380b29a3560ebdfc60eed6b99def472"
+    },
+    {
+      "Path": "src/NATS.Client.Simplified/NatsClient.cs",
+      "Bytes": 5050,
+      "Sha256": "1f753ee9f261091232f65af6393198a4bc6c9412222c570356c5ab3e5e59e1c9"
+    },
+    {
+      "Path": "src/NATS.Client.Simplified/NatsClientDefaultSerializer.cs",
+      "Bytes": 664,
+      "Sha256": "bb622567465461d3ce9fafda92c7e9ffad2249d014b09c868c7badd6103a0ede"
+    },
+    {
+      "Path": "src/NATS.Client.Simplified/NatsClientDefaultSerializerRegistry.cs",
+      "Bytes": 891,
+      "Sha256": "21d42576b95a3f330674450bf15b6a64b5ee90da516ab2704a69ead8210d4fcf"
+    },
+    {
+      "Path": "src/NATS.Extensions.Microsoft.DependencyInjection/NATS.Extensions.Microsoft.DependencyInjection.csproj",
+      "Bytes": 1238,
+      "Sha256": "dec59a181f83bb03470a8e112ce58d31db31f51741bdcbf24ad271a3cd9ac19d"
+    },
+    {
+      "Path": "src/NATS.Extensions.Microsoft.DependencyInjection/NatsBuilder.cs",
+      "Bytes": 11492,
+      "Sha256": "d12e934d63db11ff92293b3946540e62f1091ee10e6c668603bb1d197f952926"
+    },
+    {
+      "Path": "src/NATS.Extensions.Microsoft.DependencyInjection/NatsHostingExtensions.cs",
+      "Bytes": 1216,
+      "Sha256": "a69cf1af031466cb6505d438a15bd145e0935304fa47b6983db623eebb3c3ca9"
+    },
+    {
+      "Path": "src/NATS.Net/NATS.Net.csproj",
+      "Bytes": 1402,
+      "Sha256": "05eed32c9b7a3f7ded75f6d857488edb9352d3d5223f7b1584f377232fceae76"
+    },
+    {
+      "Path": "version.txt",
+      "Bytes": 6,
+      "Sha256": "06e3fe4a7a1884d20d81cc7065ca8cfd4c394ec602c4d180ddc39bbd4f7da521"
+    }
+  ]
+}

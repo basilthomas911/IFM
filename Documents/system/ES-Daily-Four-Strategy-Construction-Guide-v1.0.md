@@ -1,12 +1,32 @@
 # ES/Daily: construction of the four implemented strategies
 
-**Document version:** 1.0  
+**Document version:** 1.2  
 **Verified against source:** 12 December 2026  
 **Scope:** the current C# implementation, ES outright futures, Daily horizon, emulator execution.
 
 This guide explains how the four strategies are assembled, what causes an entry or exit, how their shared filters work, and how a signal becomes a fully opened and closed trade through actors and event sourcing. It describes implemented behavior rather than proposing new rules.
 
 Publication and assignment are separate from operational readiness. The four-policy bundle has been published and assigned, but Development is stopped and final restart/readiness verification remains unfinished. See [verification status](#13-verification-and-current-operational-status).
+
+## Current afternoon policy adoption and qualification boundary
+
+The adopted new-entry windows are Morning Bull/Morning Bear **09:30–11:00**, Afternoon Bull Fade **13:30–15:00**, and Afternoon Bear Extension **13:30–15:45 continuously**, in America/New_York, start inclusive/end exclusive and clipped by the session calendar. Regular flatten remains **15:45**, with the existing shortened-session cutoff. Morning Bear DD1750 and the selected Morning Bull stop policy are unchanged; no EMA exit is adopted.
+
+The router evaluates at most one selected strategy. During 13:30–15:00, each afternoon candidate uses its own native DC/EMA clock: two qualifying candidates produce **AMBIGUOUS_SELECTION**, one visible routing error, zero workflow dispatches and zero orders. There is no invented priority. Confirmed open/pending financial ownership still takes precedence over new-entry selection; an existing position is managed by its owning strategy outside its entry window. Exits remain independent.
+
+[The adopted raw-tick research study](D:/IFM/Backtesting/Research/afternoon-bull-1330-1500-bear-1330-1545-raw-2024-26-v1/report.md) reports **428 trades / $51,438.56 net** on 482 comparable sessions; 17 original exclusions remain excluded. All 73 Morning Bear trades are unchanged. Historical research skips conflicting same-observation offers (none occurred here); runtime ambiguity is an explicit routing error, not two dispatches. Research results are not Application/Development or financial admission evidence.
+
+Current authoring uses `ES.Daily.EntryWindows.BullFade1330-1500.BearExtension1330-1545.v2`. Historical split publications remain readable without normalization. Bear signals and opportunity deadlines use the captured continuous window, normal TTL and flatten cutoff: 15:00 neither expires nor resets a continuous-window opportunity. A new immutable publication/configuration revision is required; old versions/hashes, prepared data and accepted package identities must never be rewritten. See [IN04 status and cold publication requirements](ES-Daily-IN04-Live-Source-Binding-Status-v1.md).
+
+This current amendment governs older source-inventory descriptions below, including historical split windows, DD2000, 15:55 and legacy fanout labels. It does not relabel their original receipts as qualification of this changed candidate. Preserve DR1/SB1/V33/V8 and R24. Development and financial execution stay stopped; full crash recovery remains deferred.
+
+## Selected research configuration — 31 December 2026
+
+The selected research profile is **Morning Bear fully fixed, including DD1750; quarterly scaling for Morning Bull, Afternoon Bull Fade and Afternoon Bear Extension**. Its exact scale definition, per-strategy parameters, source limitations and qualification evidence are recorded in [Selected research configuration v1.0](ES-Daily-Selected-Research-Configuration-v1.0.md).
+
+The selected study earned **434 trades / US$48,249.00** across the two raw-tick years, while the immutable all-fixed comparator above remains **428 trades / US$51,438.56**. This is a research selection only: it does not change this guide's application/deployment status, publications, assignments or financial admission. IN04 remains paused; Development remains stopped. No application implementation is authorized by the selection itself.
+
+**Retained historical walkthrough:** The December 12 source walkthrough below is preserved for provenance. Its legacy actor paths and older numeric policies are not the current deployment contract; the current amendment and linked design govern adopted behavior.
 
 ## Contents
 
@@ -545,6 +565,14 @@ The local four-strategy publication uses root version 2, assignment revision 2 a
 - After actual fill: update trailing extremes/cash peaks and latched exit state.
 
 Historical results are not folded into a future month before their evidence exists. The H2 context is based on prior completed sessions, not knowledge of today's later outcome.
+
+### 10.4 TODO — scheduled month-end Morning Bull calibration
+
+**Requested; design and implementation deferred.** Add a scheduled task to prepare the following month's Morning Bull guard on the **last business day of each month, in the evening (America/New_York)**. Use the six completed calendar months ending with that month; retain the existing quantile formulas and strategy rules. This is historical calibration, not machine-learning training.
+
+The later design must define the exact evening time, business-day/holiday calendar, and when the ending month's required sessions and source history are complete. An evening trigger must not publish a calibration from incomplete month-end evidence. Also define publication/assignment for the following month, idempotent retries or missed-run catch-up, failure notification, and how the prepared calibration is stored and reused by Development and application backtesting. Keep this work outside the strategy hot path and separate from daily H2 preparation.
+
+This TODO does not create or enable a scheduled task, calculate a new calibration, or change any current assignment.
 
 ## 11. Risk authorization, costs and financial results
 

@@ -1,3 +1,5 @@
+using TomasAI.IFM.Shared.EventModelActor.Contracts;
+using TomasAI.IFM.Application.Api.Server.Core.HostedServices;
 using TomasAI.IFM.Application.Api.Server.Core.Startup.Readiness;
 using TomasAI.IFM.Application.MarketData.FinancialModelingPrep;
 using TomasAI.IFM.Application.MarketData.Pricing;
@@ -12,11 +14,11 @@ public sealed class UsTreasuryRefreshHostedService(
     TomasAI.IFM.Application.MarketData.Contracts.IMarketDataApi marketData,
     TreasuryPublicationPolicy publication,
     TimeProvider clock,
-    ILogger<UsTreasuryRefreshHostedService> logger) : BackgroundService
+    ILogger<UsTreasuryRefreshHostedService> logger, IReplayBusinessScheduler? replayScheduler = null) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        while (!stoppingToken.IsCancellationRequested)
+        await BusinessServiceSchedule.RunAdaptiveAsync(nameof(UsTreasuryRefreshHostedService),clock,replayScheduler,async stoppingToken =>
         {
             var delay = TimeSpan.FromMinutes(5);
             try
@@ -45,13 +47,12 @@ public sealed class UsTreasuryRefreshHostedService(
                     }
                 }
             }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { return; }
+            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { throw; }
             catch (Exception error)
             {
                 logger.LogWarning(error,"{Component}.{Method} "+"Official Treasury refresh failed; the worker will retry and pricing retains its freshness checks.",nameof(UsTreasuryRefreshHostedService),nameof(ExecuteAsync));
             }
-            try { await Task.Delay(delay, clock, stoppingToken).ConfigureAwait(false); }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { return; }
-        }
+            return delay;
+        },stoppingToken).ConfigureAwait(false);
     }
 }

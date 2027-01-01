@@ -66,7 +66,7 @@ public sealed class EsDailyParameterModel(string component) : IParameterComponen
         {
             case EsDailyPortfolioParameterValue x:
                 var p = x.Value;
-                Require(p.Environment == BrokerEnvironment.Emulator && p.MaximumContracts == 1, "Execution", "Emulator-only, one-contract cap required");
+                Require(p.Environment == BrokerEnvironment.Emulator && EsDailyExecutionProfileModel.SupportedContractCap(p), "Execution", "Explicit emulator contract cap required: legacy one-contract or opted-in StoneX up to fifteen");
                 Require(p.DetectorPolicy == EsDailyPolicyIds.Detector, "DetectorPolicy", "Original asymmetric detector required");
                 Require(!string.IsNullOrWhiteSpace(p.AccountAlias) && p.FundId > 0 && p.PortfolioId > 0, "Account", "Exact funded account/portfolio ownership required");
                 Require(p.Strategies is { Length: 3 or 4 } && p.Strategies.All(r => Reference(r, ParameterSchemaRegistry.EsDailyStrategyComponent))
@@ -86,11 +86,14 @@ public sealed class EsDailyParameterModel(string component) : IParameterComponen
                     EsDailyStrategyKind.MorningBear => new[] { new EsDailyWindow(570, 660) },
                     EsDailyStrategyKind.MorningBull => new[] { new EsDailyWindow(570, 660) },
                     EsDailyStrategyKind.AfternoonBullFade => [new(810, 900)],
-                    EsDailyStrategyKind.AfternoonBearExtension => [new(810, 900), new(900, 945)],
+                    EsDailyStrategyKind.AfternoonBearExtension => [new(810, 945)],
                     _ => []
                 };
-                Require(s.EntryWindows is not null && s.EntryWindows.SequenceEqual(expected), "EntryWindows", "Exact researched Eastern windows required");
-                Require(s.FlattenMinute == 955 && s.ShortenedFlattenMinute == 765, "Flatten", "Pinned 15:55/12:45 reference cutoffs required");
+                var matchesCurrent = s.EntryWindows is not null && s.EntryWindows.SequenceEqual(expected);
+                var matchesHistoricalSplit = s.Kind == EsDailyStrategyKind.AfternoonBearExtension
+                    && s.EntryWindows is not null && s.EntryWindows.SequenceEqual(new[] { new EsDailyWindow(810, 900), new EsDailyWindow(900, 945) });
+                Require(matchesCurrent || matchesHistoricalSplit, "EntryWindows", "Exact current Eastern windows or explicit historical split Bear Extension windows required");
+                Require(EsDailyFlattenPolicy.Supported(s.FlattenMinute,s.ShortenedFlattenMinute), "Flatten", "Published 15:45 or historical 15:55 regular cutoff and 12:45 shortened cutoff required");
                 break;
             case EsDailyFailureFilterParameterValue x:
                 var f = x.Value;

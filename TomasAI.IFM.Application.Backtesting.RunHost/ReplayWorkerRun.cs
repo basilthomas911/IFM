@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using TomasAI.IFM.Application.Backtesting.CaseData;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -40,8 +41,13 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
     readonly ReplayFrozenSessionSource? sources;
     ReplaySessionPlanPreflightReceipt? range;
     public ReplayEsDataset InitialDataset=>dataset;
-    public bool SingleActorQualification => ReplaySingleActorQualification.IsSupported(preset.QualificationCase);
+    public bool SingleActorQualification => preset.CaseData is not null;
+    public int StartupCausalReceiptLimit=>preset.Resources?.StartupCausalReceiptLimit??10_000;
+    public DateTimeOffset? IndicatorSeedAsOfUtc=>preset.IndicatorSeedAsOfUtc;
+    public string? IndicatorSeedAvailabilityContract=>preset.IndicatorSeedAvailabilityContract;
+    public string WorkloadProfile => preset.WorkloadProfile??TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.FullProfile;
     readonly ReplayWorkerCommandChannel commands;
+    readonly bool startupQualificationOnly;
     ReplayPortfolioFinancialInput? financialInput;
     readonly string capability;
     ReplayApplicationSession? current;
@@ -49,6 +55,10 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
     ReplayFinancialReconciliationReport? financial;
     BacktestingChartPublisher? charts;
     ReplayResultsPublisher? resultsPublisher;
+    ReplayParameterImportArchive? parameterArchive;
+    ReplayRegimeProfileArchive? regimeProfiles;
+    ReplayAssessmentProfileArchive? assessmentProfiles;
+    HarnessCapabilityProfile? capabilityProfile;
     readonly bool chartsEnabled = Environment.GetEnvironmentVariable("IFM_BACKTEST_QUALIFICATION_DISABLE_CHARTS") != "1";
     public decimal InitialCapitalUsd => invocation.Input.InitialCapitalUsd;
     public string AccountAlias => preset.FinancialRecipe.AccountAlias;
@@ -66,21 +76,46 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
     public CancellationToken StartupCancellation => commands.StartupCancellation;
 
     public ReplayWorkerRun(BacktestingWorkerInvocation invocation, ReplayApplicationPreset preset, ReplayEsDataset dataset,
-        ReplayWorkerCommandChannel commands)
-        :this(invocation,preset,dataset,commands,null){}
+        ReplayWorkerCommandChannel commands,bool startupQualificationOnly=false)
+        :this(invocation,preset,dataset,commands,null,startupQualificationOnly){}
     public ReplayWorkerRun(BacktestingWorkerInvocation invocation, ReplayApplicationPreset preset, ReplayFrozenSessionSource sources,
-        ReplayWorkerCommandChannel commands):this(invocation,preset,sources.First,commands,sources){}
+        ReplayWorkerCommandChannel commands,bool startupQualificationOnly=false):this(invocation,preset,sources.First,commands,sources,startupQualificationOnly){}
     ReplayWorkerRun(BacktestingWorkerInvocation invocation, ReplayApplicationPreset preset, ReplayEsDataset dataset,
-        ReplayWorkerCommandChannel commands,ReplayFrozenSessionSource? sources)
+        ReplayWorkerCommandChannel commands,ReplayFrozenSessionSource? sources,bool startupQualificationOnly)
     {
+        EsDailyLegacyRouteAdmission.Require(preset.FinancialRecipe.CapitalPolicyVersion, preset.FinancialRecipe.Limits.MaximumContracts);
+        preset = preset with { CaseData = preset.CaseData is {} input ? new HarnessCaseSnapshot(input).Read() : null };
+        if(preset.WorkloadProfile=="DailyFutures.v1"&&sources?.IsRange==true)
+            throw new ReplayNoCoverageException("DailyFileReplayMultiSessionRawReadOwner");
         this.invocation = invocation; this.preset = preset; this.dataset = dataset; this.commands = commands;
         this.sources=sources;
-        if (preset.QualificationCase is not null && !SingleActorQualification)
-            throw new InvalidDataException("BACKTEST.EXECUTION.UNKNOWN_QUALIFICATION_CASE");
+        this.startupQualificationOnly=startupQualificationOnly;
+        if (preset.QualificationCase is not null && preset.CaseData is null)
+            throw new InvalidDataException("BACKTEST.EXECUTION.CASE_DATA_MIGRATION_REQUIRED");
+        if (preset.CaseData is {} authored)
+        {
+            if(preset.Resources?.StartupCausalReceiptLimit!=ReplayRuntimeCapabilityAdmission.DailyFuturesStartupCausalReceiptLimit)
+                throw new InvalidDataException("HARNESS.PROFILE.STARTUP_RESOURCE_LIMIT_REQUIRED");
+            ReplayCaseFilePreflight.RequireIndicatorSeedSnapshot(dataset,preset);
+            if(preset.WorkloadProfile!=TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.DailyFuturesProfile)
+                throw new InvalidDataException("HARNESS.PROFILE.EXPLICIT_DAILY_FUTURES_WORKLOAD_REQUIRED");
+            if(preset.CapabilityProfile is null)throw new InvalidDataException("HARNESS.PROFILE.INDEPENDENT_PROFILE_REQUIRED");
+            HarnessCaseReader.Validate(authored);
+            if (preset.ParameterImport is null || authored.Publications.Length == 0
+                || preset.ParameterImport.Bytes is <= 0 or > 32 * 1024 * 1024)
+                throw new InvalidDataException("HARNESS.PARAMETERS.AUTHORED_IMPORT_REQUIRED");
+            ReplayNormalMarketCoverage.RequireDataset(authored,dataset);
+            if (preset.Version != 2 || authored.Funding.InitialCapitalUsd != InitialCapitalUsd
+                || authored.Funding.ExchangeMarginPerContractUsd != IntradayFuturesMarginPerContractUsd
+                || authored.Funding.MaximumContracts != preset.FinancialRecipe.Limits.MaximumContracts
+                || authored.Funding.PerTradeRiskFraction != preset.StopRiskPolicy.PerTradeRiskFraction
+                || authored.Funding.MaximumRiskPerTradeUsd != preset.FinancialRecipe.Limits.MaximumRiskPerTradeUsd)
+                throw new InvalidDataException("BACKTEST.EXECUTION.CASE_FINANCIAL_INPUT_MISMATCH");
+        }
         if (dataset.ReplayExecutable is null)
             throw new ReplayNoCoverageException("SeparateRustFileReplayProcess");
         preset.QuoteProjection?.Validate();
-        if (preset.Version != 1 || preset.CommissionPerContractSideUsd < 0 || preset.MaximumQuoteAge <= TimeSpan.Zero
+        if (preset.Version is not (1 or 2) || preset.Version == 2 && preset.CaseData is null || preset.CommissionPerContractSideUsd < 0 || preset.MaximumQuoteAge <= TimeSpan.Zero
             || preset.FuturesCashPolicy != "IntradayEsVariationMargin.v1" || preset.IntradayFuturesMarginPerContractUsd <= 0)
             throw new InvalidDataException("BACKTEST.WORKER.EXPLICIT_FUTURES_SETTLEMENT_POLICY_REQUIRED");
         if (preset.MaximumQuoteAge <= TimeSpan.Zero
@@ -94,10 +129,6 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
         if (invocation.Input.StartDate != dataset.ValueDate || invocation.Input.EndDateInclusive != (sources?.Sessions[^1].ValueDate??dataset.ValueDate))
             throw new ReplayNoCoverageException("MultiSessionWorkerRange");
         preset.FinancialRecipe.Validate(); preset.StopRiskPolicy.Validate();
-        if (ReplaySingleActorQualification.IsMorningBear(preset.QualificationCase) || ReplaySingleActorQualification.IsAfternoon(preset.QualificationCase))
-            ReplaySingleActorQualification.ValidateFunding(InitialCapitalUsd,IntradayFuturesMarginPerContractUsd,
-                preset.FinancialRecipe.Limits.MaximumContracts,preset.StopRiskPolicy.PerTradeRiskFraction,
-                preset.FinancialRecipe.Limits.MaximumRiskPerTradeUsd);
         if (FinancialCanonicalHash.Compute(preset.FinancialRecipe) != preset.FinancialRecipeSha256
             || preset.FinancialRecipe.FuturesCashPolicy != FuturesCashPolicy
             || preset.StopRiskPolicy.RoundTripCommissionUsd != 2 * CommissionPerContractSideUsd
@@ -115,8 +146,25 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
         if (new StackProcessInspector().Inspect(invocation.Controller) != ProcessIdentityStatus.Live)
             throw new InvalidOperationException("BACKTEST.WORKER.CONTROLLER_EXITED");
     }
+    public void ConfigureEffectiveWorkload(IServiceCollection services,Microsoft.Extensions.Configuration.IConfiguration configuration)
+    {
+        if(preset.CaseData is {} data)ReplayAppliedParameterGenerationProof.Apply(services,configuration,data);
+    }
     public void ConfigureServices(IServiceCollection services, ReplayTimeProvider clock, ReplayCausalBarrier barrier)
     {
+        if (preset.RegimeProfiles is not null)
+            services.AddSingleton<IApplicationStartupPreparation>(provider => new ReplayRegimeProfilesPreparation(
+                () => regimeProfiles ?? throw new InvalidOperationException("HARNESS.REGIME_PROFILES.SOURCE_PREFLIGHT_REQUIRED"),
+                provider.GetRequiredService<IActorService>(), provider.GetRequiredService<IDbContextFactory>().ConfigurationDb, clock, barrier));
+        if (preset.AssessmentProfiles is not null)
+            services.AddSingleton<IApplicationStartupPreparation>(provider => new ReplayAssessmentProfilesPreparation(
+                () => assessmentProfiles ?? throw new InvalidOperationException("HARNESS.ASSESSMENT_PROFILES.SOURCE_PREFLIGHT_REQUIRED"),
+                provider.GetRequiredService<IDbContextFactory>().ConfigurationDb, clock, barrier));
+        if (preset.CaseData is {} caseData)
+            services.AddSingleton<IApplicationStartupPreparation>(provider => new ReplayParameterStartupPreparation(
+                () => parameterArchive ?? throw new InvalidOperationException("HARNESS.PARAMETERS.SOURCE_PREFLIGHT_REQUIRED"),
+                new HarnessCaseSnapshot(caseData), provider.GetRequiredService<IParameterSetsApi>(), clock,
+                provider.GetRequiredService<HarnessRunScope>()));
         if(preset.PreparedHistoryFixture is {} fixture)
             services.AddSingleton(EsDailyPreparedHistoryFixture.Load(fixture.Path,fixture.Bytes,fixture.Sha256,
                 preset.HistoricalManifest.Sha256,dataset.ValueDate));
@@ -141,6 +189,7 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
             var value = (IntrinsicTimeStrategyWorkflowOptions)(options.ImplementationInstance ?? options.ImplementationFactory!(provider));
             if (!value.Enabled || value.LocalDecisionRuntimeEnabled)
                 throw new InvalidOperationException("BACKTEST.OPENING.SELECTED_ES_DAILY_RUNTIME_REQUIRED");
+            if (preset.CaseData is {} authored) ReplayWorkflowProfile.ApplyAssignments(value, authored, authored.StartUtc);
             value.AuthorizeBacktestingOpenings(clock, provider.GetRequiredService<SimpleInjector.Container>()
                 .GetInstance<TomasAI.IFM.Application.TradeBroker.Contracts.ITradeBroker>());
             return value;
@@ -182,6 +231,40 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
     }
     async Task PrepareRangeSourcesAsync(IServiceProvider services, ReplayTimeProvider clock, CancellationToken token)
     {
+        // Authentication may happen before quiet native priming. This is a detached input-qualification view,
+        // not advancement of the running business clock; ordinary preparations recheck the actual clock before commands.
+        var publicationCut=new ReplayTimeProvider(dataset.BusinessStartUtc,clock.Identity);
+        if(preset.CaseData is {} profiledCase)
+        {
+            var input=preset.CapabilityProfile!;
+            if(input.Sha256!=ReplayRuntimeCapabilityAdmission.DailyFuturesProfileSha256)
+                throw new InvalidDataException("HARNESS.PROFILE.HOST_APPROVED_PROFILE_REQUIRED");
+            if(input.Bytes is <1 or >HarnessCaseReader.MaximumBytes)throw new InvalidDataException("HARNESS.PROFILE.BOUNDED_FILE_REQUIRED");
+            await using var verified=await VerifiedReplayArchive.OpenAsync(input.Path,input.Bytes,input.Sha256,token).ConfigureAwait(false);
+            var bytes=new byte[checked((int)input.Bytes)];await verified.Input.ReadExactlyAsync(bytes,token).ConfigureAwait(false);
+            capabilityProfile=new(bytes,input.Sha256,ReplayRuntimeCapabilityAdmission.Dr1Manifest);
+            if(profiledCase.ReferenceManifestSha256!=capabilityProfile.Sha256)throw new InvalidDataException("HARNESS.PROFILE.CASE_REFERENCE_MISMATCH");
+        }
+        if (preset.RegimeProfiles is {} profiles)
+        {
+            regimeProfiles = await ReplayRegimeProfileArchive.LoadAsync(profiles, publicationCut, token).ConfigureAwait(false);
+        }
+        if (preset.AssessmentProfiles is {} assessmentInput)
+        {
+            assessmentProfiles = await ReplayAssessmentProfileArchive.LoadAsync(assessmentInput, publicationCut, token).ConfigureAwait(false);
+            assessmentProfiles.RequireCoverage(dataset.BusinessStartUtc,sources?.Sessions[^1].BusinessExclusiveEndUtc??dataset.BusinessExclusiveEndUtc,
+                regimeProfiles??throw new InvalidDataException("HARNESS.ASSESSMENT_PROFILES.PAIRED_REGIME_ARCHIVE_REQUIRED"));
+        }
+        if (preset.CaseData is {} caseData)
+        {
+            var input = preset.ParameterImport!;
+            await using var verified = await VerifiedReplayArchive.OpenAsync(input.Path, input.Bytes, input.Sha256, token).ConfigureAwait(false);
+            var bytes = new byte[checked((int)input.Bytes)];
+            await verified.Input.ReadExactlyAsync(bytes, token).ConfigureAwait(false);
+            var prepared = new ReplayParameterImportArchive(bytes, input.Sha256);
+            ReplayParameterStartupPreparation.RequirePinnedPublications(caseData, prepared);
+            parameterArchive = prepared;
+        }
         if(sources is{IsRange:true})
         {
             var calendar=services.GetRequiredService<IMarketSessionCalendar>();
@@ -270,18 +353,24 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
             SingleActorQualification ? session.Services.GetRequiredService<EsDailyPaperOwner>().ActiveGrant
                 ?? throw new InvalidOperationException("BACKTEST.EXECUTION.OWNER_NOT_ARMED") : null,
             SingleActorQualification ? session.Services.GetRequiredService<EsDailyPaperOwner>().ReconcileReplayFillsAsync : null);
-        var requiredTimerOwners = ApplicationAnalyticsScope.RequiredLogicalTimerOwners
+        var requiredTimerOwners = ReplayAnalyticsComposition.RequiredTimerOwners(preset.CaseData is not null,
+            session.Services.GetRequiredService<TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy>())
             .Append(ReplayFinancialAuthorityMaintenance.Owner)
             .Concat(SingleActorQualification ? new[] { "EsDailyExecution.Monitor","EsDailyExecution.Refill","EsDailyExecution.Exposure" } : []).ToArray();
         await session.Market.BusinessSchedule.WaitForOwnersAsync(requiredTimerOwners,
             TimeSpan.FromSeconds(30), token).ConfigureAwait(false);
+        if(preset.CaseData is {} admittedCase)
+            await EvidenceAsync(Path.Combine(invocation.MutableDirectory,"runtime-capability-admission.json"),
+                await ReplayRuntimeCapabilityAdmission.AdmitAsync(session,admittedCase,
+                    capabilityProfile??throw new InvalidOperationException("HARNESS.PROFILE.PREFLIGHT_REQUIRED"),capital,
+                    invocation.Run.TargetRegistrySha256,dataset.ReferenceData??throw new InvalidOperationException("HARNESS.RUNTIME.REFERENCE_INPUT_REQUIRED"),token).ConfigureAwait(false),token).ConfigureAwait(false);
         var capabilityPath = Path.Combine(invocation.MutableDirectory, "observer-capability.txt");
         await WriteAtomicAsync(capabilityPath, Encoding.UTF8.GetBytes(capability), token).ConfigureAwait(false);
         var readyEvidence = Path.Combine(invocation.MutableDirectory, "readiness-evidence.json");
         var readyHash = await EvidenceAsync(readyEvidence, new { invocation.Run.Id, invocation.Run.Generation,
             Startup = session.Startup, Capital = capital, session.Clock.ClockDomainId, LogicalUtc = session.Clock.GetUtcNow(),
             RequiredLogicalTimerOwners = requiredTimerOwners,
-            InactiveServices = ApplicationAnalyticsScope.InactiveServices.ToDictionary(pair => pair.Key.Name, pair => pair.Value)
+            InactiveServices = ReplayAnalyticsComposition.InactiveServices(preset.CaseData is not null)
         }, token).ConfigureAwait(false);
         using var process = Process.GetCurrentProcess();
         var ready = new BacktestingWorkerReadiness(1, invocation.Run.Id.Value, invocation.Run.Generation,
@@ -289,6 +378,18 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
             "Running", true, true, true, readyEvidence, readyHash, session.ApiBaseUrl, capabilityPath);
         commands.MarkReady();
         await WriteAtomicAsync(invocation.ReadinessReceiptPath, JsonSerializer.SerializeToUtf8Bytes(ready), token).ConfigureAwait(false);
+        if(startupQualificationOnly)
+        {
+            var checkpoint=session.EmulatorStore.Load()??throw new InvalidOperationException("HARNESS.STARTUP_QUALIFICATION.DURABLE_LEDGER_REQUIRED");
+            if(checkpoint.Orders.Length!=0||checkpoint.Positions.Length!=0||checkpoint.Observations.Length!=0)
+                throw new InvalidOperationException("HARNESS.STARTUP_QUALIFICATION.TRADING_STATE_NOT_FRESH");
+            await EvidenceAsync(Path.Combine(invocation.MutableDirectory,"startup-only-qualification.json"),new {
+                Version=1,Mode="StartupOnly",invocation.Run.Id,invocation.Run.Generation,ActualStartup=session.Startup,
+                ActualCapital=capital,ReadinessEvidenceSha256=readyHash,Orders=checkpoint.Orders.Length,Positions=checkpoint.Positions.Length,
+                BrokerObservations=checkpoint.Observations.Length,MarketReplayStarted=false,FullLifecycleStarted=false,
+                session.Clock.ClockDomainId,LogicalUtc=session.Clock.GetUtcNow()},token).ConfigureAwait(false);
+            return;
+        }
         using var observerStop = new CancellationTokenSource();
         var resultSessions = (sources?.Sessions ?? [dataset]).Select(source => new BacktestingResultSession(
             source.ValueDate, source.BusinessStartUtc, source.BusinessExclusiveEndUtc)).ToArray();
@@ -345,12 +446,8 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
             await WriteAtomicAsync(Path.Combine(invocation.MutableDirectory,"single-actor-original-evidence.json"),
                 JsonSerializer.SerializeToUtf8Bytes(session.Services.GetRequiredService<EsDailyPaperOwner>().ReplayEvidence),token);
             var owner=session.Services.GetRequiredService<EsDailyPaperOwner>();
-            if (ReplaySingleActorQualification.IsMorningBear(preset.QualificationCase))
-                await WriteAtomicAsync(Path.Combine(invocation.MutableDirectory,"morning-bear-entry-original.json"),
-                    JsonSerializer.SerializeToUtf8Bytes(ReplayMorningBearQualification.Capture(owner.ReplayEvidence!)),token);
-            if (ReplaySingleActorQualification.IsAfternoon(preset.QualificationCase))
-                await WriteAtomicAsync(Path.Combine(invocation.MutableDirectory,"afternoon-entry-original.json"),
-                    JsonSerializer.SerializeToUtf8Bytes(ReplayAfternoonQualification.Capture(preset.QualificationCase!,owner.ReplayEvidence!)),token);
+            await WriteAtomicAsync(Path.Combine(invocation.MutableDirectory,"lifecycle-entry-original.json"),
+                JsonSerializer.SerializeToUtf8Bytes(ReplayLifecycleEvidence.Capture(preset.CaseData!,owner.ReplayEvidence!)),token);
             await EvidenceAsync(Path.Combine(invocation.MutableDirectory,"execution-monitor-work.json"),new {
                 Version=1,RunId=invocation.Run.Id.Value,Generation=invocation.Run.Generation,
                 owner.AccountingReconciliations,owner.AccountingUnchangedChecks,
@@ -378,11 +475,11 @@ public sealed class ReplayWorkerRun : IReplayApplicationRun
             expectedCommissionPerContractSideUsd: CommissionPerContractSideUsd,
             expectedFuturesCashPolicy: FuturesCashPolicy).ConfigureAwait(false);
         if (SingleActorQualification && (!financial.Reconciled || financial.EstablishedTrades != 1 || financial.ClosedTrades != 1 ||
-            !ReplaySingleActorQualification.MatchesOutcome(preset.QualificationCase,financial.NetPnlUsd,
+            !preset.CaseData!.Lifecycle.Matches(financial.NetPnlUsd,
                 session.Services.GetRequiredService<EsDailyPaperOwner>().ReplayEvidence?.ExitReason) || financial.StrategyTrades is not { Length:1 } ||
-            financial.StrategyTrades[0].Policy != ReplaySingleActorQualification.ExpectedPolicy(preset.QualificationCase) ||
+            financial.StrategyTrades[0].Policy != preset.CaseData!.Lifecycle.StrategyPolicy ||
             session.Services.GetRequiredService<EsDailyPaperOwner>().ReplayEvidence is not { Retired:true }))
-            throw new InvalidDataException("BACKTEST.EXECUTION.NAMED_LIFECYCLE_NOT_QUALIFIED:"+preset.QualificationCase);
+            throw new InvalidDataException("BACKTEST.EXECUTION.AUTHORED_LIFECYCLE_NOT_QUALIFIED:"+preset.QualificationCase);
         var subscriptions = await subscriptionReconciler.CaptureAsync(financial, requireFlat: !replay.Stopped, token).ConfigureAwait(false);
         await WriteAtomicAsync(Path.Combine(invocation.MutableDirectory, "subscription-reconciliation-original.json"),
             JsonSerializer.SerializeToUtf8Bytes(new { invocation.Run.Id, invocation.Run.Generation,

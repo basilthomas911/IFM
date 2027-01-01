@@ -3,6 +3,7 @@ using TomasAI.IFM.Application.Storage;
 using TomasAI.IFM.Shared.EventProjector;
 using TomasAI.IFM.Shared.EventProjector.ReadModels;
 using TomasAI.IFM.Shared.EventSourcing;
+using TomasAI.IFM.Shared.EventModelActor.Contracts;
 
 namespace TomasAI.IFM.Application.EventProjector;
 
@@ -27,6 +28,7 @@ internal sealed class EventProjectorOutboxDispatcher(
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA2213", Justification = "StopAsync exchanges ownership into a local and disposes it in finally; DisposeAsync also releases any residual field.")]
     CancellationTokenSource? _stopping;
     Task? _worker;
+    readonly IReplayIndependentRunSource? independentRuns = replayEffects as IReplayIndependentRunSource;
 
     public Task StartAsync(CancellationToken cancellationToken = default)
     {
@@ -35,7 +37,15 @@ internal sealed class EventProjectorOutboxDispatcher(
             return Task.CompletedTask;
         _stopping?.Dispose();
         _stopping = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        _worker = RunAsync(_stopping.Token);
+        if (independentRuns is null) _worker = RunAsync(_stopping.Token);
+        else
+        {
+            // The shared dispatcher belongs to the application, not whichever Run
+            // happened to start its actor. Every batch enters a captured owner below.
+            var token = _stopping.Token;
+            if (ExecutionContext.IsFlowSuppressed()) _worker = Task.Run(() => RunAsync(token));
+            else { using var suppressed = ExecutionContext.SuppressFlow(); _worker = Task.Run(() => RunAsync(token)); }
+        }
         Signal();
         return Task.CompletedTask;
     }
@@ -109,6 +119,33 @@ internal sealed class EventProjectorOutboxDispatcher(
     }
 
     internal async Task<int> DispatchBatchAsync(CancellationToken cancellationToken = default)
+    {
+        if (independentRuns is null) return await DispatchOwnedBatchAsync(cancellationToken).ConfigureAwait(false);
+        var leases = independentRuns.CaptureIndependentRuns("projector-outbox/" + _projectorName);
+        var maximumBatch = 0;
+        try
+        {
+            foreach (var lease in leases)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                try
+                {
+                    using var context = lease.Enter();
+                    maximumBatch = Math.Max(maximumBatch, await DispatchOwnedBatchAsync(cancellationToken).ConfigureAwait(false));
+                }
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+                catch (Exception error)
+                {
+                    // A failed private database must not starve other registered owners.
+                    PersistenceDiagnosticLog.Write1(_logger, error, nameof(EventProjectorOutboxDispatcher), nameof(DispatchBatchAsync), _projectorName);
+                }
+            }
+        }
+        finally { foreach (var lease in leases) lease.Dispose(); }
+        return maximumBatch;
+    }
+
+    async Task<int> DispatchOwnedBatchAsync(CancellationToken cancellationToken)
     {
         var nowUtc = DateTime.UtcNow;
         var dispatchToken = Guid.NewGuid();

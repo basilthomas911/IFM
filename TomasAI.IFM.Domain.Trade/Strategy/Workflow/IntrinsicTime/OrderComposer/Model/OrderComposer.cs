@@ -201,18 +201,11 @@ namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.OrderComposer
 
         var natural = input.Sum(x => x.Sign * (x.Sign > 0 ? x.Instrument.Instrument.Quote.Ask : x.Instrument.Instrument.Quote.Bid));
         var best = input.Sum(x => x.Sign * (x.Sign > 0 ? x.Instrument.Instrument.Quote.Bid : x.Instrument.Instrument.Quote.Ask));
-        var mid = (natural + best) / 2;
-        var raw = mid + p.MidpointToNaturalFraction * (natural - mid);
-        var tick = pricer.Tick(instruments[0], raw, false);
-        decimal limit = decimal.Floor(raw / tick) * tick;
-        // Resolve the resulting premium band again so a boundary crossing never leaves an off-grid price.
-        tick = pricer.Tick(instruments[0], limit, false);
-        limit = decimal.Floor(limit / tick) * tick;
-        decimal worst = limit + p.MaximumAdverseMoveTicks * tick;
+        var debit = CompositionSignedDebitMath.Calculate(natural,best,p.MidpointToNaturalFraction,p.MaximumAdverseMoveTicks,price=>pricer.Tick(instruments[0],price,false));
+        var mid=debit.Midpoint;var raw=debit.Raw;var tick=debit.Tick;var limit=debit.Limit;var worst=debit.RawWorst;
         if (globalRow is not null && (worst < 0 && -worst < globalRow.MinimumNetCredit || worst > 0 && globalRow.MaximumNetDebit is { } maximumDebit && worst > maximumDebit))
             return Reject("GLOBAL_PRICE_BOUND");
-        var worstTick = pricer.Tick(instruments[0], worst, false);
-        worst = decimal.Floor(worst / worstTick) * worstTick;
+        worst = CompositionSignedDebitMath.Worst(worst,price=>pricer.Tick(instruments[0],price,false));
         if (worst > natural || natural - best > p.MaximumComboSpreadTicks * tick)
             return Reject("PREMIUM");
         var ticks = instruments.Select(x => pricer.Tick(x, (x.Quote.Bid + x.Quote.Ask) / 2, true)).ToArray();

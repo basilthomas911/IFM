@@ -1,4 +1,9 @@
 using MessagePack;
+using NSubstitute;
+using Microsoft.Extensions.Logging;
+using TomasAI.IFM.Application.Storage;
+using TomasAI.IFM.Domain.MarketData.Analytics.FuturesAdxSignal.Command.Actor;
+using TomasAI.IFM.Shared.EventModelActor.Contracts;
 using TomasAI.IFM.Domain.MarketData.Analytics.FuturesAdxSignal.Command;
 using TomasAI.IFM.Domain.MarketData.Analytics.FuturesAdxSignal.Command.State;
 using TomasAI.IFM.Domain.MarketData.Analytics.Shared;
@@ -58,6 +63,45 @@ public sealed class FuturesAdxCommandConventionTests
         var command = new StopFuturesAdxSignalCommand(SampleData.AdxEntityId) { CommandId = Guid.NewGuid() };
         Assert.True(command.Execute(state).Success);
         Assert.Equal(command.CommandId, Assert.Single(state.Events.OfType<FuturesAdxSignalStoppedEvent>()).CommandId);
+    }
+
+    sealed class FixedClock(DateTimeOffset now) : TimeProvider { public override DateTimeOffset GetUtcNow()=>now; }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Historical_start_uses_injected_business_clock_directly_and_through_normal_actor(bool throughActor)
+    {
+        var cut=new DateTimeOffset(2026,11,4,14,25,0,TimeSpan.Zero).AddMilliseconds(100);
+        var clock=new FixedClock(cut);
+        var bars=Bars(48); var original=MessagePackSerializer.Serialize(bars);
+        var command=new StartFuturesAdxSignalCommand(SampleData.AdxEntityId){CommandId=Guid.NewGuid(),HistoricalSeed=bars};
+        var state=new FuturesAdxSignalCommandState();
+        if(throughActor)
+        {
+            var actor=new FuturesAdxSignalCommandActorTests.TestableFuturesAdxSignalCommandActor(
+                Substitute.For<IEventSourceActorDbContext>(),Substitute.For<ILogger<FuturesAdxSignalCommandActor>>());
+            var context=Substitute.For<ICommandActorContext<FuturesAdxSignalCommandActor>>();
+            var container=Substitute.For<IContainerInstance>(); context.Container.Returns(container);
+            container.Resolve<TimeProvider>().Returns(clock);
+            Assert.True((await actor.InvokeReceiveAsync(context,state,command)).Success);
+            container.Received(1).Resolve<TimeProvider>();
+        }
+        else Assert.True(command.Execute(state,clock).Success);
+        var generated=state.Events.OfType<FuturesAdxSignalGeneratedEvent>().ToArray();
+        Assert.Equal(48,generated.Length); Assert.True(generated[^1].FuturesAdxSignal.IsWarm);
+        Assert.All(generated,e=>Assert.Equal(cut,e.FuturesAdxSignal.Metadata!.CalculatedAtUtc));
+        Assert.Equal(bars[^1].LastMarketEventUtc,generated[^1].FuturesAdxSignal.Metadata!.MarketDataAsOfUtc);
+        Assert.Equal(original,MessagePackSerializer.Serialize(bars));
+    }
+    [Fact]
+    public void Historical_start_without_injected_clock_retains_system_default()
+    {
+        var before=DateTimeOffset.UtcNow; var state=new FuturesAdxSignalCommandState();
+        Assert.True(new StartFuturesAdxSignalCommand(SampleData.AdxEntityId)
+            {CommandId=Guid.NewGuid(),HistoricalSeed=Bars(48)}.Execute(state).Success);
+        var after=DateTimeOffset.UtcNow;
+        Assert.All(state.Events.OfType<FuturesAdxSignalGeneratedEvent>(),e=>
+            Assert.InRange(e.FuturesAdxSignal.Metadata!.CalculatedAtUtc,before,after));
     }
 
     static FuturesTradeSessionBarReadModel[] Bars(int count) => Enumerable.Range(0, count)

@@ -33,7 +33,7 @@ public sealed class EsDailyOpeningMonitorHandoff(IDbContextFactory databases, Es
         var eligible = journal.Where(value => value.Ordinal > evidence.Decision.SignalOrdinal && value.EventNs >= fillNs).ToArray();
         var first = eligible.FirstOrDefault()?.Ordinal ?? journal[^1].Ordinal + 1;
         var monitor = EsDailyMonitoring.Start(evidence, fill.ExecutionFillId, fill.Price, fillNs, first,
-            execution.Order.RequiredCapital / 50, true, execution.Order.ValidUntilUtc, fill.Commission);
+            execution.Order.RequiredCapital / 50, true, execution.Order.ValidUntilUtc, fill.Commission+fill.ModeledExecutionCostUsd);
         if ((await source.SessionAsync(evidence.SessionId, token).ConfigureAwait(false))?.SourceInputsIncomplete == true)
             monitor = monitor with { ExitReason = "ENTRY.PROTECTION.SOURCE_INPUTS_UNAVAILABLE", ExitNs = fillNs };
         foreach (var frame in eligible)
@@ -42,5 +42,5 @@ public sealed class EsDailyOpeningMonitorHandoff(IDbContextFactory databases, Es
     }
     public static EsDailyMonitoringFrame Frame(EsDailyEntryEvidence evidence, EsDailyExitSourceFrame frame) => new(
         evidence.SourceEpoch, evidence.SessionId.Contract, evidence.SessionId.Date, frame.Ordinal, frame.EventNs, frame.Price, frame.Size,
-        frame.BullExtension, frame.BullDirection, frame.BearExtension, frame.BearDirection, frame.SourceUnqualified);
+        frame.BullExtension, frame.BullDirection, frame.BearExtension, frame.BearDirection, frame.SourceUnqualified){TrendExtremeField=frame.TrendExtremeField,ObservationAvailableNs=frame.ObservationAvailableNs,TrendExtremeCoverage=frame.TrendExtremeCoverage};
 }

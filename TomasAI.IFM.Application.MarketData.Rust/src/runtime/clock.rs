@@ -11,6 +11,33 @@ pub enum Failure {
     /// A previous panic interrupted the short clock update.
     InterruptedWriter,
 }
+
+#[cfg(test)]
+mod controlled_schedule_tests{
+    use super::*;
+    use std::sync::Arc;
+    use tokio_util::sync::CancellationToken;
+    #[tokio::test]
+    async fn controlled_deadline_waits_for_business_time_not_wall_time(){
+        let clock=Arc::new(Clock::new(100,false).unwrap());let token=CancellationToken::new();
+        let source=clock.clone();let stop=token.clone();
+        let task=tokio::spawn(async move{source.controlled_deadline(200,&stop).await});
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;assert!(!task.is_finished());
+        clock.update(199,false).unwrap();tokio::task::yield_now().await;assert!(!task.is_finished());
+        clock.update(200,false).unwrap();assert_eq!(task.await.unwrap(),Ok(()));
+    }
+    #[tokio::test]
+    async fn controlled_deadline_cancellation_joins_without_advancing_time(){
+        let clock=Arc::new(Clock::new(100,false).unwrap());let token=CancellationToken::new();
+        let source=clock.clone();let stop=token.clone();let task=tokio::spawn(async move{source.controlled_deadline(200,&stop).await});
+        token.cancel();assert_eq!(task.await.unwrap(),Err("Controlled pricing cancelled"));assert_eq!(clock.utc_ticks().unwrap(),100);
+    }
+    #[tokio::test]
+    async fn controlled_deadline_refuses_switch_to_advancing_owner(){
+        let clock=Clock::new(100,true).unwrap();
+        assert_eq!(clock.controlled_deadline(200,&CancellationToken::new()).await,Err("Controlled pricing owner clock mode changed"));
+    }
+}
 struct State {
     ticks: i64,
     anchor: Option<Instant>,
@@ -22,6 +49,23 @@ pub struct Clock {
     changes: tokio::sync::watch::Sender<u64>,
 }
 impl Clock {
+    /// Whether this owner extrapolates elapsed time. Controlled owners require explicit logical scheduling.
+    pub fn advancing(&self) -> Result<bool, Failure> {
+        Ok(self.state.read().map_err(|_|Failure::InterruptedWriter)?.anchor.is_some())
+    }
+    /// Waits for an explicit logical deadline without running a physical business timer.
+    pub async fn controlled_deadline(&self, deadline:i64, token:&tokio_util::sync::CancellationToken)->Result<(), &'static str>{
+        let mut changes=self.changes();
+        let start=self.utc_ticks().map_err(|_|"API clock writer failed")?;
+        loop{
+            if self.advancing().map_err(|_|"API clock writer failed")?{return Err("Controlled pricing owner clock mode changed");}
+            let now=self.utc_ticks().map_err(|_|"API clock writer failed")?;
+            if now<start{return Err("Controlled pricing owner requires replacement after seek");}
+            if now>=deadline{return Ok(());}
+            tokio::select!{biased;()=token.cancelled()=>return Err("Controlled pricing cancelled"),
+                changed=changes.changed()=>{changed.map_err(|_|"API clock observation closed")?;}}
+        }
+    }
     pub(crate) fn checkpoint(&self)->Result<rmpv::Value,String>{
         let state=self.state.read().map_err(|_|"Checkpoint clock owner interrupted")?;
         let elapsed=i64::try_from(state.anchor.map_or(0,|anchor|anchor.elapsed().as_nanos()/100)).map_err(|_|"Checkpoint clock elapsed overflow")?;

@@ -15,6 +15,7 @@ public sealed class ReplayBusinessScheduler : IReplayBusinessScheduler, IDisposa
     readonly Queue<Registration> due = new();
     bool retired, dispatching;
     public TimeProvider BusinessClock => clock;
+    public event Action<string>? CallbackCompleted;
     public IReadOnlyList<string> RegisteredOwners
     { get { lock (sync) return registrations.Keys.Order(StringComparer.Ordinal).ToArray(); } }
 
@@ -81,7 +82,52 @@ public sealed class ReplayBusinessScheduler : IReplayBusinessScheduler, IDisposa
             registration.Pending = true; due.Enqueue(registration);
         }
     }
-    public async ValueTask DispatchDueAsync(ReplayCausalBarrier.Work frame, CancellationToken physicalCancellation)
+    public bool HasDueWork { get { lock(sync)return due.Count!=0; } }
+
+    /// <summary>The caller must prove cached Normal/Flat with no pending financial or causal
+    /// work and cap the boundary at session flatten/expiry. Unreviewed and material timers
+    /// remain due at their original instants. This never advances time or invokes callbacks.</summary>
+    public long CoalesceIdleFinancialTimersBefore(DateTimeOffset boundary)
+    {
+        lock(sync)
+        {
+            ObjectDisposedException.ThrowIf(retired,this);
+            if(dispatching||due.Count!=0)return 0;
+            var timers=registrations.Values.Where(r=>!r.Retired&&!r.Pending&&r.Name is "EsDailyExecution.Monitor" or "EsDailyExecution.Refill" or "EsDailyExecution.Exposure" or "EsDailySnapshot.FinancialCache")
+                .Select(r=>r.Timer).OfType<ITimer>().ToArray();
+            return clock.CoalesceIdlePeriodicTimersBefore(boundary,timers);
+        }
+    }
+
+    /// <summary>Caller proves Normal/Flat with no pending material work. Cache refresh,
+    /// unreviewed callbacks and one-shots retain their exact due instants and order.</summary>
+    public long CoalesceIdleFinancialHousekeepingAt(DateTimeOffset instant)
+    {
+        lock(sync)
+        {
+            ObjectDisposedException.ThrowIf(retired,this);
+            if(dispatching||due.Count!=0)return 0;
+            var timers=registrations.Values.Where(r=>!r.Retired&&!r.Pending&&r.Name is "EsDailyExecution.Monitor" or "EsDailyExecution.Refill" or "EsDailyExecution.Exposure")
+                .Select(r=>r.Timer).OfType<ITimer>().ToArray();
+            return clock.CoalesceIdlePeriodicTimersAt(instant,timers);
+        }
+    }
+
+    public ValueTask DispatchDueAsync(ReplayCausalBarrier.Work frame, CancellationToken physicalCancellation)
+        => DispatchCoreAsync(frame,null,physicalCancellation);
+
+    /// <summary>Prepared RAM may join only explicitly reviewed current finite jobs. An
+    /// unknown callback remains queued and faults admission; it is never silently skipped
+    /// or awaited while it could depend on a future source observation.</summary>
+    public ValueTask DispatchFiniteDueAsync(ReplayCausalBarrier.Work frame,IReadOnlySet<string> finiteOwners,
+        CancellationToken physicalCancellation)
+    {
+        ArgumentNullException.ThrowIfNull(finiteOwners);
+        if(finiteOwners.Count is <1 or >128||finiteOwners.Any(string.IsNullOrWhiteSpace))throw new ArgumentException("Finite owner set required.");
+        return DispatchCoreAsync(frame,finiteOwners,physicalCancellation);
+    }
+
+    async ValueTask DispatchCoreAsync(ReplayCausalBarrier.Work frame,IReadOnlySet<string>? finiteOwners,CancellationToken physicalCancellation)
     {
         frame.RequireOwner(barrier);
         if (clock.ReplayFrameId != frame.FrameId) throw new InvalidOperationException("REPLAY.BUSINESS_TIMER_FRAME_FENCED");
@@ -103,6 +149,8 @@ public sealed class ReplayBusinessScheduler : IReplayBusinessScheduler, IDisposa
                 Registration registration;
                 lock (sync)
                 {
+                    if(finiteOwners is not null&&due.TryPeek(out var next)&&!finiteOwners.Contains(next.Name))
+                        throw new InvalidOperationException("REPLAY.BUSINESS_TIMER_NOT_FINITE_ADMITTED:"+next.Name);
                     if (!due.TryDequeue(out registration!)) return;
                     registration.Pending = false;
                     if (registration.Retired) continue;
@@ -111,12 +159,14 @@ public sealed class ReplayBusinessScheduler : IReplayBusinessScheduler, IDisposa
                 using var timing = registration.TimingOwner is { } owner ? stageTimings?.BeginOwner(owner) ?? default : default;
                 await registration.Execute(physicalCancellation).ConfigureAwait(false);
                 timing.Succeed();
+                CallbackCompleted?.Invoke(registration.Name);
             }
         }
         finally { lock (sync) dispatching = false; }
     }
     sealed class Registration(ReplayBusinessScheduler owner, string name, Func<CancellationToken, ValueTask> execute, ReplayStageTimings.OwnerHandle? timingOwner) : IDisposable
     {
+        internal string Name => name;
         internal ReplayStageTimings.OwnerHandle? TimingOwner => timingOwner;
         internal ITimer? Timer;
         internal bool Retired, Pending;

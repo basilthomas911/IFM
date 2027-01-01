@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup><PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.8.1"/><PackageReference Include="xunit" Version="2.9.3"/><PackageReference Include="xunit.runner.visualstudio" Version="3.1.5"/><Using Include="Xunit"/><ProjectReference Include="../TomasAI.IFM.Application.Backtesting.CaseContracts/TomasAI.IFM.Application.Backtesting.CaseContracts.csproj"/></ItemGroup>
+<ItemGroup><None Update="Fixtures/*.json" CopyToOutputDirectory="PreserveNewest"/></ItemGroup></Project>

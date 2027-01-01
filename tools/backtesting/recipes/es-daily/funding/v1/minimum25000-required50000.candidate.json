@@ -1,0 +1,17 @@
+{
+  "schema": { "name": "EsDailyCandidateFundingRecipe", "major": 1, "minor": 0, "encodingVersion": "EsDailyCanonical.v1" },
+  "recipeId": "ES.Daily.Funding.Minimum25000.Capital50000.v1",
+  "version": 1,
+  "publicationReference": "IsolatedCandidate/ES.Daily.Funding.Minimum25000.Capital50000/v1",
+  "status": "Candidate",
+  "clockDomain": "ScenarioUtc",
+  "effectiveFromNs": { "numericType": "Int64", "unit": "nanoseconds", "producerVersion": "UserRule.Specification1.1", "exactText": "0" },
+  "effectiveUntilNs": null,
+  "minimumMarginPerContract": { "numericType": "Decimal", "unit": "USD/contract", "producerVersion": "UserRule.Specification1.1", "exactText": "25000" },
+  "requiredCapitalPerContract": { "numericType": "Decimal", "unit": "USD/contract", "producerVersion": "UserRule.Specification1.1", "exactText": "50000" },
+  "currency": "USD",
+  "unitBasis": "PerContract",
+  "provenance": "User-authorized $25,000 minimum margin and $50,000 required capital per contract; strategy snapshot specification revision 1.1. Candidate data only, not a historical publication, broker quotation or financial authority. ScenarioUtc origin effectivity is an authored test-data interval.",
+  "specificationSha256": "dc55fbf0d2e5a1f20a6055ceefbc81e60efbe8f20d2774e5e9016fb3e7ee441c",
+  "suppliesTradingAuthority": false
+}

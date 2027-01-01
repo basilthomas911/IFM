@@ -80,6 +80,10 @@ public sealed class StoredFuturesContractDiscovery(
     static string Identity(InstrumentDefinitionSelection value)
         => string.Create(CultureInfo.InvariantCulture, $"{value.Root}{DateOnly.FromDateTime(value.ExpirationUtc!.Value.UtcDateTime):yyyyMMdd}");
 
+    /// <summary>Pure normal provider-to-catalog projection, also used at cold prepared financial boundaries.</summary>
+    public static FuturesContractV3ReadModel Project(InstrumentDefinitionSelection value, ICollection<FuturesContractV3ReadModel> existing)
+        => Map(value, existing);
+
     static FuturesContractV3ReadModel Map(InstrumentDefinitionSelection value, ICollection<FuturesContractV3ReadModel> existing)
     {
         string RootValue(Func<FuturesContractV3ReadModel, string> select)

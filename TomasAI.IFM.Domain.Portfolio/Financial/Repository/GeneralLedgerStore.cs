@@ -1,3 +1,6 @@
+using TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model;
+using TomasAI.IFM.Domain.Portfolio.CapacityReservation.Model;
+using TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily;
 
 using TomasAI.IFM.Application.Storage.EventSourceDb;
 using TomasAI.IFM.Application.Storage.PortfolioDb;
@@ -87,7 +90,7 @@ public sealed class GeneralLedgerStore(IPostgresEventTransaction transactions,
                 IReadOnlyList<(decimal Amount, long Sequence)> valuation = [];
                 if (item.TransactionKind is LedgerTransactionKind.Valuation or LedgerTransactionKind.RealizedPnl)
                     valuation = await db.QueryAsync(PortfolioDbSql.Financial_GeneralLedgerStore_Select04, [item.BookId, item.FundId, PositionKey(item)], r => (Amount: r.GetDecimal(0), Sequence: r.GetInt64(1)), cancellation).ConfigureAwait(false);
-                if (item.TransactionKind is LedgerTransactionKind.Valuation or LedgerTransactionKind.RealizedPnl)
+                if ((item.TransactionKind is LedgerTransactionKind.Valuation or LedgerTransactionKind.RealizedPnl) && item.PositionRealization is null)
                     Require(valuation.Count == 0 || item.Source.SourceSequence > valuation[0].Sequence, FinancialReasons.SourceConflict, "Valuation/realization source is stale.");
                 IReadOnlyList<PlannedLedgerLine>? reversal = null; decimal remaining = 0;
                 if (item.TransactionKind == LedgerTransactionKind.Reversal)
@@ -161,9 +164,24 @@ public sealed class GeneralLedgerStore(IPostgresEventTransaction transactions,
                     fundingCashPaid = await (RecordFundingSettlement(db, item, prepared.TransactionId, journalId, cancellation)).ConfigureAwait(false);
                     await db.ExecuteAsync(sourceReceipt.Sql, sourceReceipt.Parameters, cancellation).ConfigureAwait(false);
                 }
+                // Matched confirmed cash facts are ordered by the existing financial revision and
+                // source idempotency. They do not advance the separate market-valuation clock.
+                long? realizedValuationSequence=item.PositionRealization is null?null:valuation.Count==0?0:valuation[0].Sequence;
                 if (item.TransactionKind is LedgerTransactionKind.Valuation or LedgerTransactionKind.RealizedPnl)
-                    await (db.ExecuteAsync(PortfolioDbSql.Financial_GeneralLedgerStore_Insert04, [item.BookId, item.FundId, PositionKey(item), item.TransactionKind == LedgerTransactionKind.RealizedPnl ? 0m : item.Amount, item.Source.SourceSequence, revision], cancellation)).ConfigureAwait(false);
-                var becameOverdrawn = plan.IsActualFinancialFact && await (AvailableCash(db, item.BookId, item.FundId, cancellation)).ConfigureAwait(false) < 0;
+                    await (db.ExecuteAsync(PortfolioDbSql.Financial_GeneralLedgerStore_Insert04, [item.BookId, item.FundId, PositionKey(item), item.TransactionKind == LedgerTransactionKind.RealizedPnl ? LedgerPostingModel.RemainingUnrealized(item,valuation.Count==0?0:valuation[0].Amount) : item.Amount, realizedValuationSequence??item.Source.SourceSequence, revision], cancellation)).ConfigureAwait(false);
+                decimal ownedFunding=0;
+                if(item.ExecutionGrantId is{} executionGrant)
+                {
+                    var active=await db.QueryAsync(PortfolioDbSql.Financial_EsDailyStandingGrant_ReadActive,[request.PortfolioId],r=>Decode<EsDailyExecutionGrant>(r.GetString(1)),cancellation).ConfigureAwait(false);
+                    var owned=active.SingleOrDefault(g=>g.GrantId==executionGrant);
+                    Require(owned is not null && owned.BookId==item.BookId && owned.FundId==item.FundId && owned.CapitalPolicy?.IsQualifiedPaperPolicy==true && item.Source.System=="IBKR-Emulator" &&
+                        item.TransactionKind is LedgerTransactionKind.Commission or LedgerTransactionKind.RealizedPnl,
+                        FinancialReasons.AuthorityDenied,"Actual fill posting does not own its stated StoneX standing capital.");
+                    ownedFunding=CapacityAdmissionModel.Funding(owned!.Envelope);
+                }
+                // The committed standing allocation already owns these funds. Its loss consumes that
+                // budget; it must not be counted a second time as unowned spending/a daily lock.
+                var becameOverdrawn = plan.IsActualFinancialFact && await (AvailableCash(db, item.BookId, item.FundId, cancellation)).ConfigureAwait(false)+ownedFunding < 0;
                 if (becameOverdrawn)
                     await (db.ExecuteAsync(PortfolioDbSql.Financial_GeneralLedgerStore_Update01, [request.PortfolioId], cancellation)).ConfigureAwait(false);
                 facts.Add(new AcceptedLedgerPosting
@@ -172,7 +190,9 @@ public sealed class GeneralLedgerStore(IPostgresEventTransaction transactions,
                     JournalHash = journalHash, Request = item, RuleId = rule.RuleId, RuleVersion = rule.Version,
                     Lines = plan.Lines.Select(x => new AcceptedLedgerLine(x.Ordinal, x.Account, x.FundId, x.Debit, x.Credit,
                         x.OrderId, x.TradeId, x.SourceLineReference)).ToArray(),
-                    ObligationId = obligation, FundingCashPaid = fundingCashPaid, BecameOverdrawn = becameOverdrawn
+                    ObligationId = obligation, FundingCashPaid = fundingCashPaid, BecameOverdrawn = becameOverdrawn,
+                    RemainingUnrealized=item.PositionRealization is null?null:LedgerPostingModel.RemainingUnrealized(item,valuation.Count==0?0:valuation[0].Amount),
+                    ValuationSourceSequence=realizedValuationSequence
                 });
                 receipts.Add(new() { Ordinal = receipts.Count + 1, TransactionId = prepared.TransactionId, JournalId = journalId, JournalHash = journalHash, Source = item.Source, ObligationId = obligation });
             }
@@ -257,7 +277,7 @@ public sealed class GeneralLedgerStore(IPostgresEventTransaction transactions,
         }
         Require(!fundRequired || line.FundId is > 0, FinancialReasons.InvalidAccount, "Account is missing its required Fund dimension.");
     }
-    static string PositionKey(LedgerPostingRequest item) => $"{item.Source.OrderId}:{item.Source.TradeId}";
+    static string PositionKey(LedgerPostingRequest item) => LedgerPostingModel.PositionKey(item);
     static Task<IReadOnlyList<PlannedLedgerLine>> ReadJournalLines(EnlistedEventTransaction db, long journalId, CancellationToken token) => db.QueryAsync(PortfolioDbSql.Financial_GeneralLedgerStore_Select12, [journalId], r => new PlannedLedgerLine(r.GetInt32(0), new(r.GetInt32(1), r.GetInt64(2)), r.IsDBNull(3) ? null : r.GetInt32(3), r.GetDecimal(4), r.GetDecimal(5),
             r.IsDBNull(6) ? null : r.GetInt32(6), r.IsDBNull(7) ? null : r.GetInt32(7), r.GetString(8)), token);
 }

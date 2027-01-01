@@ -27,6 +27,9 @@ public static class GenerateFuturesItiSignal
         /// <param name = "logger">The optional structured logger for ITI evaluation and outcome boundaries.</param>
         /// <returns>The originating command ID on acceptance, including an idempotent no-change result; otherwise, the business rejection or state-application failure.</returns>
         public ServiceResult<GuidResult> Execute(FuturesItiSignalCommandState state, FuturesItiSignalRuntimeTelemetry? telemetry = null, ILogger? logger = null)
+            => command.Execute(state, telemetry, logger, TimeProvider.System);
+
+        public ServiceResult<GuidResult> Execute(FuturesItiSignalCommandState state, FuturesItiSignalRuntimeTelemetry? telemetry, ILogger? logger, TimeProvider generationClock)
         {
             ArgumentNullException.ThrowIfNull(command);
             ArgumentNullException.ThrowIfNull(state);
@@ -49,7 +52,8 @@ public static class GenerateFuturesItiSignal
             }
 
             var errorMsg = "unable to apply generated ITI signal event";
-            var updated = state.Update(command.CreateFuturesItiSignalGeneratedEvent(futuresItiSignal), command);
+            var generatedOnUtc = generationClock.GetUtcNow().UtcDateTime;
+            var updated = state.Update(command.CreateFuturesItiSignalGeneratedEvent(futuresItiSignal, generatedOnUtc), command);
             if (updated)
             {
                 telemetry?.RecordSignalChanged();
@@ -75,7 +79,7 @@ public static class GenerateFuturesItiSignal
         ///
         /// <param name = "futuresItiSignal">The futures iti signal business data used by this operation.</param>
         /// <returns>The event or ordered event collection to apply through actor state and persist before projection.</returns>
-        internal FuturesItiSignalGeneratedEvent CreateFuturesItiSignalGeneratedEvent(FuturesItiSignalV2ReadModel futuresItiSignal) => new()
+        internal FuturesItiSignalGeneratedEvent CreateFuturesItiSignalGeneratedEvent(FuturesItiSignalV2ReadModel futuresItiSignal, DateTime? generatedOnUtc = null) => new()
         {
             Id = command.SourceCursor is null ? Guid.Empty : command.CommandId,
             CommandId = command.CommandId,
@@ -85,8 +89,10 @@ public static class GenerateFuturesItiSignal
             VixFuturesPrice = command.VixFuturesPrice,
             SourceCursor = command.SourceCursor,
             JournalSequence = command.JournalSequence,
+            StrategyDelivery = command.StrategyDelivery,
             DeriveLongerPeriods = false,
             CreatedOn = command.OriginatedOn,
+            GeneratedOnUtc = generatedOnUtc,
             CreatedBy = command.OriginatedBy
         };
     }

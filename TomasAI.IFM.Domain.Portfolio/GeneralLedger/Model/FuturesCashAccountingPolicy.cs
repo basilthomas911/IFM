@@ -17,7 +17,7 @@ public sealed record FuturesCashAccountingPolicy(string Version)
         if (Version != IntradayEsVariationMargin) throw new InvalidOperationException("Unknown futures cash accounting policy.");
         if (order.Components.Any(component => component.StrategyKind != TradeStrategyKind.FuturesOutright)) return false;
         if (order.BrokerEnvironment != BrokerEnvironment.Emulator || order.Components.Length != 1
-            || order.Components[0].Legs.Length != 1 || order.Components[0].Legs.Any(leg => Math.Abs(leg.SignedQuantity) != 1 || leg.CashMultiplier != 50
+            || order.Components[0].Legs.Length != 1 || order.Components[0].Legs.Any(leg => (Math.Abs((long)leg.SignedQuantity) is <1 or >15) || leg.CashMultiplier != 50
                 || leg.AssetFamily != TradeAssetFamily.Futures || !leg.ContractId.StartsWith("ES", StringComparison.Ordinal)))
             throw new InvalidOperationException("Intraday futures cash accounting requires an exact ES emulator outright.");
         return true;

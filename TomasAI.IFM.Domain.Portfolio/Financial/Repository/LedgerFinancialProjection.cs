@@ -84,9 +84,11 @@ public sealed class LedgerFinancialProjection(IPostgresEventTransaction transact
         }
         await (db.ExecuteAsync(PortfolioDbSql.Financial_GeneralLedgerStore_Insert03,
             [item.BookId, item.Source.System, item.Source.SourceEventId.ToString("N"), item.TransactionKind.ToString(), item.Source.SourceContentHash, operationId, fact.JournalId], ct)).ConfigureAwait(false);
+        if(item.PositionRealization is not null && (fact.RemainingUnrealized is null || fact.ValuationSourceSequence is not >=0))
+            throw new InvalidDataException("Quantity realization requires its recorded remaining valuation effect.");
         if (item.TransactionKind is LedgerTransactionKind.Valuation or LedgerTransactionKind.RealizedPnl)
             await (db.ExecuteAsync(PortfolioDbSql.Financial_GeneralLedgerStore_Insert04,
-                [item.BookId, item.FundId, $"{item.Source.OrderId}:{item.Source.TradeId}", item.TransactionKind == LedgerTransactionKind.RealizedPnl ? 0m : item.Amount, item.Source.SourceSequence, revision], ct)).ConfigureAwait(false);
+                [item.BookId, item.FundId, TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model.LedgerPostingModel.PositionKey(item), item.TransactionKind == LedgerTransactionKind.RealizedPnl ? fact.RemainingUnrealized ?? 0m : item.Amount, fact.ValuationSourceSequence??item.Source.SourceSequence, revision], ct)).ConfigureAwait(false);
     }
 
     internal static async Task ApplyLineAsync(EnlistedEventTransaction db, int bookId, long journalId, AcceptedLedgerLine line,

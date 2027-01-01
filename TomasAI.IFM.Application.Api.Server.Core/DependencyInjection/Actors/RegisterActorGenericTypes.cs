@@ -140,7 +140,7 @@ public static partial class CoreServiceRegistration
     static void RegisterGenericTypes(
     Container siContainer,
     ConfigurationManager config,
-    Microsoft.Extensions.Logging.ILogger logger, TimeProvider businessClock)
+    Microsoft.Extensions.Logging.ILogger logger, TimeProvider businessClock, IReadOnlyCollection<Type>? selectedActorImplementations)
     {
         logger.LogInformationEvent("ApiServer","{Component}.{Method} "+"register open generic handlers...",nameof(CoreServiceRegistration),nameof(RegisterGenericTypes));
         siContainer.RegisterSingleton<IDataCacheService, DataCacheService>();
@@ -246,8 +246,17 @@ public static partial class CoreServiceRegistration
         var systemAdminRegistration = Lifestyle.Singleton.CreateRegistration<SystemAdminDbContext>(siContainer);
         siContainer.AddRegistration<ISystemAdminDbContext>(systemAdminRegistration);
         siContainer.AddRegistration<IObjectRepository<SystemAdminDbContext>>(systemAdminRegistration);
-        siContainer.Register(typeof(IActor<>), siContainer.GetTypesToRegister(typeof(IActor<>), actorAssemblies)
-            .Where(type => !EsDailyExecutionProfileBoundary.RequiresExplicitProfile(type)), Lifestyle.Singleton);
+        var availableActors=siContainer.GetTypesToRegister(typeof(IActor<>),actorAssemblies)
+            .Where(type=>!EsDailyExecutionProfileBoundary.RequiresExplicitProfile(type)).ToArray();
+        if(selectedActorImplementations is not null && (selectedActorImplementations.Count==0 ||
+            selectedActorImplementations.Distinct().Count()!=selectedActorImplementations.Count ||
+            selectedActorImplementations.Any(type=>!availableActors.Contains(type))))
+            throw new InvalidOperationException("ACTOR.EXPLICIT_POPULATION_NOT_REGISTERED");
+        // Explicit financial roots validate their selected owners by actual normal startup. Global
+        // verification would construct latent, unselected feed/context metadata from other profiles.
+        // Ordinary API/Development registration retains the existing global verification policy.
+        if(selectedActorImplementations is not null)siContainer.Options.EnableAutoVerification=false;
+        siContainer.Register(typeof(IActor<>),selectedActorImplementations??availableActors,Lifestyle.Singleton);
         siContainer.Register(typeof(ICommandActorContext<>), siContainer.GetTypesToRegister(typeof(ICommandActorContext<>), domainAssemblies)
             .Where(type => !EsDailyExecutionProfileBoundary.RequiresExplicitProfile(type)), Lifestyle.Singleton);
         siContainer.Register(typeof(IFunctionActorContext<>), domainAssemblies, Lifestyle.Singleton);
@@ -323,7 +332,9 @@ public static partial class CoreServiceRegistration
         siContainer.Register<TomasAI.IFM.Domain.Portfolio.GeneralLedger.Preparation.FinancialBookPreparation>(Lifestyle.Singleton);
         siContainer.Register<TomasAI.IFM.Domain.Portfolio.ReferencePreparation.FundBaseContractPreparation>(Lifestyle.Singleton);
         siContainer.RegisterInstance(new TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model.FuturesCashAccountingPolicy(
-            TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model.FuturesCashAccountingPolicy.LegacyPrincipal));
+            config["TradeBroker:Emulator:CapitalPolicy"]==TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.EmulatorScenario.StoneXPolicyVersion
+                ? TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model.FuturesCashAccountingPolicy.IntradayEsVariationMargin
+                : TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model.FuturesCashAccountingPolicy.LegacyPrincipal));
         siContainer.Register<TomasAI.IFM.Domain.Portfolio.GeneralLedger.IPortfolioTradeAccountingApi,
         TomasAI.IFM.Domain.Portfolio.GeneralLedger.BrokerExecutionAccountingApi>(Lifestyle.Singleton);
         siContainer.Register<TomasAI.IFM.Domain.Portfolio.GeneralLedger.IPortfolioTradeValuationApi,

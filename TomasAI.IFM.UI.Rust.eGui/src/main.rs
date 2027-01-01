@@ -51,6 +51,8 @@ enum Update {
     MarketCharts(std::collections::BTreeMap<String, ifm_ui_egui::market_charts::ChartSnapshot>),
     /// Outlook owns only its cells/status; chart and feed owners publish separately.
     MarketOutlook(Result<ifm_ui_egui::services::outlook::Outlook, String>),
+    /// Authoritative business date, independent of the workstation calendar date.
+    BusinessValueDate(Option<chrono::NaiveDate>),
     /// Independent HTTP diagnostics cannot overwrite calendar or outlook fields.
     PipelineHealth(ifm_ui_egui::services::dashboard_health::PipelineHealth),
     /// Changed feed/calendar/status publication.
@@ -284,13 +286,20 @@ impl eframe::App for App {
             while let Ok(publication) = receiver.try_recv() {
                 backtesting_charts_changed |= matches!(
                     &publication,
-                    ifm_ui_egui::backtesting::Publication::Charts(..)
+                    ifm_ui_egui::backtesting::Publication::Charts(..) | ifm_ui_egui::backtesting::Publication::SavedResult(..)
                 );
                 self.backtesting.apply(publication);
             }
         }
+        // Post-replay save is not paced by which workspace pane is visible.
+        self.backtesting.flush_queued_result_action(self.backtesting_tx.as_ref());
         if self.backtesting_mode {
-            self.status = self.backtesting.shell_status();
+            let status=self.backtesting.shell_status();
+            if self.status!=status {
+                ifm_ui_egui::backtesting::observation::append_status_rows(&mut self.shell.sidebar_snapshot.status_rows,
+                    vec![ifm_ui_egui::sidebar::StatusRow { id:format!("backtesting-status:{}:{status}",self.backtesting.status.current_run.as_ref().map(|r|r.run_id.as_str()).unwrap_or("controller")),time:chrono::Local::now().format("%I:%M:%S%.3f %p").to_string(),message:status.clone() }]);
+                self.status=status;
+            }
             let endpoint_live = self.backtesting.status.worker.is_some();
             if self.backtesting_endpoint_live && !endpoint_live {
                 self.shell.dashboard.feed_running = None;
@@ -299,21 +308,21 @@ impl eframe::App for App {
                     "The run worker is no longer available; retained observations are historical."
                         .into();
                 self.shell.sidebar_snapshot.feed_control.active = false;
-                self.shell.sidebar_snapshot.status_rows.clear();
             }
             self.backtesting_endpoint_live = endpoint_live;
-            let identity = self
-                .backtesting
-                .status
-                .current_run
-                .as_ref()
-                .map(|run| (run.run_id.clone(), run.generation));
+            let identity = self.backtesting.display_identity();
+
             if self.backtesting_observed_run != identity {
                 self.backtesting_observed_run = identity;
+                backtesting_charts_changed=true;
                 self.backtesting_observation_sequence = 0;
                 self.snapshot = None;
+                self.strategy=ifm_ui_egui::strategy_workspace::StrategyWorkspace::for_shell();
+                self.view.selected=None;
                 self.shell.dashboard = Default::default();
+                let history=std::mem::take(&mut self.shell.sidebar_snapshot.status_rows);
                 self.shell.sidebar_snapshot = Default::default();
+                self.shell.sidebar_snapshot.status_rows=history;
                 self.shell.dashboard.status =
                     "Waiting for this run's read-only publications.".into();
             }
@@ -324,9 +333,13 @@ impl eframe::App for App {
                 if let Some(observed) = &self.backtesting.readonly {
                     match ifm_ui_egui::backtesting::observation::decode_shell_publication(observed)
                     {
-                        Ok((snapshot, dashboard, sidebar)) => {
+                        Ok((snapshot, mut dashboard, mut sidebar)) => {
                             self.snapshot = Some(snapshot);
+                            dashboard.market_charts=std::mem::take(&mut self.shell.dashboard.market_charts);
                             self.shell.dashboard = dashboard;
+                            let mut history=std::mem::take(&mut self.shell.sidebar_snapshot.status_rows);
+                            ifm_ui_egui::backtesting::observation::append_status_rows(&mut history,std::mem::take(&mut sidebar.status_rows));
+                            sidebar.status_rows=history;
                             self.shell.sidebar_snapshot = sidebar;
                         }
                         Err(error) => self.backtesting.projection_error = error,
@@ -334,6 +347,20 @@ impl eframe::App for App {
                 }
                 self.backtesting_observation_sequence = self.backtesting.readonly_sequence;
                 backtesting_charts_changed = true;
+            }
+            if self.backtesting.status.execution_profile=="ResidentInMemory" && self.backtesting.workspace_mode==ifm_ui_egui::backtesting::workspace_mode::BacktestMode::Application {
+                self.shell.strategy_value_date=self.backtesting.display_charts().page.as_ref().map(|p|p.value_date.clone()).or_else(||{
+                    if self.backtesting.saved_results.view.is_some(){None}else{self.backtesting.editor.catalog.as_ref().and_then(|c|c.selected.as_ref()).map(|s|s.configuration.selected_session_date.clone())}
+                }).unwrap_or_default();
+                if self.backtesting.display_discarded() {self.snapshot=None;} else if let Some(snapshot)=&self.backtesting.display_resident().shared_snapshot {
+                    if self.snapshot.as_ref().is_none_or(|old|old.epoch!=snapshot.epoch||old.generation!=snapshot.generation){self.snapshot=Some(snapshot.clone());}
+                }
+                if self.backtesting.display_discarded(){self.shell.dashboard.market_charts.retain(|key,_|!matches!(key.as_str(),"ES"|"ES-BB"|"VX"));}
+                let new_console_rows=self.backtesting.display_resident_mut().take_new_console_rows();
+                if !new_console_rows.is_empty(){ifm_ui_egui::backtesting::observation::append_status_rows(&mut self.shell.sidebar_snapshot.status_rows,new_console_rows);}
+                self.shell.dashboard.status=self.backtesting.shell_status();
+                self.shell.dashboard.feed_health_reason="Saved-data in-memory replay; no live feed or broker is started.".into();
+                if let Some(page)=&self.backtesting.display_charts().page {if let Err(error)=ifm_ui_egui::backtesting::observation::resident_outlook(&mut self.shell.dashboard,page){self.shell.dashboard.outlook_status=error;}}else{self.shell.dashboard.outlook.clear();self.shell.dashboard.outlook_cells.clear();self.shell.dashboard.outlook_status="Market Outlook: waiting for this run's saved observation.".into();}
             }
             if self.backtesting.workspace_mode
                 == ifm_ui_egui::backtesting::workspace_mode::BacktestMode::Research
@@ -344,25 +371,29 @@ impl eframe::App for App {
                 self.backtesting_observation_sequence = 0;
                 self.shell.dashboard.status="Research simulation; Application feed/broker panels are not Research evidence.".into();
             }
-            if let Some(page) = self.backtesting.charts.page.as_ref().filter(|_| {
+            if let Some(page) = self.backtesting.display_charts().page.as_ref().filter(|_| {
                 backtesting_charts_changed
                     && self.backtesting.workspace_mode
                         == ifm_ui_egui::backtesting::workspace_mode::BacktestMode::Application
             }) {
                 for key in ["ES", "ES-BB", "VX"] {
                     if let Some(chart) = page.charts.get(key) {
+                        if let Ok(chart)=ifm_ui_egui::backtesting::observation::resident_shell_chart(page,key,chart) {
                         self.shell
                             .dashboard
                             .market_charts
-                            .insert(key.into(), chart.clone());
+                            .insert(key.into(), chart);
+                        }
                     }
                 }
                 for (key, tab) in [("price", "ES"), ("bollinger", "ES-BB"), ("vx", "VX")] {
                     if let Some(chart) = page.charts.get(key) {
+                        if let Ok(chart)=ifm_ui_egui::backtesting::observation::resident_shell_chart(page,key,chart) {
                         self.shell
                             .dashboard
                             .market_charts
-                            .insert(tab.into(), chart.clone());
+                            .insert(tab.into(), chart);
+                        }
                     }
                 }
             }
@@ -517,6 +548,9 @@ impl eframe::App for App {
                     self.parameters.pending = None;
                     self.strategy_catalog.pending = None;
                     self.status = e;
+                }
+                Update::BusinessValueDate(date) => {
+                    if !self.backtesting_mode {self.shell.strategy_value_date=date.map(|d|d.format("%Y-%m-%d").to_string()).unwrap_or_default();}
                 }
                 Update::MarketCharts(charts) => {
                     let mut next = charts;
@@ -800,7 +834,10 @@ impl eframe::App for App {
             .as_ref()
             .is_some_and(|snapshot| snapshot.mode == "Live");
         let mut sidebar_intents = Vec::new();
-        let shell_action = if self.backtesting_shell { None } else { self.shell.draw_panes_with_health(
+        let resident_shared_shell = self.backtesting_mode
+            && self.backtesting.status.execution_profile == "ResidentInMemory"
+            && self.backtesting.workspace_mode == ifm_ui_egui::backtesting::workspace_mode::BacktestMode::Application;
+        let shell_action = if self.backtesting_shell && !resident_shared_shell { None } else { self.shell.draw_panes_with_health(
             ctx,
             self.snapshot.as_ref(),
             catalog,
@@ -847,7 +884,10 @@ impl eframe::App for App {
             }
         }
         if let Some(action) = shell_action {
-            let observer_command = if self.backtesting_tx.is_some() && action == 13 {
+            let resident_mode=self.backtesting.status.execution_profile=="ResidentInMemory";
+            let observer_command = if resident_mode && self.backtesting_tx.is_some() {
+                self.backtesting.shared_detail_command(action)
+            } else if self.backtesting_tx.is_some() && action == 13 {
                 Some(ifm_ui_egui::backtesting::Command::MoreStrategy)
             } else if self.backtesting_tx.is_some()
                 && action >= ifm_ui_egui::backtesting::observation::SELECT_ACTION_BASE
@@ -884,6 +924,8 @@ impl eframe::App for App {
                     self.backtesting.projection_error =
                         "Read-only workflow request queue is unavailable.".into();
                 }
+            } else if resident_mode {
+                // Shared selectors are observational; never forward resident actions to the Development runtime.
             } else if self.tx.try_send(action).is_err() {
                 self.error_dialog.report(
                     "shell:queue-full".into(),
@@ -1535,3 +1577,5 @@ mod error_dialog_tests {
         assert_eq!(dialogs.message(), Some("Invalid order"));
     }
 }
+
+

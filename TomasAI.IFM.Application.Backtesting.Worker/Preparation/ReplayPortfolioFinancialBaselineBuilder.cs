@@ -5,6 +5,7 @@ using TomasAI.IFM.Domain.Portfolio.GeneralLedger.Preparation;
 using TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model;
 using TomasAI.IFM.Domain.Portfolio.Shared.Contracts;
 using TomasAI.IFM.Domain.Portfolio.Shared.Financial;
+using TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily;
 using TomasAI.IFM.Domain.Portfolio.Shared.ViewModels;
 using TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog;
 using TomasAI.IFM.Domain.Reference.Shared.ParameterSets;
@@ -23,23 +24,34 @@ public static class ReplayPortfolioFinancialBaselineBuilder
         DateOnly periodStart, DateOnly periodEnd, DateTime effectiveFromUtc, DateTime expiresAtUtc,
         IReadOnlyList<StoredStrategyCatalogDefinition> deployments,
         string futuresCashPolicy = FuturesCashAccountingPolicy.LegacyPrincipal, bool includeMorningBear = false)
+        => Create(baselineIdentity,portfolioId,fundId,policyId,bookId,accountAlias,initialCapitalUsd,limits,chartIds,
+            periodStart,periodEnd,effectiveFromUtc,expiresAtUtc,deployments,futuresCashPolicy,includeMorningBear,null);
+
+    public static ReplayPortfolioFinancialBaseline Create(Guid baselineIdentity, int portfolioId, int fundId, int policyId, int bookId,
+        string accountAlias, decimal initialCapitalUsd, ReplayFinancialRiskLimits limits, ReplayFinancialChartIds chartIds,
+        DateOnly periodStart, DateOnly periodEnd, DateTime effectiveFromUtc, DateTime expiresAtUtc,
+        IReadOnlyList<StoredStrategyCatalogDefinition> deployments, string futuresCashPolicy, bool includeMorningBear,
+        string? capitalPolicyVersion)
     {
         ArgumentNullException.ThrowIfNull(limits); ArgumentNullException.ThrowIfNull(chartIds); ArgumentNullException.ThrowIfNull(deployments);
         var kinds = includeMorningBear ? Enum.GetValues<EsDailyStrategyKind>() : EsDailyPolicyIds.LegacyKinds.ToArray();
-        var expected = kinds.Select(EsDailyPolicyIds.ExecutionDeployment).ToHashSet();
+        var actualKeys = deployments.Select(value => value.Definition.Key).ToArray();
         var chartValues = new[] { chartIds.Cash, chartIds.Equity, chartIds.Expense, chartIds.Asset, chartIds.UnrealizedPnl, chartIds.RealizedPnl };
         if (baselineIdentity == Guid.Empty || portfolioId <= 0 || fundId <= 0 || policyId <= 0 || bookId <= 0
             || string.IsNullOrWhiteSpace(accountAlias) || initialCapitalUsd <= 0 || chartValues.Any(value => value <= 0) || chartValues.Distinct().Count() != 6
             || periodStart == default || periodEnd < periodStart || effectiveFromUtc.Kind != DateTimeKind.Utc || expiresAtUtc.Kind != DateTimeKind.Utc || expiresAtUtc <= effectiveFromUtc
-            || deployments.Count != kinds.Length || !expected.SetEquals(deployments.Select(value => value.Definition.Key))
+            || !HasExactKnownDeploymentKeys(kinds, actualKeys)
             || deployments.Any(value => value.Status != CatalogLifecycleStatus.Published || value.Definition.Horizon != TimeFrameType.Daily
                 || value.EffectiveFromUtc is null || value.EffectiveFromUtc > effectiveFromUtc || value.RetiredAtUtc is not null
                 || value.Definition.Products.Any(product => product.Symbol != "ES" || product.Currency != "USD" || product.Exchange is not ("CME" or "XCME")))
-            || limits.MaximumContracts != 1 || limits.MaximumOpenPositions != 1)
+            || (capitalPolicyVersion is null ? limits.MaximumContracts != 1
+                : capitalPolicyVersion != EsDailyCapitalPolicy.StoneXVersion || limits.MaximumContracts is < 1 or > 15
+                    || futuresCashPolicy != FuturesCashAccountingPolicy.IntradayEsVariationMargin || !includeMorningBear)
+            || limits.MaximumOpenPositions != 1)
             throw new InvalidDataException("BACKTEST.FINANCIAL.EXPLICIT_ES_DAILY_BASELINE_REQUIRED");
         if (futuresCashPolicy is not (FuturesCashAccountingPolicy.LegacyPrincipal or FuturesCashAccountingPolicy.IntradayEsVariationMargin))
             throw new InvalidDataException("BACKTEST.FINANCIAL.UNSUPPORTED_FUTURES_CASH_POLICY");
-        var definitions = kinds.Select(kind => deployments.Single(value => value.Definition.Key == EsDailyPolicyIds.ExecutionDeployment(kind)).Definition).ToArray();
+        var definitions = kinds.Select(kind => deployments.Single(value => EsDailyPolicyIds.IsExecutionDeployment(kind, value.Definition.Key)).Definition).ToArray();
         const string principal = "Frozen Backtesting baseline";
         var deployable = initialCapitalUsd - limits.ProtectedReserveUsd;
         Guid Id(string role) => new(SHA256.HashData(Encoding.UTF8.GetBytes($"BacktestingFinancialBaseline.v1/{baselineIdentity:N}/{role}")).AsSpan(0, 16));
@@ -109,4 +121,11 @@ public static class ReplayPortfolioFinancialBaselineBuilder
             Reason = "Create frozen ES/Daily Backtesting book" };
         return new(portfolio, policy, fund, allocation, envelope, assignments, ledger);
     }
+
+    // Normal ES/Daily catalog explicitly supports V1/V2. Preserve the supplied
+    // exact keys, but never mix versions, duplicate a strategy or admit another ID.
+    internal static bool HasExactKnownDeploymentKeys(EsDailyStrategyKind[] kinds, CatalogKey[] keys)
+        => keys.Length == kinds.Length && keys.Distinct().Count() == kinds.Length
+            && keys.Select(key => key.Version).Distinct().Count() == 1
+            && kinds.All(kind => keys.Count(key => EsDailyPolicyIds.IsExecutionDeployment(kind, key)) == 1);
 }

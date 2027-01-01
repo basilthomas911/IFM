@@ -120,7 +120,7 @@ public static class PortfolioSchemaSql
             book_id int NOT NULL REFERENCES portfolio_financial.ledger_book,
             rule_id uuid NOT NULL,
             version bigint NOT NULL CHECK(version>0),
-            kind int NOT NULL CHECK(kind BETWEEN 1 AND 12),
+            kind int NOT NULL CHECK(kind BETWEEN 1 AND 13),
             payload jsonb NOT NULL,
             content_hash text NOT NULL,
             status text NOT NULL CHECK(status IN ('Draft','Active','Retired')),
@@ -174,7 +174,7 @@ public static class PortfolioSchemaSql
             fund_id int NOT NULL CHECK(fund_id>0),
             operation_id uuid NOT NULL,
             item_ordinal int NOT NULL CHECK(item_ordinal>0),
-            kind int NOT NULL CHECK(kind BETWEEN 1 AND 12),
+            kind int NOT NULL CHECK(kind BETWEEN 1 AND 13),
             source_system text NOT NULL,
             source_event_key text NOT NULL,
             source_hash text NOT NULL,
@@ -540,6 +540,27 @@ public static class PortfolioSchemaSql
         DROP TRIGGER IF EXISTS nonoverlapping_period ON portfolio_financial.ledger_period;
         CREATE TRIGGER nonoverlapping_period BEFORE INSERT OR UPDATE ON portfolio_financial.ledger_period
           FOR EACH ROW EXECUTE FUNCTION portfolio_financial.reject_overlapping_period();
+        -- Modeled execution expense has permanent enum value 13. Upgrade only the two
+        -- known kind constraints; no ledger data, posting rules or financial values are rewritten.
+        DO $financial_cost_kind13$
+        DECLARE t text; constraint_name text; definition text;
+        BEGIN
+            FOREACH t IN ARRAY ARRAY['ledger_posting_rule','ledger_transaction'] LOOP
+                constraint_name := t || '_kind_check';
+                SELECT pg_get_constraintdef(c.oid) INTO definition FROM pg_constraint c
+                 WHERE c.conrelid=format('portfolio_financial.%I',t)::regclass AND c.conname=constraint_name;
+                IF definition IS NULL THEN
+                    RAISE EXCEPTION 'Missing expected financial kind constraint: %',constraint_name;
+                END IF;
+                definition := upper(regexp_replace(definition,'[[:space:]()]','','g'));
+                IF definition='CHECKKIND>=1ANDKIND<=12' THEN
+                    EXECUTE format('ALTER TABLE portfolio_financial.%I DROP CONSTRAINT %I',t,constraint_name);
+                    EXECUTE format('ALTER TABLE portfolio_financial.%I ADD CONSTRAINT %I CHECK(kind BETWEEN 1 AND 13)',t,constraint_name);
+                ELSIF definition<>'CHECKKIND>=1ANDKIND<=13' THEN
+                    RAISE EXCEPTION 'Unexpected financial kind constraint definition: %',constraint_name;
+                END IF;
+            END LOOP;
+        END $financial_cost_kind13$;
         """;
 
     /// <summary>Creates the portfolio financial-history projection.</summary>

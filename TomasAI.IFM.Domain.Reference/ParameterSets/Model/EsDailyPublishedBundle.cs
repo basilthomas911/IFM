@@ -22,6 +22,7 @@ public static class EsDailyPublishedBundle
             Require<EsDailyStrategyParameterValue>(version, expected[index], availableAtUtc).Value.Kind).Order().ToArray();
         if (!EsDailyPolicyIds.SupportedKinds(kinds))
             throw new InvalidOperationException("ES_DAILY.BUNDLE_STRATEGY_KINDS_MISMATCH");
+        _=EsDailyFlattenPolicy.RequireRegularMinute(selected.Take(root.Strategies.Length).Select(x=>((EsDailyStrategyParameterValue)x.Parameters!).Value));
         _ = Require<EsDailyFailureFilterParameterValue>(selected[root.Strategies.Length], root.Filter!, availableAtUtc);
         var guard = Require<EsDailyMorningGuardParameterValue>(selected[root.Strategies.Length + 1], root.Guard!, availableAtUtc).Value;
         if (guard.ForecastMonth != new DateOnly(sessionDate.Year, sessionDate.Month, 1))
