@@ -11,3 +11,7 @@ Use the same margin budget for proactive reductions as equity falls or margin us
 Qualification must distinguish strategy intent from clip orders and fills, verify aggregate pending/open exposure and margin reservations, cover partial fills/rejections/cancel races/drawdowns, and compare execution costs without altering the research baseline. Broker-specific IOC support, institutional terms and margin requirements must be confirmed before live deployment.
 
 Governing references: [core financial principles](IFM-Core-Financial-Principles-v1.md) and [broker capital rules](IFM-Broker-Contract-Capital-and-Paper-Trading-Rules-v1.md).
+
+## Selected market-data scope
+
+Keep ES trades and MBP-1 for now; do not purchase live MBP-10 for this TODO. The [ES depth and StoneX IOC policy](ES-Market-Data-Depth-and-StoneX-IOC-Policy-v1.0.md) defines the minimum best-price clipping approach, depth-dependent requirements, execution measurements and broker-feed checks required before an upgrade. Multi-level quantity/price decisions require qualified depth; margin calculations alone do not. No IOC executor implementation or live execution is authorized by this documentation update.
