@@ -9,6 +9,32 @@ namespace TomasAI.IFM.Application.Backtesting.UnitTests;
 public sealed class ReplayCausalWorkRegistryTests
 {
     [Fact]
+    public async Task Explicit_startup_budget_retains_settled_receipts_fences_duplicates_and_resets_for_next_frame()
+    {
+        var f=new Fixture(maximumMessages:2);var notify=new ActorSubject(ActorType.Notify,"Source","Changed","42");
+        using(f.Registry.EnterRoot(f.Root))
+        {
+            f.Registry.ConfigureFrameReceiptLimit(f.Root,3);
+            var origin=f.Capture();var first=f.Registry.PreparePublication(origin,notify,Hash)!;first.ConfirmPublished();
+            for(var index=0;index<2;index++)f.Registry.PreparePublication(f.Capture(),notify,Hash)!.ConfirmPublished();
+            Assert.Same(first,f.Registry.PreparePublication(origin,notify,Hash));
+            Assert.Throws<InvalidOperationException>(()=>f.Registry.PreparePublication(origin,notify,new string('2',64)));
+            Assert.Throws<InvalidOperationException>(()=>f.Registry.PreparePublication(f.Capture(),notify,Hash));
+            Assert.Throws<InvalidOperationException>(()=>f.Registry.ConfigureFrameReceiptLimit(f.Root,100_000));
+            var usage=f.Registry.CaptureUsage();Assert.Equal(3,usage.PeakRetainedReceipts);Assert.Equal(3,usage.SettledReceipts);
+            Assert.Equal(0,usage.PendingReceipts);Assert.Equal(3,usage.FrameReceiptLimit);Assert.Equal(2,usage.DefaultReceiptLimit);
+        }
+        f.Root.CompleteAfterDurableEffectsRegistered();await f.Barrier.WaitForQuiescenceAsync(default);
+        var next=f.Barrier.BeginFrame(f.Generation,2);
+        using(f.Registry.EnterRoot(next))
+        {
+            Assert.Equal(2,f.Registry.CaptureUsage().FrameReceiptLimit);
+            for(var index=0;index<2;index++)f.Registry.PreparePublication(f.Capture(),notify,Hash)!.ConfirmPublished();
+            Assert.Throws<InvalidOperationException>(()=>f.Registry.PreparePublication(f.Capture(),notify,Hash));
+        }
+        next.CompleteAfterDurableEffectsRegistered();await f.Barrier.WaitForQuiescenceAsync(default);
+    }
+    [Fact]
     public void Exact_receiving_side_proof_resolves_an_uncertain_publication_without_waiting_for_a_lost_sender_ack()
     {
         var f = new Fixture(); MessageOrigin origin;

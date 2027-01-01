@@ -88,6 +88,7 @@ public sealed class FinancialBookPreparation(IPortfolioEventStore sources, IPort
         // reverses those sides. Commission and closing realized P&L remain separate facts.
         Rule(LedgerTransactionKind.TradeSettlement, "Asset", "Cash", true);
         Rule(LedgerTransactionKind.Commission, "Expense", "Cash", true);
+        Rule(LedgerTransactionKind.ModeledExecutionCost, "Expense", "Cash", true);
         Rule(LedgerTransactionKind.Valuation, "Asset", "UnrealizedPnl");
         // Fill settlements already move cash. Realization clears their residual asset basis.
         Rule(LedgerTransactionKind.RealizedPnl, "Asset", "RealizedPnl", true, true);

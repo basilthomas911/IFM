@@ -31,6 +31,7 @@ public sealed partial class ReplayEsMarketDataOwner
         ArgumentNullException.ThrowIfNull(run);ArgumentNullException.ThrowIfNull(emulatorStore);
         lock(sync)
         {
+            if (dataset.CompanionFutures is { Count: > 0 }) throw new ReplayNoCoverageException("UniverseMultiSessionHandoff");
             ObjectDisposedException.ThrowIf(disposing is not null,this);
             if(running is not null||continuousRun is not null)throw new InvalidOperationException("REPLAY.OWNER.ALREADY_STARTED");
             if(!businessReady()||!publisher.IsRunning||!Api.IsDatabentoFeedUp()||initializing is{IsCompletedSuccessfully:false})
@@ -57,11 +58,11 @@ public sealed partial class ReplayEsMarketDataOwner
         readonly ReplayEsContinuationDependencies dependencies;
         readonly IEmulatorLedgerStore emulatorStore;
         ReplayEsDataset current;
-        ReplayMbp10ArchiveSource currentSource;
+        IReplayMarketInputSource currentSource;
         ReplayMarketState currentMarket;
-        ReplayFuturesPublicationSink currentPublication;
+        IReplayApplicationPublicationSink currentPublication;
         NativeReplayFrameDispatcher dispatcher;
-        ReplayEsSessionPreparation? preparation;
+        IReplaySessionPreparation? preparation;
         ReplayEsCommittedSubscriptions? subscriptions;
         readonly List<LivePublication> initialization=[];
         bool released=true,closed,warmupComplete,promoted,warmingNow,disposed;
@@ -85,7 +86,7 @@ public sealed partial class ReplayEsMarketDataOwner
             dispatcher=CreateDispatcher(owner.initialHistory);
         }
         NativeReplayFrameDispatcher CreateDispatcher(ReplayInitialHistoryReceipt? initial=null)=>new(Clock,Barrier,owner.native,currentMarket,
-            currentSource.SourceBindings,(_,frame,token)=>BusinessSchedule.DispatchDueAsync(frame,token),Registry,initial,currentPublication,owner.StageTimings);
+            currentSource.SourceBindings,(_,frame,token)=>BusinessSchedule.DispatchDueAsync(frame,token),Registry,initial,currentPublication,owner.StageTimings,owner.RawArchiveReads is { } rawReads ? rawReads.ObserveApplied : null);
         void RequireFrame(ReplayCausalBarrier.Work frame)
         {
             ObjectDisposedException.ThrowIf(disposed,this);frame.RequireOwner(Barrier);Barrier.RequireFrame(Clock.Identity,frame.FrameId);

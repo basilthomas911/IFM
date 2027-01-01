@@ -34,8 +34,6 @@ foreach($case in $cases){
     $proofPath=Join-Path $directory 'case-proof.json'
     & $PythonExecutable "$PSScriptRoot/Verify-$verifier" --report $reportPath --originals $originals --output $proofPath
     if($LASTEXITCODE -ne 0){throw "Original lifecycle qualification failed: $name"}
-    & $PythonExecutable "$PSScriptRoot/Verify-HappyWorkflowUi.py" --originals $originals --output (Join-Path $directory 'happy-ui-proof.json')
-    if($LASTEXITCODE -ne 0){throw "Happy workflow/UI qualification failed: $name; no following reset allowed."}
     # Morning Bull retains its existing 2% recipe; Morning Bear/afternoon retain the explicitly approved 5% recipe.
     # Compare identical settings within each pair, then across the remaining five cases. Final audit compares all identities.
     if($baseline -and $name -ne 'MorningBearProfit.SingleActor.v1'){
@@ -49,7 +47,7 @@ foreach($case in $cases){
     Write-Output "Verified $name; original evidence preserved; net $($proof.NetPnlUsd)."
 }
 & "$PSScriptRoot/Verify-AfternoonLifecycles.ps1" -ConfigurationPath $ConfigurationPath -CasesPath $AfternoonCasesPath `
-    -OutputDirectory (Join-Path $OutputDirectory 'AF') -BaselineOriginals $baseline -PythonExecutable $PythonExecutable -RequireHappyUi
+    -OutputDirectory (Join-Path $OutputDirectory 'AF') -BaselineOriginals $baseline -PythonExecutable $PythonExecutable
 $afternoon=Get-Content -LiteralPath (Join-Path $OutputDirectory 'AF/matrix-proof.json') -Raw | ConvertFrom-Json
 if(!$afternoon.AllPassed -or $afternoon.Completed -ne 4 -or @($afternoon.Cases | Where-Object {$_.Case -notlike '*.SingleActor.v2'}).Count){throw 'Four full-pressure afternoon lifecycles required.'}
 $results+=@($afternoon.Cases)

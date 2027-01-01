@@ -41,6 +41,7 @@ public sealed class EsDailyDeploymentCommandActor(ICommandActorContext<EsDailyDe
     protected override async ValueTask OnValidateAsync(ICommandActorContext<EsDailyDeploymentCommandActor> context, ActorThreadId threadId, ICommand command, CancellationToken token)
     {
         ValidateMappedCommand(command, _validationMap);
+        if(command is BeginEsDailyDeploymentCommand begin) services.Effects.DemandPreparedConfiguration(begin.Request);
         if (command is AdvanceEsDailyDeploymentCommand advance)
         {
             var current = await services.Store.ReadAsync(advance.EntityId, token).ConfigureAwait(false)

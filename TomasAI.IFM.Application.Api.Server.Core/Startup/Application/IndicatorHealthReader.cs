@@ -27,7 +27,7 @@ public sealed class IndicatorHealthReader(IDbContextFactory databases, IMarketDa
     IMarketSessionCalendar calendar, TimeProvider clock, IRegimeDiscoveryMarketSignalSnapshotProvider snapshots,
     IParameterRuntimeSnapshot? parameters = null, StoredSessionIndicatorWarmup? warmup = null,
     TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.RegimeDiscovery.Options.RegimeDiscoveryExecutionOptions? execution = null,
-    ApplicationAnalyticsScope? scope = null) : IIndicatorHealthReader
+    ApplicationAnalyticsScope? scope = null, TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy? workload = null) : IIndicatorHealthReader
 {
     /// <summary>Reads every automatically attached ES interval plus session VWAP and VX dependencies with bounded concurrency.</summary>
     public async Task<IndicatorHealthEntry[]> ReadAsync(DateOnly date, CancellationToken token)
@@ -106,7 +106,7 @@ public sealed class IndicatorHealthReader(IDbContextFactory databases, IMarketDa
         var vwap = await databases.MarketDataDb.GetLatestFuturesVwapSignalAsync(contract.ContractId, date, FuturesVwapConfiguration.Standard.ConfigurationId, token).ConfigureAwait(false);
         rows.Add(IndicatorHealthRegistry.Evaluate(contract.ContractId, TimeFrameType.Daily, "Session VWAP",
             vwap?.IsWarm == true, vwap is { IsValid: true, IsTickExact: true, CumulativeVolume: > 0, Vwap: > 0 }, vwap?.AsOfUtc, null));
-        if (scope?.IncludesVx != false)
+        if (scope?.IncludesVx != false && (workload??TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full).IncludesVx)
         {
         var vx = await databases.MarketDataDb.GetLatestFuturesVxTermStructureSignalAsync(date, FuturesVxTermStructureConfiguration.Standard.ConfigurationId, token).ConfigureAwait(false);
         if (vx is { IsWarm: true, IsValid: true }) RegimeDiscoverySignalCacheAdapter.Publish(vx);
@@ -128,7 +128,8 @@ public sealed class IndicatorHealthReader(IDbContextFactory databases, IMarketDa
             }
         }
         }
-        foreach (var horizon in scope?.Horizons ?? new[] { TimeFrameType.Daily, TimeFrameType.Weekly, TimeFrameType.Monthly })
+        foreach (var horizon in scope?.Horizons ?? ((workload??TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full).IncludesVx
+            ? new[] { TimeFrameType.Daily, TimeFrameType.Weekly, TimeFrameType.Monthly } : new[] { TimeFrameType.Daily }))
         {
             var bucket = horizon switch
             {
@@ -140,7 +141,7 @@ public sealed class IndicatorHealthReader(IDbContextFactory databases, IMarketDa
             rows.Add(IndicatorHealthRegistry.Evaluate(contract.ContractId, horizon, "ITI state",
                 iti is not null, iti is { Threshold: > 0, BandSize: > 0, IntrinsicPrice: > 0 },
                 iti is null ? null : new DateTimeOffset(DateTime.SpecifyKind(iti.IntrinsicTime, DateTimeKind.Utc)), null));
-            if (scope?.UsesRegimeDiscoveryPipeline == false) continue;
+            if (scope?.UsesRegimeDiscoveryPipeline == false || !(workload??TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full).IncludesVx) continue;
             var selected = parameters?.Resolve("IntrinsicTimeStrategy", horizon);
             if (selected?.IsDisabled == true) continue;
             var applied = selected?.Applied;

@@ -8,10 +8,12 @@ namespace TomasAI.IFM.Application.Api.Server.Core.DependencyInjection.Domain;
 /// <summary>Registers Portfolio domain financial repositories and projection coordination.</summary>
 internal static class RegisterPortfolioFinancialServices
 {
-    internal static void Register(IServiceCollection services)
+    internal static void Register(IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration config)
     {
         services.TryAddSingleton(new TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model.FuturesCashAccountingPolicy(
-            TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model.FuturesCashAccountingPolicy.LegacyPrincipal));
+            config["TradeBroker:Emulator:CapitalPolicy"]==TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.Engine.EmulatorScenario.StoneXPolicyVersion
+                ? TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model.FuturesCashAccountingPolicy.IntradayEsVariationMargin
+                : TomasAI.IFM.Domain.Portfolio.GeneralLedger.Model.FuturesCashAccountingPolicy.LegacyPrincipal));
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.OrderComposition.Repository.PortfolioOrderCompositionStore>();
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.OrderComposition.Repository.PortfolioCloseOrderCompositionStore>();
         services.AddSingleton<TomasAI.IFM.Domain.Portfolio.Financial.Repository.PortfolioFinancialSchema>();

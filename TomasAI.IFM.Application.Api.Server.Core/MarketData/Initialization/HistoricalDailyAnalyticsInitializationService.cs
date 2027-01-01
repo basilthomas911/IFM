@@ -1,3 +1,4 @@
+using TomasAI.IFM.Application.Api.Server.Core.HostedServices;
 ﻿using TomasAI.IFM.Application.Api.Server.Core.Hosting;
 using TomasAI.IFM.Application.Api.Server.Core.Startup.Readiness;
 using TomasAI.IFM.Application.MarketData.Contracts.Historical;
@@ -32,7 +33,7 @@ public sealed class HistoricalDailyAnalyticsInitializationService(
     TimeProvider timeProvider,
     ILogger<HistoricalDailyAnalyticsInitializationService> logger,
     IJSActorProducer? producer = null, IMarketSessionCalendar? calendar = null,
-    TomasAI.IFM.Application.Api.Server.Core.Startup.Application.StoredSessionIndicatorWarmup? indicators = null) : BackgroundService
+    TomasAI.IFM.Application.Api.Server.Core.Startup.Application.StoredSessionIndicatorWarmup? indicators = null, IReplayBusinessScheduler? replayScheduler = null) : BackgroundService
 {
     string? lastStatusKey;
     DailyAnalyticsInitializationStatusEvent? status;
@@ -52,15 +53,13 @@ public sealed class HistoricalDailyAnalyticsInitializationService(
 
             (DateOnly Operational, DateOnly Completed)? initialized = null;
             var sessions = calendar ?? new CmeFuturesMarketSessionCalendar();
-            while (!stoppingToken.IsCancellationRequested)
+            await BusinessServiceSchedule.RunAdaptiveAsync(nameof(HistoricalDailyAnalyticsInitializationService),timeProvider,replayScheduler,async stoppingToken =>
             {
                 try
                 {
                     if (!await bootstrapReadiness.IsHealthyAsync(stoppingToken).ConfigureAwait(false))
                     {
-                        await Task.Delay(TimeSpan.FromMilliseconds(250), timeProvider, stoppingToken)
-                            .ConfigureAwait(false);
-                        continue;
+                        return TimeSpan.FromMilliseconds(250);
                     }
 
                     var valueDate = marketSessionAuthority.Current.OperationalValueDate;
@@ -68,9 +67,7 @@ public sealed class HistoricalDailyAnalyticsInitializationService(
                     if (initialized == refresh)
                     {
                         await DeliverStatusAsync(stoppingToken).ConfigureAwait(false);
-                        await Task.Delay(TimeSpan.FromMinutes(1), timeProvider, stoppingToken)
-                            .ConfigureAwait(false);
-                        continue;
+                        return TimeSpan.FromMinutes(1);
                     }
                     var contractId = await ResolveCurrentEsContractIdAsync(valueDate, stoppingToken)
                         .ConfigureAwait(false);
@@ -113,21 +110,20 @@ public sealed class HistoricalDailyAnalyticsInitializationService(
                     else
                         logger.LogInformation("Completed Daily indicator initialization is waiting for historical data for {ContractId} {ValueDate}; retained baseline is unchanged; retrying in one minute.", contractId, refresh.Completed);
                     await PublishStatusAsync(valueDate, null, stoppingToken, pending: !ready).ConfigureAwait(false);
-                    await Task.Delay(TimeSpan.FromMinutes(1), timeProvider, stoppingToken).ConfigureAwait(false);
+                    return TimeSpan.FromMinutes(1);
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                 {
-                    return;
+                    throw;
                 }
                 catch (Exception exception)
                 {
                     logger.LogError(
                         exception,                        "{Component}.{Method} "+"Daily EMA and Bollinger initialization failed; retrying in one minute.",nameof(HistoricalDailyAnalyticsInitializationService),nameof(ExecuteAsync));
                     await PublishStatusAsync(marketSessionAuthority.Current.OperationalValueDate, exception, stoppingToken).ConfigureAwait(false);
-                    await Task.Delay(TimeSpan.FromMinutes(1), timeProvider, stoppingToken)
-                        .ConfigureAwait(false);
+                    return TimeSpan.FromMinutes(1);
                 }
-            }
+            },stoppingToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {

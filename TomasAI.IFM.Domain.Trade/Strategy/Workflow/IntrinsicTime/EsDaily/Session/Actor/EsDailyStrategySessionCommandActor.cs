@@ -33,7 +33,7 @@ public sealed class EsDailyStrategySessionCommandActor(ICommandActorContext<EsDa
     {
         [typeof(ActivateEsDailySessionCommand)] = static (command, state, _) => ((ActivateEsDailySessionCommand)command).Execute(state),
         [typeof(SettleEsDailyCapacityCommand)] = static (command, state, _) => ((SettleEsDailyCapacityCommand)command).Execute(state),
-        [typeof(ObserveEsDailyFramesCommand)] = static (command, state, services) => ((ObserveEsDailyFramesCommand)command).Execute(state, services.Detector)
+        [typeof(ObserveEsDailyFramesCommand)] = static (command, state, services) => ((ObserveEsDailyFramesCommand)command).Execute(state, services.Detector, services.SourceFacts)
     }.ToFrozenDictionary();
     protected override ValueTask OnStartup(ICommandActorContext<EsDailyStrategySessionCommandActor> context) => services.EventProjector.StartAsync(context);
     protected override ValueTask OnShutdown(ICommandActorContext<EsDailyStrategySessionCommandActor> context) => services.EventProjector.StopAsync();

@@ -623,7 +623,7 @@ public sealed class StrategyOperationsViewModelTests
     }
 
     [Fact]
-    public async Task ApprovedAndRiskRejectedWorkflows_RenderTheFiveActorTerminalSemantics()
+    public async Task CompletionWithoutReceiptAndRiskRejectedWorkflows_RenderDefinitiveTerminalSemantics()
     {
         var subject = CreateSubject();
         await subject.ViewModel.InitializeAsync(CancellationToken.None);
@@ -649,15 +649,31 @@ public sealed class StrategyOperationsViewModelTests
         subject.WorkflowEventSource.Publish(rejected);
 
         var approvedRow = subject.ViewModel.Workflows.Single(row => row.WorkflowId == approved.WorkflowId);
-        approvedRow.PipelineActors.Should().HaveCount(5)
+        approvedRow.PipelineActors.Take(4).Should().HaveCount(4)
             .And.OnlyContain(actor => actor.DisplayState == PipelineActorDisplayState.Continued);
-        approvedRow.EndState.Should().Be("Approved");
+        approvedRow.PipelineActors[^1].DisplayState.Should().Be(PipelineActorDisplayState.Stopped);
+        approvedRow.EndState.Should().Be("Completed (submission unconfirmed)");
         var rejectedRow = subject.ViewModel.Workflows.Single(row => row.WorkflowId == rejected.WorkflowId);
         rejectedRow.PipelineActors.Take(4).Should()
             .OnlyContain(actor => actor.DisplayState == PipelineActorDisplayState.Continued);
         rejectedRow.PipelineActors[^1].DisplayState.Should().Be(PipelineActorDisplayState.Stopped);
         rejectedRow.EndState.Should().Be("No Trade");
         await subject.ViewModel.DisposeAsync();
+    }
+
+    [Theory]
+    [InlineData("Accepted","Submission accepted",PipelineActorDisplayState.Continued)]
+    [InlineData("Refused","Submission refused",PipelineActorDisplayState.Stopped)]
+    [InlineData("Unresolved","Submission unconfirmed",PipelineActorDisplayState.Stopped)]
+    public void Original_single_actor_receipts_control_terminal_risk_presentation(string outcome,string expected,PipelineActorDisplayState display)
+    {
+        var view=AtStage(Workflow(1),StrategyWorkflowStage.RiskManagement,StrategyActorProcessingStatus.Completed,StrategyWorkflowContinuationDecision.Stop);
+        view=view with {Status=WorkflowStrategyMachineStatus.Completed,Outcome=outcome=="Accepted"?StrategyWorkflowOutcome.Completed:StrategyWorkflowOutcome.NoTrade,
+            ExecutionGrantId=Guid.NewGuid(),RiskManagement=view.RiskManagement with {ContinuationRuleSetId="EsDailySubmission",ContinuationRuleSetVersion=1,
+                ContinuationReasonCodes=["ES_DAILY.SUBMISSION."+outcome],SourceEventId=Guid.NewGuid()}};
+        var row=StrategyWorkflowPresentation.CreateRow(view);
+        row.EndState.Should().Be(expected);row.PipelineActors[^1].DisplayState.Should().Be(display);
+        row.PipelineActors[^1].AccessibleStatus.Should().NotContain("accepted the evidence");
     }
 
     [Fact]
@@ -717,7 +733,7 @@ public sealed class StrategyOperationsViewModelTests
         subject.ViewModel.Workflows.Should().BeEmpty();
         timeProvider.Advance(interval);
         await WaitUntilAsync(() => subject.ViewModel.Workflows.Count == 1);
-        subject.ViewModel.Workflows.Single().EndState.Should().Be("Approved");
+        subject.ViewModel.Workflows.Single().EndState.Should().Be("Completed (submission unconfirmed)");
 
         timeProvider.Advance(interval);
         await WaitUntilAsync(() => Volatile.Read(ref historyCalls) >= 3);

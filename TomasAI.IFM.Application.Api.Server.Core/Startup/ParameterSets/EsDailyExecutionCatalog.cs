@@ -10,6 +10,7 @@ using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.R
 using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.TradeSelection;
 using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.OrderComposer.Model;
 using TomasAI.IFM.Domain.Reference.Shared.ParameterSets;
+using TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily;
 
 namespace TomasAI.IFM.Application.Api.Server.Core.Startup.ParameterSets;
 
@@ -36,9 +37,16 @@ public static class EsDailyExecutionCatalog
         return new(activation.ParameterSetId,activation.Version,activation.Hash(),activation.DeploymentKeys.Single());
     }
     public static EsDailyExecutionDraft Create(EsDailyStrategyKind kind, int esProductId, string exchange = "CME", EsDailyStopRiskPolicy? stopRiskPolicy = null, int catalogVersion = 1)
+        => Create(kind,esProductId,exchange,stopRiskPolicy,catalogVersion,null);
+
+    public static EsDailyExecutionDraft Create(EsDailyStrategyKind kind, int esProductId, string exchange,
+        EsDailyStopRiskPolicy? stopRiskPolicy, int catalogVersion, string? capitalPolicyVersion)
     {
         if (catalogVersion < 1 || catalogVersion > 1 && stopRiskPolicy is null) throw new ArgumentException("Explicit stop-risk policy required for a new execution graph version.");
         if(exchange is not ("CME" or "XCME"))throw new ArgumentException("An ES CME venue is required.",nameof(exchange));
+        if(capitalPolicyVersion is not null&&(capitalPolicyVersion!=EsDailyCapitalPolicy.StoneXVersion||
+            stopRiskPolicy is null||stopRiskPolicy.RoundTripCommissionUsd!=4.38m||stopRiskPolicy.ExecutionAllowanceTicks!=2))
+            throw new ArgumentException("Explicit StoneX funding requires its known policy, round-trip fees and one-tick-per-side execution allowance.",nameof(capitalPolicyVersion));
         var prefix=EsDailyPolicyIds.ExecutionCode(kind);
         CatalogKey Key(StrategyCatalogKind type,string role)=>new(type,Id(prefix+"/"+role),catalogVersion);
         var policy=Selection(kind,catalogVersion);
@@ -53,6 +61,12 @@ public static class EsDailyExecutionCatalog
                 FuturesRoundTripCommissionUsd = stopRiskPolicy.RoundTripCommissionUsd,
                 FuturesExecutionAllowanceTicks = stopRiskPolicy.ExecutionAllowanceTicks,
                 FeePerGrossContract = stopRiskPolicy.RoundTripCommissionUsd / 2 };
+            risk.Validate();
+        }
+        if(capitalPolicyVersion==EsDailyCapitalPolicy.StoneXVersion)
+        {
+            risk=risk with{ParameterSetId=Id(prefix+"/risk/ES.Daily.EntryStop.v1/"+capitalPolicyVersion),
+                MarginPerGrossContract=1450m,FeePerGrossContract=4.38m,VariationReservePerGrossContract=15075m};
             risk.Validate();
         }
         var source=StrategyCatalogExamples.Create();

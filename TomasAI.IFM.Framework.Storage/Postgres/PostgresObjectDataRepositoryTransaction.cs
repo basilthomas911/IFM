@@ -56,7 +56,7 @@ namespace TomasAI.IFM.Framework.Storage.Postgres
             Transaction = null;
             Connection?.CloseInstrumented();
             Connection = null;
-            Repository?.SetTransactionCompleted();
+            Repository?.SetTransactionCompleted(this);
             Repository = null;
         }
 
@@ -71,7 +71,7 @@ namespace TomasAI.IFM.Framework.Storage.Postgres
             Transaction = null;
             Connection?.CloseInstrumented();
             Connection = null;
-            Repository?.SetTransactionCompleted();
+            Repository?.SetTransactionCompleted(this);
             Repository = null;
         }
 

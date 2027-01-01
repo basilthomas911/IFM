@@ -1,0 +1,58 @@
+[
+  {
+    "path": "EventFanoutDelivery.cs",
+    "calls": 2
+  },
+  {
+    "path": "LegacyNatsActorMessage.cs",
+    "calls": 1
+  },
+  {
+    "path": "NatsActorConsumer.cs",
+    "calls": 1
+  },
+  {
+    "path": "NatsActorEventListener.cs",
+    "calls": 1
+  },
+  {
+    "path": "NatsActorExtensions.cs",
+    "calls": 1
+  },
+  {
+    "path": "NatsActorMessage.cs",
+    "calls": 1
+  },
+  {
+    "path": "NatsActorProducer.cs",
+    "calls": 5
+  },
+  {
+    "path": "NatsJetStreamActorConsumer.cs",
+    "calls": 13
+  },
+  {
+    "path": "NatsJetStreamActorProducer.cs",
+    "calls": 3
+  },
+  {
+    "path": "NatsJetStreamEventListener.cs",
+    "calls": 9
+  },
+  {
+    "path": "NatsJetStreamMaintenanceTransport.cs",
+    "calls": 2
+  },
+  {
+    "path": "NatsJSDurableQueueTransport.cs",
+    "calls": 10
+  },
+  {
+    "path": "NatsOwnedCommandMessage.cs",
+    "calls": 1
+  },
+  {
+    "path": "NatsOwnedQueryMessage.cs",
+    "calls": 1
+  }
+]

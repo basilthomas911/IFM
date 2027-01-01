@@ -1,0 +1,11 @@
+{
+  "AppSettings": {
+    "EsDailySnapshot": {
+      "FundingRecipe": {
+        "Path": "backtesting/recipes/es-daily/funding/v1/minimum25000-required50000.candidate.json",
+        "FileSha256": "08eba585c5b453b79291b7381761d4a17fcbcce2eb3eb4db5fda7ffe793c12c7",
+        "PublicationReference": "IsolatedCandidate/ES.Daily.Funding.Minimum25000.Capital50000/v1"
+      }
+    }
+  }
+}

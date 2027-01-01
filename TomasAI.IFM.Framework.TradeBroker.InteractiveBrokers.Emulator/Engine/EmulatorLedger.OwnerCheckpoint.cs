@@ -12,12 +12,22 @@ public interface IEmulatorLedgerFileEvidence
     EmulatorLedgerFileEvidence CaptureEvidence(EmulatorLedgerCheckpoint expected);
 }
 public sealed record EmulatorOwnerCheckpointStatus(string AccountAlias,string? EffectivePath,long CommitRevision,long Generation,long Sequence,bool PendingCommit,int ReceiptCount);
+public sealed record EmulatorCommittedCheckpointRead(EmulatorOwnerCheckpointStatus Status,string CheckpointHash);
 public sealed partial class EmulatorLedger
 {
     readonly Dictionary<Guid,EmulatorOwnerCheckpointReceipt> _ownerCheckpoints=[];
     static EmulatorOwnerCheckpointReceipt CopyOwnerReceipt(EmulatorOwnerCheckpointReceipt value)=>value with{Snapshot=value.Snapshot with{Positions=[..value.Snapshot.Positions]}};
     public EmulatorOwnerCheckpointStatus OwnerCheckpointStatus(){lock(_sync)return new(AccountAlias,(_store as IEmulatorLedgerFileEvidence)?.EffectivePath,_committed.CommitRevision,_committed.Generation,_committed.Sequence,_pendingCommit is not null,_ownerCheckpoints.Count);}
     public bool HasPendingCommit {get{lock(_sync)return _pendingCommit is not null;}}
+    /// <summary>Reads the confirmed financial head, excluding later unmatched quote projections. Does not persist or advance it.</summary>
+    public EmulatorCommittedCheckpointRead ReadCommittedCheckpointStatus()
+    {
+        lock(_sync)
+        {
+            RequireCommitted();
+            return new(OwnerCheckpointStatus(),EmulatorCheckpointScope.Hash(_committed));
+        }
+    }
     /// <summary>Durably identifies the existing owner state without creating a broker operation or economic fact.</summary>
     public EmulatorOwnerCheckpointRequest FreezeOwnerCheckpointRequest(Guid boundaryId,DateTime? originalUtc=null)
     {

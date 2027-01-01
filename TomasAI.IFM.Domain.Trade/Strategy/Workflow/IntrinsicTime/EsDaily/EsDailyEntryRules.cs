@@ -41,7 +41,7 @@ public static class EsDailyEntryRules
                 || decision.Threshold != 15 || decision.EntryFraction != .5m || decision.SignalTarget is not null
                 || decision.MorningBear?.Policy is not { IsResearchedPolicy: true } || signal is null
                 || !double.IsFinite(signal.Atr14) || signal.Atr14 < 10 || signal.PublishedNs > decision.SignalNs
-                || signal.BarEndNs <= 0 || signal.PublishedNs < signal.BarEndNs || decision.TrailDistance != 40m
+                || signal.BarEndNs <= 0 || signal.PublishedNs < signal.BarEndNs || decision.TrailDistance != decision.MorningBear!.Policy.TrailingDrawdownUsd/50m
                 || (double)decision.SignalPrice > (double)decision.DcPrice - .5 * decision.Threshold)
                 return "TS.ES_DAILY.MORNING_BEAR_GEOMETRY_INVALID";
         }

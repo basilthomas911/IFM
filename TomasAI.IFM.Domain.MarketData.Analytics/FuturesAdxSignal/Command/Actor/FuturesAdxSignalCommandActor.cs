@@ -104,7 +104,7 @@ public class FuturesAdxSignalCommandActor(
     /// </summary>
     static readonly IReadOnlyDictionary<Type, Func<ICommand, ICommandActorContext<FuturesAdxSignalCommandActor>, FuturesAdxSignalCommandState, ServiceResult<GuidResult>>> _receiveMap = new Dictionary<Type, Func<ICommand, ICommandActorContext<FuturesAdxSignalCommandActor>, FuturesAdxSignalCommandState, ServiceResult<GuidResult>>>()
     {
-        [typeof(StartFuturesAdxSignalCommand)] = (cmd, context, state) => ((StartFuturesAdxSignalCommand)cmd).Execute(state),
+        [typeof(StartFuturesAdxSignalCommand)] = (cmd, context, state) => ((StartFuturesAdxSignalCommand)cmd).Execute(state, context.Container?.Resolve<TimeProvider>()),
         [typeof(StopFuturesAdxSignalCommand)] = (cmd, context, state) => ((StopFuturesAdxSignalCommand)cmd).Execute(state),
         [typeof(GenerateFuturesAdxSignalCommand)] = (cmd, context, state) => (cmd as GenerateFuturesAdxSignalCommand)!.Execute(state, context.Container?.Resolve<TimeProvider>()),
         [typeof(GenerateFuturesAdxDailySignalCommand)] = (cmd, context, state) => (cmd as GenerateFuturesAdxDailySignalCommand)!.Execute(state, context.Container?.Resolve<TimeProvider>())

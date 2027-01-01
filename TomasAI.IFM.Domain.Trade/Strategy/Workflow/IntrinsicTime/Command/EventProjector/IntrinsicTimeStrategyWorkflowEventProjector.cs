@@ -22,6 +22,9 @@ using TomasAI.IFM.Shared.EventModelActor.Contracts;
 using TomasAI.IFM.Shared.EventProjector;
 using TomasAI.IFM.Shared.EventSourcing;
 using TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Logging;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots.Events;
+using TomasAI.IFM.Application.Storage.EsDailySnapshot;
 
 namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.Command.EventProjector;
 /// <summary>Publishes committed workflow snapshots and actor handoffs after the source transaction has written PostgreSQL read rows.</summary>
@@ -38,7 +41,7 @@ public sealed class IntrinsicTimeStrategyWorkflowEventProjector : ConventionalEv
     protected override bool HasTransientCommittedEvents => true;
     protected override bool DropTransientDeliveryWhenFull => true;
     protected override bool RequiresDurableDelivery(IEvent source) =>
-        source is not WorkflowStrategyStateUpdatedEvent snapshot || snapshot.RequiresDurableProjection;
+        source is not EsDailyAuditEvent && (source is not WorkflowStrategyStateUpdatedEvent snapshot || snapshot.RequiresDurableProjection);
     readonly ICommandActorContext<IntrinsicTimeStrategyWorkflowCommandActor> _actorContext;
     readonly IIntrinsicTimeStrategyWorkflowProjectionCache _cache;
     readonly ConcurrentDictionary<string, SemaphoreSlim> _entityLocks = new(StringComparer.Ordinal);
@@ -60,6 +63,12 @@ public sealed class IntrinsicTimeStrategyWorkflowEventProjector : ConventionalEv
                 await _subscriptionProjection.ProjectCommittedAsync(source, projection).ConfigureAwait(false);
                 return new EventProjectionApplyResult(EventProjectionApplyOutcome.Applied);
             }, _ => null, (_, _) => null, publishProcessingEvent: false, useDurableReplay: true, publishTerminalEvent: false)];
+        if(transactions is not null)
+        {
+            var limits=actorContext.Container.Resolve<EsDailyCanonicalLimits>()??new EsDailyCanonicalLimits(128,4*1024*1024,100000);
+            var originals=new EsDailyCommittedAuditReader(actorContext.DbEventSource.DbReader);
+            _descriptors=_descriptors.AddRange(EsDailySnapshotAuditProjectionDescriptors.Create(transactions,limits,committedRevision:originals.RevisionAsync,committedSource:originals));
+        }
     }
 
     static EventProjectorReliabilityOptions? PostCommitReliability(EventProjectorReliabilityOptions? options) => options is null ? null : options with
@@ -71,9 +80,6 @@ public sealed class IntrinsicTimeStrategyWorkflowEventProjector : ConventionalEv
     };
     /// <inheritdoc/>
     public override IReadOnlyCollection<EventProjectionDescriptor> ProjectionDescriptors => _descriptors;
-    /// <inheritdoc/>
-    public override IReadOnlyCollection<Type> ProjectedEventTypes => [typeof(WorkflowStrategyStateUpdatedEvent), typeof(WorkflowSubscriptionOwnershipTransferredEvent)];
-
     EventProjectionDescriptor Describe() => new EventProjectionDescriptor(typeof(WorkflowStrategyStateUpdatedEvent), EventProjectionIdempotencyStrategy.NaturalKeyMutation, async (domainEvent, context) =>
     {
         await ProjectAsync((WorkflowStrategyStateUpdatedEvent)domainEvent, context).ConfigureAwait(false);

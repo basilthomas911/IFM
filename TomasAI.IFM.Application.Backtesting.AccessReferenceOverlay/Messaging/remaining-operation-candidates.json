@@ -1,0 +1,93 @@
+{
+  "candidateCount": 11,
+  "rows": [
+    {
+      "file": "NatsJetStreamMaintenanceTransport.cs",
+      "overlay": true,
+      "line": 31,
+      "method": "ListConsumersAsync",
+      "source": "await foreach (var consumer in stream.ListConsumersAsync(cancellationToken).ConfigureAwait(false))",
+      "classification": "RequiresSemanticReview_NotAllAreDirectSdkEffects"
+    },
+    {
+      "file": "NatsJSDurableReplayQueue.cs",
+      "overlay": false,
+      "line": 609,
+      "method": "AckAsync",
+      "source": "await message.AckAsync(cancellationToken).ConfigureAwait(false);",
+      "classification": "RequiresSemanticReview_NotAllAreDirectSdkEffects"
+    },
+    {
+      "file": "NatsJSDurableReplayQueue.cs",
+      "overlay": false,
+      "line": 631,
+      "method": "NakAsync",
+      "source": "await message.NakAsync(delay, cancellationToken).ConfigureAwait(false);",
+      "classification": "RequiresSemanticReview_NotAllAreDirectSdkEffects"
+    },
+    {
+      "file": "NatsJSDurableReplayQueue.cs",
+      "overlay": false,
+      "line": 673,
+      "method": "NakAsync",
+      "source": "await message.NakAsync(",
+      "classification": "RequiresSemanticReview_NotAllAreDirectSdkEffects"
+    },
+    {
+      "file": "NatsJSDurableReplayQueue.cs",
+      "overlay": false,
+      "line": 687,
+      "method": "NakAsync",
+      "source": "await message.NakAsync(",
+      "classification": "RequiresSemanticReview_NotAllAreDirectSdkEffects"
+    },
+    {
+      "file": "NatsJSDurableReplayQueue.cs",
+      "overlay": false,
+      "line": 693,
+      "method": "AckAsync",
+      "source": "await message.AckAsync(idleCancellation.Token).ConfigureAwait(false);",
+      "classification": "RequiresSemanticReview_NotAllAreDirectSdkEffects"
+    },
+    {
+      "file": "NatsJSDurableReplayQueue.cs",
+      "overlay": false,
+      "line": 708,
+      "method": "NakAsync",
+      "source": "await message.NakAsync(",
+      "classification": "RequiresSemanticReview_NotAllAreDirectSdkEffects"
+    },
+    {
+      "file": "NatsJSDurableReplayQueue.cs",
+      "overlay": false,
+      "line": 719,
+      "method": "NakAsync",
+      "source": "await message.NakAsync(",
+      "classification": "RequiresSemanticReview_NotAllAreDirectSdkEffects"
+    },
+    {
+      "file": "NatsJSDurableReplayQueue.cs",
+      "overlay": false,
+      "line": 725,
+      "method": "AckAsync",
+      "source": "await message.AckAsync(idleCancellation.Token).ConfigureAwait(false);",
+      "classification": "RequiresSemanticReview_NotAllAreDirectSdkEffects"
+    },
+    {
+      "file": "NatsJSDurableReplayQueue.cs",
+      "overlay": false,
+      "line": 731,
+      "method": "NakAsync",
+      "source": "await message.NakAsync(",
+      "classification": "RequiresSemanticReview_NotAllAreDirectSdkEffects"
+    },
+    {
+      "file": "NatsJSDurableReplayQueue.cs",
+      "overlay": false,
+      "line": 738,
+      "method": "NakAsync",
+      "source": "await message.NakAsync(",
+      "classification": "RequiresSemanticReview_NotAllAreDirectSdkEffects"
+    }
+  ]
+}

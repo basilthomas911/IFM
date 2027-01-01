@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "authoredIndependently": true,
+  "targetStrategy": "example",
+  "intendedItiEvents": [
+    {
+      "kind": "TrendDirectionChanged",
+      "role": "Analysis",
+      "interval": {
+        "startUtc": "2026-11-04T14:25:00Z",
+        "endExclusiveUtc": "2026-11-04T14:38:00Z"
+      }
+    }
+  ],
+  "allowedNoTradeRuleCodes": [],
+  "normalExitCode": "example",
+  "evidenceRoles": [
+    {
+      "role": "example",
+      "owner": "example",
+      "readModelSchema": "example",
+      "access": "ReadOnly",
+      "status": "Pending"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "example",
+      "caseId": "example",
+      "role": "example",
+      "scope": {
+        "strategy": "example",
+        "contract": "example",
+        "accountRole": "example",
+        "horizon": "Daily"
+      },
+      "interval": {
+        "startUtc": "2026-11-04T14:25:00Z",
+        "endExclusiveUtc": "2026-11-04T14:38:00Z"
+      },
+      "operator": "Equals",
+      "actual": {
+        "sourceRole": "example",
+        "field": "/cash"
+      },
+      "expected": {
+        "type": "Integer",
+        "value": 1,
+        "unit": "Count"
+      },
+      "sourceRoles": [
+        "example"
+      ],
+      "comparator": "Exact",
+      "failureExplanation": "example",
+      "missingEvidence": "Fail"
+    }
+  ]
+}

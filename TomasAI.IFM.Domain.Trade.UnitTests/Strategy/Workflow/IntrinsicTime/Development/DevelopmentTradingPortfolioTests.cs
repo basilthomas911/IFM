@@ -21,6 +21,79 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime.Dev
 public sealed class DevelopmentTradingPortfolioTests
 {
     [Fact]
+    public void Daily_futures_workload_builds_only_original_daily_futures_catalog_without_an_option_product()
+    {
+        var method=typeof(DevelopmentTradingPortfolioProvisioner).GetMethod("BuildCatalogForWorkload",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic)!;
+        var manifest=method.Invoke(null,[new TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.CatalogProduct(1,"ES","XCME","USD"),null,false])!;
+        var definitions=(TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.StrategyCatalogDefinition[])manifest.GetType().GetProperty("Definitions")!.GetValue(manifest)!;
+        var deployments=definitions.Where(d=>d.Key.Kind==TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.StrategyCatalogKind.Deployment).ToArray();
+        Assert.Single(deployments);Assert.Equal(TimeFrameType.Daily,deployments[0].Horizon);
+        Assert.Equal("DevelopmentDailyFuture",deployments[0].Code);
+        var full=method.Invoke(null,[new TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.CatalogProduct(1,"ES","XCME","USD"),new TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.CatalogProduct(2,"ES","XCME","USD"),true])!;
+        var original=(TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.StrategyCatalogDefinition[])full.GetType().GetProperty("Definitions")!.GetValue(full)!;
+        var daily=original.Single(d=>d.Key==deployments[0].Key);
+        Assert.Equal(TomasAI.IFM.Domain.Strategy.Contracts.Shared.Canonical.StrategyCatalogValidation.ContentHash(daily),TomasAI.IFM.Domain.Strategy.Contracts.Shared.Canonical.StrategyCatalogValidation.ContentHash(deployments[0]));
+    }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Product_acquisition_matches_the_explicit_workload_without_fabricating_option_metadata(bool includesOptions)
+    {
+        var market=Substitute.For<IMarketDataApi>();
+        market.GetTradeStrategySymbolsAsync(TomasAI.IFM.Domain.Reference.Shared.ViewModels.TradeStrategyFamilyType.Futures,Arg.Any<CancellationToken>())
+            .Returns(new TomasAI.IFM.Shared.EventSourcing.ServiceOk<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.TradeStrategySymbolReadModel[]>([
+                new(){Id=1,Symbol="ES",Exchange="XCME",Currency="USD"}]));
+        market.GetTradeStrategySymbolsAsync(TomasAI.IFM.Domain.Reference.Shared.ViewModels.TradeStrategyFamilyType.FuturesOption,Arg.Any<CancellationToken>())
+            .Returns(new TomasAI.IFM.Shared.EventSourcing.ServiceOk<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.TradeStrategySymbolReadModel[]>([
+                new(){Id=2,Symbol="ES",Exchange="XCME",Currency="USD"}]));
+        var sut=new DevelopmentTradingPortfolioProvisioner(new(),new FinancialDevelopmentPolicy(true),Substitute.For<IConfigurationDbContext>(),market,
+            Substitute.For<IPortfolioBusinessIdAllocator>(),Substitute.For<IPortfolioCommandApi>(),Substitute.For<IPortfolioFundCommandApi>(),Substitute.For<IPortfolioFinancialPolicyCommandApi>(),
+            Substitute.For<IPortfolioQueryApi>(),Substitute.For<IPortfolioFinancialApi>(),new(Substitute.For<IPortfolioDbReadContext>(),Substitute.For<IPortfolioProjectionRebuilder>(),Substitute.For<ILogger<DevelopmentTradingPortfolioIdentityRecovery>>()),
+            new(),Substitute.For<ILogger<DevelopmentTradingPortfolioProvisioner>>(),workload:includesOptions?TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full:TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.DailyFutures);
+        var task=(Task)typeof(DevelopmentTradingPortfolioProvisioner).GetMethod("ProductsAsync",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.Invoke(sut,[CancellationToken.None])!;
+        await task;
+        await market.Received(1).GetTradeStrategySymbolsAsync(TomasAI.IFM.Domain.Reference.Shared.ViewModels.TradeStrategyFamilyType.Futures,Arg.Any<CancellationToken>());
+        await market.Received(includesOptions?1:0).GetTradeStrategySymbolsAsync(TomasAI.IFM.Domain.Reference.Shared.ViewModels.TradeStrategyFamilyType.FuturesOption,Arg.Any<CancellationToken>());
+    }
+    [Theory]
+    [InlineData(2026, 11, 4)]
+    [InlineData(2025, 12, 31)]
+    public async Task Provisioning_publication_and_fund_authority_use_the_injected_business_clock(int year, int month, int day)
+    {
+        var at = new DateTimeOffset(year, month, day, 14, 30, 0, TimeSpan.Zero).AddTicks(1234560);
+        var configuration = Substitute.For<IConfigurationDbContext>();
+        var market = Substitute.For<IMarketDataApi>();
+        market.GetTradeStrategySymbolsAsync(TomasAI.IFM.Domain.Reference.Shared.ViewModels.TradeStrategyFamilyType.Futures, Arg.Any<CancellationToken>())
+            .Returns(new TomasAI.IFM.Shared.EventSourcing.ServiceOk<TomasAI.IFM.Domain.MarketData.Shared.ViewModels.TradeStrategySymbolReadModel[]>([
+                new() { Id = 1, Symbol = "ES", Exchange = "XCME", Currency = "USD" }]));
+        // Stop after the first real policy publication/read; this regression must not create financial authority.
+        configuration.GetEffectiveTradeSelectionVersionAsync(Arg.Any<Guid>(), Arg.Any<int>(), Arg.Any<string>(), Arg.Any<DateTime>(), Arg.Any<CancellationToken>())
+            .Returns(Task.FromException<TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.Configuration.TradeSelection.ResolvedTradeSelectionParameterSet>(new InvalidOperationException("publication clock captured")));
+        var sut = new DevelopmentTradingPortfolioProvisioner(new() { Enabled = true }, new FinancialDevelopmentPolicy(true), configuration, market,
+            Substitute.For<IPortfolioBusinessIdAllocator>(), Substitute.For<IPortfolioCommandApi>(), Substitute.For<IPortfolioFundCommandApi>(), Substitute.For<IPortfolioFinancialPolicyCommandApi>(),
+            Substitute.For<IPortfolioQueryApi>(), Substitute.For<IPortfolioFinancialApi>(),
+            new(Substitute.For<IPortfolioDbReadContext>(), Substitute.For<IPortfolioProjectionRebuilder>(), Substitute.For<ILogger<DevelopmentTradingPortfolioIdentityRecovery>>()),
+            new(), Substitute.For<ILogger<DevelopmentTradingPortfolioProvisioner>>(),
+            workload: TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.DailyFutures, timeProvider: new FixedBusinessClock(at));
+
+        await sut.Invoking(x => x.EnsureAsync()).Should().ThrowAsync<InvalidOperationException>().WithMessage("publication clock captured");
+        await configuration.Received(1).PublishAsync(TomasAI.IFM.Domain.Strategy.Contracts.Shared.Configuration.StrategyParameterSetKind.TradeSelection,
+            Arg.Any<Guid>(), Arg.Any<int>(), at.UtcDateTime.AddSeconds(-1), Arg.Any<CancellationToken>());
+        await configuration.Received(1).GetEffectiveTradeSelectionVersionAsync(Arg.Any<Guid>(), Arg.Any<int>(), Arg.Any<string>(), at.UtcDateTime, Arg.Any<CancellationToken>());
+        var fund = (FundMandateReadModel)typeof(DevelopmentTradingPortfolioProvisioner)
+            .GetMethod("Fund", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(sut, [101, 701, "daily", TimeFrameType.Daily, Array.Empty<TomasAI.IFM.Domain.Reference.Shared.StrategyCatalog.CatalogKey>()])!;
+        Assert.Equal(year, fund.TradingYear);
+        Assert.Equal(new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc), fund.EffectiveFromUtc);
+        Assert.Equal(new DateTime(year + 1, 1, 1, 0, 0, 0, DateTimeKind.Utc), fund.EffectiveUntilUtc);
+    }
+
+    sealed class FixedBusinessClock(DateTimeOffset at) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => at;
+    }
+
+    [Fact]
     public void Defaults_are_complete_stable_and_valid_for_all_three_horizons()
     {
         var first = DevelopmentTradingPortfolioDefaults.ConstructionPolicies();

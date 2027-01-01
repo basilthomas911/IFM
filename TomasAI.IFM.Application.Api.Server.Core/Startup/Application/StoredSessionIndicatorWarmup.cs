@@ -18,7 +18,8 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.Application;
 /// <summary>Restores the Daily, Weekly and Monthly strategy inputs through normal indicator actors and qualified original history.</summary>
 public sealed class StoredSessionIndicatorWarmup(StoredSessionIndicatorSeedReader reader, IActorService actors,
     IMarketDataApi market, IDbContextFactory databases, IMarketSessionCalendar calendar, TimeProvider clock,
-    ILogger<StoredSessionIndicatorWarmup> logger, IHostApplicationLifetime? lifetime = null, ApplicationAnalyticsScope? scope = null)
+    ILogger<StoredSessionIndicatorWarmup> logger, IHostApplicationLifetime? lifetime = null, ApplicationAnalyticsScope? scope = null,
+    TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy? workload = null)
 {
     internal const int BandSeedCount = 48;
     readonly System.Collections.Concurrent.ConcurrentDictionary<(DateOnly Date, string ContractId, TimeFrameType Frame), DateTimeOffset> completed = new();
@@ -112,7 +113,8 @@ public sealed class StoredSessionIndicatorWarmup(StoredSessionIndicatorSeedReade
         var fastFrames = Task.WhenAll(
             WarmShortFrameAsync(contract.ContractId, date, TimeFrameType.FifteenSeconds, token),
             WarmShortFrameAsync(contract.ContractId, date, TimeFrameType.OneMinute, token));
-        var curveBands = scope?.IncludesVx == false ? Task.FromResult(true) : WarmCurveBandsAsync(date, token);
+        var curveBands = scope?.IncludesVx == false || !(workload??TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full).IncludesVx
+            ? Task.FromResult(true) : WarmCurveBandsAsync(date, token);
         var results = await Task.WhenAll(pending.Select(target => TryWarmFrameAsync(target.Frame))).ConfigureAwait(false);
         for (var index = 0; index < pending.Length; index++)
             if (results[index]) completed[(date, contract.ContractId, pending[index].Frame)] = pending[index].Through;
@@ -238,7 +240,7 @@ public sealed class StoredSessionIndicatorWarmup(StoredSessionIndicatorSeedReade
         // Independent frames each retain their own admission. A slow frame cannot occupy
         // every permit and prevent the others starting. Six startup frames admit at most twelve commands.
         using var initializeCommands = new SemaphoreSlim(2, 2);
-        if (frame == TimeFrameType.Daily)
+        if (frame == TimeFrameType.Daily && (workload??TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full).IncludesVx)
         {
             var vx = await databases.MarketDataDb.GetLatestFuturesVxTermStructureSignalAsync(
                 date, new FuturesVxTermStructureConfiguration().ConfigurationId, token).ConfigureAwait(false);

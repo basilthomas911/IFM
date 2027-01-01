@@ -1,4 +1,5 @@
 using TomasAI.IFM.Framework.Caching;
+using System.Collections.Immutable;
 using TomasAI.IFM.Domain.MarketData.Shared.QueryParameters;
 using TomasAI.IFM.Application.Storage;
 using System.Collections.Concurrent;
@@ -9,9 +10,10 @@ using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.Pipeline.M
 namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.MarketCondition.Model;
 /// <summary>Captures US event-risk observations with authoritative calendar download evidence.</summary>
 public sealed class MarketConditionEventRiskAdapter(IDbContextFactory storage, TomasAI.IFM.Domain.MarketData.Shared.ServiceApi.IDownloadLogQueryApi downloadLogs,
-    bool preparedOnly = false) : IMarketConditionEventRiskAdapter
+    bool preparedOnly = false,TimeProvider? timeProvider=null,MarketConditionCalendarFactsCache? sourceFacts=null) : IMarketConditionEventRiskAdapter
 {
-    sealed record CalendarDay(long Generation, DateTime CapturedAtUtc, MarketConditionCalendarDownloadEvidence Coverage, EconomicCalendarReadModel[] Rows);
+    sealed record CalendarDay(long Generation, DateTime CapturedAtUtc, MarketConditionCalendarDownloadEvidence Coverage, EconomicCalendarReadModel[] Rows,DateTime OriginalLoadedAtUtc);
+    readonly TimeProvider sourceClock=timeProvider??TimeProvider.System;
     readonly ConcurrentDictionary<(DateOnly From, DateOnly To, int Before, int After), Lazy<Task<CalendarDay>>> days = new();
 
     public ValueTask<MarketConditionEventRiskState> ReadOnceAsync(MarketConditionEventRiskConfiguration configuration, DateTime evaluationTimestampUtc, CancellationToken cancellationToken) =>
@@ -21,12 +23,16 @@ public sealed class MarketConditionEventRiskAdapter(IDbContextFactory storage, T
     public ValueTask<MarketConditionEventRiskState> WarmAsync(MarketConditionEventRiskConfiguration configuration, DateTime at, CancellationToken token) =>
         ReadCoreAsync(configuration, at, token, false);
 
+    /// <summary>Background owning read/publication only; no category eligibility or Clear/Blocked strategy decision.</summary>
+    public async ValueTask WarmSourceFactsAsync(MarketConditionEventRiskConfiguration configuration,DateTime at,CancellationToken token)
+        => _=await ReadCoreAsync(configuration,at,token,false,true).ConfigureAwait(false);
+
     async ValueTask<MarketConditionEventRiskState> ReadCoreAsync(MarketConditionEventRiskConfiguration configuration,
-        DateTime evaluationTimestampUtc, CancellationToken cancellationToken, bool readyOnly)
+        DateTime evaluationTimestampUtc, CancellationToken cancellationToken, bool readyOnly,bool factsOnly=false)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         cancellationToken.ThrowIfCancellationRequested();
-        if (!readyOnly && configuration.RequiredEventCategories.Any(x => x is not ("HighImpact" or "RateDecision")))
+        if (!factsOnly && !readyOnly && configuration.RequiredEventCategories.Any(x => x is not ("HighImpact" or "RateDecision")))
             throw new InvalidOperationException("An unsupported required event-risk category was configured.");
         var before = Math.Max(configuration.HighImpactBeforeMinutes, configuration.RateDecisionBeforeMinutes);
         var after = Math.Max(configuration.HighImpactAfterMinutes, configuration.RateDecisionAfterMinutes);
@@ -61,6 +67,12 @@ public sealed class MarketConditionEventRiskAdapter(IDbContextFactory storage, T
         }
         if (day is null) throw new InvalidOperationException("Calendar changed during cache capture.");
         var coverage = day.Coverage with { Attempts = [..day.Coverage.Attempts] };
+        // Independent fact publication cannot alter the existing event-window decision or its failure path.
+        if(sourceFacts is not null){
+            try{if(day.Rows.Length>10000){sourceFacts.RecordPublicationFault("CalendarRosterLimitExceeded");}else{var observed=sourceClock.GetUtcNow().UtcDateTime;sourceFacts.Publish(new(day.Generation,from,to,before,after,day.OriginalLoadedAtUtc,observed,sourceClock.GetUtcNow().UtcDateTime,sourceClock is TomasAI.IFM.Shared.Time.IMessageClockIdentity identity?identity.ClockDomainId:"UTC",coverage,day.Rows.ToImmutableArray()));}}
+            catch(Exception error)when(error is ArgumentException or InvalidDataException or OverflowException){sourceFacts.RecordPublicationFault(error.GetType().Name);}
+        }
+        if(factsOnly)return new(){Status=MarketEventRiskStatus.Unknown,DownloadEvidence=coverage};
         if (!coverage.CoverageConfirmed)
             return new MarketConditionEventRiskState
             {
@@ -72,11 +84,7 @@ public sealed class MarketConditionEventRiskAdapter(IDbContextFactory storage, T
                 }
             };
         var rows = day.Rows;
-        var active = rows.Select(x => new { Value = x, Category = ((IsRateDecision(x.EventName)) switch
-        {
-            true => "RateDecision",
-            _ => string.Equals(x.Impact, "High", StringComparison.OrdinalIgnoreCase) ? "HighImpact" : string.Empty
-        }) }).Where(x => configuration.RequiredEventCategories.Contains(x.Category, StringComparer.Ordinal)).Where(x => InWindow(x.Value.EventDate, x.Category, configuration, evaluationTimestampUtc)).OrderBy(x => Math.Abs((x.Value.EventDate - evaluationTimestampUtc).Ticks)).ThenBy(x => x.Value.EventDate).ThenBy(x => x.Value.EventName, StringComparer.Ordinal).FirstOrDefault();
+        var active = rows.Select(x => new { Value = x, Category = CategoryOf(x) }).Where(x => configuration.RequiredEventCategories.Contains(x.Category, StringComparer.Ordinal)).Where(x => InWindow(x.Value.EventDate, x.Category, configuration, evaluationTimestampUtc)).OrderBy(x => Math.Abs((x.Value.EventDate - evaluationTimestampUtc).Ticks)).ThenBy(x => x.Value.EventDate).ThenBy(x => x.Value.EventName, StringComparer.Ordinal).FirstOrDefault();
         return new MarketConditionEventRiskState
         {
             Status = active is null ? MarketEventRiskStatus.Clear : MarketEventRiskStatus.Blocked,
@@ -89,12 +97,12 @@ public sealed class MarketConditionEventRiskAdapter(IDbContextFactory storage, T
         async Task<CalendarDay> LoadAsync(long generation)
         {
             var evidence = await MarketConditionCalendarCoverage.CaptureAsync(downloadLogs, evaluationTimestampUtc, before, after, cancellationToken).ConfigureAwait(false);
-            if (!evidence.CoverageConfirmed) return new(generation, evaluationTimestampUtc, evidence, []);
+            if (!evidence.CoverageConfirmed) return new(generation, evaluationTimestampUtc, evidence, [],sourceClock.GetUtcNow().UtcDateTime);
             var events = await storage.MarketDataDb.GetEconomicCalendarsAsync(new EconomicCalendarDateRange(
                 from.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), to.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), "US"), cancellationToken).ConfigureAwait(false);
             if (events.Any(x => !x.IsValid || string.IsNullOrWhiteSpace(x.EventName))) throw new InvalidOperationException("Economic-calendar event identity is invalid.");
             WorkflowReadCacheDiagnostics.Log.CalendarLoad();
-            return new(generation, evaluationTimestampUtc, evidence, events.ToArray());
+            return new(generation, evaluationTimestampUtc, evidence, events.ToArray(),sourceClock.GetUtcNow().UtcDateTime);
         }
 
         MarketConditionEventRiskState Unavailable(string reason) => new()
@@ -115,6 +123,8 @@ public sealed class MarketConditionEventRiskAdapter(IDbContextFactory storage, T
         Availability = MarketSourceAvailability.Available,
         Validity = MarketSourceValidity.Valid
     };
+    /// <summary>The exact normal source category classification, without event-window eligibility.</summary>
+    public static string CategoryOf(EconomicCalendarReadModel row)=>IsRateDecision(row.EventName)?"RateDecision":string.Equals(row.Impact,"High",StringComparison.OrdinalIgnoreCase)?"HighImpact":string.Empty;
     static bool IsRateDecision(string name) => name.Contains("rate decision", StringComparison.OrdinalIgnoreCase) || name.Contains("FOMC", StringComparison.OrdinalIgnoreCase) || name.Contains("Federal Reserve", StringComparison.OrdinalIgnoreCase);
     static bool InWindow(DateTime eventAt, string category, MarketConditionEventRiskConfiguration c, DateTime at)
     {

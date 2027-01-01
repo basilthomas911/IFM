@@ -26,6 +26,9 @@ internal static class StrategyFixtures {
   using var adapter=new StrategyDetailsAdapter();var details=adapter.Project(StrategyWorkflowPresentation.CreateDetails(transported),1) with{Epoch="3c5d3f13-01d7-4b78-aff6-dbdfc0073064"};
   FixtureFiles.WriteAllText(Path.Combine(output,"strategy-details-display.json"),JsonSerializer.Serialize(BridgeDocument.Project(details,camelCase:true)));
   FixtureFiles.WriteAllText(Path.Combine(output,"strategy-row-display.json"),JsonSerializer.Serialize(BridgeDocument.Project(StrategyDetailsAdapter.Display(StrategyWorkflowPresentation.CreateRow(transported),1000),camelCase:true)));
+  ExportDisplayShapes(output);
+ }
+ public static void ExportDisplayShapes(string output){
   var shapes=new Dictionary<string,object>();var seen=new HashSet<Type>();
   void Visit(Type type){type=Nullable.GetUnderlyingType(type)??type;if(!seen.Add(type)||Scalar(type))return;
    if(type.IsArray){shapes[type.ToString()]=new{name=type.Name,properties=Array.Empty<object>(),opaqueByteArray=Array.CreateInstance(type.GetElementType()!,0) is byte[]};Visit(type.GetElementType()!);return;}if(type.IsGenericType&&typeof(IEnumerable).IsAssignableFrom(type)){foreach(var argument in type.GetGenericArguments())Visit(argument);return;}if(type==typeof(ReadOnlyMemory<byte>))return;

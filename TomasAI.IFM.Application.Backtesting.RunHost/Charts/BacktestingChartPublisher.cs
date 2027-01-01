@@ -35,7 +35,7 @@ public sealed class BacktestingChartPublisher(Guid runId, long generation, Guid 
         internal string? AdditionalProgress;
         internal readonly List<Chunk> Chunks = [];
         internal long Count;
-        internal object? Outlook, Financial;
+        internal object? Outlook, Financial, BollingerHistory;
         internal object[] Calendar = [];
         internal Dictionary<string, string> Missing = [];
     }
@@ -127,21 +127,30 @@ public sealed class BacktestingChartPublisher(Guid runId, long generation, Guid 
             if (batch.Points.Length != 0)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(chunkPath)!);
-                await using var file = new FileStream(chunkPath, FileMode.CreateNew, FileAccess.Write, FileShare.Read,
-                    65536, FileOptions.Asynchronous);
-                await JsonSerializer.SerializeAsync(file, batch.Points, Json, cancellationToken).ConfigureAwait(false);
-                await file.FlushAsync(cancellationToken).ConfigureAwait(false);
+                var temporary=chunkPath+"."+Guid.NewGuid().ToString("N")+".tmp";
+                try
+                {
+                    await using(var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.Read,
+                        65536, FileOptions.Asynchronous))
+                    {
+                        await JsonSerializer.SerializeAsync(file, batch.Points, Json, cancellationToken).ConfigureAwait(false);
+                        await file.FlushAsync(cancellationToken).ConfigureAwait(false);
+                    }
+                    File.Move(temporary,chunkPath,false);
+                }
+                finally{if(File.Exists(temporary))File.Delete(temporary);}
             }
             lock (sync)
             {
                 if (batch.Points.Length != 0) { day.Chunks.Add(new(day.Count, batch.Points.Length, chunkPath)); day.Count += batch.Points.Length; }
-                day.Cursor = batch.NextCursor; day.Context = context; day.Outlook = batch.Outlook; day.Financial = batch.Financial;
+                day.Cursor = batch.NextCursor; day.Context = context; day.Outlook = batch.Outlook; day.Financial = batch.Financial;day.BollingerHistory=batch.BollingerHistory;
                 day.AdditionalProgress = batch.AdditionalProgressIdentity;
                 day.Calendar = batch.Calendar ?? []; day.Missing = new(batch.NoCoverage ?? new Dictionary<string, string>(), StringComparer.Ordinal);
                 Interlocked.Add(ref points, batch.Points.Length); Interlocked.Increment(ref revision);
                 Interlocked.Add(ref sourceRows, batch.SourceRows);
                 Volatile.Write(ref lastFailure, null);
             }
+            reader.ConfirmPublished(batch);
             return batch.HasMore || batch.AdditionalHistoryHasMore;
         }
         finally
@@ -200,7 +209,7 @@ public sealed class BacktestingChartPublisher(Guid runId, long generation, Guid 
             day.Context.ValueDate, dates, charts, day.Financial, day.Calendar, day.Outlook, missing,
             new(Convert.ToBase64String(JsonSerializer.SerializeToUtf8Bytes(new Cursor(runId, generation, epoch, day.Context.ValueDate, end), Json)),
                 end < count, terminal ? day.Context.LogicalUtc : null, terminal,
-                "Independent committed read projections; no cross-store atomic snapshot is asserted."), Metrics);
+                "Independent committed read projections; no cross-store atomic snapshot is asserted."), Metrics,day.BollingerHistory);
     }
 
     /// <summary>Call only after business writers physically join. Rebuilds from

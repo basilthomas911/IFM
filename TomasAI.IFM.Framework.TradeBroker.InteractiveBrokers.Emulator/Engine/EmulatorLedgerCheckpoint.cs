@@ -25,4 +25,10 @@ public sealed record EmulatorLedgerCheckpoint(decimal Cash, long Sequence, long 
     [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] FrameworkSubmissionIdentity[]? SubmissionIdentities = null,
     [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] FrameworkSubmissionRecoveryFence[]? SubmissionRecoveryFences = null,
     [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] long ReleasedSubmissionEpoch = 0,
-    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] EmulatorExpiryReceipt? ExpirySettlement = null);
+    [property:JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] EmulatorExpiryReceipt? ExpirySettlement = null)
+{
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? CapitalPolicyVersion {get;init;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? ResearchCostProfileVersion {get;init;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public DateOnly? ResearchSessionDate {get;init;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public decimal ModeledExecutionCostPerContractSideUsd {get;init;}
+}

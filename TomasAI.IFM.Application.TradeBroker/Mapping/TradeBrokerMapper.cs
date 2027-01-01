@@ -70,6 +70,8 @@ public static class TradeBrokerMapper
         SignedQuantity = x.SignedQuantity,
         Price = x.Price,
         Commission = x.Commission,
+        ModeledExecutionCostUsd = x.ModeledExecutionCostUsd,
+        ModeledExecutionCostProfile = x.ModeledExecutionCostProfile,
         OrderRevision = x.OrderRevision,
         SourceEpoch = x.SourceEpoch,
         SourceSequence = x.SourceSequence,

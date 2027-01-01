@@ -28,6 +28,7 @@ public sealed record EsDailyDeploymentRequest
     [Key(8)] public long ExpectedAssignmentRevision { get; init; }
     /// <summary>Explicit initial authoring request; ordinary monthly renewal never provisions execution policy graphs.</summary>
     [Key(9)] public bool PublishExecutionCatalog { get; init; }
+    [Key(10)] public EsDailyPreparedDeploymentConfiguration? PreparedConfiguration { get; init; }
 }
 
 [MessagePackObject]
@@ -136,6 +137,8 @@ public sealed record EsDailyDeploymentStateSnapshottedEvent : IEvent<EsDailyDepl
 
 public interface IEsDailyDeploymentEffects
 {
+    void DemandPreparedConfiguration(EsDailyDeploymentRequest request)
+    { if(request.PreparedConfiguration is not null)throw new InvalidOperationException("ES_DAILY.PREPARED_DEPLOYMENT.NOT_ADMITTED"); }
     bool DeferActivation(EsDailyDeploymentDefinition current) => false;
     Task<EsDailyDeploymentReceipt> StepAsync(EsDailyDeploymentDefinition current, CancellationToken token);
     Task<bool> VerifyAsync(EsDailyDeploymentDefinition current, EsDailyDeploymentReceipt receipt, CancellationToken token);
@@ -147,4 +150,16 @@ public interface IEsDailyDeploymentEffects
 public interface IEsDailyDeploymentActivationGate
 {
     bool DeferActivation(EsDailyDeploymentDefinition current);
+}
+
+[MessagePackObject]
+public sealed record EsDailyPreparedDeploymentConfiguration(
+ [property: Key(0)] Guid RunId, [property: Key(1)] long ControlGeneration,
+ [property: Key(2)] Guid ClockGeneration, [property: Key(3)] string ResourceScopeSha256,
+ [property: Key(4)] string CaseSha256, [property: Key(5)] string PreparedDataSha256,
+ [property: Key(6)] EsDailyMorningGuardParameterSet Guard);
+/// <summary>Actual run-owned candidate capability, never a request-provided approval.</summary>
+public interface IEsDailyPreparedDeploymentScope
+{
+ void RequireCurrent(EsDailyDeploymentRequest request);
 }

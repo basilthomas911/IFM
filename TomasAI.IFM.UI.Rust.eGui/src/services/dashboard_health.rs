@@ -166,7 +166,18 @@ impl DashboardHealth {
             value.reason = format!("Pipeline health unavailable: {error}");
             value
         });
-        if let Ok(url) =
+        let workload = match super::workload::Workload::load(deadline).await {
+            Ok(value) => value,
+            Err(error) => {
+                health.options_health = "Unknown".into();
+                health.options_reason = format!("Trading workload information unavailable: {error}");
+                return Ok(health);
+            }
+        };
+        if !workload.includes_options {
+            health.options_health = "Inactive".into();
+            health.options_reason = format!("Options disabled by {}", workload.profile);
+        } else if let Ok(url) =
             reqwest::Url::parse(endpoint).and_then(|u| u.join("/api/market-data/options-health"))
         {
             match self.client.get(url.as_str(), 256 * 1024, deadline).await {

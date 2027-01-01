@@ -16,6 +16,12 @@ internal static class RepositoryConnectionIdentity
     public static object Get(IObjectRepository repository)
     {
         ArgumentNullException.ThrowIfNull(repository);
+        if (repository is IScopedRepositoryConnectionIdentity captured) return captured.ConnectionIdentity;
+        if (repository is IScopedObjectRepository scoped)
+        {
+            var selected = scoped.CaptureRepository();
+            if (!ReferenceEquals(selected, repository)) return Get(selected);
+        }
         return Identities.GetValue(repository, static key => Create(key));
     }
 

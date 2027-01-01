@@ -77,6 +77,21 @@ impl Backend {
 
     /// Connects transport for backend.
     pub async fn connect(settings: Settings) -> Result<Self, String> {
+        Self::connect_authenticated(settings, None).await
+    }
+
+    /// Explicit basic authentication; credentials stay out of endpoint strings and diagnostics.
+    /// Uses the normal transport owner, request path and connection lifetime.
+    pub async fn connect_with_user_password(settings: Settings, user: String, password: String) -> Result<Self, String> {
+        if user.is_empty() || password.is_empty() || settings.credentials_file.is_some() || settings.token.is_some() {
+            return Err("Explicit NATS user/password must be nonempty and have one authentication owner".into());
+        }
+        let address: async_nats::ServerAddr = settings.url.parse().map_err(|_| "Explicit NATS endpoint is invalid")?;
+        if address.has_user_pass() { return Err("Explicit NATS credentials must not appear in the endpoint".into()); }
+        Self::connect_authenticated(settings, Some((user, password))).await
+    }
+
+    async fn connect_authenticated(settings: Settings, user_password: Option<(String, String)>) -> Result<Self, String> {
         let (connection_sender, connection) =
             tokio::sync::watch::channel(ConnectionState::default());
         let mut options = async_nats::ConnectOptions::new()
@@ -114,6 +129,9 @@ impl Backend {
         }
         if let Some(token) = settings.token {
             options = options.token(token);
+        }
+        if let Some((user, password)) = user_password {
+            options = options.user_and_password(user, password);
         }
         let client = tokio::time::timeout(settings.request_timeout, options.connect(settings.url))
             .await

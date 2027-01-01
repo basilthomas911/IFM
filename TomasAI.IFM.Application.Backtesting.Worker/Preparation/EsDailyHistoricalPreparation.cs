@@ -106,8 +106,7 @@ public sealed class EsDailyHistoricalPreparation(EsDailyHistoricalPreparationInp
                 Strategies = kinds.Select(kind => EsDailyStrategyParameterSet.Create(kind) with
                 {
                     ParameterSetId = EsDailyExecutionCatalog.Id("strategy/" + kind), Version = 1, Kind = kind,
-                    Workflow = EsDailyExecutionCatalog.Workflow(kind, input.StopRiskPolicy), EntryWindows = kind switch
-                    { EsDailyStrategyKind.MorningBull or EsDailyStrategyKind.MorningBear => [new(570, 660)], EsDailyStrategyKind.AfternoonBullFade => [new(810, 900)], _ => [new(810, 900), new(900, 945)] }
+                    Workflow = EsDailyExecutionCatalog.Workflow(kind, input.StopRiskPolicy)
                 }).ToArray(),
                 Filter = new() { ParameterSetId = EsDailyExecutionCatalog.Id("filter"), Version = 1 },
                 GuardSetId = EsDailyExecutionCatalog.Id("guard"), GuardVersion = 1,

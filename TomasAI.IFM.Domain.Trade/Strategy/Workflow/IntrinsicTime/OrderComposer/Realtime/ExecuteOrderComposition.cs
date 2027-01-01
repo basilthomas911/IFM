@@ -97,8 +97,8 @@ public static class ExecuteOrderComposition
                 var bias = string.Equals(selection.SelectedCandidate.Bias, "Balanced", StringComparison.Ordinal) ? "Neutral" : selection.SelectedCandidate.Bias;
                 var valueDate = context.ValueDateProvider.ValueDate;
                 var horizon = view.TriggerEvent.EntityId.TimePeriod.ToString();
-                var scope = Application.MarketData.OptionChainCache.StrategyOptionChainScope.Key(cached.ParameterSetId, cached.Version, valueDate, bias, horizon);
-                var request = new Application.MarketData.Contracts.OptionChainSnapshotRequest(scope, Guid.Empty, valueDate, horizon, new(preparationDeadline), cached.MaximumQuoteAgeMilliseconds, cached.MaximumQuoteSkewMilliseconds)
+                var scope = global::TomasAI.IFM.Application.MarketData.OptionChainCache.StrategyOptionChainScope.Key(cached.ParameterSetId, cached.Version, valueDate, bias, horizon);
+                var request = new global::TomasAI.IFM.Application.MarketData.Contracts.OptionChainSnapshotRequest(scope, Guid.Empty, valueDate, horizon, new(preparationDeadline), cached.MaximumQuoteAgeMilliseconds, cached.MaximumQuoteSkewMilliseconds)
                 {
                     ConfigurationDigest = cached.ConfigurationDigest,
                     StrategyDefinitionId = selection.SelectedCandidate.StructureKey.Id,

@@ -1,0 +1,14 @@
+using MessagePack;
+using TomasAI.IFM.Domain.MarketData.Analytics.Shared.Events;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots.Entry;
+using Xunit;
+public sealed class EntryWindowTests
+{
+ static long At(int h,int m,int s=0)=>checked((new DateTime(2026,11,3,h+5,m,s,DateTimeKind.Utc).Ticks-DateTime.UnixEpoch.Ticks)*100);
+ [Fact] public void Open_inclusive_close_exclusive(){var g=new EsDailyEntryWorkflowWindow();Assert.Equal("OutsideEntryWindow",g.Rejection(At(9,29,59),At(9,29,59)));Assert.Null(g.Rejection(At(9,30),At(9,30)));Assert.Null(g.Rejection(At(15,44,59),At(15,44,59)));Assert.Equal("OutsideEntryWindow",g.Rejection(At(15,45),At(15,45)));}
+ [Fact] public void No_preopen_deferral_or_dispatch_after_close(){var g=new EsDailyEntryWorkflowWindow();Assert.Equal("OutsideEntryWindow",g.Rejection(At(9,29,59),At(9,30)));Assert.Equal("OutsideEntryWindow",g.Rejection(At(15,44,59),At(15,45)));}
+ [Fact] public void Old_future_missing_generation_rejected(){var g=new EsDailyEntryWorkflowWindow();Assert.Equal("EntrySignalNotCurrent",g.Rejection(At(10,0),At(10,0,2)));Assert.Equal("EntrySignalNotCurrent",g.Rejection(At(10,0,2),At(10,0)));Assert.Equal("GenerationTimeUnavailable",g.Rejection(null,At(10,0)));}
+ [Fact] public void Daylight_saving_bounds(){var g=new EsDailyEntryWorkflowWindow();long Summer(int h,int m)=>checked((new DateTime(2026,7,6,h,m,0,DateTimeKind.Utc).Ticks-DateTime.UnixEpoch.Ticks)*100);Assert.Null(g.Rejection(Summer(13,30),Summer(13,30)));Assert.Equal("OutsideEntryWindow",g.Rejection(Summer(19,45),Summer(19,45)));Assert.Null(g.Rejection(At(9,30),At(9,30)));}
+ [Fact] public void Generation_survives_completion_and_messagepack_separately_from_source(){var source=new DateTime(2026,11,3,14,26,35,DateTimeKind.Utc);var generated=new DateTime(2026,11,3,14,30,0,DateTimeKind.Utc);var original=new FuturesItiSignalGeneratedEvent{CreatedOn=source,GeneratedOnUtc=generated};var completed=(FuturesItiSignalGeneratedCompleteEvent)original.ToCompleteEvent<FuturesItiSignalGeneratedCompleteEvent,TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesItiSignalEntityId>();var restored=MessagePackSerializer.Deserialize<FuturesItiSignalGeneratedCompleteEvent>(MessagePackSerializer.Serialize(completed));Assert.Equal(source,restored.CreatedOn);Assert.Equal(generated,restored.GeneratedOnUtc);}
+ [Fact] public void Legacy_envelope_does_not_invent_generation(){var bytes=MessagePackSerializer.Serialize(new FuturesItiSignalGeneratedCompleteEvent());var reader=new MessagePackReader(bytes);Assert.Equal(17,reader.ReadArrayHeader());var buffer=new System.Buffers.ArrayBufferWriter<byte>();var writer=new MessagePackWriter(buffer);writer.WriteArrayHeader(16);for(var i=0;i<16;i++)writer.WriteRaw(reader.ReadRaw());writer.Flush();Assert.Null(MessagePackSerializer.Deserialize<FuturesItiSignalGeneratedCompleteEvent>(buffer.WrittenMemory).GeneratedOnUtc);}
+}

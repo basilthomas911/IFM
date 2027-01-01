@@ -13,6 +13,24 @@ use eframe::egui;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
+fn strategy_value_date_text(value:&str)->String {
+    chrono::NaiveDate::parse_from_str(value,"%Y-%m-%d").map(|d|d.format("%Y-%m-%d").to_string()).unwrap_or_else(|_|"Unavailable".into())
+}
+fn strategy_intrinsic_caption(value:&str)->String {
+    format!("Futures ITI | Intrinsic Time for Value Date: {}",strategy_value_date_text(value))
+}
+
+#[cfg(test)]
+mod value_date_tests {
+    use super::*;
+    #[test]
+    fn caption_uses_the_supplied_trading_date_and_never_the_local_date(){
+        assert_eq!(strategy_intrinsic_caption("2026-11-09"),"Futures ITI | Intrinsic Time for Value Date: 2026-11-09");
+        assert!(strategy_intrinsic_caption("").ends_with("Unavailable"));
+        assert!(strategy_intrinsic_caption("2026-02-31").ends_with("Unavailable"));
+    }
+}
+
 /// Managed main-screen dashboard projection for feed health, outlook, calendar labels, and market charts.
 #[derive(Clone, Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
@@ -56,6 +74,8 @@ pub enum HealthPane {
 /// Persistent three-pane shell state, selected observations/timeframe, and sidebar/dashboard publications.
 #[derive(Default)]
 pub struct MainShell {
+    /// Trading value date supplied by the selected replay or the normal backend business context.
+    pub strategy_value_date: String,
     /// Current main workspace selection key.
     pub workspace: String,
     /// Latest managed dashboard projection consumed by the market/outlook panes.
@@ -208,7 +228,7 @@ impl MainShell {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = crate::presentation::field_gap(ui);
                     if snapshot.is_some_and(|state| !state.strategy_contracts.is_empty()) {
-                        ui.trading_caption("Futures ITI | Intrinsic Time");
+                        ui.trading_caption(&strategy_intrinsic_caption(&self.strategy_value_date));
                         return;
                     }
 
@@ -253,7 +273,7 @@ impl MainShell {
                         [heading_width, 24.0],
                         crate::presentation::label_widget(
                             egui::RichText::new(format!(
-                                "Futures ITI - {contract} | Intrinsic Time"
+                                "Futures ITI - {contract} | Intrinsic Time for Value Date: {}",strategy_value_date_text(&self.strategy_value_date)
                             ))
                             .color(egui::Color32::from_rgb(50, 205, 50)),
                         )

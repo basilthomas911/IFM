@@ -55,7 +55,7 @@ public sealed class ReplayFinancialAuthorityMaintenanceCompositionTests
             .Single(value => value.Key.Kind == StrategyCatalogKind.Deployment)).Select(definition => new StoredStrategyCatalogDefinition(
                 definition,new('b',64),CatalogLifecycleStatus.Published,at,"controlled composition",at,"controlled composition",null,null)).ToArray();
         var baseline = ReplayPortfolioFinancialBaselineBuilder.Create(Guid.NewGuid(),101,701,102,201,"COMPOSITION-ONLY",50000,
-            new(0,1000,5000,24000,500000,10000,1,1),new(301,302,303,304,305,306),new(2026,11,4),new(2026,11,4),at,at.AddDays(1),deployments);
+            new(0,1000,5000,24000,500000,10000,1,1),new(301,302,303,304,305,306),new(2026,11,4),new(2026,11,4),at,at.AddDays(1),deployments,includeMorningBear:true);
         return new(1,new('a',64),FinancialCanonicalHash.Compute(baseline),baseline,new(2026,11,4),50000,
             Guid.NewGuid(),Guid.NewGuid(),Guid.NewGuid());
     }

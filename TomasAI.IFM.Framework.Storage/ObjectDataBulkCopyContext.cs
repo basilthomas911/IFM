@@ -14,7 +14,7 @@ namespace TomasAI.IFM.Framework.Storage
         public ObjectDataBulkCopyContext(IObjectRepository db, DataTable bulkCopyDataTable)
         {
             ArgumentNullException.ThrowIfNull(bulkCopyDataTable);
-            _db = db;
+            _db = db is IScopedObjectRepository scoped ? scoped.CaptureRepository() : db;
             _tableName = bulkCopyDataTable.TableName;
             _sourceDataReader = bulkCopyDataTable.CreateDataReader();
         }

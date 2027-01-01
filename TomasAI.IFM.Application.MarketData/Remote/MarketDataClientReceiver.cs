@@ -19,8 +19,9 @@ public sealed class MarketDataClientReceiver(MarketDataHostConnection connection
     IMarketDataOperationsRecorder recorder, IActorSupervisor supervisor,
     ILogger<MarketDataClientReceiver> logger, Recovery.OptionFeedProcessingHealth? processingHealth = null,
     MarketDataRolloverProjection? rolloverProjection = null, Storage.IRawFuturesEodSink? rawEod = null,IRealtimePublicationCapture? capture=null,IRealtimeGenerationDrain? generationDrain=null,
-    IRealtimeSessionRecorder? sessionRecorder=null) : BackgroundService
+    IRealtimeSessionRecorder? sessionRecorder=null,TimeProvider? businessClock=null,IReplayBusinessScheduler? replayScheduler=null) : BackgroundService
 {
+    readonly TimeProvider clock=businessClock??TimeProvider.System;
     readonly DatasetWorkerAdmissionRegistry futures = admissions.Futures;
     readonly DatasetWorkerAdmissionRegistry options = admissions.Options;
     readonly Dictionary<string, DatasetWorkerAdmission> activeFutures = new(StringComparer.Ordinal);
@@ -261,14 +262,14 @@ public sealed class MarketDataClientReceiver(MarketDataHostConnection connection
             }
         }
 
-        async Task ReconcileAsync()
+        Task ReconcileAsync() => JoinedBusinessSchedule.RunAsync(nameof(MarketDataClientReceiver)+"/Reconcile",TimeSpan.FromSeconds(2),
+            clock,replayScheduler,ReconcileOnceAsync,stoppingToken);
+
+        async ValueTask ReconcileOnceAsync(CancellationToken reconciliationToken)
         {
-            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(2));
-            while (!stoppingToken.IsCancellationRequested)
-            {
                 try
                 {
-                    using var deadline = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+                    using var deadline = CancellationTokenSource.CreateLinkedTokenSource(reconciliationToken);
                     deadline.CancelAfter(TimeSpan.FromSeconds(3));
                     var snapshot = await api.GetBackendReadSnapshotAsync(deadline.Token).ConfigureAwait(false);
                     if(capture is {Enabled:true})
@@ -306,7 +307,7 @@ public sealed class MarketDataClientReceiver(MarketDataHostConnection connection
                         }
                         else
                         {
-                            if (!mirror.Apply(snapshot)) continue;
+                            if (!mirror.Apply(snapshot)) return;
                             Sync(futures, activeFutures, snapshot, "Futures");Sync(options, activeOptions, snapshot, "Options");
                         }
                     }
@@ -326,26 +327,26 @@ public sealed class MarketDataClientReceiver(MarketDataHostConnection connection
                         }
                         catch (Exception error) when (!deadline.IsCancellationRequested)
                         {
-                            processingHealth?.Report(observation.ValueDate, observation.GenerationId, "OptionCatchUp", error, stoppingToken);
+                            processingHealth?.Report(observation.ValueDate, observation.GenerationId, "OptionCatchUp", error, reconciliationToken);
                             logger.LogWarning(error, "Option catch-up failed; retained value remains available for retry; Generation={Generation}", observation.GenerationId);
                         }
                     }
                     if (rolloverProjection is not null)
                     {
-                        using var projectionDeadline = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+                        using var projectionDeadline = CancellationTokenSource.CreateLinkedTokenSource(reconciliationToken);
                         projectionDeadline.CancelAfter(TimeSpan.FromSeconds(5));
                         try { await rolloverProjection.ApplyAsync(snapshot, projectionDeadline.Token).ConfigureAwait(false); }
-                        catch (Exception error) when (!stoppingToken.IsCancellationRequested)
+                        catch (Exception error) when (!reconciliationToken.IsCancellationRequested)
                         {
                             // Catalog projection retries independently; a read-model write failure is not a provider outage.
                             logger.LogWarning(error, "Active native futures rollover projection will retry.");
                         }
                     }
                 }
-                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
+                catch (OperationCanceledException) when (reconciliationToken.IsCancellationRequested) { throw; }
                 catch (Exception error)
                 {
-                    foreach (var active in activeOptions.Values) processingHealth?.Report(active.ValueDate, active.GenerationId, "HostSynchronization", error, stoppingToken);
+                    foreach (var active in activeOptions.Values) processingHealth?.Report(active.ValueDate, active.GenerationId, "HostSynchronization", error, reconciliationToken);
                     mirror.Disconnect();
                     if(capture is not {Enabled:true} && sessionRecorder is not {Enabled:true})
                     {
@@ -356,9 +357,6 @@ public sealed class MarketDataClientReceiver(MarketDataHostConnection connection
                     // Durable mode retains original handler authority through transient synchronization/drain failures.
                     logger.LogWarning(error, "MarketData Host cache synchronization unavailable; read view is fenced.");
                 }
-                try { if (!await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false)) break; }
-                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
-            }
         }
     }
 

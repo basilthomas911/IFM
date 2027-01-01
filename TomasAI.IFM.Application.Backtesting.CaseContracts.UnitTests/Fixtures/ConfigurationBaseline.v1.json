@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "referenceSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "variantId": "example",
+  "configuration": {
+    "workloadProfile": "DailyFutures.v1",
+    "optionsExcluded": true,
+    "parameterRuntimeEnabled": true,
+    "fmpScheduleEnabled": true,
+    "historicalWarmupEnabled": true,
+    "rawFuturesStorageEnabled": true,
+    "marketDataRecoveryEnabled": true,
+    "intrinsicTimeWorkflowEnabled": true,
+    "esDailyOnly": true,
+    "localDecisionRuntimeEnabled": true
+  }
+}

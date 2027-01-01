@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "referenceSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "registryVersion": "example",
+  "components": [
+    {
+      "id": "example",
+      "status": "Pending",
+      "activationPredicate": "example",
+      "binarySha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "requiredDependencies": [],
+      "optionalDependencies": [],
+      "apiContracts": [],
+      "sourceRoles": [],
+      "timerOwners": [],
+      "preparationOwner": "example",
+      "readinessPredicate": "example",
+      "producerContracts": [],
+      "consumerContracts": [],
+      "configurationSelectors": [],
+      "subscriptions": []
+    }
+  ]
+}

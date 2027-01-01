@@ -69,8 +69,23 @@ public static class StrategyWorkflowPresentation
             TimePeriod = view.EntityId.ItiSignalEntityId.TimePeriod,
             TimeFrameStartValueDate = view.EntityId.ItiSignalEntityId.TimeFrameStartValueDate
         };
+        var endState=EndState(view);
         var indicators = Stages
-            .Select(stage => CreateIndicator(stage, StageState(view, stage.Stage)))
+            .Select(stage =>
+            {
+                var indicator=CreateIndicator(stage,StageState(view,stage.Stage));
+                if(indicator is not null&&stage.Stage==StrategyWorkflowStage.RiskManagement&&view.Status==WorkflowStrategyMachineStatus.Completed)
+                {
+                    var display=endState switch
+                    {
+                        "Submission accepted" or "Entry committed"=>PipelineActorDisplayState.Continued,
+                        "Submission unconfirmed" or "Completed (submission unconfirmed)" or "Entry commitment unconfirmed" or "Entry commitment pending"=>PipelineActorDisplayState.Stopped,
+                        _=>indicator.DisplayState
+                    };
+                    return indicator with {DisplayState=display,AccessibleStatus=StrategyWorkflowStageReasons.Describe(view,stage.Stage,view.RiskManagement)};
+                }
+                return indicator;
+            })
             .Where(static indicator => indicator is not null)
             .Cast<PipelineActorIndicator>()
             .ToArray();
@@ -87,7 +102,7 @@ public static class StrategyWorkflowPresentation
             SignalIdentity(signal),
             view.Status,
             view.Outcome,
-            EndState(view),
+            endState,
             indicators);
     }
 
@@ -235,30 +250,7 @@ public static class StrategyWorkflowPresentation
     }
 
     static string EndState(IntrinsicTimeStrategyWorkflowView view)
-    {
-        if (view.Status == WorkflowStrategyMachineStatus.Started)
-            return "In Progress";
-        var outcome = view.Outcome != StrategyWorkflowOutcome.None
-            ? view.Outcome
-            : view.Status switch
-            {
-                WorkflowStrategyMachineStatus.Failed => StrategyWorkflowOutcome.PipelineFailed,
-                WorkflowStrategyMachineStatus.TimedOut => StrategyWorkflowOutcome.TimedOut,
-                WorkflowStrategyMachineStatus.Cancelled => StrategyWorkflowOutcome.Cancelled,
-                _ => StrategyWorkflowOutcome.None
-            };
-        return outcome switch
-        {
-            StrategyWorkflowOutcome.Completed => "Approved",
-            StrategyWorkflowOutcome.NoTrade => "No Trade",
-            StrategyWorkflowOutcome.PipelineFailed => "Pipeline Failed",
-            StrategyWorkflowOutcome.InvalidResult => "Invalid Result",
-            StrategyWorkflowOutcome.TimedOut => "Timed Out",
-            StrategyWorkflowOutcome.Cancelled => "Cancelled",
-            StrategyWorkflowOutcome.ConsistencyFault => "Consistency Fault",
-            _ => "Unknown"
-        };
-    }
+        => StrategyWorkflowEndState.Describe(view);
 
     static StrategyWorkflowStageState StageState(
         IntrinsicTimeStrategyWorkflowView view,

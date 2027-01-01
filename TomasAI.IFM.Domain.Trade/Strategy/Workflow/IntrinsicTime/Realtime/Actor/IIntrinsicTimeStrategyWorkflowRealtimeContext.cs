@@ -63,15 +63,15 @@ public interface IIntrinsicTimeStrategyWorkflowRealtimeContext : IRealtimeActorC
 
     IPortfolioOrderCompositionApi PortfolioOrderComposition { get; }
 
-    Application.MarketData.Pricing.ICompositionPreparationStore CompositionPreparations => throw new InvalidOperationException("Composition preparation storage is not configured.");
+    global::TomasAI.IFM.Application.MarketData.Pricing.ICompositionPreparationStore CompositionPreparations => throw new InvalidOperationException("Composition preparation storage is not configured.");
 
-    Application.MarketData.Pricing.CompositionMarketPreparation CompositionMarketPreparation => throw new InvalidOperationException("Composition market preparation is not configured.");
+    global::TomasAI.IFM.Application.MarketData.Pricing.CompositionMarketPreparation CompositionMarketPreparation => throw new InvalidOperationException("Composition market preparation is not configured.");
 
     /// <summary>Accepted operational value date advanced only by successful market close.</summary>
     Domain.MarketData.Shared.IValueDateProvider ValueDateProvider => throw new InvalidOperationException("Operational value date is not configured.");
 
     /// <summary>Single application boundary for immediate prepared market reads.</summary>
-    Application.MarketData.Contracts.IMarketDataApi MarketDataApi => throw new InvalidOperationException("Market data API is not configured.");
+    global::TomasAI.IFM.Application.MarketData.Contracts.IMarketDataApi MarketDataApi => throw new InvalidOperationException("Market data API is not configured.");
 
     /// <summary>Gets the atomic signal snapshot provider used by the live-readiness gate.</summary>
     IRegimeDiscoveryMarketSignalSnapshotProvider RegimeDiscoverySnapshotProvider { get; }

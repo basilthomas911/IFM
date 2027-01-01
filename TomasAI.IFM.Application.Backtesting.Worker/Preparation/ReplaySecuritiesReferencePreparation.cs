@@ -18,14 +18,19 @@ namespace TomasAI.IFM.Application.Backtesting.Worker.Preparation;
 /// Securities command/projection owner used by strategy admission. No current
 /// Development reference or financial record is copied or overwritten.</summary>
 public sealed class ReplaySecuritiesReferencePreparation(IMarketDataApi market, ISecuritiesDbReadContext securities,
-    IActorService actors, ReplayTimeProvider clock, ReplayCausalBarrier barrier) : IApplicationStartupPreparation
+    IActorService actors, ReplayTimeProvider clock, ReplayCausalBarrier barrier, string? contractId = null) : IApplicationStartupPreparation
 {
     public async Task PrepareAsync(ApplicationStartupContext context, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         if (clock.ReplayFrameId is not { } frame) throw new InvalidOperationException("BACKTEST.SECURITIES.FRAME_REQUIRED");
         barrier.RequireFrame(clock.Identity, frame);
-        if (!market.TryGetOnTheRunFuturesContract("ES", out var contract) || contract.Symbol != "ES"
+        // Authority publication precedes the normal rollover activity. Read the authenticated
+        // source identity directly; do not invent OnTheRun flags merely to bootstrap it.
+        var contract = contractId is not null
+            ? await market.GetFuturesContractAsync(contractId).WaitAsync(token).ConfigureAwait(false)
+            : market.TryGetOnTheRunFuturesContract("ES", out var current) ? current : null;
+        if (contract is null || contractId is not null && contract.ContractId != contractId || contract.Symbol != "ES"
             || contract.MultiplierValue != 50 || contract.Multiplier != "50" || contract.TickSize != .25m
             || contract.Currency != "USD" || contract.Dataset != "GLBX.MDP3" || contract.SchemaVersion < 1
             || contract.DefinitionDigest is not { Length: 64 } || string.IsNullOrWhiteSpace(contract.EvidenceId)
@@ -44,9 +49,12 @@ public sealed class ReplaySecuritiesReferencePreparation(IMarketDataApi market, 
                 EntityId = contract.Id, PostEvents = true, ErrorCode = AddFuturesContractCommand.ErrorId,
                 Subject = new(ActorType.Command, AddFuturesContractCommand.Actor, AddFuturesContractCommand.Verb, contract.Id.Format())
             };
-            var accepted = await actors.RequestAsync<AddFuturesContractCommand, FuturesContractId>(command, token).ConfigureAwait(false);
-            if (!accepted.Success) throw new InvalidOperationException("BACKTEST.SECURITIES.REFERENCE_REJECTED:" + accepted.ErrorMessage);
+            // One physical supervision budget covers both command acceptance and projection.
+            // Starting it after awaiting the command leaves startup unbounded if a reply stalls.
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromSeconds(30));
+            var accepted = await actors.RequestAsync<AddFuturesContractCommand, FuturesContractId>(command, deadline.Token)
+                .AsTask().WaitAsync(deadline.Token).ConfigureAwait(false);
+            if (!accepted.Success) throw new InvalidOperationException("BACKTEST.SECURITIES.REFERENCE_REJECTED:" + accepted.ErrorMessage);
             while ((existing = await securities.GetFuturesContractAsync(contract.ContractId, deadline.Token).ConfigureAwait(false)) is null)
                 await Task.Delay(TimeSpan.FromMilliseconds(50), TimeProvider.System, deadline.Token).ConfigureAwait(false);
         }

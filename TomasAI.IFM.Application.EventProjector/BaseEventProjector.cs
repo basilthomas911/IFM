@@ -1019,7 +1019,8 @@ public abstract class BaseEventProjector<TActor>(
                 SignalOutbox,
                 Logger,
                 DbEventSource.BusinessClock,
-                DurableReplayQueue.ReplayDurableEffects);
+                DurableReplayQueue.ReplayDurableEffects)
+                { BusinessClockAccessor = () => DbEventSource.BusinessClock };
             return Interlocked.CompareExchange(ref _executionEngine, created, null) ?? created;
         }
     }

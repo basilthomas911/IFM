@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../TomasAI.IFM.Application.Backtesting.CaseContracts/TomasAI.IFM.Application.Backtesting.CaseContracts.csproj" />
+    <ProjectReference Include="../TomasAI.IFM.Application.Backtesting.CaseCoverage/TomasAI.IFM.Application.Backtesting.CaseCoverage.csproj" />
+  </ItemGroup>
+  <ItemGroup><AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute"><_Parameter1>TomasAI.IFM.Application.Backtesting.CaseBindings.UnitTests</_Parameter1></AssemblyAttribute></ItemGroup>
+  <ItemGroup><AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute"><_Parameter1>BindingCompatibilityProbe</_Parameter1></AssemblyAttribute></ItemGroup>
+</Project>

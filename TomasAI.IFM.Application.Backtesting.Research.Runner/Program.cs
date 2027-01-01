@@ -4,6 +4,7 @@ using System.Text.Json;
 using TomasAI.IFM.Application.Backtesting.Research;
 using TomasAI.IFM.Application.Backtesting.Research.Runner;
 
+if(args.Contains(HistoricalSnapshotComparisonRoute.InputOption,StringComparer.Ordinal))return await HistoricalSnapshotComparisonRoute.RunAsync(args);
 var arguments = ResearchArguments.Parse(args);
 var configurationPath = arguments.ConfigurationPath;
 var output = arguments.OutputDirectory;

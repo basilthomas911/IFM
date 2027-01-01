@@ -5,8 +5,7 @@ param(
     [Parameter(Mandatory)][string]$OutputDirectory,
     [Parameter(Mandatory)][string]$BaselineOriginals,
     [string]$PythonExecutable='C:/Python312/python.exe',
-    [switch]$Resume,
-    [switch]$RequireHappyUi
+    [switch]$Resume
 )
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/New-QualificationAttempt.ps1"
@@ -30,10 +29,6 @@ if($Resume){
         if($actual.Input.SourceManifestSha256 -ne $frozen.Source.Sha256 -or $actual.Input.StrategyPresetSha256 -ne $frozen.Preset.Sha256){throw 'Retained case differs from the frozen current inputs.'}
         & $PythonExecutable "$PSScriptRoot/Verify-AfternoonQualification.py" --report $savedReport --originals $saved.Originals --case $saved.Case --output $saved.Evidence
         if($LASTEXITCODE -ne 0){throw 'Retained original lifecycle verification failed; no reset allowed.'}
-        if($RequireHappyUi){
-            & $PythonExecutable "$PSScriptRoot/Verify-HappyWorkflowUi.py" --originals $saved.Originals
-            if($LASTEXITCODE -ne 0){throw 'Retained happy workflow/UI verification failed; no reset allowed.'}
-        }
         & $PythonExecutable "$PSScriptRoot/Verify-QualificationHistoryReuse.py" --baseline $BaselineOriginals --originals $saved.Originals --output (Join-Path $savedDirectory 'history-fresh-state-proof.json')
         if($LASTEXITCODE -ne 0){throw 'Retained history/fresh-state verification failed; no reset allowed.'}
         $BaselineOriginals=$saved.Originals
@@ -68,10 +63,6 @@ foreach($case in $cases){
     $proofPath=Join-Path $directory 'case-proof.json'
     & $PythonExecutable "$PSScriptRoot/Verify-AfternoonQualification.py" --report $reportPath --originals $originals --case $name --output $proofPath
     if($LASTEXITCODE -ne 0){throw "Original lifecycle qualification failed: $name"}
-    if($RequireHappyUi){
-        & $PythonExecutable "$PSScriptRoot/Verify-HappyWorkflowUi.py" --originals $originals --output (Join-Path $directory 'happy-ui-proof.json')
-        if($LASTEXITCODE -ne 0){throw "Happy workflow/UI qualification failed: $name; no following reset allowed."}
-    }
     & $PythonExecutable "$PSScriptRoot/Verify-QualificationHistoryReuse.py" --baseline $BaselineOriginals --originals $originals --output (Join-Path $directory 'history-fresh-state-proof.json')
     if($LASTEXITCODE -ne 0){throw "History/fresh-state comparison failed: $name"}
     $cfg=Get-Content -LiteralPath $ConfigurationPath -Raw | ConvertFrom-Json

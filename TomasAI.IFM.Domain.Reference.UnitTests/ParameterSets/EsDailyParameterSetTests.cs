@@ -38,6 +38,21 @@ public sealed class EsDailyParameterSetTests
         Assert.False(new EsDailySingleActorExecutionProfile().Enabled);
     }
 
+    [Theory][InlineData(1,true)][InlineData(15,true)][InlineData(16,false)]
+    public void StoneXRequiresExplicitPublishedCapitalPolicyAndBoundedCap(int contracts,bool valid)
+    {
+        var p=Portfolio() with{MaximumContracts=contracts,ContractCapitalPolicyVersion=EsDailyExecutionProfileModel.StoneXCapitalPolicyVersion};
+        Assert.Equal(valid,Model(ParameterSchemaRegistry.EsDailyPortfolioComponent).ValidateTyped(ParameterSetValue.From(p),1).Length==0);
+        var copy=MessagePack.MessagePackSerializer.Deserialize<EsDailyPortfolioParameterSet>(MessagePack.MessagePackSerializer.Serialize(p));
+        Assert.Equal(contracts,copy.MaximumContracts);Assert.Equal(p.ContractCapitalPolicyVersion,copy.ContractCapitalPolicyVersion);Assert.Equal(EsDailyExecutionProfileModel.ManifestHash(p),EsDailyExecutionProfileModel.ManifestHash(copy));
+    }
+    [Fact] public void UnknownCapitalPolicyAndUnpinnedQuantityAreRejected()
+    {
+        var p=Portfolio();Assert.False(EsDailyExecutionProfileModel.SupportedContractCap(p with{MaximumContracts=15}));
+        Assert.False(EsDailyExecutionProfileModel.SupportedContractCap(p with{MaximumContracts=15,ContractCapitalPolicyVersion="unknown"}));
+        var oldHash=EsDailyExecutionProfileModel.ManifestHash(p);
+        Assert.NotEqual(oldHash,EsDailyExecutionProfileModel.ManifestHash(p with{ContractCapitalPolicyVersion=EsDailyExecutionProfileModel.StoneXCapitalPolicyVersion}));
+    }
     static ParameterVersionRef Ref(string component) => new(Guid.NewGuid(), 1, component, new('a', 64));
     static EsDailyPortfolioParameterSet Portfolio() => new()
     {

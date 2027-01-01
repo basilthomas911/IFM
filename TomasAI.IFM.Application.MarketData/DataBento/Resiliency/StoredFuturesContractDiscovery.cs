@@ -10,11 +10,13 @@ public sealed class StoredFuturesContractDiscovery(
     IInstrumentDefinitionStore definitions,
     ICurrentFuturesContractCatalog catalog,
     IDiscoveredFuturesContractPublisher publisher,
-    TimeProvider clock) : ICurrentFuturesContractDiscovery
+    TimeProvider clock, TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy? workload = null) : ICurrentFuturesContractDiscovery
 {
     public async Task EnsureEligibleAsync(string symbol, DateOnly valueDate, int count, CancellationToken cancellationToken)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(symbol);
+        if (workload?.IsEsOnly == true && !workload.IncludesFuturesRoot(symbol))
+            throw new NotSupportedException("Futures discovery for this root is disabled by the ES-only workload.");
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(count);
         var existing = await catalog.GetFuturesContractsBySymbolAsync(symbol, cancellationToken).ConfigureAwait(false);
         var selected = DatabentoContractAuthority.Eligible(existing, valueDate).Where(value => value.Symbol == symbol)
@@ -24,7 +26,8 @@ public sealed class StoredFuturesContractDiscovery(
             ?? throw new InvalidOperationException($"No published provider snapshot is available to register the next {symbol} contract.");
         var at = clock.GetUtcNow();
         var candidates = new List<InstrumentDefinitionSelection>();
-        foreach (var dataset in snapshot.Datasets.Distinct(StringComparer.Ordinal))
+        foreach (var dataset in snapshot.Datasets.Distinct(StringComparer.Ordinal)
+            .Where(dataset => workload?.IsEsOnly != true || dataset == "GLBX.MDP3"))
         {
             string? cursor = null;
             var cursors = new HashSet<string>(StringComparer.Ordinal);
@@ -79,6 +82,10 @@ public sealed class StoredFuturesContractDiscovery(
 
     static string Identity(InstrumentDefinitionSelection value)
         => string.Create(CultureInfo.InvariantCulture, $"{value.Root}{DateOnly.FromDateTime(value.ExpirationUtc!.Value.UtcDateTime):yyyyMMdd}");
+
+    /// <summary>Pure normal provider-to-catalog projection, also used at cold prepared financial boundaries.</summary>
+    public static FuturesContractV3ReadModel Project(InstrumentDefinitionSelection value, ICollection<FuturesContractV3ReadModel> existing)
+        => Map(value, existing);
 
     static FuturesContractV3ReadModel Map(InstrumentDefinitionSelection value, ICollection<FuturesContractV3ReadModel> existing)
     {

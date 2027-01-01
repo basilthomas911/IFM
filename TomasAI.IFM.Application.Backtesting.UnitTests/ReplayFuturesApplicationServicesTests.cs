@@ -19,6 +19,28 @@ namespace TomasAI.IFM.Application.Backtesting.UnitTests;
 /// These do not qualify any historical strategy, warmup or emulator round trip.</summary>
 public sealed class ReplayFuturesApplicationServicesTests
 {
+    [NativeFact]
+    public async Task Product_queries_use_the_normal_run_owned_catalog_and_retain_unavailable_results()
+    {
+        await using var f=new Fixture();await f.PrepareAsync();await using var application=f.App;
+        var family=TomasAI.IFM.Domain.Reference.Shared.ViewModels.TradeStrategyFamilyType.Futures;
+        await Assert.ThrowsAsync<ReplayNoCoverageException>(()=>application.GetTradeStrategySymbolsAsync(family));
+        var store=Substitute.For<TomasAI.IFM.Application.MarketData.Contracts.IInstrumentDefinitionStore>();
+        application.BindProductCatalog(new TomasAI.IFM.Application.MarketData.TradeStrategySymbols.StoredInstrumentDefinitionSymbolCatalog(store));
+        var unavailable=await application.GetTradeStrategySymbolsAsync(family);
+        Assert.False(unavailable.Success);Assert.Contains("not been loaded",unavailable.ErrorMessage);
+        var snapshot=new TomasAI.IFM.Application.MarketData.Contracts.InstrumentDefinitionSnapshot(Guid.NewGuid(),Start.UtcDateTime,1,["GLBX.MDP3"]);
+        store.GetSnapshotAsync(Arg.Any<CancellationToken>()).Returns(snapshot);
+        var row=new TomasAI.IFM.Domain.MarketData.Shared.ViewModels.TradeStrategySymbolReadModel {Id=19,Symbol="ES",Currency="USD",Exchange="XCME",Description="Controlled persisted ES product"};
+        store.GetSymbolsAsync(snapshot.Id,family,Arg.Any<CancellationToken>()).Returns([row]);
+        var available=await application.GetTradeStrategySymbolsAsync(family);
+        Assert.True(available.Success);Assert.Equal(row,Assert.Single(available.Value!));
+        Assert.Throws<InvalidOperationException>(()=>application.BindProductCatalog(new TomasAI.IFM.Application.MarketData.TradeStrategySymbols.StoredInstrumentDefinitionSymbolCatalog(store)));
+        using var stop=new CancellationTokenSource();stop.Cancel();
+        await Assert.ThrowsAsync<OperationCanceledException>(()=>application.GetTradeStrategySymbolsAsync(family,stop.Token));
+        await application.DisposeAsync();
+        await Assert.ThrowsAsync<InvalidOperationException>(()=>application.GetTradeStrategySymbolsAsync(family));
+    }
     sealed class BoundHost(ReplayTimeProvider clock) : ReplayHostServicesBase,
         TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayClockBinding
     { public TimeProvider BusinessClock => clock; }
@@ -162,7 +184,7 @@ public sealed class ReplayFuturesApplicationServicesTests
         Assert.False(app.TryGetOnTheRunFuturesContract("VX", out _));
         await Assert.ThrowsAsync<ReplayNoCoverageException>(() => app.GetFuturesContractAsync("VX20261118"));
         Assert.False(app.TryGetFuturesTermStructureContracts("ES", out _));
-        Assert.Throws<ReplayNoCoverageException>(() => app.TryGetFuturesTermStructureContracts("VX", out _));
+        Assert.False(app.TryGetFuturesTermStructureContracts("VX", out _));
         await Assert.ThrowsAsync<ReplayNoCoverageException>(() => app.GetFuturesContractAsync("NQ20261218"));
         await Assert.ThrowsAsync<ReplayNoCoverageException>(() => app.GetFuturesOptionContractAsync("uncovered"));
         await Assert.ThrowsAsync<ReplayNoCoverageException>(() => app.UpdateOnTheRunFuturesContractAsync("ES", Date, forceProviderRefresh: true));
@@ -198,7 +220,8 @@ public sealed class ReplayFuturesApplicationServicesTests
         var withdrawn = Assert.Single(app.CaptureBackendStatus().Datasets);
         Assert.False(withdrawn.Healthy); Assert.NotNull(withdrawn.Error);
         await f.PublishAsync(); Assert.True(Assert.Single(app.CaptureBackendStatus().Datasets).Healthy);
-        f.Clock.AdvanceClockTo(Start.AddSeconds(6)); Assert.False(Assert.Single(app.CaptureBackendStatus().Datasets).Healthy);
+        f.Clock.AdvanceClockTo(Start.AddSeconds(6)); Assert.True(Assert.Single(app.CaptureBackendStatus().Datasets).Healthy);
+        Assert.False(app.GetFuturesMarketHealth("ES20261218").Healthy);
     }
 
     [NativeFact]

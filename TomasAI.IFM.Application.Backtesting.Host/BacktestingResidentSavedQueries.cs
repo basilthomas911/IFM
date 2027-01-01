@@ -1,0 +1,18 @@
+using TomasAI.IFM.Application.Backtesting.Control;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+internal static partial class BacktestingResidentSavedQueries
+{
+ internal static void Register(IServiceCollection services,BacktestingHostOptions options)
+ {services.TryAddSingleton<SavedReader>(p=>new(options,p.GetRequiredService<IBacktestingResidentSavedResultStore>(),p.GetRequiredService<BacktestingPreparedResidentLoader>(),p.GetServices<IBacktestingPreparedStore>().SingleOrDefault()));}
+ internal static void Map(WebApplication app)
+ {
+  var group=app.MapGroup("/api/backtesting/saved");
+  group.AddEndpointFilter(async(c,next)=>{var reader=c.HttpContext.RequestServices.GetService<SavedReader>();if(reader is null)return Results.Json(new{code="BACKTEST.RESIDENT.SAVED_STORE_UNAVAILABLE"},statusCode:503);if(!reader.Allows(c.HttpContext))return Results.Unauthorized();var h=c.HttpContext;if(h.Request.RouteValues.TryGetValue("runId",out var route)&&h.Request.RouteValues.TryGetValue("generation",out var gen)){if(h.Request.Headers.TryGetValue("X-IFM-Backtesting-Run",out var expected)&&(expected.Count!=1||!Guid.TryParse(expected.ToString(),out var expectedId)||!Guid.TryParse(route?.ToString(),out var routeId)||expectedId!=routeId)||h.Request.Headers.TryGetValue("X-IFM-Backtesting-Generation",out var generation)&&(generation.Count!=1||!long.TryParse(generation.ToString(),out var expectedGen)||!long.TryParse(gen?.ToString(),out var routeGen)||expectedGen!=routeGen))return Results.Json(new{code="BACKTEST.RESIDENT.SAVED_OBSERVER_SCOPE_MISMATCH"},statusCode:409);}return await next(c);});
+  group.MapGet("",async(HttpContext http,SavedReader reader)=>await Read(async()=>new{items=(await reader.ListAsync(Number(http,"limit",100),http.RequestAborted)).Select(s=>new{runId=s.Run.RunId,generation=s.Run.Generation,sessionDate=s.Input.StartDate,executionOutcome=s.ExecutionOutcome,configurationRevision=s.ConfigurationRevision,sourceEpoch=s.SourceEpoch})}));
+  group.MapGet("/{runId:guid}/{generation:long}/display",async(Guid runId,long generation,HttpContext h,SavedReader r)=>await Read(()=>r.DisplayAsync(runId,generation,Number(h,"afterRow",0),Number(h,"limit",64),h.RequestAborted)));
+  group.MapGet("/{runId:guid}/{generation:long}/workflows/{rowId:guid}",async(Guid runId,long generation,Guid rowId,HttpContext h,SavedReader r)=>await Read(()=>r.WorkflowAsync(runId,generation,rowId,h.Request.Query["strategy"].FirstOrDefault(),h.RequestAborted)));
+  group.MapGet("/{runId:guid}/{generation:long}/charts",async(Guid runId,long generation,HttpContext h,SavedReader r)=>await Read(()=>r.ChartsAsync(runId,generation,h.Request.Query["valueDate"].FirstOrDefault()??h.Request.Query["date"].FirstOrDefault(),h.Request.Query["after"].FirstOrDefault(),Number(h,"limit",2048),h.RequestAborted)));
+ }
+ static int Number(HttpContext h,string key,int fallback)=>!h.Request.Query.TryGetValue(key,out var v)?fallback:int.TryParse(v,out var n)?n:throw new BacktestingControlFailure(400,"BACKTEST.RESIDENT.SAVED_CURSOR_INVALID");
+ static async Task<IResult> Read<T>(Func<Task<T>> read){try{return Results.Json(await read());}catch(BacktestingControlFailure e){return Results.Json(new{code=e.Message},statusCode:e.Status);}catch(OperationCanceledException){throw;}catch(Exception e)when(e is InvalidDataException or System.Text.Json.JsonException or Npgsql.NpgsqlException or IOException){return Results.Json(new{code="BACKTEST.RESIDENT.SAVED_SOURCE_UNAVAILABLE",detail="The referenced immutable source is unavailable or has not been upgraded; no data was substituted."},statusCode:503);}}
+}

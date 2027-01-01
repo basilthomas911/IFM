@@ -21,12 +21,17 @@ namespace TomasAI.IFM.Application.Api.Server.Core.Startup.Schema;
 /// <summary>Runs explicit deployment-time schema and catalog initialization.</summary>
 public sealed class ApplicationSchemaInitializer(
     IServiceProvider services,
-    StartupOrchestrationOptions options)
+    StartupOrchestrationOptions options,TomasAI.IFM.Shared.Workloads.StorageWorkloadSelection? storageSelection=null,
+    TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy? workload=null,TimeProvider? clock=null)
 {
     /// <summary>Creates every canonical schema and applies idempotent catalog initialization.</summary>
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
+        var requiresScylla=storageSelection?.RequiresScylla!=false;
+        if(!requiresScylla&&(workload?.Profile!=TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.DailyFuturesProfile
+            ||clock is not TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity))
+            throw new InvalidOperationException("Authenticated raw-file schema ownership requires an explicit Daily futures replay clock.");
         // Native domain outboxes and receipts reference the authoritative event log.
         await services.GetRequiredService<EventSourceSchemaDb>().CreateAllAsync().ConfigureAwait(false);
         await services.GetRequiredService<TradeSchemaDb>().CreateAsync(["emulator_scenario_quarantine_registry"], cancellationToken).ConfigureAwait(false);
@@ -39,14 +44,14 @@ public sealed class ApplicationSchemaInitializer(
             services.GetRequiredService<ReferenceSchemaDb>().CreateAllAsync,
             services.GetRequiredService<SequenceIdSchemaDb>().CreateAllAsync,
             services.GetRequiredService<MarketDataSchemaDb>().CreateAllAsync,
-            services.GetRequiredService<TradeTickQuoteSchemaDb>().CreateAllAsync,
             services.GetRequiredService<MarketDataServiceSchemaDb>().CreateAllAsync,
             services.GetRequiredService<SecuritiesSchemaDb>().CreateAllAsync,
             services.GetRequiredService<SystemAdminSchemaDb>().CreateAllAsync,
             services.GetRequiredService<ConfigurationSchemaDb>().CreateAllAsync
         };
+        var selectedInitializers=requiresScylla?initializers.Append(services.GetRequiredService<TradeTickQuoteSchemaDb>().CreateAllAsync).ToArray():initializers;
         await Parallel.ForEachAsync(
-            initializers,
+            selectedInitializers,
             new ParallelOptions
             {
                 CancellationToken = cancellationToken,
@@ -57,6 +62,9 @@ public sealed class ApplicationSchemaInitializer(
                 token.ThrowIfCancellationRequested();
                 await initialize().ConfigureAwait(false);
             }).ConfigureAwait(false);
+        // Additive snapshot tables share trade's namespace. Apply only after its
+        // canonical initializer has completed, avoiding concurrent namespace DDL.
+        await services.GetRequiredService<TomasAI.IFM.Application.Storage.EsDailySnapshot.EsDailySnapshotSchemaDb>().CreateAllAsync().ConfigureAwait(false);
         // PortfolioSchemaDb creates the same financial namespace/tables used
         // by this transactional registration. IF NOT EXISTS is not concurrency
         // control for fresh PostgreSQL namespaces or relation types.

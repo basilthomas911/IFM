@@ -9,6 +9,23 @@ namespace TomasAI.IFM.Application.Backtesting.RunHost.UnitTests;
 
 public sealed class BacktestingChartPublisherTests
 {
+    sealed class CancelFirstChunk(CancellationTokenSource stop):IBacktestingChartProjectionReader
+    {
+        readonly Reader inner=new(1);int calls;
+        public async Task<BacktestingChartProjectionBatch> ReadAsync(BacktestingChartReadContext context,CommittedMarketChartCursor? after,int limit,CancellationToken token)
+        {var batch=await inner.ReadAsync(context,after,limit,token);if(++calls==1)stop.Cancel();return batch;}
+    }
+    [Fact]
+    public async Task Interrupted_chunk_write_leaves_no_partial_final_file_and_can_retry_the_same_page()
+    {
+        using var fixture=new Fixture();using var stop=new CancellationTokenSource();var publisher=fixture.Create(new CancelFirstChunk(stop));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()=>publisher.PollOnceAsync(stop.Token));
+        Assert.Empty(Directory.EnumerateFiles(fixture.Root,"*.json",SearchOption.AllDirectories));
+        Assert.Empty(Directory.EnumerateFiles(fixture.Root,"*.tmp",SearchOption.AllDirectories));
+        Assert.Equal(0,publisher.Metrics.HistoryPointCount);
+        Assert.True(await publisher.PollOnceAsync(default));var snapshot=await publisher.GetAsync();Assert.NotNull(snapshot);
+        Assert.Single(snapshot.Charts["price"].Series.Single().Points);Assert.Equal(1,publisher.Metrics.HistoryPointCount);
+    }
     static readonly DateTimeOffset Start = new(2026, 11, 4, 0, 0, 0, TimeSpan.Zero);
     sealed class Fixture : IDisposable
     {

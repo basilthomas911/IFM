@@ -17,6 +17,10 @@ public interface IReplayApplicationRun
 {
     ReplayEsDataset? InitialDataset => null;
     bool SingleActorQualification => false;
+    string WorkloadProfile => TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.FullProfile;
+    int StartupCausalReceiptLimit => 10_000;
+    DateTimeOffset? IndicatorSeedAsOfUtc=>null;
+    string? IndicatorSeedAvailabilityContract=>null;
     decimal InitialCapitalUsd { get; }
     string AccountAlias { get; }
     int PortfolioId { get; }
@@ -33,6 +37,7 @@ public interface IReplayApplicationRun
     CancellationToken StartupCancellation { get; }
     void VerifyControllerOwnership(string workspace);
     void ConfigureServices(IServiceCollection services, ReplayTimeProvider clock, ReplayCausalBarrier barrier);
+    void ConfigureEffectiveWorkload(IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration configuration) { }
     void ConfigureEndpoints(WebApplication application);
     Task PrepareSourcesAsync(IServiceProvider services, ReplayTimeProvider clock, CancellationToken physicalCancellation);
     Task PrepareCapitalAsync(ReplayApplicationSession session, CancellationToken physicalCancellation);

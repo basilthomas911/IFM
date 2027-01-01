@@ -27,9 +27,6 @@ public sealed class MarketOutlookConsolePublisher(IMarketOutlookSnapshotPublishe
         new BoundedChannelOptions(256) { SingleReader = true, FullMode = BoundedChannelFullMode.DropOldest });
     readonly object noticeGate = new();
     readonly Dictionary<string, (DateOnly Date, string Message)> lastNotices = new(StringComparer.Ordinal);
-    readonly Queue<StatusConsoleLoggedEvent> recentNotices = new();
-    /// <summary>Bounded display history for observers that use HTTP rather than a live console subscription.</summary>
-    public StatusConsoleLoggedEvent[] ReadRecentNotices() { lock(noticeGate) return recentNotices.ToArray(); }
 
     public async ValueTask PublishAsync(MarketOutlookUpdate update, MarketOutlookReadModel snapshot, CancellationToken cancellationToken)
     {
@@ -61,8 +58,6 @@ public sealed class MarketOutlookConsolePublisher(IMarketOutlookSnapshotPublishe
                 StatusConsoleLog = new StatusConsoleLogReadModel(at, 0, source,
                     message)
             };
-            recentNotices.Enqueue(notice);
-            while(recentNotices.Count>256) recentNotices.Dequeue();
             if (replayBinding is null) pending.Writer.TryWrite(notice);
             else replayNotice = notice;
         }

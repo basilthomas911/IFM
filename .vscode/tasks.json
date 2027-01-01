@@ -110,7 +110,7 @@
         "${workspaceFolder}/.vscode/Start-IFMRustDevelopment.ps1"
       ],
       "dependsOn": [
-        "IFM: Prepare API + Rust UI Debug"
+        "IFM: Prepare API + eGui + Rust MarketData Debug"
       ],
       "dependsOrder": "sequence",
       "options": {

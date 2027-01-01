@@ -42,6 +42,7 @@ public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IAct
             return await ResolveAsync(account, fund, portfolio, contract, date, token,currentInput).ConfigureAwait(false);
         }
         _ = EsDailyPublishedBundle.Validate(root, children, date, clock.GetUtcNow().UtcDateTime);
+        var flatten=FlattenAt(calendar,date,children.Select(x=>x.Parameters).OfType<EsDailyStrategyParameterValue>().Select(x=>x.Value));
         var id = new EsDailySessionEntityId(root.Reference.SetId, date, contract, guardParameters.SourceLineage);
         var existing = await sessions.SessionAsync(id, token).ConfigureAwait(false);
         if (p.SingleActorExecution is { Enabled: true })
@@ -55,7 +56,7 @@ public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IAct
             if (existing != null && existing.Activation.Portfolio != Neutral(root.Reference))
                 throw new InvalidOperationException("ES_DAILY.ACTIVE_SESSION_ASSIGNMENT_CHANGED");
             if (existing == null || clock.GetUtcNow().UtcDateTime < existing.Activation.FlattenUtc || paper.SessionDate != null)
-                await paper.EnsureAsync(bundle,id,At(date,new(9,30)),FlattenAt(calendar,date),token);
+                await paper.EnsureAsync(bundle,id,At(date,new(9,30)),flatten,token);
             preparedPermissions.TryAdd(root.Reference,0);
         }
         if (existing is not null)
@@ -89,7 +90,7 @@ public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IAct
                 PriorEligibleSessions = prior.Order().ToArray(), AccountAlias = account, FundId = fund, PortfolioId = portfolio,
                 AssignmentId = assignment.AssignmentId, AssignmentRevision = assignment.Revision,
                 MorningBear = children.Select(v => v.Parameters).OfType<EsDailyStrategyParameterValue>().SingleOrDefault(v => v.Value.Kind == EsDailyStrategyKind.MorningBear)?.Value.MorningBear,
-                CalendarVersion = "ES.Daily.ExchangeCalendar.v1", RthOpenUtc = At(date, new(9, 30)), FlattenUtc = FlattenAt(calendar, date)
+                CalendarVersion = "ES.Daily.ExchangeCalendar.v1", RthOpenUtc = At(date, new(9, 30)), FlattenUtc = flatten
             }
         };
         if (paper != null && currentInput && EsDailyNativeRecovery.IsCurrentSession(date,clock,calendar) && calendar.IsTradingDate(date) && p.SingleActorExecution is not { Enabled: true } &&
@@ -172,7 +173,7 @@ public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IAct
                         ExpectedRevision = history.Revision, ForecastMonth = month, ExpectedSessions = roster,
                         Subject = new(ActorType.Command, CalculateEsDailyGuardCommand.Actor, CalculateEsDailyGuardCommand.Verb, id.HistoryId.Format()) },
                     Activation = new() { SourceEpoch = Identity($"session-source|{id.Format()}"), RthOpenUtc = At(date, new(9, 30)),
-                        FlattenUtc = FlattenAt(calendar, date), CalendarVersion = "ES.Daily.ExchangeCalendar.v1" }
+                        FlattenUtc = FlattenAt(calendar,date,children.Select(x=>x.Parameters).OfType<EsDailyStrategyParameterValue>().Select(x=>x.Value)), CalendarVersion = "ES.Daily.ExchangeCalendar.v1" }
                 }
             };
             var reply = await actors.RequestAsync<BeginEsDailyDeploymentCommand, EsDailyDeploymentId>(request, token).ConfigureAwait(false);
@@ -220,5 +221,13 @@ public sealed class EsDailySessionCoordinator(IParameterSetsApi parameters, IAct
         System.Text.Encoding.UTF8.GetBytes("ES.Daily.Coordinator.v1|" + value)).AsSpan(0, 16));
     static DateTime At(DateOnly date, TimeOnly time) => TimeZoneInfo.ConvertTimeToUtc(date.ToDateTime(time), Eastern);
     public static DateTime FlattenAt(IMarketSessionCalendar calendar, DateOnly date)
-        => At(date, TimeZoneInfo.ConvertTime(calendar.GetSession(date).EndUtc, Eastern).TimeOfDay < new TimeSpan(16, 0, 0) ? new(12, 45) : new(15, 55));
+        => FlattenAt(calendar,date,EsDailyFlattenPolicy.CurrentRegularMinute);
+    public static DateTime FlattenAt(IMarketSessionCalendar calendar,DateOnly date,IEnumerable<EsDailyStrategyParameterSet> strategies)
+        =>FlattenAt(calendar,date,EsDailyFlattenPolicy.RequireRegularMinute(strategies));
+    public static DateTime FlattenAt(IMarketSessionCalendar calendar,DateOnly date,int regularMinute)
+    {
+        var shortened=TimeZoneInfo.ConvertTime(calendar.GetSession(date).EndUtc,Eastern).TimeOfDay<new TimeSpan(16,0,0);
+        var minute=EsDailyFlattenPolicy.Minute(shortened,regularMinute);
+        return At(date,TimeOnly.FromTimeSpan(TimeSpan.FromMinutes(minute)));
+    }
 }

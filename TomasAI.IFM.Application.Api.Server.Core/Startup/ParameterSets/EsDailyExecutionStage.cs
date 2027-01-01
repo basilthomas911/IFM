@@ -23,11 +23,19 @@ public sealed record EsDailyExecutionPlan(string Account, int Portfolio, int Fun
     string Hash, long PublishedEventId, DateOnly FirstSession, string Contract, EsDailyRiskPin[] Policies,
     Guid GrantId, Guid OwnerGeneration, int Book, string FinancialReference)
 {
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EsDailyCapitalPolicy? CapitalPolicy { get; init; }
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? MaximumContracts {get;init;}
     public bool Automatic { get; init; }
     public long ExpectedAssignmentRevision { get; init; }
     public bool CanActivate(EsDailySessionEntityId id, DateTime now, DateTime open, DateTime flatten,
         bool currentInput, bool pinned) =>
-        Automatic && ExpectedAssignmentRevision > 0 && currentInput && !pinned && id.ScopeId == SetId &&
+        currentInput && !pinned && CanBindSession(id,now,open,flatten);
+
+    /// <summary>Financial session identity and lifetime only; no strategy acceptance is inferred.</summary>
+    public bool CanBindSession(EsDailySessionEntityId id,DateTime now,DateTime open,DateTime flatten) =>
+        Automatic && ExpectedAssignmentRevision > 0 && id.ScopeId == SetId &&
         id.Contract == Contract && id.Date >= FirstSession && Contract.Length == 10 &&
         DateOnly.TryParseExact(Contract[2..],"yyyyMMdd",out var expiry) && id.Date <= expiry &&
         now.Kind == DateTimeKind.Utc && open.Kind == DateTimeKind.Utc && flatten.Kind == DateTimeKind.Utc &&
@@ -53,7 +61,7 @@ public sealed record EsDailyExecutionPlan(string Account, int Portfolio, int Fun
     {
         if (SetId != reference.SetId || Version != reference.Version || Hash != reference.PayloadSha256 ||
             root.ParameterSetId != SetId || root.Version != Version || root.AccountAlias != Account ||
-            root.PortfolioId != Portfolio || root.FundId != Fund || root.MaximumContracts != 1 ||
+            root.PortfolioId != Portfolio || root.FundId != Fund || !EsDailyExecutionProfileModel.SupportedContractCap(root) || root.ContractCapitalPolicyVersion!=CapitalPolicy?.Version || root.MaximumContracts!=(MaximumContracts??1) ||
             root.Environment != TomasAI.IFM.Domain.Trade.Shared.BrokerEnvironment.Emulator || root.SingleActorExecution is { Enabled: true } ||
             Policies is not { Length: 4 } || Policies.Select(x => x.Strategy).Distinct().Count() != 4 ||
             Policies.Select(x => x.DeploymentId).Distinct().Count() != 4 || FirstSession == default)

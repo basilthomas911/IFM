@@ -18,7 +18,7 @@ public sealed record EsDailyPublishedPortfolioRiskPolicy(EsDailyExecutionPolicy 
 /// In-memory adapter to the existing pure risk calculations. It has no storage, allocator, broker or remote actor dependency.
 /// The runtime owns this immutable prepared policy instance; no foreign cache is consulted during a submission.
 /// </summary>
-public sealed class EsDailyPortfolioRiskEvaluator : IEsDailyPortfolioRiskEvaluator
+public sealed partial class EsDailyPortfolioRiskEvaluator : IEsDailyPortfolioRiskEvaluator
 {
     readonly Guid grantId, generation;
     readonly string manifest;
@@ -52,9 +52,11 @@ public sealed class EsDailyPortfolioRiskEvaluator : IEsDailyPortfolioRiskEvaluat
     {
         try
         {
+            if (grant.CapitalPolicy is not null && !EsDailySnapshotRiskInputCodec.IsSnapshot(proposal.RiskCalculationInput))
+                return Reject(EsDailyLegacyRouteAdmission.UnsupportedReason);
             if (grant.GrantId != grantId || grant.OwnerGeneration != generation || grant.PolicyHash != manifest ||
                 proposal.PolicyHash != manifest || proposal.PayloadHash != EsDailyExecutionPayloadHash.Compute(proposal) ||
-                proposal.RiskCalculationInput.Length is 0 or > 1_048_576 ||
+                proposal.RiskCalculationInput.Length == 0 || !EsDailySubmissionInputLimits.IsWithinBound(proposal.RiskCalculationInput) ||
                 proposal.EvidenceAtUtc > atUtc || atUtc - proposal.EvidenceAtUtc > TimeSpan.FromSeconds(2))
                 return Reject("PortfolioRiskPreparationMismatch");
             var prepared = policies.Single(value => value.Strategy == proposal.Strategy);
@@ -62,6 +64,7 @@ public sealed class EsDailyPortfolioRiskEvaluator : IEsDailyPortfolioRiskEvaluat
                 grant.DeploymentAuthorities.Select(value => value.DeploymentKey).Distinct().Count() != 4 ||
                 !grant.DeploymentAuthorities.Contains(prepared.Financial))
                 return Reject("PublishedDeploymentGrantMismatch");
+            if(EsDailySnapshotRiskInputCodec.IsSnapshot(proposal.RiskCalculationInput))return CalculateSnapshot(prepared,grant,proposal,atUtc);
             var original = MessagePackSerializer.Deserialize<ExecuteRiskManagementPipelineCommand>(proposal.RiskCalculationInput);
             var composition = OrderCompositionContracts.ReadResult(original.CompositionResult);
             var candidate = composition.Candidate;

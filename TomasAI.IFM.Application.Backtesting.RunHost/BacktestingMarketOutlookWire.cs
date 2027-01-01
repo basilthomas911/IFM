@@ -10,6 +10,8 @@ public static class BacktestingMarketOutlookWire
 {
     static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web) { Converters = { new DecimalTextConverter() } };
     public static JsonElement Serialize(MarketOutlookReadModel value) => JsonSerializer.SerializeToElement(value,Options);
+    public static JsonElement SerializeBollingerHistory(TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesBbSignal.FuturesBbSignalReadModel[] values)
+        => JsonSerializer.SerializeToElement(values,Options);
     sealed class DecimalTextConverter : JsonConverter<decimal>
     {
         public override decimal Read(ref Utf8JsonReader reader,Type type,JsonSerializerOptions options) => throw new NotSupportedException();

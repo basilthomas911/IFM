@@ -5,13 +5,14 @@ using TomasAI.IFM.Domain.MarketData.Shared.ViewModels;
 
 namespace TomasAI.IFM.Application.MarketData.Databento.Resiliency;
 
-/// <summary>Reconciles the three required PostgreSQL roles from the read-only source catalog.</summary>
+/// <summary>Reconciles workload-selected PostgreSQL roles from the read-only source catalog.</summary>
 public sealed class DatabentoContractAuthority(
     IMarketDataServiceStore store,
     ICurrentFuturesContractCatalog sourceCatalog,
     IDatabentoContractRegistrationRegistry registrations,
     TimeProvider timeProvider,
-    ICurrentFuturesContractDiscovery? discovery = null) : IDatabentoContractAuthority, IDisposable
+    ICurrentFuturesContractDiscovery? discovery = null,
+    TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy? workload = null) : IDatabentoContractAuthority, IDisposable
 {
     readonly SemaphoreSlim _reconcileGate = new(1, 1);
 
@@ -29,6 +30,8 @@ public sealed class DatabentoContractAuthority(
         DateOnly valueDate, string changedBy, CancellationToken cancellationToken)
     {
         var persisted = await store.ListAssignmentsAsync(cancellationToken).ConfigureAwait(false);
+        if (workload?.IsEsOnly == true)
+            return await ReconcileEsOnlyAsync(persisted, valueDate, changedBy, cancellationToken).ConfigureAwait(false);
         if (CanReuse(persisted, valueDate))
         {
             var storedEs = await sourceCatalog.GetFuturesContractsBySymbolAsync("ES", cancellationToken).ConfigureAwait(false);
@@ -80,6 +83,43 @@ public sealed class DatabentoContractAuthority(
         FuturesRolloverContractAssignment[] reconciled = [es, front, second];
         PublishRegistrations(reconciled, esSources.Concat(vxSources));
         return reconciled;
+    }
+
+    async Task<IReadOnlyList<FuturesRolloverContractAssignment>> ReconcileEsOnlyAsync(
+        IReadOnlyList<FuturesRolloverContractAssignment> persisted, DateOnly date, string changedBy, CancellationToken token)
+    {
+        // VX assignments remain stored for a later full workload, but neither their
+        // expiry nor their provider metadata may trigger ES-only discovery.
+        var prior = persisted.SingleOrDefault(value => value.ContractRole == DatabentoContractRole.EsQuarterly);
+        var sources = (await sourceCatalog.GetFuturesContractsBySymbolAsync("ES", token).ConfigureAwait(false)).ToArray();
+        var reusable = prior is { RootSymbol: "ES" }
+            && prior.NextRolloverDate > date && prior.LastTradeDate > date
+            && !string.IsNullOrWhiteSpace(prior.ContractId) && !string.IsNullOrWhiteSpace(prior.LocalSymbol);
+        FuturesContractV3ReadModel? source = reusable
+            ? sources.SingleOrDefault(value => value.ContractId == prior!.ContractId && value.IsValid
+                && HasConsistentProviderIdentity(value) && value.LastTradeDate == prior.LastTradeDate
+                && value.LocalSymbol == prior.LocalSymbol)
+            : Eligible(sources, date).FirstOrDefault(value => value.LastTradeDate.Month is 3 or 6 or 9 or 12);
+        if (!reusable && source is null && discovery is not null)
+        {
+            await discovery.EnsureEligibleAsync("ES", date, 1, token).ConfigureAwait(false);
+            sources = (await sourceCatalog.GetFuturesContractsBySymbolAsync("ES", token).ConfigureAwait(false)).ToArray();
+            source = Eligible(sources, date).FirstOrDefault(value => value.LastTradeDate.Month is 3 or 6 or 9 or 12);
+        }
+        if (!reusable && source is null)
+            throw new InvalidOperationException("The ES-only source catalog must contain one eligible quarterly ES contract.");
+        var existing = persisted.ToDictionary(value => value.ContractRole);
+        var next = source is not null
+            ? Copy(DatabentoContractRole.EsQuarterly, source, existing, timeProvider.GetUtcNow().UtcDateTime, changedBy)
+            : prior!;
+        if (reusable) next = next with { NextRolloverDate = prior!.NextRolloverDate };
+        if (!Equivalent(prior, next))
+            next = await store.UpsertAssignmentAsync(next, prior?.RowVersion ?? 0, token).ConfigureAwait(false);
+        else next = prior!;
+        var restored = source is not null && Hash(source) == next.SourceContractHash
+            ? source with { OnTheRun = true, Rollover = true } : ToContract(next, true);
+        registrations.ReplaceFuturesRolloverSet("ES", [restored]);
+        return [next];
     }
 
     /// <summary>Releases the cold-path reconciliation gate.</summary>

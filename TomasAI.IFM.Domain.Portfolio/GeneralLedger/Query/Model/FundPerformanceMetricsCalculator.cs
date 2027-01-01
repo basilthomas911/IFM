@@ -33,7 +33,7 @@ public static class FundPerformanceMetricsCalculator
         foreach (var row in ordered)
         {
             balance += row.Transaction.TransactionKind switch {
-                LedgerTransactionKind.WithdrawalSettled or LedgerTransactionKind.Commission => -Math.Abs(row.Transaction.Amount),
+                LedgerTransactionKind.WithdrawalSettled or LedgerTransactionKind.Commission or LedgerTransactionKind.ModeledExecutionCost => -Math.Abs(row.Transaction.Amount),
                 LedgerTransactionKind.RealizedPnl => row.Transaction.Amount,
                 LedgerTransactionKind.OpeningBalance or LedgerTransactionKind.DepositConfirmed => Math.Abs(row.Transaction.Amount), _ => 0m };
             peak = Math.Max(peak, balance); drawdown = Math.Max(drawdown, peak - balance);

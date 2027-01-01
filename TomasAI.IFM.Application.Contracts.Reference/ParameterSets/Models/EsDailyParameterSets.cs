@@ -75,6 +75,8 @@ public sealed record EsDailyPortfolioParameterSet
     [Key(14)]
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public EsDailySingleActorExecutionProfile? SingleActorExecution { get; init; }
+    [Key(15),System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ContractCapitalPolicyVersion {get;init;}
 }
 
 /// <summary>Immutable typed EsDailyStrategy parameters, published through the reference actor catalog.</summary>
@@ -82,16 +84,26 @@ public sealed record EsDailyPortfolioParameterSet
 [MessagePackFormatter(typeof(TomasAI.IFM.Framework.Serialization.NullableTailArrayFormatter<EsDailyStrategyParameterSet>), 16)]
 public sealed record EsDailyStrategyParameterSet
 {
+    // Authoring profiles are not serialized fields. Published versions retain their exact windows.
+    public const string CurrentEntryWindowProfileVersion = "ES.Daily.EntryWindows.BullFade1330-1500.BearExtension1330-1545.v2";
+    public const string HistoricalSplitEntryWindowProfileVersion = "ES.Daily.EntryWindows.SplitAfternoon.v1";
+
     public static EsDailyStrategyParameterSet Create(EsDailyStrategyKind kind) => new()
     {
         Kind = kind, EntryFraction = kind == EsDailyStrategyKind.MorningBear ? .5m : .25m,
         EntryWindows = kind switch {
             EsDailyStrategyKind.MorningBull or EsDailyStrategyKind.MorningBear => [new(570, 660)],
             EsDailyStrategyKind.AfternoonBullFade => [new(810, 900)],
-            EsDailyStrategyKind.AfternoonBearExtension => [new(810, 900), new(900, 945)],
+            EsDailyStrategyKind.AfternoonBearExtension => [new(810, 945)],
             _ => throw new ArgumentOutOfRangeException(nameof(kind)) },
         MorningBear = kind == EsDailyStrategyKind.MorningBear ? new() : null
     };
+    /// <summary>Explicit cold authoring of the historical split window profile; never a runtime override.</summary>
+    public static EsDailyStrategyParameterSet CreateHistoricalSplit(EsDailyStrategyKind kind)
+        => kind == EsDailyStrategyKind.AfternoonBearExtension
+            ? Create(kind) with { EntryWindows = [new(810, 900), new(900, 945)] }
+            : Create(kind);
+
     [Key(0)] public Guid ParameterSetId { get; init; } = Guid.Empty;
     [Key(1)] public int Version { get; init; } = 0;
     [Key(2)] public int SchemaVersion { get; init; } = 1;
@@ -105,8 +117,8 @@ public sealed record EsDailyStrategyParameterSet
     [Key(10)] public decimal TrailFraction { get; init; } = 1m;
     [Key(11)] public decimal TargetFraction { get; init; } = .5m;
     [Key(12)] public EsDailyWindow[] EntryWindows { get; init; } = [new(570,660)];
-    [Key(13)] public int FlattenMinute { get; init; } = 955;
-    [Key(14)] public int ShortenedFlattenMinute { get; init; } = 765;
+    [Key(13)] public int FlattenMinute { get; init; } = EsDailyFlattenPolicy.CurrentRegularMinute;
+    [Key(14)] public int ShortenedFlattenMinute { get; init; } = EsDailyFlattenPolicy.ShortenedMinute;
     /// <summary>Required when activating trading; absent in unconfigured draft/default previews.</summary>
     [Key(15)] public TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.EsDailyWorkflowPolicyReference? Workflow { get; init; }
     [Key(16)]

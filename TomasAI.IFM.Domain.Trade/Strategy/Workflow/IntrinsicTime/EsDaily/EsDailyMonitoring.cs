@@ -8,44 +8,26 @@ namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily;
 
 public sealed record EsDailyMonitoringFrame(Guid SourceEpoch, string Contract, DateOnly Date, long Ordinal,
     long EventNs, decimal Price, long Size, bool BullExtension = false, int BullDirection = 0,
-    bool BearExtension = false, int BearDirection = 0, bool SourceUnqualified = false);
+    bool BearExtension = false, int BearDirection = 0, bool SourceUnqualified = false)
+{
+ [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+ public EsDailyTrendExtremeField? TrendExtremeField {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+ public long? ObservationAvailableNs {get;init;}
+ [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+ public string? TrendExtremeCoverage {get;init;}
+}
 
 /// <summary>Lossless actual-fill-anchored exits with durable cash high-water marks for the morning short.</summary>
-public static class EsDailyMonitoring
+public static partial class EsDailyMonitoring
 {
     public static EsDailyPositionMonitoring Start(EsDailyEntryEvidence evidence, Guid executionId, decimal fill,
         long fillNs, long firstEligibleOrdinal, decimal approvedDistance, bool verifiedAnchor, DateTime authorizationEndUtc, decimal openingCostsUsd = 0)
     {
-        ArgumentNullException.ThrowIfNull(evidence);
-        var decision = evidence.Decision; var direction = Direction(decision.Policy);
-        var morningBear = decision.Policy == EsDailyPolicyIds.MorningBear;
-        if (morningBear && (decision.MorningBear?.Policy is not { IsResearchedPolicy: true } || openingCostsUsd < 0))
-            throw new ArgumentException("ES_DAILY.MORNING_BEAR_FILL_POLICY_INVALID");
-        if (!decision.Accepted || decision.Id == Guid.Empty || decision.TradeDirection != direction || executionId == Guid.Empty
-            || evidence.SourceEpoch == Guid.Empty || fill <= 0 || fill % .25m != 0 || fillNs < decision.SignalNs
-            || firstEligibleOrdinal <= decision.SignalOrdinal || decision.TrailDistance <= 0 || decision.TrailDistance % .25m != 0
-            || evidence.EntryWindowEndUtc.Kind != DateTimeKind.Utc || evidence.FlattenAtUtc.Kind != DateTimeKind.Utc
-            || authorizationEndUtc.Kind != DateTimeKind.Utc || decision.Threshold <= 0)
-            throw new ArgumentException("ES_DAILY.FILL_EVIDENCE_INVALID");
-        var required = morningBear ? decision.MorningBear!.Policy.TrailingDrawdownUsd / 50m : (decimal)(Math.Ceiling((decision.Threshold - 1e-10) * 4) / 4);
-        if (decision.TrailDistance != required || decision.Policy is EsDailyPolicyIds.BearExtension or EsDailyPolicyIds.MorningBear && decision.Threshold != 15)
-            throw new ArgumentException("ES_DAILY.FROZEN_TRAIL_INVALID");
-        var at = DateTime.UnixEpoch.AddTicks(fillNs / 100);
-        var target = decision.Policy == EsDailyPolicyIds.BearExtension ? fill - 7.5m : decision.SignalTarget;
-        var cash = morningBear ? new EsDailyCashDrawdown(decision.MorningBear!.Policy.TrailingDrawdownUsd, openingCostsUsd, 0) : null;
-        var reason = !verifiedAnchor ? "ENTRY.PROTECTION.HANDOFF_UNVERIFIED"
-            : at >= evidence.EntryWindowEndUtc || at >= evidence.FlattenAtUtc || at >= authorizationEndUtc ? "ENTRY.PROTECTION.LATE_FILL"
-            : !morningBear && (target is null || direction * (target.Value - fill) <= 0) ? "ENTRY.PROTECTION.TARGET_PASSED"
-            : approvedDistance < required ? "ENTRY.PROTECTION.RISK_EXCEEDED"
-            : cash is not null && cash.OpeningCostsUsd >= cash.MaximumUsd ? "PLAN.ES_DAILY.TRAILING_DRAWDOWN" : null;
-        return new()
-        {
-            DecisionId = decision.Id, Policy = decision.Policy, Contract = evidence.SessionId.Contract, Date = evidence.SessionId.Date,
-            SourceEpoch = evidence.SourceEpoch, Direction = direction, ExecutionId = executionId, FillNs = fillNs, FillPrice = fill,
-            TrailDistance = required, Extreme = fill, Stop = cash is null ? fill - direction * required : CashStop(fill, cash), Target = target, CashDrawdown = cash,
-            LastOrdinal = firstEligibleOrdinal - 1, LastNs = fillNs, LastPrice = fill,
-            FlattenUtc = evidence.FlattenAtUtc, ExitReason = reason, ExitNs = reason is null ? null : fillNs
-        };
+        ArgumentNullException.ThrowIfNull(evidence);var decision=evidence.Decision;_=Direction(decision.Policy);
+        if(decision.Policy==EsDailyPolicyIds.MorningBear&&(decision.MorningBear?.Policy is not { IsResearchedPolicy:true }||openingCostsUsd<0))throw new ArgumentException("ES_DAILY.MORNING_BEAR_FILL_POLICY_INVALID");
+        if(!decision.Accepted)throw new ArgumentException("ES_DAILY.FILL_EVIDENCE_INVALID");
+        return Start(new EsDailyFillProtectionInput(decision.Id,decision.Policy,evidence.SessionId.Contract,evidence.SessionId.Date,evidence.SourceEpoch,decision.TradeDirection,decision.SignalOrdinal,decision.SignalNs,decision.Threshold,decision.TrailDistance,decision.SignalTarget,evidence.EntryWindowEndUtc,evidence.FlattenAtUtc,decision.Policy==EsDailyPolicyIds.MorningBear?decision.MorningBear!.Policy.TrailingDrawdownUsd:null){ExitPolicyVersion=decision.MorningBear?.Policy.ExitPolicyVersion},executionId,fill,fillNs,firstEligibleOrdinal,approvedDistance,verifiedAnchor,authorizationEndUtc,openingCostsUsd);
     }
 
     public static EsDailyPositionMonitoring Observe(EsDailyPositionMonitoring state, EsDailyMonitoringFrame frame)
@@ -53,18 +35,35 @@ public static class EsDailyMonitoring
         Validate(state);
         var original = (frame.SourceEpoch, frame.Contract, frame.Date, frame.Ordinal, frame.EventNs, frame.Price, frame.Size,
             frame.BullExtension, frame.BullDirection, frame.BearExtension, frame.BearDirection);
-        var hash = Convert.ToHexStringLower(SHA256.HashData(frame.SourceUnqualified
-            ? MessagePackSerializer.Serialize((original, true)) : MessagePackSerializer.Serialize(original)));
+        var hash = Convert.ToHexStringLower(SHA256.HashData(frame.TrendExtremeField is not null||frame.ObservationAvailableNs is not null||frame.TrendExtremeCoverage is not null
+            ? MessagePackSerializer.Serialize((original,frame.SourceUnqualified,frame.TrendExtremeField,frame.ObservationAvailableNs,frame.TrendExtremeCoverage))
+            : frame.SourceUnqualified? MessagePackSerializer.Serialize((original, true)) : MessagePackSerializer.Serialize(original)));
+        return ObserveCore(state, frame, hash, true);
+    }
+
+    /// <summary>Ordered, immutable RAM-owner delivery. The source owner proves exactly-once
+    /// sequencing, so no serialization or content hash is needed for ordinary observations.
+    /// Legacy journal delivery retains its hash-based duplicate verification above.</summary>
+    public static EsDailyPositionMonitoring ObserveOwned(EsDailyPositionMonitoring state, EsDailyMonitoringFrame frame)
+    {
+        Validate(state);
+        if (frame.Ordinal == state.LastOrdinal)
+            throw new InvalidDataException("ES_DAILY.MONITOR_OWNED_DUPLICATE");
+        return ObserveCore(state, frame, string.Empty, false);
+    }
+
+    static EsDailyPositionMonitoring ObserveCore(EsDailyPositionMonitoring state, EsDailyMonitoringFrame frame, string hash, bool verifyDuplicate)
+    {
         if (frame.Ordinal == state.LastOrdinal)
         {
-            if (state.LastFrameHash != hash) throw new InvalidDataException("ES_DAILY.MONITOR_CONFLICTING_DUPLICATE");
+            if (!verifyDuplicate || state.LastFrameHash != hash) throw new InvalidDataException("ES_DAILY.MONITOR_CONFLICTING_DUPLICATE");
             return state;
         }
         if (frame.SourceEpoch != state.SourceEpoch || frame.Contract != state.Contract || frame.Date != state.Date
             || frame.Ordinal != state.LastOrdinal + 1 || frame.EventNs < state.FillNs || frame.EventNs < state.LastNs
             || frame.Price <= 0 || frame.Price % .25m != 0 || frame.Size <= 0)
             return Protect(state, "ENTRY.PROTECTION.HANDOFF_UNVERIFIED", frame.EventNs);
-        if (frame.SourceUnqualified)
+        if (frame.SourceUnqualified&&!EsDailyExitPolicyVersions.IsMorningBullDual(state.ExitPolicyVersion))
             return state with
             {
                 LastOrdinal = frame.Ordinal, LastNs = frame.EventNs, LastPrice = frame.Price, LastFrameHash = hash,
@@ -72,6 +71,7 @@ public static class EsDailyMonitoring
                 ExitOrdinal = state.ExitReason is null ? frame.Ordinal : state.ExitOrdinal,
                 ExitNs = state.ExitReason is null ? frame.EventNs : state.ExitNs
             };
+        if(EsDailyExitPolicyVersions.IsMorningBullDual(state.ExitPolicyVersion))return ObserveDual(state,frame,hash);
         var extreme = state.Direction > 0 ? Math.Max(state.Extreme, frame.Price) : Math.Min(state.Extreme, frame.Price);
         var cash = state.CashDrawdown is { } prior
             ? prior with { PeakMarkedPnl = Math.Max(prior.PeakMarkedPnl, (state.FillPrice - frame.Price) * 50m - prior.OpeningCostsUsd) }
@@ -115,17 +115,21 @@ public static class EsDailyMonitoring
     public static void Validate(EsDailyPositionMonitoring state)
     {
         ArgumentNullException.ThrowIfNull(state);
+        if (state.SourceAvailabilityBasis is not null && state.SourceAvailabilityBasis!=EsDailyExitPolicyVersions.PreparedSourceAvailability)
+            throw new InvalidDataException("ES_DAILY.MONITOR_SOURCE_KIND_INVALID");
         if (state.Direction != Direction(state.Policy) || state.DecisionId == Guid.Empty || state.ExecutionId == Guid.Empty
             || state.SourceEpoch == Guid.Empty || state.FillNs <= 0 || state.FillPrice <= 0 || state.TrailDistance <= 0
             || state.TrailDistance % .25m != 0 || state.LastOrdinal < 0 || state.FlattenUtc.Kind != DateTimeKind.Utc
-            || state.Direction * (state.Extreme - state.FillPrice) < 0 || state.Stop != (state.CashDrawdown is { } cash ? CashStop(state.FillPrice, cash) : state.Extreme - state.Direction * state.TrailDistance))
+            || state.Direction * (state.Extreme - state.FillPrice) < 0 || state.Stop != (state.MorningBullDualStop is{Activated:true,ActiveStop:{} selectedStop}?selectedStop:state.CashDrawdown is { } cash ? CashStop(state.FillPrice, cash) : state.Extreme - state.Direction * state.TrailDistance))
             throw new InvalidDataException("ES_DAILY.MONITOR_CHECKPOINT_INVALID");
         if (state.Policy == EsDailyPolicyIds.MorningBear
-            ? state.CashDrawdown is not { MaximumUsd: 2000m, OpeningCostsUsd: >= 0, PeakMarkedPnl: >= 0 } c
-                || state.TrailDistance != 40m || state.Target is not null
+            ? state.CashDrawdown is not { OpeningCostsUsd: >= 0, PeakMarkedPnl: >= 0 } c
+                || c.MaximumUsd!=(state.ExitPolicyVersion==EsDailyExitPolicyVersions.MorningBear1750?1750m:2000m)
+                || state.TrailDistance != c.MaximumUsd/50m || state.Target is not null
                 || c.PeakMarkedPnl != Math.Max(0, (state.FillPrice - state.Extreme) * 50m - c.OpeningCostsUsd)
             : state.CashDrawdown is not null)
             throw new InvalidDataException("ES_DAILY.CASH_DRAWDOWN_CHECKPOINT_INVALID");
+        ValidateSelected(state);
     }
     static decimal CashStop(decimal fill, EsDailyCashDrawdown cash)
         => fill + (cash.MaximumUsd - cash.OpeningCostsUsd - cash.PeakMarkedPnl) / 50m;
@@ -134,3 +138,4 @@ public static class EsDailyMonitoring
     static int Direction(string policy) => policy switch
     { EsDailyPolicyIds.Morning => 1, EsDailyPolicyIds.MorningBear or EsDailyPolicyIds.BullFade or EsDailyPolicyIds.BearExtension => -1, _ => throw new ArgumentException("ES_DAILY.MONITOR_POLICY_UNKNOWN") };
 }
+

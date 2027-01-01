@@ -1,0 +1,512 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>TomasAI.IFM.Framework.Storage</AssemblyName>
+    <OutputPath>../../.artifacts/w10a/overlays/StorageInfraV2/</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../TomasAI.IFM.Framework.Storage/**/*.cs" Exclude="../../TomasAI.IFM.Framework.Storage/obj/**;../../TomasAI.IFM.Framework.Storage/bin/**;../../TomasAI.IFM.Framework.Storage/Exceptions/**;../../TomasAI.IFM.Framework.Storage/Postgres/PostgresTelemetry.cs;../../TomasAI.IFM.Framework.Storage/Postgres/PostgresObjectDataRepositoryProvider.cs;../../TomasAI.IFM.Framework.Storage/Postgres/PostgresObjectDataRepositoryConnection.cs" />
+    <Using Include="TomasAI.IFM.Shared.Storage" />
+    <ProjectReference Include="../../TomasAI.IFM.Application.Backtesting.CaseAccess/TomasAI.IFM.Application.Backtesting.CaseAccess.csproj" />
+    <Reference Include="Azure.Core" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Azure.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Azure.Storage.Blobs" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Azure.Storage.Blobs.dll</HintPath>
+    </Reference>
+    <Reference Include="Azure.Storage.Common" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Azure.Storage.Common.dll</HintPath>
+    </Reference>
+    <Reference Include="FluentAssertions" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/FluentAssertions.dll</HintPath>
+    </Reference>
+    <Reference Include="FluentValidation" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/FluentValidation.dll</HintPath>
+    </Reference>
+    <Reference Include="Hazelcast.Net.Caching" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Hazelcast.Net.Caching.dll</HintPath>
+    </Reference>
+    <Reference Include="Hazelcast.Net.DependencyInjection" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Hazelcast.Net.DependencyInjection.dll</HintPath>
+    </Reference>
+    <Reference Include="Hazelcast.Net" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Hazelcast.Net.dll</HintPath>
+    </Reference>
+    <Reference Include="K4os.Compression.LZ4" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/K4os.Compression.LZ4.dll</HintPath>
+    </Reference>
+    <Reference Include="MathNet.Numerics" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/MathNet.Numerics.dll</HintPath>
+    </Reference>
+    <Reference Include="MessagePack.Annotations" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/MessagePack.Annotations.dll</HintPath>
+    </Reference>
+    <Reference Include="MessagePack" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/MessagePack.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNetCore.Authentication.Negotiate" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.AspNetCore.Authentication.Negotiate.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.AspNetCore.OpenApi" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.AspNetCore.OpenApi.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Bcl.Cryptography" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.Bcl.Cryptography.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Data.SqlClient" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.Data.SqlClient.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Data.SqlClient.Extensions.Abstractions" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.Data.SqlClient.Extensions.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Data.SqlClient.Internal.Logging" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.Data.SqlClient.Internal.Logging.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyModel" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.Extensions.DependencyModel.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Identity.Client" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.Identity.Client.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Identity.Client.Extensions.Msal" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.Identity.Client.Extensions.Msal.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IdentityModel.Abstractions" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.IdentityModel.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IdentityModel.JsonWebTokens" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.IdentityModel.JsonWebTokens.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IdentityModel.Logging" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.IdentityModel.Logging.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IdentityModel.Protocols" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.IdentityModel.Protocols.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.IdentityModel.Protocols.OpenIdConnect.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.IdentityModel.Tokens" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.IdentityModel.Tokens.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.NET.StringTools" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.NET.StringTools.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.OpenApi" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.OpenApi.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.SqlServer.Server" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Microsoft.SqlServer.Server.dll</HintPath>
+    </Reference>
+    <Reference Include="Namotion.Reflection" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Namotion.Reflection.dll</HintPath>
+    </Reference>
+    <Reference Include="NATS.Client.Abstractions" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NATS.Client.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="NATS.Client.Core" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NATS.Client.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="NATS.Client.Hosting" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NATS.Client.Hosting.dll</HintPath>
+    </Reference>
+    <Reference Include="NATS.Client.JetStream" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NATS.Client.JetStream.dll</HintPath>
+    </Reference>
+    <Reference Include="NATS.Client.KeyValueStore" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NATS.Client.KeyValueStore.dll</HintPath>
+    </Reference>
+    <Reference Include="NATS.Client.ObjectStore" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NATS.Client.ObjectStore.dll</HintPath>
+    </Reference>
+    <Reference Include="NATS.Client.Serializers.Json" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NATS.Client.Serializers.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="NATS.Client.Services" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NATS.Client.Services.dll</HintPath>
+    </Reference>
+    <Reference Include="NATS.Client.Simplified" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NATS.Client.Simplified.dll</HintPath>
+    </Reference>
+    <Reference Include="NATS.Extensions.Microsoft.DependencyInjection" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NATS.Extensions.Microsoft.DependencyInjection.dll</HintPath>
+    </Reference>
+    <Reference Include="NATS.Net" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NATS.Net.dll</HintPath>
+    </Reference>
+    <Reference Include="NATS.NKeys" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NATS.NKeys.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json.Bson" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Newtonsoft.Json.Bson.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Newtonsoft.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="NJsonSchema.Annotations" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NJsonSchema.Annotations.dll</HintPath>
+    </Reference>
+    <Reference Include="NJsonSchema" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NJsonSchema.dll</HintPath>
+    </Reference>
+    <Reference Include="NJsonSchema.NewtonsoftJson" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NJsonSchema.NewtonsoftJson.dll</HintPath>
+    </Reference>
+    <Reference Include="NJsonSchema.Yaml" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NJsonSchema.Yaml.dll</HintPath>
+    </Reference>
+    <Reference Include="Npgsql" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Npgsql.dll</HintPath>
+    </Reference>
+    <Reference Include="NSwag.Annotations" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NSwag.Annotations.dll</HintPath>
+    </Reference>
+    <Reference Include="NSwag.AspNetCore" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NSwag.AspNetCore.dll</HintPath>
+    </Reference>
+    <Reference Include="NSwag.Core" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NSwag.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="NSwag.Core.Yaml" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NSwag.Core.Yaml.dll</HintPath>
+    </Reference>
+    <Reference Include="NSwag.Generation.AspNetCore" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NSwag.Generation.AspNetCore.dll</HintPath>
+    </Reference>
+    <Reference Include="NSwag.Generation" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/NSwag.Generation.dll</HintPath>
+    </Reference>
+    <Reference Include="OpenTelemetry.Api" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/OpenTelemetry.Api.dll</HintPath>
+    </Reference>
+    <Reference Include="OpenTelemetry.Api.ProviderBuilderExtensions" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/OpenTelemetry.Api.ProviderBuilderExtensions.dll</HintPath>
+    </Reference>
+    <Reference Include="OpenTelemetry" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/OpenTelemetry.dll</HintPath>
+    </Reference>
+    <Reference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/OpenTelemetry.Exporter.OpenTelemetryProtocol.dll</HintPath>
+    </Reference>
+    <Reference Include="OpenTelemetry.Extensions.Hosting" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/OpenTelemetry.Extensions.Hosting.dll</HintPath>
+    </Reference>
+    <Reference Include="Quartz" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Quartz.dll</HintPath>
+    </Reference>
+    <Reference Include="ScyllaDB" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/ScyllaDB.dll</HintPath>
+    </Reference>
+    <Reference Include="Serilog.AspNetCore" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Serilog.AspNetCore.dll</HintPath>
+    </Reference>
+    <Reference Include="Serilog" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Serilog.dll</HintPath>
+    </Reference>
+    <Reference Include="Serilog.Extensions.Hosting" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Serilog.Extensions.Hosting.dll</HintPath>
+    </Reference>
+    <Reference Include="Serilog.Extensions.Logging" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Serilog.Extensions.Logging.dll</HintPath>
+    </Reference>
+    <Reference Include="Serilog.Formatting.Compact" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Serilog.Formatting.Compact.dll</HintPath>
+    </Reference>
+    <Reference Include="Serilog.Settings.Configuration" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Serilog.Settings.Configuration.dll</HintPath>
+    </Reference>
+    <Reference Include="Serilog.Sinks.Async" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Serilog.Sinks.Async.dll</HintPath>
+    </Reference>
+    <Reference Include="Serilog.Sinks.Console" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Serilog.Sinks.Console.dll</HintPath>
+    </Reference>
+    <Reference Include="Serilog.Sinks.Debug" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Serilog.Sinks.Debug.dll</HintPath>
+    </Reference>
+    <Reference Include="Serilog.Sinks.File" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Serilog.Sinks.File.dll</HintPath>
+    </Reference>
+    <Reference Include="Serilog.Sinks.Http" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Serilog.Sinks.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="ServiceStack.Text" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/ServiceStack.Text.dll</HintPath>
+    </Reference>
+    <Reference Include="SimpleInjector" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/SimpleInjector.dll</HintPath>
+    </Reference>
+    <Reference Include="SimpleInjector.Integration.AspNetCore" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/SimpleInjector.Integration.AspNetCore.dll</HintPath>
+    </Reference>
+    <Reference Include="SimpleInjector.Integration.GenericHost" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/SimpleInjector.Integration.GenericHost.dll</HintPath>
+    </Reference>
+    <Reference Include="SimpleInjector.Integration.ServiceCollection" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/SimpleInjector.Integration.ServiceCollection.dll</HintPath>
+    </Reference>
+    <Reference Include="Swashbuckle.AspNetCore.Annotations" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Swashbuckle.AspNetCore.Annotations.dll</HintPath>
+    </Reference>
+    <Reference Include="Swashbuckle.AspNetCore.Swagger" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Swashbuckle.AspNetCore.Swagger.dll</HintPath>
+    </Reference>
+    <Reference Include="Swashbuckle.AspNetCore.SwaggerGen" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Swashbuckle.AspNetCore.SwaggerGen.dll</HintPath>
+    </Reference>
+    <Reference Include="Swashbuckle.AspNetCore.SwaggerUI" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/Swashbuckle.AspNetCore.SwaggerUI.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ClientModel" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/System.ClientModel.dll</HintPath>
+    </Reference>
+    <Reference Include="System.CodeDom" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/System.CodeDom.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Configuration.ConfigurationManager" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/System.Configuration.ConfigurationManager.dll</HintPath>
+    </Reference>
+    <Reference Include="System.DirectoryServices.Protocols" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/System.DirectoryServices.Protocols.dll</HintPath>
+    </Reference>
+    <Reference Include="System.IdentityModel.Tokens.Jwt" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/System.IdentityModel.Tokens.Jwt.dll</HintPath>
+    </Reference>
+    <Reference Include="System.IO.Hashing" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/System.IO.Hashing.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Management" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/System.Management.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Memory.Data" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/System.Memory.Data.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Net.Http.Formatting" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/System.Net.Http.Formatting.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.Caching" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/System.Runtime.Caching.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Security.Cryptography.ProtectedData" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/System.Security.Cryptography.ProtectedData.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Actor" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Actor.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Api.Nats.Client" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Api.Nats.Client.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Api.Server.Core" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Api.Server.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Backtesting.Control" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Backtesting.Control.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Backtesting" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Backtesting.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Backtesting.RunHost" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Backtesting.RunHost.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Backtesting.Worker" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Backtesting.Worker.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.CommandPipeline" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.CommandPipeline.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Contracts.Application" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Contracts.Application.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Contracts.BrokerAccount" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Contracts.BrokerAccount.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Contracts.MarketData.Analytics" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Contracts.MarketData.Analytics.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Contracts.MarketData" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Contracts.MarketData.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Contracts.MarketData.Feed" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Contracts.MarketData.Feed.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Contracts.Portfolio" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Contracts.Portfolio.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Contracts.Reference" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Contracts.Reference.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Contracts.Strategy" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Contracts.Strategy.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Contracts.Supervisor" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Contracts.Supervisor.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Contracts.SystemAdmin" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Contracts.SystemAdmin.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Contracts.Trade" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Contracts.Trade.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.EventModelActor" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.EventModelActor.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.EventProjector" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.EventProjector.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.EventServices" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.EventServices.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.EventSourcing" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.EventSourcing.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.EventSourcing.Persistence" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.EventSourcing.Persistence.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.EventSourcing.Projections" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.EventSourcing.Projections.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.HostLifecycle" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.HostLifecycle.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Identity" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Identity.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.MarketData" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.MarketData.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.MarketData.Host.Worker" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.MarketData.Host.Worker.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.MarketData.Rust" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.MarketData.Rust.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.OptionPricing" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.OptionPricing.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.ScheduledTask.Shared" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.ScheduledTask.Shared.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Serialization" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Serialization.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.ServerManager.Contracts" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.ServerManager.Contracts.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Storage.Composition" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Storage.Composition.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Storage" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Storage.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.Strategy" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.Strategy.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.SystemAdmin" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.SystemAdmin.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Application.TradeBroker" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Application.TradeBroker.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Domain.Application.Actor" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Domain.Application.Actor.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Domain.BrokerAccount" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Domain.BrokerAccount.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Domain.MarketData.Analytics" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Domain.MarketData.Analytics.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Domain.MarketData" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Domain.MarketData.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Domain.MarketData.Feed" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Domain.MarketData.Feed.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Domain.MarketData.Securities" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Domain.MarketData.Securities.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Domain.Portfolio" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Domain.Portfolio.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Domain.Reference" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Domain.Reference.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Domain.Supervisor" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Domain.Supervisor.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Domain.SystemAdmin.Backtesting" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Domain.SystemAdmin.Backtesting.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Domain.SystemAdmin" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Domain.SystemAdmin.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Domain.Trade" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Domain.Trade.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Framework.Caching" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.Caching.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Framework.MarketData.DataBento" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.MarketData.DataBento.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Framework.MarketData" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.MarketData.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Framework.MarketData.FinancialModelingPrep" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.MarketData.FinancialModelingPrep.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Framework.Messaging" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.Messaging.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Framework.Messaging.Nats" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.Messaging.Nats.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Framework.OptionPricer" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.OptionPricer.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Framework.SequenceId" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.SequenceId.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Framework.SequenceId.Postgres" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.SequenceId.Postgres.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Framework.Serialization" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.Serialization.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Framework.Storage.Azure" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.Storage.Azure.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Framework.Telemetry" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.Telemetry.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Framework.TradeBroker" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.TradeBroker.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Framework.TradeBroker.InteractiveBrokers.Emulator.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Service.StatusConsole" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Service.StatusConsole.dll</HintPath>
+    </Reference>
+    <Reference Include="TomasAI.IFM.Shared" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/TomasAI.IFM.Shared.dll</HintPath>
+    </Reference>
+    <Reference Include="YamlDotNet" Condition="'$(UseSnapshotContracts)' != 'true'">
+      <HintPath>$(MSBuildThisFileDirectory)../../TomasAI.IFM.Application.Backtesting.RunHost/bin/Debug/net11.0/YamlDotNet.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseSnapshotContracts)' == 'true'">
+    <ProjectReference Include="../../TomasAI.IFM.Shared.Contracts/TomasAI.IFM.Shared.Contracts.csproj" />
+    <ProjectReference Include="../../TomasAI.IFM.Framework.Serialization/TomasAI.IFM.Framework.Serialization.csproj" />
+    <PackageReference Include="ScyllaDBCSharpDriver" Version="3.22.0.4" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.0.2" />
+    <PackageReference Include="Npgsql" Version="10.0.3" />
+    <InternalsVisibleTo Include="TomasAI.IFM.Framework.Storage.UnitTests" />
+  </ItemGroup>
+</Project>

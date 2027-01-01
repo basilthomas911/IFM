@@ -32,4 +32,14 @@ public sealed record EsDailyExecutionProposal
     /// <summary>Bounded frozen calculation input; the Portfolio-owned evaluator supplies authority and published policy.</summary>
     [Key(20)] public byte[] RiskCalculationInput { get; init; } = [];
     [Key(21)] public EsDailyExecutionRiskEvidence? CalculatedRiskEvidence { get; init; }
+    /// <summary>Actual latched close-owner decision; absent on legacy/opening proposals.</summary>
+    [Key(22)] public EsDailyExecutionExitEvidence? ExitEvidence { get; init; }
 }
+
+[MessagePackObject]
+/// <summary>Original owner decision time and contiguous monitor-delivery ordinal.
+/// This ordinal is not the original archive/source coordinate; clock/fill-only decisions leave it null.</summary>
+public sealed record EsDailyExecutionExitEvidence(
+    [property: Key(0)] string Reason,
+    [property: Key(1)] long ObservedNs,
+    [property: Key(2)] long? SourceOrdinal);

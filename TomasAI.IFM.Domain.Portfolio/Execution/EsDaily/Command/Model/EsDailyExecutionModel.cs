@@ -14,7 +14,7 @@ public static class EsDailyExecutionModel
         if (next is null || next.GrantId == Guid.Empty || next.CommittedEventId <= 0 || next.GrantRevision <= 0 ||
             next.PortfolioId <= 0 || next.FundId <= 0 || next.AuthorityEpoch <= 0 || next.PolicyHash.Length != 64 ||
             string.IsNullOrWhiteSpace(next.AccountAlias) || !next.ExactContract.StartsWith("ES", StringComparison.Ordinal) ||
-            next.Envelope.GrossContracts != 1 || next.Envelope.PositionSlots != 1 || next.MaximumConsumedIntents <= 0 ||
+            !EsDailyQuantityModel.ValidGrant(next) || next.MaximumConsumedIntents <= 0 ||
             next.AvailableCash < 0 || next.InitialAccountCash <= 0 || next.AvailableCash > next.InitialAccountCash ||
             next.OwnerGeneration != command.OwnerGeneration || next.OwnerGeneration == Guid.Empty ||
             next.Lane != command.EntityId.Format() || next.ValidUntilUtc <= now || next.ValidUntilUtc.Kind != DateTimeKind.Utc ||
@@ -48,7 +48,7 @@ public static class EsDailyExecutionModel
                 FinancialCanonicalHash.Compute(state.Grant) != FinancialCanonicalHash.Compute(evidence.Grant)) ||
             !evidence.Exposure.CoverageComplete || evidence.Exposure.BrokerOwnerEpoch != evidence.BrokerOwnerEpoch ||
             evidence.Exposure.ObservedAtUtc != evidence.CapturedAtUtc || evidence.Exposure.SnapshotRevision != evidence.BrokerCommitRevision ||
-            evidence.Exposure.SignedPosition is < -1 or > 1 || evidence.Exposure.ConfirmedCash < 0 ||
+            evidence.Exposure.SignedPosition != 0 && !EsDailyQuantityModel.ValidQuantity(evidence.Grant, evidence.Exposure.SignedPosition) || evidence.Exposure.ConfirmedCash < 0 ||
             evidence.Exposure.SignedPosition != 0 && (evidence.Exposure.TradeId <= 0 || evidence.Exposure.PositionGeneration == Guid.Empty ||
                 evidence.Exposure.Contract != evidence.Grant.ExactContract) || evidence.Intents.Length > evidence.Grant.MaximumConsumedIntents ||
             evidence.Intents.Select(x => x.IntentId).Distinct().Count() != evidence.Intents.Length ||
@@ -62,7 +62,7 @@ public static class EsDailyExecutionModel
                 item.PayloadHash.Length != 64 || !Enum.IsDefined(item.Origin) ||
                 item.HasOriginalPayloadHash && state.Consumed.TryGetValue(item.ConsumptionKey, out var hash) && hash != item.PayloadHash ||
                 item.PendingHold is { } hold && (hold.IntentId != item.IntentId || hold.ConsumptionKey != item.ConsumptionKey ||
-                    hold.PayloadHash != item.PayloadHash || hold.SignedQuantity is not (-1 or 1) || hold.OrderId <= 0 || hold.TradeId <= 0 ||
+                    hold.PayloadHash != item.PayloadHash || !EsDailyQuantityModel.ValidQuantity(evidence.Grant, hold.SignedQuantity) || hold.OrderId <= 0 || hold.TradeId <= 0 ||
                     hold.DecisionId == Guid.Empty || hold.Disposition != EsDailySubmissionDisposition.Accepted || !item.HasOriginalPayloadHash) ||
                 item.Origin == EsDailyRecoveredIntentOrigin.AbsentUnderCompleteFence && !state.Holds.ContainsKey(item.IntentId))
                 return Reject("RecoveryIdentityConflict");
@@ -91,7 +91,7 @@ public static class EsDailyExecutionModel
             !grant.Lane.EndsWith("/ES/Daily", StringComparison.Ordinal) ||
             grant.Lane != command.EntityId.Format() || command.BrokerOwnerEpoch <= 0 || command.RecoveryCommitRevision <= 0 ||
             command.BrokerOwnerEpoch < state.BrokerOwnerEpoch || state.Holds.Count != 0 || grant.AvailableCash < 0 || grant.InitialAccountCash <= 0 ||
-            grant.AvailableCash > grant.InitialAccountCash || grant.Envelope.GrossContracts != 1 || grant.Envelope.PositionSlots != 1)
+            grant.AvailableCash > grant.InitialAccountCash || !EsDailyQuantityModel.ValidGrant(grant))
             return Reject("GrantOrRecoveryNotReady");
         if (state.Exposure is { SignedPosition: not 0 } && state.Grant?.GrantId != grant.GrantId)
             return Reject("ExistingPositionGrantCannotBeReplaced");
@@ -115,12 +115,14 @@ public static class EsDailyExecutionModel
         if (proposal is null || proposal.IntentId == Guid.Empty || proposal.DecisionId == Guid.Empty ||
             string.IsNullOrWhiteSpace(proposal.ConsumptionKey) || proposal.ConsumptionKey.Length > 512 ||
             !Enum.IsDefined(proposal.Strategy) || proposal.RootSymbol != "ES" || proposal.Horizon != "Daily" ||
-            proposal.Contract != grant.ExactContract || proposal.SignedQuantity is not (-1 or 1) ||
+            proposal.Contract != grant.ExactContract || !EsDailyQuantityModel.ValidQuantity(grant, proposal.SignedQuantity) ||
             proposal.LimitPrice <= 0 || proposal.LimitPrice % .25m != 0 || proposal.PolicyHash != grant.PolicyHash ||
             proposal.BrokerOwnerEpoch != state.BrokerOwnerEpoch || proposal.SnapshotRevision <= 0 ||
             proposal.EvidenceAtUtc.Kind != DateTimeKind.Utc || proposal.EvidenceAtUtc > now ||
             now - proposal.EvidenceAtUtc > maximumEvidenceAge || proposal.ValidUntilUtc.Kind != DateTimeKind.Utc ||
-            proposal.ValidUntilUtc <= now || proposal.PayloadHash.Length != 64 || proposal.SourceOrdinal <= 0)
+            proposal.ValidUntilUtc <= now || proposal.PayloadHash.Length != 64 || proposal.SourceOrdinal <= 0 ||
+            proposal.ExitEvidence is{} exit && (!closing || exit.Reason is not {Length:>0 and <=128} || exit.ObservedNs<=0 ||
+                exit.SourceOrdinal is <=0 || exit.SourceOrdinal>proposal.SourceOrdinal || exit.ObservedNs>checked((now.Ticks-DateTime.UnixEpoch.Ticks)*100)))
             return Reject("InvalidOrStaleEvidence");
         if (state.Consumed.ContainsKey(proposal.ConsumptionKey) || state.Holds.ContainsKey(proposal.IntentId))
             return Reject("ConsumedIntent");
@@ -132,18 +134,21 @@ public static class EsDailyExecutionModel
             now - exposure.ObservedAtUtc > maximumEvidenceAge) return Reject("ExposureNotReady");
         if (closing)
         {
-            if (exposure.SignedPosition != -proposal.SignedQuantity || exposure.TradeId != proposal.ExistingTradeId ||
+            if (!EsDailyQuantityModel.Reduces(exposure.SignedPosition, proposal.SignedQuantity) || exposure.TradeId != proposal.ExistingTradeId ||
                 exposure.PositionGeneration != proposal.PositionGeneration ||
                 exposure.Contract != proposal.Contract) return Reject("ClosingPositionMismatch");
         }
         else
         {
-            if (proposal.SignedQuantity != (proposal.Strategy == EsDailyExecutionPolicy.MorningBull ? 1 : -1))
+            if (Math.Sign(proposal.SignedQuantity) != (proposal.Strategy == EsDailyExecutionPolicy.MorningBull ? 1 : -1))
                 return Reject("StrategyDirectionMismatch");
             if (exposure.SignedPosition != 0 || proposal.ExistingTradeId != 0) return Reject("OneContractCapacityExceeded");
             var value = proposal.Requirements;
             var cashHeadroom = grant.AvailableCash + Math.Min(0, exposure.ConfirmedCash - grant.InitialAccountCash);
-            if (value.GrossContracts != 1 || value.PositionSlots != 1 || value.Currency != "USD" ||
+            if (value.GrossContracts != Math.Abs(proposal.SignedQuantity) || value.GrossContracts > grant.Envelope.GrossContracts || value.PositionSlots != 1 || value.Currency != "USD" ||
+                grant.CapitalPolicy is { } capital && CapacityAdmissionModel.Funding(value) < value.GrossContracts *
+                    (Math.Max(capital.AllocationPerContract, capital.InitialMarginPerContract) + EsDailyQuantityModel.Target(capital) +
+                     2m * (capital.CommissionPerSide + capital.SlippagePerSide)) ||
                 value.LossCharge < 0 || value.MarginRequirement < 0 ||
                 value.LossCharge > grant.Envelope.LossCharge || value.MarginRequirement > grant.Envelope.MarginRequirement ||
                 // The owning risk evaluator values futures at the frozen quote midpoint.
@@ -212,7 +217,7 @@ public static class EsDailyExecutionModel
         var evidence = command.Evidence;
         if (evidence is null || !evidence.CoverageComplete || evidence.BrokerOwnerEpoch != state.BrokerOwnerEpoch ||
             !EsDailyExposureAdvance.IsValid(state.Exposure, evidence) || evidence.ObservedAtUtc.Kind != DateTimeKind.Utc ||
-            evidence.ObservedAtUtc > now || evidence.SignedPosition is < -1 or > 1 || evidence.ConfirmedCash < 0 ||
+            evidence.ObservedAtUtc > now || evidence.SignedPosition != 0 && !EsDailyQuantityModel.ValidQuantity(state.Grant, evidence.SignedPosition) || evidence.ConfirmedCash < 0 ||
             evidence.CoveredSubmissionIds.Length > 4096 || evidence.CoveredSubmissionIds.Distinct().Count() != evidence.CoveredSubmissionIds.Length ||
             evidence.CoveredSubmissionIds.Any(id => id == Guid.Empty) ||
             evidence.SignedPosition != 0 && (evidence.TradeId <= 0 || evidence.PositionGeneration == Guid.Empty || evidence.Contract != state.Grant?.ExactContract))
@@ -223,7 +228,8 @@ public static class EsDailyExecutionModel
             // A flat account snapshot alone cannot prove that an accepted/unknown opening is no longer working.
             // Non-fill resolution requires the complete, old-owner-fenced recovery command instead.
             if (!hold.IsClosing && (evidence.SignedPosition != hold.SignedQuantity || evidence.TradeId != hold.TradeId) ||
-                hold.IsClosing && evidence.SignedPosition != 0)
+                hold.IsClosing && (state.Exposure is null || evidence.SignedPosition != state.Exposure.SignedPosition + hold.SignedQuantity ||
+                    evidence.SignedPosition != 0 && (evidence.TradeId != hold.TradeId || evidence.PositionGeneration != state.Exposure.PositionGeneration || evidence.Contract != state.Exposure.Contract)))
                 return Reject("SubmissionResolutionNotCovered");
         }
         return new(true, "ExposureAdopted", EsDailyExecutionTransition.ExposureAdopted, Exposure: evidence);

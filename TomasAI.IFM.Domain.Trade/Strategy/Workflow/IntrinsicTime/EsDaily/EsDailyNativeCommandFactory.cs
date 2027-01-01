@@ -9,6 +9,23 @@ namespace TomasAI.IFM.Domain.Trade.Strategy.Workflow.IntrinsicTime.EsDaily;
 /// <summary>Copies original raw trades without deriving identities from a mutable session head.</summary>
 public static class EsDailyNativeCommandFactory
 {
+    /// <summary>Copies authentic commands with explicit detector calibration; absent indicator receipts remain absent.</summary>
+    public static ObserveEsDailyFramesCommand CreateFactsOnly(EsDailySessionEntityId id, Guid sourceEpoch,
+        IReadOnlyList<GenerateFuturesItiSignalCommand> sources, IReadOnlyList<EsDailyIndicatorEvidence> calibration,
+        string calibrationReceiptSha256)
+        =>CreateFactsOnly(id,sourceEpoch,sources,calibration,calibrationReceiptSha256,false);
+    public static ObserveEsDailyFramesCommand CreateFactsOnly(EsDailySessionEntityId id, Guid sourceEpoch,
+        IReadOnlyList<GenerateFuturesItiSignalCommand> sources, IReadOnlyList<EsDailyIndicatorEvidence> calibration,
+        string calibrationReceiptSha256,bool captureSelectedExitFacts)
+    {
+        if (calibrationReceiptSha256 is not { Length: 64 }
+            || calibrationReceiptSha256.Any(c => c is not (>= '0' and <= '9') and not (>= 'a' and <= 'f'))
+            || calibration.Any(x => x is null || !double.IsFinite(x.Atr14) || x.Atr14 <= 0))
+            throw new ArgumentException("ES_DAILY.EXPLICIT_FACT_CALIBRATION_REQUIRED");
+        var command = Create(id, sourceEpoch, sources, calibration,captureSelectedExitFacts);
+        return command with { FactsOnly = true, FactCalibrationReceiptSha256 = calibrationReceiptSha256,
+            NativeCursor = command.NativeCursor! with { EntryAllowed = false, IndicatorsUnavailable = true } };
+    }
     public static Guid BatchIdentity(EsDailySessionEntityId id, FuturesItiSourceCursor first, FuturesItiSourceCursor last)
         => TradeHandoffIdentity.Create("es-daily-native-batch", id.Format(), first.Epoch.ToString("N"),
             first.Ordinal.ToString(System.Globalization.CultureInfo.InvariantCulture), last.Ordinal.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -20,6 +37,11 @@ public static class EsDailyNativeCommandFactory
 
     public static ObserveEsDailyFramesCommand Create(EsDailySessionEntityId id, Guid sourceEpoch,
         IReadOnlyList<GenerateFuturesItiSignalCommand> sources, IReadOnlyList<EsDailyIndicatorEvidence> indicators)
+        =>Create(id,sourceEpoch,sources,indicators,false);
+
+    /// <summary>Explicit complete-exit capture. Legacy callers retain their exact source frame bytes.</summary>
+    public static ObserveEsDailyFramesCommand Create(EsDailySessionEntityId id, Guid sourceEpoch,
+        IReadOnlyList<GenerateFuturesItiSignalCommand> sources, IReadOnlyList<EsDailyIndicatorEvidence> indicators,bool captureSelectedExitFacts)
     {
         if (sources.Count is < 1 or > 64 || indicators.Count != sources.Count || sourceEpoch == Guid.Empty)
             throw new ArgumentException("ES_DAILY.NATIVE_BATCH_INVALID");
@@ -41,7 +63,8 @@ public static class EsDailyNativeCommandFactory
                 || cursor.Dataset != "GLBX.MDP3" || cursor.Epoch == Guid.Empty || cursor.Ordinal <= 0
                 || cursor.PublisherId <= 0 || cursor.InstrumentId <= 0)
                 throw new ArgumentException("ES_DAILY.ORIGINAL_RAW_IDENTITY_MISMATCH");
-            frames[index] = new(cursor.Ordinal, raw.EventTimestampNanoseconds, (decimal)source.FuturesPrice, raw.Size, indicators[index]);
+            frames[index] = new(cursor.Ordinal, raw.EventTimestampNanoseconds, (decimal)source.FuturesPrice, raw.Size, indicators[index])
+            {ObservationAvailableNs=captureSelectedExitFacts&&cursor.ReceivedAtUtc.Kind==DateTimeKind.Utc&&cursor.ReceivedAtUtc>DateTime.UnixEpoch?checked((cursor.ReceivedAtUtc.Ticks-DateTime.UnixEpoch.Ticks)*100):null};
         }
         var last = sources[^1].SourceCursor!;
         var identity = BatchIdentity(id, first, last);

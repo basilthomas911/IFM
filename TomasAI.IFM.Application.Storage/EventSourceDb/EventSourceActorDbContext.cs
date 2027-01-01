@@ -25,9 +25,24 @@ namespace TomasAI.IFM.Application.Storage.EventSourceDb;
 /// Utility mapping methods convert data records to strongly-typed view models, and transactional save operations
 /// ensure consistency.
 /// </remarks>
-public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSourceActorDbContext>,
+public sealed partial class EventSourceActorDbContext : ObjectDataRepository<EventSourceActorDbContext>,
       IEventSourceActorDbContext
 {
+    /// <summary>Installs an owning replay observer before writes. Invoked only after a real append commits.</summary>
+    public void InstallCommittedEventObserver(Action<string, DomainEventCollection, IReadOnlyList<EsDailyCommittedEventAssignment>> observer)
+    {
+        ArgumentNullException.ThrowIfNull(observer);
+        if (Interlocked.CompareExchange(ref committedObserver, observer, null) is not null)
+            throw new InvalidOperationException("EVENT_SOURCE.COMMITTED_OBSERVER_ALREADY_INSTALLED");
+    }
+    internal async Task<DomainEventCollection> CompleteObservedAppendAsync(string stream, DomainEventCollection events, Task<EventLogAppendResult> actualAppend)
+    {
+        var observer = Volatile.Read(ref committedObserver);
+        var result = await actualAppend.ConfigureAwait(false);
+        var committed = this.ApplyAssignments(events, result);
+        observer?.Invoke(stream, committed, result.Assignments.Select(a=>new EsDailyCommittedEventAssignment(a.EventVersion,a.StreamVersion)).ToArray());
+        return committed;
+    }
     /// <inheritdoc/>
     public Task<IReadOnlyList<TomasAI.IFM.Shared.EventSourcing.ViewModels.FuturesItiStoredInput>> ReadOriginalFuturesItiRangeAsync(
         EnlistedEventTransaction transaction, string stream, Guid epoch, long after, long through, int maximum, CancellationToken token)
@@ -68,20 +83,14 @@ public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSource
         => new(reader.GetString(0), reader.GetGuid(1), reader.GetInt64(2));
 
 
-    internal readonly TomasAI.IFM.Framework.Caching.BoundedAsyncCache<string, long> _streamIdentities = new();
-    internal readonly Func<string, CancellationToken, Task<long>> _streamIdentityLoader;
     internal readonly IDbContextFactory _dbFactory;
-    internal readonly TimeProvider _businessClock;
+    readonly TimeProvider configuredBusinessClock;
+    internal TimeProvider _businessClock => scopedSettings is null ? configuredBusinessClock
+        : scopedSettings.RequireScope().SelectBusinessClock(configuredBusinessClock)!;
     /// <summary>Gets the business clock used to timestamp persisted messages.</summary>
     public TimeProvider BusinessClock => _businessClock;
-    internal readonly ConcurrentDictionary<string, EventNameIdReadModel> _eventNameIdCache = new(StringComparer.Ordinal);
-    internal readonly ConcurrentDictionary<string, AtomicPreparationLane> _atomicPreparationLanes = new(StringComparer.Ordinal);
     internal readonly CommandAuditPersistenceOptions _commandAuditOptions;
     internal readonly CommandAuditMessagePackCodec _commandAuditCodec = new();
-    internal readonly Lazy<ICommandAuditWriter> _commandAuditWriter;
-    readonly Lazy<IEventLogAppender> _eventLogAppender;
-    readonly Lazy<IPostgresEventTransaction> _aggregateCheckpointTransactions;
-    internal readonly Lazy<IEventLogAppender> _atomicCommandEventAppender;
     internal readonly EventLogSqlLayout _eventLogSqlLayout;
 
     /// <summary>Initializes the actor event-source context and its configured persistence writers.</summary>
@@ -101,29 +110,14 @@ public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSource
         CommandAuditPersistenceOptions? commandAuditPersistenceOptions = null, TimeProvider? timeProvider = null)
         : base(connectionSettings[EventSourceActorDbConnection], logger)
     {
-        _businessClock = timeProvider ?? TimeProvider.System;
-        _streamIdentityLoader = async (stream, token) =>
-        {
-            var id = await this.InsertEventStreamAsync(stream, token)
-            .ConfigureAwait(false);
-            if (id <= 0) throw new InvalidOperationException("PostgreSQL returned an invalid stream identity.");
-            return id;
-        };
+        configuredBusinessClock = timeProvider ?? TimeProvider.System;
         _dbFactory = dbFactory;
         var eventOptions = (eventLogPersistenceOptions ?? new EventLogPersistenceOptions()).Validate();
+        persistenceOptions = eventOptions;
         _eventLogSqlLayout = EventLogSqlLayout.ForProduction(eventOptions);
-        _aggregateCheckpointTransactions = new(() => new PostgresEventTransaction(connectionSettings, eventOptions, timeProvider: _businessClock));
         _commandAuditOptions = (commandAuditPersistenceOptions ?? new CommandAuditPersistenceOptions()).Validate();
-        var connectionString = connectionSettings[EventSourceActorDbConnection].ConnectionString;
-        _commandAuditWriter = new(
-            () => new PostgresCommandAuditWriter(connectionString, _commandAuditOptions),
-            LazyThreadSafetyMode.ExecutionAndPublication);
-        _eventLogAppender = new(
-            () => this.CreateEventLogAppender(connectionString, eventOptions),
-            LazyThreadSafetyMode.ExecutionAndPublication);
-        _atomicCommandEventAppender = new(
-            () => new BinaryCopyEventLogAppender(connectionString, eventOptions.UseLz4Compression, eventOptions),
-            LazyThreadSafetyMode.ExecutionAndPublication);
+        scopedSettings = connectionSettings as IScopedDbConnectionSettings;
+        if (scopedSettings is null) defaultPersistence = CreatePersistence(connectionSettings, this);
     }
 
     // Internal qualification seam only; public/DI construction keeps the production writers unchanged.
@@ -136,14 +130,15 @@ public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSource
         bool benchmarkBatchProjectionMarkers, TimeProvider? timeProvider = null)
         : this(connectionSettings, dbFactory, logger, options, auditOptions, timeProvider)
     {
+        if (scopedSettings is not null) throw new NotSupportedException("STORAGE.SCOPE.BENCHMARK_REQUIRES_FIXED_DATABASE");
         var connection = connectionSettings[EventSourceActorDbConnection].ConnectionString;
         var layout = EventLogSqlLayout.ForBenchmark(connection, benchmarkBatchProjectionMarkers);
         options.Validate();
         if (options.WriteMode != EventLogWriteMode.BinaryCopy)
             throw new ArgumentException("Actor qualification requires the binary-copy writer.", nameof(options));
-        _eventLogAppender = new(() => new BinaryCopyEventLogAppender(
+        defaultPersistence!.EventLogAppender = new(() => new BinaryCopyEventLogAppender(
             connection, options.UseLz4Compression, options, layout));
-        _atomicCommandEventAppender = new(() => new BinaryCopyEventLogAppender(
+        defaultPersistence!.AtomicAppender = new(() => new BinaryCopyEventLogAppender(
             connection, options.UseLz4Compression, options, layout));
     }
 
@@ -508,7 +503,7 @@ public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSource
             var result = await _eventLogAppender.Value.AppendAsync(new EventLogAppendRequest(
                 eventStream, streamId, commandId, entries, null, _businessClock.GetUtcNow().UtcDateTime), cancellationToken)
             .ConfigureAwait(false);
-            return this.ApplyAssignments(domainEvents, result);
+            return await CompleteObservedAppendAsync(eventStream, domainEvents, Task.FromResult(result)).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -552,7 +547,7 @@ public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSource
             var result = await _eventLogAppender.Value.AppendAsync(new EventLogAppendRequest(
                 eventStream, streamId, commandId, entries, expectedStreamVersion, _businessClock.GetUtcNow().UtcDateTime), cancellationToken)
             .ConfigureAwait(false);
-            return this.ApplyAssignments(domainEvents, result);
+            return await CompleteObservedAppendAsync(eventStream, domainEvents, Task.FromResult(result)).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
@@ -576,16 +571,9 @@ public sealed class EventSourceActorDbContext : ObjectDataRepository<EventSource
     /// <returns>The completion of the persistence operation.</returns>
     async ValueTask IAsyncDisposable.DisposeAsync()
     {
-        _streamIdentities.Dispose();
-        if (_commandAuditWriter.IsValueCreated)
-            await _commandAuditWriter.Value.DisposeAsync()
-            .ConfigureAwait(false);
-        if (_eventLogAppender.IsValueCreated)
-            await _eventLogAppender.Value.DisposeAsync()
-            .ConfigureAwait(false);
-        if (_atomicCommandEventAppender.IsValueCreated)
-            await _atomicCommandEventAppender.Value.DisposeAsync()
-            .ConfigureAwait(false);
+        // Scoped writers are joined by the original database owner after audit/
+        // financial completion, without resetting this shared context.
+        if (defaultPersistence is not null) await defaultPersistence.DisposeAsync().ConfigureAwait(false);
         GC.SuppressFinalize(this);
     }
 

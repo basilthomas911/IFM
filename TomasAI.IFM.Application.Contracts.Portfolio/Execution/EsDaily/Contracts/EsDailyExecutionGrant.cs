@@ -27,4 +27,6 @@ public sealed record EsDailyExecutionGrant
     [Key(17)] public string ExactContract { get; init; } = string.Empty;
     [Key(18), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public FinancialAuthorityReference[]? DeploymentAuthorities { get; init; }
+    [Key(19), System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EsDailyCapitalPolicy? CapitalPolicy { get; init; }
 }

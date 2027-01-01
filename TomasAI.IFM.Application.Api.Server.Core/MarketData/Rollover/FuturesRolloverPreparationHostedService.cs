@@ -2,6 +2,8 @@ using TomasAI.IFM.Application.MarketData.Contracts.Historical;
 using TomasAI.IFM.Application.MarketData.Databento;
 using TomasAI.IFM.Shared.StatusConsole;
 using TomasAI.IFM.Shared.StatusConsole.ServiceApi;
+using TomasAI.IFM.Shared.EventModelActor.Contracts;
+using TomasAI.IFM.Application.Api.Server.Core.HostedServices;
 
 namespace TomasAI.IFM.Application.Api.Server.Core.MarketData.Rollover;
 
@@ -15,23 +17,22 @@ public sealed class FuturesRolloverPreparationHostedService(
     IFuturesExchangeBusinessCalendar calendar,
     IStatusConsoleWriter statusConsoleWriter,
     TimeProvider timeProvider,
-    ILogger<FuturesRolloverPreparationHostedService> logger) : BackgroundService
+    ILogger<FuturesRolloverPreparationHostedService> logger, IReplayBusinessScheduler? replayScheduler = null) : BackgroundService
 {
     static readonly TimeSpan PollInterval = TimeSpan.FromMinutes(1);
     DateOnly? _completedTarget;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using var timer = new PeriodicTimer(PollInterval, timeProvider);
-        while (true)
+        await BusinessServiceSchedule.RunAsync(nameof(FuturesRolloverPreparationHostedService), PollInterval, timeProvider, replayScheduler, async token =>
         {
             try
             {
-                await EvaluateAsync(stoppingToken).ConfigureAwait(false);
+                await EvaluateAsync(token).ConfigureAwait(false);
             }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
-                return;
+                throw;
             }
             catch (Exception exception)
             {
@@ -41,16 +42,7 @@ public sealed class FuturesRolloverPreparationHostedService(
                     errorCode: 10031).ConfigureAwait(false);
             }
 
-            try
-            {
-                if (!await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false))
-                    return;
-            }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-            {
-                return;
-            }
-        }
+        }, stoppingToken).ConfigureAwait(false);
     }
 
     internal async Task EvaluateAsync(CancellationToken cancellationToken)

@@ -19,7 +19,9 @@ public static class EsDailySessionCalculation
             throw new ArgumentException("ES_DAILY.SOURCE_FRAME_INVALID");
         var now = DateTime.UnixEpoch.AddTicks(frame.EventNs / 100);
         var next = current with { LastOrdinal = frame.Ordinal, LastEventNs = frame.EventNs, LastPrice = frame.Price,
-            SourceInputsIncomplete = true, Completed = now >= current.Activation.FlattenUtc };
+            SourceInputsIncomplete = true, Completed = now >= current.Activation.FlattenUtc,
+            BullWave = current.BullWave is null ? null : current.BullWave with { SourceFactsCompleteSinceDc = false },
+            BearWave = current.BearWave is null ? null : current.BearWave with { SourceFactsCompleteSinceDc = false } };
         if (!allowRecovery) return next;
         var previous = current.InputRecovery;
         var starting = previous is null || previous.VerifiedAtNs > 0;
@@ -34,14 +36,35 @@ public static class EsDailySessionCalculation
 
     public static EsDailySessionDefinition Observe(EsDailySessionDefinition current, EsDailySourceFrame frame, IEsDailyNativeDetector detector,
         bool requireCurrentCohort = false, bool entryAllowed = true, bool allowRecovery = false)
+        => ObserveCore(current,frame,detector,requireCurrentCohort,entryAllowed,allowRecovery,false);
+
+    /// <summary>Fact-only source calculation; original receipt absence is retained for operators, never an entry admission.</summary>
+    public static EsDailySessionDefinition ObserveFacts(EsDailySessionDefinition current,EsDailySourceFrame frame,IEsDailyNativeDetector detector)
+    {
+        if(!current.Activation.CaptureOnly)throw new InvalidOperationException("ES_DAILY.FACT_ONLY_ACTIVATION_REQUIRED");
+        return ObserveCore(current,frame,detector,false,false,false,true);
+    }
+
+    /// <summary>Independent factual clocks: only the Bull detector needs causal entry ATR to initialize.
+    /// The Bear clock retains its existing fixed fifteen-point definition without inheriting the Bull bootstrap gate.</summary>
+    public static EsDailySessionDefinition ObserveFacts(EsDailySessionDefinition current,EsDailySourceFrame frame,
+        IEsDailyNativeDetector bullDetector,IEsDailyNativeDetector bearDetector)
+    {
+        if(!current.Activation.CaptureOnly)throw new InvalidOperationException("ES_DAILY.FACT_ONLY_ACTIVATION_REQUIRED");
+        ArgumentNullException.ThrowIfNull(bullDetector);ArgumentNullException.ThrowIfNull(bearDetector);
+        return ObserveCore(current,frame,bullDetector,false,false,false,true,bearDetector);
+    }
+
+    static EsDailySessionDefinition ObserveCore(EsDailySessionDefinition current, EsDailySourceFrame frame, IEsDailyNativeDetector detector,
+        bool requireCurrentCohort, bool entryAllowed, bool allowRecovery,bool factOnly,IEsDailyNativeDetector? bearDetector=null)
     {
         var indicators = frame.Indicators;
         if (frame.Ordinal != current.LastOrdinal + 1 || frame.EventNs <= 0 || frame.EventNs < current.LastEventNs
             || frame.Price <= 0 || frame.Price % .25m != 0 || frame.Size <= 0 || indicators is null
-            || indicators.BarEndNs <= 0 || indicators.PublishedNs < indicators.BarEndNs || indicators.PublishedNs > frame.EventNs
-            || indicators.EmaEventId == Guid.Empty && indicators.EmaEventLogId <= 0
-            || indicators.AtrEventId == Guid.Empty && indicators.AtrEventLogId <= 0
-            || new[] { indicators.Ema20, indicators.Ema50, indicators.Ema200, indicators.Atr14 }.Any(value => !double.IsFinite(value) || value <= 0))
+            || !factOnly&&(indicators.BarEndNs <= 0 || indicators.PublishedNs < indicators.BarEndNs || indicators.PublishedNs > frame.EventNs
+                || indicators.EmaEventId == Guid.Empty && indicators.EmaEventLogId <= 0
+                || indicators.AtrEventId == Guid.Empty && indicators.AtrEventLogId <= 0)
+            || !factOnly&&new[] { indicators.Ema20, indicators.Ema50, indicators.Ema200, indicators.Atr14 }.Any(value => !double.IsFinite(value) || value <= 0))
             throw new ArgumentException("ES_DAILY.SOURCE_FRAME_INVALID");
         var now = DateTime.UnixEpoch.AddTicks(frame.EventNs / 100);
         var currentCohort = EsDailyIndicatorCohort.IsCurrent(frame, allowPublicationDelay: true);
@@ -79,12 +102,18 @@ public static class EsDailySessionCalculation
             next = frame.Price < current.DownDcPathLow
                 ? next with { DownDcPathLow = frame.Price, VariationFromDownLow = 0 }
                 : next with { VariationFromDownLow = current.VariationFromDownLow + Math.Abs((double)(frame.Price - current.LastPrice)) };
-        var bull = detector.Advance(next.Id.Contract, next.Id.Date, now, (double)frame.Price, Math.Max(indicators.Atr14, 10), current.BullNative);
-        var bear = detector.Advance(next.Id.Contract, next.Id.Date, now, (double)frame.Price, 15, current.BearNative);
-        var candidates = new List<EsDailyEntryDecision>();
-        next = Clock(next, frame, now, current.LastEventNs, EsDailyHistoryClock.Bull, current.BullNative, bull, candidates, requireCurrentCohort);
-        next = Clock(next, frame, now, current.LastEventNs, EsDailyHistoryClock.Bear, current.BearNative, bear, candidates, requireCurrentCohort);
-        next = next with { BullNative = bull ?? current.BullNative, BearNative = bear ?? current.BearNative };
+        var bullInputKnown=!factOnly||double.IsFinite(indicators.Atr14)&&indicators.Atr14>0;
+        if(!bullInputKnown){current=current with{BullNative=null,BullWave=current.BullWave is {} uncertain?uncertain with{SourceFactsCompleteSinceDc=false}:null};next=next with{BullNative=current.BullNative,BullWave=current.BullWave};}
+        var bull = bullInputKnown?detector.Advance(next.Id.Contract, next.Id.Date, now, (double)frame.Price, Math.Max(indicators.Atr14, 10), current.BullNative):null;
+        var bear = (bearDetector??detector).Advance(next.Id.Contract, next.Id.Date, now, (double)frame.Price, 15, current.BearNative);
+        List<EsDailyEntryDecision>? candidates = factOnly ? null : new();
+        next = Clock(next, frame, now, current.LastEventNs, EsDailyHistoryClock.Bull, current.BullNative, bull, candidates, requireCurrentCohort,factOnly);
+        next = Clock(next, frame, now, current.LastEventNs, EsDailyHistoryClock.Bear, current.BearNative, bear, candidates, requireCurrentCohort,factOnly);
+        var nextBull=bull??current.BullNative;var nextBear=bear??current.BearNative;
+        if(!ReferenceEquals(next.BullNative,nextBull)||!ReferenceEquals(next.BearNative,nextBear))next=next with{BullNative=nextBull,BearNative=nextBear};
+        // Fact-only observation never creates entries or applies legacy capacity decisions.
+        if(factOnly)return next;
+        candidates ??= new();
         if (requireCurrentCohort && !EsDailyIndicatorCohort.IsCurrent(frame, allowPublicationDelay: true))
             candidates = candidates.Select(value => value with { Accepted = false, Reason = "ES_DAILY.ENTRY_INDICATOR_COHORT_UNAVAILABLE" }).ToList();
         if (!entryAllowed || next.SourceInputsIncomplete)
@@ -125,10 +154,10 @@ public static class EsDailySessionCalculation
 
     static EsDailySessionDefinition Clock(EsDailySessionDefinition state, EsDailySourceFrame frame, DateTime now, long precedingSourceNs,
         EsDailyHistoryClock clock, FuturesItiSignalV2ReadModel? previous, FuturesItiSignalV2ReadModel? signal,
-        List<EsDailyEntryDecision> candidates, bool requireCurrentCohort)
+        List<EsDailyEntryDecision>? candidates, bool requireCurrentCohort,bool factOnly)
     {
         var wave = clock == EsDailyHistoryClock.Bull ? state.BullWave : state.BearWave;
-        if (wave is not null) wave = wave with { MinimumSinceDc = Math.Min(wave.MinimumSinceDc, frame.Price) };
+        if (wave is not null&&frame.Price<wave.MinimumSinceDc)wave=wave with{MinimumSinceDc=frame.Price};
         if (signal is { IntrinsicTimeMode: IntrinsicTimeModeType.TrendDirectionChanged } && previous is not null)
         {
             state = FinishWave(state, wave, clock, precedingSourceNs, true);
@@ -139,35 +168,39 @@ public static class EsDailySessionCalculation
                 || clock == EsDailyHistoryClock.Bear && direction == -1 && ema.Ema20 < ema.Ema50 && ema.Ema50 < ema.Ema200;
             strong &= !requireCurrentCohort || EsDailyIndicatorCohort.IsCurrent(frame, allowPublicationDelay: true);
             EsDailyGuardInput? features = null;
-            if (clock == EsDailyHistoryClock.Bull && direction == 1 && strong && rth && LocalMinute(now) < 660 && state.HasPrecedingDownDc)
+            if (clock == EsDailyHistoryClock.Bull && direction == 1 && state.HasPrecedingDownDc
+                && (factOnly ? state.RthFirstPrice is not null && state.RthVolume>0 : strong && rth && LocalMinute(now) < 660))
             {
                 var vwap = state.RthVolume > 0 ? state.RthPriceVolume / state.RthVolume : (double)frame.Price;
                 features = new(ema.Atr14 / signal.Threshold,
                     state.VariationFromDownLow > 0 ? (double)(frame.Price - state.DownDcPathLow) / state.VariationFromDownLow : 0,
                     ((double)frame.Price - vwap) / signal.Threshold,
                     (double)(frame.Price - state.RthFirstPrice!.Value) / signal.Threshold);
-                state = state with { MorningRows = state.MorningRows.Append(new(frame.EventNs, features.AtrRatio,
+                if(!factOnly)state = state with { MorningRows = state.MorningRows.Append(new(frame.EventNs, features.AtrRatio,
                     features.ReversalEfficiency, features.VwapDistanceT, features.RthReturnT, null)).ToArray() };
             }
             if (clock == EsDailyHistoryClock.Bull && direction == -1)
                 state = state with { HasPrecedingDownDc = true, DownDcPathLow = frame.Price, VariationFromDownLow = 0 };
             wave = new() { Direction = direction, DcOrdinal = frame.Ordinal, DcNs = frame.EventNs, DcPrice = frame.Price,
                 Threshold = signal.Threshold, Indicators = ema, StrongEmaAtDc = strong, RthDc = rth,
-                MinimumSinceDc = frame.Price, GuardInput = features };
+                MinimumSinceDc = frame.Price, GuardInput = features, DcSourceTuple = EsDailyWaveSourceFacts.Tuple(frame), SourceFactsCompleteSinceDc = true };
         }
         else if (wave is not null && signal is { IntrinsicTimeMode: IntrinsicTimeModeType.TrendOvershootExtended }
             && (signal.IntrinsicTimeTrend == IntrinsicTimeTrendType.UpTrend ? 1 : -1) == wave.Direction && !wave.FirstExtensionObserved)
         {
-            wave = wave with { FirstExtensionObserved = true, MorningConsumed = true };
+            wave = wave with { FirstExtensionObserved = true, MorningConsumed = true,
+                FirstExtension = wave.FirstExtension ?? EsDailyWaveSourceFacts.Tuple(frame) };
             if (!state.Activation.CaptureOnly && wave.RthDc && wave.StrongEmaAtDc && LocalMinute(now) >= 810
                 && LocalMinute(now) < (clock == EsDailyHistoryClock.Bull ? 900 : 945))
-                candidates.Add(Decision(state, frame, wave, clock, clock == EsDailyHistoryClock.Bull ? EsDailyPolicyIds.BullFade : EsDailyPolicyIds.BearExtension,
+                candidates!.Add(Decision(state, frame, wave, clock, clock == EsDailyHistoryClock.Bull ? EsDailyPolicyIds.BullFade : EsDailyPolicyIds.BearExtension,
                     -1, null, clock == EsDailyHistoryClock.Bull ? (wave.DcPrice + frame.Price) / 2 : null));
         }
-        if (clock == EsDailyHistoryClock.Bull && wave is { GuardInput: { } input, FirstExtensionObserved: false }
-            && LocalMinute(now) < 660 && frame.Ordinal > wave.DcOrdinal)
+        // Facts are retained independently of all entry/window/preparation decisions.
+        if (wave is not null) wave = EsDailyWaveSourceFacts.Observe(wave, frame);
+        if (clock == EsDailyHistoryClock.Bull && wave is { GuardInput: { } input }
+            && (factOnly || !wave.FirstExtensionObserved && LocalMinute(now) < 660) && frame.Ordinal > wave.DcOrdinal)
         {
-            if (wave.First15DownsideT is null && (double)frame.Price >= (double)wave.DcPrice + .15 * wave.Threshold)
+            if ((!factOnly||wave.SourceFactsCompleteSinceDc==true) && wave.First15DownsideT is null && (double)frame.Price >= (double)wave.DcPrice + .15 * wave.Threshold)
             {
                 var downside = (double)Math.Max(0, wave.DcPrice - wave.MinimumSinceDc) / wave.Threshold;
                 wave = wave with { First15DownsideT = downside };
@@ -181,8 +214,8 @@ public static class EsDailySessionCalculation
                 if (fraction is null) wave = wave with { MorningConsumed = true };
                 else if ((double)frame.Price >= (double)wave.DcPrice + (double)fraction.Value * wave.Threshold)
                 {
-                    candidates.Add(Decision(state, frame, wave, clock, EsDailyPolicyIds.Morning, 1, fraction,
-                        (decimal)((Math.Floor(((double)wave.DcPrice + wave.Threshold) * 4 + 1e-8) + 1) / 4)));
+                    candidates!.Add(Decision(state, frame, wave, clock, EsDailyPolicyIds.Morning, 1, fraction,
+                        EsDailyCalculations.MorningBullLogicalEntryCap(wave.DcPrice,wave.Threshold)));
                     wave = wave with { MorningConsumed = true };
                 }
             }
@@ -196,13 +229,14 @@ public static class EsDailySessionCalculation
             if (!state.Activation.CaptureOnly)
             {
                 var decision = Decision(state, frame, wave, clock, EsDailyPolicyIds.MorningBear, -1, .5m, null);
-                candidates.Add(decision with { MorningBear = new(frame.Indicators, policy), TrailDistance = policy.TrailingDrawdownUsd / 50m,
+                candidates!.Add(decision with { MorningBear = new(frame.Indicators, policy), TrailDistance = policy.TrailingDrawdownUsd / 50m,
                     Accepted = frame.Indicators.Atr14 >= (double)policy.MinimumSignalAtr,
                     Reason = frame.Indicators.Atr14 >= (double)policy.MinimumSignalAtr ? "BaselineMorningBearAtrQualified" : "ES_DAILY.MORNING_BEAR_ATR_BELOW_MINIMUM" });
             }
             wave = wave with { MorningConsumed = true };
         }
-        return clock == EsDailyHistoryClock.Bull ? state with { BullWave = wave } : state with { BearWave = wave };
+        if(clock==EsDailyHistoryClock.Bull)return ReferenceEquals(state.BullWave,wave)?state:state with{BullWave=wave};
+        return ReferenceEquals(state.BearWave,wave)?state:state with{BearWave=wave};
     }
 
     static EsDailyEntryDecision Decision(EsDailySessionDefinition state, EsDailySourceFrame frame, EsDailyWaveCheckpoint wave,
@@ -220,7 +254,7 @@ public static class EsDailySessionCalculation
             Policy = policy, Clock = clock, WaveDirection = wave.Direction, TradeDirection = tradeDirection,
             DcOrdinal = wave.DcOrdinal, DcNs = wave.DcNs, DcPrice = wave.DcPrice, Threshold = wave.Threshold,
             SignalOrdinal = frame.Ordinal, SignalNs = frame.EventNs, SignalPrice = frame.Price,
-            TrailDistance = (decimal)(Math.Ceiling((wave.Threshold - 1e-10) * 4) / 4), SignalTarget = target, EntryFraction = fraction,
+            TrailDistance = EsDailyCalculations.ExecutableTrailDistance(wave.Threshold), SignalTarget = target, EntryFraction = fraction,
             DcIndicators = wave.Indicators,
             Pressure = new(pv.Qualified, pv.Activity, pv.Efficiency, pv.GapVolumeShare, pv.BaselineCoverageSeconds, pv.MaximumSourceNs,
                 history.Qualified, history.Severity), Accepted = eligibility.Keep, Reason = eligibility.Reason

@@ -64,7 +64,8 @@ public sealed class ApiApplicationStartupActivities(
     IEnumerable<IApplicationStartupPreparation>? preparations = null,
     ApplicationAnalyticsScope? analyticsScope = null,
     TomasAI.IFM.Application.Api.Server.Core.HostedServices.EmaRegimeWarmupService? emaWarmup = null,
-    IEnumerable<IApplicationOperationalPreparation>? operationalPreparations = null) : IApplicationStartupActivities, TomasAI.IFM.Application.MarketData.IMarketSessionAnalyticsInitializer
+    IEnumerable<IApplicationOperationalPreparation>? operationalPreparations = null,
+    TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy? workload = null) : IApplicationStartupActivities, TomasAI.IFM.Application.MarketData.IMarketSessionAnalyticsInitializer
 {
     readonly TimeProvider physicalClock = PhysicalClock(physicalTime);
     static TimeProvider PhysicalClock(TomasAI.IFM.Shared.Time.PhysicalTime? time)
@@ -86,12 +87,12 @@ public sealed class ApiApplicationStartupActivities(
         if (configurationSchema is not null)
             await configurationSchema.CreateAsync(["parameter_registry"], deadline.Token).ConfigureAwait(false);
         await ParameterSets.FuturesItiSignalDefaultParameterSet.EnsureAsync(parameterSetsApi, deadline.Token);
-        if (analyticsScope is null)
+        if (analyticsScope is null && (workload??TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full).IncludesOptions)
         {
             await ParameterSets.OptionVolatilityDefaultParameterSets.EnsureAsync(parameterSetsApi, deadline.Token);
             await ParameterSets.OptionSpreadStrategyDefaultParameterSets.EnsureAsync(parameterSetsApi, deadline.Token);
         }
-        else analyticsScope.RequireClock(timeProvider);
+        else analyticsScope?.RequireClock(timeProvider);
         if (parameterRuntime is not { Enabled: true }) return ApplicationStartupActivityOutcome.AlreadySatisfied;
         var applied = await parameterSetsApi.ApplyStartupAsync(new() { CommandId = context.ProcessBootId, RunId = context.ProcessBootId }, deadline.Token);
         if (!applied.Success) throw new InvalidOperationException(applied.ErrorMessage);
@@ -149,7 +150,8 @@ public sealed class ApiApplicationStartupActivities(
     async Task CaptureCurrentContractsAsync(DateOnly valueDate, CancellationToken cancellationToken)
     {
         var contracts = await marketDataApi.PrepareSessionAsync(valueDate, cancellationToken).ConfigureAwait(false);
-        (requiredContracts ?? RequiredFuturesContractSet.EsAndVx).Require(contracts, timeProvider);
+        (requiredContracts ?? ((workload ?? TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full).IncludesVx
+            ? RequiredFuturesContractSet.EsAndVx : RequiredFuturesContractSet.LiveEsOnly)).Require(contracts, timeProvider);
 
         contractsByValueDate[valueDate] = contracts;
     }

@@ -33,7 +33,8 @@ public static class BrokerExecutionAccountingModel
         foreach (var fill in input.Fills.OrderBy(x => x.ExecutionFillId))
         {
             if (fill.ExecutionFillId == Guid.Empty || fill.ExecutionAttemptId == Guid.Empty ||
-                fill.SignedQuantity == 0 || fill.Price <= 0 || fill.Commission < 0 ||
+                fill.SignedQuantity == 0 || fill.Price <= 0 || fill.Commission < 0 || fill.ModeledExecutionCostUsd < 0 ||
+                (fill.ModeledExecutionCostUsd > 0) != !string.IsNullOrWhiteSpace(fill.ModeledExecutionCostProfile) ||
                 fill.FilledAtUtc.Kind != DateTimeKind.Utc || string.IsNullOrWhiteSpace(fill.ExternalExecutionId) ||
                 !legs.TryGetValue(fill.TradeLegId, out var leg) || !string.Equals(leg.ContractId,fill.ContractId,StringComparison.Ordinal) ||
                 leg.CashMultiplier <= 0 || Math.Sign(leg.SignedQuantity) != Math.Sign(fill.SignedQuantity) ||
@@ -55,6 +56,19 @@ public static class BrokerExecutionAccountingModel
                     movement with { SourceReference = $"{input.MovementReference}:commission:{fill.ExternalExecutionId}" },
                     "Confirmed emulator commission"));
 
+            if (fill.ModeledExecutionCostUsd > 0)
+            {
+                if (!input.IntradayFuturesVariationMargin || order.BrokerEnvironment != BrokerEnvironment.Emulator)
+                    throw new InvalidOperationException("Modeled execution expense is restricted to explicit futures simulation accounting.");
+                var costRule = RequireRule(configuration, LedgerTransactionKind.ModeledExecutionCost, true);
+                items.Add(Request(configuration, order, fill, LedgerTransactionKind.ModeledExecutionCost,
+                    Money(fill.ModeledExecutionCostUsd), costRule,
+                    source with { System = "IFM-Research-ExecutionCost", FillId = $"{fill.ExternalExecutionId}:modeled-execution-cost",
+                        SourceContentHash = Hash(source.SourceContentHash, fill.ModeledExecutionCostProfile!, fill.ModeledExecutionCostUsd.ToString(System.Globalization.CultureInfo.InvariantCulture)) },
+                    movement with { SourceReference = $"{input.MovementReference}:modeled-execution-cost:{fill.ExternalExecutionId}" },
+                    $"Modeled execution expense; {fill.ModeledExecutionCostProfile}; separate from broker commission and fill price"));
+            }
+
             if (order.PositionType == TradeOrderPositionType.Closing)
             {
                 if (input.OpeningSignedSettlementByLeg is null ||
@@ -73,6 +87,7 @@ public static class BrokerExecutionAccountingModel
             AddRealizedPnl(input, configuration, order, items, realizedRule!, openingSignedSettlement, closingSignedSettlement);
         }
         var reference = $"BrokerExecution:{order.Id.Format()}:{input.Fills[0].ExecutionAttemptId:N}";
+        if(input.ExecutionGrantId is{} grant)for(var i=0;i<items.Count;i++)items[i]=items[i] with{ExecutionGrantId=grant};
         return new LedgerPostingBatchRequest
         {
             BookId = configuration.BookId,
@@ -102,7 +117,7 @@ public static class BrokerExecutionAccountingModel
         items.Add(Request(configuration, order, first, LedgerTransactionKind.RealizedPnl,
             realized, realizedRule, Source(order, first) with { FillId = $"{first.ExecutionAttemptId:N}:realized" },
             Movement(input.MovementReference, first, input.ConfirmedAtUtc) with { SourceReference = $"{input.MovementReference}:realized" },
-            "Realized P&L from confirmed closing fills"));
+            "Realized P&L from confirmed closing fills") with{PositionRealization=input.PositionRealization});
     }
 
     private static LedgerPostingRule RequireRule(FinancialPostingConfiguration configuration,

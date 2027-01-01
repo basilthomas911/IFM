@@ -35,10 +35,10 @@ public static class CompositionBindingResolver
         using var json = JsonDocument.Parse(variant.SettingsJson);
         var v = json.RootElement;
         var p = rule.BaseParameters;
-        Require(p.TargetNetDelta == v.GetProperty("TargetNetDelta").GetDecimal() && p.BalanceTolerance <= v.GetProperty("BalanceTolerance").GetDecimal() && p.BalanceTolerance <= outer.MaximumDeltaTolerance && (!v.GetProperty("SymmetricWings").GetBoolean() || rule.RequireSymmetricWings), "OC.CONFIG.RULE_INVALID");
+        Require(CompositionConfigurationMath.BaseAllowed(p.TargetNetDelta,v.GetProperty("TargetNetDelta").GetDecimal(),p.BalanceTolerance,v.GetProperty("BalanceTolerance").GetDecimal(),outer.MaximumDeltaTolerance,v.GetProperty("SymmetricWings").GetBoolean(),rule.RequireSymmetricWings), "OC.CONFIG.RULE_INVALID");
         if (!string.Equals(builder.Code, "Future", StringComparison.Ordinal))
             Require(p.MinimumDaysToExpiry >= outer.MinimumDaysToExpiry && p.MaximumDaysToExpiry <= outer.MaximumDaysToExpiry && !rule.AllowedWidths.IsEmpty && rule.AllowedWidths.All(w => w >= outer.MinimumWingWidth && w <= outer.MaximumWingWidth && w >= v.GetProperty("MinimumWingWidth").GetDecimal() && w <= v.GetProperty("MaximumWingWidth").GetDecimal()), "OC.CONFIG.RULE_INVALID");
-        Require(structure.Legs.Length <= outer.MaximumLegs, "OC.CONFIG.RULE_INVALID");
+        Require(CompositionConfigurationMath.LegCountAllowed(structure.Legs.Length,outer.MaximumLegs), "OC.CONFIG.RULE_INVALID");
         var resolved = new CompositionBinding
         {
             SchemaVersion = 1,
@@ -70,11 +70,7 @@ public static class CompositionBindingResolver
         var outer = SelectionConstructionPolicy.Read(TradeSelectionContracts.Policy(c.SelectionBinding, intent.CompositionPolicyReference).PayloadJson);
         var variant = c.SelectionBinding.CatalogDefinitions.Single(x => x.Key == intent.VariantKey);
         using var json = JsonDocument.Parse(variant.SettingsJson);
-        Require(p.BalanceTolerance <= outer.MaximumDeltaTolerance && p.BalanceTolerance <= json.RootElement.GetProperty("BalanceTolerance").GetDecimal() && ((string.Equals(intent.Bias, "Balanced", StringComparison.Ordinal)) switch
-        {
-            true => p.TargetNetDelta == 0,
-            _ => string.Equals(intent.Bias, "Bullish", StringComparison.Ordinal) ? p.TargetNetDelta > 0 : p.TargetNetDelta < 0
-        }), "OC.CONFIG.RULE_INVALID");
+        Require(CompositionConfigurationMath.ResolvedDeltaAllowed(p.BalanceTolerance,outer.MaximumDeltaTolerance,json.RootElement.GetProperty("BalanceTolerance").GetDecimal(),p.TargetNetDelta,intent.Bias), "OC.CONFIG.RULE_INVALID");
         if (!string.Equals(c.CompositionBinding.BuilderCode, "Future", StringComparison.Ordinal))
             Require(p.MinimumDaysToExpiry >= outer.MinimumDaysToExpiry && p.MaximumDaysToExpiry <= outer.MaximumDaysToExpiry, "OC.CONFIG.RULE_INVALID");
     }

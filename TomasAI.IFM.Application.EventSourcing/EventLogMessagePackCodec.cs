@@ -9,7 +9,7 @@ using TomasAI.IFM.Shared.EventSourcing;
 namespace TomasAI.IFM.Application.EventSourcing;
 
 /// <summary>Binary-only event-log codec. The event registry supplies the concrete type; no typeless payloads.</summary>
-public sealed class EventLogMessagePackCodec(bool compressed = false, IEventTypeResolver? typeResolver = null)
+public sealed partial class EventLogMessagePackCodec(bool compressed = false, IEventTypeResolver? typeResolver = null)
 {
     static readonly MessagePackSerializerOptions BaseOptions = MessagePackSerializerOptions.Standard.WithResolver(
         CompositeResolver.Create([new ActorEntityIdFormatter()], [ContractlessStandardResolver.Instance]));

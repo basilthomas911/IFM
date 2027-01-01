@@ -26,6 +26,20 @@ public sealed class BacktestingBrokerObservationContext : IEmulatorObservationCo
     readonly int capacity;
     Guid? activeFrame;
     bool retired;
+    IEmulatorObservationCommitTracker? materialObserver;
+
+    /// <summary>Bind before effects. Prepare captures the actual matching cut; the existing
+    /// ledger's post-save confirmation publishes it. No source-row persistence is added.</summary>
+    public void BindMaterialObserver(IEmulatorObservationCommitTracker observer)
+    {
+        ArgumentNullException.ThrowIfNull(observer);
+        lock (sync)
+        {
+            if (retired || entries.Count != 0 || refreshes.Count != 0 || materialObserver is not null)
+                throw new InvalidOperationException("REPLAY.BROKER_MATERIAL_OBSERVER_BINDING_NOT_ADMITTED");
+            materialObserver = observer;
+        }
+    }
 
     public BacktestingBrokerObservationContext(ReplayTimeProvider clock, ReplayCausalWorkRegistry registry,
         string accountAlias, int maximumObservationsPerFrame = 10_000)
@@ -77,7 +91,8 @@ public sealed class BacktestingBrokerObservationContext : IEmulatorObservationCo
                     var value = new Entry(fact, orderWork, new(accountGeneration, commitRevision, accountWork));
                     entries.Add(fact.ObservationId, value); created.Add(value); prepared.Add(value);
                 }
-                return new Commit(this, prepared.ToArray(), created.ToArray());
+                return new Commit(this, prepared.ToArray(), created.ToArray(),
+                    materialObserver?.Prepare(facts, accountGeneration, commitRevision));
             }
             catch
             {
@@ -201,7 +216,8 @@ public sealed class BacktestingBrokerObservationContext : IEmulatorObservationCo
         internal MessageOrigin? PublicationOrigin;
         internal bool Settled => (OrderWork is null || OrderCompleted) && Account.Settled;
     }
-    sealed class Commit(BacktestingBrokerObservationContext owner, Entry[] prepared, Entry[] created) : IEmulatorObservationCommit
+    sealed class Commit(BacktestingBrokerObservationContext owner, Entry[] prepared, Entry[] created,
+        IEmulatorObservationCommit? material) : IEmulatorObservationCommit
     {
         bool committed, rejected;
         public void ConfirmCommitted()
@@ -209,8 +225,12 @@ public sealed class BacktestingBrokerObservationContext : IEmulatorObservationCo
             lock (owner.sync)
             {
                 if (rejected) throw new InvalidOperationException("REPLAY.BROKER_COMMIT_PREVIOUSLY_REJECTED");
+                if (committed) return;
                 foreach (var value in prepared) { value.OrderWork?.ConfirmAdmitted(); value.Account.Work?.ConfirmAdmitted(); } committed = true;
                 owner.accountWakeups.Writer.TryWrite(true);
+                // A source-proof observer failure cannot suppress the normal committed
+                // account publication wakeup. The material state is already durable.
+                material?.ConfirmCommitted();
             }
         }
         public void ConfirmNotCommitted()
@@ -220,6 +240,7 @@ public sealed class BacktestingBrokerObservationContext : IEmulatorObservationCo
                 if (committed) throw new InvalidOperationException("REPLAY.BROKER_COMMIT_ALREADY_CONFIRMED");
                 if (rejected) return;
                 foreach (var value in created) { Reject(value); owner.entries.Remove(value.Fact.ObservationId); }
+                material?.ConfirmNotCommitted();
                 rejected = true;
             }
         }

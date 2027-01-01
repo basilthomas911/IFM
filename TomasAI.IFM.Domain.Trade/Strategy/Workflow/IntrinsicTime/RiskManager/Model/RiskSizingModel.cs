@@ -11,6 +11,15 @@ public static class RiskSizingModel
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "Retain the existing public positional contract with optional callbacks following the cancellation token.")]
     public static RiskSizingResult Calculate(RiskUnitResult unit, RiskSizingPolicy policy, RiskSizingAuthority authority, int liquidityUnits, ImmutableArray<RiskQuantityFunding> funding, decimal upstreamRiskMultiplier, CancellationToken cancellationToken = default, Action<RiskQuantityCheck>? inspect = null)
     {
+        ArgumentNullException.ThrowIfNull(authority);ArgumentNullException.ThrowIfNull(policy);ArgumentNullException.ThrowIfNull(unit);
+        var numbers=funding.Select(q=>new RuntimeRiskFunding(q.StrategyUnits,q.MarginRequirement,q.MarginFunding,q.EntryFees,q.VariationReserve,q.Evidence?.Version??0,q.Evidence?.Source??"",q.Evidence?.Environment??"",q.Evidence?.ObservedAtUtc??default,q.Evidence?.ValidUntilUtc??default,q.Evidence)).ToImmutableArray();
+        var result=CalculateNumbers(unit,policy,authority,liquidityUnits,numbers,upstreamRiskMultiplier,cancellationToken,inspect,q=>RiskUnitModel.Require(q.BoundaryEvidence is{} e&&e.EvidenceId!=Guid.Empty&&e.ContentHash.Length==64,"RM.MARGIN.EVIDENCE"),Materialize);
+        return new(result.StrategyUnits,result.BoundaryRequirements,result.Funding?.BoundaryEvidence,result.Reasons);
+    }
+
+    /// <summary>Same sizing arithmetic over typed funding numbers; no content encoding or financial evidence is manufactured.</summary>
+    public static RuntimeRiskSizing CalculateNumbers(RiskUnitResult unit,RiskSizingPolicy policy,RiskSizingAuthority authority,int liquidityUnits,ImmutableArray<RuntimeRiskFunding> funding,decimal upstreamRiskMultiplier,CancellationToken cancellationToken=default,Action<RiskQuantityCheck>? inspect=null,Action<RuntimeRiskFunding>? validateEvidence=null,Func<RuntimeRiskRequirements,CapacityRequirements>? materialize=null)
+    {
         ArgumentNullException.ThrowIfNull(authority);
         ArgumentNullException.ThrowIfNull(policy);
         ArgumentNullException.ThrowIfNull(unit);
@@ -28,15 +37,16 @@ public static class RiskSizingModel
         for (int quantity = 1; quantity <= maximum; quantity++)
         {
             RiskUnitModel.Require(quotes.TryGetValue(quantity, out var quote) && quote.MarginRequirement >= 0 && quote.MarginFunding >= 0 && quote.EntryFees >= 0 && quote.VariationReserve >= 0, "RM.MARGIN.QUANTITY_MISSING");
-            var evidence = quote!.Evidence;
-            RiskUnitModel.Require(evidence.EvidenceId != Guid.Empty && evidence.Version > 0 && evidence.ContentHash.Length == 64 && string.Equals(evidence.Environment, authority.Environment, StringComparison.Ordinal) && evidence.ObservedAtUtc <= authority.EvaluatedAtUtc && (authority.EvaluatedAtUtc - evidence.ObservedAtUtc).TotalSeconds <= 60 && evidence.ValidUntilUtc >= authority.ValidUntilUtc && !string.IsNullOrWhiteSpace(evidence.Source), "RM.MARGIN.EVIDENCE");
+            RiskUnitModel.Require(quote!.Version > 0 && string.Equals(quote.Environment, authority.Environment, StringComparison.Ordinal) && quote.ObservedAtUtc <= authority.EvaluatedAtUtc && (authority.EvaluatedAtUtc - quote.ObservedAtUtc).TotalSeconds <= 60 && quote.ValidUntilUtc >= authority.ValidUntilUtc && !string.IsNullOrWhiteSpace(quote.Source), "RM.MARGIN.EVIDENCE");
+            validateEvidence?.Invoke(quote);
         }
 
         for (int quantity = maximum; quantity >= 1; quantity--)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var quote = quotes[quantity];
-            var requirements = Requirements(unit, authority, quote);
+            var requirements = RequirementsNumbers(unit, authority, quote);
+            var boundaryRequirements=materialize?.Invoke(requirements);
             RiskUnitModel.Require(requirements.Exposures.All(x => limits.ContainsKey(Key(x))), "RM.AUTHORITY.LIMIT_MISSING");
             decimal cash = requirements.SettlementCash + requirements.MarginFunding + requirements.FeeReserve + requirements.VariationReserve;
             bool fits = true;
@@ -58,7 +68,7 @@ public static class RiskSizingModel
             if (cash > authority.AvailableCash || requirements.LossCharge > lossBudget)
                 continue;
             if (fits)
-                return new(quantity, requirements, quote.Evidence, []);
+                return new(quantity, requirements, quote, [],boundaryRequirements);
         }
 
         return new(0, null, null, ["RM.CAPACITY.NO_FEASIBLE_QUANTITY"]);
@@ -66,13 +76,16 @@ public static class RiskSizingModel
 
     /// <summary>Builds identical mandatory Portfolio, Fund and deployment measures and underlying Greek charges.</summary>
     public static CapacityRequirements Requirements(RiskUnitResult unit, RiskSizingAuthority authority, RiskQuantityFunding quote)
+    {ArgumentNullException.ThrowIfNull(authority);ArgumentNullException.ThrowIfNull(quote);ArgumentNullException.ThrowIfNull(unit);return Materialize(RequirementsNumbers(unit,authority,new(quote.StrategyUnits,quote.MarginRequirement,quote.MarginFunding,quote.EntryFees,quote.VariationReserve,0,"","",default,default,quote.Evidence)));}
+
+    public static RuntimeRiskRequirements RequirementsNumbers(RiskUnitResult unit,RiskSizingAuthority authority,RuntimeRiskFunding quote)
     {
         ArgumentNullException.ThrowIfNull(authority);
         ArgumentNullException.ThrowIfNull(quote);
         ArgumentNullException.ThrowIfNull(unit);
         int quantity = quote.StrategyUnits;
         RiskUnitModel.Require(quantity is> 0 and <= 100, "RM.QUANTITY.INVALID");
-        var result = new CapacityRequirements
+        var result = new RuntimeRiskRequirements
         {
             Currency = "USD",
             SettlementCash = RiskUnitModel.CeilingMoney(unit.SettlementCash * quantity),
@@ -95,12 +108,9 @@ public static class RiskSizingModel
         Exposure(CapacityScopeKind.Underlying, authority.UnderlyingId, CapacityMeasure.Vega, CapacityUnit.NormalizedVega, unit.VegaPerPoint * quantity);
         result = result with
         {
-            Exposures = values.ToArray()
+            Exposures = values.ToImmutableArray()
         };
-        return result with
-        {
-            ContentHash = FinancialCanonicalHash.Requirements(result)
-        };
+        return result;
         void Add(CapacityScopeKind kind, string key, bool contracts)
         {
             Exposure(kind, key, CapacityMeasure.SettlementCash, CapacityUnit.Usd, result.SettlementCash + result.MarginFunding + result.FeeReserve + result.VariationReserve);
@@ -113,6 +123,13 @@ public static class RiskSizingModel
         }
 
         void Exposure(CapacityScopeKind kind, string key, CapacityMeasure measure, CapacityUnit units, decimal amount) => values.Add(new() { ScopeKind = kind, ScopeKey = key, Measure = measure, Unit = units, Amount = amount, MethodVersion = 1 });
+    }
+
+    /// <summary>Boundary-only conversion to the existing sealed financial contract.</summary>
+    public static CapacityRequirements Materialize(RuntimeRiskRequirements r)
+    {
+        var value=new CapacityRequirements{Currency=r.Currency,SettlementCash=r.SettlementCash,MarginFunding=r.MarginFunding,FeeReserve=r.FeeReserve,VariationReserve=r.VariationReserve,LossCharge=r.LossCharge,MarginRequirement=r.MarginRequirement,GrossNotional=r.GrossNotional,GrossContracts=r.GrossContracts,PositionSlots=r.PositionSlots,Exposures=r.Exposures.ToArray(),AccountingMethodVersion=r.AccountingMethodVersion};
+        return value with{ContentHash=FinancialCanonicalHash.Requirements(value)};
     }
 
     static (CapacityScopeKind, string, CapacityMeasure, CapacityUnit) Key(CapacityLimit x) => (x.ScopeKind, x.ScopeKey, x.Measure, x.Unit);

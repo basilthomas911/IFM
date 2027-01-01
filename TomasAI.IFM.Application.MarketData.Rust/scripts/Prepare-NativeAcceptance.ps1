@@ -3,7 +3,8 @@ param([switch]$Start,[string]$PackageDirectory,[string]$NatsUrl,
     [string]$ManagerDirectory,
     [string]$ApiDirectory,
     [string]$ApiContentRootDirectory,
-    [string]$ManagerSourceDirectory)
+    [string]$ManagerSourceDirectory,
+    [ValidateSet('EsOnly.v1','DailyFutures.v1','FullTrading.v1')][string]$TradingWorkloadProfile)
 $ErrorActionPreference='Stop'
 $implementation=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $repository=(Resolve-Path (Join-Path $implementation '..')).Path
@@ -11,8 +12,27 @@ $managerSource=if($ManagerSourceDirectory){[IO.Path]::GetFullPath($ManagerSource
 $package=if($PackageDirectory){[IO.Path]::GetFullPath($PackageDirectory)}else{Join-Path $repository '.artifacts/rust-marketdata-package/Release'}
 $api=if($ApiDirectory){[IO.Path]::GetFullPath($ApiDirectory)}else{Join-Path $repository ('TomasAI.IFM.Application.Api.Server/bin/'+$ApiConfiguration+'/net11.0')}
 $destination=if($ManagerDirectory){[IO.Path]::GetFullPath($ManagerDirectory)}else{Join-Path $repository '.artifacts/rust-marketdata-acceptance/Manager'}
+$nativeLibrary=Join-Path $package 'ifm_market_data_native.dll'
 $profile=Join-Path $repository 'TomasAI.IFM.UI.Net/appsettings.Development.json'
-foreach($file in @((Join-Path $managerSource 'IFMServerManager.exe'),(Join-Path $package 'TomasAI.IFM.Application.MarketData.Host.exe'),(Join-Path $api 'TomasAI.IFM.Application.Api.Server.exe'),$profile,(Join-Path $repository '.artifacts/standalone-rust-ui/app/TomasAI.IFM.UI.Rust.eGui.exe'))){if(!(Test-Path -LiteralPath $file)){throw ('Required acceptance artifact is absent: '+$file)}}
+# The preserved API content root can contain old settings. Derive the selected
+# workload from current source, then pin it explicitly on both child processes.
+# Normal source builds remain the default; this does not select a frozen package.
+if (!$TradingWorkloadProfile) {
+    $TradingWorkloadProfile='FullTrading.v1'
+    foreach($name in @('appsettings.json','appsettings.Development.json')) {
+        $sourceSettings=Join-Path $repository ('TomasAI.IFM.Application.Api.Server/'+$name)
+        if(Test-Path -LiteralPath $sourceSettings -PathType Leaf) {
+            $source=Get-Content -LiteralPath $sourceSettings -Raw | ConvertFrom-Json
+            if($source.PSObject.Properties['TradingWorkload'] -and $source.TradingWorkload.PSObject.Properties['Profile']) {
+                $TradingWorkloadProfile=[string]$source.TradingWorkload.Profile
+            }
+        }
+    }
+}
+if($TradingWorkloadProfile -cnotin @('EsOnly.v1','DailyFutures.v1','FullTrading.v1')) {
+    throw 'Current source selects an unsupported trading workload.'
+}
+foreach($file in @((Join-Path $managerSource 'IFMServerManager.exe'),(Join-Path $package 'TomasAI.IFM.Application.MarketData.Host.exe'),$nativeLibrary,(Join-Path $api 'TomasAI.IFM.Application.Api.Server.exe'),$profile,(Join-Path $repository '.artifacts/standalone-rust-ui/app/TomasAI.IFM.UI.Rust.eGui.exe'))){if(!(Test-Path -LiteralPath $file)){throw ('Required acceptance artifact is absent: '+$file)}}
 # Never replace a running Manager or overwrite the current application's package.
 # This command prepares an independent Manager package/configuration only.
 if(Get-Process -Name IFMServerManager -ErrorAction SilentlyContinue){throw 'Stop the existing Server Manager before preparing this separate acceptance session.'}
@@ -54,6 +74,28 @@ if($ApiDirectory -or $ApiContentRootDirectory){
 $market=@($settings.ServerManager.Processes | Where-Object Key -eq 'market-data')
 if($market.Count -ne 1){throw 'Expected exactly one managed market-data process.'}
 $market[0].WorkingDirectory=$package
+foreach($child in @($settings.ServerManager.Processes[0],$market[0])) {
+    if(!$child.EnvironmentVariables) {
+        $child | Add-Member -NotePropertyName EnvironmentVariables -NotePropertyValue ([pscustomobject]@{}) -Force
+    }
+    $child.EnvironmentVariables | Add-Member -NotePropertyName 'TradingWorkload__Profile' -NotePropertyValue $TradingWorkloadProfile -Force
+    # CLI takes precedence over settings in the preserved content root and any
+    # inherited stale process environment. Keep every other existing argument.
+    $pinnedArguments=@('--TradingWorkload:Profile='+$TradingWorkloadProfile)+
+        @($child.Arguments | Where-Object { $_ -notlike '--TradingWorkload:Profile=*' })
+    $child | Add-Member -NotePropertyName Arguments -NotePropertyValue $pinnedArguments -Force
+}
+# Use this package's qualified FFI library even when an old process/user
+# environment still points at another native binary.
+$market[0].EnvironmentVariables | Add-Member -NotePropertyName 'MarketDataHost__Rust__LibraryPath' -NotePropertyValue $nativeLibrary -Force
+$libraryArguments=@('--MarketDataHost:Rust:LibraryPath='+$nativeLibrary)+
+    @($market[0].Arguments | Where-Object { $_ -notlike '--MarketDataHost:Rust:LibraryPath=*' })
+$market[0] | Add-Member -NotePropertyName Arguments -NotePropertyValue $libraryArguments -Force
+if($owners) {
+    $rawDirectory=[string]$owners.OwnerPaths['RawFuturesStorage:Directory']
+    if([string]::IsNullOrWhiteSpace($rawDirectory)) { throw 'Preserved raw-futures storage owner is missing.' }
+    $market[0].EnvironmentVariables | Add-Member -NotePropertyName 'RawFuturesStorage__Directory' -NotePropertyValue $rawDirectory -Force
+}
 # An explicit test endpoint applies to native publication and passive fact ports
 # together. Do not edit the normal launch configuration or Windows networking.
 if($NatsUrl){
@@ -62,6 +104,7 @@ if($NatsUrl){
 }
 $settings | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath $configuration -Encoding UTF8
 Write-Host ('Prepared opt-in native acceptance Manager: '+$destination)
+Write-Host ('Selected trading workload: '+$TradingWorkloadProfile+' (API and native Host explicitly pinned).')
 Write-Host 'Current Host/Manager configuration and default VS Code launch remain unchanged.'
 if(!$Start){Write-Host 'Run this script with -Start to launch the prepared API/native Host/eGui session.';exit 0}
 $active=Get-Process -ErrorAction SilentlyContinue | Where-Object ProcessName -in @('TomasAI.IFM.Application.Api.Server','TomasAI.IFM.Application.MarketData.Host','TomasAI.IFM.UI.Rust.eGui','ifm-ui-rust')

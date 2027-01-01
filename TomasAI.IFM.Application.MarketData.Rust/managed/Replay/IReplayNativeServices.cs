@@ -4,6 +4,15 @@ using TomasAI.IFM.Shared.MarketData.Definitions;
 
 namespace TomasAI.IFM.Application.MarketData.Rust.Replay;
 
+/// <summary>Observed identity of a separate native file-replay process.</summary>
+public interface IReplayNativeProcessIdentity
+{
+    /// <summary>OS process ID verified against the native child's startup handshake.</summary>
+    int ProcessId { get; }
+    /// <summary>True only while this admitted child remains alive and has not failed or entered retirement.</summary>
+    bool IsProcessRunning { get; }
+}
+
 /// <summary>Provider-free epoch owner; transport does not change causal acknowledgement.</summary>
 public interface IReplayMarketEpoch : IDisposable
 {

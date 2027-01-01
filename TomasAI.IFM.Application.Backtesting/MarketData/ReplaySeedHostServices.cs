@@ -6,33 +6,45 @@ using TomasAI.IFM.Domain.MarketData.Analytics.Shared.FuturesTradeSessionBarSigna
 
 namespace TomasAI.IFM.Application.Backtesting.MarketData;
 
-/// <summary>File-backed initial seed capabilities at the existing typed Rust API
-/// boundary. It does not certify indicator actor readiness or implement durable
-/// subscription/reference preparation; those operations remain explicit NoCoverage
-/// until the owning worker services are composed and qualified.</summary>
-public sealed class ReplaySeedHostServices : ReplayHostServicesBase, TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayClockBinding
+/// <summary>File-backed seeds and typed access to bound normal preparation/reference owners.
+/// Missing owners remain explicit NoCoverage. API results do not certify indicator actor readiness.</summary>
+public sealed partial class ReplaySeedHostServices : ReplayHostServicesBase, TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayClockBinding
 {
     IReadOnlyDictionary<string, ReplayWarmupBarArchive> sources;
     readonly IMarketSessionCalendar calendar;
     readonly ReplayTimeProvider clock;
     readonly SemaphoreSlim recoveryClose = new(1, 1);
     Func<DateTimeOffset?>? seedCutoff;
-    ReplayEsSessionPreparation? sessionPreparation;
+    IReplaySessionPreparation? sessionPreparation;
+    readonly Func<string, DateTimeOffset?>? contractSeedCutoff;
+    readonly Func<IMarketDataHistoricalApi>? historical;
+    readonly Func<TomasAI.IFM.Application.MarketData.Historical.HistoricalDataLoader>? historyLoader;
+    readonly Func<TomasAI.IFM.Application.MarketData.TradeStrategySymbols.InstrumentDefinitionRefresh>? referenceRefresh;
+    readonly ReplayReferenceServiceBinding? referenceData;
     ReplayEsCommittedSubscriptions? subscriptions;
     readonly ReplayFuturesApplicationServices? market;
     ReplayEsCompositionPreparation? composition;
     readonly TomasAI.IFM.Domain.Trade.Shared.Recovery.ITradeFeedRecoveryStore? tradeRecovery;
     TimeProvider TomasAI.IFM.Shared.EventModelActor.Contracts.IReplayClockBinding.BusinessClock => clock;
     public ReplaySeedHostServices(ReplayTimeProvider clock, IReadOnlyList<ReplayWarmupBarArchive> sources,
-        IMarketSessionCalendar calendar, ReplayEsSessionPreparation? sessionPreparation = null,
+        IMarketSessionCalendar calendar, IReplaySessionPreparation? sessionPreparation = null,
         ReplayEsCommittedSubscriptions? subscriptions = null,
         ReplayFuturesApplicationServices? market = null, ReplayEsCompositionPreparation? composition = null,
         TomasAI.IFM.Domain.Trade.Shared.Recovery.ITradeFeedRecoveryStore? tradeRecovery = null,
-        Func<DateTimeOffset?>? seedCutoff = null)
+        Func<DateTimeOffset?>? seedCutoff = null, Func<string, DateTimeOffset?>? contractSeedCutoff = null,
+        Func<IMarketDataHistoricalApi>? historical = null, Func<TomasAI.IFM.Application.MarketData.Historical.HistoricalDataLoader>? historyLoader = null,
+        Func<TomasAI.IFM.Application.MarketData.TradeStrategySymbols.InstrumentDefinitionRefresh>? referenceRefresh = null,
+        ReplayReferenceServiceBinding? referenceData = null)
     {
         ArgumentNullException.ThrowIfNull(clock); ArgumentNullException.ThrowIfNull(sources);
         this.clock = clock;
         this.seedCutoff = seedCutoff;
+        this.contractSeedCutoff = contractSeedCutoff;
+        this.historical = historical; this.historyLoader = historyLoader;
+        this.referenceRefresh = referenceRefresh;
+        if(referenceData is not null&&!ReferenceEquals(referenceData.Source.BusinessClock,clock))
+            throw new InvalidDataException("REPLAY.REFERENCE.CLOCK_BINDING");
+        this.referenceData=referenceData;
         if (sessionPreparation is not null && !ReferenceEquals(sessionPreparation.BusinessClock, clock))
             throw new ArgumentException("Session preparation must share the exact run clock.", nameof(sessionPreparation));
         this.sessionPreparation = sessionPreparation;
@@ -57,7 +69,8 @@ public sealed class ReplaySeedHostServices : ReplayHostServicesBase, TomasAI.IFM
     {
         frame.RequireOwner(barrier);barrier.RequireFrame(clock.Identity,frame.FrameId);
         if(clock.ReplayFrameId!=frame.FrameId)throw new InvalidOperationException("REPLAY.SESSION.SEED_FRAME_FENCED");
-        var validated=new ReplaySeedHostServices(clock,nextSources,calendar,nextPreparation,nextSubscriptions,market,nextComposition,tradeRecovery,nextSeedCutoff);
+        var validated=new ReplaySeedHostServices(clock,nextSources,calendar,nextPreparation,nextSubscriptions,market,nextComposition,tradeRecovery,nextSeedCutoff,
+            historical:historical,historyLoader:historyLoader,referenceRefresh:referenceRefresh,referenceData:referenceData);
         sources=validated.sources;sessionPreparation=validated.sessionPreparation;subscriptions=validated.subscriptions;
         composition=validated.composition;seedCutoff=validated.seedCutoff;
     }
@@ -113,6 +126,11 @@ public sealed class ReplaySeedHostServices : ReplayHostServicesBase, TomasAI.IFM
         if (market is null) throw new ReplayNoCoverageException("NativeReplayBackendStatus");
         return Task.FromResult(market.CaptureBackendStatus());
     }
+    public override Task<MarketDataReadSnapshot> GetBackendReadSnapshotAsync(CancellationToken cancellationToken=default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult((market??throw new ReplayNoCoverageException("NativeReplayReadSnapshotOwner")).CaptureBackendReadSnapshot());
+    }
     public override Task<TomasAI.IFM.Application.MarketData.Subscriptions.DurableRealization?> ReconcileCommittedSubscriptionsAsync(
         CancellationToken cancellationToken = default) => subscriptions is not null
             ? subscriptions.ReconcileAsync(cancellationToken)
@@ -121,6 +139,18 @@ public sealed class ReplaySeedHostServices : ReplayHostServicesBase, TomasAI.IFM
         DateOnly valueDate, CancellationToken cancellationToken = default) => sessionPreparation is not null
             ? sessionPreparation.PrepareAsync(valueDate, cancellationToken)
             : throw new ReplayNoCoverageException("DurableSessionPreparation");
+    public IReadOnlyList<ReplayWarmupBarSource> PreparedIndicatorSeedSources(string contractId)
+        => sources.TryGetValue(contractId, out var archive) ? archive.Sources : throw new ReplayNoCoverageException("WarmupContract:" + contractId);
+
+    /// <summary>Authenticates ordinary startup seed data at its exact requested logical cutoff.
+    /// EMA preparation's earlier safety cutoff is separate from the normal indicator reader's window.</summary>
+    public FuturesTradeSessionBarReadModel[] ReadPreparedIndicatorSeedsAt(string contractId, TimeFrameType frame, DateTimeOffset cutoff)
+    {
+        if (cutoff.Offset != TimeSpan.Zero || cutoff > clock.GetUtcNow()) throw new InvalidOperationException("REPLAY.INDICATOR_SEED.CAUSAL_UTC_CUT_REQUIRED");
+        if (!sources.TryGetValue(contractId, out var source)) throw new ReplayNoCoverageException("WarmupContract:" + contractId);
+        return source.ReadSeed(contractId, frame, 48, frame == TimeFrameType.Daily, calendar, cutoff);
+    }
+
     public override Task<FuturesTradeSessionBarReadModel[]> ReadEmaSeedBarsAsync(string contractId,
         TimeFrameType timeFrame, int count, CancellationToken cancellationToken = default)
     {
@@ -137,7 +167,7 @@ public sealed class ReplaySeedHostServices : ReplayHostServicesBase, TomasAI.IFM
     {
         token.ThrowIfCancellationRequested();
         if (!sources.TryGetValue(contract, out var source)) throw new ReplayNoCoverageException("WarmupContract:" + contract);
-        return Task.FromResult(source.ReadSeed(contract, frame, count, allowQuietMinutes, calendar, seedCutoff?.Invoke()));
+        return Task.FromResult(source.ReadSeed(contract, frame, count, allowQuietMinutes, calendar, contractSeedCutoff?.Invoke(contract) ?? seedCutoff?.Invoke()));
     }
     sealed class EsOnlyOptionCache : IOptionChainCache
     {

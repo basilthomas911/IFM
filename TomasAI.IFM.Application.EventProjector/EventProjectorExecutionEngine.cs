@@ -27,6 +27,9 @@ internal sealed class EventProjectorExecutionEngine(
     readonly Func<IEvent, CancellationToken, ValueTask> _publishAsync = publishAsync ?? throw new ArgumentNullException(nameof(publishAsync));
     readonly Action _signalOutbox = signalOutbox ?? throw new ArgumentNullException(nameof(signalOutbox));
     readonly TimeProvider _businessClock = timeProvider ?? TimeProvider.System;
+    internal Func<TimeProvider>? BusinessClockAccessor { get; init; }
+    TimeProvider BusinessClock => BusinessClockAccessor is { } resolve
+        ? resolve() ?? throw new InvalidOperationException("PROJECTOR.EXPLICIT_BUSINESS_CLOCK_REQUIRED") : _businessClock;
     readonly ILogger _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
     public Task<EventProjectorExecutionStateReadModel> InitializeAsync(
@@ -579,7 +582,7 @@ internal sealed class EventProjectorExecutionEngine(
             lastCompletedStage,
             state.RetryCount,
             ErrorMessage: errorMessage);
-        TomasAI.IFM.Shared.EventModelActor.MessageOrigins.ForPublication(publication, _businessClock);
+        TomasAI.IFM.Shared.EventModelActor.MessageOrigins.ForPublication(publication, BusinessClock);
         var message = EventProjectorOutboxSerializer.Serialize(
             publication,
             new EventProjectorEffectIdentity(_projectorName, state.EventId, effectKind));
@@ -618,7 +621,7 @@ internal sealed class EventProjectorExecutionEngine(
             LastErrorAtUtc: outcome == EventProjectorOutcomeType.Failed ? nowUtc : null,
             ErrorMessage: errorMessage,
             BlockedReason: blockedReason);
-        TomasAI.IFM.Shared.EventModelActor.MessageOrigins.ForPublication(publication, _businessClock);
+        TomasAI.IFM.Shared.EventModelActor.MessageOrigins.ForPublication(publication, BusinessClock);
         var message = EventProjectorOutboxSerializer.Serialize(
             publication,
             new EventProjectorEffectIdentity(_projectorName, state.EventId, effectKind));

@@ -32,4 +32,10 @@
     <InternalsVisibleTo Include="TomasAI.IFM.Framework.Messaging.Nats.Benchmarks" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <!-- Select the qualified byte-bounded SDK; the NATS.Net metapackage retains its other public dependencies. -->
+    <ProjectReference Include="../tools/backtesting/sdk-forks/nats-3.0.1/candidate/Core/NATS.Client.Core.Candidate.csproj" />
+    <ProjectReference Include="../tools/backtesting/sdk-forks/nats-3.0.1/candidate/JetStream/NATS.Client.JetStream.Candidate.csproj" />
+  </ItemGroup>
 </Project>

@@ -1,0 +1,12 @@
+using System.Globalization;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots;
+namespace Ifm.ResearchCausalSnapshots;
+public static class ResearchIndicatorSnapshotFields
+{
+ public static EsDailyIndicatorFacts Create(CausalIndicatorCohort cohort,string sourceSha256,long sourceOrdinal)
+ {
+  if(sourceSha256 is not{Length:64}||!sourceSha256.All(char.IsAsciiHexDigitLower)||sourceOrdinal<1||cohort.Atr14.ObservationCount<14||cohort.Atr10.ObservationCount<10||cohort.Numeric.BarEndNs+1_000_000_000!=cohort.AvailableNs)throw new InvalidDataException("RESEARCH.INDICATORS.ACTUAL_CAUSAL_COHORT_REQUIRED");
+  EsDailyField<EsDailyNumber> N(long n)=>EsDailyField<EsDailyNumber>.Present(new(EsDailyNumericType.Int64,"ns","ResearchCompletedBarAvailabilityModel.v1",ExactText:n.ToString(CultureInfo.InvariantCulture)));EsDailyField<EsDailyNumber> F(double n)=>EsDailyField<EsDailyNumber>.Present(new(EsDailyNumericType.Float64,"points","ActualNormalAccumulator.ResearchSource.v1",BitsHex:BitConverter.DoubleToUInt64Bits(n).ToString("x16",CultureInfo.InvariantCulture)));var receipt=new EsDailySourceReceipt{SourceId=EsDailyField<string>.Present("ResearchCausalCompletedBar/"+sourceSha256),SourceVersion=EsDailyField<string>.Present(cohort.AvailabilityModel),ClockDomain=EsDailyField<string>.Present("HistoricalModeledAvailability.UTC"),CalculatedNs=N(cohort.AvailableNs),AvailableNs=N(cohort.AvailableNs),SourceOrdinal=EsDailyField<EsDailyNumber>.Present(new(EsDailyNumericType.Int64,"ordinal","OriginalSourceRow.v1",ExactText:sourceOrdinal.ToString(CultureInfo.InvariantCulture))),PayloadSha256=EsDailyField<string>.Present(sourceSha256)};
+  return new(){Ema20=cohort.Ema.Ema20 is{} e20?F((double)e20):EsDailyField<EsDailyNumber>.Missing("Actual causal EMA20 seed is incomplete."),Ema50=cohort.Ema.Ema50 is{} e50?F((double)e50):EsDailyField<EsDailyNumber>.Missing("Actual causal EMA50 seed is incomplete."),Ema200=cohort.Ema.Ema200 is{} e200?F((double)e200):EsDailyField<EsDailyNumber>.Missing("Actual causal EMA200 seed is incomplete."),Atr14=F(cohort.Numeric.Atr14),Warm=EsDailyField<EsDailyFlag>.Present(new(cohort.Ema.Ema200 is not null)),Valid=EsDailyField<EsDailyFlag>.Present(new(true)),BarEndNs=N(cohort.Numeric.BarEndNs),PublishedNs=N(cohort.Numeric.PublishedNs),AvailableNs=N(cohort.AvailableNs),EmaReceipt=EsDailyField<EsDailySourceReceipt>.Present(receipt),AtrReceipt=EsDailyField<EsDailySourceReceipt>.Present(receipt)};
+ }
+}

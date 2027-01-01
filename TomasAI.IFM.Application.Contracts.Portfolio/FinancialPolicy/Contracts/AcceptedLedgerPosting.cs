@@ -18,4 +18,10 @@ public sealed record AcceptedLedgerPosting
     [Key(8)] public Guid? ObligationId { get; init; }
     [Key(9)] public decimal? FundingCashPaid { get; init; }
     [Key(10)] public bool BecameOverdrawn { get; init; }
+    [Key(11),System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public decimal? RemainingUnrealized {get;init;}
+    // Quantity realization records cash under the financial revision, while retaining the last
+    // actual market-valuation watermark. Broker counters and fill timestamps are not that clock.
+    [Key(12),System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public long? ValuationSourceSequence {get;init;}
 }

@@ -34,7 +34,7 @@ public sealed class NativeColdBackend:IAsyncDisposable
             Runtime.ConfigureApiClock(clock.GetUtcNow(),configuration.GetValue("MarketDataHost:Rust:AdvancingClock",true));
             Runtime.ConfigureCatalog(100_000,64*1024*1024);
 
-            Runtime.ConfigureTreasury(configuration["MarketDataHost:Rust:TreasuryEndpoint"]??UsTreasuryCurve.Endpoint,Dns);
+            if(!TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Parse(configuration[TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.ConfigurationKey]).IsEsOnly) Runtime.ConfigureTreasury(configuration["MarketDataHost:Rust:TreasuryEndpoint"]??UsTreasuryCurve.Endpoint,Dns);
             notices=ObserveAsync();
         }
         catch

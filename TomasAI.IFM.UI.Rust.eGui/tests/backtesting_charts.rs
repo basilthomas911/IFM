@@ -120,7 +120,7 @@ fn fast_status_cannot_starve_revision_zero_chart_diagnostics_in_the_one_slot_dis
             let route=request.split_whitespace().nth(1).unwrap();let body=if route=="/api/backtesting/status"{serde_json::json!({"mode":"Backtesting","bootstrapReady":true,"currentRun":{"runId":run,"generation":1,"revision":1,"stage":"Replaying"},"worker":{"runId":run,"generation":1,"baseUrl":endpoint,"capabilityFile":token}})}
             else if route=="/api/backtesting/inputs"{serde_json::json!([])}
             else if route.starts_with("/api/backtesting/run/charts?"){charts.push(Instant::now());failure.clone()}
-            else if route=="/api/backtesting/run/publications"{serde_json::json!({"runId":run,"generation":1,"snapshot":{"rows":[],"signals":[]}})}
+            else if route.split('?').next()==Some("/api/backtesting/run/publications"){serde_json::json!({"runId":run,"generation":1,"snapshot":{"rows":[],"signals":[]}})}
             else{serde_json::json!({"run":{"runId":run,"generation":1}})};
             let body=body.to_string();write!(stream,"HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",body.len(),body).unwrap();},
         Err(error)if error.kind()==std::io::ErrorKind::WouldBlock=>std::thread::sleep(Duration::from_millis(1)),Err(error)=>panic!("{error}")}}

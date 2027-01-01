@@ -106,7 +106,10 @@ public sealed class EsDailyExecutionCatalogPublisher(IDbContextFactory databases
             if (graphVersion > 1 && stopPolicy is null)
                 stopPolicy = configuration?.GetSection("EsDailyExecutionAuthoring:StopRiskPolicy").Get<EsDailyStopRiskPolicy>()
                     ?? throw new InvalidOperationException("ES_DAILY.EXPLICIT_STOP_RISK_AUTHORING_REQUIRED");
-            var draft=EsDailyExecutionCatalog.Create(strategy.Kind,product.Id,product.Exchange,stopPolicy,graphVersion);
+            var draft=EsDailyExecutionCatalog.Create(strategy.Kind,product.Id,product.Exchange,stopPolicy,graphVersion,
+                deployment.Request.Portfolio.ContractCapitalPolicyVersion);
+            draft=EsDailyExecutionPricingAuthoring.Apply(draft,
+                configuration?.GetValue<decimal?>(EsDailyExecutionPricingAuthoring.ConfigurationKey));
             if(strategy.Workflow!=draft.Reference)throw new InvalidOperationException("ES_DAILY.EXECUTION_AUTHORING_REFERENCE_MISMATCH");
             async Task Policy(CatalogPipelineParameterKind kind, Guid id, string hash, Func<Task> create, StrategyParameterSetKind storage, int version = 1)
             {

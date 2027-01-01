@@ -69,23 +69,18 @@ public static class FailRegimeDiscovery
                 return Ok(command);
             }
             var timedOut = now >= Runtime.WorkflowCalculationRuntime.EffectiveDeadline(current) || IsTimeout(command.Failure);
-            var notReady = !timedOut && command.Failure.ErrorType == "ConfigurationUnavailable" &&
-                command.Failure.ErrorData.Split(';').Contains("RD.INIT.PARAMETER_CACHE_NOT_READY", StringComparer.Ordinal);
-            const string readinessReason = "Regime Discovery: The published parameter generation is not ready.";
             var updated = current with
             {
-                Status = notReady ? WorkflowStrategyMachineStatus.Completed : timedOut ? WorkflowStrategyMachineStatus.TimedOut : WorkflowStrategyMachineStatus.Failed,
-                Outcome = notReady ? StrategyWorkflowOutcome.NoTrade : timedOut ? StrategyWorkflowOutcome.TimedOut : StrategyWorkflowOutcome.PipelineFailed,
+                Status = timedOut ? WorkflowStrategyMachineStatus.TimedOut : WorkflowStrategyMachineStatus.Failed,
+                Outcome = timedOut ? StrategyWorkflowOutcome.TimedOut : StrategyWorkflowOutcome.PipelineFailed,
                 WorkflowRevision = current.WorkflowRevision + 1,
                 CausationId = command.CausationId,
                 UpdatedAtUtc = now,
                 TerminalAtUtc = now,
-                StopReasonCode = notReady ? "RD.INIT.PARAMETER_CACHE_NOT_READY" : timedOut ? "PipelineTimedOut" : command.Failure.ErrorCode.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                StopReasonCode = timedOut ? "PipelineTimedOut" : command.Failure.ErrorCode.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 RegimeDiscovery = current.RegimeDiscovery with
                 {
-                    ProcessingStatus = notReady ? StrategyActorProcessingStatus.Completed : timedOut ? StrategyActorProcessingStatus.TimedOut : StrategyActorProcessingStatus.Failed,
-                    ContinuationDecision = notReady ? StrategyWorkflowContinuationDecision.Stop : current.RegimeDiscovery.ContinuationDecision,
-                    ReasonSentence = notReady ? readinessReason : current.RegimeDiscovery.ReasonSentence,
+                    ProcessingStatus = timedOut ? StrategyActorProcessingStatus.TimedOut : StrategyActorProcessingStatus.Failed,
                     FailedAtUtc = now,
                     Failure = command.Failure,
                     SourceEventId = command.SourceEventId,

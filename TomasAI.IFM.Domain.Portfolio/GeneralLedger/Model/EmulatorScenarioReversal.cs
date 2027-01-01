@@ -24,7 +24,7 @@ public static class EmulatorScenarioReversal
             if (original.JournalId <= 0 || original.JournalHash.Length != 64 || original.DebitTotal <= 0 ||
                 decimal.Round(original.DebitTotal, 2) != original.DebitTotal || source.BookId != first.BookId || source.FundId != first.FundId ||
                 source.Source.TradeId is not > 0 || source.TransactionKind is not
-                    (LedgerTransactionKind.TradeSettlement or LedgerTransactionKind.Commission or LedgerTransactionKind.RealizedPnl or LedgerTransactionKind.Valuation))
+                    (LedgerTransactionKind.TradeSettlement or LedgerTransactionKind.Commission or LedgerTransactionKind.ModeledExecutionCost or LedgerTransactionKind.RealizedPnl or LedgerTransactionKind.Valuation))
                 throw new ArgumentException("Only complete, identified trading journals from one Fund/book can be quarantined.");
             var hash = FinancialCanonicalHash.Compute(original);
             return new LedgerPostingRequest {

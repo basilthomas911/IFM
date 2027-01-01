@@ -1,0 +1,18 @@
+using System.Collections.Immutable;
+using System.Text.Json.Serialization;
+using TomasAI.IFM.Application.Backtesting.WorkerProtocol.V2;
+using TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots;
+namespace Ifm.SnapshotFinancialOwnedInvocation;
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record FinancialPreparedTemplateDescriptor(int Version,string Contract,FinancialOwnedSubject Subject,WorkerPinnedFile OriginalTemplateCase,WorkerPinnedFile AuthoredActionTape,WorkerPinnedFile SnapshotTemplateInputs,WorkerPinnedFile TemplateActions,WorkerPinnedFile ActualAssignedExport,WorkerPinnedFile ActualPreparedPrefix,WorkerPinnedFile WhitelistDiff,ImmutableArray<FinancialMaterializedEvaluation> EvaluationMap,long ActualPreparedRawOrdinal,long ActualPreparedOriginalNs,string OriginBinding);
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record FinancialPreparedSnapshotTemplateInputs(int Version,string Contract,FinancialOwnedSubject Subject,WorkerPinnedFile OriginalTemplateCase,WorkerPinnedFile AuthoredActionTape,ImmutableArray<EsDailyStrategySnapshot> Snapshots);
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record FinancialActualActionInputs(int Version,string Contract,FinancialOwnedSubject Subject,WorkerPinnedFile PreparedTemplateInputs,Guid ActionId,WorkerPinnedFile FinalSnapshotInputs,WorkerPinnedFile ActualOriginReceipt,WorkerPinnedFile WhitelistDiff,ImmutableArray<FinancialMaterializedEvaluation> EvaluationMap)
+{[JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public WorkerPinnedFile? ActualFinancialExport{get;init;}}
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record FinancialActualActionOriginReceipt(int Version,string Contract,FinancialOwnedSubject Subject,Guid ActionId,long ActualOriginalRawOrdinal,ulong ActualApplySequence,long ActualAvailableNs,Guid ActualSourceCausalFrameId,EsDailyFieldStatus Status,Guid NativeTradeEpoch,long? NativeOrdinal,long? EventNs,Guid? OriginalCommandId,string? OriginalCommandSha256,Guid? CommittedEventId,long? CommittedStreamRevision,string? CommittedOwnerStream,string? Reason);
+public sealed record FinancialActualActionBindingReceipt(Guid ActionId,WorkerPinnedFile Inputs,EsDailyFieldStatus OriginStatus,string Disposition);
+
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+public sealed record FinancialActualOriginDiff(int Version,string Contract,FinancialOwnedSubject Subject,WorkerPinnedFile PreparedTemplateInputs,Guid ActionId,WorkerPinnedFile FinalSnapshotInputs,WorkerPinnedFile ActualOriginReceipt,ImmutableArray<FinancialMaterializedEvaluationDiff> Evaluations);

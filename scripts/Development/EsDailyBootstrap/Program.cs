@@ -49,8 +49,6 @@ if (mode == "preview")
 await using var producer = new NatsActorProducer(new NatsProducerOptions { Url="nats://localhost:4222" },NullLogger.Instance);
 await producer.StartAsync(new(ActorType.Query,"EsDailyBootstrapOperator"),token);
 var actors = new UIActorService(producer);
-if(mode=="rollover-inspect"){await RolloverInspect.RunAsync(args,producer,actors,token);return;}
-if(mode is "rollover-prepare" or "rollover-publish" or "rollover-activate"){await RolloverStage.RunAsync(args,producer,actors,token);return;}
 if(mode=="resume")
 {
     var original=MessagePackSerializer.Deserialize<BeginEsDailyDeploymentCommand>(File.ReadAllBytes(Path.Combine(output,"deployment-request.msgpack")));

@@ -12,7 +12,7 @@ public sealed record ReplayMbp10Archive(string SourceId, uint NativeSource, stri
 /// Hash verification and decoding share each immutable handle. Large runs must
 /// import/page run-owned data rather than opening an unbounded file merge or
 /// retaining a decoder across an arbitrarily long business-processing run.</summary>
-public sealed class ReplayMbp10ArchiveSource
+public sealed class ReplayMbp10ArchiveSource : IReplayMarketInputSource
 {
     readonly IReplayMarketArchiveDecoder decoder;
     readonly ReplayMbp10Archive[] archives;
@@ -30,7 +30,7 @@ public sealed class ReplayMbp10ArchiveSource
     {
         this.decoder = decoder ?? throw new ArgumentNullException(nameof(decoder));
         ArgumentNullException.ThrowIfNull(archives);
-        if (dataset != "GLBX.MDP3" || instrument == 0 || publisher == 0 || archives.Count is < 1 or > 4
+        if (dataset is not ("GLBX.MDP3" or "XCBF.PITCH") || instrument == 0 || publisher == 0 || archives.Count is < 1 or > 4
             || archives.Any(a => a is null || string.IsNullOrWhiteSpace(a.SourceId) || a.NativeSource == 0
                 || a.CoverageStartUtc.Offset != TimeSpan.Zero || a.CoverageExclusiveEndUtc.Offset != TimeSpan.Zero
                 || a.CoverageStartUtc >= a.CoverageExclusiveEndUtc))

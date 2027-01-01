@@ -17,7 +17,7 @@ namespace TomasAI.IFM.Application.Backtesting.Control;
 
 /// <summary>Hash-pinned, run-owned Rust child. Only bounded offline protocol
 /// operations exist. A protocol/I/O failure retires the child; it cannot resume.</summary>
-public sealed class BacktestingFileReplayProcess : IReplayNativeServices, IReplayMarketSessionEpoch, IReplayRangeArchiveDecoder
+public sealed class BacktestingFileReplayProcess : IReplayNativeServices, IReplayMarketSessionEpoch, IReplayRangeArchiveDecoder, IReplayNativeProcessIdentity
 {
     readonly Process child;
     readonly BacktestingChildProcessJob job;
@@ -47,16 +47,20 @@ public sealed class BacktestingFileReplayProcess : IReplayNativeServices, IRepla
     public bool SupportsArchiveWindow { get; private set; }
     /// <summary>Actual exact child identity, not an inferred native runtime.</summary>
     public StackProcessIdentity ProcessIdentity { get; }
+    /// <inheritdoc />
+    public int ProcessId => ProcessIdentity.ProcessId;
+    public bool IsProcessRunning => Volatile.Read(ref failed)==0&&Volatile.Read(ref disposed)==0&&Volatile.Read(ref closing)==0
+        &&new StackProcessInspector().Inspect(ProcessIdentity)==ProcessIdentityStatus.Live;
 
     /// <summary>Creates only an empty native epoch and retains physical ownership.
     /// The enclosing API Windows job also owns this descendant on controller loss.</summary>
     public BacktestingFileReplayProcess(ReplayLocalFile program, string mutableDirectory, Guid runId, long generation,
         Guid workerGeneration, DateOnly valueDate, DateTimeOffset initialUtc, TimeSpan operationBudget, CancellationToken physicalCancellation = default,
-        Guid? initialSessionEpoch = null)
+        Guid? initialSessionEpoch = null, uint lane = 1)
     {
         if (runId == Guid.Empty || generation <= 0 || workerGeneration == Guid.Empty || valueDate == default || initialUtc.Offset != TimeSpan.Zero
             || operationBudget <= TimeSpan.Zero || operationBudget > TimeSpan.FromMinutes(30) || !Path.IsPathFullyQualified(program.Path)
-            || !Directory.Exists(mutableDirectory)) throw new ArgumentException("REPLAY.PROCESS.OWNED_CONFIGURATION_REQUIRED");
+            || !Directory.Exists(mutableDirectory) || lane is not (1 or 2)) throw new ArgumentException("REPLAY.PROCESS.OWNED_CONFIGURATION_REQUIRED");
         physicalBudget = operationBudget; run = runId; Generation = workerGeneration;
         SessionEpoch = initialSessionEpoch ?? workerGeneration; activeDate = valueDate;
         if (SessionEpoch == Guid.Empty) throw new ArgumentException("REPLAY.PROCESS.SESSION_REQUIRED", nameof(initialSessionEpoch));
@@ -76,9 +80,11 @@ public sealed class BacktestingFileReplayProcess : IReplayNativeServices, IRepla
             job.Assign(child); ProcessIdentity = StackProcessIdentity.Capture(child); stderr = DrainAsync(child.StandardError);
             var session = Bits(SessionEpoch);
             var ready = Call("Create", new { Date = valueDate.Year * 10000 + valueDate.Month * 100 + valueDate.Day,
-                UtcTicks = initialUtc.UtcTicks - DateTimeOffset.UnixEpoch.UtcTicks, SessionLow = session.Low, SessionHigh = session.High });
+                UtcTicks = initialUtc.UtcTicks - DateTimeOffset.UnixEpoch.UtcTicks, SessionLow = session.Low, SessionHigh = session.High, Lane = lane });
             if (ready.GetProperty("ProcessId").GetInt32() != ProcessIdentity.ProcessId || ready.GetProperty("FrameBytes").GetInt32() != 136
                 || ready.GetProperty("PublicationBytes").GetInt32() != 656 || !ready.GetProperty("ProviderFree").GetBoolean()) throw new InvalidDataException("REPLAY.PROCESS.READINESS_INVALID");
+            if (ready.TryGetProperty("Lane", out var actualLane) ? actualLane.GetUInt32() != lane : lane != 1)
+                throw new InvalidDataException("REPLAY.PROCESS.DATASET_LANE_NOT_ACKNOWLEDGED");
             SupportsSessionHandoff = ready.TryGetProperty("SessionHandoffVersion", out var handoff) && handoff.GetInt32() == 1;
             if (ready.TryGetProperty("ArchiveWindowVersion", out var windowVersion))
             {
@@ -88,10 +94,10 @@ public sealed class BacktestingFileReplayProcess : IReplayNativeServices, IRepla
             if (SupportsSessionHandoff ? ready.GetProperty("SessionLow").GetUInt64() != session.Low || ready.GetProperty("SessionHigh").GetUInt64() != session.High
                 : SessionEpoch != Generation) throw new InvalidDataException("REPLAY.PROCESS.SESSION_CAPABILITY_MISMATCH");
             using var parent = Process.GetCurrentProcess();
-            BacktestingControlEvidence.WriteOrVerifyAsync(Path.Combine(mutableDirectory, "market-data-process.json"), JsonSerializer.SerializeToUtf8Bytes(new
+            BacktestingControlEvidence.WriteOrVerifyAsync(Path.Combine(mutableDirectory, lane == 1 ? "market-data-process.json" : "market-data-process-xcbf.json"), JsonSerializer.SerializeToUtf8Bytes(new
             { Version = 1, RunId = run, Generation = generation, WorkerGeneration = Generation, InitialSessionEpoch = SessionEpoch, SupportsSessionHandoff, SupportsArchiveWindow,
                 Controller = StackProcessIdentity.Capture(parent), Worker = ProcessIdentity,
-                ExecutableSha256 = program.Sha256, ProviderFree = true }), default).GetAwaiter().GetResult();
+                ExecutableSha256 = program.Sha256, ProviderFree = true, Lane = lane }), default).GetAwaiter().GetResult();
         }
         catch
         {

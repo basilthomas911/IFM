@@ -270,7 +270,8 @@ public static partial class CoreServiceRegistration
         if (stage3Options.Enabled)
         {
             services.AddSingleton<DatasetWorkerCurrentValues>();
-            if (feedOptions.DataSource == FeedDataSourceMode.DatabentoLive)
+            if (feedOptions.DataSource == FeedDataSourceMode.DatabentoLive
+                && TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Parse(config[TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.ConfigurationKey]).IncludesVx)
                 services.AddHostedService<TomasAI.IFM.Application.Api.Server.Core.MarketData.VxBootstrapPriceService>();
             services.AddSingleton((config.GetSection("MarketDataRecovery:Stage3:RealtimePublisher")
             .Get<TomasAI.IFM.Shared.MarketData.Contracts.TickAggregation.RealtimeTickPublisherPolicy>()
@@ -312,7 +313,8 @@ public static partial class CoreServiceRegistration
         var historicalOptions = new DatabentoHistoricalOptions
         {
             StagingRoot = Path.Combine(AppContext.BaseDirectory, "market-data-history"),
-            SeriesProfiles = CreateHistoricalSeriesProfiles(dataset)
+            SeriesProfiles = CreateHistoricalSeriesProfiles(dataset,
+                TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Parse(config[TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.ConfigurationKey]))
         };
         services.AddDatabentoHistoricalMarketDataServices(new DatabentoHistoricalProviderOptions
         {

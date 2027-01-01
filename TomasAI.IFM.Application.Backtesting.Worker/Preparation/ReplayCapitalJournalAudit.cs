@@ -66,7 +66,7 @@ public static class ReplayCapitalJournalAudit
             if (!requireVariationCashSemantics) continue;
             var expected = row.Transaction.TransactionKind switch
             {
-                LedgerTransactionKind.Commission => -Math.Abs(row.Transaction.Amount),
+                LedgerTransactionKind.Commission or LedgerTransactionKind.ModeledExecutionCost => -Math.Abs(row.Transaction.Amount),
                 LedgerTransactionKind.RealizedPnl => row.Transaction.Amount,
                 _ => 0m
             };

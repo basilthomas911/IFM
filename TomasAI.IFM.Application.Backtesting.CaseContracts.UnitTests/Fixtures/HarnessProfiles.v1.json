@@ -1,0 +1,10 @@
+{
+  "ordering": {
+    "role": "harness-ordering",
+    "schemaId": "Json.ReplayOrderingProfile.v1",
+    "schemaVersion": 1,
+    "bytes": 1,
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "path": "ordering.json"
+  }
+}

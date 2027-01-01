@@ -33,4 +33,11 @@
   <ItemGroup><ProjectReference Include="../TomasAI.IFM.UI.Net.ViewModels/TomasAI.IFM.UI.Net.ViewModels.csproj" /></ItemGroup>
   <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.EventSourcing.Persistence/TomasAI.IFM.Application.EventSourcing.Persistence.csproj" /></ItemGroup>
 <ItemGroup><ProjectReference Include="../TomasAI.IFM.Application.EventSourcing/TomasAI.IFM.Application.EventSourcing.csproj" /><Using Include="TomasAI.IFM.Application.EventSourcing" /></ItemGroup>
-<ItemGroup><Using Include="TomasAI.IFM.Shared.Identity" /></ItemGroup><ItemGroup><Using Include="TomasAI.IFM.Shared.Storage" /></ItemGroup></Project>
+<ItemGroup><Using Include="TomasAI.IFM.Shared.Identity" /></ItemGroup><ItemGroup><Using Include="TomasAI.IFM.Shared.Storage" /></ItemGroup><ItemGroup>
+    <Compile Include="../TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests/SnapshotAdapterFixture.cs" Link="StoneXControlled/SnapshotAdapterFixture.cs" />
+    <Compile Include="../TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests/SnapshotAdapterFixture.Configuration.cs" Link="StoneXControlled/SnapshotAdapterFixture.Configuration.cs" />
+    <Compile Include="../TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests/SnapshotAdapterFixture.Native.cs" Link="StoneXControlled/SnapshotAdapterFixture.Native.cs" />
+    <None Include="../tools/backtesting/fixtures/es-daily-snapshot/v1/morning-bull-profit.opening-group.json" Link="Fixtures/morning-bull-profit.opening-group.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../tools/backtesting/recipes/es-daily/funding/v1/stonex-cap15-buffered.candidate.json" Link="Fixtures/stonex-cap15-buffered.candidate.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

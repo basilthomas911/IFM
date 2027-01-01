@@ -17,13 +17,31 @@ public sealed class ReplayWarmupBarArchiveTests : IDisposable
             ts_event = ((at.UtcTicks - DateTimeOffset.UnixEpoch.UtcTicks) * 100).ToString() },
         open = "7400000000000", high = "7401000000000", low = "7399000000000", close = close.ToString(), volume = "17" });
     ReplayWarmupBarSource Source(params string[] records)
+        => SourceFor("GLBX.MDP3", "ES20261218", null, records);
+    ReplayWarmupBarSource SourceFor(string dataset, string contract, long? tick, params string[] records)
     {
         Directory.CreateDirectory(root); var path = Path.Combine(root, Guid.NewGuid().ToString("N") + ".jsonl");
         var bytes = System.Text.Encoding.UTF8.GetBytes(string.Concat(records.Select((json, index) =>
-            JsonSerializer.Serialize(new { Version = 1, Dataset = "GLBX.MDP3", SourceSha256 = OriginalHash, Ordinal = index + 1, Json = json }) + "\n")));
+            JsonSerializer.Serialize(new { Version = 1, Dataset = dataset, SourceSha256 = OriginalHash, Ordinal = index + 1, Json = json }) + "\n")));
         File.WriteAllBytes(path, bytes);
-        return new("GLBX.MDP3", OriginalHash, path, bytes.Length, Convert.ToHexStringLower(SHA256.HashData(bytes)),
-            "ES20261218", "ESZ6", 42, 1, Start, Start.AddMinutes(10));
+        return new(dataset, OriginalHash, path, bytes.Length, Convert.ToHexStringLower(SHA256.HashData(bytes)),
+            contract, contract.StartsWith("ES") ? "ESZ6" : "VXX6", 42, 1, Start, Start.AddMinutes(10), MinimumPriceIncrementNanounits: tick);
+    }
+    [Fact]
+    public async Task Vx_seed_archive_preserves_authored_tick_economics_and_never_borrows_es_defaults()
+    {
+        string VxBar(int minute, long close = 20_050_000_000) => JsonSerializer.Serialize(new {
+            hd = new { rtype = 33, publisher_id = 1, instrument_id = 42,
+                ts_event = ((Start.AddMinutes(minute).UtcTicks - DateTimeOffset.UnixEpoch.UtcTicks) * 100).ToString() },
+            open = "20000000000", high = "20100000000", low = "19950000000", close = close.ToString(), volume = "17" });
+        var source = SourceFor("XCBF.PITCH", "VX20261118", 50_000_000, Enumerable.Range(0, 10).Select(i => VxBar(i)).ToArray());
+        var archive = await ReplayWarmupBarArchive.OpenAsync(source, Clock(), default);
+        var bar = Assert.Single(archive.ReadSeed(source.Contract, TimeFrameType.FiveMinutes, 1, false, new CmeFuturesMarketSessionCalendar()));
+        Assert.Equal("VX20261118", bar.ContractId); Assert.Equal(20.05m, bar.Close); Assert.Equal(85m, bar.Volume);
+        await Assert.ThrowsAsync<ArgumentException>(() => ReplayWarmupBarArchive.OpenAsync(source with { MinimumPriceIncrementNanounits = null }, Clock(), default));
+        await Assert.ThrowsAsync<ArgumentException>(() => ReplayWarmupBarArchive.OpenAsync(source with { Dataset = "GLBX.MDP3" }, Clock(), default));
+        var invalid = SourceFor("XCBF.PITCH", "VX20261118", 50_000_000, VxBar(0, 20_010_000_000));
+        await Assert.ThrowsAsync<InvalidDataException>(() => ReplayWarmupBarArchive.OpenAsync(invalid, Clock(), default));
     }
     static ReplayTimeProvider Clock() => new(Start.AddMinutes(5), new(Guid.NewGuid(), 1));
     [Fact]

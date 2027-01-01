@@ -31,6 +31,48 @@ public sealed class BrokerExecutionAccountingModelTests
         legacy.Items.Should().Contain(item => item.TransactionKind == LedgerTransactionKind.TradeSettlement);
     }
 
+    [Theory][InlineData(1)][InlineData(-1)]
+    public void Fifteen_contract_variation_postings_match_reduction_and_final_close_cash(int direction)
+    {
+        var basis=new TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Command.Model.EsDailyFillBasis();
+        var entry=6000m+direction*.25m;basis.Open(4,15*direction,entry);
+        LedgerPostingBatchRequest Batch(TradeOrderPositionType type,int q,decimal price,decimal commission,decimal? matched)
+        {
+            var f=Fixture(type,q,price,commission);var component=f.Input.Order.Components.Single();
+            return BrokerExecutionAccountingModel.Create(f.Input with{IntradayFuturesVariationMargin=true,Configuration=f.Input.Configuration with{Rules=[..f.Input.Configuration.Rules,Rule(LedgerTransactionKind.OpeningBalance,2,4,false)]},
+                OpeningSignedSettlementByLeg=matched is{} value?new Dictionary<Guid,decimal>{{f.LegId,value}}:null,
+                Order=f.Input.Order with{BrokerEnvironment=BrokerEnvironment.Emulator,Components=[component with{Legs=component.Legs.Select(x=>x with{AssetFamily=TradeAssetFamily.Futures}).ToArray()}]}});
+        }
+        var open=Batch(TradeOrderPositionType.Opening,15*direction,entry,32.85m,null);
+        var reduce=Batch(TradeOrderPositionType.Closing,-direction,6000m+direction*9.75m,2.19m,basis.Close(4,-direction));
+        Assert.Equal(14*direction,basis.Remaining(4)!.Value.Quantity);
+        var close=Batch(TradeOrderPositionType.Closing,-14*direction,6000m+direction*19.75m,30.66m,basis.Close(4,-14*direction));
+        var all=open.Items.Concat(reduce.Items).Concat(close.Items).ToArray();
+        Assert.DoesNotContain(all,x=>x.TransactionKind==LedgerTransactionKind.TradeSettlement);
+        var pnl=all.Where(x=>x.TransactionKind==LedgerTransactionKind.RealizedPnl).Sum(x=>x.Amount);
+        var fees=all.Where(x=>x.TransactionKind==LedgerTransactionKind.Commission).Sum(x=>x.Amount);
+        Assert.Equal(14125m,pnl);Assert.Equal(65.70m,fees);Assert.Equal(264059.30m,250000m+pnl-fees);Assert.Null(basis.Remaining(4));
+    }
+
+    [Fact] public void Partial_realization_keeps_unclosed_MTM_and_original_valuation_identity()
+    {
+        var f=Fixture(TradeOrderPositionType.Closing,-1,110m,2.19m);
+        var input=f.Input with{OpeningSignedSettlementByLeg=new Dictionary<Guid,decimal>{{f.LegId,5000m}},PositionRealization=new(7,15,1)};
+        var request=BrokerExecutionAccountingModel.Create(input).Items.Single(x=>x.TransactionKind==LedgerTransactionKind.RealizedPnl);
+        var rule=f.Input.Configuration.Rules.Single(x=>x.Kind==LedgerTransactionKind.RealizedPnl);
+        Assert.Equal("7:4",LedgerPostingModel.PositionKey(request));
+        Assert.Equal(1400m,LedgerPostingModel.RemainingUnrealized(request,1500m));
+        var plan=LedgerPostingModel.Calculate(request,rule,1500m);
+        Assert.Equal(100m,plan.Lines[0].Debit);
+        var final=request with{PositionRealization=new(7,14,14)};
+        Assert.Equal(0m,LedgerPostingModel.RemainingUnrealized(final,1400m));
+        Assert.Equal(-93.33m,LedgerPostingModel.RemainingUnrealized(request,-100m));
+        Assert.Throws<FinancialOperationException>(()=>LedgerPostingModel.Calculate(request with{PositionRealization=new(7,14,15)},rule,1500m));
+        var fact=new AcceptedLedgerPosting{Request=request,RemainingUnrealized=1400m};
+        var copy=MessagePack.MessagePackSerializer.Deserialize<AcceptedLedgerPosting>(MessagePack.MessagePackSerializer.Serialize(fact));
+        Assert.Equal(1400m,copy.RemainingUnrealized);Assert.Equal(request.PositionRealization,copy.Request.PositionRealization);
+    }
+
     [Fact]
     public void Later_commission_does_not_change_the_automatic_fill_settlement_identity()
     {
@@ -202,6 +244,35 @@ public sealed class BrokerExecutionAccountingModelTests
             OpeningSignedSettlementByLeg = new Dictionary<Guid, decimal> { [fixture.LegId] = 5_000m }
         };
         FluentActions.Invoking(() => BrokerExecutionAccountingModel.Create(broken)).Should().Throw<InvalidOperationException>();
+    }
+
+    [Theory][InlineData(1)][InlineData(-1)]
+    public void Research_separate_execution_cost_posts_its_own_balanced_expense_and_preserves_broker_commission(int direction)
+    {
+        var f=Fixture(TradeOrderPositionType.Opening,direction,6000m,2.24m);
+        var component=f.Input.Order.Components.Single();
+        var input=f.Input with{IntradayFuturesVariationMargin=true,
+            Configuration=f.Input.Configuration with{Rules=[..f.Input.Configuration.Rules,
+                Rule(LedgerTransactionKind.OpeningBalance,2,4,false),Rule(LedgerTransactionKind.ModeledExecutionCost,3,2,true)]},
+            Order=f.Input.Order with{BrokerEnvironment=BrokerEnvironment.Emulator,
+                Components=[component with{Legs=component.Legs.Select(l=>l with{AssetFamily=TradeAssetFamily.Futures}).ToArray()}]},
+            Fills=[f.Input.Fills[0] with{ModeledExecutionCostUsd=12.50m,
+                ModeledExecutionCostProfile="Research.IBKR.LegacyDateFees.OneTickPerSide.SeparateCost.v1"}]};
+        var batch=BrokerExecutionAccountingModel.Create(input);
+        Assert.Equal(2.24m,batch.Items.Single(x=>x.TransactionKind==LedgerTransactionKind.Commission).Amount);
+        var modeled=batch.Items.Single(x=>x.TransactionKind==LedgerTransactionKind.ModeledExecutionCost);
+        Assert.Equal(12.50m,modeled.Amount);Assert.Equal("IFM-Research-ExecutionCost",modeled.Source.System);
+        Assert.Contains(":modeled-execution-cost",modeled.Source.FillId);
+        Assert.DoesNotContain(batch.Items,x=>x.TransactionKind==LedgerTransactionKind.TradeSettlement);
+        var rule=input.Configuration.Rules.Single(r=>r.Kind==LedgerTransactionKind.ModeledExecutionCost);
+        // Fixture rules have noncanonical placeholder hashes, as in the other model-only cases.
+        var canonical=rule with{ContentHash=""};canonical=canonical with{ContentHash=FinancialCanonicalHash.Compute(canonical)};
+        var posting=modeled with{PostingRule=new(){RuleId=canonical.RuleId,Version=canonical.Version,ContentHash=canonical.ContentHash}};
+        var plan=LedgerPostingModel.Calculate(posting,canonical);
+        Assert.True(plan.IsActualFinancialFact);Assert.Equal(12.50m,plan.Lines.Sum(l=>l.Debit));
+        Assert.Equal(plan.Lines.Sum(l=>l.Debit),plan.Lines.Sum(l=>l.Credit));
+        Assert.Throws<InvalidOperationException>(()=>BrokerExecutionAccountingModel.Create(input with{IntradayFuturesVariationMargin=false}));
+        Assert.Throws<InvalidOperationException>(()=>BrokerExecutionAccountingModel.Create(input with{Configuration=input.Configuration with{Rules=input.Configuration.Rules.Where(r=>r.Kind!=LedgerTransactionKind.ModeledExecutionCost).ToArray()}}));
     }
 
     private static (BrokerExecutionAccountingInput Input, Guid LegId) Fixture(TradeOrderPositionType positionType,

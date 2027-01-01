@@ -14,11 +14,12 @@ internal static class BacktestingHostProgram
     {
         if ((args.Length != 2 && (args.Length != 5 || args[2] != "--external-ui")) || args[0] != "--configuration" || !Path.IsPathFullyQualified(args[1]))
         { Console.Error.WriteLine("Usage: IFM.Backtesting.Host --configuration <absolute backend-owned configuration.json>"); return 2; }
+        var startupTimestamp=Stopwatch.GetTimestamp();
         BacktestingHostLifecycleDiagnostics? diagnostics = null;
         try
         {
             var options = await BacktestingControlEvidence.ReadAsync<BacktestingHostOptions>(args[1], default);
-            Validate(options);
+            BacktestingHostProfile.Validate(options);
             using var externalUi = OpenExternalUi(args, options);
             var externalUiIdentity = externalUi is null ? null : StackProcessIdentity.Capture(externalUi);
             using (var hostProcess = Process.GetCurrentProcess()) diagnostics = new(options.StateRoot, StackProcessIdentity.Capture(hostProcess));
@@ -26,6 +27,8 @@ internal static class BacktestingHostProgram
             if (externalUi is not null) diagnostics.Record("ExternalUiAttached", ui: externalUi);
             Environment.SetEnvironmentVariable("DOTNET_ENVIRONMENT", "Backtesting");
             Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Backtesting");
+            if (BacktestingHostProfile.IsResident(options))
+                return await BacktestingResidentHost.RunAsync(options, externalUi, externalUiIdentity, diagnostics,startupTimestamp);
             using var secrets = JsonDocument.Parse(await BacktestingControlEvidence.ReadAsync(options.CredentialsPath, default));
             using var infrastructure = JsonDocument.Parse(await BacktestingControlEvidence.ReadAsync(options.InfrastructureEvidencePath, default));
             var instance = secrets.RootElement.GetProperty("instance").GetString()!;
@@ -184,29 +187,6 @@ internal static class BacktestingHostProgram
         if (new StackProcessInspector().Inspect(identity) == ProcessIdentityStatus.Live) return process;
         process.Dispose();
         throw new InvalidDataException("BACKTEST.SHELL.UI_IDENTITY_CHANGED");
-    }
-
-    static void Validate(BacktestingHostOptions options)
-    {
-        if (options.Version != 1 || options.Port is < 1024 or > 65535 || options.WorkerReadinessTimeout <= TimeSpan.Zero
-            || options.WorkerReadinessTimeout > TimeSpan.FromHours(2) || options.WorkerStopTimeout <= TimeSpan.Zero
-            || options.WorkerStopTimeout > TimeSpan.FromMinutes(4) || options.LegacyDevelopmentSessions is null)
-            throw new InvalidDataException("BACKTEST.HOST.CONFIGURATION_INVALID");
-        foreach (var path in new[] { options.Workspace, options.StateRoot, options.OwnershipDirectory, options.CredentialsPath,
-            options.InfrastructureEvidencePath, options.InputsPath, options.WorkerExecutablePath, options.PythonExecutablePath,
-            options.ResourceScriptPath, options.ControlTokenPath }.Concat(options.LegacyDevelopmentSessions))
-            if (!Path.IsPathFullyQualified(path)) throw new InvalidDataException("BACKTEST.HOST.ABSOLUTE_PATH_REQUIRED");
-        if (options.WorkerAssemblyPath is { } assembly && !Path.IsPathFullyQualified(assembly)
-            || options.UiExecutablePath is { } ui && !Path.IsPathFullyQualified(ui)
-            || options.UiWorkingDirectory is { } working && !Path.IsPathFullyQualified(working))
-            throw new InvalidDataException("BACKTEST.HOST.ABSOLUTE_PATH_REQUIRED");
-        // The resource adapter has a closed physical root, independently checked
-        // again before mutation. Arbitrary filesystem/database roots are forbidden.
-        if (!string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(options.StateRoot)), "E:\\IFM\\Backtesting", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("BACKTEST.HOST.STATE_ROOT_NOT_APPROVED");
-        var sharedOwnership = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TomasAI", "IFM", "StackOwnership");
-        if (!string.Equals(Path.GetFullPath(options.OwnershipDirectory), Path.GetFullPath(sharedOwnership), StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("BACKTEST.HOST.SHARED_OWNERSHIP_REQUIRED");
     }
 
     sealed class HostAdmission(BacktestingHostOptions options) : IBacktestingRunAdmissionReadiness

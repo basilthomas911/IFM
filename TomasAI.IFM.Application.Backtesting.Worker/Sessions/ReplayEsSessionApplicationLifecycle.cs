@@ -54,7 +54,7 @@ public sealed class ReplayEsSessionApplicationLifecycle(ReplaySessionPlanPreflig
         var context=new ApplicationStartupContext(session.Market.ValueDate,market.Clock.WorkerGenerationId,frame.FrameId,frame.FrameId);
         await new ReplayInstrumentCatalogPreparation(()=>market.CurrentDefinitions,market.Clock,market.Barrier,definitions,databases.ReferenceDb,definitionLogger)
             .PrepareAsync(context,token).ConfigureAwait(false);
-        await new ReplaySecuritiesReferencePreparation(market.Api,databases.SecuritiesDb,actors,market.Clock,market.Barrier)
+        await new ReplaySecuritiesReferencePreparation(market.Api,databases.SecuritiesDb,actors,market.Clock,market.Barrier,session.Market.Contract)
             .PrepareAsync(context,token).ConfigureAwait(false);
         var original=session.Market.EconomicCalendar??throw new ReplayNoCoverageException("DatedOriginalCalendar");
         var prepared=await new ReplayCalendarPreparation(original,market.Clock,market.Barrier,actors,downloads,

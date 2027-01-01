@@ -15,6 +15,28 @@ namespace TomasAI.IFM.Domain.Portfolio.UnitTests.Execution;
 public sealed class EsDailyExecutionStateTests
 {
     [Fact]
+    public void PublishedAdmissionViewIsImmutableAndBlocksPendingAndOpenPositions()
+    {
+        var f = new Fixture(); var before = f.State.AdmissionView;
+        Assert.True(before.Armed); Assert.True(before.ExposureComplete); Assert.Equal(0, before.PendingSubmissions);
+        var proposal = f.Proposal();
+        Assert.True(f.Opening(proposal).Execute(f.State, Fixture.Now, TimeSpan.FromSeconds(2)).Success);
+        var pending = f.State.AdmissionView;
+        Assert.Equal(1, pending.PendingSubmissions); Assert.Equal(0, before.PendingSubmissions);
+        Assert.Equal("PendingOrUnresolvedSubmission", EsDailyExecutionModel.ComputeAdmission(f.State,
+            f.Proposal(), f.Generation, false, Fixture.Now, TimeSpan.FromSeconds(2)).Reason);
+        var filled = f.Exposure(2, [proposal.IntentId]);
+        filled = filled with { Evidence = filled.Evidence! with { SignedPosition = 1, TradeId = 10,
+            PositionGeneration = Guid.NewGuid(), Contract = f.Grant.ExactContract } };
+        Assert.True(filled.Execute(f.State, Fixture.Now, TimeSpan.FromSeconds(2)).Success);
+        var open = f.State.AdmissionView;
+        Assert.Equal(0, open.PendingSubmissions); Assert.Equal(1, open.SignedPosition);
+        Assert.Equal(1, pending.PendingSubmissions);
+        Assert.Equal("OneContractCapacityExceeded", EsDailyExecutionModel.ComputeAdmission(f.State,
+            f.Proposal() with { SnapshotRevision = 2 }, f.Generation, false, Fixture.Now, TimeSpan.FromSeconds(2)).Reason);
+    }
+
+    [Fact]
     public void PassiveShortLimitAboveMarketValuationUsesTheOwningRiskVector()
     {
         var fixture=new Fixture();

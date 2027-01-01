@@ -5,11 +5,20 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../test-support/backtesting/es-20261104-risk-quote.json" Link="es-20261104-risk-quote.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../tools/backtesting/recipes/es-daily/funding/v1/stonex-cap15-buffered.candidate.json" Link="Fixtures/stonex-cap15-buffered.candidate.json" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.8.1" />
     <PackageReference Include="NSubstitute" Version="6.0.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
     <Using Include="Xunit" />
     <ProjectReference Include="../TomasAI.IFM.Application.Backtesting.Worker/TomasAI.IFM.Application.Backtesting.Worker.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests/SnapshotAdapterFixture*.cs" Link="FinancialFixture/%(Filename)%(Extension)" />
+    <Compile Include="../TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests/SnapshotRiskFixture.cs" Link="FinancialFixture/SnapshotRiskFixture.cs" />
+    <Compile Include="../TomasAI.IFM.Application.Backtesting.SnapshotOperators.UnitTests/SnapshotSemanticFixture.cs" Link="FinancialFixture/SnapshotSemanticFixture.cs" />
+    <Compile Include="../TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests/ControlledProtectionFixture.cs" Link="FinancialFixture/ControlledProtectionFixture.cs" />
+    <None Include="../tools/backtesting/fixtures/es-daily-snapshot/v1/morning-bull-profit.opening-group.json" Link="Fixtures/morning-bull-profit.opening-group.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../tools/backtesting/recipes/es-daily/funding/v1/minimum25000-required50000.candidate.json" Link="Fixtures/minimum25000-required50000.candidate.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

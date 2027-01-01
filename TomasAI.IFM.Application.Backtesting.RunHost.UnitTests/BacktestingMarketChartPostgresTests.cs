@@ -44,6 +44,8 @@ public sealed class BacktestingMarketChartPostgresTests
             VALUES('ES20261218','OneMinute',14,'2026-11-04','14:30','2026-11-04T14:30Z','44444444-4444-4444-4444-444444444444',25,30,10,true);
             INSERT INTO market_data.futures_vwap_signal(contractid,valuedate,configurationid,asofutc,lasttradeordinal,streamepochid,vwap,isvalid)
             VALUES('ES20261218','2026-11-04','vwap-A','2026-11-04T14:30Z',1,'55555555-5555-5555-5555-555555555555',5997,true);
+            INSERT INTO market_data.futures_bollinger_band_signal(serieskey,timeperiod,configurationid,yearmonth,marketdataasof,observationid,contractid,valuedate,price,ema20center,upper20,lower20,iswarm,isvalid)
+            VALUES('ES20261218','Daily','bb-default',202611,'2026-11-04T14:30Z','66666666-6666-6666-6666-666666666666','ES20261218','2026-11-04',6000,5998,6004,5992,true,true);
             INSERT INTO market_data.futures_iti_signal(contractid,valuedate,timeperiod,sequenceid,intrinsictime,intrinsictimemode,intrinsictimetrend,intrinsictimegroupid,intrinsicprice)
             VALUES('ES20261218','2026-11-04','Daily',1,'2026-11-04T14:30Z','TrendDirectionChanged','UpTrend',1,6000),
                   ('ES20261218','2026-11-04','Daily',1,'2026-11-04T14:30Z','TrendExtremeChanged','UpTrend',1,6001);
@@ -65,9 +67,9 @@ public sealed class BacktestingMarketChartPostgresTests
             var row = page.Single(); Assert.True(row.SourceUtc <= cutoff);
             observations.Add(row); cursor = new(row.SourceUtc, row.Kind, row.Identity);
         }
-        Assert.Equal(8, observations.Count);
-        Assert.Equal(8, observations.Select(row => (row.SourceUtc, row.Kind, row.Identity)).Distinct().Count());
-        Assert.Equal(new[] { "adx", "atr", "ema", "iti", "price", "vwap" }, observations.Select(row => row.Kind).Distinct().Order());
+        Assert.Equal(9, observations.Count);
+        Assert.Equal(9, observations.Select(row => (row.SourceUtc, row.Kind, row.Identity)).Distinct().Count());
+        Assert.Equal(new[] { "adx", "atr", "bollinger", "ema", "iti", "price", "vwap" }, observations.Select(row => row.Kind).Distinct().Order());
         Assert.Equal(2, observations.Count(row => row.Kind == "ema")); Assert.Equal(2, observations.Count(row => row.Kind == "iti"));
         Assert.All(observations, row => { Assert.DoesNotContain("9999", row.PayloadJson); Assert.DoesNotContain("NQ20261218", row.PayloadJson); });
     }

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "artifact": {
+    "role": "example-input",
+    "schemaId": "Binary.Exe.v1",
+    "schemaVersion": 1,
+    "contentId": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "bytes": 1,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "causalCutoffUtc": "2026-11-04T14:25:00Z",
+  "sourceSha256s": [
+    "0000000000000000000000000000000000000000000000000000000000000000"
+  ],
+  "producerVersions": [
+    "example"
+  ],
+  "implementationSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "requiresEquivalenceProof": true,
+  "requiresFreshImportIdentities": true
+}

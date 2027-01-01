@@ -12,7 +12,7 @@ public sealed class ReplaySingleActorTradeSourceTests
     static readonly DateTimeOffset At = new(2026,11,4,14,35,0,TimeSpan.Zero);
 
     static EsDailySingleActorEvidence Evidence() => new(
-        new EsDailyExecutionGrant { PortfolioId=101,FundId=701,AccountAlias="Replay",CommittedEventId=42 },
+        new EsDailyExecutionGrant { PortfolioId=101,FundId=701,AccountAlias="Replay",CommittedEventId=42,Envelope=new(){GrossContracts=1,PositionSlots=1} },
         new(Guid.NewGuid(),new(2026,11,4),"ES20261218","test"),default!,[],
         new("Replay",1,1,1,0,new("Replay","USD",50000,50000,true,true,1,At.UtcDateTime,[]),[],[],[],[]),
         [],null,false);

@@ -135,7 +135,17 @@ namespace TomasAI.IFM.Application.Api.Server.Core.DependencyInjection;
 public static partial class CoreServiceRegistration
 {
     public static IServiceCollection RegisterServices(IServiceCollection services, ConfigurationManager config, Microsoft.Extensions.Logging.ILogger logger, IHostEnvironment? hostEnvironment = null, TimeProvider? timeProvider = null)
+        =>RegisterServices(services,config,logger,hostEnvironment,timeProvider,null);
+
+    /// <summary>Explicit host-owned actor population; ordinary callers keep the full registered population.</summary>
+    public static IServiceCollection RegisterServices(IServiceCollection services, ConfigurationManager config, Microsoft.Extensions.Logging.ILogger logger, IHostEnvironment? hostEnvironment, TimeProvider? timeProvider, IReadOnlyCollection<Type>? selectedActorImplementations)
     {
+        var workloadPolicy=TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Parse(config[TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.ConfigurationKey]);
+        services.AddSingleton(workloadPolicy);
+        if (!services.Any(item => item.ServiceType == typeof(TomasAI.IFM.Application.MarketData.Databento.Resiliency.RequiredFuturesContractSet)))
+            services.AddSingleton(workloadPolicy.IncludesVx
+                ? TomasAI.IFM.Application.MarketData.Databento.Resiliency.RequiredFuturesContractSet.EsAndVx
+                : TomasAI.IFM.Application.MarketData.Databento.Resiliency.RequiredFuturesContractSet.LiveEsOnly);
         var clockRegistration = services.LastOrDefault(x => x.ServiceType == typeof(TimeProvider));
         if (clockRegistration is not null && clockRegistration.ImplementationInstance is not TimeProvider)
             throw new InvalidOperationException("Register the shared TimeProvider as an explicit singleton instance before configuring both containers.");
@@ -152,6 +162,7 @@ public static partial class CoreServiceRegistration
             TomasAI.IFM.Application.Api.Server.Core.Startup.Application.BacktestingRunStoragePaths.Require(config, mutableDirectory);
         }
         var siContainer = services.GetSimpleInjectorContainer();
+        siContainer.RegisterInstance(workloadPolicy);
         if (clockRegistration is null) services.AddSingleton<TimeProvider>(businessClock);
         var physicalTime = new TomasAI.IFM.Shared.Time.PhysicalTime();
         services.AddSingleton(physicalTime);
@@ -171,7 +182,7 @@ public static partial class CoreServiceRegistration
         RegisterServiceHandlers(services, config, logger, hostEnvironment, siContainer, focusedActorIntegration);
         RegisterEventProducers(services, config, logger, hostEnvironment, siContainer, focusedActorIntegration);
         RegisterHostedServices(services, config, logger, hostEnvironment, siContainer, focusedActorIntegration);
-        RegisterGenericTypes(siContainer, config, logger, businessClock);
+        RegisterGenericTypes(siContainer, config, logger, businessClock, selectedActorImplementations);
         services.AddSingleton<TomasAI.IFM.Application.Api.Server.Core.Startup.Application.ApplicationBusinessPreparation>();
         TomasAI.IFM.Application.Api.Server.Core.Startup.Application.ApplicationBusinessServices.Coordinate(services);
         return services;

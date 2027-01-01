@@ -11,6 +11,29 @@ public class PostgresObjectDataRepositoryConnection : IObjectRepositoryConnectio
 
     internal static int CachedDataSourceCount => DataSources.Count;
 
+    /// <summary>After all work for an explicitly owned private database has joined, retire
+    /// only this provider's pools for that exact endpoint/database. Other databases, including
+    /// the application's identifier group database, are unaffected.</summary>
+    public static async ValueTask<int> RetireDatabaseDataSourcesAsync(string ownedConnectionString)
+    {
+        var target = DatabaseCredentialResolver.GetPostgresConnectionSettings(ownedConnectionString);
+        if (string.IsNullOrWhiteSpace(target.Database)) throw new ArgumentException("An explicit owned database is required.", nameof(ownedConnectionString));
+        var removed = 0;
+        foreach (var pair in DataSources)
+        {
+            // As() materializes its lazy synchronously. The owner must join creation/
+            // connection work before retirement; this method is not a cancellation API.
+            if (!pair.Value.IsValueCreated) continue;
+            var source = pair.Value.Value;
+            var actual = new NpgsqlConnectionStringBuilder(source.ConnectionString);
+            if (!string.Equals(actual.Host, target.Host, StringComparison.OrdinalIgnoreCase) ||
+                actual.Port != target.Port || !string.Equals(actual.Database, target.Database, StringComparison.Ordinal)) continue;
+            await source.DisposeAsync().ConfigureAwait(false);
+            if (((ICollection<KeyValuePair<string, Lazy<NpgsqlDataSource>>>)DataSources).Remove(pair)) removed++;
+        }
+        return removed;
+    }
+
     public TConnection As<TConnection>(string connectionString) where TConnection : class, IDbConnection
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);

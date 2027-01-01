@@ -82,6 +82,8 @@ namespace TomasAI.IFM.Framework.Storage
                 throw new ArgumentException("DbProvider.CreateQueuedCommandsContext: no queued commands",nameof(queuedCommands));
 
             CommandType? commandType = null;
+            var connectionIdentity = _repo is IScopedObjectRepository scoped
+                ? RepositoryConnectionIdentity.Get(scoped.CaptureRepository()) : _connectionIdentity.Value;
             foreach (var queuedCommand in queuedCommands)
             {
                 if (queuedCommand is not IObjectDataQueuedCommandMetadata metadata)
@@ -94,7 +96,7 @@ namespace TomasAI.IFM.Framework.Storage
                     throw new ArgumentException(                        "DbProvider.CreateQueuedCommandsContext: all queued commands must use the repository provider",nameof(queuedCommands));
                 }
                 if (metadata.ConnectionIdentity is not null &&
-                    !metadata.ConnectionIdentity.Equals(_connectionIdentity.Value))
+                    !metadata.ConnectionIdentity.Equals(connectionIdentity))
                 {
                     throw new ArgumentException(                        "DbProvider.CreateQueuedCommandsContext: all queued commands must use the repository connection",nameof(queuedCommands));
                 }

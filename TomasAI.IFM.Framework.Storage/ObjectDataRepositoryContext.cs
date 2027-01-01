@@ -26,6 +26,7 @@ public abstract class ObjectDataRepositoryContext : IObjectRepositoryContext, ID
     {
         if (db == null)
             throw new ArgumentException("ObjectDataRepositoryContext: base repository parameter is empty",nameof(db));
+        db = db is IScopedObjectRepository scoped ? scoped.CaptureRepository() : db;
         _db = db;
         CommandName = commandName;
         _useTransaction = true;

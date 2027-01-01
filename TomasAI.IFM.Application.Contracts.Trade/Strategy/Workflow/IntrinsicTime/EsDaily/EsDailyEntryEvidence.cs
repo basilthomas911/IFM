@@ -50,4 +50,15 @@ public sealed record EsDailyPositionMonitoring
     [Key(21)]
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public EsDailyCashDrawdown? CashDrawdown { get; init; }
+    [Key(22)]
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? ExitPolicyVersion { get; init; }
+    [Key(23)]
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public EsDailyMorningBullDualStop? MorningBullDualStop { get; init; }
+    [Key(24)]
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public long? LastObservationAvailableNs {get;init;}
+    [Key(25),System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? SourceAvailabilityBasis {get;init;}
 }

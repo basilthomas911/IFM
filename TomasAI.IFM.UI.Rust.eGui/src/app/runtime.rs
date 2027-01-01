@@ -280,6 +280,14 @@ pub(crate) fn run(
                             });
                             let (session_sender, session) = tokio::sync::watch::channel(Some(initial_session));
                             operations.spawn(watch_market_session(client.clone(), session_sender));
+                            let mut value_date_session=session.clone();let value_date_results=results.clone();
+                            operations.spawn(async move {
+                                loop {
+                                    let date=value_date_session.borrow_and_update().as_ref().map(|s|s.value_date);
+                                    if value_date_results.send(Update::BusinessValueDate(date)).await.is_err(){break;}
+                                    if value_date_session.changed().await.is_err(){break;}
+                                }
+                            });
                             let fills_backend = client.clone();
                             let fills_registry = chart_registry.clone();
                             let fills_state = trade_state.clone();
@@ -346,7 +354,7 @@ pub(crate) fn run(
                     if sidebar_actions.as_ref().is_none_or(|sender|sender.try_send(action).is_err()){pending.push(Update::Warning("Calendar action is unavailable while its service is starting or busy".into()));}
                 }
                 Ok(action) => {
-                    if matches!(action,2|10..=15|1000..=0x0fff_ffff){
+                    if matches!(action,2|10..=16|1000..=0x0fff_ffff){
                         if strategy_actions.as_ref().is_none_or(|sender|sender.try_send(action).is_err()){pending.push(Update::Warning("Strategy action is unavailable while its service is starting or busy".into()));}
                     }else{
                         // Every unsupported action returns a visible rejection, never a successful fixture outcome.

@@ -4,5 +4,6 @@
   <ItemGroup>
     <ProjectReference Include="../TomasAI.IFM.Application.Backtesting/TomasAI.IFM.Application.Backtesting.csproj" />
     <ProjectReference Include="../TomasAI.IFM.Application.Api.Server.Core/TomasAI.IFM.Application.Api.Server.Core.csproj" />
+    <ProjectReference Include="../TomasAI.IFM.Application.Backtesting.Resident.Runner/TomasAI.IFM.Application.Backtesting.Resident.Runner.csproj" />
   </ItemGroup>
 </Project>

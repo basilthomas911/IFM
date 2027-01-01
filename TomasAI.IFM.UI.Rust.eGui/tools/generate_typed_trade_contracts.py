@@ -47,6 +47,15 @@ def snake(name):
  name=re.sub(r'(.)([A-Z][a-z]+)',r'\1_\2',name)
  name=re.sub(r'([a-z0-9])([A-Z])',r'\1_\2',name).lower()
  return 'r#'+name if name in {'type','ref','self','match','loop','mod','move','in','where'} else name
+def web_camel(name):
+ # Additional System.Text.Json CamelCase read spelling; preserve legacy output.
+ chars=list(name)
+ for i,char in enumerate(chars):
+  if i==1 and not char.isupper():break
+  if i>0 and i+1<len(chars) and not chars[i+1].isupper():break
+  chars[i]=char.lower()
+ return ''.join(chars)
+
 BOXED_RECORDS={"StrategyPositionSnapshot","IronCondorTradePlanSnapshot","StrategyTradePlanSnapshot","TradeRealtimeSnapshot","FuturesOptionTickDataV2ReadModel"}
 def rust_type(kind,indirect=False):
  if kind=='System.Byte[]':return 'ByteBuffer'
@@ -82,7 +91,9 @@ for kind in sorted(names):
   lines += ['#[derive(Clone, Debug, Default, PartialEq, Deserialize)]',f'pub struct {name} {{']
   for m in sorted(row['members'],key=lambda m:m['index']):
    camel=m['name'][0].lower()+m['name'][1:]
-   lines += [f'    /// C# {m["name"]}, wire slot {m["index"]}.',f'    #[serde(default, rename = "{camel}", alias = "{m["name"]}")]',f'    pub {snake(m["name"])}: Option<{rust_type(m["type"],True)}>,']
+   web=web_camel(m['name'])
+   aliases=f', alias = "{web}"' if web not in {camel,m['name']} else ''
+   lines += [f'    /// C# {m["name"]}, wire slot {m["index"]}.',f'    #[serde(default, rename = "{camel}", alias = "{m["name"]}"{aliases})]',f'    pub {snake(m["name"])}: Option<{rust_type(m["type"],True)}>,']
   lines += ['}',f'impl FromBackend for {name} {{',f'    const KIND: &\'static str = "{kind}";','    fn from_backend(value: &Value) -> Result<Self,String> {','        let fields = value.as_array().ok_or("Expected positional contract record")?;','        Ok(Self {']
   for m in sorted(row['members'],key=lambda m:m['index']):lines.append(f'            {snake(m["name"])}: FromBackend::from_backend(fields.get({m["index"]}).unwrap_or(&Value::Nil)).map_err(|error| format!("{name}.{m["name"]}: {{error}}"))?,')
   lines += ['        })','    }','}']
@@ -119,7 +130,9 @@ for kind in sorted(names):
    inner=m['type'].removeprefix('System.Nullable`1[').removesuffix(']') if m['type'].startswith('System.Nullable`1[') and not m['type'].endswith('[]') else m['type']
    if inner in PRIMITIVES or (inner in D and D[inner]['isEnum']):
     camel=m['name'][0].lower()+m['name'][1:]
-    lines.append(f'        "{camel}" | "{m['name']}" => self.{snake(m["name"])}.scalar_cell(),')
+    web=web_camel(m['name'])
+    aliases=f' | "{web}"' if web not in {camel,m['name']} else ''
+    lines.append(f'        "{camel}" | "{m['name']}"{aliases} => self.{snake(m["name"])}.scalar_cell(),')
   if name=='IronCondorTradePlanSnapshot':
    lines += ['        "isComplete" => Cell::Boolean(self.is_complete()),', '        "forwardSpreadForChart" => self.forward_spread_for_chart().map(|value|Cell::Text(value.0.into())).unwrap_or(Cell::Missing),']
   lines += ['        _=>Cell::Missing,','    }}','}']

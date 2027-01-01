@@ -22,29 +22,48 @@ namespace TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Command.Actor;
 public sealed class EsDailyTradeExecutionCommandActor : BaseEventSourceCommandActor<EsDailyTradeExecutionCommandActor>, IAsyncDisposable
 {
     public const string ActorName = ArmEsDailyExecutionCommand.Actor;
-    readonly EsDailyTradeExecutionCommandState state = new();
-    readonly ITradeBroker broker;
-    readonly IEsDailyPortfolioRiskEvaluator riskEvaluator;
-    readonly ICachedSequenceIdPool openingIds, closingIds, tradeIds;
-    readonly EsDailyExecutionSourceBuffer sources;
-    readonly EsDailyExecutionRuntimeOptions options;
-    readonly EsDailyExecutionHostPermit hostPermit;
+    readonly EsDailyExecutionActorRunState? legacyRun;
+    readonly IEsDailyExecutionActorRunAccessor? runAccessor;
+    readonly EsDailyExecutionRuntimeOptions physicalOptions;
+    readonly System.Collections.Concurrent.ConcurrentDictionary<EsDailyExecutionActorRunState, byte> residentRuns = new();
+    readonly object residentRunGate = new();
+    EsDailyExecutionActorRunState Run
+    {
+        get
+        {
+            var run = legacyRun ?? runAccessor!.RequireCurrent();
+            if (run.Retired || legacyRun is null && !residentRuns.ContainsKey(run))
+                throw new InvalidOperationException("ES_DAILY.EXECUTION.RUN_NOT_ATTACHED_OR_RETIRED");
+            return run;
+        }
+    }
+    EsDailyTradeExecutionCommandState state => Run.State;
+    ITradeBroker broker => Run.Broker;
+    IEsDailyPortfolioRiskEvaluator riskEvaluator => Run.RiskEvaluator;
+    ICachedSequenceIdPool openingIds => Run.OpeningIds;
+    ICachedSequenceIdPool closingIds => Run.ClosingIds;
+    ICachedSequenceIdPool tradeIds => Run.TradeIds;
+    EsDailyExecutionSourceBuffer sources => Run.Sources;
+    EsDailyExecutionRuntimeOptions options => Run.Options;
+    EsDailyExecutionHostPermit hostPermit => Run.Permit;
     readonly ActorSystemBootstrap bootstrap;
-    readonly TimeProvider clock;
+    TimeProvider clock => Run.Clock;
     readonly AutoResetEvent wake = new(false);
     Thread? worker;
     Timer? watchdog;
     FileStream? ownerLock;
     Cell? active;
-    EsDailyExecutionSourceBuffer.Reservation? closingOutput;
-    EsDailyExecutionSourceBuffer.Reservation? exposureOutput;
-    int busy, stopping, prepared, freshRecovery;
+    ref EsDailyExecutionSourceBuffer.Reservation? closingOutput => ref Run.ClosingOutput;
+    ref EsDailyExecutionSourceBuffer.Reservation? exposureOutput => ref Run.ExposureOutput;
+    ref int prepared => ref Run.Prepared;
+    ref int freshRecovery => ref Run.FreshRecovery;
+    int busy, stopping;
     int callbacks;
     readonly object disposal = new();
     Task? disposeTask;
     int wakeDisposed;
     long dropped;
-    int stalled;
+    ref int stalled => ref Run.Stalled;
 
     public EsDailyTradeExecutionCommandActor(ICommandActorContext<EsDailyTradeExecutionCommandActor> context,
         ITradeBroker broker, ICachedSequenceIdPool openingIds, ICachedSequenceIdPool closingIds,
@@ -53,20 +72,77 @@ public sealed class EsDailyTradeExecutionCommandActor : BaseEventSourceCommandAc
         ILogger<EsDailyTradeExecutionCommandActor> logger,
         TimeProvider? clock = null) : base(context, logger)
     {
-        this.broker = broker; this.openingIds = openingIds; this.closingIds = closingIds; this.tradeIds = tradeIds;
-        this.riskEvaluator = riskEvaluator ?? throw new ArgumentNullException(nameof(riskEvaluator));
-        this.sources = sources; this.options = options; this.hostPermit = hostPermit; this.bootstrap = bootstrap;
-        this.clock = clock ?? TimeProvider.System;
-        if (options.MaximumEvidenceAge <= TimeSpan.Zero || options.ShutdownDeadline <= TimeSpan.Zero ||
-            options.DispatchSoftDeadline <= TimeSpan.Zero || options.OwnerStallDeadline <= options.DispatchSoftDeadline ||
-            !options.Lane.StartsWith("Emulator/", StringComparison.Ordinal) || !options.Lane.EndsWith("/ES/Daily", StringComparison.Ordinal) ||
-            options.Lane != $"Emulator/{Uri.EscapeDataString(broker.AccountAlias)}/ES/Daily" ||
-            broker.Environment != BrokerEnvironment.Emulator || ReferenceEquals(openingIds, closingIds))
-            throw new ArgumentException("An isolated ES/Daily emulator profile and distinct prepared pools are required.");
-        state.BindClock(this.clock);
+        physicalOptions = options; this.bootstrap = bootstrap;
+        legacyRun = new(broker, openingIds, closingIds, tradeIds, sources, options, hostPermit,
+            riskEvaluator, clock ?? TimeProvider.System);
+    }
+
+    /// <summary>One physical actor for the resident application, independent of Run state.</summary>
+    public static EsDailyTradeExecutionCommandActor CreateResident(ICommandActorContext<EsDailyTradeExecutionCommandActor> context,
+        EsDailyExecutionRuntimeOptions physicalOptions, ActorSystemBootstrap bootstrap,
+        IEsDailyExecutionActorRunAccessor runAccessor, ILogger<EsDailyTradeExecutionCommandActor> logger)
+        => new(context, physicalOptions, bootstrap, runAccessor, logger);
+
+    EsDailyTradeExecutionCommandActor(ICommandActorContext<EsDailyTradeExecutionCommandActor> context,
+        EsDailyExecutionRuntimeOptions physicalOptions, ActorSystemBootstrap bootstrap,
+        IEsDailyExecutionActorRunAccessor runAccessor, ILogger<EsDailyTradeExecutionCommandActor> logger)
+        : base(context, logger)
+    {
+        ArgumentNullException.ThrowIfNull(physicalOptions); ArgumentNullException.ThrowIfNull(bootstrap);
+        ArgumentNullException.ThrowIfNull(runAccessor);
+        if (physicalOptions.ShutdownDeadline <= TimeSpan.Zero ||
+            !physicalOptions.Lane.StartsWith("Emulator/", StringComparison.Ordinal) ||
+            !physicalOptions.Lane.EndsWith("/ES/Daily", StringComparison.Ordinal))
+            throw new ArgumentException("A resident ES/Daily physical owner is required.", nameof(physicalOptions));
+        this.physicalOptions = physicalOptions; this.bootstrap = bootstrap; this.runAccessor = runAccessor;
+    }
+
+    public void AttachResidentRun(EsDailyExecutionActorRunState run)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        lock (residentRunGate)
+        {
+            if (runAccessor is null || run.Retired || run.Options != physicalOptions ||
+                !ReferenceEquals(runAccessor.RequireCurrent(), run) || worker is null || Volatile.Read(ref stopping) != 0)
+                throw new InvalidOperationException("ES_DAILY.EXECUTION.RESIDENT_RUN_BINDING_INVALID");
+            if (!residentRuns.IsEmpty || !residentRuns.TryAdd(run, 0))
+                throw new InvalidOperationException("ES_DAILY.EXECUTION.PREVIOUS_RUN_STILL_ATTACHED");
+        }
+    }
+
+    public void RetireResidentRun(EsDailyExecutionActorRunState run, EsDailyExecutionHostPermit permit)
+    {
+        ArgumentNullException.ThrowIfNull(run);
+        lock (residentRunGate)
+        {
+            if (runAccessor is null || !ReferenceEquals(runAccessor.RequireCurrent(), run) ||
+                !ReferenceEquals(permit, run.Permit) || !residentRuns.ContainsKey(run) ||
+                Interlocked.CompareExchange(ref busy, 1, 0) != 0)
+                throw new InvalidOperationException("ES_DAILY.EXECUTION.RESIDENT_RUN_STILL_OWNED");
+            try
+            {
+                if (Volatile.Read(ref callbacks) != 0 || run.Prepared != 0 || run.State.Holds.Count != 0 ||
+                    run.State.AdmissionView.PendingSubmissions != 0 || run.State.AdmissionView.SignedPosition != 0)
+                    throw new InvalidOperationException("ES_DAILY.EXECUTION.RESIDENT_RUN_STILL_OWNED");
+                ReleaseRunOutputs(run); run.Retired = true; residentRuns.TryRemove(run, out _);
+            }
+            finally { ReleaseBusy(); }
+        }
     }
 
     public bool IsBusy => Volatile.Read(ref busy) != 0;
+    /// <summary>Advisory immutable RAM view. ComputeAdmission remains the serialized final authority.</summary>
+    public string? OpeningBlockReason
+    {
+        get
+        {
+            if (IsBusy) return "TradeSubmissionPending";
+            var value = state.AdmissionView;
+            if (value.PendingSubmissions != 0) return "PendingOrUnresolvedSubmission";
+            if (!value.ExposureComplete || !value.Armed) return "ExposureNotReady";
+            return value.SignedPosition != 0 ? "PositionAlreadyOpen" : null;
+        }
+    }
     public long BusyDropped => Interlocked.Read(ref dropped);
     public long StateRevision => state.Revision;
     public bool IsPrepared => Volatile.Read(ref prepared) != 0;
@@ -136,15 +212,15 @@ public sealed class EsDailyTradeExecutionCommandActor : BaseEventSourceCommandAc
     protected override ValueTask OnStartup(ICommandActorContext<EsDailyTradeExecutionCommandActor> context)
     {
         ObjectDisposedException.ThrowIf(Volatile.Read(ref wakeDisposed) != 0, this);
-        if (!options.Enabled || worker is not null) return ValueTask.CompletedTask;
+        if (!physicalOptions.Enabled || worker is not null) return ValueTask.CompletedTask;
         var directory = Path.Combine(Path.GetTempPath(), "ifm-es-daily-execution-owner");
         Directory.CreateDirectory(directory);
-        var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(options.Lane)));
+        var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(physicalOptions.Lane)));
         ownerLock = new FileStream(Path.Combine(directory, key + ".lock"), FileMode.OpenOrCreate,
             FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
         Volatile.Write(ref stopping, 0);
         Volatile.Write(ref callbacks, 0);
-        Volatile.Write(ref prepared, 0);
+        if (legacyRun is not null) Volatile.Write(ref legacyRun.Prepared, 0);
         worker = new Thread(Work) { IsBackground = true, Name = "EsDailyExecution" };
         worker.Start();
         watchdog = new Timer(_ => CheckDeadline(), null, TimeSpan.FromMilliseconds(10), TimeSpan.FromMilliseconds(10));
@@ -153,7 +229,8 @@ public sealed class EsDailyTradeExecutionCommandActor : BaseEventSourceCommandAc
     protected override async ValueTask OnShutdown(ICommandActorContext<EsDailyTradeExecutionCommandActor> context)
     {
         if (Volatile.Read(ref wakeDisposed) != 0) return;
-        Volatile.Write(ref prepared, 0);
+        if (legacyRun is not null) Volatile.Write(ref legacyRun.Prepared, 0);
+        foreach (var run in residentRuns.Keys) Volatile.Write(ref run.Prepared, 0);
         Interlocked.Or(ref callbacks, int.MinValue);
         Volatile.Write(ref stopping, 1);
         wake.Set();
@@ -161,20 +238,25 @@ public sealed class EsDailyTradeExecutionCommandActor : BaseEventSourceCommandAc
         var joined = await Task.Run(() =>
         {
             var started = Stopwatch.GetTimestamp();
-            if (ownedWorker is not null && !ownedWorker.Join(options.ShutdownDeadline)) return false;
-            var remaining = options.ShutdownDeadline - Stopwatch.GetElapsedTime(started);
+            if (ownedWorker is not null && !ownedWorker.Join(physicalOptions.ShutdownDeadline)) return false;
+            var remaining = physicalOptions.ShutdownDeadline - Stopwatch.GetElapsedTime(started);
             return SpinWait.SpinUntil(() => (Volatile.Read(ref callbacks) & int.MaxValue) == 0,
                 remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero);
         }).ConfigureAwait(false);
         if (!joined) throw new TimeoutException("Execution owner remains physically active; ownership has not been released.");
-        Volatile.Write(ref prepared, 0);
         worker = null;
-        closingOutput?.Dispose(); closingOutput = null;
-        exposureOutput?.Dispose(); exposureOutput = null;
+        if (legacyRun is not null) ReleaseRunOutputs(legacyRun);
+        foreach (var run in residentRuns.Keys) ReleaseRunOutputs(run);
         watchdog?.Dispose();
         watchdog = null;
         ownerLock?.Dispose();
         ownerLock = null;
+    }
+    static void ReleaseRunOutputs(EsDailyExecutionActorRunState run)
+    {
+        Volatile.Write(ref run.Prepared, 0);
+        run.ClosingOutput?.Dispose(); run.ClosingOutput = null;
+        run.ExposureOutput?.Dispose(); run.ExposureOutput = null;
     }
     public ValueTask DisposeAsync()
     {
@@ -335,7 +417,8 @@ public sealed class EsDailyTradeExecutionCommandActor : BaseEventSourceCommandAc
         command = MessageOrigins.Copy(command, command is SubmitEsDailyOpeningCommand opening
             ? (IEsDailyExecutionCommand)(opening with { Proposal = frozen }) : ((SubmitEsDailyClosingCommand)command) with { Proposal = frozen });
         var cell = new Cell(command, received, admitted, Stopwatch.GetTimestamp(), transportParent ?? Activity.Current?.Context ?? default,
-            clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity ? ExecutionContext.Capture() : null);
+            clock is TomasAI.IFM.Shared.Time.IMessageFrameClockIdentity ? ExecutionContext.Capture() : null,
+            Run, runAccessor?.CaptureCurrent());
         Volatile.Write(ref active, cell);
         wake.Set();
         return new(cell.Completion.Task);
@@ -423,12 +506,12 @@ public sealed class EsDailyTradeExecutionCommandActor : BaseEventSourceCommandAc
             EsDailySubmissionResult result=default!;
             try
             {
-                if (cell.ReplayContext is null) result=Process(cell);
-                else ExecutionContext.Run(cell.ReplayContext,_ => result=Process(cell),null);
+                if (cell.ReplayContext is null) result=ProcessOwned(cell);
+                else ExecutionContext.Run(cell.ReplayContext,_ => result=ProcessOwned(cell),null);
             }
             catch (Exception exception)
             {
-                Volatile.Write(ref prepared, 0);
+                Volatile.Write(ref cell.Run.Prepared, 0);
                 EsDailyExecutionDiagnosticLog.Failed(Logger, exception, cell.Command.CommandId, Guid.Empty, "WorkerInvariantFailure");
                 result = new(cell.Command.CommandId, cell.KnownReceipt?.OperationId ?? Guid.Empty,
                     cell.KnownReceipt is { } known ? known.AcceptedForProcessing ? "Accepted" : "Refused" :
@@ -436,9 +519,17 @@ public sealed class EsDailyTradeExecutionCommandActor : BaseEventSourceCommandAc
             }
             Volatile.Write(ref active, null);
             Volatile.Write(ref busy, 0);
+            cell.RunLease?.Dispose();
             cell.Completion.TrySetResult(result);
             if (Volatile.Read(ref stopping) != 0) return;
         }
+    }
+
+    EsDailySubmissionResult ProcessOwned(Cell cell)
+    {
+        using var scope = cell.RunLease?.Enter();
+        if (!ReferenceEquals(Run, cell.Run)) throw new InvalidOperationException("ES_DAILY.EXECUTION.WORKER_RUN_MISMATCH");
+        return Process(cell);
     }
 
     EsDailySubmissionResult Process(Cell cell)
@@ -602,11 +693,14 @@ public sealed class EsDailyTradeExecutionCommandActor : BaseEventSourceCommandAc
         var started = Interlocked.Read(ref cell.BrokerStarted);
         if (started == 0) return;
         var elapsed = Stopwatch.GetElapsedTime(started);
-        if (elapsed >= options.DispatchSoftDeadline) Volatile.Write(ref prepared, 0);
-        if (elapsed >= options.OwnerStallDeadline) Volatile.Write(ref stalled, 1);
+        if (elapsed >= cell.Run.Options.DispatchSoftDeadline) Volatile.Write(ref cell.Run.Prepared, 0);
+        if (elapsed >= cell.Run.Options.OwnerStallDeadline) Volatile.Write(ref cell.Run.Stalled, 1);
     }
-    sealed class Cell(IEsDailyExecutionCommand command, long received, long admitted, long published, ActivityContext parent, ExecutionContext? replayContext)
+    sealed class Cell(IEsDailyExecutionCommand command, long received, long admitted, long published, ActivityContext parent,
+        ExecutionContext? replayContext, EsDailyExecutionActorRunState run, IEsDailyExecutionActorRunLease? runLease)
     {
+        public EsDailyExecutionActorRunState Run { get; } = run;
+        public IEsDailyExecutionActorRunLease? RunLease { get; } = runLease;
         public IEsDailyExecutionCommand Command { get; } = command;
         public long Received { get; } = received;
         public long Admitted { get; } = admitted;

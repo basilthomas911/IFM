@@ -79,6 +79,8 @@ pub struct WorkflowHeader {
     pub status: String,
     /// Outcome associated with this workflow header.
     pub outcome: String,
+    /// End-state text derived from original receipt fields, never tooltip text.
+    pub end_state: String,
     /// Current stage associated with this workflow header.
     pub current_stage: String,
     /// Stop reason associated with this workflow header.
@@ -193,6 +195,7 @@ impl WorkflowHeader {
             .filter(|value| *value > 0)
             .ok_or("Invalid workflow revision")? as u64;
         let outcome = text(r, VIEW, wire, "Outcome")?;
+        let end_state = committed_end_state(r, wire)?;
         let stop_reason = text(r, VIEW, wire, "StopReasonCode")?;
         let mut stages = Vec::with_capacity(5);
         for (name, _, _) in STAGES {
@@ -241,6 +244,7 @@ impl WorkflowHeader {
             revision,
             status: text(r, VIEW, wire, "Status")?,
             outcome,
+            end_state,
             current_stage: text(r, VIEW, wire, "CurrentStage")?,
             stop_reason,
             started: instant(r, VIEW, wire, "StartedAtUtc")?,
@@ -375,7 +379,7 @@ pub fn signal_identity(signal: &FuturesItiSignalV2ReadModel) -> Result<String, S
 impl WorkflowHeader {
     /// Provides row for the workflow header implementation.
     pub fn row(&self, action: u32) -> Result<crate::strategy_workspace::WorkflowRow, String> {
-        workflow_grid_row(
+        let mut row = workflow_grid_row(
             &self.id,
             action,
             self.occurred(),
@@ -384,7 +388,70 @@ impl WorkflowHeader {
             &self.outcome,
             &self.signal,
             &self.stages,
-        )
+        )?;
+        if self.status == "Completed" && (
+            self.outcome == "Completed" && matches!(self.end_state.as_str(), "Submission accepted" | "Submission unconfirmed" | "Entry committed" | "Entry commitment pending" | "Entry commitment unconfirmed")
+            || self.outcome == "NoTrade" && matches!(self.end_state.as_str(), "Submission refused" | "Submission unconfirmed")) {
+            row.end_state = self.end_state.clone();
+        }
+        apply_receipt_display(&mut row);
+        Ok(row)
+    }
+}
+
+/// Mirrors the common C# presentation using structured committed evidence. It never authorizes trading.
+fn committed_end_state(r: &Registry, wire: &Value) -> Result<String, String> {
+    let status = text(r, VIEW, wire, "Status")?;
+    let outcome = text(r, VIEW, wire, "Outcome")?;
+    if status == "Started" { return Ok("In Progress".into()); }
+    let risk = value(r, VIEW, wire, "RiskManagement")?;
+    if text(r, STAGE, risk, "ContinuationRuleSetId")? == "EsDailySubmission" {
+        let nonempty_id = |kind, object, field| -> Result<bool, String> {
+            Ok(uuid::Uuid::parse_str(&text(r, kind, object, field)?).is_ok_and(|id| !id.is_nil()))
+        };
+        let receipt = status == "Completed" && nonempty_id(VIEW, wire, "ExecutionGrantId")?
+            && nonempty_id(STAGE, risk, "SourceEventId")?
+            && value(r, STAGE, risk, "ContinuationRuleSetVersion")?.as_i64() == Some(1)
+            && text(r, STAGE, risk, "ProcessingStatus")? == "Completed"
+            && text(r, STAGE, risk, "ContinuationDecision")? == "Stop";
+        let reasons = value(r, STAGE, risk, "ContinuationReasonCodes")?.as_array();
+        let reason = reasons.filter(|rows| rows.len() == 1).and_then(|rows| rows[0].as_str());
+        return Ok(match (receipt, outcome.as_str(), reason) {
+            (true, "Completed", Some("ES_DAILY.SUBMISSION.Accepted")) => "Submission accepted",
+            (true, "NoTrade", Some("ES_DAILY.SUBMISSION.Refused")) => "Submission refused",
+            _ if status == "Completed" => "Submission unconfirmed",
+            _ => fallback_end_state(&status, &outcome),
+        }.into());
+    }
+    if outcome == "Completed" {
+        let entry = value(r, VIEW, wire, "EntryCommit")?;
+        if !entry.is_nil() {
+            let phase = text(r, r.field_kind(VIEW, "EntryCommit")?, entry, "Phase")?;
+            return Ok(match phase.as_str() {
+                "Committed" => "Entry committed", "Approved" => "Entry commitment pending",
+                "OutcomeUnknown" => "Entry commitment unconfirmed", _ => "Completed (submission unconfirmed)",
+            }.into());
+        }
+    }
+    Ok(fallback_end_state(&status, &outcome).into())
+}
+
+fn fallback_end_state<'a>(status: &str, outcome: &'a str) -> &'a str {
+    match outcome {
+        "Completed" => "Completed (submission unconfirmed)", "NoTrade" => "No Trade",
+        "PipelineFailed" => "Pipeline Failed", "InvalidResult" => "Invalid Result",
+        "TimedOut" => "Timed Out", "Cancelled" => "Cancelled", "ConsistencyFault" => "Consistency Fault",
+        _ => match status { "Failed" => "Pipeline Failed", "TimedOut" => "Timed Out", "Cancelled" => "Cancelled", _ => "Unknown" },
+    }
+}
+
+pub fn apply_receipt_display(row:&mut crate::strategy_workspace::WorkflowRow) {
+    if let Some(risk)=row.actors.iter_mut().find(|actor|actor.name=="RM") {
+        match row.end_state.as_str() {
+            "Submission accepted" | "Entry committed" => risk.state="Continued".into(),
+            "Submission unconfirmed" | "Completed (submission unconfirmed)" | "Entry commitment unconfirmed" | "Entry commitment pending" => risk.state="Stopped".into(),
+            _=>{}
+        }
     }
 }
 
@@ -421,7 +488,7 @@ pub fn workflow_grid_row(
         "In Progress"
     } else {
         match resolved {
-            "Completed" => "Approved",
+            "Completed" => "Completed (submission unconfirmed)",
             "NoTrade" => "No Trade",
             "PipelineFailed" => "Pipeline Failed",
             "InvalidResult" => "Invalid Result",

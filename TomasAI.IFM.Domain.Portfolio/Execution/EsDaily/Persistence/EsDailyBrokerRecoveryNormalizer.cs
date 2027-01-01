@@ -1,3 +1,4 @@
+using TomasAI.IFM.Domain.Portfolio.Execution.EsDaily.Command.Model;
 using TomasAI.IFM.Application.TradeBroker.Contracts;
 using TomasAI.IFM.Domain.Portfolio.Shared.Execution.EsDaily;
 using TomasAI.IFM.Domain.Portfolio.Shared.Financial;
@@ -59,12 +60,12 @@ public static class EsDailyBrokerRecoveryNormalizer
             var request = order.Request;
             Demand(order.Identity == identity && request.AccountAlias == grant.AccountAlias && request.Environment == BrokerEnvironment.Emulator &&
                 request.ComponentId == identity.DecisionId && request.Shape == BrokerOrderShape.FuturesOutright && request.Legs.Length == 1 &&
-                request.Legs[0].ContractId == grant.ExactContract && request.Legs[0].SignedQuantity is -1 or 1 &&
+                request.Legs[0].ContractId == grant.ExactContract && EsDailyQuantityModel.ValidQuantity(grant, request.Legs[0].SignedQuantity) &&
                 request.Legs[0].CashMultiplier == 50 && request.TickIncrement == .25m && request.ContractReferenceHash == grant.PolicyHash &&
-                request.ApprovalHash.Length == 64 && order.FilledUnits is 0 or 1,
+                request.ApprovalHash.Length == 64 && order.FilledUnits >= 0 && order.FilledUnits <= Math.Abs(request.Legs[0].SignedQuantity) && (!order.Filled || order.FilledUnits == Math.Abs(request.Legs[0].SignedQuantity)),
                 "Recovered ES order does not match its exact authorized contract/correlation.");
             var quantity = request.Legs[0].SignedQuantity;
-            positions[identity.TradeId] = positions.GetValueOrDefault(identity.TradeId) + quantity * order.FilledUnits;
+            positions[identity.TradeId] = positions.GetValueOrDefault(identity.TradeId) + Math.Sign(quantity) * order.FilledUnits;
             var pending = order.Filled || order.Cancelled ? null : new EsDailyExecutionHold(identity.OperationId, identity.ConsumptionKey,
                 request.ApprovalHash, identity.OrderId, identity.TradeId, request.IsClosing, quantity,
                 EsDailySubmissionDisposition.Accepted, identity.DecisionId);
@@ -81,7 +82,7 @@ public static class EsDailyBrokerRecoveryNormalizer
             intents.Add(new(hold.IntentId, hold.ConsumptionKey, hold.PayloadHash, true, null, EsDailyRecoveredIntentOrigin.AbsentUnderCompleteFence));
         }
         var live = positions.Where(x => x.Value != 0).ToArray();
-        Demand(live.Length <= 1 && live.All(x => x.Value is -1 or 1) && intents.Count <= grant.MaximumConsumedIntents &&
+        Demand(live.Length <= 1 && live.All(x => EsDailyQuantityModel.ValidQuantity(grant, x.Value)) && intents.Count <= grant.MaximumConsumedIntents &&
             intents.Select(x => x.ConsumptionKey).Distinct(StringComparer.Ordinal).Count() == intents.Count &&
             intents.Count(x => x.PendingHold is not null) <= 1,
             "Recovered history exceeds the single-contract/intent envelope.");

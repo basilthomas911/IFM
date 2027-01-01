@@ -1,3 +1,5 @@
+using TomasAI.IFM.Application.Api.Server.Core.HostedServices;
+using TomasAI.IFM.Shared.EventModelActor.Contracts;
 using TomasAI.IFM.Domain.SystemAdmin.ScheduledTask.Run.Query;
 using TomasAI.IFM.Application.Api.Server.Core.Hosting;
 using TomasAI.IFM.Domain.MarketData.Query;
@@ -13,7 +15,7 @@ public sealed class FuturesMarketSessionAuthorityHostedService(
     TimeProvider timeProvider,
     ILogger<FuturesMarketSessionAuthorityHostedService> logger,
     TomasAI.IFM.Domain.SystemAdmin.Shared.ScheduledTask.Contracts.IScheduledTaskReadStore? taskReads = null,
-    IHostEnvironment? environment = null) : BackgroundService
+    IHostEnvironment? environment = null,IReplayBusinessScheduler? replayScheduler = null) : BackgroundService
 {
     static readonly TimeSpan ReconciliationInterval = TimeSpan.FromMinutes(1);
     static readonly TimeSpan BoundarySettleDelay = TimeSpan.FromMilliseconds(100);
@@ -43,33 +45,24 @@ public sealed class FuturesMarketSessionAuthorityHostedService(
     {
         try
         {
-            while (!stoppingToken.IsCancellationRequested)
+            var current=authority.Current;
+            var first=true;
+            await BusinessServiceSchedule.RunAdaptiveAsync(nameof(FuturesMarketSessionAuthorityHostedService),timeProvider,replayScheduler,async token=>
             {
-                var current = authority.Current;
-                var now = timeProvider.GetUtcNow();
-                var transition = new DateTimeOffset(
-                    DateTime.SpecifyKind(current.NextTransitionUtc, DateTimeKind.Utc));
-                var untilTransition = transition - now + BoundarySettleDelay;
-                var delay = untilTransition <= TimeSpan.Zero
-                    ? BoundarySettleDelay
-                    : untilTransition < ReconciliationInterval
-                        ? untilTransition
-                        : ReconciliationInterval;
-                if (!await HostedServiceLifecycle.DelayAsync(
-                        delay, timeProvider, stoppingToken).ConfigureAwait(false))
+                if(!first)
                 {
-                    return;
+                    await RestoreCompletedEndOfDayAsync(token).ConfigureAwait(false);
+                    var previousRevision=current.Revision;
+                    current=authority.Refresh();
+                    if(current.Revision!=previousRevision)
+                        logger.LogInformation("Authoritative futures session advanced to revision {Revision}: operational {OperationalValueDate}, active {ActiveValueDate}, state {MarketState}, next transition {NextTransitionUtc}.",
+                            current.Revision,current.OperationalValueDate,current.ActiveValueDate,current.State,current.NextTransitionUtc);
                 }
-
-                await RestoreCompletedEndOfDayAsync(stoppingToken).ConfigureAwait(false);
-                var previousRevision = current.Revision;
-                var refreshed = authority.Refresh();
-                if (refreshed.Revision != previousRevision)
-                {
-                    logger.LogInformation(
-                        "{Component}.{Method} "+"Authoritative futures session advanced to revision {Revision}: operational {OperationalValueDate}, active {ActiveValueDate}, state {MarketState}, next transition {NextTransitionUtc}.",nameof(FuturesMarketSessionAuthorityHostedService),nameof(ExecuteAsync),                        refreshed.Revision,                        refreshed.OperationalValueDate,                        refreshed.ActiveValueDate,                        refreshed.State,                        refreshed.NextTransitionUtc);
-                }
-            }
+                first=false;
+                var transition=new DateTimeOffset(DateTime.SpecifyKind(current.NextTransitionUtc,DateTimeKind.Utc));
+                var untilTransition=transition-timeProvider.GetUtcNow()+BoundarySettleDelay;
+                return untilTransition<=TimeSpan.Zero?BoundarySettleDelay:untilTransition<ReconciliationInterval?untilTransition:ReconciliationInterval;
+            },stoppingToken).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {

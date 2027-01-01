@@ -9,10 +9,11 @@ public sealed record BacktestingChartPoint(string Identity, string Chart, string
 public sealed record BacktestingChartProjectionBatch(CommittedMarketChartCursor? NextCursor, bool HasMore,
     BacktestingChartPoint[] Points, object? Outlook = null, object[]? Calendar = null, object? Financial = null,
     IReadOnlyDictionary<string, string>? NoCoverage = null, int SourceRows = 0,
-    bool AdditionalHistoryHasMore = false, string? AdditionalProgressIdentity = null);
+    bool AdditionalHistoryHasMore = false, string? AdditionalProgressIdentity = null, object? BollingerHistory = null);
 public interface IBacktestingChartProjectionReader
 {
     void Reset() { }
+    void ConfirmPublished(BacktestingChartProjectionBatch batch) { }
     Task<BacktestingChartProjectionBatch> ReadAsync(BacktestingChartReadContext context,
         CommittedMarketChartCursor? after, int limit, CancellationToken cancellationToken);
 }
@@ -28,5 +29,5 @@ public sealed record BacktestingChartEnvelope(Guid RunId, long Generation, Guid 
     long Revision, DateTimeOffset LogicalUtc, Guid SessionEpoch, DateOnly ValueDate, DateOnly[] AvailableValueDates,
     IReadOnlyDictionary<string, BacktestingChartSnapshot> Charts, object? Financial, object[] Calendar,
     object? Outlook, IReadOnlyDictionary<string, string> NoCoverage, BacktestingChartHistory History,
-    BacktestingChartMetrics Metrics);
+    BacktestingChartMetrics Metrics, object? BollingerHistory = null);
 public sealed record BacktestingChartArchive(string Path, long Bytes, string Sha256, long PointCount, long Revision);

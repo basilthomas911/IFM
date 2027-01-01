@@ -112,6 +112,7 @@ public static class FuturesMarketPriceUpdated
             CommandId = id, Subject = new(ActorType.Command, GenerateFuturesItiSignalCommand.Actor,
                 GenerateFuturesItiSignalCommand.Verb, new FuturesItiSignalEntityId(source.Price.ContractId, source.Price.ValueDate, TimeFrameType.Daily).Format()),
             SourceCursor = Cursor(source, trade),
+            StrategyDelivery = FuturesItiDeliveryProvenance.ForIntake(context.BusinessClock),
             ErrorCode = GenerateFuturesItiSignalCommand.ErrorId, RequireDailyAtr = true, DailyAtr = threshold, InputsFrozen = true
         };
         MessageOrigins.ForPublication(command, context.BusinessClock ?? TimeProvider.System, causationId: source.Id == Guid.Empty ? null : source.Id);

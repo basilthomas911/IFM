@@ -84,6 +84,58 @@ public sealed class ReplayTimeProvider : TimeProvider, IMessageFrameClockIdentit
     public override long GetTimestamp() { lock (sync) return now.UtcTicks; }
     public DateTimeOffset? NextTimerUtc { get { lock (sync) return scheduled.Count == 0 ? null : scheduled.Min!.Due; } }
 
+    // Only the business scheduler identifies reviewed idle housekeeping timers. Every
+    // other timer, including one-shots, stops coalescing at its original due instant.
+    internal long CoalesceIdlePeriodicTimersBefore(DateTimeOffset boundary,IReadOnlyCollection<ITimer> candidates)
+    {
+        lock(sync)
+        {
+            if(dispatching)throw new InvalidOperationException("REPLAY.TIMER_DISPATCH_IN_PROGRESS");
+            boundary=boundary.ToUniversalTime();if(boundary<=now)return 0;
+            var eligible=candidates.OfType<ReplayTimer>().Where(t=>t.IsOwnedBy(this)&&t.Period>TimeSpan.Zero&&scheduled.Contains(t)).ToHashSet();
+            if(eligible.Count==0)return 0;
+            foreach(var timer in scheduled)if(!eligible.Contains(timer)&&timer.Due<boundary){boundary=timer.Due;break;}
+            // Keep a bounded catch-up window so Exposure refresh precedes the last
+            // normal financial-cache tick before a real source observation.
+            var window=checked(eligible.Max(t=>t.Period.Ticks)*2);
+            if(boundary.UtcTicks-now.UtcTicks<=window)return 0;
+            var firstRetained=boundary.AddTicks(-window);long skipped=0;
+            foreach(var timer in eligible.OrderBy(t=>t.Due).ThenBy(t=>t.Sequence))
+            {
+                if(timer.Due>=firstRetained)continue;
+                var delta=firstRetained.UtcTicks-timer.Due.UtcTicks;
+                var count=checked((delta-1)/timer.Period.Ticks+1);
+                scheduled.Remove(timer);timer.Due=timer.Due.AddTicks(checked(count*timer.Period.Ticks));timer.Sequence=++nextSequence;scheduled.Add(timer);
+                skipped=checked(skipped+count);
+            }
+            return skipped;
+        }
+    }
+
+    // Skip only an already-reached next idle instant. Never move a timer across
+    // an unreviewed callback or forecast past the incoming source observation.
+    internal long CoalesceIdlePeriodicTimersAt(DateTimeOffset instant,IReadOnlyCollection<ITimer> candidates)
+    {
+        lock(sync)
+        {
+            if(dispatching)throw new InvalidOperationException("REPLAY.TIMER_DISPATCH_IN_PROGRESS");
+            instant=instant.ToUniversalTime();
+            if(instant<now||scheduled.Count==0||scheduled.Min!.Due!=instant)return 0;
+            var eligible=candidates.OfType<ReplayTimer>().Where(t=>t.IsOwnedBy(this)&&t.Period>TimeSpan.Zero&&scheduled.Contains(t)).ToHashSet();
+            var due=scheduled.TakeWhile(t=>t.Due==instant).ToArray();
+            if(due.Any(t=>!eligible.Contains(t)))return 0;
+            var protectedDue=scheduled.FirstOrDefault(t=>!eligible.Contains(t))?.Due;
+            // Keep the last ordinary refresh before the cache/material boundary.
+            // Its callback can publish freshness consumed by that protected timer.
+            if(protectedDue is{} next&&due.Any(t=>next-instant<=t.Period))return 0;
+            foreach(var timer in due)
+            {
+                scheduled.Remove(timer);timer.Due+=timer.Period;timer.Sequence=++nextSequence;scheduled.Add(timer);
+            }
+            return due.LongLength;
+        }
+    }
+
     /// <summary>Cannot skip an earlier logical timer or move backwards.</summary>
     public void AdvanceClockTo(DateTimeOffset instant)
     {
@@ -147,6 +199,7 @@ public sealed class ReplayTimeProvider : TimeProvider, IMessageFrameClockIdentit
 
     sealed class ReplayTimer(ReplayTimeProvider owner, TimerCallback callback, object? state) : ITimer
     {
+        internal bool IsOwnedBy(ReplayTimeProvider expected)=>ReferenceEquals(owner,expected);
         public TimerCallback Callback { get; } = callback;
         public object? State { get; } = state;
         public DateTimeOffset Due { get; set; }

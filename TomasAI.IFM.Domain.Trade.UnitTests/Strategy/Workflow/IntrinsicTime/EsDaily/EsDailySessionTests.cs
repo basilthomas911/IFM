@@ -10,6 +10,22 @@ namespace TomasAI.IFM.Domain.Trade.UnitTests.Strategy.Workflow.IntrinsicTime.EsD
 public sealed class EsDailySessionTests
 {
     [Fact]
+    public void Sp03_native_command_publishes_usable_original_ordinal_view_without_indicator_or_entry_readiness()
+    {
+        var state = Start(); var epoch = Guid.NewGuid();
+        var frame = Frame(1, 9, 30, 6000) with { Indicators = new() };
+        var command = Batch(state, frame) with { ExpectedRevision = 0,
+            NativeCursor = new("GLBX.MDP3", 1, 123, epoch, 1, 1, [Guid.NewGuid()]) { EntryAllowed = false, IndicatorsUnavailable = true } };
+        var facts = new EsDailySourceFactStore(8);
+        Assert.True(command.Execute(state, new EsDailyOriginalAsymmetricDetector(), facts).Success);
+        Assert.True(facts.TryGet(epoch, 1, out var view));
+        Assert.Equal(1, view!.Frame.OriginalSourceOrdinal);
+        var trigger = new TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots.Capture.EsDailySnapshotCaptureTrigger(
+            "component-test", "scope", Guid.NewGuid(), epoch.ToString("D"), 1, frame.EventNs, view.AvailableNs);
+        Assert.NotNull(TomasAI.IFM.Domain.Trade.Shared.Strategy.Workflow.IntrinsicTime.EsDaily.Snapshots.Capture.EsDailyRetainedFactsSnapshotAdapter.TryCreate(view, trigger, new(128, 4 * 1024 * 1024, 100000)));
+        Assert.Empty(state.Definition!.Decisions);
+    }
+    [Fact]
     public void Proven_previous_cohort_during_publication_delay_keeps_wave_state_without_authorizing_entry_or_clearing_a_gap()
     {
         var detector=new EsDailyOriginalAsymmetricDetector();

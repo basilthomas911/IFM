@@ -30,6 +30,7 @@ public sealed class NativeOwnerTradeRecovery
     /// <summary>Loads saved intent or explicitly enables it for the API date.</summary>
     public async Task<bool> LoadAsync(string trade,DateOnly date,bool enable,CancellationToken token)
     {
+        backend.Workload.RequireOptions();
         // Admit every saved leg before observing native readiness. Awaiting the
         // first leg here used to prevent the remaining legs reaching Rust.
         var enabled=await recovery.LoadAsync(trade,date,enable,token).ConfigureAwait(false);
@@ -51,7 +52,7 @@ public sealed class NativeOwnerTradeRecovery
         static TickerStreamOwner Identity(string trade,string contract)=>new("TradeFeedRecovery",trade,contract);
         public Task StartAsync(string trade,string contract,DateOnly date,CancellationToken token)
         {
-            token.ThrowIfCancellationRequested();owner.Feeds.AcceptCanonical(Identity(trade,contract),contract,date,date);
+            token.ThrowIfCancellationRequested();owner.backend.Workload.RequireOptions();owner.Feeds.AcceptCanonical(Identity(trade,contract),contract,date,date);
             // This is command acceptance, not a claim of feed readiness. The
             // public operation observes readiness once after the complete batch.
             return Task.CompletedTask;
