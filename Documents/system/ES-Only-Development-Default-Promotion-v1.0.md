@@ -43,3 +43,5 @@ For this ES-only application, keep **CME `GLBX.MDP3`**, including ES trades, MBP
 **CFE `XCBF.PITCH` live access and its separately billed plan/license are no longer required by IFM's selected workload.** They can be removed if no other application needs them. ES options share GLBX with ES futures; stopping their symbols does not establish a separate CME dataset-fee saving. Full-depth MBO/MBP-10 are not used by the current ES path, but a separately billed upgrade can only be identified from the actual account plan. No billing account was inspected or changed here.
 
 Development remains stopped. IN04 and genuine live startup/entitlement qualification remain deferred until separately authorized.
+
+Subsequent selected policy: retain ES trades and MBP-1 without a live-depth upgrade. See [ES market-data depth and future StoneX IOC execution](ES-Market-Data-Depth-and-StoneX-IOC-Policy-v1.0.md) for the conditions that would justify MBP-10. This note does not change the historical promotion evidence above.
