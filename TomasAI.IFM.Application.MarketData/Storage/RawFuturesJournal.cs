@@ -43,21 +43,29 @@ public static class RawFuturesJournal
         { file.Write(bytes); file.Flush(flushToDisk: true); }
         File.Move(temporary, path + ".cursor", overwrite: true);
     }
-    public static async Task<(RawFuturesStorageBatch? Batch, bool Complete)> ReadAsync(string path, int count, CancellationToken token)
+    public static Task<(RawFuturesStorageBatch? Batch, bool Complete)> ReadAsync(string path, int count, CancellationToken token)
+        => ReadAtAsync(path, count, token, null, false);
+    internal static Task<(RawFuturesStorageBatch? Batch, bool Complete)> ReadRetainedAsync(FileStream input, int count, Cursor cursor, CancellationToken token)
+        => ReadAtAsync(string.Empty, count, token, cursor, true, input);
+    static async Task<(RawFuturesStorageBatch? Batch, bool Complete)> ReadAtAsync(string path, int count, CancellationToken token, Cursor? startingCursor, bool retained, FileStream? retainedInput = null)
     {
         if (count is < 1 or > 64) throw new ArgumentOutOfRangeException(nameof(count));
-        using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete,
+        var file = retainedInput ?? new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete,
             4096, FileOptions.Asynchronous | FileOptions.SequentialScan);
+        try
+        {
+        file.Position = 0;
         var header = new byte[24];
         if (file.Length < 24)
         {
-            if (!OwnerIsActive(path)) throw new InvalidDataException("Retired raw journal has an incomplete header.");
+            if (retained || !OwnerIsActive(path)) throw new InvalidDataException("Retired raw journal has an incomplete header.");
             return (null, false);
         }
         await file.ReadExactlyAsync(header, token).ConfigureAwait(false);
         if (!header.AsSpan(0, 8).SequenceEqual("IFMRAW01"u8)) throw new InvalidDataException("Unknown raw source journal version.");
         var epoch = new Guid(header.AsSpan(8));
-        var cursor = LoadCursor(path, epoch);
+        var cursor = startingCursor ?? LoadCursor(path, epoch);
+        if (cursor.Epoch != epoch) throw new InvalidDataException("Raw journal cursor belongs to another source.");
         if (cursor.Offset > file.Length) throw new InvalidDataException("Raw storage cursor is beyond the journal tail.");
         file.Position = cursor.Offset;
         var records = new List<RawFuturesStorageRecord>(count);
@@ -68,7 +76,7 @@ public static class RawFuturesJournal
             var available = file.Length - file.Position;
             if (available < 4)
             {
-                if (!OwnerIsActive(path))
+                if (retained || !OwnerIsActive(path))
                 {
                     if (available != 0) throw new InvalidDataException("Retired raw journal has a partial record header.");
                     complete = true;
@@ -82,7 +90,7 @@ public static class RawFuturesJournal
             if (bytes + length > 56_000) break;
             if (file.Length - file.Position < length + 32)
             {
-                if (!OwnerIsActive(path)) throw new InvalidDataException("Retired raw journal has an incomplete observation.");
+                if (retained || !OwnerIsActive(path)) throw new InvalidDataException("Retired raw journal has an incomplete observation.");
                 break;
             }
             var record = new byte[length]; var digest = new byte[32];
@@ -95,11 +103,7 @@ public static class RawFuturesJournal
             bytes += length; ordinal = accepted; next = file.Position;
         }
         return (records.Count == 0 ? null : new(epoch, next, records.ToArray()), complete);
-    }
-    public static void RemoveCompleted(string path)
-    {
-        File.Delete(path);
-        File.Delete(path + ".cursor");
-        File.Delete(Path.ChangeExtension(path, ".owner"));
+        }
+        finally { if (retainedInput is null) await file.DisposeAsync().ConfigureAwait(false); }
     }
 }

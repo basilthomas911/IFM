@@ -14,22 +14,38 @@ public sealed partial class NativeMarketDataRuntime
     /// The caller retains the same hash-verified file handle through enumeration.
     /// Source timestamps and ordinals survive; application sequence/generation are
     /// assigned later by the replay coordinator. The input stream is not disposed.</summary>
-    public async IAsyncEnumerable<ReplayMarketFrame> ReadReplayMbp10Async(Stream verifiedInput,
+    public IAsyncEnumerable<ReplayMarketFrame> ReadReplayMbp10Async(Stream verifiedInput,
         string dataset, uint source, TimeSpan physicalBudget,
+        CancellationToken physicalCancellation = default)
+        => ReadReplayMbpAsync(verifiedInput, dataset, source, 2, physicalBudget, physicalCancellation);
+
+    /// <summary>Decodes original MBP-1 trades and BBO without provider setup or Scylla access.</summary>
+    public IAsyncEnumerable<ReplayMarketFrame> ReadReplayMbp1Async(Stream verifiedInput,
+        string dataset, uint source, TimeSpan physicalBudget, CancellationToken physicalCancellation = default)
+        => ReadReplayMbpAsync(verifiedInput, dataset, source, 1, physicalBudget, physicalCancellation);
+
+    /// <summary>Decodes original trades without manufacturing executable quotes.</summary>
+    public IAsyncEnumerable<ReplayMarketFrame> ReadReplayTradesAsync(Stream verifiedInput,
+        string dataset, uint source, TimeSpan physicalBudget, CancellationToken physicalCancellation = default)
+        => ReadReplayMbpAsync(verifiedInput, dataset, source, 4, physicalBudget, physicalCancellation);
+
+    /// <summary>Decodes one explicitly selected schema (4 trades, 1 MBP-1, 2 MBP-10); retains caller stream ownership.</summary>
+    public async IAsyncEnumerable<ReplayMarketFrame> ReadReplayMbpAsync(Stream verifiedInput,
+        string dataset, uint source, ushort expectedSchema, TimeSpan physicalBudget,
         [EnumeratorCancellation] CancellationToken physicalCancellation = default)
     {
         ArgumentNullException.ThrowIfNull(verifiedInput);
-        if (!verifiedInput.CanRead || dataset is not ("GLBX.MDP3" or "XCBF.PITCH") || source == 0 ||
+        if (!verifiedInput.CanRead || dataset is not ("GLBX.MDP3" or "XCBF.PITCH") || source == 0 || expectedSchema is not (4 or 1 or 2) ||
             physicalBudget <= TimeSpan.Zero || physicalBudget > TimeSpan.FromMinutes(30))
             throw new ArgumentException("A readable verified source, supported dataset, source identity and physical budget are required.");
         physicalCancellation.ThrowIfCancellationRequested();
-        await using var reader = OpenReplayFile(verifiedInput, dataset, source, physicalBudget, physicalCancellation);
+        await using var reader = OpenReplayFile(verifiedInput, dataset, source, expectedSchema, physicalBudget, physicalCancellation);
         while (await reader.MoveNextAsync(physicalCancellation).ConfigureAwait(false)) yield return reader.Current;
     }
 
-    unsafe ReplayFileReader OpenReplayFile(Stream input, string dataset, uint source, TimeSpan budget, CancellationToken token)
+    unsafe ReplayFileReader OpenReplayFile(Stream input, string dataset, uint source, ushort expectedSchema, TimeSpan budget, CancellationToken token)
     {
-        var query = JsonSerializer.SerializeToUtf8Bytes(new { dataset, source });
+        var query = JsonSerializer.SerializeToUtf8Bytes(new { dataset, source, expected_schema = expectedSchema });
         lock (gate)
         {
             EnsureLiveAccess();
@@ -43,7 +59,7 @@ public sealed partial class NativeMarketDataRuntime
             if (status != 0)
             {
                 pending.Remove(operation); historyReaders.Remove(operation);
-                NativeMarketDataLibrary.Check(status, "open offline MBP-10 decoder");
+                NativeMarketDataLibrary.Check(status, "open offline MBP decoder");
             }
             request.Cancellation = token.UnsafeRegister(_ => library.Cancel(handle.Identity, operation), null);
             reader.StartInput(); return reader;
@@ -56,7 +72,7 @@ public sealed partial class NativeMarketDataRuntime
         {
             EnsureLiveAccess(); uint count, ended;
             fixed (ReplayMarketFrame* rows = output)
-                NativeMarketDataLibrary.Check(library.ReplayFile.Records(handle.Identity, operation, rows, (uint)output.Length, out count, out ended), "read offline MBP-10 frames");
+                NativeMarketDataLibrary.Check(library.ReplayFile.Records(handle.Identity, operation, rows, (uint)output.Length, out count, out ended), "read offline MBP frames");
             if (count > output.Length || ended > 1) throw new InvalidDataException("Malformed offline replay batch.");
             return ((int)count, ended == 1);
         }

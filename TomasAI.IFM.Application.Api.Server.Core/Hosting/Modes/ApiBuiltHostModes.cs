@@ -43,10 +43,12 @@ public static partial class ApiServerModes
             [
                 databases.EventSourceSchema, databases.SequenceIdSchema, databases.SystemAdminSchema, databases.ConfigurationSchema,
                 databases.ReferenceSchema, databases.SecuritiesSchema, databases.TradeSchema,
-                databases.TradePlanSchema, databases.PortfolioSchema, databases.MarketDataSchema, databases.TradeTickQuoteSchema,
+                databases.TradePlanSchema, databases.PortfolioSchema, databases.MarketDataSchema,
                 databases.MarketDataServiceSchema,
                 app.Services.GetRequiredService<TomasAI.IFM.Application.Storage.ScheduledTaskDb.Schema.ScheduledTaskSchemaDb>()
             ];
+            if(app.Services.GetService<TomasAI.IFM.Shared.Workloads.StorageWorkloadSelection>()?.RequiresScylla!=false)
+                schemas=[..schemas,databases.TradeTickQuoteSchema];
             foreach (var schema in schemas)
             {
                 var tables = await schema.ValidateTablesAsync(deadline.Token);
@@ -91,8 +93,9 @@ public static partial class ApiServerModes
         else if (qualifyRecoveryInfrastructureOnly)
         {
             using var deadline = new CancellationTokenSource(TimeSpan.FromMinutes(2));
-            await app.Services.GetRequiredService<TomasAI.IFM.Application.Storage.TradeTickQuoteDb.Schema.TradeTickQuoteSchemaDb>()
-            .CreateAsync(["ifm_recovery_probe"], deadline.Token);
+            if(app.Services.GetService<TomasAI.IFM.Shared.Workloads.StorageWorkloadSelection>()?.RequiresScylla!=false)
+                await app.Services.GetRequiredService<TomasAI.IFM.Application.Storage.TradeTickQuoteDb.Schema.TradeTickQuoteSchemaDb>()
+                    .CreateAsync(["ifm_recovery_probe"], deadline.Token);
             var result = await app.Services.GetRequiredService<DatabentoSoftRecoveryGate>()
             .QualifyAsync(deadline.Token);
             foreach (var probe in result.Probes)

@@ -14,4 +14,6 @@ Governing references: [core financial principles](IFM-Core-Financial-Principles-
 
 ## Selected market-data scope
 
+The [Gen1 IOC multi-clip draft](StoneX-IOC-Multi-Clip-Gen1-Design-v0.1.md) records the two-second overall parent deadline, sequential IOC clips, partial-fill accounting and independent urgent exits. Gen1 must use MBP-1. The user-approved entry bound permits up to one ES point of adverse slippage from the initial captured ask/bid; a breach stops new clips and requests closure of any partial position. Do not re-anchor the bound or reuse it to restrict urgent closes.
+
 Keep ES trades and MBP-1 for now; do not purchase live MBP-10 for this TODO. The [ES depth and StoneX IOC policy](ES-Market-Data-Depth-and-StoneX-IOC-Policy-v1.0.md) defines the minimum best-price clipping approach, depth-dependent requirements, execution measurements and broker-feed checks required before an upgrade. Multi-level quantity/price decisions require qualified depth; margin calculations alone do not. No IOC executor implementation or live execution is authorized by this documentation update.

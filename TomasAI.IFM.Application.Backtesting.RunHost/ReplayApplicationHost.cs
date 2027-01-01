@@ -151,6 +151,9 @@ public static class ReplayApplicationHost
             builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["Storage:PostgresConnection"] = $"Host=127.0.0.1;Port=15432;Database={targets.PostgresDatabase};Timeout=5;Command Timeout=30",
+                // This legacy replay host owns explicit raw ports and must not inherit the workstation's normal file-store document.
+                ["Storage:RawStore"] = "Scylla",
+                ["Storage:FileArchive:ConfigurationPath"] = null,
                 // Preserve bounded group commit without waiting for a physical batching timer in replay.
                 [CommandAuditPersistenceOverride.Key] = CommandAuditPersistenceOverride.Value,
                 ["ConnectionStrings:TradeTickQuoteDbConnection"] = $"Contact Points=127.0.0.1;Port=19042;Default Keyspace={targets.ScyllaKeyspace}",
@@ -237,7 +240,8 @@ public static class ReplayApplicationHost
             if(cqlNotSelected)
             {
                 ReplayRawFactoryComposition.Apply(builder.Services,container,()=>runtimeServices,()=>marketOwner?.RawArchiveReads
-                    ??throw new InvalidOperationException("Authenticated raw archive source owner is not prepared."));
+                    ??throw new InvalidOperationException("Authenticated raw archive source owner is not prepared."),
+                    evaluationCutoffNs:()=>checked((clock.GetUtcNow().UtcTicks-DateTimeOffset.UnixEpoch.UtcTicks)*100));
                 builder.Services.RemoveAll<IApplicationStartupActivities>();
                 builder.Services.AddSingleton<ReplayStartupActivities>(provider=>new(
                     provider.GetRequiredService<ApiApplicationStartupActivities>(),async cancellation=>

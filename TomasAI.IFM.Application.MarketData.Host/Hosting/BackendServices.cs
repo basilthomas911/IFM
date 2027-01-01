@@ -46,6 +46,7 @@ public static class BackendServices
     {
         public void AddMarketDataBackend(IConfiguration config)
         {
+            var rawSelection=FileArchiveStorageComposition.Configure(services,config);
             services.AddSingleton(TimeProvider.System);
             services.AddSingleton<TomasAI.IFM.Application.MarketData.Recovery.OptionFeedProcessingHealth>();
             var profile = Enum.Parse<FeedDeploymentProfile>(config["MarketDataHost:DeploymentProfile"]
@@ -120,10 +121,13 @@ public static class BackendServices
                 }
             });
 
-            services.AddSingleton<IDbConnectionSettings>(_ => ApplicationStorageConnections.Create(
-                config["IFM_TEST_POSTGRES_CONNECTION"] ?? config["Storage:PostgresConnection"]
-                    ?? config.GetConnectionString("EventSourceActorDbConnection") ?? throw new InvalidOperationException("Host PostgreSQL connection is required."),
-                config.GetConnectionString("TradeTickQuoteDbConnection") ?? throw new InvalidOperationException("Raw quote database connection is required.")));
+            services.AddSingleton<IDbConnectionSettings>(_ =>
+            {
+                var postgres=config["IFM_TEST_POSTGRES_CONNECTION"]??config["Storage:PostgresConnection"]
+                    ??config.GetConnectionString("EventSourceActorDbConnection")??throw new InvalidOperationException("Host PostgreSQL connection is required.");
+                return rawSelection.UsesNormalFileArchive?ApplicationStorageConnections.CreatePostgres(postgres)
+                    :ApplicationStorageConnections.Create(postgres,config.GetConnectionString("TradeTickQuoteDbConnection")??throw new InvalidOperationException("Raw quote database connection is required."));
+            });
             services.AddSingleton<IDbContextResolver>(provider => new DbContextResolver(type => provider.GetRequiredService(type.GenericTypeArguments[0])));
             services.AddSingleton<IDbContextFactory, DbContextFactory>();
             services.AddSingleton<SequenceIdDbContext>();
@@ -139,7 +143,7 @@ public static class BackendServices
 
             services.AddSingleton<IJsonSerializer, SystemTextJsonSerializer>();
 
-            services.AddSingleton<TomasAI.IFM.Application.Storage.TradeTickQuoteDb.TradeTickQuoteDbContext>();
+            if(rawSelection.RequiresScylla)services.AddSingleton<TomasAI.IFM.Application.Storage.TradeTickQuoteDb.TradeTickQuoteDbContext>();
             services.AddSingleton<MarketDataDbContext>();
             services.AddSingleton<IMarketDataDbContext>(p => p.GetRequiredService<MarketDataDbContext>());
             services.AddSingleton<SecuritiesDbContext>();

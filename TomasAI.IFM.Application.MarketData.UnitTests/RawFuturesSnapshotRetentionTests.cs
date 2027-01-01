@@ -11,10 +11,11 @@ public sealed class RawFuturesSnapshotRetentionTests
     [Fact]
     public async Task Actual_inactive_EOF_publisher_keeps_authenticated_prefix_until_matching_resume()
     {
-        var root=Path.Combine(Path.GetTempPath(),"ifm-raw-checkpoint-"+Guid.NewGuid().ToString("N"));
+        var caseRoot=Path.Combine(Path.GetTempPath(),"ifm-raw-checkpoint-"+Guid.NewGuid().ToString("N"));
+        var root=Path.Combine(caseRoot,"spool");
         var batch=RawFuturesJournalFixture.Batch(4,true);var path=RawFuturesJournalFixture.Write(root,batch);
         var original=SHA256.HashData(File.ReadAllBytes(path));var owner=Path.ChangeExtension(path,".owner");
-        var options=new RawFuturesStorageOptions{Enabled=true,Directory=root,Scope="retention"+Guid.NewGuid().ToString("N"),NatsUrl=Harness.ExplicitBrokerUrl.Value};
+        var options=new RawFuturesStorageOptions{Enabled=true,Directory=root,ArchiveDirectory=Path.Combine(caseRoot,"archive"),Scope="retention"+Guid.NewGuid().ToString("N"),NatsUrl=Harness.ExplicitBrokerUrl.Value};
         await using var connections=new NatsConnectionManager();var transport=new RawFuturesStorageTransport(options,connections);
         using var publisher=new RawFuturesStoragePublisher(options,transport,NullLogger<RawFuturesStoragePublisher>.Instance);
         publisher.HoldSnapshotRetention(701);publisher.HoldSnapshotRetention(701);
@@ -33,7 +34,7 @@ public sealed class RawFuturesSnapshotRetentionTests
         finally
         {
             await publisher.StopAsync(default);
-            if(Directory.Exists(root))Directory.Delete(root,true);
+            if(Directory.Exists(caseRoot))Directory.Delete(caseRoot,true);
             var js=await transport.GetAsync(default);await js.DeleteStreamAsync(options.Stream);
         }
     }
@@ -41,9 +42,10 @@ public sealed class RawFuturesSnapshotRetentionTests
     [Fact]
     public async Task Raw_prefix_retention_outlives_the_native_owner_and_publisher_shutdown()
     {
-        var root=Path.Combine(Path.GetTempPath(),"ifm-raw-checkpoint-stop-"+Guid.NewGuid().ToString("N"));
+        var caseRoot=Path.Combine(Path.GetTempPath(),"ifm-raw-checkpoint-stop-"+Guid.NewGuid().ToString("N"));
+        var root=Path.Combine(caseRoot,"spool");
         var path=RawFuturesJournalFixture.Write(root,RawFuturesJournalFixture.Batch(2,false));var original=File.ReadAllBytes(path);
-        var options=new RawFuturesStorageOptions{Enabled=true,Directory=root,Scope="retention"+Guid.NewGuid().ToString("N"),NatsUrl=Harness.ExplicitBrokerUrl.Value};
+        var options=new RawFuturesStorageOptions{Enabled=true,Directory=root,ArchiveDirectory=Path.Combine(caseRoot,"archive"),Scope="retention"+Guid.NewGuid().ToString("N"),NatsUrl=Harness.ExplicitBrokerUrl.Value};
         await using var connections=new NatsConnectionManager();var transport=new RawFuturesStorageTransport(options,connections);
         using var publisher=new RawFuturesStoragePublisher(options,transport,NullLogger<RawFuturesStoragePublisher>.Instance);
         publisher.HoldSnapshotRetention(703);
@@ -57,7 +59,7 @@ public sealed class RawFuturesSnapshotRetentionTests
         finally
         {
             await publisher.StopAsync(default);
-            if(Directory.Exists(root))Directory.Delete(root,true);
+            if(Directory.Exists(caseRoot))Directory.Delete(caseRoot,true);
             var js=await transport.GetAsync(default);await js.DeleteStreamAsync(options.Stream);
         }
     }

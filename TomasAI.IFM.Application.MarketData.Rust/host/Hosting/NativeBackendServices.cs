@@ -54,6 +54,7 @@ public static class NativeBackendServices
         /// <summary>Registers the complete native backend without starting a feed.</summary>
         public void AddNativeMarketDataBackend(IConfiguration config)
         {
+            var rawSelection=FileArchiveStorageComposition.Configure(services,config);
             var workload=TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Parse(config[TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.ConfigurationKey]);
             services.AddSingleton(workload);
             services.TryAddSingleton(TimeProvider.System);
@@ -81,10 +82,13 @@ public static class NativeBackendServices
             services.AddSingleton(new DatabentoMarketDataApiOptions());
             services.AddSingleton<IDatabentoCurrentFuturesContractResolver>(p => new NativeCurrentFuturesContractResolver(() => p.GetRequiredService<NativeColdBackend>().HistoricalRuntime, p.GetRequiredService<DatabentoMarketDataRuntimeOptions>()));
             services.AddSingleton<TomasAI.IFM.Domain.Trade.Shared.Recovery.ITradeFeedRecoveryStore, TomasAI.IFM.Application.Storage.TradeDb.TradeFeedRecoveryStore>();
-            services.AddSingleton<IDbConnectionSettings>(_ => ApplicationStorageConnections.Create(
-                config["IFM_TEST_POSTGRES_CONNECTION"] ?? config["Storage:PostgresConnection"]
-                    ?? config.GetConnectionString("EventSourceActorDbConnection") ?? throw new InvalidOperationException("Host PostgreSQL connection is required."),
-                config.GetConnectionString("TradeTickQuoteDbConnection") ?? throw new InvalidOperationException("Raw quote database connection is required.")));
+            services.AddSingleton<IDbConnectionSettings>(_ =>
+            {
+                var postgres=config["IFM_TEST_POSTGRES_CONNECTION"]??config["Storage:PostgresConnection"]
+                    ??config.GetConnectionString("EventSourceActorDbConnection")??throw new InvalidOperationException("Host PostgreSQL connection is required.");
+                return rawSelection.UsesNormalFileArchive?ApplicationStorageConnections.CreatePostgres(postgres)
+                    :ApplicationStorageConnections.Create(postgres,config.GetConnectionString("TradeTickQuoteDbConnection")??throw new InvalidOperationException("Raw quote database connection is required."));
+            });
             services.AddSingleton<IDbContextResolver>(provider => new DbContextResolver(type => provider.GetRequiredService(type.GenericTypeArguments[0])));
             services.AddSingleton<IDbContextFactory, DbContextFactory>();
             services.AddSingleton<SequenceIdDbContext>();
@@ -100,7 +104,7 @@ public static class NativeBackendServices
 
             services.AddSingleton<IJsonSerializer, SystemTextJsonSerializer>();
 
-            services.AddSingleton<TomasAI.IFM.Application.Storage.TradeTickQuoteDb.TradeTickQuoteDbContext>();
+            if(rawSelection.RequiresScylla)services.AddSingleton<TomasAI.IFM.Application.Storage.TradeTickQuoteDb.TradeTickQuoteDbContext>();
             services.AddSingleton<MarketDataDbContext>();
             services.AddSingleton<IMarketDataDbContext>(p => p.GetRequiredService<MarketDataDbContext>());
             services.AddSingleton<SecuritiesDbContext>();

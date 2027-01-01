@@ -103,6 +103,7 @@ impl Server {
     }
     async fn open(&mut self,p:&Value)->Result<Value,String>{
         let window=ArchiveWindow::parse(p)?;
+        let expected_schema=window.map_or(2,ArchiveWindow::schema);
         let id=u64field(p,"Reader")?; if self.readers.len()>=4||self.readers.contains_key(&id)||id==0{return Err("REPLAY.PROCESS.READER_BOUND".into());}
         let path=std::path::Path::new(text(p,"Path")?); if !path.is_absolute()||path.to_string_lossy().starts_with("\\\\"){return Err("REPLAY.PROCESS.LOCAL_FILE_REQUIRED".into());}
         let mut options=std::fs::OpenOptions::new(); options.read(true);
@@ -117,7 +118,7 @@ impl Server {
         let source=number::<u32>(p,"Source")?; let ms=u64field(p,"BudgetMs")?;if source==0||ms==0||ms>1_800_000{return Err("REPLAY.PROCESS.READER_BUDGET_INVALID".into());}
         let (sender,rows)=mpsc::channel(64); let stop=CancellationToken::new();let token=stop.clone();
         let task=tokio::spawn(async move {
-            let result=ifm_market_data_native::historical::replay::read_mbp10_io_budget(file,&dataset,&token,Duration::from_millis(ms),move|frame|{
+            let result=ifm_market_data_native::historical::replay::read_mbp_schema_io_budget(file,&dataset,expected_schema,&token,Duration::from_millis(ms),move|frame|{
                 let sender=sender.clone();
                 let decision=window.map_or(Ok(WindowDecision::Emit),|window|window.classify(&frame));
                 async move {match decision? {

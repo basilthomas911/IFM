@@ -152,6 +152,7 @@ public static partial class CoreServiceRegistration
             database.Name, provider.GetRequiredService<IDbConnectionSettings>()[database.Name]!.ConnectionString,
             database.Object, database.Procedure));
         }
+        if(!TomasAI.IFM.Shared.Workloads.StorageWorkloadSelection.Parse(config["Storage:RawStore"]).UsesNormalFileArchive)
         services.AddSingleton<IRecoveryInfrastructureProbe>(provider => new ScyllaRecoveryInfrastructureProbe(
         "TradeTickQuoteDbConnection", provider.GetRequiredService<IDbConnectionSettings>()["TradeTickQuoteDbConnection"]!.ConnectionString));
         // Validate the inert recovery policies during composition, before any actor/feed starts.

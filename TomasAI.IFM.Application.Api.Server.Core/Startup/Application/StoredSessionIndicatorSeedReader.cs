@@ -23,6 +23,7 @@ public sealed class StoredSessionIndicatorSeedReader(IDbContextFactory databases
     IConfiguration? configuration = null) : ICompletedDailyObservationRepair
 {
     internal const string RebuiltBarVersion = "stored-trades-rebuilt-v1";
+    bool FileArchiveOnly => TomasAI.IFM.Shared.Workloads.StorageWorkloadSelection.Parse(configuration?["Storage:RawStore"]).UsesNormalFileArchive;
 
     /// <summary>Publishes a missing completed Daily observation only after every original FourHours interval is qualified.</summary>
     public async Task RepairAsync(MarketSeriesIdentity series, string contractId, DateOnly valueDate, CancellationToken token)
@@ -40,7 +41,7 @@ public sealed class StoredSessionIndicatorSeedReader(IDbContextFactory databases
         if (ends.Length == 0) return;
         var bars = await ReadStoredAsync(contractId, TimeFrameType.FourHours, valueDate, ends, version, token, series).ConfigureAwait(false);
         var observation = AggregateCompletedDaily(series, contractId, session, windows, bars);
-        if (observation is null && market is not null && market.GetRuntimeStatus().IsRunning)
+        if (observation is null && !FileArchiveOnly && market is not null && market.GetRuntimeStatus().IsRunning)
         {
             var acquired = await market.ReadIndicatorSeedBarsAsync(contractId, TimeFrameType.FourHours, token).ConfigureAwait(false);
             observation = AggregateCompletedDaily(series, contractId, session, windows, acquired);
@@ -91,6 +92,8 @@ public sealed class StoredSessionIndicatorSeedReader(IDbContextFactory databases
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(contractId);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(count, 64);
+        // Missing local coverage requires explicit acquisition, never a hidden priced provider fallback.
+        allowProvider &= !FileArchiveOnly;
         var watch = Stopwatch.StartNew();
         var windows = RsiHistoricalSeedWindowModel.Create(frame, count, cutoff, calendar);
         if (windows.Length != count || windows.Length == 0) return [];

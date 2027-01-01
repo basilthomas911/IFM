@@ -14,6 +14,7 @@ pub struct ArchiveWindow { from: i64, to: i64, instrument: u32, publisher: u16, 
 pub enum WindowDecision { Skip, Emit, End }
 
 impl ArchiveWindow {
+    pub fn schema(self) -> u16 { self.schema }
     pub fn parse(payload: &Value) -> Result<Option<Self>, String> {
         if !FIELDS.iter().any(|key| payload.get(key).is_some()) { return Ok(None); }
         let integer=|key: &str|payload[key].as_u64().ok_or_else(||INVALID.to_owned());
@@ -22,7 +23,7 @@ impl ArchiveWindow {
         let instrument=u32::try_from(integer(FIELDS[2])?).map_err(|_|INVALID)?;
         let publisher=u16::try_from(integer(FIELDS[3])?).map_err(|_|INVALID)?;
         let schema=u16::try_from(integer(FIELDS[4])?).map_err(|_|INVALID)?;
-        if from<=0 || to<=from || instrument==0 || publisher==0 || schema!=2 {return Err(INVALID.into());}
+        if from<=0 || to<=from || instrument==0 || publisher==0 || !matches!(schema,4|1|2) {return Err(INVALID.into());}
         Ok(Some(Self {from,to,instrument,publisher,schema}))
     }
     pub fn classify(self, frame: &Frame) -> Result<WindowDecision,String> {
@@ -69,13 +70,23 @@ mod tests {
             let mut value=payload();value[key]=Value::Null;assert!(ArchiveWindow::parse(&value).is_err());}
     }
     #[test]fn invalid_and_overflowing_bounds_or_mapping_fail_closed(){
-        for (key,value) in [("FromAvailableNs",json!(0)),("FromAvailableNs",json!(-1)),("ToAvailableNsExclusive",json!(100)),("ToAvailableNsExclusive",json!(u64::MAX)),("ExpectedInstrument",json!(u64::MAX)),("ExpectedInstrument",json!(0)),("ExpectedPublisher",json!(65536)),("ExpectedPublisher",json!(0)),("ExpectedSchema",json!(1)),("ExpectedSchema",json!(3)),("FromAvailableNs",json!("100"))] {
+        for (key,value) in [("FromAvailableNs",json!(0)),("FromAvailableNs",json!(-1)),("ToAvailableNsExclusive",json!(100)),("ToAvailableNsExclusive",json!(u64::MAX)),("ExpectedInstrument",json!(u64::MAX)),("ExpectedInstrument",json!(0)),("ExpectedPublisher",json!(65536)),("ExpectedPublisher",json!(0)),("ExpectedSchema",json!(0)),("ExpectedSchema",json!(3)),("FromAvailableNs",json!("100"))] {
             let mut input=payload();input[key]=value;assert!(ArchiveWindow::parse(&input).is_err(),"{key}");
         }
     }
     #[test]fn foreign_mapping_is_rejected_before_prefix_or_end_discard(){
         let window=ArchiveWindow::parse(&payload()).unwrap().unwrap();
         for at in [99,100,200] {for field in 0..3 {let mut value=frame(at);match field {0=>value.quote.header.instrument+=1,1=>value.quote.header.publisher+=1,_=>value.quote.header.schema+=1};assert_eq!(window.classify(&value).unwrap_err(),MAPPING);}}
+    }
+    #[test]fn mbp1_window_accepts_only_its_exact_schema_and_preserves_frame(){
+        let mut input=payload();input["ExpectedSchema"]=json!(1);let window=ArchiveWindow::parse(&input).unwrap().unwrap();
+        let mut value=frame(100);assert_eq!(window.classify(&value).unwrap_err(),MAPPING);
+        value.quote.header.schema=1;let original=value;assert_eq!(window.classify(&value).unwrap(),WindowDecision::Emit);assert_eq!(value,original);
+    }
+    #[test]fn trades_window_accepts_schema_four_without_relabeling_the_frame(){
+        let mut input=payload();input["ExpectedSchema"]=json!(4);let window=ArchiveWindow::parse(&input).unwrap().unwrap();
+        let mut value=frame(100);value.quote.header.schema=4;let original=value;
+        assert_eq!(window.classify(&value).unwrap(),WindowDecision::Emit);assert_eq!(value,original);
     }
     #[test]fn only_private_end_is_success_and_decode_errors_are_not_masked(){
         assert!(complete(Err(Failure::Processing(WINDOW_END.into()))).is_ok());

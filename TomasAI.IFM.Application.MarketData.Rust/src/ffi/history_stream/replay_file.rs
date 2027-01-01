@@ -20,7 +20,7 @@ impl Frame {
             publisher: q.header.publisher,
             schema: q.header.schema,
             flags: q.header.flags,
-            presence: 1,
+            presence: u8::from(q.header.schema != databento::dbn::Schema::Trades as u16),
             bid: q.bid,
             ask: q.ask,
             bid_size: q.bid_size,
@@ -44,7 +44,8 @@ impl Frame {
     }
 }
 
-/// Opens a bounded MBP-10 byte decoder. Query contains dataset and positive source.
+/// Opens a bounded MBP byte decoder. Query contains dataset, positive source and
+/// optional expected_schema (4 trades, 1 MBP-1, 2 MBP-10; absent retains legacy 2).
 /// Shares four reader slots and file_push input transport with history readers.
 /// # Safety
 /// input is readable for length bytes (1..1024), copied during this call.
@@ -81,6 +82,15 @@ pub unsafe extern "C" fn ifm_market_data_replay_file_open_v1(
             .and_then(|v| u32::try_from(v).ok())
             .filter(|v| *v > 0)
             .ok_or(Status::InvalidInput)?;
+        let schema = match query.get("expected_schema") {
+            None => databento::dbn::Schema::Mbp10,
+            Some(value) => match value.as_u64() {
+                Some(4) => databento::dbn::Schema::Trades,
+                Some(1) => databento::dbn::Schema::Mbp1,
+                Some(2) => databento::dbn::Schema::Mbp10,
+                _ => return Err(Status::InvalidInput),
+            },
+        };
         let instance = instance(handle)?;
         let mut readers = instance
             .history_readers
@@ -118,9 +128,10 @@ pub unsafe extern "C" fn ifm_market_data_replay_file_open_v1(
                 },
             );
             let reader = tokio_util::io::StreamReader::new(Box::pin(stream));
-            let result = crate::historical::replay::read_mbp10(
+            let result = crate::historical::replay::read_mbp_schema(
                 reader,
                 &dataset,
+                schema,
                 &CancellationToken::new(),
                 deadline,
                 move |frame| {

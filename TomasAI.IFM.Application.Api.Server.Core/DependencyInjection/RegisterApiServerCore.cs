@@ -142,6 +142,7 @@ public static partial class CoreServiceRegistration
     {
         var workloadPolicy=TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Parse(config[TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.ConfigurationKey]);
         services.AddSingleton(workloadPolicy);
+        TomasAI.IFM.Application.Storage.Composition.FileArchiveStorageComposition.Configure(services,config);
         if (!services.Any(item => item.ServiceType == typeof(TomasAI.IFM.Application.MarketData.Databento.Resiliency.RequiredFuturesContractSet)))
             services.AddSingleton(workloadPolicy.IncludesVx
                 ? TomasAI.IFM.Application.MarketData.Databento.Resiliency.RequiredFuturesContractSet.EsAndVx

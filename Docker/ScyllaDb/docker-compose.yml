@@ -2,6 +2,8 @@ name: ifm-scylladb
 
 services:
   scylladb:
+    # Retained raw-data rollback only. ES file storage does not start this service.
+    profiles: [legacy-scylla]
     image: ifm/scylla-with-manager-agent:6.2.2-3.4.2
     build:
       context: .
@@ -27,7 +29,7 @@ services:
     networks:
       scylla-management:
         ipv4_address: 172.30.20.10
-    restart: always
+    restart: "no"
     stop_grace_period: 2m
     healthcheck:
       test: [ "CMD", "curl", "--fail", "--silent", "http://127.0.0.1:10000/storage_service/scylla_release_version" ]
