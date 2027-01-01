@@ -1,0 +1,70 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="df334de6-d8dc-432f-96e6-c37685871caf" name="basil@DESKTOP-JP2CJS5 2026-12-19 10:51:31" runUser="DESKTOP-JP2CJS5\basil" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-19T10:51:31.9202151-05:00" queuing="2026-12-19T10:51:31.9202155-05:00" start="2026-12-19T10:51:28.2666244-05:00" finish="2026-12-19T10:51:31.9246820-05:00" />
+  <TestSettings name="default" id="77b485ff-1b9a-4daf-91f1-18e1770bf1a4">
+    <Deployment runDeploymentRoot="basil_DESKTOP-JP2CJS5_2026-12-19_10_51_31" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="9c8369e5-4f72-4268-b59c-10000c587f3c" testId="08e33fbb-5b9d-0ef0-6a84-1a25ca5e4e71" testName="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests.ExplicitCurrentCaseCaptureIsDistinctFromOperationalRecovery" computerName="DESKTOP-JP2CJS5" duration="00:00:00.0039839" startTime="2026-12-19T10:51:31.8447826-05:00" endTime="2026-12-19T10:51:31.8486891-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9c8369e5-4f72-4268-b59c-10000c587f3c" />
+    <UnitTestResult executionId="e2b10219-9b58-445b-9b4f-eb6dd72e1716" testId="35b6c8a1-8bf3-4afd-7081-8f8e05211f3a" testName="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests.GenuineIntakeDistinguishesCompleteCaseFrameFromUnframedCaseClock" computerName="DESKTOP-JP2CJS5" duration="00:00:00.0008862" startTime="2026-12-19T10:51:31.8422197-05:00" endTime="2026-12-19T10:51:31.8423044-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e2b10219-9b58-445b-9b4f-eb6dd72e1716" />
+    <UnitTestResult executionId="b7410878-b376-45bb-bb5a-aebfbeff0647" testId="7f29c605-a2db-d747-ec05-04cde0a5e2a2" testName="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests.ActualCommandEventFactoryCarriesGenuineIntakeProvenance(origin: LiveIntake)" computerName="DESKTOP-JP2CJS5" duration="00:00:00.2091465" startTime="2026-12-19T10:51:31.6160339-05:00" endTime="2026-12-19T10:51:31.8277367-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b7410878-b376-45bb-bb5a-aebfbeff0647" />
+    <UnitTestResult executionId="6f1787c4-f477-4a71-bb8b-52fcab180f11" testId="e2794618-0e70-d267-d3df-44d4e6780bd8" testName="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests.DurableRawRecoveryCannotProduceAnExecutableNewCompletion" computerName="DESKTOP-JP2CJS5" duration="00:00:00.0104248" startTime="2026-12-19T10:51:31.8419308-05:00" endTime="2026-12-19T10:51:31.8419962-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6f1787c4-f477-4a71-bb8b-52fcab180f11" />
+    <UnitTestResult executionId="6fabbd59-31d3-435e-8bb7-364e98cbccf0" testId="6860e541-d518-b599-91e0-bab10a3acd04" testName="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests.LegacyCompletionHasUnknownPermissionRatherThanAssumedLive" computerName="DESKTOP-JP2CJS5" duration="00:00:00.0047798" startTime="2026-12-19T10:51:31.8424803-05:00" endTime="2026-12-19T10:51:31.8446064-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6fabbd59-31d3-435e-8bb7-364e98cbccf0" />
+    <UnitTestResult executionId="2639f2b6-8438-4794-93e8-e32c23d51250" testId="ca8fd80b-08bb-718f-8eb2-fd72d119b8fd" testName="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests.DeliveryPermissionDoesNotChangeOriginalCommandOrJournalBytes" computerName="DESKTOP-JP2CJS5" duration="00:00:00.0002874" startTime="2026-12-19T10:51:31.8488774-05:00" endTime="2026-12-19T10:51:31.8490105-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2639f2b6-8438-4794-93e8-e32c23d51250" />
+    <UnitTestResult executionId="a384cd06-562a-4661-b5dd-e30cc3ce266d" testId="21368f33-d4f5-449a-5b01-463cffdf4717" testName="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests.ActualCommandEventFactoryCarriesGenuineIntakeProvenance(origin: CaseFeedIntake)" computerName="DESKTOP-JP2CJS5" duration="00:00:00.0006542" startTime="2026-12-19T10:51:31.8403082-05:00" endTime="2026-12-19T10:51:31.8404221-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a384cd06-562a-4661-b5dd-e30cc3ce266d" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests.ActualCommandEventFactoryCarriesGenuineIntakeProvenance(origin: CaseFeedIntake)" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.domain.marketdata.analytics.unittests\bin\debug\net11.0\tomasai.ifm.domain.marketdata.analytics.unittests.dll" id="21368f33-d4f5-449a-5b01-463cffdf4717">
+      <Execution id="a384cd06-562a-4661-b5dd-e30cc3ce266d" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Domain.MarketData.Analytics.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests" name="ActualCommandEventFactoryCarriesGenuineIntakeProvenance" />
+    </UnitTest>
+    <UnitTest name="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests.DurableRawRecoveryCannotProduceAnExecutableNewCompletion" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.domain.marketdata.analytics.unittests\bin\debug\net11.0\tomasai.ifm.domain.marketdata.analytics.unittests.dll" id="e2794618-0e70-d267-d3df-44d4e6780bd8">
+      <Execution id="6f1787c4-f477-4a71-bb8b-52fcab180f11" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Domain.MarketData.Analytics.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests" name="DurableRawRecoveryCannotProduceAnExecutableNewCompletion" />
+    </UnitTest>
+    <UnitTest name="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests.DeliveryPermissionDoesNotChangeOriginalCommandOrJournalBytes" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.domain.marketdata.analytics.unittests\bin\debug\net11.0\tomasai.ifm.domain.marketdata.analytics.unittests.dll" id="ca8fd80b-08bb-718f-8eb2-fd72d119b8fd">
+      <Execution id="2639f2b6-8438-4794-93e8-e32c23d51250" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Domain.MarketData.Analytics.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests" name="DeliveryPermissionDoesNotChangeOriginalCommandOrJournalBytes" />
+    </UnitTest>
+    <UnitTest name="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests.ExplicitCurrentCaseCaptureIsDistinctFromOperationalRecovery" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.domain.marketdata.analytics.unittests\bin\debug\net11.0\tomasai.ifm.domain.marketdata.analytics.unittests.dll" id="08e33fbb-5b9d-0ef0-6a84-1a25ca5e4e71">
+      <Execution id="9c8369e5-4f72-4268-b59c-10000c587f3c" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Domain.MarketData.Analytics.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests" name="ExplicitCurrentCaseCaptureIsDistinctFromOperationalRecovery" />
+    </UnitTest>
+    <UnitTest name="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests.ActualCommandEventFactoryCarriesGenuineIntakeProvenance(origin: LiveIntake)" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.domain.marketdata.analytics.unittests\bin\debug\net11.0\tomasai.ifm.domain.marketdata.analytics.unittests.dll" id="7f29c605-a2db-d747-ec05-04cde0a5e2a2">
+      <Execution id="b7410878-b376-45bb-bb5a-aebfbeff0647" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Domain.MarketData.Analytics.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests" name="ActualCommandEventFactoryCarriesGenuineIntakeProvenance" />
+    </UnitTest>
+    <UnitTest name="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests.GenuineIntakeDistinguishesCompleteCaseFrameFromUnframedCaseClock" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.domain.marketdata.analytics.unittests\bin\debug\net11.0\tomasai.ifm.domain.marketdata.analytics.unittests.dll" id="35b6c8a1-8bf3-4afd-7081-8f8e05211f3a">
+      <Execution id="e2b10219-9b58-445b-9b4f-eb6dd72e1716" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Domain.MarketData.Analytics.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests" name="GenuineIntakeDistinguishesCompleteCaseFrameFromUnframedCaseClock" />
+    </UnitTest>
+    <UnitTest name="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests.LegacyCompletionHasUnknownPermissionRatherThanAssumedLive" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.domain.marketdata.analytics.unittests\bin\debug\net11.0\tomasai.ifm.domain.marketdata.analytics.unittests.dll" id="6860e541-d518-b599-91e0-bab10a3acd04">
+      <Execution id="6fabbd59-31d3-435e-8bb7-364e98cbccf0" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Domain.MarketData.Analytics.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TomasAI.IFM.Domain.MarketData.Analytics.UnitTests.FuturesItiSignal.FuturesItiDeliveryProvenanceTests" name="LegacyCompletionHasUnknownPermissionRatherThanAssumedLive" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="08e33fbb-5b9d-0ef0-6a84-1a25ca5e4e71" executionId="9c8369e5-4f72-4268-b59c-10000c587f3c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="35b6c8a1-8bf3-4afd-7081-8f8e05211f3a" executionId="e2b10219-9b58-445b-9b4f-eb6dd72e1716" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7f29c605-a2db-d747-ec05-04cde0a5e2a2" executionId="b7410878-b376-45bb-bb5a-aebfbeff0647" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e2794618-0e70-d267-d3df-44d4e6780bd8" executionId="6f1787c4-f477-4a71-bb8b-52fcab180f11" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6860e541-d518-b599-91e0-bab10a3acd04" executionId="6fabbd59-31d3-435e-8bb7-364e98cbccf0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ca8fd80b-08bb-718f-8eb2-fd72d119b8fd" executionId="2639f2b6-8438-4794-93e8-e32c23d51250" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="21368f33-d4f5-449a-5b01-463cffdf4717" executionId="a384cd06-562a-4661-b5dd-e30cc3ce266d" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="7" executed="7" passed="7" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 11.0.1)&#xD;
+[xUnit.net 00:00:01.54]   Discovering: TomasAI.IFM.Domain.MarketData.Analytics.UnitTests&#xD;
+[xUnit.net 00:00:02.45]   Discovered:  TomasAI.IFM.Domain.MarketData.Analytics.UnitTests&#xD;
+[xUnit.net 00:00:02.48]   Starting:    TomasAI.IFM.Domain.MarketData.Analytics.UnitTests&#xD;
+[xUnit.net 00:00:02.75]   Finished:    TomasAI.IFM.Domain.MarketData.Analytics.UnitTests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

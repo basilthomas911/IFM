@@ -1,10 +1,10 @@
 # ES Daily strategy data snapshot — draft design
 
-**Revision:** 1.4 — shared serialized ITI/price entry dispatcher with independent financial exits  
+**Revision:** 1.6 — bounded late-fill protection catch-up aligned with bridge/implementation plan 2.6.  
 **Status:** Draft for review; not an implementation authorization or a completed specification.  
 **Evidence basis:** Current C# source and retained December 18, 2026 published ES/Daily configuration. Published examples are evidence, not new defaults.  
 **Scope:** Morning Bull, Morning Bear, Afternoon Bull Fade and Afternoon Bear Extension; Daily ES futures horizon only. Each has its own immutable snapshot projection and complete five-operator outline. No combined mandatory four-strategy input payload is required. Options and Weekly/Monthly strategy workflows remain excluded.  
-**Change boundary:** The user authorized isolated candidate implementation and research qualification of ITI plus price observations. Preserve DR1/SB1 and original research evidence; Development applications and financial lifecycle tests remain stopped. No rollout or new financial resilience protocol is authorized.
+**Change boundary:** Documentation only for this revision. No application/test/configuration/schema changes, builds, services, financial execution or Development startup. Preserve DR1/SB1/V33/original V8 and all accepted evidence/data.  
 
 **Revision 1.4 governing clarification:** Both ITI completions and native price-milestone observations use one bounded volatile entry dispatcher for the ES/Daily trading scope. Capture all four immutable snapshots at their original observation before waiting; process one trigger batch at a time and await all four target pipelines before starting the next batch. Within a batch, targets may coordinate concurrently for group selection. Different source kinds must not have independent competing workers. Preserve per-source admission order and record the source order/arrival evidence; do not sort a late live event into a historical entry or wait indefinitely for a possibly missing counterpart. Coalesce only with actual same-observation publication evidence; the fact owner's shadow detector emission flag is not proof that a live ITI completion was published. Preserve actual ITI events, full source identity and opportunity compare-and-mark. Remove queued work on read, bound pending work, diagnose overflow/expiry/cancellation, join owned work at shutdown and never retry/replay executable intent. Price accumulation, financial acceptance, open-position monitoring, stop/target/native/time exits and existing financial recovery remain outside this entry dispatcher. No raw financial source lock or financial intake callback may await strategy completion. Deterministic research may pause its logical source iterator at a row barrier for next-record fill semantics; the exit kernel itself is independent and must consume every delivered raw row before entry handling. Preserve [revision 1.3](ES-Daily-Strategy-Data-Snapshot-Draft-Design-revision-1.3-archive.md), SHA-256 `cb43635442492b87c2458b2db1f29649b6d97b15179fc0dfe9ae561aa05d4936`.
 
@@ -13,6 +13,11 @@
 **Revision 1.2 changes:** Clarifies missing legacy-input treatment and research qualification scope; defines opportunity matching separately from execution/P&L parity; requires shared C# evaluator/policy/binding evidence and enforced snapshot-only economic reads; and separates scenario time from physical operational time. Full legacy archival and Morning Bear historical coverage remain explicit qualification prerequisites. Best-effort realtime evaluation, unconditional immutable snapshot capture, no operational strategy replay and deferred financial/exit resilience remain unchanged. Design document only; no specification, code, configuration, schema, service or test changes.
 
 **Revision 1.1 changes:** Adds general P&L-skewness/risk explanations under each strategy and a shared measurement contract. Adds distinct Research Backtesting and Application Backtesting implementation-change outlines: preserve legacy research references, compare redesigned C# behavior transparently, and make application workflow evaluation directly consume immutable snapshots through the same C# operators used in Development. Strategy configuration is resolved into snapshot data; no operator-specific live parameter/data lookup is allowed for economic decisions. Full lifecycle tests additionally provide controlled fills, later observations and monitoring inputs. Adds a staged C#-first/Rust-later boundary. Performance improvements are goals to measure, not claimed results. Best-effort realtime/no operational strategy replay and deferred financial/exit resilience remain unchanged. Documentation/inventory only; no code, parameter, schema, service or test changes.
+
+
+**Revision 1.5 governing bridge clarification:** [In-memory financial bridge design 2.6](ES-Daily-InMemory-Financial-Bridge-Design-v1.md) and section 30 define the replacement source/protection/financial interface. Market observations advance in RAM; native/source acknowledgement is not an SQL or broker receipt. Material financial intent/evidence, fills/accounting and required protection/recovery state stay durable under the existing financial owners. Independent exits receive the ordered price path even without an ITI or entry workflow. No per-tick-SQL exception is approved. Earlier committed-source/journal implementation assumptions do not govern the new bridge; their existing legacy code/evidence remains unchanged and unselected until explicit qualification.
+
+**Revision 1.4 archive:** [Exact prior design](ES-Daily-Strategy-Data-Snapshot-Draft-Design-revision-1.4-archive.md), SHA-256 `72d9d895856b24f878142d7505dec6c1743c985a1263ad81971571694e07464d`. Current integration is 1/8 qualified (12.5%), for IN00 build readiness only; this document is not a new bridge pass.
 
 ## 1. Objective and meaning of Daily
 
@@ -307,6 +312,8 @@ A snapshot is the **captured input package**, including explicit unresolved/unav
 Parameter consolidation must preserve existing scope, publication validation, assignment pinning, hashes, authority and audit semantics. Changes to current strategy values or applicability are separately approved. A configuration change creates a new bundle/snapshot identity; it cannot alter an active workflow's input content.
 
 ## 8. Boundary with portfolio risk management and financial resilience
+
+**Revision 1.5:** Section30 and the bridge addendum specify the minimum source/protection adapter and existing financial durability boundaries needed for integration. Broader portfolio risk-manager/outage architecture remains separately designed; that deferral does not permit per-tick source SQL or unprotected exposure.
 
 The strategy owns best-effort realtime evaluation and a snapshot-bound selected/composed/risk-assessed intent through the current five pipeline operators. Captured cash/positions/permissions are observations, not a guarantee of current authority. This draft does not add or weaken existing financial checks or alter running position monitoring.
 
@@ -1205,3 +1212,45 @@ Rust implementation is a later separately specified port, with its own candidate
 - [Fill-bound exits/protection](../../TomasAI.IFM.Domain.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailyMonitoring.cs), [Morning Bear policy](../../TomasAI.IFM.Application.Contracts.Trade/Strategy/Workflow/IntrinsicTime/EsDaily/EsDailyMorningBearPolicy.cs).
 - [Retained published four-strategy portfolio v5](../../.artifacts/dev-restore/es-rollover-20261218-v1/afternoon-inspection-v2/typed-a71748f16b99484abe1066fc076a3c1f-5.json); sibling typed strategy/filter/guard documents contain exact published values. These are retained December 18 observations, not a claim of future assignment identity.
 - [Exact live rejection investigation](Development-Live-Entry-Rejection-Investigation-2026-12-18.md), [application backtesting parity design](Application-Backtesting-Data-Driven-Development-Parity-Design-v1.md).
+
+
+## 30. Revision 1.5 — in-memory source and financial bridge
+
+The [bridge design 2.6](ES-Daily-InMemory-Financial-Bridge-Design-v1.md) governs this correction together with specification 1.5 and implementation plan 2.6. It changes the adapter contract, not the selected four strategies, stop mathematics, costs, funding rules, matching or single-actor financial ownership. Bind the current user-selected code/policy/input versions from the accepted financial references before comparison; do not resurrect an older research exit variant from historical prose.
+
+### 30.1 Default resident composition
+
+Prepare/configure the selected source once and load its immutable data into RAM. Standard backtesting uses the actual host-owned `PreparedHistorical` producer directly. No native replay child, per-row actor source command, source journal or second source-qualification graph is required merely to certify the already resident input. Live `LiveNative` data comes from the actual current feed/cache owner; optional native replay remains an explicitly separate backend. Preserve source classifications and all declared trade/quote coverage, including SyntheticControlled labels and missing historical Book data.
+
+All required source observations update factual caches and the independent position monitor in order. Only actual ITIs and defined price milestones trigger the same serialized five-operator C# workflow. Capture creates its immutable snapshot without eligibility/admission validation; missing source/protection facts are explicit operator/financial outcomes, not suppressed evaluations. Runtime snapshots/evaluation use typed readonly data, with no source/snapshot serialization, hashing, database calls or repeated history scans.
+
+### 30.2 Observe, commit and acknowledge are different facts
+
+An actual source lease proves owner/epoch, instrument/session, coordinate domain, as-of data and continuity in RAM. It does not prove a database commit. Keep a prepared Wave and its observation ordinal in the same domain, or a native Wave and its native coordinate in the same domain; never rebase only envelope fields. Preserve the original raw coordinates and clock mapping separately.
+
+A source-consumption acknowledgement advances input ownership after required current work; a financial intent commit establishes recoverable financial responsibility; a broker acknowledgement/fill establishes its actual broker state. Do not manufacture a committed-source frame, event-log ID or broker receipt from a RAM observation. Introduce an explicit versioned alternate source/protection proof and qualified consumers. Legacy committed-frame readers remain available for their actual original records.
+
+### 30.3 Financial boundary and independent exits
+
+Use the existing financial protocol to commit recoverable entry/close/amend identity and required snapshot/decision/source/protection evidence before an external material action becomes ambiguous. Current authority, ownership, capacity, quote, duplicate, fill and accounting checks remain. RiskApproved is not Submitted. Unknown outcomes stay owned until actual reconciliation; recovery never turns an old ITI or missed entry into a new strategy execution.
+
+Independent exits use the same incremental monitoring/stop policy and every relevant ordered price/extreme update plus cutoff timer. No ITI, new entry decision, audit flush, UI connection or Save is needed to observe a stop. Do not replace an exit path with a last-value cache or unordered extrema. UI Stop ends new strategy admission, while material ownership and required quote/price/exit work continue. A source fault or unsupported protection profile blocks entries and retains existing obligations under its explicit safety/recovery procedure.
+
+Persist actual protection/order transitions and the state required for the selected recovery mechanism. Do not convert every price/extreme ratchet into synchronous SQL. Name how protection survives a lost volatile tracker; an older looser stop or current quote is not proof of exact recovery. Actual broker-held protection, qualified financial state/source reconstruction, or an existing qualified protective response is required at its declared scope. A missing mechanism is an activation blocker, not permission to fabricate coverage or add strategy replay. A detected-but-not-durably-recorded exit is not claimed crash-safe without that mechanism.
+
+### 30.4 Audit, ordering and qualification
+
+Strategy snapshot/operator audit and PostgreSQL read models remain asynchronous observers. Mandatory evidence for a material operation is durably committed for that operation, not supplied by best-effort audit or a global drain of unrelated NoTrade records. Do not advance away the triggering input/responsibility before required material transfer, or wait for a future fill/virtual-time task that needs the independent source pump to continue.
+
+Qualification must remove both producer and consumer dependencies: journal-gated source wrappers, committed-source-only admission/catch-up, monitor SQL suffix scans, input/monitor MessagePack hashes and unconditional per-price reconciliation/coverage queries. Prove zero ordinary source-row SQL/proof I/O/serialization/hash, unchanged outcomes/stops and genuine financial durability on the new exact package. Keep preparation/load, fresh financial setup, source/strategy calculation, material commits, audit and UI/Save costs separate. Historical approximately 1.3 second source results and eight controlled financial passes retain only their original scopes. Development and financial execution remain stopped; documentation creates no runtime permission.
+
+
+## 31. Late-fill protection handover — revision 1.6
+
+[Bridge design 2.6](ES-Daily-InMemory-Financial-Bridge-Design-v1.md) section 11.2.1 and [implementation plan 2.6](ES-Daily-Strategy-Data-Snapshot-Implementation-Plan-v1.md) govern the narrow late-fill contract and focused tests. Observation coverage must be established before the first possible unreported execution. Initialize at the actual execution/source cut, not callback/commission-arrival time or the latest price. PreparedHistorical uses immutable source indices; LiveNative requires bounded retention or a qualified equivalent incremental tracker. Catch-up meets ongoing monitoring exactly once, without gaps, duplicate application or future-data exposure. Preserve current fill/fee facts and stop/matching/cost semantics.
+
+Required source/exit progression does not wait for a future fill or commission. A stop discovered during catch-up remains latched to the same durable financial close, using normal actual executable inputs, never an invented historical fill. Missing/ambiguous cuts, coverage gaps or overflow retain financial ownership/protection, fence new entries and report the fault. UI Stop/Save cannot discard financially owned observations. This is financial-monitor catch-up, not entry-strategy replay; no per-tick SQL, encoding or hashing is introduced.
+
+Qualification covers delayed fill and commission notification after an extension/stop touch, equivalent protection state at the same cut, once-only boundary/duplicate handling, insufficient retention/unknown cuts, cancellation and zero ordinary-source SQL. Delayed reporting does not justify claiming identical realized fills/PnL. Existing IN01/IN05 gates and 120-second case/memory limits apply; no package or broader recovery framework is added.
+
+[Exact prior revision 1.5](ES-Daily-Strategy-Data-Snapshot-Draft-Design-revision-1.5-archive.md) is preserved. Documentation only: no code/configuration/schema changes, builds, tests, services or financial execution. Development remains stopped; preserve DR1/SB1/V33/original V8 and current data. Integration qualification remains 1/8 (12.5%), IN00 build readiness only.

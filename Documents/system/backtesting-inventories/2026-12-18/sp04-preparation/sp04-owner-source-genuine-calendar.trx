@@ -1,0 +1,58 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="3d4aa28e-302a-4010-834f-09e9633c36b4" name="basil@DESKTOP-JP2CJS5 2026-12-19 12:10:23" runUser="DESKTOP-JP2CJS5\basil" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-19T12:10:23.7993296-05:00" queuing="2026-12-19T12:10:23.7993300-05:00" start="2026-12-19T12:10:21.9693496-05:00" finish="2026-12-19T12:10:24.9967570-05:00" />
+  <TestSettings name="default" id="48faf4d8-81d4-46f2-a02f-6a842aec7b7d">
+    <Deployment runDeploymentRoot="basil_DESKTOP-JP2CJS5_2026-12-19_12_10_23" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="4265b3b7-58a2-4bac-be2b-cf0f08a99bef" testId="ca1cb054-9a58-df3d-d222-95f7c870f305" testName="Sp04PreparationOwnerTests.MissingThenLateReadyAndCorrectionDoNotRewriteEarlierKnowledgeCuts" computerName="DESKTOP-JP2CJS5" duration="00:00:00.0826172" startTime="2026-12-19T12:10:23.8272078-05:00" endTime="2026-12-19T12:10:23.9089481-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4265b3b7-58a2-4bac-be2b-cf0f08a99bef" />
+    <UnitTestResult executionId="39ae1ec5-a944-42e2-b73e-6a28689f83c6" testId="9d990e61-08a6-e246-cae2-a9ab700208b6" testName="Sp04PreparationOwnerTests.OwnerMonthAndContractRollUseFreshRosterIdentityAndRetainOldPublication" computerName="DESKTOP-JP2CJS5" duration="00:00:00.0749178" startTime="2026-12-19T12:10:23.9092557-05:00" endTime="2026-12-19T12:10:23.9839686-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="39ae1ec5-a944-42e2-b73e-6a28689f83c6" />
+    <UnitTestResult executionId="6f5e3769-6e86-47b5-be55-54af1ce48cca" testId="124107c5-1677-86c7-e16b-6b202219e79b" testName="Sp04PreparationOwnerTests.MidSessionOwnerUsesFreshBundleAndCommittedCheckpointWithoutActivationOrReadiness" computerName="DESKTOP-JP2CJS5" duration="00:00:00.0798558" startTime="2026-12-19T12:10:23.7565079-05:00" endTime="2026-12-19T12:10:23.8262361-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6f5e3769-6e86-47b5-be55-54af1ce48cca" />
+    <UnitTestResult executionId="6d221a21-5473-44b0-9c72-a29a873a7100" testId="06053993-f64f-b370-c89d-c06b3a154a6c" testName="Sp04PreparationOwnerTests.ActualPublishedCatalogRiskComposerAndMarketProfilesReachOwnerPublication" computerName="DESKTOP-JP2CJS5" duration="00:00:00.9488204" startTime="2026-12-19T12:10:23.9842287-05:00" endTime="2026-12-19T12:10:24.9329098-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6d221a21-5473-44b0-9c72-a29a873a7100" />
+    <UnitTestResult executionId="ecd44201-fc11-40a0-ac0d-de05d3a49d2f" testId="9e49c876-8c02-1c93-60c7-62baa38ba894" testName="Sp04PreparationOwnerTests.MissingExpectedSessionStaysUnavailableAndChangedLineageCannotReuseHistory" computerName="DESKTOP-JP2CJS5" duration="00:00:00.7493954" startTime="2026-12-19T12:10:22.9895269-05:00" endTime="2026-12-19T12:10:23.7459769-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ecd44201-fc11-40a0-ac0d-de05d3a49d2f" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="Sp04PreparationOwnerTests.MidSessionOwnerUsesFreshBundleAndCommittedCheckpointWithoutActivationOrReadiness" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.application.backtesting.snapshotingress.unittests\bin\debug\net11.0\tomasai.ifm.application.backtesting.snapshotingress.unittests.dll" id="124107c5-1677-86c7-e16b-6b202219e79b">
+      <Execution id="6f5e3769-6e86-47b5-be55-54af1ce48cca" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Sp04PreparationOwnerTests" name="MidSessionOwnerUsesFreshBundleAndCommittedCheckpointWithoutActivationOrReadiness" />
+    </UnitTest>
+    <UnitTest name="Sp04PreparationOwnerTests.MissingThenLateReadyAndCorrectionDoNotRewriteEarlierKnowledgeCuts" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.application.backtesting.snapshotingress.unittests\bin\debug\net11.0\tomasai.ifm.application.backtesting.snapshotingress.unittests.dll" id="ca1cb054-9a58-df3d-d222-95f7c870f305">
+      <Execution id="4265b3b7-58a2-4bac-be2b-cf0f08a99bef" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Sp04PreparationOwnerTests" name="MissingThenLateReadyAndCorrectionDoNotRewriteEarlierKnowledgeCuts" />
+    </UnitTest>
+    <UnitTest name="Sp04PreparationOwnerTests.ActualPublishedCatalogRiskComposerAndMarketProfilesReachOwnerPublication" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.application.backtesting.snapshotingress.unittests\bin\debug\net11.0\tomasai.ifm.application.backtesting.snapshotingress.unittests.dll" id="06053993-f64f-b370-c89d-c06b3a154a6c">
+      <Execution id="6d221a21-5473-44b0-9c72-a29a873a7100" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Sp04PreparationOwnerTests" name="ActualPublishedCatalogRiskComposerAndMarketProfilesReachOwnerPublication" />
+    </UnitTest>
+    <UnitTest name="Sp04PreparationOwnerTests.MissingExpectedSessionStaysUnavailableAndChangedLineageCannotReuseHistory" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.application.backtesting.snapshotingress.unittests\bin\debug\net11.0\tomasai.ifm.application.backtesting.snapshotingress.unittests.dll" id="9e49c876-8c02-1c93-60c7-62baa38ba894">
+      <Execution id="ecd44201-fc11-40a0-ac0d-de05d3a49d2f" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Sp04PreparationOwnerTests" name="MissingExpectedSessionStaysUnavailableAndChangedLineageCannotReuseHistory" />
+    </UnitTest>
+    <UnitTest name="Sp04PreparationOwnerTests.OwnerMonthAndContractRollUseFreshRosterIdentityAndRetainOldPublication" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.application.backtesting.snapshotingress.unittests\bin\debug\net11.0\tomasai.ifm.application.backtesting.snapshotingress.unittests.dll" id="9d990e61-08a6-e246-cae2-a9ab700208b6">
+      <Execution id="39ae1ec5-a944-42e2-b73e-6a28689f83c6" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="Sp04PreparationOwnerTests" name="OwnerMonthAndContractRollUseFreshRosterIdentityAndRetainOldPublication" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="ca1cb054-9a58-df3d-d222-95f7c870f305" executionId="4265b3b7-58a2-4bac-be2b-cf0f08a99bef" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9d990e61-08a6-e246-cae2-a9ab700208b6" executionId="39ae1ec5-a944-42e2-b73e-6a28689f83c6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="124107c5-1677-86c7-e16b-6b202219e79b" executionId="6f5e3769-6e86-47b5-be55-54af1ce48cca" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="06053993-f64f-b370-c89d-c06b3a154a6c" executionId="6d221a21-5473-44b0-9c72-a29a873a7100" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9e49c876-8c02-1c93-60c7-62baa38ba894" executionId="ecd44201-fc11-40a0-ac0d-de05d3a49d2f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="5" executed="5" passed="5" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 11.0.1)&#xD;
+[xUnit.net 00:00:00.34]   Discovering: TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests&#xD;
+[xUnit.net 00:00:00.41]   Discovered:  TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests&#xD;
+[xUnit.net 00:00:00.43]   Starting:    TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests&#xD;
+[xUnit.net 00:00:02.40]   Finished:    TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

@@ -1,0 +1,64 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="17c903e2-b7a7-48a9-9329-56724921198e" name="basil@DESKTOP-JP2CJS5 2026-12-19 09:56:48" runUser="DESKTOP-JP2CJS5\basil" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-19T09:56:48.2807959-05:00" queuing="2026-12-19T09:56:48.2807964-05:00" start="2026-12-19T09:56:46.4275103-05:00" finish="2026-12-19T09:56:48.2853279-05:00" />
+  <TestSettings name="default" id="7cd10106-39c8-4cc7-8f11-afc556dc7e6d">
+    <Deployment runDeploymentRoot="basil_DESKTOP-JP2CJS5_2026-12-19_09_56_48" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="ee9caa36-4bd1-4631-9a90-94ec8ae4c432" testId="340f6244-5e1c-7590-b8ab-007f9696c1fb" testName="LiveIngressTests.PublicationAvailabilityUsesPhysicalCaptureCutNotOriginalMarketArrival(publicationOffsetNs: 1, available: False)" computerName="DESKTOP-JP2CJS5" duration="00:00:00.1152764" startTime="2026-12-19T09:56:47.9114042-05:00" endTime="2026-12-19T09:56:48.0256679-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ee9caa36-4bd1-4631-9a90-94ec8ae4c432" />
+    <UnitTestResult executionId="c71a3f2a-1b1e-4daf-8a3c-f726f509cc11" testId="5f76f5b5-9bec-9da6-0841-d1a35b38d5bd" testName="LiveIngressTests.RealCompositionCapturesAfterHoursWithNoFinancialServicesAndReportsUnboundConsumer" computerName="DESKTOP-JP2CJS5" duration="00:00:00.0576308" startTime="2026-12-19T09:56:48.1453190-05:00" endTime="2026-12-19T09:56:48.2026610-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c71a3f2a-1b1e-4daf-8a3c-f726f509cc11" />
+    <UnitTestResult executionId="c8b36313-288f-4c56-8196-2c908c139486" testId="39f20e9b-ec46-449c-0f4e-cd85b3bd0744" testName="LiveIngressTests.PublicationAvailabilityUsesPhysicalCaptureCutNotOriginalMarketArrival(publicationOffsetNs: -1, available: True)" computerName="DESKTOP-JP2CJS5" duration="00:00:00.4750615" startTime="2026-12-19T09:56:47.4319027-05:00" endTime="2026-12-19T09:56:47.9102996-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c8b36313-288f-4c56-8196-2c908c139486" />
+    <UnitTestResult executionId="88508b7b-4b8e-4986-b1fd-4810ebed1a6e" testId="3a88c710-3e41-a4ca-1289-59b155686f04" testName="LiveIngressTests.UnspecifiedOriginalTimeIsMissingAndRawEvidenceSurvives" computerName="DESKTOP-JP2CJS5" duration="00:00:00.0558770" startTime="2026-12-19T09:56:48.0893505-05:00" endTime="2026-12-19T09:56:48.1449470-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="88508b7b-4b8e-4986-b1fd-4810ebed1a6e" />
+    <UnitTestResult executionId="c86e5809-cca3-4be3-bdbd-bd767107924b" testId="3f7fbddc-e17e-86ab-9475-5fad6365f629" testName="LiveIngressTests.OriginalSourceAndPublicationSurviveActualCoreNormalizationWithoutPriceCoercion" computerName="DESKTOP-JP2CJS5" duration="00:00:00.0632489" startTime="2026-12-19T09:56:48.0261254-05:00" endTime="2026-12-19T09:56:48.0889834-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c86e5809-cca3-4be3-bdbd-bd767107924b" />
+    <UnitTestResult executionId="7ee666a4-9a3c-4ab5-b087-a31af63bdb44" testId="13a70acc-57b5-f6ff-4828-edb73fb839d3" testName="ReceiverIndependenceTests.NormalReceiverAttemptsAllSnapshotsBeforeUnrelatedNotificationFailure" computerName="DESKTOP-JP2CJS5" duration="00:00:00.1067052" startTime="2026-12-19T09:56:47.4304790-05:00" endTime="2026-12-19T09:56:47.5441639-05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7ee666a4-9a3c-4ab5-b087-a31af63bdb44" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="LiveIngressTests.OriginalSourceAndPublicationSurviveActualCoreNormalizationWithoutPriceCoercion" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.application.backtesting.snapshotingress.unittests\bin\debug\net11.0\tomasai.ifm.application.backtesting.snapshotingress.unittests.dll" id="3f7fbddc-e17e-86ab-9475-5fad6365f629">
+      <Execution id="c86e5809-cca3-4be3-bdbd-bd767107924b" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="LiveIngressTests" name="OriginalSourceAndPublicationSurviveActualCoreNormalizationWithoutPriceCoercion" />
+    </UnitTest>
+    <UnitTest name="LiveIngressTests.PublicationAvailabilityUsesPhysicalCaptureCutNotOriginalMarketArrival(publicationOffsetNs: 1, available: False)" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.application.backtesting.snapshotingress.unittests\bin\debug\net11.0\tomasai.ifm.application.backtesting.snapshotingress.unittests.dll" id="340f6244-5e1c-7590-b8ab-007f9696c1fb">
+      <Execution id="ee9caa36-4bd1-4631-9a90-94ec8ae4c432" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="LiveIngressTests" name="PublicationAvailabilityUsesPhysicalCaptureCutNotOriginalMarketArrival" />
+    </UnitTest>
+    <UnitTest name="LiveIngressTests.RealCompositionCapturesAfterHoursWithNoFinancialServicesAndReportsUnboundConsumer" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.application.backtesting.snapshotingress.unittests\bin\debug\net11.0\tomasai.ifm.application.backtesting.snapshotingress.unittests.dll" id="5f76f5b5-9bec-9da6-0841-d1a35b38d5bd">
+      <Execution id="c71a3f2a-1b1e-4daf-8a3c-f726f509cc11" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="LiveIngressTests" name="RealCompositionCapturesAfterHoursWithNoFinancialServicesAndReportsUnboundConsumer" />
+    </UnitTest>
+    <UnitTest name="LiveIngressTests.UnspecifiedOriginalTimeIsMissingAndRawEvidenceSurvives" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.application.backtesting.snapshotingress.unittests\bin\debug\net11.0\tomasai.ifm.application.backtesting.snapshotingress.unittests.dll" id="3a88c710-3e41-a4ca-1289-59b155686f04">
+      <Execution id="88508b7b-4b8e-4986-b1fd-4810ebed1a6e" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="LiveIngressTests" name="UnspecifiedOriginalTimeIsMissingAndRawEvidenceSurvives" />
+    </UnitTest>
+    <UnitTest name="ReceiverIndependenceTests.NormalReceiverAttemptsAllSnapshotsBeforeUnrelatedNotificationFailure" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.application.backtesting.snapshotingress.unittests\bin\debug\net11.0\tomasai.ifm.application.backtesting.snapshotingress.unittests.dll" id="13a70acc-57b5-f6ff-4828-edb73fb839d3">
+      <Execution id="7ee666a4-9a3c-4ab5-b087-a31af63bdb44" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="ReceiverIndependenceTests" name="NormalReceiverAttemptsAllSnapshotsBeforeUnrelatedNotificationFailure" />
+    </UnitTest>
+    <UnitTest name="LiveIngressTests.PublicationAvailabilityUsesPhysicalCaptureCutNotOriginalMarketArrival(publicationOffsetNs: -1, available: True)" storage="c:\users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\tomasai.ifm.application.backtesting.snapshotingress.unittests\bin\debug\net11.0\tomasai.ifm.application.backtesting.snapshotingress.unittests.dll" id="39f20e9b-ec46-449c-0f4e-cd85b3bd0744">
+      <Execution id="c8b36313-288f-4c56-8196-2c908c139486" />
+      <TestMethod codeBase="C:\Users\basil\.codex\worktrees\ifm-snapshot-sp02\ifm\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests\bin\Debug\net11.0\TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="LiveIngressTests" name="PublicationAvailabilityUsesPhysicalCaptureCutNotOriginalMarketArrival" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="340f6244-5e1c-7590-b8ab-007f9696c1fb" executionId="ee9caa36-4bd1-4631-9a90-94ec8ae4c432" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5f76f5b5-9bec-9da6-0841-d1a35b38d5bd" executionId="c71a3f2a-1b1e-4daf-8a3c-f726f509cc11" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="39f20e9b-ec46-449c-0f4e-cd85b3bd0744" executionId="c8b36313-288f-4c56-8196-2c908c139486" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3a88c710-3e41-a4ca-1289-59b155686f04" executionId="88508b7b-4b8e-4986-b1fd-4810ebed1a6e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="3f7fbddc-e17e-86ab-9475-5fad6365f629" executionId="c86e5809-cca3-4be3-bdbd-bd767107924b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="13a70acc-57b5-f6ff-4828-edb73fb839d3" executionId="7ee666a4-9a3c-4ab5-b087-a31af63bdb44" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="6" executed="6" passed="6" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.5+1b188a7b0a (64-bit .NET 11.0.1)&#xD;
+[xUnit.net 00:00:00.41]   Discovering: TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests&#xD;
+[xUnit.net 00:00:00.46]   Discovered:  TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests&#xD;
+[xUnit.net 00:00:00.49]   Starting:    TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests&#xD;
+[xUnit.net 00:00:01.29]   Finished:    TomasAI.IFM.Application.Backtesting.SnapshotIngress.UnitTests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

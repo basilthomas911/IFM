@@ -1,6 +1,6 @@
 # Backtesting API startup, reusable date-range configuration and strategy editor
 
-Revision: 0.7 — initial build/runtime gate separation, bounded recovery qualification setup and revision-driven current financial display aligned with implementation revision 2.4. Existing resident and eight controlled financial proofs remain accepted; end-to-end integration is incomplete.
+Revision: 0.9 — prepared RAM source and independent in-memory exits, durable financial boundaries, aligned with implementation revision 2.6, snapshot design 1.6 and specification 1.5. Current shared integration acceptance is 1/8 packages (12.5%): IN00 build-only. Historical resident and eight controlled financial proofs retain their original scope; the new financial bridge is not qualified.
 
 Revision 0.3 is preserved in [the archive](Backtesting-Application-Startup-and-Prepared-Configuration-Plan-revision-0.3.md), SHA-256 `610859e96d49a1f06e97bb52b41a5180e6eb2d433de671115064ba79786d5967`.
 
@@ -15,7 +15,10 @@ Revision 0.5 is preserved byte-for-byte in [the archive](Backtesting-Application
 
 Revision 0.6 is preserved byte-for-byte in [the archive](Backtesting-Application-Startup-and-Prepared-Configuration-Plan-revision-0.6.md), SHA-256 `78f2d0ad3341ff1cf4cb7a24434f9cc61080ab400364b24f2f536a886de7b95f`.
 
-**Current integration authority:** [Implementation revision 2.4](ES-Daily-Strategy-Data-Snapshot-Implementation-Plan-v1.md#revision-24--required-application-integration-and-completion-gates), IN00–IN07. These are the remaining required Development and backtesting UI delivery steps; they do not replace or restart completed BS work. Implementation, qualification and activation are separate. This update is documentation only: no code/configuration/schema changes, builds, tests, services, financial execution or Development startup are authorized. Preserve DR1/SB1/V33/original V8 and current IFM data.
+**Current integration authority:** [Implementation revision 2.6](ES-Daily-Strategy-Data-Snapshot-Implementation-Plan-v1.md#revision-26--required-application-integration-and-completion-gates), IN00–IN07, and [in-memory bridge design revision 2.6](ES-Daily-InMemory-Financial-Bridge-Design-v1.md). Section 17 governs the corrected source/financial boundary and supersedes conflicting older bridge assumptions. These are the remaining required Development and backtesting UI delivery steps; they do not replace or restart completed BS work. Implementation, qualification and activation are separate. This update is documentation only: no code/configuration/schema changes, builds, tests, services, financial execution or Development startup are authorized. Preserve DR1/SB1/V33/original V8 and current IFM data.
+
+
+Revision 0.7 is preserved byte-for-byte in [the archive](Backtesting-Application-Startup-and-Prepared-Configuration-Plan-revision-0.7.md), SHA-256 `aa4a27d5cd081a9c39a5aa9f5167215d060b09a85dfc1000721b8a83551d012e`.
 
 ## 1. Governing rules
 
@@ -49,7 +52,7 @@ Selecting any already covered strategy or subset of strategies reuses the same p
 | API starts or a saved range/session is selected | Load the saved range configuration and catalogue, then the selected session's persisted inputs into one resident immutable context; establish reusable services once. |
 | Run is pressed | Create fresh mutable state, advance virtual time through resident records, evaluate the same C# workflow and collect results in memory. |
 
-Financial execution additionally follows revision 2.4 F.2/G: reusable infrastructure and selected immutable context are separate from fresh backtesting run scopes and retained material financial owners. Development uses its actual continuing account/clock and is never reset as a fresh backtest. New Run admission waits for prior ownership to close or reports FinancialClosurePending. Material callbacks remain owned by their original run.
+Financial execution additionally follows implementation revision 2.6 and section 17: reusable infrastructure and selected immutable context are separate from fresh backtesting run scopes and retained material financial owners. Development uses its actual continuing account/clock and is never reset as a fresh backtest. New Run admission waits for prior ownership to close or reports FinancialClosurePending. Material callbacks remain owned by their original run.
 
 Loading is reading/decoding saved data. It must not hide preparation, publication or source qualification. A repeat selection of the resident range/session is a reference lookup. One resident session and one active run are sufficient. Preparation and saved-data loading remain separate implementation operations; a load failure never invokes preparation.
 
@@ -169,9 +172,9 @@ Revision 0.2's six closures and revision 0.3's four clarifications remain in for
 
 This revision authorizes documentation only. No application/harness/native code edits, builds, tests, database changes, infrastructure launches, Development startup, financial execution, commit, push or baseline changes were performed or are authorized by writing this plan.
 
-## 11. Implementation status — historical resident Morning Bull
+## 11. Historical status — Implementation status — historical resident Morning Bull
 
-BS01–BS06 are complete. SP16 is accepted for the nonfinancial historical resident source path; the strategy-snapshot plan now stands at **17/20 packages (85%)**. The original documentation-only authorization in section 10 records that revision's creation, not a restriction on the user's later implementation instructions.
+BS01–BS06 are complete. SP16 is accepted for the nonfinancial historical resident source path; the historical strategy-snapshot plan then stood at **17/20 packages (85%)**. The original documentation-only authorization in section 10 records that revision's creation, not a restriction on the user's later implementation instructions.
 
 Explicit preparation computes the original causal prefix once and persists an immutable source-only seed, compact raw-trade rows, causal cohort publications and existing history/policies/calendar. Payload v2 supports this source profile within the original 64 MiB input bound; v1 remains compatible and keeps its 4,096-row cap. Startup loads stored data and builds resident typed indexes; it does not reimport, recompute or requalify source archives. Each Run restores fresh private source state and uses the same C# workflow in memory, with no per-signal serialization/content hashing and no active preparation/store/datasource access.
 
@@ -181,7 +184,7 @@ Evidence: [SP16 acceptance](D:/IFM/Backtesting/SP16-Closure-v1/acceptance-v1.jso
 
 Development and financial execution stay stopped. DR1/SB1/V33/V8 are preserved. SP17 UI/query integration, SP18 broader performance/storage qualification and SP19 final compatibility/migration/rollback/rollout remain separate.
 
-## 12. Scoped C# baseline completion through SP19
+## 12. Historical status — Scoped C# baseline completion through SP19
 
 BS01–BS06 and the declared historical resident SP16–SP19 scope are complete. Explicit preparation persists date-range inputs/configuration; startup loads the saved revision and Run consumes resident typed inputs with fresh state. Final UI/query qualification retains original times and five decisions, appended status, explicit missing coverage and separate historical financial receipts. Save is explicitly requested after completion; failure/retry/discard does not rerun strategy. The 16 MiB legacy export bound remains unchanged.
 
@@ -190,16 +193,16 @@ The genuine prepared Morning Bull 09:30–11:00 replay runs in approximately 1.1
 [Final scoped dossier](D:/IFM/Backtesting/SP19-Dossier-v1/README.md). DR1/SB1/V33/V8 remain frozen. Development and financial execution remain stopped. No commit, push or rollout accompanies this completion.
 
 
-## 13. Separate typed financial profile qualification
+## 13. Historical separate typed financial profile qualification
 
-The current snapshot financial bridge is now independently qualified for all eight controlled profit/loss cases using the same typed C# workflow, normal risk, single actor and emulator. Reused prepared inputs and fresh isolated financial state pass in 86.7–115.3 seconds per full invocation, including financial infrastructure and durable shutdown. [Accepted qualification](D:/IFM/Backtesting/TypedFinancialBridge-v1/final-qualification-v8-v1/README.md).
+The historical qualification-era snapshot financial bridge was independently qualified for all eight controlled profit/loss cases using the same typed C# workflow, normal risk, single actor and emulator. Reused prepared inputs and fresh isolated financial state pass in 86.7–115.3 seconds per full invocation, including financial infrastructure and durable shutdown. [Accepted qualification](D:/IFM/Backtesting/TypedFinancialBridge-v1/final-qualification-v8-v1/README.md).
 
 This financial qualification is separate from the resident nonfinancial Run timing and default startup profile above. Preparation remains explicit, resident inputs remain reusable, and the existing default does not silently activate financial execution. Development remains stopped; DR1/SB1/V33/original V8, research data and existing IFM data are preserved. Complete Development/live-feed/financial-UI cutover retains its own scope.
 
 
-## 14. Required application integration — revision 0.7
+## 14. Required application integration — revised by 0.8
 
-The parent plan revision 2.4 retains the full end goal: the typed C# strategy and normal single actor working in Development and backtesting through their respective UIs. Eight isolated financial lifecycle passes do not enable the resident financial Run or prove deployed UI/startup. Existing historical-only financial display remains labelled until current-run receipt wiring is qualified.
+The parent plan revision 2.6 retains the full end goal: the typed C# strategy and normal single actor working in Development and backtesting through their respective UIs. Eight isolated financial lifecycle passes do not enable the resident financial Run or prove deployed UI/startup. Existing historical-only financial display remains labelled until current-run receipt wiring is qualified.
 
 - IN00 accepts compatible baseline sources/build/dependencies and provisional targets, without requiring IN01/IN04 runtime wiring. Later gates verify actual bindings; IN06 accepts the final consumed package. Baselines are not overwritten.
 - IN01 adds the host-owned financial profile: reusable infrastructure/connections and prepared input context at startup, fresh isolated strategy/financial ownership at Run. Material financial persistence remains required outside the calculation. Do not launch a full process stack or reprepare history per wave.
@@ -209,7 +212,7 @@ The parent plan revision 2.4 retains the full end goal: the typed C# strategy an
 - IN06 qualifies actual deployed HTTP/store/native/UI startup and the Morning Bull profit-first UI sequence, followed by loss/No Trade and all eight current financial cases. Existing scoped evidence is reused only where applicable.
 - IN07-B and IN07-D activate their respective qualified modes only when instructed. Backtesting activation may follow IN06-B.Q while Development remains stopped. Existing mode exclusivity is preserved; simultaneous stacks are not required.
 
-This is one shared remaining integration register, not eight additional BS tasks. Its current acceptance is 0/8 qualified. The prior BS01–BS06/nonfinancial UI and 8/8 isolated financial proofs remain accepted at their actual scope. No 100% end-to-end completion claim is permitted while the unified application or activation gates are pending. The default Morning Bull route, explicit preparation, saved date-range reuse and in-memory calculation requirements above remain unchanged.
+This is one shared remaining integration register, not eight additional BS tasks. Current acceptance is 1/8 packages (12.5%): IN00 build-only. The prior BS01–BS06/nonfinancial UI and 8/8 isolated financial proofs remain accepted at their actual scope. No 100% end-to-end completion claim is permitted while the unified application or activation gates are pending. The default Morning Bull route, explicit preparation, saved date-range reuse and in-memory calculation requirements above remain unchanged.
 
 
 ## 15. Five revision 0.6 clarifications
@@ -233,4 +236,28 @@ Implementation revision 2.4 G.1–G.3 governs these changes; no IN or BS package
 2. **Bounded recovery qualification setup:** before ordinary financial API/UI Runs, IN05-S.Q still requires the compatible current recovery runtime to pass. Its separately authorized private qualification setup may create real pending/already-filled test states through existing qualified financial code, with declared resources, normal durability and distinct setup/recovery receipts. No ordinary client bypass, live/Development account mutation, fake ledger state, duplicate recovery submission or strategy replay is permitted. This documentation update authorizes no setup or financial execution.
 3. **Financial refresh independent of workflow rows:** use existing run/financial revisions or affected-row queries so later order/fill/fee/close/reconciliation facts update current-run UI even without a new workflow row. The workflow cursor and immutable decisions are not rewritten. Reconnect or page reload reads the latest authoritative financial view; duplicate/stale replies cannot regress it. Original signal time, calculation outcome, financial closure and Save status remain separate. Reuse the current query/notification mechanisms and bounded display windows; no new transport or strategy rerun. Verify this within the existing UI lifecycle matrix.
 
-The integration register remains eight packages with 0/8 accepted; existing 8/8 financial proofs remain accepted at their recorded scope. Development stays stopped, DR1/SB1/V33/original V8 and current data stay preserved, and all activation remains separately authorized.
+At revision 0.7 the historical integration register was eight packages with 0/8 accepted; current revision 0.8 is 1/8 accepted (12.5%), IN00 build-only; existing 8/8 financial proofs remain accepted at their recorded scope. Development stays stopped, DR1/SB1/V33/original V8 and current data stay preserved, and all activation remains separately authorized.
+
+## 17. Revision 0.8 — governing prepared RAM source and financial boundary
+
+This section aligns startup and Run with implementation 2.6, snapshot design 1.6, specification 1.5 and [bridge design 2.6](ES-Daily-InMemory-Financial-Bridge-Design-v1.md). It supersedes conflicting historical assumptions in sections 11–16. It adds no BS packages, preparation framework, strategy changes or blanket qualification campaign.
+
+1. **Prepare explicitly once; load saved state.** The existing configuration editor stores each selected range/settings revision and prepared values. Startup loads the last saved configuration and selected prepared session into resident typed memory. Selection reuses that immutable context; no implicit Prepare, import, publication, validation campaign, archive hashing or repair occurs on startup or Run. Missing or unsupported saved data is explained and requires an explicit user preparation action. Fresh Run state is separate from loaded data and reusable host infrastructure.
+2. **Prepared historical RAM is the default source.** Run advances the resident arrays through the same C# workflow, risk, single actor, broker/emulator and exit-policy economics. It does not require a native replay process, original-source actor command, SQL market journal or second source-certification loop per Run or per observation. A native backend is optional, separately qualified and measured. A historical calculation result, native Apply and native ACK are different facts; none is a durable order/fill/accounting receipt.
+3. **Ordinary observations stay in memory.** Decode/load and source identity verification belong to explicit preparation or selected-data load; Run carries the already established identity and original coordinates. Ordinary source/price/indicator advancement and pure strategy/protection calculation perform zero SQL, source-actor persistence, per-row readback, JSON/MessagePack encoding, canonicalization, hashing or subprocess IPC. Existing source-intake/monitor encoding and journal-backed receipt contracts are implementation work to replace, not accepted exceptions. Typed duplicate/continuity checks remain bounded in memory. Financial-boundary persistence and explicitly required targeted qualification evidence are retained and measured separately.
+4. **Independent ordered exits and honest source coverage.** All relevant ordered prices/extreme changes reach the existing C# monitoring policy, including raw-price exit conditions without ITI. Only actual ITI/milestone events enter the serialized five-operator strategy dispatcher. Source/exit progression continues while real exposure, pending close or unknown outcome exists, even after UI Stop disables strategy entries. The sole price/quote pump must not await a future fill while holding up the observations needed to produce it; use the existing separated financial completion ownership and explicit ordering. Genuine prepared quotes drive quote-dependent emulation; trade-only input does not imply bid/ask or executable spread. Persist source kind and actual coverage; synthetic controlled, historical genuine, trade-only and live sources remain distinguishable. Preserve raw/native coordinate domains and original nanoseconds rather than inventing a native receipt or relabelling ordinals.
+5. **Durable financial changes remain durable.** The ordinary market input path is best effort and is never a strategy-replay queue. Existing risk/authority checks, actual order submission/unknown outcome, fills, commissions, financial postings, reconciliation and required protection/recovery state retain their normal durable writes. Attach exact provenance at the material boundary without requiring a database row for every earlier tick. Preserve actual pending-close identity and recovery without strategy replay. Gap/overflow/Stop faults cannot release a financially active owner, infer a missing quote or announce fake flatness. Existing broker/ledger/ownership readbacks determine closure. The new producer and consumer contracts must explicitly qualify this RAM/protection boundary; simply bypassing existing committed-anchor guards is prohibited.
+6. **Reuse qualification and existing bounds.** Current shared integration acceptance is **1/8 packages (12.5%), IN00 compatible build only**. Historical BS01–BS06, SP16–SP19 and eight controlled financial passes remain scoped evidence, not acceptance of the new bridge or deployed UI. Qualify the minimum real producer/consumer adapter with Morning Bull profit first, then loss/No Trade and the existing downstream cases; use focused gap/Stop/exit/recovery checks where missing. Keep the **120-second** bounded-case ceiling and measure startup, load, Run, financial completion and Save separately. Keep **128 MiB incremental strategy/replay** scope; prepared data, financial-host memory, retained results, HTTP/UI windows and exports retain their separately declared bounds. Do not hide setup in timings, silently increase quotas or claim unknown costs are zero.
+
+Documentation only: Development, financial execution, builds and tests remain stopped. DR1/SB1/V33/original V8, historical evidence, research baselines and current IFM data remain preserved. Revised contracts require future implementation and qualification before activation; no readiness or end-to-end completion is asserted by this revision.
+
+
+## 18. Late-fill protection handover — revision 0.9
+
+[Bridge design 2.6](ES-Daily-InMemory-Financial-Bridge-Design-v1.md) section 11.2.1 and [implementation plan 2.6](ES-Daily-Strategy-Data-Snapshot-Implementation-Plan-v1.md) govern the narrow late-fill contract and focused tests. Observation coverage must be established before the first possible unreported execution. Initialize at the actual execution/source cut, not callback/commission-arrival time or the latest price. PreparedHistorical uses immutable source indices; LiveNative requires bounded retention or a qualified equivalent incremental tracker. Catch-up meets ongoing monitoring exactly once, without gaps, duplicate application or future-data exposure. Preserve current fill/fee facts and stop/matching/cost semantics.
+
+Required source/exit progression does not wait for a future fill or commission. A stop discovered during catch-up remains latched to the same durable financial close, using normal actual executable inputs, never an invented historical fill. Missing/ambiguous cuts, coverage gaps or overflow retain financial ownership/protection, fence new entries and report the fault. UI Stop/Save cannot discard financially owned observations. This is financial-monitor catch-up, not entry-strategy replay; no per-tick SQL, encoding or hashing is introduced.
+
+Qualification covers delayed fill and commission notification after an extension/stop touch, equivalent protection state at the same cut, once-only boundary/duplicate handling, insufficient retention/unknown cuts, cancellation and zero ordinary-source SQL. Delayed reporting does not justify claiming identical realized fills/PnL. Existing IN01/IN05 gates and 120-second case/memory limits apply; no package or broader recovery framework is added.
+
+[Exact prior revision 0.8](Backtesting-Application-Startup-and-Prepared-Configuration-Plan-revision-0.8.md) is preserved. Documentation only: no code/configuration/schema changes, builds, tests, services or financial execution. Development remains stopped; preserve DR1/SB1/V33/original V8 and current data. Integration qualification remains 1/8 (12.5%), IN00 build readiness only.
