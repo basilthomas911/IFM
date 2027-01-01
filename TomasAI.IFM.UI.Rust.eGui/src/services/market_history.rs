@@ -426,7 +426,11 @@ async fn load_for_session_until(
     // already completed. A hung VX read must not discard a successful ES read.
     let results = tokio::join!(
         tokio::time::timeout_at(deadline, load_bars(backend, registry, context, "ES")),
-        vx::load(backend, registry, context, deadline),
+        async {
+            let workload = super::workload::Workload::load(deadline).await?;
+            if workload.includes_vx { vx::load(backend, registry, context, deadline).await }
+            else { Ok(ChartSnapshot { status: "Disabled—ES-only mode".into(), ..Default::default() }) }
+        },
         tokio::time::timeout_at(deadline, load_bands(backend, registry, context))
     );
     let bounded = |result: Result<Result<ChartSnapshot, String>, tokio::time::error::Elapsed>| {

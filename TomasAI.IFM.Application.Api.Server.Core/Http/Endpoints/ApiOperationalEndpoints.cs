@@ -28,6 +28,9 @@ public static class ApiOperationalEndpoints
     public static void MapOperationalEndpoints(WebApplication app)
     {
         app.MapSessionCaptureEndpoints();
+        app.MapGet("/api/market-data/workload", (TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy workload) =>
+            Results.Ok(new { profile=workload.Profile, includesOptions=workload.IncludesOptions,
+                includesVx=workload.IncludesVx, futuresRoots=workload.FuturesRoots }));
         // Copied native readiness evidence: this diagnostic never acquires leases or initiates recovery.
         app.MapGet("/api/market-data/options-health", async (Observability.HealthChecks.BackendDiagnosticReads diagnostics, CancellationToken token) =>
         {

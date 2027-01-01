@@ -229,7 +229,8 @@ public static partial class CoreServiceRegistration
             ExecuteDevelopmentOpenings = hostEnvironment?.IsDevelopment() == true && provider.GetRequiredService<IConfiguration>()
                 .GetValue("AppSettings:IntrinsicTimeStrategyWorkflow:ExecuteDevelopmentOpenings", false),
             MarketConditionAssessmentProfileId = provider.GetRequiredService<IConfiguration>().GetValue("AppSettings:IntrinsicTimeStrategyWorkflow:MarketConditionAssessmentProfileId", "ES.Standard")!,
-            EsDailyOnly = config.GetValue("AppSettings:IntrinsicTimeStrategyWorkflow:EsDailyOnly", false),
+            EsDailyOnly = provider.GetRequiredService<TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy>().IsEsOnly
+                || config.GetValue("AppSettings:IntrinsicTimeStrategyWorkflow:EsDailyOnly", false),
             PublishAnalysisUpdates = config.GetValue("AppSettings:IntrinsicTimeStrategyWorkflow:PublishAnalysisUpdates", false),
             ProvisionDevelopmentMarketConditionAssessmentDefaults = provider.GetRequiredService<IConfiguration>().GetValue(
             "AppSettings:IntrinsicTimeStrategyWorkflow:ProvisionDevelopmentMarketConditionAssessmentDefaults", false),

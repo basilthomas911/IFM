@@ -205,6 +205,9 @@ pub fn project(
             .unwrap_or("Positive");
         cell(&mut cells, key, value, "DarkText", color);
     }
+    if snapshot.vx_enabled == Some(false) {
+        cell(&mut cells, "priceVolatility", "Disabled—ES-only mode".into(), "LightText", "DarkSurface");
+    }
     let direction = snapshot.five_minute_ema_state.as_deref().unwrap_or("Unavailable");
     let (direction, background) = match direction {
         "StronglyBullish" => ("StronglyBullish", "Positive"),
@@ -593,8 +596,17 @@ pub async fn load_for_session(
             Err(error) if snapshot_not_available(&error) => return Ok(warming(&contract, value_date)),
             Err(error) => return Err(error),
         };
-        let snapshot = MarketOutlookReadModel::from_backend(&wire)?;
-        project_for_session(&snapshot, &contract, value_date, context)
+        let mut snapshot = MarketOutlookReadModel::from_backend(&wire)?;
+        let workload = super::workload::Workload::load(tokio::time::Instant::now() + backend.default_timeout()).await;
+        if workload.as_ref().is_ok_and(|value| !value.includes_vx) {
+            snapshot.vx_enabled = Some(false);
+            snapshot.vix_futures_price = None;
+        }
+        let mut outlook = project_for_session(&snapshot, &contract, value_date, context)?;
+        if workload.is_err() && !outlook.cells.is_empty() {
+            cell(&mut outlook.cells, "priceVolatility", "Workload information unavailable".into(), "LightText", "DarkSurface");
+        }
+        Ok(outlook)
     })
     .await
     .map_err(|_| "Market outlook refresh deadline expired".to_string())?
@@ -648,6 +660,16 @@ mod rollover_tests {
         let bytes = std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("tests/fixtures/backend/outlook-1-True.msgpack")).unwrap();
         MarketOutlookReadModel::from_backend(&crate::backend::codec::decode(&bytes).unwrap()).unwrap()
+    }
+
+    #[test]
+    fn es_only_disabled_vx_cannot_show_a_stale_price_volatility_classification() {
+        let mut snapshot = source();
+        snapshot.vx_enabled = Some(false);
+        let view = project(&snapshot, true, "2026-10-26T12:30:00Z".parse().unwrap()).unwrap();
+        assert_eq!(view.cells["priceVolatility"].value, "Disabled—ES-only mode");
+        assert!(view.cells.contains_key("marketDirection"));
+        assert!(view.cells.contains_key("closePrice"));
     }
 
     fn context(date: NaiveDate) -> BusinessContext {

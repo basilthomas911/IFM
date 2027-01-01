@@ -10,9 +10,10 @@ namespace TomasAI.IFM.Application.MarketData.Databento;
 /// Seeds and reconciles the minimum futures rollover configuration required by
 /// the application before market-data workflows are admitted.
 /// </summary>
-public sealed class FuturesContractRolloverStartupCheck(IMarketDataApi marketDataApi, IFuturesContractRolloverStore store, TimeProvider timeProvider, DatabentoMarketDataRuntimeOptions runtimeOptions, IDatabentoContractRegistrationRegistry? registry = null) : IFuturesContractRolloverStartupCheck, IDisposable
+public sealed class FuturesContractRolloverStartupCheck(IMarketDataApi marketDataApi, IFuturesContractRolloverStore store, TimeProvider timeProvider, DatabentoMarketDataRuntimeOptions runtimeOptions, IDatabentoContractRegistrationRegistry? registry = null, TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy? workload = null) : IFuturesContractRolloverStartupCheck, IDisposable
 {
     public static readonly string[] RequiredSymbols = ["ES", "VX"];
+    IReadOnlyList<string> SelectedSymbols => (workload ?? TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full).FuturesRoots;
     readonly SemaphoreSlim execution = new(1, 1);
     public async Task<IReadOnlyCollection<FuturesContractRolloverReadModel>> ExecuteAsync(DateOnly valueDate, CancellationToken cancellationToken = default)
     {
@@ -31,7 +32,7 @@ public sealed class FuturesContractRolloverStartupCheck(IMarketDataApi marketDat
     async Task<IReadOnlyCollection<FuturesContractRolloverReadModel>> ExecuteCoreAsync(DateOnly valueDate, CancellationToken cancellationToken)
     {
         ArgumentOutOfRangeException.ThrowIfEqual(valueDate, default);
-        await store.EnsureFuturesContractRolloverRowsAsync(RequiredSymbols, timeProvider.GetUtcNow().UtcDateTime, nameof(FuturesContractRolloverStartupCheck), cancellationToken).ConfigureAwait(false);
+        await store.EnsureFuturesContractRolloverRowsAsync(SelectedSymbols, timeProvider.GetUtcNow().UtcDateTime, nameof(FuturesContractRolloverStartupCheck), cancellationToken).ConfigureAwait(false);
         var seeded = await store.GetFuturesContractRolloversAsync(cancellationToken).ConfigureAwait(false);
         if (seeded.Count == 0)
         {
@@ -49,7 +50,7 @@ public sealed class FuturesContractRolloverStartupCheck(IMarketDataApi marketDat
             }
 
             var vx = seeded.SingleOrDefault(candidate => string.Equals(candidate.Symbol, "VX", StringComparison.Ordinal));
-            if (RequiresRefresh(vx, valueDate))
+            if (SelectedSymbols.Contains("VX") && RequiresRefresh(vx, valueDate))
             {
                 stateChanged = true;
                 var termStructureAvailable = await marketDataApi.UpdateFuturesTermStructureContractsAsync("VX", valueDate, cancellationToken).ConfigureAwait(false);
@@ -69,7 +70,7 @@ public sealed class FuturesContractRolloverStartupCheck(IMarketDataApi marketDat
 
         var validated = stateChanged ? await store.GetFuturesContractRolloversAsync(cancellationToken).ConfigureAwait(false) : seeded;
         List<FuturesContractV3ReadModel> currentContracts = [];
-        foreach (var requiredSymbol in RequiredSymbols)
+        foreach (var requiredSymbol in SelectedSymbols)
         {
             var row = validated.SingleOrDefault(candidate => string.Equals(candidate.Symbol, requiredSymbol, StringComparison.Ordinal));
             if (row is null || string.IsNullOrWhiteSpace(row.ContractId) || row.NextRolloverDate is null)
@@ -95,13 +96,13 @@ public sealed class FuturesContractRolloverStartupCheck(IMarketDataApi marketDat
             }
         }
 
-        return validated;
+        return validated.Where(row => SelectedSymbols.Contains(row.Symbol, StringComparer.Ordinal)).ToArray();
     }
 
     static bool RequiresRefresh(FuturesContractRolloverReadModel? row, DateOnly valueDate) => row is null || string.IsNullOrWhiteSpace(row.ContractId) || row.NextRolloverDate is null || valueDate >= row.NextRolloverDate.Value;
     private async Task SeedSyntheticAssignmentsAsync(IReadOnlyCollection<FuturesContractRolloverReadModel> seeded, DateOnly valueDate, CancellationToken cancellationToken)
     {
-        foreach (var symbol in RequiredSymbols)
+        foreach (var symbol in SelectedSymbols)
         {
             var row = seeded.Single(candidate => string.Equals(candidate.Symbol, symbol, StringComparison.Ordinal));
             var requiredCount = string.Equals(symbol, "VX", StringComparison.Ordinal) ? 2 : 1;

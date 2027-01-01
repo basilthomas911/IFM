@@ -14,6 +14,21 @@ namespace TomasAI.IFM.Domain.Application.Actor.UnitTests;
 public sealed class BacktestingOperationalReadinessTests
 {
     [Fact]
+    public void Live_es_only_accepts_only_actual_es_and_rejects_running_disabled_lanes()
+    {
+        var policy=TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.EsOnly;
+        var backend=Backend() with { RecoveryOwnership=MarketDataRecoveryOwnership.TokioDatasetOwner };
+        Assert.Empty(ApplicationOperationalReadiness.Missing(backend,Indicators(),Date,true,RequiredFuturesContractSet.LiveEsOnly,policy));
+        var idle=backend.Datasets[0] with { Dataset="XCBF.PITCH",Running=false,Healthy=false,Lifecycle="Disabled" };
+        var options=idle with { Dataset="GLBX.MDP3",Role="Options" };
+        Assert.Empty(ApplicationOperationalReadiness.Missing(backend with { Datasets=[..backend.Datasets,idle,options] },Indicators(),Date,true,RequiredFuturesContractSet.LiveEsOnly,policy));
+        Assert.Contains("VX owner is outside the explicit ES-only workload",ApplicationOperationalReadiness.Missing(backend with { Datasets=[..backend.Datasets,idle with { Running=true }] },Indicators(),Date,true,RequiredFuturesContractSet.LiveEsOnly,policy));
+        Assert.Contains("Options owner is outside the explicit Daily futures workload",ApplicationOperationalReadiness.Missing(backend with { Datasets=[..backend.Datasets,options with { Running=true }] },Indicators(),Date,true,RequiredFuturesContractSet.LiveEsOnly,policy));
+        Assert.Contains("Futures/GLBX.MDP3",ApplicationOperationalReadiness.Missing(backend with { Datasets=[] },Indicators(),Date,true,RequiredFuturesContractSet.LiveEsOnly,policy));
+        Assert.Contains("Required indicator observations absent",ApplicationOperationalReadiness.Missing(backend,[],Date,true,RequiredFuturesContractSet.LiveEsOnly,policy));
+        Assert.NotEmpty(ApplicationOperationalReadiness.Missing(backend,Indicators(),Date,false,RequiredFuturesContractSet.LiveEsOnly,policy));
+    }
+    [Fact]
     public void Explicit_daily_futures_keeps_real_es_vx_indicators_and_ordered_input_gates_without_options()
     {
         var workload=TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.DailyFutures;

@@ -51,12 +51,14 @@ public sealed record MarketOutlookReadModel
     [Key(35)] public FuturesMDITrendType? MdiClassification { get; init; }
     /// <summary>Completed five-minute EMA20/50/200 state, independently of the Daily EMA display baseline.</summary>
     [Key(36)] public string FiveMinuteEmaState { get; init; } = "Unavailable";
+    /// <summary>False only when the configured workload deliberately excludes VX.</summary>
+    [Key(37)] public bool VxEnabled { get; init; } = true;
 
     [IgnoreMember]
     public bool IsComplete => FuturesEodData.IsValid
         && FuturesRsiSignal is { IsWarm: true, RSI: >= 0d }
         && LatestItiTrendSignal is not null
-        && VixFuturesPrice > 0;
+        && (!VxEnabled || VixFuturesPrice > 0);
 
     [IgnoreMember]
     public bool HasWarmDailyAnalytics => FuturesEmaSignal is { IsWarm: true }

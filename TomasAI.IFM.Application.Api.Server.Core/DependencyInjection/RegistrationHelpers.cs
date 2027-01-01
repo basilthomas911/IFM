@@ -135,7 +135,8 @@ public static partial class CoreServiceRegistration
 {
 
 
-    static IReadOnlyList<DatabentoHistoricalSeriesProfile> CreateHistoricalSeriesProfiles(string dataset)
+    static IReadOnlyList<DatabentoHistoricalSeriesProfile> CreateHistoricalSeriesProfiles(string dataset,
+        TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy? workload = null)
     {
         var es = MarketSeriesIdentity.ForFuturesSeries(
         new FuturesSeriesId("ES", "calendar-front", "unadjusted", 1));
@@ -143,7 +144,7 @@ public static partial class CoreServiceRegistration
         new FuturesSeriesId("VX", "calendar-front", "unadjusted", 1));
         var vxSecond = MarketSeriesIdentity.ForFuturesSeries(
         new FuturesSeriesId("VX", "calendar-second", "unadjusted", 1));
-        return
+        DatabentoHistoricalSeriesProfile[] profiles =
         [
         new DatabentoHistoricalSeriesProfile
         {
@@ -161,6 +162,7 @@ public static partial class CoreServiceRegistration
             Symbols = ["VX.c.1"], Symbology = HistoricalSymbology.Continuous
         }
         ];
+        return (workload??TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full).IncludesVx ? profiles : [profiles[0]];
     }
 
     static string ResolveDotNetHostPath()

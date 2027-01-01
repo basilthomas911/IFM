@@ -150,7 +150,8 @@ public sealed class ApiApplicationStartupActivities(
     async Task CaptureCurrentContractsAsync(DateOnly valueDate, CancellationToken cancellationToken)
     {
         var contracts = await marketDataApi.PrepareSessionAsync(valueDate, cancellationToken).ConfigureAwait(false);
-        (requiredContracts ?? RequiredFuturesContractSet.EsAndVx).Require(contracts, timeProvider);
+        (requiredContracts ?? ((workload ?? TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full).IncludesVx
+            ? RequiredFuturesContractSet.EsAndVx : RequiredFuturesContractSet.LiveEsOnly)).Require(contracts, timeProvider);
 
         contractsByValueDate[valueDate] = contracts;
     }

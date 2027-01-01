@@ -24,9 +24,11 @@ public static class MarketOutlookComposer
         FuturesEmaSignalReadModel? liveEma = null,
         FuturesBbSignalReadModel? liveBb = null,
         FuturesEmaSignalReadModel? fiveMinuteEma = null,
-        DateTime? minimumFiveMinuteSourceUtc = null)
+        DateTime? minimumFiveMinuteSourceUtc = null, bool includesVx = true)
     {
         ArgumentNullException.ThrowIfNull(state);
+        // Existing snapshots can retain a pre-switch VX observation. Disabled workloads never reuse it.
+        if (!includesVx) state = state with { VixFuturesPrice = 0, VixFuturesSessionOpenPrice = null, FuturesTradeSignal = null };
         var entityId = state.EntityId;
         var ema = liveEma ?? state.FuturesEmaSignal;
         var bb = liveBb ?? state.FuturesBbSignal;
@@ -41,6 +43,7 @@ public static class MarketOutlookComposer
             state.PriorDailyBbStandardDeviation,
             priceVolatility);
         var missing = MissingInputs(eod, state, ema, bb);
+        if (!includesVx) missing.Remove("VX price");
         var tradeSignal = ComputeTradeSignal(eod, state) ?? state.FuturesTradeSignal;
         var snapshot = new MarketOutlookReadModel
         {
@@ -59,6 +62,7 @@ public static class MarketOutlookComposer
             TrendReversalChange = state.TrendReversalChange,
             LatestItiTrendSignal = state.LatestItiTrendSignal,
             VixFuturesPrice = state.VixFuturesPrice,
+            VxEnabled = includesVx,
             FuturesEmaSignal = ema,
             FiveMinuteEmaState = FiveMinuteEmaState(fiveMinuteEma, updatedAtUtc, minimumFiveMinuteSourceUtc),
             FuturesBbSignal = bb,

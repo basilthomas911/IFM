@@ -142,6 +142,10 @@ public static partial class CoreServiceRegistration
     {
         var workloadPolicy=TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Parse(config[TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.ConfigurationKey]);
         services.AddSingleton(workloadPolicy);
+        if (!services.Any(item => item.ServiceType == typeof(TomasAI.IFM.Application.MarketData.Databento.Resiliency.RequiredFuturesContractSet)))
+            services.AddSingleton(workloadPolicy.IncludesVx
+                ? TomasAI.IFM.Application.MarketData.Databento.Resiliency.RequiredFuturesContractSet.EsAndVx
+                : TomasAI.IFM.Application.MarketData.Databento.Resiliency.RequiredFuturesContractSet.LiveEsOnly);
         var clockRegistration = services.LastOrDefault(x => x.ServiceType == typeof(TimeProvider));
         if (clockRegistration is not null && clockRegistration.ImplementationInstance is not TimeProvider)
             throw new InvalidOperationException("Register the shared TimeProvider as an explicit singleton instance before configuring both containers.");

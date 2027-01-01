@@ -52,9 +52,10 @@ public static class FuturesItiSignalGeneratedComplete
                 if (snapshotTrigger) await StartStrategyWorkflowAsync(e, context, logger, telemetry).ConfigureAwait(false);
                 await e.PublishUpdatedNotificationAsync(context, logger).ConfigureAwait(false);
                 await context.PublishMarketOutlookComponentAsync(e).ConfigureAwait(false);
-                var derivedPeriodsSucceeded = await GenerateDerivedPeriodsAsync(e, context, logger).ConfigureAwait(false);
+                var includesVx = (context as IFuturesItiSignalEventContext)?.Workload?.IncludesVx ?? true;
+                var derivedPeriodsSucceeded = !includesVx || await GenerateDerivedPeriodsAsync(e, context, logger).ConfigureAwait(false);
                 if (!snapshotTrigger) await StartStrategyWorkflowAsync(e, context, logger, telemetry).ConfigureAwait(false);
-                if (!FuturesTradeSignalPrerequisites.ShouldGenerate(e))
+                if (!includesVx || !FuturesTradeSignalPrerequisites.ShouldGenerate(e))
                 {
                     telemetry?.RecordCompletionHandled();
                     if (logger.IsEnabled(global::Microsoft.Extensions.Logging.LogLevel.Information))

@@ -75,7 +75,7 @@ public sealed partial class NativeOwnerApplicationServices(NativeDatasetBackend 
     }
     NativeOwnerContractBinding Binding(string contract,bool option)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(contract);_ = Date;
+        ArgumentException.ThrowIfNullOrWhiteSpace(contract);if(option)backend.Workload.RequireOptions();else backend.Workload.RequireContract(contract);_ = Date;
         return Runtime.ReadDatasetOwnerBinding(contract,option)??throw new MarketDataContractNotFoundException(contract);
     }
     /// <inheritdoc/>
@@ -86,6 +86,7 @@ public sealed partial class NativeOwnerApplicationServices(NativeDatasetBackend 
     {var binding=Binding(contract,true);return new NativeOwnedOptionPriceReader(Runtime,contract,binding.ValueDate);}
     Task<decimal?> Price(string contract,bool option)
     {
+        if(option)backend.Workload.RequireOptions();else backend.Workload.RequireContract(contract);
         _=Date;var result=Runtime.ReadDatasetOwnerPrice(contract,option,apiOptions.MaximumLastPriceAge);
         if(!result.Mapped)throw new MarketDataContractNotFoundException(contract);
         if(result.Failure=="InvalidFuturesOptionQuote")throw new InvalidFuturesOptionQuoteException(contract,"the bid exceeds the ask");
@@ -120,7 +121,7 @@ public sealed partial class NativeOwnerApplicationServices(NativeDatasetBackend 
     /// <inheritdoc/>
     public async Task<bool> StartStreamingFuturesOptionTickDataAsync(string contract,TickerStreamOwner? owner=null)
     {
-        var date=Date;var identity=Owner(owner,"futures-option");
+        backend.Workload.RequireOptions();var date=Date;var identity=Owner(owner,"futures-option");
         Feeds.AcceptCanonical(identity,contract,date,date);
         var changed=Runtime.ChangeDatasetOwnerRoute(identity,contract,true,true);
         await Runtime.WaitDatasetOwnerReadyAsync(MarketDataLane.OptionsGlbx,true).ConfigureAwait(false);return changed;
@@ -132,15 +133,21 @@ public sealed partial class NativeOwnerApplicationServices(NativeDatasetBackend 
         await Feeds.ReleaseAsync(identity,contract).ConfigureAwait(false);return changed;
     }
     /// <inheritdoc/>
-    public Task<ServiceResult<TradeStrategySymbolReadModel[]>> GetTradeStrategySymbolsAsync(TradeStrategyFamilyType family,CancellationToken token=default)=>symbols.GetAsync(family,token);
+    public async Task<ServiceResult<TradeStrategySymbolReadModel[]>> GetTradeStrategySymbolsAsync(TradeStrategyFamilyType family,CancellationToken token=default)
+    {
+        if(family!=TradeStrategyFamilyType.Futures)backend.Workload.RequireOptions();
+        var result=await symbols.GetAsync(family,token).ConfigureAwait(false);
+        return backend.Workload.Policy.IsEsOnly&&result is ServiceOk<TradeStrategySymbolReadModel[]> ok
+            ? new ServiceOk<TradeStrategySymbolReadModel[]>(ok.Value!.Where(row=>row.Symbol=="ES").ToArray()):result;
+    }
     /// <inheritdoc/>
     public bool TryGetOnTheRunFuturesContract(string symbol,out FuturesContractV3ReadModel contract)=>registrations.TryGetOnTheRunFuturesContract(symbol,out contract);
     /// <inheritdoc/>
     public bool TryGetFuturesTermStructureContracts(string symbol,out FuturesTermStructureContracts contracts)=>registrations.TryGetFuturesTermStructureContracts(symbol,out contracts);
     /// <inheritdoc/>
     public Task<bool> UpdateOnTheRunFuturesContractAsync(string symbol,DateOnly date,CancellationToken token=default,bool forceProviderRefresh=false)
-        =>rollover.UpdateOnTheRunFuturesContractAsync(symbol,date,token,forceProviderRefresh);
+        {backend.Workload.RequireRoot(symbol);return rollover.UpdateOnTheRunFuturesContractAsync(symbol,date,token,forceProviderRefresh);}
     /// <inheritdoc/>
     public Task<bool> UpdateFuturesTermStructureContractsAsync(string symbol,DateOnly date,CancellationToken token=default)
-        =>rollover.UpdateFuturesTermStructureContractsAsync(symbol,date,token);
+        {backend.Workload.RequireRoot(symbol);return rollover.UpdateFuturesTermStructureContractsAsync(symbol,date,token);}
 }

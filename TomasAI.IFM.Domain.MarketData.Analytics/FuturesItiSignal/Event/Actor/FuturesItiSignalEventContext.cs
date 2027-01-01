@@ -18,7 +18,8 @@ public sealed class FuturesItiSignalEventContext : EventActorContext, IFuturesIt
         IStatusConsoleWriter statusConsoleWriter,
         ILogger<FuturesItiSignalEventActor> logger,
         IIntrinsicTimeWorkflowStartPolicy workflowStartPolicy,
-        FuturesItiSignalRuntimeTelemetry? telemetry = null)
+        FuturesItiSignalRuntimeTelemetry? telemetry = null,
+        TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy? workload = null)
         : base(supervisor, new ActorMailboxId(ActorType.Event, FuturesItiSignalEventActor.Actor))
     {
         Supervisor = IsArgumentNull.Set(supervisor);
@@ -26,6 +27,7 @@ public sealed class FuturesItiSignalEventContext : EventActorContext, IFuturesIt
         Logger = IsArgumentNull.Set(logger);
         WorkflowStartPolicy = IsArgumentNull.Set(workflowStartPolicy);
         Telemetry = telemetry ?? new FuturesItiSignalRuntimeTelemetry(TimeProvider.System);
+        Workload = workload ?? TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full;
     }
 
     /// <inheritdoc/>
@@ -38,4 +40,6 @@ public sealed class FuturesItiSignalEventContext : EventActorContext, IFuturesIt
     public FuturesItiSignalRuntimeTelemetry Telemetry { get; }
     /// <inheritdoc/>
     public IIntrinsicTimeWorkflowStartPolicy WorkflowStartPolicy { get; }
+    /// <inheritdoc/>
+    public TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy Workload { get; }
 }

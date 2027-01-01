@@ -21,4 +21,6 @@ public interface IFuturesItiSignalEventContext : IEventActorContext<FuturesItiSi
     FuturesItiSignalRuntimeTelemetry Telemetry { get; }
     /// <summary>Gets the admission policy for new ITI-triggered strategy workflows.</summary>
     IIntrinsicTimeWorkflowStartPolicy WorkflowStartPolicy { get; }
+    /// <summary>Explicit workload capabilities; omitted by older callers means full trading.</summary>
+    TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy Workload => TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full;
 }

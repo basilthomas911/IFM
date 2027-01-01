@@ -13,7 +13,8 @@ namespace TomasAI.IFM.Application.Api.Server.Core.HostedServices;
 /// <summary>Reuses normal trade loading/restoration after actor and exchange-session startup; never blocks host startup.</summary>
 public sealed class TradeFeedRecoveryStartupService(IMarketDataApi market, IFuturesMarketSessionAuthority sessions,
     IActorSupervisor supervisor, IJSActorProducer producer, ILogger<TradeFeedRecoveryStartupService> logger, TimeProvider? timeProvider = null,
-    IReplayBusinessScheduler? replayScheduler = null) : BackgroundService
+    IReplayBusinessScheduler? replayScheduler = null,
+    TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy? workload = null) : BackgroundService
 {
     readonly TimeProvider clock = timeProvider ?? TimeProvider.System;
     public sealed record Restoration(DateOnly ValueDate, DateTime StartedUtc, bool Restored, string[] TradeIds);
@@ -38,7 +39,8 @@ public sealed class TradeFeedRecoveryStartupService(IMarketDataApi market, IFutu
                         Subject = new(ActorType.Event, MarketDataDatasetRecoveryFailedEvent.Actor, MarketDataDatasetRecoveryFailedEvent.Verb, new MarketDataFeedId(date.Value).Format()),
                         Dataset = "GLBX.MDP3", Role = "Options", ErrorCode = 503, ErrorType = ErrorType.System,
                         ErrorDate = default, ReceivedOn = default, EventSource = nameof(TradeFeedRecoveryStartupService),
-                        ErrorMessage = "Saved trade live feeds could not be restored within two minutes: " + error.Message
+                        ErrorMessage = error.Message.StartsWith("WORKLOAD.DISABLED:",StringComparison.Ordinal)
+                            ? error.Message : "Saved trade live feeds could not be restored within two minutes: " + error.Message
                     };
                     logger.LogError(error, "{Error}", failure.ErrorMessage);
                     // Retain the startup failure locally until the normal durable UI channel accepts it.
@@ -82,6 +84,16 @@ public sealed class TradeFeedRecoveryStartupService(IMarketDataApi market, IFutu
     public async Task RestoreSessionAsync(DateOnly date, CancellationToken stoppingToken)
     {
         Volatile.Write(ref restoration, new(date, clock.GetUtcNow().UtcDateTime, false, []));
+        if ((workload??TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full).IsEsOnly)
+        {
+            // A cold read checks for retained obligations; it never restores an
+            // option feed, deletes intent or invokes deferred crash recovery.
+            var saved=await market.ReadTradeFeedRecoveryAsync(date,stoppingToken).ConfigureAwait(false);
+            if (saved.Length != 0)
+                throw new InvalidOperationException("WORKLOAD.DISABLED: ES-only startup is blocked by saved options feed registrations. Reconcile them before enabling strategy execution; no options feed was started.");
+            Volatile.Write(ref restoration,new(date,Current!.StartedUtc,true,[]));
+            return;
+        }
         using var budget = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
         budget.CancelAfter(TimeSpan.FromMinutes(2));
         Exception? last = null;

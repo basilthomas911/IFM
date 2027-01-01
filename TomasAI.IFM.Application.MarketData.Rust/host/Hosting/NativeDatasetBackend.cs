@@ -25,6 +25,7 @@ public sealed class NativeDatasetBackend : IAsyncDisposable
     Task? disposal;
     /// <summary>Command/query handle; it exposes no physical provider resource.</summary>
     public NativeMarketDataRuntime Runtime { get; }
+    public NativeWorkloadScope Workload { get; }
     /// <summary>Copied provider configuration for the independent options lane.</summary>
     public NativeOwnerGateway OptionGateway => Gateway(cold,MarketDataLane.OptionsGlbx);
     /// <summary>Copied broker configuration. Rust owns publication and retry.</summary>
@@ -41,6 +42,7 @@ public sealed class NativeDatasetBackend : IAsyncDisposable
         DatabentoMarketDataRuntimeOptions options,ILogger<NativeDatasetBackend>? logger=null)
     {
         this.configuration=configuration;this.registrations=registrations;this.options=options;this.cold=cold;
+        Workload=new(TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Parse(configuration[TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.ConfigurationKey]));
         this.logger=logger??Microsoft.Extensions.Logging.Abstractions.NullLogger<NativeDatasetBackend>.Instance;
         Scope=configuration["MarketDataHost:Scope"]??"development";
         Broker=new(configuration["MarketDataHost:NatsUrl"]??"nats://127.0.0.1:4222",cold.Dns);
@@ -55,7 +57,7 @@ public sealed class NativeDatasetBackend : IAsyncDisposable
             if(!Runtime.SupportsDatasetOwnerComplete)throw new InvalidOperationException("The native library lacks complete dataset-owner capabilities.");
             Runtime.ConfigureApiClock(clock.GetUtcNow(),configuration.GetValue("MarketDataHost:Rust:AdvancingClock",true));
             history=new(()=>{Runtime.ConfigureHistory(cold.HistoryEndpoint,cold.ProviderKey,cold.Dns);return true;},LazyThreadSafetyMode.ExecutionAndPublication);
-            Runtime.ConfigureTreasury(configuration["MarketDataHost:Rust:TreasuryEndpoint"]??UsTreasuryCurve.Endpoint,cold.Dns);
+            if(Workload.OptionsEnabled) Runtime.ConfigureTreasury(configuration["MarketDataHost:Rust:TreasuryEndpoint"]??UsTreasuryCurve.Endpoint,cold.Dns);
             Runtime.CreateDatasetOwner();
             session=new(Runtime,Broker,Scope);
         }
@@ -75,28 +77,15 @@ public sealed class NativeDatasetBackend : IAsyncDisposable
     }
     /// <summary>Copies configured root demand. Provider resolution, source plans,
     /// setup, publication and subsequent replacements execute inside Rust.</summary>
-    public NativeOwnedFuturesDemand[] Demands(NativeColdBackend cold)=>registrations.Snapshot()
-        .Where(row=>row.AssetTypeId==TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation.AssetTypeId.Futures)
-        .GroupBy(row=>row.Dataset??options.FeedOptions.Dataset,StringComparer.Ordinal)
-        .Select(dataset=>
-        {
-            var lane=dataset.Key switch{"GLBX.MDP3"=>MarketDataLane.FuturesGlbx,"XCBF.PITCH"=>MarketDataLane.FuturesXcbf,
-                _=>throw new InvalidOperationException("Unsupported native futures dataset: "+dataset.Key)};
-            var roots=dataset.GroupBy(row=>row.RootSymbol,StringComparer.Ordinal).Select(root=>
-            {
-                if(string.IsNullOrWhiteSpace(root.Key))throw new InvalidDataException("A native configured future requires its explicit root symbol.");
-                return new NativeOwnerFuturesRoot(root.Key,checked((uint)root.Count()),
-                    options.FuturesContractCurrencyFallbacks.GetValueOrDefault(root.Key),root.Key=="ES");
-            }).ToArray();
-            return new NativeOwnedFuturesDemand(lane,Gateway(cold,lane),roots);
-        }).ToArray();
+    public NativeOwnedFuturesDemand[] Demands(NativeColdBackend cold)
+        => Workload.CreateDemands(registrations.Snapshot(),options,lane=>Gateway(cold,lane));
     /// <summary>Accepts background and futures intent without managed preparation.
     /// Only the native futures readiness observer gates session start; optional
     /// background discovery owns its independent native deadline and error path.</summary>
     public Task StartAsync(DateOnly date,NativeOwnedFuturesDemand[] demands,CancellationToken token)
-        => starts.StartAsync(date,()=>StartCoreAsync(date,demands,CancellationToken.None),token);
+        { var plan=Workload.CreateStartupPlan(demands); return starts.StartAsync(date,()=>StartCoreAsync(date,plan,CancellationToken.None),token); }
 
-    async Task StartCoreAsync(DateOnly date,NativeOwnedFuturesDemand[] demands,CancellationToken token)
+    async Task StartCoreAsync(DateOnly date,NativeWorkloadStartupPlan plan,CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         var previous=Runtime.ReadDatasetOwnerBackendStatus(true).HostInstanceId;
@@ -105,12 +94,14 @@ public sealed class NativeDatasetBackend : IAsyncDisposable
         // Rust owns cancellation, joined retirement and fresh session creation.
         // Duplicate starts for this session join the original operation. A new
         // date or an explicit completed stop permits another opening.
-        await Runtime.ReinitializeDatasetOwnerAsync(date,token).ConfigureAwait(false);
-        logger.LogInformation("Market opening joined native owner {PreviousOwner}; fresh owner {Owner} admitted for API ValueDate {ValueDate} after {ElapsedMilliseconds} ms",previous,Runtime.ReadDatasetOwnerBackendStatus(true).HostInstanceId,date,elapsed.Elapsed.TotalMilliseconds);
-        _=history.Value;
-        Runtime.ConfigureDatasetOwnerBackground(date,date,Scope,OptionGateway,Broker,Policy,
-            new(configuration["MarketDataHost:DeploymentProfile"]??options.FeedOptions.DeploymentProfile.ToString(),Committed:true));
-        await session.StartAsync(date,date,demands,token).ConfigureAwait(false);
+        await plan.ActivateAsync(async()=>
+        {
+            await Runtime.ReinitializeDatasetOwnerAsync(date,token).ConfigureAwait(false);
+            logger.LogInformation("Market opening joined native owner {PreviousOwner}; fresh owner {Owner} admitted for API ValueDate {ValueDate} after {ElapsedMilliseconds} ms",previous,Runtime.ReadDatasetOwnerBackendStatus(true).HostInstanceId,date,elapsed.Elapsed.TotalMilliseconds);
+            _=history.Value;
+        },()=>Runtime.ConfigureDatasetOwnerBackground(date,date,Scope,OptionGateway,Broker,Policy,
+            new(configuration["MarketDataHost:DeploymentProfile"]??options.FeedOptions.DeploymentProfile.ToString(),Committed:true)),
+            futures=>session.StartAsync(date,date,futures,token)).ConfigureAwait(false);
         logger.LogInformation("Market opening native futures ready for API ValueDate {ValueDate} after {ElapsedMilliseconds} ms",date,elapsed.Elapsed.TotalMilliseconds);
     }
     /// <summary>Native cancellation and join, independent of every C# consumer.</summary>

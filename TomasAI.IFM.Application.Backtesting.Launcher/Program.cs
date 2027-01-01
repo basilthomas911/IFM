@@ -104,7 +104,7 @@ static async Task<int> PrepareDevelopmentAsync(string[] arguments)
     using var lease=StackSessionLease.Acquire(workspace,StackMode.Development,ownership,
         LegacyDevelopmentOwnership.Read(workspace,legacyPath),preparation:preparation);
     await RunOwnedPreparationAsync(PowerShell(workspace,Path.Combine(workspace,"scripts","Development","Prepare-IFMDevelopmentDebug.ps1"),"-PackageOnly"),lease);
-    var manager=Path.Combine(workspace,".artifacts","rust-marketdata-development","Manager","IFMServerManager.dll");
+    var manager=Path.ChangeExtension(arguments[2],".dll");
     if(!File.Exists(manager))throw new FileNotFoundException("Prepared Development Manager is missing.",manager);
     var pipe="IFM.Development.Prepared."+Guid.NewGuid().ToString("N");var nonce=Guid.NewGuid();
     Directory.CreateDirectory(Path.GetDirectoryName(environmentFile)!);

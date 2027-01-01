@@ -12,8 +12,8 @@ public sealed partial class NativeOwnerBusinessOperations
     /// context preparation task, renewal loop or native cancellation authority.</summary>
     public Task<CompositionPreparationResult> PrepareCachedCompositionAsync(
         CompositionPreparationKey key,OptionChainSnapshotRequest request,CancellationToken token=default)
-        =>new CompositionPreparationService(new PreparationSnapshots(backend.Runtime),
-            Get<ICompositionPreparationStore>(),clock).PrepareCachedAsync(key,OptionChainCache,request,token);
+        {backend.Workload.RequireOptions();return new CompositionPreparationService(new PreparationSnapshots(backend.Runtime),
+            Get<ICompositionPreparationStore>(),clock).PrepareCachedAsync(key,OptionChainCache,request,token);}
 
     /// <summary>Freezes a new business snapshot from native-owned discovery and
     /// event-driven capture. The store handles immutable evidence only; no C#
@@ -21,7 +21,7 @@ public sealed partial class NativeOwnerBusinessOperations
     public async Task<CompositionPreparationResult> PrepareCompositionAsync(CompositionPreparationKey key,
         CompositionMarketDataPlan plan,string horizon,DateTimeOffset deadline,CancellationToken token=default)
     {
-        ArgumentNullException.ThrowIfNull(plan);CompositionPreparationService.ValidateKey(key);
+        ArgumentNullException.ThrowIfNull(plan);if(plan.IncludeOptions)backend.Workload.RequireOptions();CompositionPreparationService.ValidateKey(key);
         var store=Get<ICompositionPreparationStore>();
         var saved=await store.ReadAsync(key,token).ConfigureAwait(false);
         if(saved is not null){CompositionPreparationService.Validate(saved);return saved.Snapshot.ValidUntilUtc>clock.GetUtcNow()?new(saved,null):PreparationFailure("AcceptedSnapshotExpired");}

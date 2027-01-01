@@ -29,6 +29,10 @@ public static partial class ApiServerModes
     public static async Task<bool> RunBeforeBuildAsync(WebApplicationBuilder builder, string[] args)
     {
         var verifyStartupOnly = args.Contains("--verify-startup-only", StringComparer.OrdinalIgnoreCase);
+        var workload=TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Parse(builder.Configuration[TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.ConfigurationKey]);
+        string[] optionMaintenanceFlags=["--repair-es-option-premium-only","--publish-oct1-option-pricing-reference-only","--publish-option-pricing-reference-only"];
+        if (!verifyStartupOnly && !workload.IncludesOptions && args.Intersect(optionMaintenanceFlags,StringComparer.OrdinalIgnoreCase).Any())
+            throw new InvalidOperationException("WORKLOAD.DISABLED: Option maintenance is disabled by the selected trading workload.");
         if (args.Contains("--discard-iron-condor-market-mark-recovery", StringComparer.OrdinalIgnoreCase))
         {
             if (!builder.Environment.IsDevelopment()) throw new InvalidOperationException("Recovery cleanup requires Development.");

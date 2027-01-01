@@ -21,6 +21,7 @@ public sealed class DatabentoMarketDataApi : IMarketDataApi, IAsyncDisposable
     public IOptionChainCache OptionChainCache { get; }
     readonly ITradeStrategySymbolCatalog? _symbolCatalog;
     readonly IDatabentoContractAuthority? _contractAuthority;
+    readonly TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy _workload;
     readonly Func<DateOnly, Guid, CancellationToken, Task>? _resetMarketData;
     public bool TryGetMarketInstrumentId(string contractId, out uint marketInstrumentId)
     {
@@ -37,13 +38,18 @@ public sealed class DatabentoMarketDataApi : IMarketDataApi, IAsyncDisposable
             ?? Task.FromResult<TomasAI.IFM.Shared.EventSourcing.ServiceResult<TradeStrategySymbolReadModel[]>>(
                 new TomasAI.IFM.Shared.EventSourcing.ServiceFailed<TradeStrategySymbolReadModel[]>(503, "Trade strategy symbol catalog is not configured."));
     private static readonly TimeSpan DefaultFeedUpTimeout = TimeSpan.FromSeconds(1);
+    void RequireFuturesRoot(string symbol)
+    {
+        if (_workload.IsEsOnly && !_workload.IncludesFuturesRoot(symbol))
+            throw new NotSupportedException("The requested futures root is disabled by the ES-only trading workload.");
+    }
     /// <inheritdoc />
     public bool TryGetOnTheRunFuturesContract(
         string symbol,
         out FuturesContractV3ReadModel contract)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(symbol);
-        if (_contractRegistry is not null)
+        if ((!_workload.IsEsOnly || _workload.IncludesFuturesRoot(symbol)) && _contractRegistry is not null)
             return _contractRegistry.TryGetOnTheRunFuturesContract(symbol, out contract);
         contract = default!;
         return false;
@@ -55,7 +61,7 @@ public sealed class DatabentoMarketDataApi : IMarketDataApi, IAsyncDisposable
         out FuturesTermStructureContracts contracts)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(symbol);
-        if (_contractRegistry is not null)
+        if ((!_workload.IsEsOnly || _workload.IncludesFuturesRoot(symbol)) && _contractRegistry is not null)
             return _contractRegistry.TryGetFuturesTermStructureContracts(symbol, out contracts);
         contracts = default;
         return false;
@@ -63,7 +69,9 @@ public sealed class DatabentoMarketDataApi : IMarketDataApi, IAsyncDisposable
 
     /// <summary>Dispatches a managed reset through the lifecycle owner.</summary>
     public Task ResetMarketDataAsync(DateOnly valueDate, Guid operationId, CancellationToken cancellationToken = default) =>
-        _resetMarketData?.Invoke(valueDate, operationId, cancellationToken)
+        _workload.IsEsOnly
+            ? Task.FromException(new NotSupportedException("ES-only live feeds require the native market-data host; managed lifecycle startup is disabled."))
+            : _resetMarketData?.Invoke(valueDate, operationId, cancellationToken)
         ?? Task.FromException(new NotSupportedException("Backend reset is not configured."));
 
     /// <summary>Prepares the local runtime's current ES and VX assignments for a market session.</summary>
@@ -72,8 +80,10 @@ public sealed class DatabentoMarketDataApi : IMarketDataApi, IAsyncDisposable
     {
         var authority = _contractAuthority ?? throw new NotSupportedException("Managed session contract authority is not configured.");
         await authority.ReconcileAsync(valueDate, nameof(DatabentoMarketDataApi), cancellationToken).ConfigureAwait(false);
-        if (!TryGetOnTheRunFuturesContract("ES", out var es)
-            || !TryGetFuturesTermStructureContracts("VX", out var vx))
+        if (!TryGetOnTheRunFuturesContract("ES", out var es))
+            throw new InvalidOperationException("Current ES contract assignment is unavailable.");
+        if (!_workload.IncludesVx) return [es];
+        if (!TryGetFuturesTermStructureContracts("VX", out var vx))
             throw new InvalidOperationException("Current ES and VX contract assignments are unavailable.");
 
         return [es, vx.Front, vx.Back];
@@ -87,6 +97,7 @@ public sealed class DatabentoMarketDataApi : IMarketDataApi, IAsyncDisposable
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(symbol);
+        RequireFuturesRoot(symbol);
         ValidateDate(valueDate, nameof(valueDate));
         var resolver = _currentContractResolver;
         var registry = _contractRegistry;
@@ -329,7 +340,8 @@ public sealed class DatabentoMarketDataApi : IMarketDataApi, IAsyncDisposable
         ITradeStrategySymbolCatalog? symbolCatalog = null,
         IOptionChainCache? optionChainCache = null,
         IDatabentoContractAuthority? contractAuthority = null,
-        Func<DateOnly, Guid, CancellationToken, Task>? resetMarketData = null)
+        Func<DateOnly, Guid, CancellationToken, Task>? resetMarketData = null,
+        TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy? workload = null)
     {
         _epochFactory = epochFactory ?? throw new ArgumentNullException(nameof(epochFactory));
         ArgumentNullException.ThrowIfNull(options);
@@ -343,6 +355,7 @@ public sealed class DatabentoMarketDataApi : IMarketDataApi, IAsyncDisposable
         _currentValues = currentValues;
         _symbolCatalog = symbolCatalog;
         _contractAuthority = contractAuthority;
+        _workload = workload ?? TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Full;
         _resetMarketData = resetMarketData;
         OptionChainCache = optionChainCache ?? UnavailableOptionChainCache.Instance;
     }
@@ -356,6 +369,7 @@ public sealed class DatabentoMarketDataApi : IMarketDataApi, IAsyncDisposable
         bool forceProviderRefresh = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(symbol);
+        RequireFuturesRoot(symbol);
         ValidateDate(valueDate, nameof(valueDate));
         cancellationToken.ThrowIfCancellationRequested();
         var normalizedSymbol = symbol.Trim().ToUpperInvariant();
@@ -461,6 +475,8 @@ public sealed class DatabentoMarketDataApi : IMarketDataApi, IAsyncDisposable
         Func<Guid, int, string, Task>? errorMessageHandler = null,
         CancellationToken cancellationToken = default)
     {
+        if (_workload.IsEsOnly)
+            throw new NotSupportedException("ES-only live feeds require the native market-data host; managed epoch startup is disabled.");
         if (_currentValues is not null)
             throw new NotSupportedException("Supervised dataset lifecycle is owned by the dataset-worker lifecycle runtime.");
         ValidateDate(valueDate, nameof(valueDate));

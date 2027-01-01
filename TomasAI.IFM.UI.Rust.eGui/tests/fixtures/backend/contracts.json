@@ -29265,6 +29265,12 @@
         "index": 36,
         "mapKey": null,
         "type": "System.String"
+      },
+      {
+        "name": "VxEnabled",
+        "index": 37,
+        "mapKey": null,
+        "type": "System.Boolean"
       }
     ],
     "actor": null,

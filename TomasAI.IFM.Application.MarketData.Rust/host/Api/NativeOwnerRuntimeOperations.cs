@@ -9,8 +9,8 @@ public sealed class NativeOwnerRuntimeOperations(NativeDatasetBackend backend,
     NativeOwnerTradeRecovery trades, IServiceProvider services)
 {
     bool Ready=>services.GetRequiredService<NativeMarketDataNatsService>().IsReady;
-    MarketDataBackendStatus Business(MarketDataBackendStatus status)=>WithSourceProtocol(status with{
-        EnabledOptionTrades=status.ValueDate is{} date?trades.EnabledTrades(date):[]},
+    MarketDataBackendStatus Business(MarketDataBackendStatus status)=>WithSourceProtocol(backend.Workload.Project(status) with{
+        EnabledOptionTrades=backend.Workload.OptionsEnabled&&status.ValueDate is{} date?trades.EnabledTrades(date):[]},
         Environment.GetEnvironmentVariable("IFM_REALTIME_SOURCE_CAPTURE_ENABLED") is{} configured &&
         (configured=="1"||configured.Equals("true",StringComparison.OrdinalIgnoreCase)));
     /// <summary>Reports the configured native protocol on the authoritative owner observation path.
@@ -30,14 +30,14 @@ public sealed class NativeOwnerRuntimeOperations(NativeDatasetBackend backend,
     {token.ThrowIfCancellationRequested();var snapshot=backend.Runtime.ReadDatasetOwnerSnapshot(Ready);return Task.FromResult(TomasAI.IFM.Application.MarketData.Remote.MarketDataSnapshotOrigins.Capture(snapshot with{Status=Business(snapshot.Status)}));}
     /// <summary>Native code accepts and owns the original two-minute episode.</summary>
     public Task<MarketDataRecoveryResult> RecoverMarketDataAsync(MarketDataRecoveryRequest request,CancellationToken token=default)
-        =>backend.Runtime.RecoverDatasetOwnerAsync(request,token);
+        {backend.Workload.RequireDataset(request.Role,request.Dataset);return backend.Runtime.RecoverDatasetOwnerAsync(request,token);}
     /// <summary>Accepts independent native resets concurrently. Each dataset
     /// preserves its own original deadline; no C# timeout can truncate/renew it.</summary>
     public async Task ResetMarketDataAsync(DateOnly date,Guid operation,CancellationToken token=default)
     {
         var status=await GetBackendStatusAsync(token).ConfigureAwait(false);
         if(status.ValueDate!=date||operation==Guid.Empty)throw new InvalidOperationException("Invalid native reset identity/ValueDate.");
-        var results=await Task.WhenAll(status.Datasets.Where(dataset=>dataset.Lifecycle!="Idle").Select(dataset=>RecoverMarketDataAsync(
+        var results=await Task.WhenAll(status.Datasets.Where(dataset=>dataset.Lifecycle is not("Idle" or "Disabled")).Select(dataset=>RecoverMarketDataAsync(
             new(operation,dataset.Role,dataset.Dataset,dataset.WorkerInstanceId,dataset.GenerationId,date,"Requested native reset"),token))).ConfigureAwait(false);
         if(results.Any(result=>!result.Recovered))throw new InvalidOperationException(string.Join("; ",results.Where(result=>!result.Recovered).Select(result=>result.Error)));
     }
@@ -45,7 +45,7 @@ public sealed class NativeOwnerRuntimeOperations(NativeDatasetBackend backend,
     /// Futures resources remain untouched. Stale episode identities cannot reset it.</summary>
     public async Task<OptionObservationRepairResult> RepairOptionObservationsAsync(OptionObservationRepairRequest request,CancellationToken token=default)
     {
-        ArgumentNullException.ThrowIfNull(request);
+        backend.Workload.RequireOptions();ArgumentNullException.ThrowIfNull(request);
         var status=await GetBackendStatusAsync(token).ConfigureAwait(false);
         var options=status.Datasets.Single(dataset=>dataset.Role=="Options"&&dataset.Dataset=="GLBX.MDP3");
         if(request.ValueDate!=status.ValueDate||request.GenerationId!=options.GenerationId||request.OperationId==Guid.Empty)throw new InvalidOperationException("Option repair identity is stale.");
@@ -73,6 +73,7 @@ public sealed class NativeOwnerRuntimeOperations(NativeDatasetBackend backend,
         token.ThrowIfCancellationRequested();
         if(!services.GetRequiredService<IHostEnvironment>().IsDevelopment()||!services.GetRequiredService<IConfiguration>().GetValue<bool>("MarketDataRecovery:DevelopmentVerification:Enabled"))
             throw new InvalidOperationException("Live fault injection requires explicitly enabled Development verification.");
+        backend.Workload.RequireOptions();
         var status=backend.Runtime.ReadDatasetOwnerBackendStatus(Ready);
         var current=status.Datasets.Single(dataset=>dataset.Role=="Options"&&dataset.Dataset=="GLBX.MDP3");
         if(request.OperationId==Guid.Empty||!current.Running||request.WorkerInstanceId!=current.WorkerInstanceId||request.GenerationId!=current.GenerationId||request.ValueDate!=current.ValueDate)

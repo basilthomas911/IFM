@@ -11939,6 +11939,9 @@ pub struct MarketOutlookReadModel {
     /// C# FiveMinuteEmaState, wire slot 36.
     #[serde(default, rename = "fiveMinuteEmaState", alias = "FiveMinuteEmaState")]
     pub five_minute_ema_state: Option<String>,
+    /// C# VxEnabled, wire slot 37.
+    #[serde(default, rename = "vxEnabled", alias = "VxEnabled")]
+    pub vx_enabled: Option<bool>,
 }
 impl FromBackend for MarketOutlookReadModel {
     const KIND: &'static str =
@@ -12039,6 +12042,8 @@ impl FromBackend for MarketOutlookReadModel {
                 .map_err(|error| format!("MarketOutlookReadModel.MdiClassification: {error}"))?,
             five_minute_ema_state: FromBackend::from_backend(fields.get(36).unwrap_or(&Value::Nil))
                 .map_err(|error| format!("MarketOutlookReadModel.FiveMinuteEmaState: {error}"))?,
+            vx_enabled: FromBackend::from_backend(fields.get(37).unwrap_or(&Value::Nil))
+                .map_err(|error| format!("MarketOutlookReadModel.VxEnabled: {error}"))?,
         })
     }
 }
@@ -12314,6 +12319,13 @@ impl PresentationRecord for MarketOutlookReadModel {
                 mode: child_mode,
             },
         )?;
+        map.serialize_entry(
+            "vxEnabled",
+            &FieldValue {
+                value: &self.vx_enabled,
+                mode: child_mode,
+            },
+        )?;
         self.serialize_extras(&mut map)?;
         map.end()
     }
@@ -12442,6 +12454,7 @@ impl BackendRecord for MarketOutlookReadModel {
             "FiveMinuteEmaState",
             &BackendDocument(&self.five_minute_ema_state),
         )?;
+        map.serialize_entry("VxEnabled", &BackendDocument(&self.vx_enabled))?;
         map.end()
     }
 }
@@ -12476,6 +12489,7 @@ impl Cells for MarketOutlookReadModel {
             "mdiPercent" | "MdiPercent" => self.mdi_percent.scalar_cell(),
             "mdiClassification" | "MdiClassification" => self.mdi_classification.scalar_cell(),
             "fiveMinuteEmaState" | "FiveMinuteEmaState" => self.five_minute_ema_state.scalar_cell(),
+            "vxEnabled" | "VxEnabled" => self.vx_enabled.scalar_cell(),
             _ => Cell::Missing,
         }
     }
@@ -56909,6 +56923,12 @@ pub const CONTRACT_FIELDS: &[(&str, &str, usize, &str)] = &[
         "FiveMinuteEmaState",
         36,
         "System.String",
+    ),
+    (
+        "TomasAI.IFM.Domain.MarketData.Analytics.Shared.ViewModels.MarketOutlookReadModel",
+        "VxEnabled",
+        37,
+        "System.Boolean",
     ),
     (
         "TomasAI.IFM.Domain.MarketData.Feed.Shared.ViewModels.FuturesBarDataReadModel",

@@ -37,7 +37,7 @@ public sealed class MarketOutlookUpdateProcessor(
     MarketOutlookProcessorMetrics metrics,
     ILogger<MarketOutlookUpdateProcessor> logger,
     IMarketDataOperationsRecorder? operationsRecorder = null, TimeProvider? timeProvider = null,
-    IMarketSessionCalendar? calendar = null)
+    IMarketSessionCalendar? calendar = null, TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy? workload = null)
     : BackgroundService, IMarketOutlookOperations
 {
     readonly TimeProvider businessClock = timeProvider ?? TimeProvider.System;
@@ -503,7 +503,8 @@ public sealed class MarketOutlookUpdateProcessor(
                 RegimeDiscoverySignalCacheAdapter.TryGetLatestEma(state.EntityId.ContractId, TimeFrameType.FiveMinutes, out var ema);
                 var minimum = RsiHistoricalSeedWindowModel.Create(TimeFrameType.FiveMinutes, 1,
                     new DateTimeOffset(DateTime.SpecifyKind(now, DateTimeKind.Utc)).AddSeconds(-30), sessionCalendar)[0].StartUtc.UtcDateTime;
-                return MarketOutlookComposer.Compose(state, trigger, now, fiveMinuteEma: ema, minimumFiveMinuteSourceUtc: minimum);
+                return MarketOutlookComposer.Compose(state, trigger, now, fiveMinuteEma: ema, minimumFiveMinuteSourceUtc: minimum,
+                    includesVx: workload?.IncludesVx ?? true);
             });
 
     static List<MarketOutlookComponentWrite> ItiComponents(

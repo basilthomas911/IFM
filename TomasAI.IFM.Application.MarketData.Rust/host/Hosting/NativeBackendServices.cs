@@ -54,6 +54,8 @@ public static class NativeBackendServices
         /// <summary>Registers the complete native backend without starting a feed.</summary>
         public void AddNativeMarketDataBackend(IConfiguration config)
         {
+            var workload=TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.Parse(config[TomasAI.IFM.Shared.Workloads.TradingWorkloadPolicy.ConfigurationKey]);
+            services.AddSingleton(workload);
             services.TryAddSingleton(TimeProvider.System);
             services.TryAddSingleton<TomasAI.IFM.Shared.Time.PhysicalTime>();
             services.AddSingleton<TomasAI.IFM.Application.MarketData.Recovery.OptionFeedProcessingHealth>();
@@ -68,6 +70,11 @@ public static class NativeBackendServices
                 OptionPricingRefresh = config.GetSection("AppSettings:Databento:OptionPricingRefresh").Get<OptionPricingRefreshPolicy>()
                     ?? new() { MaximumContracts = OptionPricingRefreshPolicy.MaximumSupportedContracts }
             };
+            if(workload.IsEsOnly)
+            {
+                if(feed.Dataset!="GLBX.MDP3")throw new InvalidOperationException("WORKLOAD.DISABLED: ES-only requires GLBX.MDP3.");
+                options=options with{Contracts=options.Contracts.Where(row=>row.AssetTypeId==TomasAI.IFM.Domain.MarketData.Feed.Shared.TickAggregation.AssetTypeId.Futures && row.RootSymbol=="ES").ToArray(),TradeStrategySymbolDatasets=["GLBX.MDP3"]};
+            }
             var registry = new DatabentoContractRegistrationRegistry(options.Contracts, options);
             services.AddSingleton<IDatabentoContractRegistrationRegistry>(registry);
             services.AddSingleton(options with { Contracts = registry });
@@ -133,7 +140,7 @@ public static class NativeBackendServices
             services.AddSingleton<IOptionChainStatisticsStore>(p => p.GetRequiredService<MarketDataDbContext>());
             services.AddSingleton<IOptionTradeEvidenceWriter>(p => new QualifiedOptionTradeEvidenceWriter(p.GetRequiredService<MarketDataDbContext>()));
             services.AddSingleton<TomasAI.IFM.Application.MarketData.Rust.Persistence.NativeEvidenceStorage>();
-            services.AddHostedService<NativeEvidenceStorageService>();
+            if(!workload.IsEsOnly)services.AddHostedService<NativeEvidenceStorageService>();
             services.AddSingleton<TomasAI.IFM.Application.MarketData.Rust.Persistence.INativeReferenceFacts, NativeReferenceFacts>();
             services.AddSingleton<TomasAI.IFM.Application.MarketData.Rust.Persistence.NativeReferenceStorage>();
             services.AddHostedService<NativeReferenceStorageService>();
@@ -169,9 +176,9 @@ public static class NativeBackendServices
                     ? new TomasAI.IFM.Framework.MarketData.DataBento.Historical.HistoricalCostCeilingProvider(provider, ceiling)
                     : provider;
             });
-            services.AddApplicationMarketDataHistoricalApi(new() { StagingRoot = Path.Combine(AppContext.BaseDirectory, "market-data-history"), SeriesProfiles = new[] { (Root: "ES", Rule: "calendar-front", Symbol: "ES.c.0", Dataset: "GLBX.MDP3"), (Root: "VX", Rule: "calendar-front", Symbol: "VX.c.0", Dataset: "XCBF.PITCH"), (Root: "VX", Rule: "calendar-second", Symbol: "VX.c.1", Dataset: "XCBF.PITCH") }.Select(series => new DatabentoHistoricalSeriesProfile { Dataset = series.Dataset, MarketSeriesIdentity = MarketSeriesIdentity.ForFuturesSeries(new FuturesSeriesId(series.Root, series.Rule, "unadjusted", 1)).Format(), Symbols = [series.Symbol], Symbology = HistoricalSymbology.Continuous }).ToArray() });
+            services.AddApplicationMarketDataHistoricalApi(new() { StagingRoot = Path.Combine(AppContext.BaseDirectory, "market-data-history"), SeriesProfiles = new[] { (Root: "ES", Rule: "calendar-front", Symbol: "ES.c.0", Dataset: "GLBX.MDP3"), (Root: "VX", Rule: "calendar-front", Symbol: "VX.c.0", Dataset: "XCBF.PITCH"), (Root: "VX", Rule: "calendar-second", Symbol: "VX.c.1", Dataset: "XCBF.PITCH") }.Where(series=>workload.IncludesFuturesRoot(series.Root)).Select(series => new DatabentoHistoricalSeriesProfile { Dataset = series.Dataset, MarketSeriesIdentity = MarketSeriesIdentity.ForFuturesSeries(new FuturesSeriesId(series.Root, series.Rule, "unadjusted", 1)).Format(), Symbols = [series.Symbol], Symbology = HistoricalSymbology.Continuous }).ToArray() });
             services.AddSingleton<IHistoricalDataLoaderStore, HistoricalDataLoaderStore>(); services.AddSingleton<IHistoricalObservationStore>(p => p.GetRequiredService<MarketDataDbContext>());
-            services.AddSingleton<INativeSeedReplaySource>(p => { var cold = p.GetRequiredService<NativeColdBackend>(); return new NativeSeedReplaySource(cold.HistoricalRuntime, cold.ProviderKey, cold.Dns, Endpoints(config).ToDictionary(x => x.Lane == TomasAI.IFM.Application.MarketData.Rust.Delivery.MarketDataLane.FuturesGlbx ? "GLBX.MDP3" : "XCBF.PITCH", StringComparer.Ordinal)); });
+            services.AddSingleton<INativeSeedReplaySource>(p => { var cold = p.GetRequiredService<NativeColdBackend>(); return new NativeSeedReplaySource(cold.HistoricalRuntime, cold.ProviderKey, cold.Dns, Endpoints(config).Where(endpoint=>!workload.IsEsOnly||endpoint.Lane==TomasAI.IFM.Application.MarketData.Rust.Delivery.MarketDataLane.FuturesGlbx).ToDictionary(x => x.Lane == TomasAI.IFM.Application.MarketData.Rust.Delivery.MarketDataLane.FuturesGlbx ? "GLBX.MDP3" : "XCBF.PITCH", StringComparer.Ordinal)); });
             services.AddSingleton<NativeFuturesSeedReplay>();
             services.AddSingleton<NativeMarketDataNatsService>(); services.AddHostedService(p => p.GetRequiredService<NativeMarketDataNatsService>());
             services.AddHostedService<NativeOwnerBackendLifetime>();

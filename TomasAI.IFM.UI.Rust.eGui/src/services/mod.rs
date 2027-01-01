@@ -27,6 +27,7 @@ pub mod inspection_json;
 pub mod inspection_queries;
 pub mod manual_orders;
 pub mod market_history;
+pub mod workload;
 pub mod notifications;
 pub mod option_chain;
 pub mod option_draft;

@@ -9,7 +9,7 @@ public sealed partial class NativeOwnerBusinessOperations
         =>AcquireOptionScopeCoreAsync(request,token,null);
     async Task<CompositionDiscoveryResult> AcquireOptionScopeCoreAsync(CompositionDiscoveryRequest request,CancellationToken token,NativePreparationOrigin? origin)
     {
-        ArgumentNullException.ThrowIfNull(request);token.ThrowIfCancellationRequested();RequireDate(request.ValueDate);
+        backend.Workload.RequireOptions();ArgumentNullException.ThrowIfNull(request);token.ThrowIfCancellationRequested();RequireDate(request.ValueDate);
         backend.Runtime.ConfigureDatasetOwnerDiscovery(request,backend.Scope,backend.OptionGateway,backend.Broker,backend.Policy,origin);
         // A known empty/rejected business scope has no physical source. The
         // native result distinguishes it from a ready active chain.
