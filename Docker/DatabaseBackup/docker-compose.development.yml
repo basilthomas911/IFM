@@ -74,7 +74,7 @@ services:
         source: ${IFM_BACKUP_ROOT:-E:/IFM/DatabaseBackup}/tools/scylla-manager
         target: /opt/scylla-manager/bin
         read_only: true
-    networks: [ default, scylla-management ]
+    networks: [ default ]
     read_only: true
     tmpfs:
       - /tmp:size=64m,mode=1777
@@ -89,8 +89,3 @@ services:
       timeout: 3s
       start_period: 20s
       retries: 6
-
-networks:
-  scylla-management:
-    external: true
-    name: ifm_scylla_management
