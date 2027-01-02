@@ -2,6 +2,8 @@
 
 Revision: 0.1. Documentation only. Implementation and live execution are not authorized by this document. The user clarified the price rule as up to one ES point of adverse slippage; a breach stops new clips and closes any partial position.
 
+Research selection update: the [selected research IOC policy revision 1.0](StoneX-Selected-Research-IOC-Execution-Policy-v1.0.md) now uses a 30-second entry window, 20-contract clips, full usable displayed size and 150–750 ms replenishment jitter centered near 300 ms, retaining the one-point adverse bound. Its research selection supersedes the two-second research assumption; this older future-executor draft and the current application's ordinary limit-order behavior are not deployed or changed by that selection.
+
 ## Selected scope
 
 Gen1 uses event-driven CME ES MBP-1 best bid/ask prices and displayed quantities, together with the existing trade/reference inputs. Do not require or purchase MBP-10. Do not infer executable quantities at deeper prices from MBP-1. Preserve DR1/SB1/V33/V8/R24 and research baselines. Development stays stopped and IN04 deferred.

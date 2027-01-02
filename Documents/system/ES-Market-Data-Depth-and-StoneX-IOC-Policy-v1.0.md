@@ -2,6 +2,8 @@
 
 Revision: 1.0. Status: selected data policy; future executor design remains deferred.
 
+Research execution companion: [selected IOC policy revision 1.0](StoneX-Selected-Research-IOC-Execution-Policy-v1.0.md) records the adopted 30-second entry window, 20-contract clips, full usable displayed-size participation, 150–750 ms replenishment jitter centered near 300 ms and one-point adverse bound. It retains MBP-1 and does not change the application or authorize a live executor. The qualified research replenishment proxy and its quote-coverage limitations are explicit in that companion.
+
 ## Selected scope
 
 Keep CME GLBX.MDP3 ES raw trades and event-driven MBP-1 quotes. Do not upgrade to live MBP-10 now. Retain definitions, statistics, history/indicator seeds and ES rollover. This documentation changes neither application code nor subscriptions. Development remains stopped and IN04 remains deferred. DR1/SB1/V33/V8/R24 and research baselines remain preserved.

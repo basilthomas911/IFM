@@ -2,6 +2,8 @@
 
 Status: future design only; no slicer, IOC execution or research-policy change is implemented by this task.
 
+Subsequent research adoption is recorded separately in the [selected research IOC policy revision 1.0](StoneX-Selected-Research-IOC-Execution-Policy-v1.0.md): 30-second entry retry window, 20-contract clips, full usable best-size participation, 150–750 ms replenishment jitter centered near 300 ms and the fixed one-point adverse bound. That selection updates research only; the application and future live executor remain unchanged. References below to two seconds describe the earlier application/future-design context, not the newly selected research execution policy.
+
 The current isolated C# candidate uses ordinary two-second limit orders at the captured natural price (ask for buys, bid for sells), selected by explicit published `EsDailyExecutionAuthoring:MidpointToNaturalFraction=1.0`. A marketable limit does not guarantee a fill and must not execute beyond its approved price. Unconfigured publications retain the original 0.50 fraction. Research results and execution assumptions remain separate and unchanged.
 
 Future StoneX execution should design an IOC order-book-aware multi-clip owner. It should size the total position and subsequent additions from one internal available-margin budget, reserve that budget for pending clips, and release or consume it only on confirmed cancellation/fill/account updates. Determine each clip from causally available executable depth and approved price bounds; reconcile partial fills and cancel remainders before another clip can reuse that budget.
